@@ -14,7 +14,7 @@ import type { ShotPlan } from '../shots/types.ts';
 import { DEMOS, PERF_60 } from '@pawchestra/core/contract/demos.ts';
 import { demoUrl, isDemoId } from './demos.ts';
 import type { StageFile } from '@pawchestra/core/contract/demos.ts';
-import type { TitleLines } from './file-rules.ts';
+import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
 import { meterTrack, seatSpans } from './meter.ts';
 import type { MeterTrack, SeatSpans } from './meter.ts';
 import type { SampleState } from './play-control.ts';

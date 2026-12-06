@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { note, programChange, trackName, writeSmf } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { FILE_ERROR_TEXTS, dragHasFiles, fileTitle, readScoreFile } from './file-rules.ts';
+import { FILE_ERROR_TEXTS, dragHasFiles, readScoreFile } from './file-rules.ts';
+import { fileTitle } from '@pawchestra/core/contract/file-title.ts';
 import type { FileSource } from './file-rules.ts';
 
 /** A file of one track with one violin note and a sequence name. */

@@ -24,12 +24,13 @@ import { DEMOS, PERF_60 } from '@pawchestra/core/contract/demos.ts';
 import { isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
 import type { StageFile } from '@pawchestra/core/contract/demos.ts';
-import { FILE_ERROR_TEXTS, fileTitle, readScoreFile } from './file-rules.ts';
+import { FILE_ERROR_TEXTS, readScoreFile } from './file-rules.ts';
+import { fileTitle } from '@pawchestra/core/contract/file-title.ts';
 import { keyAction, keySeekPoint, keyVolume } from './keys.ts';
 import { METER_BARS, meterLevels, meterTrack, seatLevels, seatSpans } from './meter.ts';
 import { failureMessage, followMessage, textMessage } from './messages.ts';
 import type { Message } from './messages.ts';
-import type { TitleLines } from './file-rules.ts';
+import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
 import { mixOfQuery } from './mix-query.ts';
 import { pageTitle } from './page-title.ts';
 import {

@@ -976,7 +976,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   only abcjs is new. Each server package is a dependency of `@pawchestra/server`, so the build of
   the player cannot import one.
 - **Shared code.** The server imports these parts of `src/` with relative paths: `midi/`,
-  `score/`, `notation/` (11.9), `contract/api.ts`, `fileTitle()` of `app/file-rules.ts` (8.2), and
+  `score/`, `notation/` (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), and
   `pageTitle()` and `SHARE_IMAGE` of `app/page-title.ts` (10.4). It also imports `escapeHtml()`
   of `tools/site-pages.ts`. Each one is pure or holds only types and constants, so one function
   gives each text on both sides. A workspace package for them would move the pure core out of

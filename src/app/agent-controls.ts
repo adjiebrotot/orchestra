@@ -11,7 +11,7 @@ import type { Speed } from './bar-rules.ts';
 import type { CameraMode } from './camera-mode.ts';
 import { DEMO_IDS, DEMOS } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId, StageFile } from '@pawchestra/core/contract/demos.ts';
-import type { TitleLines } from './file-rules.ts';
+import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
 import type { SampleState } from './play-control.ts';
 import type { SeatFlags } from './seat-flags.ts';
 import type { SeatRowText } from './seat-text.ts';

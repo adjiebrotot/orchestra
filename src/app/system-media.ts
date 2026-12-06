@@ -1,4 +1,4 @@
-import type { TitleLines } from './file-rules.ts';
+import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
 
 /** The actions that the system media controls ask for (design 2.4). */
 interface SystemMediaActions {

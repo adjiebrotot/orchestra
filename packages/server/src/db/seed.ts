@@ -1,4 +1,4 @@
-import { fileTitle } from '../../../../src/app/file-rules.ts';
+import { fileTitle } from '@pawchestra/core/contract/file-title.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import { insertPiece } from '../routes/pieces.ts';
 import type { Db } from './client.ts';

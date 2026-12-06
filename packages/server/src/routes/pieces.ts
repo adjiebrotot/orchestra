@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import { fileTitle } from '../../../../src/app/file-rules.ts';
+import { fileTitle } from '@pawchestra/core/contract/file-title.ts';
 import type { PieceDetail, PieceList, PieceSummary } from '@pawchestra/core/contract/api.ts';
 import { LIMITS } from '@pawchestra/core/contract/api.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';

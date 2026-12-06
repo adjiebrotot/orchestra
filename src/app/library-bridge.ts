@@ -12,7 +12,7 @@ import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.t
 import { FEATURED_DEMO, isDemoId } from './demos.ts';
 import type { StageFile } from '@pawchestra/core/contract/demos.ts';
 import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, readScoreFile } from './file-rules.ts';
-import type { TitleLines } from './file-rules.ts';
+import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
 import { failureMessage, textMessage } from './messages.ts';
 import type { Message } from './messages.ts';
 import { REPOSITORY_URL, pageTitle } from './page-title.ts';
