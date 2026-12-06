@@ -5,15 +5,14 @@ import type { Placement, SeatGroup } from './groups.ts';
 import { backRowsOf, CHAMBER_ORDER, DESK_GROUPS, placementsOf, playersOfRow } from './groups.ts';
 import type { Instrument, Orchestra, Seat, SeatingPlan, SeatingRow } from './types.ts';
 
-/** One player of the orchestra, with its placement. The index is the index of its seat. */
 interface Player extends Placement {
+  /** The index of the seat. */
   readonly index: number;
   readonly partIndex: number;
   readonly playerIndex: number;
   readonly instrument: Instrument;
 }
 
-/** A row before the plan gives it a radius: its players from left to right. */
 interface RowDraft {
   readonly players: readonly Player[];
   readonly desk: number | null;
@@ -21,26 +20,24 @@ interface RowDraft {
   readonly center: Player | null;
 }
 
-/** The arc positions of the players of a row. */
 interface RowArcs {
-  /** The arc position of the middle of each player, in meters along the arc from 0°. */
+  /** The middle of each player, in meters along the arc from 0°. */
   readonly arcs: readonly number[];
   /** The largest distance of a row end from 0°, in meters along the arc. */
   readonly reach: number;
 }
 
-/** The rows of a plan and the seats of their players. */
 interface PlacedRows {
   readonly rows: readonly SeatingRow[];
   readonly seats: readonly Seat[];
 }
 
-/** The facing of a player that faces the audience (+z). */
+/** Facing the audience (+z). */
 const AUDIENCE_FACING = Math.PI;
 
 /**
- * The partner of a pianist in a recital: its distance from the middle of the case toward the tail
- * and toward the audience, in meters, and its turn from the audience to the pianist (25°).
+ * The partner of a pianist in a recital: the offset from the middle of the case toward the tail
+ * and toward the audience, in meters, and the turn from the audience to the pianist.
  */
 const RECITAL_PARTNER = {
   side: 0.45,
@@ -49,12 +46,8 @@ const RECITAL_PARTNER = {
 } as const;
 
 /**
- * Calculates where each player of an orchestra sits (design 4.2, seating plan). The plan uses the
- * standard room of each instrument ({@link SEAT_ROOM}). The scene then fits the real animals into
- * the same rows.
- *
- * @param orchestra The parts and their player counts.
- * @returns The plan: the form, the rows, one seat for each player, and the stage size.
+ * Calculates where each player sits (design 4.2) with the standard room ({@link SEAT_ROOM}). The
+ * scene then fits the real animals into the same rows.
  */
 export function planSeating(orchestra: Orchestra): SeatingPlan {
   const form = seatingFormOf(orchestra);
@@ -88,12 +81,6 @@ export function planSeating(orchestra: Orchestra): SeatingPlan {
   return { form, rows: placed.rows, seats, ...stageSizeOf(seats) };
 }
 
-/**
- * Lists the players of an orchestra with their placements.
- *
- * @param orchestra The parts.
- * @returns The players, in the order of the parts, then of the players.
- */
 function playersOf(orchestra: Orchestra): Player[] {
   const placements = placementsOf(orchestra);
   const players: Player[] = [];
@@ -111,12 +98,6 @@ function playersOf(orchestra: Orchestra): Player[] {
   return players;
 }
 
-/**
- * Gives the rows of an orchestra: the desk rows of the strings, then the back rows.
- *
- * @param players All players.
- * @returns The rows from the front. A row with no players is not in the list.
- */
 function orchestraRows(players: readonly Player[]): RowDraft[] {
   const inRows = players.filter((p) => p.area === 'row');
   const inGroup = (group: SeatGroup): Player[] => inRows.filter((p) => p.group === group);
@@ -139,15 +120,9 @@ function orchestraRows(players: readonly Player[]): RowDraft[] {
 }
 
 /**
- * Places rows on arcs around the podium center, from the front. A row is at least one row step
- * behind the row in front of it, and it moves back until its players fit in its arc with their
- * standard room. Each side of a desk row sits in the middle of its half of the arc: the violins on
- * the left, the violas and the cellos on the right. The players of another row sit next to each
- * other, in the middle of the arc, or around its center player at 0° ({@link backRowArcs}).
- *
- * @param drafts The rows, from the front.
- * @param halfSpan The largest angle of a player from the middle of the arc.
- * @returns The rows and the seats of their players.
+ * Places rows on arcs around the podium center, from the front. Each side of a desk row sits in
+ * the middle of its half of the arc; other rows pack around their center player at 0° or as a
+ * centered group.
  */
 function placeRows(drafts: readonly RowDraft[], halfSpan: number): PlacedRows {
   const rows: SeatingRow[] = [];
@@ -197,17 +172,7 @@ function placeRows(drafts: readonly RowDraft[], halfSpan: number): PlacedRows {
   return { rows, seats };
 }
 
-/**
- * Gives the arc positions of the players of a back row, in meters along the arc from 0°. The
- * players sit next to each other with their standard room. With a center player, it sits at 0°,
- * and the players at its left and at its right pack outward from it. Else the row is centered as
- * a group.
- *
- * @param players The players, from left to right.
- * @param center The player at 0°, or `null`.
- * @returns The arc position of the middle of each player, and the largest distance of a row end
- *   from 0°.
- */
+/** In meters along the arc from 0°. */
 function backRowArcs(players: readonly Player[], center: Player | null): RowArcs {
   const at = center ? players.indexOf(center) : -1;
   const arcs = players.map(() => 0);
@@ -239,17 +204,6 @@ function backRowArcs(players: readonly Player[], center: Player | null): RowArcs
   return { arcs, reach: Math.max(-left, right) };
 }
 
-/**
- * Seats players next to each other on an arc around the podium center. Each player takes the
- * standard room of its instrument along the arc, and the group is centered on an angle.
- *
- * @param players The players, from left to right.
- * @param row The index of the row, or `null` for a seat outside the rows.
- * @param riser The riser level.
- * @param radius The radius of the arc.
- * @param middle The angle of the middle of the group.
- * @returns The seats.
- */
 function arcSeats(
   players: readonly Player[],
   row: number | null,
@@ -266,16 +220,7 @@ function arcSeats(
   });
 }
 
-/**
- * Seats one player on an arc around the podium center. The player faces the podium center.
- *
- * @param player The player.
- * @param row The index of the row, or `null` for a seat outside the rows.
- * @param riser The riser level.
- * @param radius The radius of the arc.
- * @param angle The angle of the seat. 0 points to the back, and negative angles are on the left.
- * @returns The seat.
- */
+/** `angle` 0 points to the back (-z), and negative angles are on the left. */
 function seatOf(
   player: Player,
   row: number | null,
@@ -294,12 +239,6 @@ function seatOf(
   };
 }
 
-/**
- * Seats the soloists of an orchestra at the place of the soloist, at the front left of the podium.
- *
- * @param players All players.
- * @returns The seats of the soloists.
- */
 function soloistSeats(players: readonly Player[]): Seat[] {
   const [x, z] = SOLOIST.place;
   return players
@@ -315,16 +254,7 @@ function soloistSeats(players: readonly Player[]): Seat[] {
     }));
 }
 
-/**
- * Seats the choir on the risers behind the last row (design 4.5, seat geometry). The vocal
- * soloists stand alone on the lowest level. The singers use the fewest levels whose arcs hold
- * them, and a larger arc holds more singers. If even all levels do not hold them, the risers move
- * back.
- *
- * @param players All players.
- * @param radius The smallest radius of the lowest level.
- * @returns The seats of the singers.
- */
+/** Seats the choir on the risers behind `radius` (design 4.5). */
 function choirSeats(players: readonly Player[], radius: number): Seat[] {
   const soloists = players.filter((p) => p.area === 'vocal-soloist');
   const singers = players.filter((p) => p.area === 'choir');
@@ -364,14 +294,7 @@ function choirSeats(players: readonly Player[], radius: number): Seat[] {
   return levels.flatMap((level, k) => arcSeats(level, null, k + 1, levelRadius(base, k), 0));
 }
 
-/**
- * Seats a player alone or a recital at the middle of the stage, where the first row of an
- * orchestra sits. A pianist sits at the middle. The partner of a pianist stands in front of the
- * curved side of the case and turns to the pianist.
- *
- * @param players The players: one, or a pianist and a partner.
- * @returns The seats.
- */
+/** Seats a solo player or a recital at the middle of the stage. */
 function frontSeats(players: readonly Player[]): Seat[] {
   const z = -ROW_GEOMETRY.firstRowRadius;
   const hasPianist = players.length > 1 && players.some((p) => p.instrument === 'piano');
@@ -389,14 +312,6 @@ function frontSeats(players: readonly Player[]): Seat[] {
   });
 }
 
-/**
- * Calculates the stage that holds the seats: the podium center stands
- * `STAGE_ROOM.podiumFromFront` behind the front edge, and each seat keeps the margin from the
- * sides and the back.
- *
- * @param seats The seats.
- * @returns The width and the depth of the stage.
- */
 function stageSizeOf(seats: readonly Seat[]): Pick<SeatingPlan, 'stageWidth' | 'stageDepth'> {
   const { podiumFromFront, margin, smallest } = STAGE_ROOM;
   const side = Math.max(0, ...seats.map((s) => Math.abs(s.position[0])));
@@ -407,33 +322,14 @@ function stageSizeOf(seats: readonly Seat[]): Pick<SeatingPlan, 'stageWidth' | '
   };
 }
 
-/**
- * Gives the radius of a level of the choir risers.
- *
- * @param base The radius of the lowest level.
- * @param level The level, from 0 at the front.
- * @returns The radius.
- */
 function levelRadius(base: number, level: number): number {
   return base + CHOIR_RISER.depth * level;
 }
 
-/**
- * Gives the standard room of a player along its arc.
- *
- * @param player The player.
- * @returns The room, in meters.
- */
 function roomOfPlayer(player: Player): number {
   return player.area === 'vocal-soloist' ? CHOIR_RISER.soloistRoom : SEAT_ROOM[player.instrument];
 }
 
-/**
- * Adds up the standard room of players along their arc.
- *
- * @param players The players.
- * @returns The room, in meters.
- */
 function roomOf(players: readonly Player[]): number {
   return players.reduce((sum, p) => sum + roomOfPlayer(p), 0);
 }

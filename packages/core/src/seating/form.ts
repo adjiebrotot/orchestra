@@ -4,13 +4,9 @@ import type { Orchestra, SeatingForm } from './types.ts';
 export const CHAMBER_PLAYERS = 5;
 
 /**
- * Finds the form of a group (design 4.2). A group of at most {@link CHAMBER_PLAYERS} players has no
- * conductor, because a conductor for one pianist looks wrong. A group with no players keeps the
+ * Finds the form of a group (design 4.2). A group of at most {@link CHAMBER_PLAYERS} players has
+ * no conductor, because a conductor for one pianist looks wrong. A group with no players keeps the
  * conductor, so that the stage is not empty.
- *
- * @param orchestra The parts with their player counts.
- * @returns `solo` for one player, `recital` for a pianist with one partner, `chamber` for another
- *   group of at most 5 players, or `orchestra`.
  */
 export function seatingFormOf(orchestra: Orchestra): SeatingForm {
   let players = 0;

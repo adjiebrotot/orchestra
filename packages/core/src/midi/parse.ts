@@ -7,7 +7,7 @@ import type {
   MidiTrack,
 } from './types.ts';
 
-/** The largest file that the app reads: 4 MB (design 3.3). */
+/** Design 3.3. */
 export const MAX_FILE_BYTES = 4_000_000;
 
 /** An error inside the parser. `parseMidi()` returns its reason. */
@@ -21,16 +21,9 @@ class Refusal extends Error {
 }
 
 /**
- * Parses the bytes of a Standard MIDI File into tracks of events in ticks (design 3.1, 3.3).
- *
- * The parser reads running status, also after a meta event or a SysEx event. It removes SysEx
- * and the meta events that the app does not use. It skips chunks that are not MTrk, and the
- * bytes of a track after its end of track event.
- *
- * @param bytes The bytes of the file.
- * @returns The file, or the reason to refuse it: `too-large` for a file of more than
- *   {@link MAX_FILE_BYTES}, `format-2` for a valid file of format 2, and `not-midi` for a file
- *   that is not a valid Standard MIDI File or that uses SMPTE time division.
+ * Parses a Standard MIDI File into tracks of events in ticks (design 3.1, 3.3). It reads running
+ * status also after a meta event or a SysEx event, removes SysEx and unused meta events, and skips
+ * chunks that are not MTrk.
  */
 export function parseMidi(bytes: Uint8Array): MidiParseResult {
   if (bytes.length > MAX_FILE_BYTES) {
@@ -121,10 +114,6 @@ function readTrack(bytes: Uint8Array, start: number, end: number): MidiTrack {
   return { name: name ?? '', port: port ?? 0, endTick: endTick ?? tick, events };
 }
 
-/**
- * Reads a tempo event (FF 51) or a time signature event (FF 58). Other meta events, and a tempo
- * or a time signature with a value that is not valid, give no event.
- */
 function metaEvent(type: number, data: Uint8Array, tick: number): MidiEvent | undefined {
   if (type === 0x51 && data.length >= 3) {
     const microsecondsPerQuarter = ((data[0] ?? 0) << 16) | ((data[1] ?? 0) << 8) | (data[2] ?? 0);
@@ -189,7 +178,6 @@ class TrackReader {
     this.#pos += count;
   }
 
-  /** Reads the next `count` bytes. */
   take(count: number): Uint8Array {
     const start = this.#pos;
     this.skip(count);
@@ -205,7 +193,6 @@ class TrackReader {
     return value;
   }
 
-  /** Reads a variable-length quantity of at most 4 bytes. */
   variableLength(): number {
     let value = 0;
     for (let i = 0; i < 4; i += 1) {
@@ -230,11 +217,7 @@ const UTF8 = new TextDecoder('utf-8', { fatal: true });
  */
 const WINDOWS_1252 = new TextDecoder('windows-1252');
 
-/**
- * Decodes the text of a meta event. The SMF specification gives no encoding, so the parser
- * reads UTF-8, and Latin-1 (windows-1252, as in the WHATWG Encoding standard) for text that is
- * not valid UTF-8.
- */
+/** The Standard MIDI File specification gives no encoding, so the parser tries UTF-8 first. */
 function decodeText(data: Uint8Array): string {
   let text: string;
   try {
