@@ -232,7 +232,7 @@ joint goes to (0, 0.704, 0.029), and each ear joint to (±0.099, 0.884, 0.002) w
 (±0.1485, 0.722, 0.038). `make_config.py` writes these joints into the config. The weight rows do
 not change. The lids are made after the scale, so they fit the scaled balls.
 
-This is the head growth of `pnpm rig-mesh` (`headFactor`) with the factor 0.9. Thus the armature
+This is the head growth (`headFactor`) with the factor 0.9. Thus the armature
 has the property `headFactor` 0.9, the export writes it, and `pnpm body-module` measures H and the
 head center before the factor (design 4.4). H stays 0.41623 m, the head center moves 0.05 mm, and
 each hold in units of H keeps its place. The measures, with `scratch/beagle/head_measure.py` (the
