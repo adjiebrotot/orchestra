@@ -20,6 +20,7 @@ export interface SettingOption<T extends string> {
 
 export const SCENE_OPTIONS = [
   { value: 'hall', label: 'Concert hall' },
+  { value: 'wood-hall', label: 'Wood hall' },
   { value: 'christmas-town', label: 'Town' },
   { value: 'sunny-island', label: 'Island' },
 ] as const satisfies readonly SettingOption<SceneId>[];

@@ -19,9 +19,10 @@ import { HALL_FINISH, HALL_WOOD, hallRoom } from './hall.ts';
 import { hallCameraRoom } from './hall-interior.ts';
 import { slotLamps } from './hall-slots.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
+import { woodHallCameraRoom } from './wood-hall-room.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
-export const SCENE_IDS = ['hall', 'christmas-town', 'sunny-island'] as const;
+export const SCENE_IDS = ['hall', 'wood-hall', 'christmas-town', 'sunny-island'] as const;
 
 export type SceneId = (typeof SCENE_IDS)[number];
 
@@ -250,6 +251,29 @@ function nightValues(far = 0): DaylightValues {
   };
 }
 
+/**
+ * The look values of the wood hall (design 4.5, wood hall). Each other value of its look is the
+ * value of the concert hall, so the light on the players is the same in the two halls.
+ */
+export const WOOD_HALL_LOOK = {
+  clearColor: '#0d0a08',
+  /** In linear values. It lifts the walnut of the stage boards to a light maple. */
+  stageTint: [1.45, 1.6, 1.7],
+  /** In linear values. It makes the dark skirt read as the maple steps of the stage edge. */
+  stepTone: [3.6, 3.1, 2.5],
+  /** In linear values, before the phase. */
+  hazeColor: [0.3, 0.2, 0.12],
+  /** For each stage side of distance. Half of the haze of the concert hall, for a crisp room. */
+  hazeDensity: 0.25,
+  /** Relative to the concert hall. The light of this hall is calm and even. */
+  beamScale: 0.5,
+  floorGloss: 1.4,
+  /** In linear values. */
+  shadowTint: [0.012, 0.006, 0.003],
+  /** In display values. */
+  black: [0.07, 0.045, 0.028],
+} as const;
+
 const VENUES = {
   'christmas-town': {
     look: TOWN_LOOK,
@@ -272,7 +296,10 @@ export function lampsOf(scene: SceneId, stageSide: number): LampSet {
 
 /** `stageSide` is in meters (design 5.6). Returns `null` for a venue with no walls. */
 export function cameraRoomOf(scene: SceneId, stageSide: number): ShotRoom | null {
-  return scene === 'hall' ? hallCameraRoom(stageSide) : null;
+  if (scene === 'hall') {
+    return hallCameraRoom(stageSide);
+  }
+  return scene === 'wood-hall' ? woodHallCameraRoom(stageSide) : null;
 }
 
 /**
@@ -301,9 +328,10 @@ export function setVenueFrame(venue: Group, pixels: number, timeSec: number): vo
  * constant (design 4.5).
  */
 export function venueLookOf(scene: SceneId): VenueLook {
-  if (scene === 'hall') {
+  if (scene === 'hall' || scene === 'wood-hall') {
+    const wood = scene === 'wood-hall' ? WOOD_HALL_LOOK : null;
     return {
-      clearColor: CLEAR_COLOR,
+      clearColor: wood?.clearColor ?? CLEAR_COLOR,
       lights: {
         keyColor: KEY_LIGHT.color,
         keyIlluminance: KEY_LIGHT.illuminance,
@@ -315,21 +343,21 @@ export function venueLookOf(scene: SceneId): VenueLook {
         rimFloor: RIM_LIGHT.floor,
         lampPool: LAMP_POOL.level,
         keyContact: STAGE_BAKE.keyContact,
-        stageTint: HALL_WOOD.stageTint,
-        stepTone: HALL_WOOD.stepTone,
+        stageTint: wood?.stageTint ?? HALL_WOOD.stageTint,
+        stepTone: wood?.stepTone ?? HALL_WOOD.stepTone,
         fillSky: FILL.sky,
         fillGround: FILL.ground,
         fillIntensity: FILL.intensity,
       },
       beam: {
         color: BEAM_LOOK.ceiling.color,
-        strengthScale: 1,
+        strengthScale: wood?.beamScale ?? 1,
         floorFade: BEAM_LOOK.floorFade,
         growth: BEAM_LOOK.ceiling,
       },
       haze: {
-        color: HALL_AIR.hazeColor,
-        density: HALL_AIR.hazeDensity,
+        color: wood?.hazeColor ?? HALL_AIR.hazeColor,
+        density: wood?.hazeDensity ?? HALL_AIR.hazeDensity,
         forward: HALL_AIR.hazeForward,
         skyFade: 0,
         height: HALL_AIR.hazeHeight,
@@ -338,14 +366,14 @@ export function venueLookOf(scene: SceneId): VenueLook {
       environment: ENVIRONMENT,
       view: VENUE_VIEW,
       ...nightValues(),
-      floorGloss: HALL_FINISH.floorGloss,
+      floorGloss: wood?.floorGloss ?? HALL_FINISH.floorGloss,
       contactShade: HALL_FINISH.contactShade,
       backdrop: null,
       bloomStrength: POST_LOOK.bloomStrength,
       bloomDiffusion: HALL_AIR.diffusion,
-      shadowTint: HALL_AIR.shadowTint,
+      shadowTint: wood?.shadowTint ?? HALL_AIR.shadowTint,
       toe: HALL_AIR.toe,
-      black: HALL_AIR.black,
+      black: wood?.black ?? HALL_AIR.black,
       grain: POST_LOOK.grain,
     };
   }

@@ -67,6 +67,8 @@ import { hallStage } from './hall-stage.ts';
 import { updateSeeThrough } from './see-through.ts';
 import type * as TownModule from './christmas-town.ts';
 import type * as IslandModule from './island.ts';
+import type * as WoodHallModule from './wood-hall.ts';
+import { woodHallBox } from './wood-hall-room.ts';
 import { DEFAULT_SCENE, cameraRoomOf, lampsOf, setVenueFrame, venueLookOf } from './venue.ts';
 import type { SceneId, VenueLook } from './venue.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
@@ -459,6 +461,11 @@ export class StageScene {
    */
   #island: typeof IslandModule | null = null;
   /**
+   * The module of the wood hall, which loads when a layout first needs it, so that the first
+   * download does not hold it (design 7.2).
+   */
+  #woodHall: typeof WoodHallModule | null = null;
+  /**
    * The PMREM generator of the environment and of the captures. It keeps its materials, so each
    * capture compiles no program again (design 7.2).
    */
@@ -578,6 +585,10 @@ export class StageScene {
       const island = yield* this.#islandSteps();
       hall = yield* island.createSunnyIslandSteps(layout.stageSide);
       stageStyle = island.ISLAND_STAGE;
+    } else if (venue === 'wood-hall') {
+      const woodHall = yield* this.#woodHallSteps();
+      hall = yield* woodHall.createWoodHallSteps(layout.stageSide);
+      stageStyle = woodHall.woodHallStage(layout.stageSide);
     } else {
       hall = yield* createHallSteps(layout.stageSide);
       stageStyle = hallStage(layout.stageSide);
@@ -925,6 +936,18 @@ export class StageScene {
       throw new Error('The module of the sunny island did not load.');
     }
     return this.#island;
+  }
+
+  *#woodHallSteps(): Steps<typeof WoodHallModule> {
+    if (!this.#woodHall) {
+      yield import('./wood-hall.ts').then((module) => {
+        this.#woodHall = module;
+      });
+    }
+    if (!this.#woodHall) {
+      throw new Error('The module of the wood hall did not load.');
+    }
+    return this.#woodHall;
   }
 
   /**
@@ -1441,6 +1464,9 @@ export class StageScene {
       height: haze.height,
       reach: haze.reach,
     };
+    if (view.venue === 'wood-hall') {
+      return { ...frame, shell: woodHallBox(view.stageSide) };
+    }
     return view.venue === 'hall' ? { ...frame, shell: hallShell(view.stageSide) } : frame;
   }
 

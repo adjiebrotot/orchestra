@@ -13,6 +13,7 @@ export interface VenueChange {
 /** The 1280 × 800 px pictures in `public/scenes/postcards/` (`pnpm scene-pictures`, design 2.8). */
 const POSTCARD_PICTURES: Readonly<Record<SceneId, string>> = {
   hall: 'scenes/postcards/hall.webp',
+  'wood-hall': 'scenes/postcards/wood-hall.webp',
   'christmas-town': 'scenes/postcards/christmas-town.webp',
   'sunny-island': 'scenes/postcards/sunny-island.webp',
 };

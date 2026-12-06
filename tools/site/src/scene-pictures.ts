@@ -45,6 +45,7 @@ interface VenueShot {
 const VENUES: readonly VenueShot[] = [
   { id: 'christmas-town', label: 'Town', crop: [640, 400, 230, 0] },
   { id: 'hall', label: 'Concert hall', crop: [832, 520, 129, 0] },
+  { id: 'wood-hall', label: 'Wood hall', crop: [832, 520, 129, 0] },
   { id: 'sunny-island', label: 'Island', crop: [608, 380, 600, 0] },
 ];
 

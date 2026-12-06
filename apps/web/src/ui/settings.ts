@@ -22,6 +22,7 @@ import { createButton, createElement, setAttribute, setText } from './dom.ts';
 /** The 192 × 120 px venue previews in `public/scenes/` (design 2.8). */
 export const SCENE_PICTURES: Readonly<Record<SceneId, string>> = {
   hall: 'scenes/hall.webp',
+  'wood-hall': 'scenes/wood-hall.webp',
   'christmas-town': 'scenes/christmas-town.webp',
   'sunny-island': 'scenes/sunny-island.webp',
 };
