@@ -767,20 +767,24 @@ hold for all of them:
   it at the haunch (`chair.front`).
 - The rig writes the seat of its config into the extras of the asset (`seat`, `SeatExtras` below),
   and the export fits the seat of the app to it.
-- The sit lowers the underside of the haunch onto the seat, most at the back of the haunch, and
-  less with the height. A tail ball stays on its bone, so the faces under it stretch into a
-  column. So the ball moves down with the mean drop of the ring of the haunch around it
-  (`sit.carryTail`). The ring drops by different amounts, so the haunch near the ball also moves
-  with the ball, with a share that falls to 0 over a band (`sit.tailSpread`). The change of the
-  drop then spreads over several faces, and the ball keeps its round form.
+- The sit lowers the underside of the haunch onto the seat. A tail ball moves down with the mean
+  drop of the ring of the haunch around it (`sit.carryTail`), and the haunch near the ball moves
+  with it by a share that falls to 0 over a band (`sit.tailSpread`), so the ball keeps its round
+  form.
 - A hand chain has no sit step of the rig config. The seat top is the lowest body point over the
-  seat, often the thigh underside, so a round haunch hangs over the seat with a gap. The key
-  `bind_sit` of the cat and the pig chains (`sit_move()` of `tools/rig/blender/bind_edit.py`, `sit` of
-  `params.json`) moves the haunch underside behind the hip joints down onto the plane of the thigh
-  underside. The seat height does not change. Each slice across the seat moves as one (`across`),
-  so the cross section of the haunch keeps its round form. Reason: a drop of each point to its
-  own lowest neighbor made the haunch a box with steep sides, and on a coarse mesh its edge showed
-  as teeth.
+  seat, so a round haunch can hang over the seat with a gap. A key `bind_sit` (`sit_move()` of
+  `tools/rig/blender/bind_edit.py`, `sit` of `params.json`) then moves the haunch underside behind
+  the hip joints down onto the plane of the thigh underside, and the seat height does not change.
+  Each slice across the seat moves as one (`across`), so the cross section of the haunch keeps its
+  round form.
+- A seated bind of a round belly can take a key `bind_belly`, which relaxes the belly that the
+  seated thighs pull back into a ridge. The key fades out under the arms, so that the upper arms
+  keep their room.
+- A seated body keeps the legs of its mesh, and its chair fits them. It sits as a real player
+  does: the thighs slope a little down, the seat carries most of each thigh, and the shins stand
+  near vertical. A body with a wide haunch takes a wider chair (`seatWidth`), and a body with a
+  round back takes more room behind the back (`backRoom`). A long tail hangs behind the chair
+  (4.4, simple route).
 - The polar bear is the largest player, as a real polar bear is larger than the other animals of
   the cast. The piano grows only a little with it (`PIANO_SCALE`), because a larger piano hides
   the players behind it. It stands on longer legs (`PIANO_LIFT`) with its lid on the short prop
@@ -788,81 +792,21 @@ hold for all of them:
   bear needs, and the faces of the players behind it show over the lid.
 - The polar bear sits on a bench that fits its haunch and legs (`benchFitOf()`), as a real
   pianist sits on the front half of the bench: the whole haunch sits on the seat, the thighs slope
-  a little down from the hips to the knees, the knees open past 90°, the shins stand near
-  vertical, and the feet stand flat. Its legs keep the length of the mesh, so the body keeps the
-  part ratios of the mesh, and only the slope of the thighs in the bind sets the height of the
-  bench. The thighs slope down at most about 25°. Reason: thighs that slope further down put the
-  haunch on the front edge of the bench, and the bear looks as if it stands up. A smaller slope
-  lowers the hips, and below about 25° the thighs set the seat top in place of the haunch. The
-  bench reaches back from the front edge of its fit to at least `PIANO_BENCH.bodyDepth`, so the
-  round haunch sits on the bench with a little room behind it. The deer sits on the stool of the
-  harp.
-- The wider haunch of the cat sits on a wider chair (`seatWidth`), and its tail lies curled on
-  the seat around the left side of the haunch (`bind.tailCurl` of the rig config). The rabbit
-  sits with more room behind the back (`backRoom`), so that its back keeps off the chair back.
-- The Tripo rabbit of `tripo-hand/` keeps the legs of its mesh, and its chair fits them
-  (`Body.seatHeight`). It sits as a real
-  violinist does: the thighs of its bind slope a little down, and the seat of its rig ends where
-  the calves start to go below the thighs. So the seat carries most of each thigh, its front edge
-  is a little behind the knees, and the back of the pelvis is near the chair back. Reason: with
-  the steep thighs of the bind rules, only the haunch could sit on the seat. The shins stand
-  nearly vertical and the heels are a little up, with the toes on the floor, so that the seat is
-  near the seat of the cat. Reason: with flat feet, the chair read too low.
-- The Tripo pig keeps the short legs of its mesh. Its bind keeps the foot turn of the source, so
-  each sole lies flat on the floor, and its shins stay vertical. The front edge of the seat is
-  near the knees, so that more of each thigh lies on the seat. Reason: the hoof is one part with
-  no toe bend, so a bind with the heel up tilted the whole hoof onto its front tip, with the heel
-  above the floor. Its round back reaches further back than the haunch and sets the chair depth,
-  so the haunch sits on the front half of the seat.
-- The Tripo panda keeps the short, thick legs of its mesh, and its bind keeps the leg turns of the
-  panda of the old mesh: the thighs slope down and the shins stand vertical, with flat feet. So
-  its chair is low, and the front edge of the seat lies about one shin radius behind the knees,
-  so that no shin lies over the seat. Its round haunch is wider than the chair of the app, so it
-  sits on a wider chair (`seatWidth`), and the chair is deep enough that its round tail lies in
-  front of the chair back. Reason: steeper thighs or raised heels add little height under the
-  round haunch, and the seat height and the chair size move no player of the layout (4.5). The
-  larger body of the Tripo panda at the same H moves the players of the four demos with
-  trombones.
-- The seated bind of the Tripo panda and of the Tripo polar bear has a key `bind_belly`. On the
-  panda, it moves the belly half way to the form that the trunk bones alone give, from the lower
-  belly over the thigh tops up to below the arms, and relaxes the lap rows. Reason: bone heat gives
-  the thighs shares far up the belly and the flanks, and the seated thighs pulled the belly back
-  into a hard ridge from each armpit to the knee, a dark band across the belly, and a groove with
-  a black line at the lap. The key fades out under the arms, so that the upper arms keep their
-  room. The standing soloist keeps the form of the source.
-- The seated bind of the Tripo fox has a key `bind_sit`. It puts the underside of the haunch
-  behind the hip joints onto the plane of the thigh underside, so that the thighs and the haunch
-  sit on one seat plane, and the hip joints stand about 0.3 H over the seat, as on the cat, the
-  pig, and the wolf. Reason: a small knob of the source at the back of the haunch was the lowest
-  point over the seat, so the seat top went under it, and the thighs and the haunch floated over
-  the seat as in a squat. The root of its tail turns up a little (`bind.tailBind`), so that the
-  tail clears the back edge of the higher seat and the feet, in place of the tail tip, stand on
-  the floor. A key `bind_tailroot` gives the root the bind of a turn about the top of its slanted
-  root loop, inside the footprint boxes of the bind. Reason: the turn about the middle of the loop
-  pushed the top of the root into the back and folded the skin, and a moved tail bone changed the
-  footprint, so the layout moved other players. The fox thus sits a little lower, and its tail reaches a little farther back, so the
-  layout (4.5) moves players in most demos.
-- The Tripo fawn keeps the long legs of its mesh, with flat hooves, on the stool of the old deer
-  (`seatWidth`). Its shins lean 35° forward, so that the seat is lower. Its short tail hangs behind
-  the back edge of the seat. Reason: with vertical shins, the higher seat moved players of the
-  layout, and the hooves reached fewer strings.
-- The mouse, the beaver, and the monkey have no chair (`noChair`). Each keeps its seated pose at
-  the seat height of its legs, with its feet on the floor. The Tripo mouse and the Tripo beaver
-  bind standing on the legs of their sources, and the seat top is the lowest point of the body
-  between the legs, behind the shins (the crotch of the mouse). The monkey stands erect, as a brass
-  player does: its hips stand over its feet, its knees bend a little, and its shoulders stay over
-  its hips. Its center of mass thus stays over the middle of its soles. As a soloist, it keeps
-  this stance, because the straight legs of its sheet put the center of mass off the middle.
-  It plays a smaller trumpet (`trumpetScale`), and in the play its spine turns a little back and
-  its head stays upright (5.3), so the head stays over the chest and the hips. Reason: with the
-  trumpet of the app, the arms reach the valves only with the trumpet far below the level, and
-  its bell went behind the music stand.
+  a little down from the hips to the knees, the shins stand near vertical, and the feet stand
+  flat. Only the slope of the thighs in the bind sets the height of the bench. The thighs slope
+  down at most about 25°, because a steeper slope puts the haunch on the front edge of the bench,
+  and the bear looks as if it stands up. The bench reaches back from the front edge of its fit to
+  at least `PIANO_BENCH.bodyDepth`. The deer sits on the stool of the harp.
+- The mouse, the beaver, and the monkey have no chair (`noChair`). Each binds standing on the legs
+  of its source, and its seat top is the lowest point of the body between the legs. The monkey
+  stands erect, as a brass player does: its hips stand over its feet, its knees bend a little, and
+  its shoulders stay over its hips, so its center of mass stays over the middle of its soles. It
+  plays a smaller trumpet (`trumpetScale`), and its head stays upright (5.3), because with the
+  trumpet of the app its arms reached the valves only with the trumpet far below the level.
 - The hippo, the elephant, the badger, the rhino, and the penguin stand to play, in the standing
-  pose of their meshes. The seat of the Tripo badger is the crotch between its legs
-  (`seatWidth`), and the app builds no chair under it. The rhino stands as a real tubist on a strap does. The Tripo elephant
-  binds standing on the straight legs of its source, as the Tripo monkey, and keeps this stance
-  at its timpani. Its center of mass then lies over the middle of its soles. Its seat height is
-  the height of the back of its haunch over the floor, and the app builds no chair under it.
+  pose of their meshes. The seat height of the badger and of the elephant is a point of the body
+  between or behind the legs, and the app builds no chair under it. The rhino stands as a real
+  tubist on a strap does.
 - A seated body that also stands as a soloist (`soloist` of `ANIMALS`) keeps the leg shapes of
   its sheet pose (`standingBody()` of `models/body-rig.ts`).
 
@@ -906,14 +850,13 @@ interface SeatExtras {
   forearm up to `PAW_TURN`, because the skin bends well only near its clips. A pose can give a
   paw its own turn (`pawTurnL`, `pawTurnR`, `pawBendR`). Each shape takes its weight from the pose
   alone (`raiseWeight()`), so the rule of stateless poses holds.
-- **Render.** The fur gets smooth normals within the crease angle of the body (`crease` of
-  `ANIMALS`, `bodyNormals()`). A body can take its own angle, such as 180° for a Tripo body
-  that shows the smooth shading of its source. The other bodies share one angle. A body can also
-  blend its face colors (`colorBlend`), and no body of the app takes it. The colors hold the baked occlusion of the rig.
-  A corrective shape changes the normals of the corners near its moved vertices only, so
-  `bodyCorrectiveNormalsSteps()` calculates these corners again for each shape, and no other.
-- **Bind mesh.** `buildBody()` gives the mesh in the bind pose of the player, with two
-  bones for each corner, for the footprints, the budgets, and the tests.
+- **Render.** The fur gets smooth normals within the crease angle of the body (`crease`,
+  `bodyNormals()`). A body can also blend its face colors (`colorBlend`), and no body of the app
+  takes it. The colors hold the baked occlusion of the rig. A corrective shape changes the normals
+  of the corners near its moved vertices only, so `bodyCorrectiveNormalsSteps()` calculates these
+  corners again for each shape, and no other.
+- **Bind mesh.** `buildBody()` gives the mesh in the bind pose of the player, with two bones for
+  each corner, for the footprints, the budgets, and the tests.
 - **Recast role.** A role tool tests a body in a role that is not its own with a recast role
   `<role>@<species>` (`recastScene()` of `pose/test-scene.ts`). The species takes the seats and
   the instrument of the role in the test scenes only, and the cast of the app does not change.
