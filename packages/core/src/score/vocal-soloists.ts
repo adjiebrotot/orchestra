@@ -1,28 +1,16 @@
 import type { SoloNote, SoloSeat } from './soloist.ts';
 
-/**
- * The values of the rule for the vocal soloists (design 3.8): the solo singers of a choral work,
- * such as the four soloists of the Ode to Joy, on their own channel beside the choir.
- */
+/** Thresholds for detecting vocal soloists beside a choir (design 3.8). */
 const VOCAL_SOLOISTS_RULE = {
-  /** The step at which the rule reads the notes, in seconds. */
+  /** In seconds. */
   stepSec: 0.1,
-  /** The seat has at most this many voices: the soprano, the alto, the tenor, and the bass. */
   voices: 4,
-  /** It sings with no other choir seat in this part of its sounding time or more. */
+  /** Minimum share of sounding time with no other choir seat sounding. */
   alone: 0.75,
-  /** One voice sings alone in this part of its sounding time or more, as in a recitative. */
+  /** Minimum share of sounding time with a single voice singing alone. */
   solo: 0.3,
 } as const;
 
-/**
- * Counts the notes of each seat that sound at each step of 0.1 s.
- *
- * @param seats The seats.
- * @param notes The notes of the seats.
- * @param steps The number of steps.
- * @returns One count for each seat and step.
- */
 function countsOf(
   seats: readonly SoloSeat[],
   notes: readonly SoloNote[],
@@ -44,16 +32,8 @@ function countsOf(
 }
 
 /**
- * Finds the vocal soloists of a score (design 3.8): the one choir seat beside another choir seat
- * that has at most four voices, sings with no other choir seat in 0.75 of its time, and has one
- * voice alone in 0.3 of its time. With no such rule, the channel of the soloists of the Ode to
- * Joy sings as 8 penguins in the choir row. The soloists get one singer for each voice, and they
- * stand in front of the choir (4.5).
- *
- * @param seats The seats, with the player counts of the size rule and their voices.
- * @param notes The notes of the seats.
- * @param durationSec The time of the last note-off.
- * @returns The index of the seat, or `null` if no seat or more than one seat passes.
+ * Finds the one choir seat of the vocal soloists, or `null` (design 3.8, 4.5). Without this rule,
+ * the soloists of Ode to Joy would sing as 8 penguins in the choir row.
  */
 export function findVocalSoloists(
   seats: readonly SoloSeat[],

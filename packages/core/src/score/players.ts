@@ -8,24 +8,18 @@ import { findVocalSoloists } from './vocal-soloists.ts';
 import type { Note, Timeline } from './timeline.ts';
 import type { PlayerNote, Seat, SectionId, SectionSize } from './types.ts';
 
-/** The seats with their player counts, and the notes of each player (design 3.8). */
+/** Design 3.8. */
 export interface PlayerAssignment {
-  /** The result of the rule for an orchestral file (3.8). The section size setting has no effect. */
+  /** Independent of the section size setting. */
   readonly orchestral: boolean;
-  /** The seat of the soloist (3.8), or `null`. The soloist has one player. */
   readonly soloist: number | null;
-  /** The choir seat of the vocal soloists (3.8), or `null`. It has one singer for each voice. */
   readonly vocalSoloists: number | null;
-  /** The seats of the {@link Seating}, in the same order, with their player counts. */
   readonly seats: readonly Seat[];
-  /**
-   * Sorted by `startSec`. A note gives one player note for each of its players. The notes of the
-   * sound-only seat give none.
-   */
+  /** Sorted by `startSec`; sound-only notes give none. */
   readonly notes: readonly PlayerNote[];
 }
 
-/** The most players for one seat (design 3.8). The other sections have one player. */
+/** The most players for one seat (design 3.8). Other sections have one player. */
 const CAPS: ReadonlyMap<SectionId, number> = new Map<SectionId, number>([
   ['violin', 6],
   ['viola', 4],
@@ -42,7 +36,7 @@ const CAPS: ReadonlyMap<SectionId, number> = new Map<SectionId, number>([
   ['choir', 8],
 ]);
 
-/** The base section sizes of the strings and the choir in an orchestral file (design 3.8). */
+/** Base section sizes in an orchestral file (design 3.8). */
 const BASE_SIZES: ReadonlyMap<SectionId, number> = new Map<SectionId, number>([
   ['violin', 4],
   ['viola', 3],
@@ -51,10 +45,7 @@ const BASE_SIZES: ReadonlyMap<SectionId, number> = new Map<SectionId, number>([
   ['choir', 8],
 ]);
 
-/**
- * The sections whose seats make a file orchestral (design 3.8). A timpani seat counts only with
- * real timpani (see {@link hasTimpani}).
- */
+/** Sections that make a file orchestral; timpani counts only via {@link hasTimpani} (design 3.8). */
 const ORCHESTRAL_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>([
   'flute',
   'oboe',
@@ -66,43 +57,20 @@ const ORCHESTRAL_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>([
   'tuba',
 ]);
 
-/** The melodic program of the timpani (design 3.5). */
 const TIMPANI_PROGRAM = 47;
 
-/** The programs that make a file orchestral: the ensembles and the contrabass (design 3.8). */
+/** Ensembles and contrabass (design 3.8). */
 const ORCHESTRAL_PROGRAMS: ReadonlySet<number> = new Set([43, 44, 45, 48, 49, 50, 51]);
 
-/** The most players in the scene. The conductor is not a player (design 3.8). */
+/** Excludes the conductor (design 3.8). */
 const MAX_PLAYERS = 60;
 
-/**
- * The longest overlap of two notes that one player can play. A note that ends at most this long
- * after the start of a later note does not sound together with it. Such an overlap is a legato
- * or a grace note.
- */
+/** Overlaps up to this length, in seconds, count as legato or a grace note rather than a chord. */
 const OVERLAP_SEC = 0.05;
 
-/** The way a seat gives its notes to its players. */
-type Allocation =
-  /** One player plays all notes: the piano, the harp, the timpani, and the mallets. */
-  | 'single'
-  /** One player for each key group of a rhythm channel. */
-  | 'drums'
-  /** One player for each simultaneous note. */
-  | 'parts'
-  /** All players play each note, and a chord divides them (divisi). */
-  | 'divisi'
-  /** No players: the sound-only seat. */
-  | 'none';
+type Allocation = 'single' | 'drums' | 'parts' | 'divisi' | 'none';
 
-/**
- * Gives each seat its player count and each note its players, in steps (design 3.8, 7.2).
- *
- * @param timeline The notes of the file.
- * @param seating The seats and the seat of each note, from `assignSeats()`.
- * @param sectionSize The value of the setting "Section size" (2.8, 3.8).
- * @returns The steps, which return the seats with their player counts and the player notes.
- */
+/** Gives each seat its player count and each note its players, in steps (design 3.8, 7.2). */
 export function* assignPlayersSteps(
   timeline: Timeline,
   seating: Seating,
@@ -175,12 +143,7 @@ export function* assignPlayersSteps(
   };
 }
 
-/**
- * Applies the rule for an orchestral file (design 3.8). A file is orchestral if it has a
- * woodwind, brass, or timpani seat. It is also orchestral if a note of a melodic channel uses an
- * ensemble program (44, 45, 48 to 51) or the contrabass (43). The toms of a GM1 kit go to the
- * timpani seat, but they do not make a file orchestral.
- */
+/** GM1 toms map to the timpani seat, but do not make a file orchestral (design 3.8). */
 function isOrchestral(notes: readonly Note[], seats: readonly SeatPlan[]): boolean {
   return (
     seats.some((seat) => ORCHESTRAL_SECTIONS.has(seat.section) || hasTimpani(seat)) ||
@@ -188,7 +151,6 @@ function isOrchestral(notes: readonly Note[], seats: readonly SeatPlan[]): boole
   );
 }
 
-/** Finds if a seat is a timpani seat with program 47 or with the Orchestra kit (design 3.8). */
 function hasTimpani(seat: SeatPlan): boolean {
   return (
     seat.section === 'timpani' &&
@@ -196,19 +158,14 @@ function hasTimpani(seat: SeatPlan): boolean {
   );
 }
 
-/** A seat and the player counts that the rules of design 3.8 give it. */
 interface SeatCount {
   readonly section: SectionId;
   readonly allocation: Allocation;
-  /** The player count before the removal above 60 players. */
   readonly count: number;
-  /** The count that "One per part" gives. The removal of string players stops there first. */
   readonly onePerPart: number;
-  /** The key groups of a rhythm channel that the seat uses, in the order of design 3.8. */
   readonly parts: readonly PercussionPart[];
 }
 
-/** Finds the allocation and the player count of a seat (design 3.8). */
 function planSeat(
   seat: SeatPlan,
   notes: readonly Note[],
@@ -240,20 +197,12 @@ function planSeat(
   return { ...base, allocation: 'parts', count: onePerPart, onePerPart };
 }
 
-/** Finds the percussion player of a note of a rhythm channel (design 3.6). */
 function notePart(note: Note | undefined): PercussionPart {
   const part = note ? drumPart(note.program, note.pitch) : 'small-percussion';
   return part === 'timpani' ? 'small-percussion' : part;
 }
 
-/**
- * Removes players until the total is at most 60 (design 3.8). First, one player goes from the
- * largest string or choir seat, again and again, down to the size that "One per part" gives.
- * Then one player goes from the largest other seat. Of two seats with the same count, the later
- * seat loses the player. A seat always keeps at least one player.
- *
- * @returns The final player count of each seat.
- */
+/** Trims players down to {@link MAX_PLAYERS}, preferring the later seat on ties (design 3.8). */
 function removePlayers(plans: readonly SeatCount[]): number[] {
   const counts = plans.map((plan) => plan.count);
   let total = counts.reduce((sum, count) => sum + count, 0);
@@ -281,11 +230,6 @@ function removePlayers(plans: readonly SeatCount[]): number[] {
   return counts;
 }
 
-/**
- * Finds the most notes of a seat that sound together. A note that ends at most
- * {@link OVERLAP_SEC} after a later start does not count at that start. An earlier note that
- * sounds at the start of the first note of a chord counts for all notes of the chord.
- */
 function polyphony(notes: readonly Note[], indices: readonly number[]): number {
   let most = 0;
   for (const { chord, sounding } of chords(notes, indices)) {
@@ -294,19 +238,12 @@ function polyphony(notes: readonly Note[], indices: readonly number[]): number {
   return most;
 }
 
-/** The notes of a seat that start together, and the earlier notes that still sound. */
 interface Chord {
   readonly chord: readonly number[];
-  /** The earlier notes that sound at the start of the first note of the chord. */
   readonly sounding: readonly number[];
 }
 
-/**
- * Lists the chords of a seat. A note joins the current chord if it starts at the same time as
- * the first note of the chord. It also joins if it starts at most {@link OVERLAP_SEC} after
- * that note, and each note of the chord ends more than {@link OVERLAP_SEC} after its start. At
- * each chord, it also gives the earlier notes that still sound, by the same rule.
- */
+/** Groups notes within {@link OVERLAP_SEC} into chords alongside earlier still-sounding notes. */
 function* chords(notes: readonly Note[], indices: readonly number[]): Generator<Chord> {
   let sounding: number[] = [];
   let n = 0;
@@ -323,7 +260,6 @@ function* chords(notes: readonly Note[], indices: readonly number[]): Generator<
   }
 }
 
-/** Finds if a note joins a chord that starts at `startSec` (see {@link chords}). */
 function joins(
   notes: readonly Note[],
   chord: readonly number[],
@@ -340,15 +276,6 @@ function joins(
   );
 }
 
-/**
- * Gives each note of a seat its players (design 3.8).
- *
- * @param plan The allocation of the seat.
- * @param notes All notes of the file.
- * @param indices The indices of the notes of the seat, sorted by start.
- * @param count The final player count of the seat.
- * @returns The players of each note of the seat, as `[note index, players]` pairs.
- */
 function playersOf(
   plan: SeatCount,
   notes: readonly Note[],
@@ -394,17 +321,11 @@ function playersOf(
   return result;
 }
 
-/** Sorts note indices by pitch, highest first. Notes of one pitch keep their order. */
 function byPitch(notes: readonly Note[], indices: readonly number[]): number[] {
   return indices.toSorted((a, b) => (notes[b]?.pitch ?? 0) - (notes[a]?.pitch ?? 0));
 }
 
-/**
- * Finds the player of the note of one rank in a chord, for one player for each part. The highest
- * note goes to player 0, so each player keeps a stable pitch range. If that player still plays
- * an earlier note, the note takes the nearest free player, the higher one at the same distance.
- * With no free player, it takes the player of its rank in a chord of more notes than players.
- */
+/** Picks the player nearest to `rank` that is not in `busy`, preferring the higher player on ties. */
 function freePlayer(
   rank: number,
   notes: number,
@@ -422,12 +343,7 @@ function freePlayer(
   return wanted;
 }
 
-/**
- * Finds the players of the note of one rank in a chord, for divisi (design 3.8). All players
- * play one note. A chord divides the players across the notes, highest note first: the first
- * notes get one more player when the division leaves some. With more notes than players, a
- * player takes several notes (a double stop), highest notes first.
- */
+/** Divides `players` across `notes` for divisi, highest note first (design 3.8). */
 function divide(rank: number, notes: number, players: number): number[] {
   if (notes > players) {
     return [Math.floor((rank * players) / notes)];

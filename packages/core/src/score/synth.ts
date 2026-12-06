@@ -5,16 +5,7 @@ import type { ScorePreset, SynthEvent } from './types.ts';
 /** The bank of the drum kits in the preset list and in the split SoundFont (design 3.2, 6.2). */
 export const DRUM_KIT_BANK = 128;
 
-/**
- * Makes the events for the synth from the timeline (design 3.2). The timeline has no SysEx, and
- * it reads a note on with velocity 0 as a note off. The events keep the order of the timeline,
- * which is the order of the synth for events at the same time.
- *
- * @param timeline The channel events of the file in song seconds.
- * @param noteSeats The seat of each note of `timeline.notes`, from `assignSeats()`.
- * @returns The events, sorted by time. A note on or a note off has the seat of its note, also in
- *   the sound-only seat. Each other event has the seat index -1.
- */
+/** Maps timeline events to synth events, preserving order (design 3.2). Non-note events get seat -1. */
 export function buildSynthEvents(timeline: Timeline, noteSeats: readonly number[]): SynthEvent[] {
   return timeline.events.map((event) => ({
     timeSec: event.timeSec,
@@ -26,14 +17,7 @@ export function buildSynthEvents(timeline: Timeline, noteSeats: readonly number[
   }));
 }
 
-/**
- * Lists the presets that the notes of a file play, in the order of first use (design 3.2). A
- * melodic note uses the bank of its channel at its program change. A note of a rhythm channel
- * uses its drum kit in bank 128.
- *
- * @param notes The notes of the file.
- * @returns Each preset one time.
- */
+/** Lists each used preset once, in the order of first use (design 3.2). */
 export function listPresets(notes: readonly Note[]): ScorePreset[] {
   const presets = new Map<number, ScorePreset>();
   for (const note of notes) {

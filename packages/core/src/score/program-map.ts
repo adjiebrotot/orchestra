@@ -1,25 +1,16 @@
 import type { SectionId, Technique } from './types.ts';
 
-/**
- * The place of a melodic program in the orchestra (design 3.5). A program has a fixed section,
- * or it divides its notes by pitch across the string sections or the brass sections. The
- * programs 44 and 45 take the section of their channel (`channel`).
- */
+/** The orchestra placement of a melodic GM program (design 3.5); 44 and 45 follow their channel. */
 export type ProgramPlace =
   | { readonly kind: 'section'; readonly section: SectionId }
   | { readonly kind: 'divided'; readonly bands: PitchBands }
   | { readonly kind: 'channel' };
 
-/** The pitch bands of a program that divides its notes by pitch (design 3.5). */
 type PitchBands = 'strings' | 'brass';
 
-/** A pitch band: the lowest key of the band and its section. */
 type Band = readonly [lowestKey: number, section: SectionId];
 
-/**
- * The bands of the string sections, from the highest section down. Each boundary is the lowest
- * note of the higher instrument.
- */
+/** Highest section first; each boundary is the lowest key of the higher instrument. */
 const STRING_BANDS: readonly Band[] = [
   [55, 'violin'],
   [48, 'viola'],
@@ -27,7 +18,6 @@ const STRING_BANDS: readonly Band[] = [
   [0, 'contrabass'],
 ];
 
-/** The bands of the brass sections, from the highest section down. */
 const BRASS_BANDS: readonly Band[] = [
   [65, 'trumpet'],
   [53, 'horn'],
@@ -35,7 +25,7 @@ const BRASS_BANDS: readonly Band[] = [
   [0, 'tuba'],
 ];
 
-/** The ranges of GM programs, as `[first, last, section]`, from the table of design 3.5. */
+/** Inclusive GM program ranges (design 3.5). */
 const SECTIONS: readonly (readonly [first: number, last: number, section: SectionId])[] = [
   [0, 8, 'piano'],
   [16, 23, 'piano'],
@@ -70,13 +60,7 @@ const SECTIONS: readonly (readonly [first: number, last: number, section: Sectio
   [120, 127, 'sound-only'],
 ];
 
-/**
- * Finds the place of a melodic program in the orchestra (design 3.5).
- *
- * @param program The GM program, 0 to 127.
- * @returns The fixed section, the pitch bands of a program that divides by pitch, or `channel`
- *   for the programs 44 and 45.
- */
+/** Design 3.5. `program` is 0 to 127. */
 export function programPlace(program: number): ProgramPlace {
   if (program === 44 || program === 45) {
     return { kind: 'channel' };
@@ -91,13 +75,7 @@ export function programPlace(program: number): ProgramPlace {
   return { kind: 'section', section: range?.[2] ?? 'sound-only' };
 }
 
-/**
- * Finds the section of a note of a program that divides by pitch (design 3.5).
- *
- * @param bands The pitch bands of the program.
- * @param pitch The MIDI key, 0 to 127.
- * @returns The section of the band that holds the key.
- */
+/** Design 3.5. `pitch` is 0 to 127. */
 export function sectionByPitch(bands: PitchBands, pitch: number): SectionId {
   const list = bands === 'strings' ? STRING_BANDS : BRASS_BANDS;
   const band = list.find(([lowestKey]) => pitch >= lowestKey) ?? list.at(-1);
@@ -105,12 +83,8 @@ export function sectionByPitch(bands: PitchBands, pitch: number): SectionId {
 }
 
 /**
- * Finds the technique of a melodic program (design 3.5). Program 44 is tremolo. Programs 45 and
- * 32 to 39 are pizzicato, because a bass guitar is plucked, and MuseScore plays contrabass
- * pizzicato with program 32.
- *
- * @param program The GM program, 0 to 127.
- * @returns The technique.
+ * Design 3.5. Programs 32 to 39 are pizzicato because a bass guitar is plucked and MuseScore plays
+ * contrabass pizzicato with program 32.
  */
 export function techniqueOf(program: number): Technique {
   if (program === 44) {
@@ -123,15 +97,8 @@ export function techniqueOf(program: number): Technique {
 }
 
 /**
- * Tells if a GM program has a long sound, so that its held notes start again after a seek, a
- * pause, or an unmute (design 6.5). These programs have a long sound: organs, bowed strings,
- * string ensembles, choirs, brass, reeds, pipes, synth leads, synth pads, the bagpipe, the
- * fiddle, and the shanai. Pizzicato (45), harp (46), timpani (47), the orchestra hit (55), and
- * the synth effects (96 to 103) decay. A rhythm channel never starts held notes again, whatever
- * its program.
- *
- * @param program The GM program, 0 to 127.
- * @returns True for a long sound.
+ * True for GM programs whose held notes sustain after a seek, pause, or unmute (design 6.5). A
+ * rhythm channel never restarts held notes.
  */
 export function sustainsAfterSeek(program: number): boolean {
   return (

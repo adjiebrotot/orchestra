@@ -1,38 +1,29 @@
 import type { Score } from './types.ts';
 
-/** The controller of the sustain (damper) pedal (MIDI 1.0, CC 64). */
+/** CC 64 (MIDI 1.0). */
 const SUSTAIN = 64;
 
-/** "Reset all controllers" (CC 121) lifts the sustain pedal. */
+/** CC 121 lifts the sustain pedal. */
 const RESET_ALL = 121;
 
-/** The lowest value of CC 64 that holds the pedal down (MIDI 1.0: 0 to 63 is up). */
+/** MIDI 1.0: 0 to 63 is up, 64 to 127 is down. */
 const DOWN = 64;
 
-/** The control change status of a synth event. */
 const CONTROL_CHANGE = 0xb0;
 
-/**
- * The changes of the sustain pedal of one seat, sorted by time (design 5.3). The synth gets the
- * same CC 64 events, so the sound and the foot of the pianist follow one rule.
- */
+/** The changes of the sustain pedal of one seat, sorted by time (design 5.3). */
 export interface PedalTrack {
-  /** The song time of each change, in seconds. */
+  /** In song seconds. */
   readonly times: Float64Array;
-  /** 1 when the pedal goes down at the change, and 0 when it goes up. */
+  /** 1 for down, 0 for up. */
   readonly down: Uint8Array;
 }
 
-/** The track of a seat with no pedal data: the pedal stays up. */
 export const NO_PEDAL: PedalTrack = { times: new Float64Array(0), down: new Uint8Array(0) };
 
 /**
- * Reads the sustain pedal of each seat from the CC 64 events of its synth channels. A value of 64
- * or more holds the pedal down, and "reset all controllers" lifts it. A seat of more than one
- * channel holds the pedal down while one of its channels holds it down.
- *
- * @param score The score.
- * @returns One track for each seat, in the order of `score.seats`.
+ * Reads the sustain pedal of each seat from CC 64 and CC 121, in the order of `score.seats`. A
+ * merged seat holds the pedal down while any of its channels holds it down.
  */
 export function sustainPedals(score: Score): PedalTrack[] {
   return score.seats.map((seat): PedalTrack => {

@@ -1,17 +1,9 @@
 import type { MidiEvent, MidiFile } from '../midi/types.ts';
 
-/** The MIDI default tempo: 120 quarter notes for each minute (design 3.3). */
+/** 120 quarter notes for each minute (design 3.3). */
 const DEFAULT_MICROSECONDS_PER_QUARTER = 500_000;
 
-/**
- * Lists the events of one type of all tracks, sorted by tick with a stable sort. Thus of two
- * events at the same tick, the event of the later track comes last, and a caller that keeps the
- * last event applies the rule "the later track wins" (design 3.3).
- *
- * @param file The parsed file.
- * @param type The event type, such as `tempo`.
- * @returns The events, sorted by tick.
- */
+/** Stable-sorted by tick so at the same tick, the later track comes last (design 3.3). */
 export function eventsOfType<T extends MidiEvent['type']>(
   file: MidiFile,
   type: T,
@@ -22,26 +14,14 @@ export function eventsOfType<T extends MidiEvent['type']>(
     .toSorted((a, b) => a.tick - b.tick);
 }
 
-/**
- * The tempo map of a file. It converts ticks to seconds with the tempo events of all tracks,
- * because a tempo event in any track applies to all tracks (design 3.3). Before the first tempo
- * event, the tempo is 120 BPM.
- */
+/** Converts ticks to song seconds using tempo events from all tracks (design 3.3). */
 export class TempoMap {
   readonly #ticksPerQuarter: number;
-  /** The start tick of each segment of constant tempo, in ascending order. The first is 0. */
   readonly #ticks: number[] = [0];
-  /** The start time of each segment, in seconds. */
   readonly #seconds: number[] = [0];
-  /** The tempo of each segment, in microseconds for each quarter note. */
+  /** In microseconds for each quarter note. */
   readonly #tempos: number[] = [DEFAULT_MICROSECONDS_PER_QUARTER];
 
-  /**
-   * Builds the tempo map of a file. Of two tempo events at the same tick, the event of the later
-   * track applies.
-   *
-   * @param file The parsed file.
-   */
   constructor(file: MidiFile) {
     this.#ticksPerQuarter = file.ticksPerQuarter;
     for (const event of eventsOfType(file, 'tempo')) {
@@ -56,12 +36,7 @@ export class TempoMap {
     }
   }
 
-  /**
-   * Converts a tick to song seconds.
-   *
-   * @param tick Ticks from the start of the file, at least 0.
-   * @returns The song time in seconds.
-   */
+  /** `tick` is at least 0. */
   toSeconds(tick: number): number {
     const i = this.#segment(tick);
     const start = this.#ticks[i] ?? 0;
@@ -70,17 +45,11 @@ export class TempoMap {
     return seconds + ((tick - start) * tempo) / (this.#ticksPerQuarter * 1_000_000);
   }
 
-  /**
-   * Gives the tempo at a tick.
-   *
-   * @param tick Ticks from the start of the file, at least 0.
-   * @returns Microseconds for each quarter note.
-   */
+  /** In microseconds for each quarter note; `tick` is at least 0. */
   tempoAt(tick: number): number {
     return this.#tempos[this.#segment(tick)] ?? DEFAULT_MICROSECONDS_PER_QUARTER;
   }
 
-  /** Finds the last segment that starts at or before a tick, with a binary search. */
   #segment(tick: number): number {
     let low = 0;
     let high = this.#ticks.length - 1;

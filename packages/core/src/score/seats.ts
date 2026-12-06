@@ -7,45 +7,29 @@ import type { Note, Timeline } from './timeline.ts';
 import { SECTION_ORDER } from './types.ts';
 import type { Seat, SectionId } from './types.ts';
 
-/** The place of a note: a fixed section, or the pitch bands that divide it (design 3.5). */
 type NotePlace = Exclude<ProgramPlace, { readonly kind: 'channel' }>;
 
-/** The place of a note that the string bands divide by pitch. */
 const STRINGS: NotePlace = { kind: 'divided', bands: 'strings' };
 
-/** A seat before the player allocation of design 3.8: all fields except the player count. */
 export type SeatPlan = Omit<Seat, 'playerCount'>;
 
-/** The seats of a file and the seat of each note (design 3.7). */
+/** Design 3.7. */
 export interface Seating {
-  /** Ordered by the order of `SECTION_ORDER`, then by the first (port, channel) of each seat. */
+  /** Ordered by `SECTION_ORDER`, then by the first `(port, channel)`. */
   readonly seats: readonly SeatPlan[];
-  /**
-   * The index in `seats` of each note of `Timeline.notes`, in the same order. The notes of the
-   * sound-only seat have a seat too.
-   */
+  /** Index into `seats` for each note of `Timeline.notes`, including sound-only notes. */
   readonly noteSeats: readonly number[];
 }
 
 /**
- * Gives each note a section and a seat (design 3.5 to 3.7). The seat key is (port, channel,
- * section). Thus a program change inside a section keeps the seat, and a program change to
- * another section starts a new seat. At most 60 seats have players: the notes of the smallest
- * seats above 60 move to the sound-only seat.
- *
- * @param timeline The notes of the file.
- * @returns The seats in the order of design 3.2, and the seat of each note.
+ * Assigns each note a section and a seat keyed by `(port, channel, section)` (design 3.5 to 3.7).
+ * Above 60 seats with players, the smallest seats move to the sound-only seat.
  */
 export function assignSeats(timeline: Timeline): Seating {
   return runAll(assignSeatsSteps(timeline));
 }
 
-/**
- * Gives each note a section and a seat as {@link assignSeats} does, in steps (design 7.2).
- *
- * @param timeline The notes of the file.
- * @returns The steps, which return the seats and the seat of each note.
- */
+/** Like {@link assignSeats}, in steps (design 7.2). */
 export function* assignSeatsSteps(timeline: Timeline): Steps<Seating> {
   const notes = timeline.notes;
   const mapped = noteSections(notes);
@@ -79,26 +63,22 @@ export function* assignSeatsSteps(timeline: Timeline): Steps<Seating> {
   return { seats, noteSeats: keys.map((key) => seatOfKey.get(key) ?? 0) };
 }
 
-/** The notes of one seat while the seats form. */
 interface SeatGroup {
   readonly section: SectionId;
-  /** The synth channels (`port * 16 + channel`) of the notes. */
+  /** `port * 16 + channel`. */
   readonly sources: Set<number>;
-  /** The programs of the notes of melodic channels, in the order of first use. */
+  /** In the order of first use. */
   readonly programs: number[];
-  /** The drum kits of the notes of rhythm channels, in the order of first use. */
+  /** In the order of first use. */
   readonly kits: number[];
-  /** The number of notes of the seat. */
   noteCount: number;
 }
 
-/** A seat key and the notes of its seat. */
 interface KeyedGroup {
   readonly key: number;
   readonly group: SeatGroup;
 }
 
-/** Collects the notes of each seat key into one group. */
 function groupSeats(
   notes: readonly Note[],
   sections: readonly SectionId[],
@@ -128,7 +108,6 @@ function groupSeats(
   return groups;
 }
 
-/** Orders the seats by the order of `SECTION_ORDER`, then by their first (port, channel). */
 function orderSeats(groups: ReadonlyMap<number, SeatGroup>): KeyedGroup[] {
   return [...groups.entries()]
     .map(([key, group]) => ({ key, group, first: Math.min(...group.sources) }))
@@ -139,25 +118,15 @@ function orderSeats(groups: ReadonlyMap<number, SeatGroup>): KeyedGroup[] {
     );
 }
 
-/**
- * The most seats with players. Each such seat has at least one player, and the scene has at
- * most 60 players (design 3.8).
- */
+/** Design 3.8. */
 const MAX_SEATS = 60;
 
-/** The seat key and the section of each note, in the order of `Timeline.notes`. */
 interface NoteKeys {
   readonly keys: readonly number[];
   readonly sections: readonly SectionId[];
 }
 
-/**
- * Applies the rule for more than 60 seats (design 3.7). The seat with the fewest notes moves its
- * notes to the sound-only seat, again and again, until 60 seats with players remain. Of two
- * seats with the same note count, the later seat moves. The synth events do not change.
- *
- * @returns The seat key and the section of each note after the moves.
- */
+/** Moves the smallest seats above {@link MAX_SEATS} to `sound-only` (later seat first on ties, design 3.7). */
 function limitSeats(
   notes: readonly Note[],
   sections: readonly SectionId[],
@@ -184,11 +153,7 @@ function limitSeats(
   };
 }
 
-/**
- * The sections that have one seat for all channels. The sound-only seat holds all notes of the
- * programs with no animal (3.5). The merge rule for single players gives one seat with one
- * player to the piano, the harp, and the timpani (3.7).
- */
+/** Sections that merge all channels into one seat (design 3.5, 3.7). */
 const ONE_SEAT: ReadonlySet<SectionId> = new Set<SectionId>([
   'piano',
   'harp',
@@ -196,10 +161,7 @@ const ONE_SEAT: ReadonlySet<SectionId> = new Set<SectionId>([
   'sound-only',
 ]);
 
-/**
- * Makes one number of the seat key (port, channel, section) of design 3.7. A section with one
- * seat for all channels gets a negative key with no channel.
- */
+/** Encodes `(port, channel, section)` as one number; {@link ONE_SEAT} sections get negative keys. */
 function seatKey(note: Note, section: SectionId): number {
   const index = SECTION_ORDER.indexOf(section);
   if (ONE_SEAT.has(section)) {
@@ -209,12 +171,8 @@ function seatKey(note: Note, section: SectionId): number {
 }
 
 /**
- * Applies the merge rule for articulation channels of design 3.7 to a format 1 file. If one
- * track has notes on several (port, channel) pairs of one section, these pairs form one seat.
- * The rule never merges a rhythm channel with a melodic channel, because their percussion
- * players differ (3.8).
- *
- * @returns The merged seat key of each note.
+ * Merges channels of the same section within one format-1 track (design 3.7). Never merges a
+ * rhythm channel with a melodic channel, because their percussion players differ (design 3.8).
  */
 function mergeArticulations(
   notes: readonly Note[],
@@ -252,11 +210,6 @@ function mergeArticulations(
   return keys.map(root);
 }
 
-/**
- * Finds the section of each note. A note of a melodic channel uses the program map of design
- * 3.5. A note of a rhythm channel uses the map of its drum kit (3.6): it goes to the timpanist
- * or to the percussion seat of the channel.
- */
 function noteSections(notes: readonly Note[]): SectionId[] {
   const places = channelPlaces(notes);
   return notes.map((note, i) => {
@@ -269,10 +222,8 @@ function noteSections(notes: readonly Note[]): SectionId[] {
 }
 
 /**
- * Finds the place of each note, with the rule for the programs 44 and 45 (design 3.5). A note of
- * 44 or 45 takes the place of the last earlier note of another program on its channel. If there
- * is none, it takes the place of the next later such note. If there is none, the string bands
- * divide it by pitch. They also divide it if that other note divides by pitch.
+ * Resolves programs 44 and 45 to the nearest other program on their channel (earlier first, else
+ * later), falling back to string pitch bands (design 3.5).
  */
 function channelPlaces(notes: readonly Note[]): NotePlace[] {
   const places = notes.map((note) => programPlace(note.program));
