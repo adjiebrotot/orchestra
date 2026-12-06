@@ -49,7 +49,7 @@ QUALITY = 60
 #: h 46.0.
 TAN_STEP = (0.06, 18.0, 1.0)
 #: The step of the orange fur in the red map, in the units of TAN_STEP: a redder hue and a little
-#: more chroma, because the owner asked for a redder fox. The tan map takes its step from the map
+#: more chroma, for the red of a real red fox. The tan map takes its step from the map
 #: before this step, so the tan fox does not change.
 RED_STEP = (-0.04, -4.0, 1.06)
 #: The share of the step of a texel: a smoothstep of the Oklab chroma (C_RAMP), times 1 minus a

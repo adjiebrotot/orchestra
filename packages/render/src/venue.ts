@@ -200,8 +200,8 @@ const ISLAND_LOOK = {
   hazeColor: [0.55, 0.8, 1.3] as const,
   /**
    * For each stage side of distance. The sea at the far plane ({@link ISLAND_DAYLIGHT}) gets about
-   * 1.6% of the light of the haze. At 0.0015, the far plane got about 3%, and the user wanted a
-   * crisper island.
+   * 1.6% of the light of the haze. At 0.0015, the far plane got about 3%, and the island was not
+   * crisp.
    */
   hazeDensity: 0.00075,
   hazeForward: 0.2,
