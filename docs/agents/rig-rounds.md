@@ -93,7 +93,8 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
   attribution line, such as `Co-Authored-By`.
 - Remove only named files. Never run `rm -rf`.
 - Use `perl -0pi -e` for a temporary edit, and the Edit tool for a lasting edit of code.
-- Never take ports 5173, 5190, or 4182. Stop each process that you start by its PID.
+- Never take ports 5173 (`pnpm dev`) or 4182 (the e2e tests). Stop each process that you start
+  by its PID.
 - Do not edit the working tree while a tool builds the site.
 - No merge and no push. End with a clean tree and no rebase in progress.
 - At the end, run `tools/measure/round-checks.sh scratch/<round>/checks`, with `--fast` when the app and

@@ -61,7 +61,8 @@ Read only those sections of it: its other sections serve a person who sends a pu
 - **Where.** An agent that works alone commits on `main` in the main checkout. An agent that works
   beside another agent works in its own detached worktree. Push nothing.
 - **Commits.** Make very fine-grained commits: one logical change in each, with a Conventional
-  Commit subject. Stage each path by its name, never with `git add -A` or `git add .`.
+  Commit subject. Stage each path by its name, never with `git add -A` or `git add .`. Add no
+  attribution line, such as `Co-Authored-By`.
 - **Checks.** The user verifies each result by hand in the app. Each commit passes `pnpm lint`,
   `pnpm typecheck`, and `pnpm format:check`. These gates also stay on:
   - At the end of a round: `pnpm round-checks`, with `--fast` when the app and the UI do not
@@ -79,7 +80,9 @@ Read only those sections of it: its other sections serve a person who sends a pu
 - **Docs.** A change of behavior updates its design section in the same session. Write all prose
   in ASD-STE100 Simplified Technical English, keep each doc in its limit, and run the prose checks
   of [`writing.md`](docs/agents/writing.md).
-- **Processes.** Stop each server and browser that you start, and no other process.
+- **Processes.** Stop each server and browser that you start, and no other process. Leave the
+  ports 5173 (`pnpm dev`) and 4182 (the e2e tests) free. Remove only named files: never run
+  `rm -rf`.
 
 ## Modules
 
