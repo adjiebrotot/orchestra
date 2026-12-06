@@ -42,8 +42,7 @@ const HANG = {
   forward: 20 * MathUtils.DEG2RAD,
   /**
    * The palms rest at the hips, as an animal of the reference images holds its arms at its belly.
-   * With 30° and the short standing legs, the palms hang 0.19 H to 0.25 H below the hip joints,
-   * near the knees.
+   * With 30° and the short standing legs, the palms hang below the hip joints, near the knees.
    */
   bend: 60 * MathUtils.DEG2RAD,
   /** The paws of the bear rest on the front of its round belly: at 8°, they go into it. */
