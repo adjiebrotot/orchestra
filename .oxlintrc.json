@@ -71,16 +71,6 @@
     "**/node_modules",
     "docs/**",
     "tools/oxlint-plugin/src/anti-slop/**",
-    ".agent/**",
-    ".agents/**",
-    ".claude/**",
-    ".codex/**",
-    ".continue/**",
-    ".cursor/**",
-    ".gemini/**",
-    ".opencode/**",
-    ".pi/**",
-    ".roo/**",
-    ".windsurf/**"
+    ".claude/**"
   ]
 }
