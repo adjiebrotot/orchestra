@@ -226,7 +226,7 @@ function* cullPlayersSteps(players: readonly SkinnedMesh[]): Steps<Map<SkinnedMe
   for (const mesh of players) {
     const geometry = sharedGeometryOf(mesh);
     let spheres = byGeometry.get(geometry);
-    if (spheres === undefined) {
+    if (!spheres) {
       yield;
       spheres = boneSpheres(geometry, mesh.skeleton.bones.length);
       byGeometry.set(geometry, spheres);

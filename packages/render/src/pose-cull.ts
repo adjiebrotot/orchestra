@@ -62,7 +62,7 @@ export function markNeeded(
     needed[i] =
       !sphere ||
       camera.intersectsSphere(sphere) ||
-      (shadow !== null && shadow.intersectsSphere(sphere) && shadowMeetsView(sphere, light, camera))
+      (shadow && shadow.intersectsSphere(sphere) && shadowMeetsView(sphere, light, camera))
         ? 1
         : 0;
   }

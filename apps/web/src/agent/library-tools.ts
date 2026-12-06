@@ -141,7 +141,7 @@ export function libraryTools(
             'The field piece must be the id of a piece or its link /m/<id>.',
           );
         }
-        if (controls.editing()) {
+        if (controls.editing) {
           return failure('busy', 'The user edits a score with changes that are not saved.');
         }
         const loaded = await attempt(Promise.all([getPiece(id), pieceMidi(id)]));

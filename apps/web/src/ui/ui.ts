@@ -78,7 +78,7 @@ export class Ui {
   readonly message: MessageBox;
   readonly drawer: Drawer;
   readonly demoList: DemoList;
-  readonly topNav: TopNav | null = null;
+  readonly #topNav: TopNav | null = null;
   readonly #pages: Readonly<Record<Exclude<AppPage, 'stage'>, HTMLElement>> | null = null;
   readonly seatList: SeatList;
   readonly settings: Settings;
@@ -154,8 +154,8 @@ export class Ui {
     this.drawer.addTab('demos', 'Music', this.demoList.element, picker.element);
     if (ACCOUNTS) {
       // With the server, the top nav holds the logo and the links of the pages (design 2.3).
-      this.topNav = new TopNav(this.title.logo, import.meta.env.BASE_URL, actions);
-      this.topNav.show('stage');
+      this.#topNav = new TopNav(this.title.logo, import.meta.env.BASE_URL, actions);
+      this.#topNav.show('stage');
       this.#pages = { discover: createPage('discover'), create: createPage('create') };
       const stageButton = createButton('stage-button', '');
       stageButton.append(createElement('span', '', SHOW_STAGE_TEXT), createIcon('chevron'));
@@ -203,8 +203,8 @@ export class Ui {
     // "Share" stands in the top nav, beside the account (design 2.2). A build with no nav keeps it
     // below the composer.
     const share = this.#createShare(target);
-    if (this.topNav) {
-      this.topNav.addShare(share);
+    if (this.#topNav) {
+      this.#topNav.addShare(share);
     } else {
       this.title.addShare(share);
     }
@@ -239,9 +239,9 @@ export class Ui {
     // `ui.css` shows the hint only in Cinematic mode on a touch screen in portrait (design 2.5).
     const turnHint = createElement('p', 'turn-hint', TURN_HINT_TEXT);
     turnHint.setAttribute('aria-hidden', 'true');
-    if (this.topNav && this.#pages) {
+    if (this.#topNav && this.#pages) {
       // The nav and the pages come first in the focus order, before the title (design 2.8).
-      this.title.element.before(this.topNav.element, this.#pages.discover, this.#pages.create);
+      this.title.element.before(this.#topNav.element, this.#pages.discover, this.#pages.create);
     }
     parent.append(
       this.titleCard.element,
@@ -264,7 +264,7 @@ export class Ui {
     const button = createButton('share', 'Share the link of this piece');
     button.append(createIcon('share'));
     // The top nav shows only the icon. The title of a build with no server also shows the text.
-    if (!this.topNav) {
+    if (!this.#topNav) {
       button.append(createElement('span', 'share-text', SHARE_TEXT));
     }
     this.#tooltips.attach(button, () => 'Share the link of this piece');
@@ -343,8 +343,8 @@ export class Ui {
     if (bar.height > 0 && bar.top > bottom / 2) {
       bottom = Math.min(bottom, bar.top);
     }
-    if (this.topNav) {
-      top = Math.max(top, this.topNav.element.getBoundingClientRect().bottom);
+    if (this.#topNav) {
+      top = Math.max(top, this.#topNav.element.getBoundingClientRect().bottom);
     }
     return { left: 0, top, right, bottom };
   }
@@ -369,7 +369,7 @@ export class Ui {
     }
     pages.discover.hidden = page !== 'discover';
     pages.create.hidden = page !== 'create';
-    this.topNav?.show(page);
+    this.#topNav?.show(page);
     if (focus && page !== 'stage') {
       pages[page].focus({ preventScroll: true });
     }
@@ -382,7 +382,7 @@ export class Ui {
   placeLibrary(create: HTMLElement, discover: HTMLElement, account: HTMLElement): void {
     this.#pages?.create.append(create);
     this.#pages?.discover.append(discover);
-    this.topNav?.account.append(account);
+    this.#topNav?.account.append(account);
   }
 
   placeNoteLights(strip: HTMLElement): void {

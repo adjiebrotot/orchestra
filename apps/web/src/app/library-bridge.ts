@@ -23,11 +23,11 @@ import { shareLink, shareStatusText } from './share-link.ts';
 import { clockText, spokenTime, wholeSeconds } from './time-text.ts';
 
 interface LibraryStage {
-  current(): Piece | null;
-  selection(): number;
-  sectionSize(): SectionSize;
-  seatNames(): readonly string[];
-  playing(): boolean;
+  readonly current: Piece | null;
+  readonly selection: number;
+  readonly sectionSize: SectionSize;
+  readonly seatNames: readonly string[];
+  readonly playing: boolean;
   resume(): void;
   clickPlay(): void;
   select(file: StageFile, play: boolean): Promise<boolean>;
@@ -100,7 +100,7 @@ export class LibraryBridge {
   }
 
   editScore(): void {
-    const id = this.#stage.current()?.libraryId ?? null;
+    const id = this.#stage.current?.libraryId ?? null;
     if (!ACCOUNTS || id === null) {
       return;
     }
@@ -111,10 +111,10 @@ export class LibraryBridge {
 
   /** Reuses the bytes and score when the file is already playing, to avoid rebuilding (design 10.2). */
   saveFile(file: File, button: HTMLButtonElement): void {
-    const piece = this.#stage.current();
+    const piece = this.#stage.current;
     const playing = piece?.file === null && piece.libraryId === null ? piece : null;
     const checked = playing
-      ? { bytes: playing.bytes, score: playing.score, size: this.#stage.sectionSize() }
+      ? { bytes: playing.bytes, score: playing.score, size: this.#stage.sectionSize }
       : null;
     this.withPanel((panel) => {
       panel.saveFile(file, checked, button);
@@ -127,10 +127,10 @@ export class LibraryBridge {
       return;
     }
     const stage = this.#stage;
-    const ticket = stage.selection();
+    const ticket = stage.selection;
     const { loadLinkedPiece } = await import('../library/piece-client.ts');
     const linked = await loadLinkedPiece(id);
-    if (ticket !== stage.selection()) {
+    if (ticket !== stage.selection) {
       return;
     }
     if ('detail' in linked) {
@@ -138,7 +138,7 @@ export class LibraryBridge {
       const { title, composer, sharedBy, owner, kind } = detail;
       const piece = { id, title, composer, sharedBy, bytes, score: null, owner, kind, text: null };
       const shown = await stage.openPiece(piece, false);
-      const score = stage.current()?.score;
+      const score = stage.current?.score;
       if (!shown || !score) {
         return;
       }
@@ -210,7 +210,7 @@ export class LibraryBridge {
   #host(): LibraryHost {
     const ui = this.#ui;
     const stage = this.#stage;
-    const currentId = (): string | null => stage.current()?.libraryId ?? null;
+    const currentId = (): string | null => stage.current?.libraryId ?? null;
     const linkedPiece = (): DiscoverPiece | null => this.#linked;
     return {
       pages: {
@@ -220,7 +220,7 @@ export class LibraryBridge {
         }),
         featured: FEATURED_DEMO,
         get currentDemo() {
-          return stage.current()?.file ?? null;
+          return stage.current?.file ?? null;
         },
         base: import.meta.env.BASE_URL,
         repositoryUrl: REPOSITORY_URL,
@@ -259,7 +259,7 @@ export class LibraryBridge {
         return linkedPiece();
       },
       checkFile: async (file) => {
-        const size = stage.sectionSize();
+        const size = stage.sectionSize;
         const result = await readScoreFile(file, size);
         return result.ok
           ? { file: { bytes: result.bytes, score: result.score, size } }
@@ -276,13 +276,13 @@ export class LibraryBridge {
       playCurrent: () => {
         stage.resume();
         stage.showPage('stage');
-        const piece = stage.current();
-        if (piece && !stage.playing() && !piece.playWhenReady) {
+        const piece = stage.current;
+        if (piece && !stage.playing && !piece.playWhenReady) {
           stage.clickPlay();
         }
       },
       renamePiece: (id, title, composer) => {
-        const piece = stage.current();
+        const piece = stage.current;
         if (piece?.libraryId !== id) {
           return;
         }
@@ -294,7 +294,7 @@ export class LibraryBridge {
         ui.endCard.setPiece(title, lines.composer, null);
       },
       unlinkPiece: (id) => {
-        const piece = stage.current();
+        const piece = stage.current;
         if (piece?.libraryId === id) {
           piece.libraryId = null;
           this.#panel?.showCurrent(null);
@@ -320,14 +320,14 @@ export class LibraryBridge {
       },
       transcribe: async (bytes) => {
         const { transcribeBytes } = await import('../sheet/sheet.ts');
-        return transcribeBytes(bytes, stage.seatNames(), sheetTools());
+        return transcribeBytes(bytes, stage.seatNames, sheetTools());
       },
       replaceBytes: (bytes, text, startSec, play) => {
         stage.resume();
         return stage.replaceBytes(bytes, text, startSec, play);
       },
       setHead: (id, kind, text) => {
-        const piece = stage.current();
+        const piece = stage.current;
         if (piece?.libraryId === id) {
           piece.library = { owner: true, kind, text };
         }

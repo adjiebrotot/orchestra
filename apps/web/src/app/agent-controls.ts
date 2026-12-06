@@ -104,7 +104,7 @@ export interface AgentControls {
   readonly firstScreen: HTMLElement;
   state(): StageState;
   seats(): StageSeats | null;
-  editing(): boolean;
+  readonly editing: boolean;
   resumeAudio(): AudioContextState | null;
   selectDemo(id: DemoId, play: boolean): Promise<OpenFailure | null>;
   openBytes(

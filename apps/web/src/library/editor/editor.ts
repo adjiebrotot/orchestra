@@ -194,7 +194,7 @@ interface DrawnEditorPage {
 
 /** The score editor panel over the stage (design 11.7). */
 export class ScoreEditor {
-  readonly element: HTMLElement;
+  readonly #element: HTMLElement;
   readonly #context: EditorContext;
   readonly #title: HTMLElement;
   readonly #saveState: HTMLElement;
@@ -255,9 +255,9 @@ export class ScoreEditor {
   constructor(context: EditorContext) {
     this.#context = context;
     const { tools } = context.host;
-    this.element = createElement('section', 'editor');
-    this.element.setAttribute('aria-label', EDITOR_TEXTS.heading);
-    this.element.hidden = true;
+    this.#element = createElement('section', 'editor');
+    this.#element.setAttribute('aria-label', EDITOR_TEXTS.heading);
+    this.#element.hidden = true;
 
     const head = createElement('header', 'editor-head');
     this.#title = createElement('h2', '');
@@ -278,7 +278,7 @@ export class ScoreEditor {
     close.title = EDITOR_TEXTS.close;
     close.append(tools.icon('close'));
     close.addEventListener('click', () => {
-      this.close().catch(reportError);
+      this.#close().catch(reportError);
     });
     head.append(
       this.#title,
@@ -454,8 +454,8 @@ export class ScoreEditor {
     );
     body.append(main, this.#side);
 
-    this.element.append(head, bar, this.#banner, this.#notice, this.#status, body);
-    this.element.addEventListener('keydown', (event) => {
+    this.#element.append(head, bar, this.#banner, this.#notice, this.#status, body);
+    this.#element.addEventListener('keydown', (event) => {
       this.#rootKey(event);
     });
 
@@ -472,23 +472,23 @@ export class ScoreEditor {
       EDITOR_TEXTS.delete,
       EDITOR_TEXTS.delete,
     );
-    document.body.append(this.element, this.#discardDialog.element, this.#deleteDialog.element);
+    document.body.append(this.#element, this.#discardDialog.element, this.#deleteDialog.element);
   }
 
-  get open(): boolean {
-    return !this.element.hidden;
+  get #open(): boolean {
+    return !this.#element.hidden;
   }
 
   /** True while the editor shows an unsaved draft (design 12.5). */
   get changed(): boolean {
-    return this.open && (this.#state?.changed ?? false);
+    return this.#open && (this.#state?.changed ?? false);
   }
 
   async edit(piece: PieceSummary): Promise<void> {
-    if (this.#piece?.id === piece.id && this.open) {
+    if (this.#piece?.id === piece.id && this.#open) {
       return;
     }
-    if (!(await this.#discardChanges(this.element))) {
+    if (!(await this.#discardChanges(this.#element))) {
       return;
     }
     const ticket = ++this.#ticket;
@@ -499,7 +499,7 @@ export class ScoreEditor {
     this.#drawn = null;
     this.#pageIndex = 0;
     setText(this.#title, piece.title);
-    this.element.hidden = false;
+    this.#element.hidden = false;
     host.closeDrawer();
     this.#notice.hidden = true;
     this.#result.hidden = true;
@@ -521,13 +521,13 @@ export class ScoreEditor {
     this.#page.focus();
   }
 
-  async close(): Promise<boolean> {
-    if (!(await this.#discardChanges(this.element))) {
+  async #close(): Promise<boolean> {
+    if (!(await this.#discardChanges(this.#element))) {
       return false;
     }
     this.#run?.abort();
     this.#ticket++;
-    this.element.hidden = true;
+    this.#element.hidden = true;
     this.#piece = null;
     this.#state = null;
     return true;
@@ -678,7 +678,7 @@ export class ScoreEditor {
     for (const [tab, button] of this.#tabs) {
       setAttribute(button, 'aria-selected', String(tab === this.#tab));
     }
-    this.element.dataset['tab'] = this.#tab;
+    this.#element.dataset['tab'] = this.#tab;
     this.#notesTab.hidden = this.#tab !== 'notes';
     this.#textTab.hidden = this.#tab !== 'text';
     this.#versions.hidden = this.#tab !== 'versions';

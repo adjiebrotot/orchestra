@@ -51,7 +51,7 @@ function pieceSummary(row: PieceRow): PieceSummary {
     revision: row.headNumber,
     durationSec: row.durationSec,
     hasShareImage: row.hasShareImage,
-    listed: row.listedAt !== null,
+    listed: Boolean(row.listedAt),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -243,8 +243,8 @@ async function updatePiece(c: Context<AppEnv>, db: Db): Promise<Response> {
   }
   // Only a public piece stays in the list "Discover", and a listed piece keeps its place.
   const visibility = change.visibility ?? owned.visibility;
-  const listed = visibility === 'public' && (body.value.listed ?? owned.listedAt !== null);
-  if (listed !== (owned.listedAt !== null)) {
+  const listed = visibility === 'public' && (body.value.listed ?? Boolean(owned.listedAt));
+  if (listed !== Boolean(owned.listedAt)) {
     change.listedAt = listed ? change.updatedAt : null;
   }
 

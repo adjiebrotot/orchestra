@@ -127,10 +127,20 @@ export class App {
     this.#canvas = canvas;
     this.#scene = scene;
     this.#builds = new SceneBuilds(scene);
+    const current = (): Piece | null => this.#piece;
+    const songTime = (): number => this.#songTime;
+    const selection = (): number => this.#request;
+    const sectionSize = (): SectionSize => this.#sectionSize;
+    const seatNames = (): readonly string[] => this.#seatNames;
+    const playing = (): boolean => this.#playback.playing;
     this.#playback = new Playback(
       {
-        current: () => this.#piece,
-        songTime: () => this.#songTime,
+        get current() {
+          return current();
+        },
+        get songTime() {
+          return songTime();
+        },
         onPlay: () => {
           if (this.#filmAtPlay && this.#cameraMode === 'free') {
             this.#changeCamera('toggle');
@@ -273,11 +283,21 @@ export class App {
       },
     });
     this.#library = new LibraryBridge(this.#ui, {
-      current: () => this.#piece,
-      selection: () => this.#request,
-      sectionSize: () => this.#sectionSize,
-      seatNames: () => this.#seatNames,
-      playing: () => this.#playback.playing,
+      get current() {
+        return current();
+      },
+      get selection() {
+        return selection();
+      },
+      get sectionSize() {
+        return sectionSize();
+      },
+      get seatNames() {
+        return seatNames();
+      },
+      get playing() {
+        return playing();
+      },
       resume: () => {
         this.#playback.resume();
       },
@@ -1353,6 +1373,7 @@ export class App {
 
   /** Gives the agent tools the facade of the app (design 12.6). */
   agentControls(): AgentControls {
+    const editing = (): boolean => this.#library.editing;
     return {
       tools: agentTools(),
       firstScreen: this.#ui.firstScreen.element,
@@ -1368,7 +1389,9 @@ export class App {
           audible: piece.audible,
         };
       },
-      editing: () => this.#library.editing,
+      get editing() {
+        return editing();
+      },
       resumeAudio: () => {
         this.#playback.resume();
         return this.#playback.contextState;

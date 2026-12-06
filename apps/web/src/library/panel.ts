@@ -130,7 +130,7 @@ function tellSession(signedIn: boolean): void {
 export class LibraryPanel {
   readonly createPage: CreatePage;
   readonly account: HTMLButtonElement;
-  readonly discover: DiscoverPanel;
+  readonly #discover: DiscoverPanel;
   readonly discoverPage: DiscoverPage;
   readonly #host: LibraryHost;
   readonly #status: HTMLElement;
@@ -378,17 +378,17 @@ export class LibraryPanel {
       nameDialog.element,
     );
 
-    this.discover = new DiscoverPanel(host, {
+    this.#discover = new DiscoverPanel(host, {
       play: (piece) => this.#playShared(piece),
       copyLink: (piece) => {
-        this.#copyLink(piece.id, piece.title, this.discover.status);
+        this.#copyLink(piece.id, piece.title, this.#discover.status);
       },
       report: (piece, opener) => {
         this.#askReport(piece, opener);
       },
       canReport: (piece) => !this.#pieces.some((own) => own.id === piece.id),
     });
-    this.discoverPage = new DiscoverPage(host, this.discover);
+    this.discoverPage = new DiscoverPage(host, this.#discover);
 
     document.addEventListener(PIECE_EVENT, (event) => {
       // SAFETY: the agent tools dispatch this event with a `PieceSummary` (design 12.6).
@@ -411,14 +411,14 @@ export class LibraryPanel {
       }
     }
     const row = id === null ? undefined : this.#rows.get(id);
-    this.discover.showCurrent(id, this.#view === 'discover' || !row);
+    this.#discover.showCurrent(id, this.#view === 'discover' || !row);
     this.discoverPage.show();
   }
 
   showView(view: 'discover' | 'library'): void {
     this.#view = view;
     if (view === 'discover') {
-      this.discover.show();
+      this.#discover.show();
       this.discoverPage.show();
     } else if (this.#state === 'signed-in') {
       this.#loadForm(false);
@@ -590,7 +590,7 @@ export class LibraryPanel {
     this.#user = loaded.user;
     this.#pieces = newestFirst(loaded.pieces);
     this.#show(loaded.user ? 'signed-in' : 'signed-out');
-    tellSession(loaded.user !== null);
+    tellSession(Boolean(loaded.user));
     if (loaded.user && intent === 'make') {
       this.#showGenerate();
     } else if (loaded.user && intent === 'save' && kept) {
@@ -665,7 +665,7 @@ export class LibraryPanel {
     const count = this.#pieces.length;
     this.#list.replaceChildren(...items);
     this.#list.hidden = !signedIn || items.length === 0;
-    this.#empty.hidden = !signedIn || count > 0 || this.#uploading !== null;
+    this.#empty.hidden = !signedIn || count > 0 || Boolean(this.#uploading);
     this.#search.hidden = !signedIn || (count < SEARCH_MIN && !query);
     const noMatch = signedIn && count > 0 && items.length === 0;
     this.#noMatch.hidden = !noMatch;
@@ -797,7 +797,7 @@ export class LibraryPanel {
     if (!(await this.#attempt(sent, LIBRARY_TEXTS.serverFailed))) {
       return false;
     }
-    this.discover.status.show(DISCOVER_TEXTS.reported);
+    this.#discover.status.show(DISCOVER_TEXTS.reported);
     return true;
   }
 
@@ -851,13 +851,13 @@ export class LibraryPanel {
       return;
     }
     this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
-    this.discover.markStale();
+    this.#discover.markStale();
     this.#renderRows();
   }
 
   #replace(piece: PieceSummary): void {
     this.#pieces = newestFirst(this.#pieces.map((p) => (p.id === piece.id ? piece : p)));
-    this.discover.markStale();
+    this.#discover.markStale();
     this.#renderRows();
   }
 
@@ -903,7 +903,7 @@ export class LibraryPanel {
     }
     const index = this.#pieces.indexOf(piece);
     this.#pieces = this.#pieces.filter((p) => p.id !== piece.id);
-    this.discover.markStale();
+    this.#discover.markStale();
     this.#renderRows();
     this.#host.unlinkPiece(piece.id);
     // The focus goes to the row that took the place of the deleted row, else to the upload.
@@ -958,7 +958,7 @@ export class LibraryPanel {
       return false;
     }
     this.#user = me.user;
-    this.discover.markStale();
+    this.#discover.markStale();
     return true;
   }
 
@@ -1049,7 +1049,7 @@ export class LibraryPanel {
     if (current !== null && this.#pieces.some((piece) => piece.id === current)) {
       this.#host.unlinkPiece(current);
     }
-    this.discover.markStale();
+    this.#discover.markStale();
     this.#endSession();
     this.#signInButton.focus();
   }

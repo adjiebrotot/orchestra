@@ -16,13 +16,13 @@ export interface Audio {
   readonly replaced: (error: Error) => boolean;
   /** Resumes the audio context in a user gesture, because Safari can reject a resume outside one (design 2.4, 6.8). */
   readonly resume: () => void;
-  readonly contextState: () => AudioContextState;
+  readonly contextState: AudioContextState;
 }
 
 interface PlaybackHost {
-  current(): Piece | null;
+  readonly current: Piece | null;
   /** In seconds. */
-  songTime(): number;
+  readonly songTime: number;
   onPlay(): void;
   /** `wallTime` is in seconds (design 2.8). */
   onFail(failure: Failure, wallTime: number): void;
@@ -63,7 +63,7 @@ export class Playback {
   }
 
   get shownSec(): number {
-    return shownSongTime(this.#seekSec, this.#host.songTime());
+    return shownSongTime(this.#seekSec, this.#host.songTime);
   }
 
   get speed(): Speed {
@@ -79,7 +79,7 @@ export class Playback {
   }
 
   get contextState(): AudioContextState | null {
-    return this.#audio?.contextState() ?? null;
+    return this.#audio?.contextState ?? null;
   }
 
   resume(): void {
@@ -141,7 +141,7 @@ export class Playback {
   }
 
   seek(songSec: number): void {
-    const piece = this.#host.current();
+    const piece = this.#host.current;
     const audio = this.#audio;
     if (!piece || !audio || piece.samples !== 'ready') {
       return;
@@ -153,7 +153,7 @@ export class Playback {
   }
 
   follow(durationSec: number, wallTime: number): void {
-    const songTime = this.#host.songTime();
+    const songTime = this.#host.songTime;
     this.#seekSec = followSeek(this.#seekSec, songTime);
     this.#state = followSongTime(this.#state, songTime, durationSec, wallTime);
   }
@@ -189,9 +189,9 @@ export class Playback {
     console.error(error);
     failed.samples = 'failed';
     failed.playWhenReady = false;
-    if (failed === this.#host.current()) {
+    if (failed === this.#host.current) {
       const wallTime = performance.now() / 1000;
-      this.#state = setPlaying(this.#state, false, wallTime, this.#host.songTime());
+      this.#state = setPlaying(this.#state, false, wallTime, this.#host.songTime);
       this.#seekSec = null;
       this.#host.onFail(failure, wallTime);
     }
@@ -212,7 +212,7 @@ export class Playback {
       .then(() => {
         loading.samples = 'ready';
         this.#sendSilentSeats(loading);
-        if (loading === this.#host.current() && loading.playWhenReady) {
+        if (loading === this.#host.current && loading.playWhenReady) {
           // A draft of the score editor starts at the first bar of its page (design 11.7).
           if (loading.startSec > 0) {
             this.seek(loading.startSec);
@@ -257,7 +257,7 @@ export class Playback {
     // A failure during play pauses the transport, so that the animals do not play with no sound.
     // The next load starts a new engine (design 6.8).
     const { player, replaced } = await startPlayer(this.#output, this.#mix, (error) => {
-      const piece = this.#host.current();
+      const piece = this.#host.current;
       if (piece) {
         this.#fail(piece, error, 'play');
       }
@@ -272,9 +272,11 @@ export class Playback {
         // `play()` gives a rejection to the error function (design 6.8).
         player.context.resume().catch(() => undefined);
       },
-      contextState: () => player.context.state,
+      get contextState() {
+        return player.context.state;
+      },
     };
-    const piece = this.#host.current();
+    const piece = this.#host.current;
     if (piece) {
       this.load(piece);
     }

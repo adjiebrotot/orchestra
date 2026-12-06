@@ -125,7 +125,7 @@ class AgentTools {
     if (!me || this.#sessionEvents > 0) {
       return;
     }
-    this.#setSignedIn(me.user !== null);
+    this.#setSignedIn(Boolean(me.user));
   }
 
   #setSignedIn(signedIn: boolean): void {

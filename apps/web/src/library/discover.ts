@@ -196,7 +196,7 @@ export class DiscoverPanel {
       // The piece of a link is the first row when the list does not hold it: a public piece that
       // its owner did not list, or a piece of a later page. A search shows only its results.
       const linked = this.#host.linkedPiece;
-      const held = linked !== null && this.#pieces.some((piece) => piece.id === linked.id);
+      const held = Boolean(linked && this.#pieces.some((piece) => piece.id === linked.id));
       const first = linked && !held && !this.#query ? [linked] : [];
       for (const piece of [...first, ...this.#pieces]) {
         const item = this.#createRow(piece);

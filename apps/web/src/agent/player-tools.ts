@@ -45,7 +45,7 @@ async function startPiece(
   play: boolean,
   open: (play: boolean) => Promise<OpenFailure | null>,
 ): Promise<StateResult> {
-  if (context.controls.editing()) {
+  if (context.controls.editing) {
     return failure('busy', EDITING_MESSAGE);
   }
   const runs = play ? await context.audioRuns() : true;
@@ -206,7 +206,7 @@ export function playerTools(context: AgentContext): ReadonlyMap<ToolName, ToolRu
     [
       'play_abc',
       async (values) => {
-        if (controls.editing()) {
+        if (controls.editing) {
           return failure('busy', EDITING_MESSAGE);
         }
         const { checkText } = await context.loaders.scoreText();

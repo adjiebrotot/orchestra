@@ -594,7 +594,7 @@ class TestPage {
   }
 
   #showSoundButton(): void {
-    const on = this.#audio !== null && !this.#muted;
+    const on = Boolean(this.#audio) && !this.#muted;
     this.#sound.setAttribute('aria-checked', String(on));
     this.#soundLabel.textContent = on ? 'Sound on' : 'Sound off';
   }

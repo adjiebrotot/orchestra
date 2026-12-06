@@ -127,7 +127,7 @@ function* prepareSteps(
     table: cursorTable(read.layout, timeline),
     timeline,
     seats: transcript?.seats ?? voiceSeats(channels, timeline.notes, seating.noteSeats),
-    fromMidi: transcript !== null,
+    fromMidi: Boolean(transcript),
   };
 }
 
