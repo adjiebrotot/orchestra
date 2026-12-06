@@ -45,36 +45,32 @@ first download                                lazy, after the first frame
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`), in the packages `@pawchestra/site`, `@pawchestra/measure`, `@pawchestra/rig`, and `@pawchestra/oxlint-plugin` (10.12). | no | build only |
 
-The pure modules (the column "Pure" says yes) and `math.ts` are the package `@pawchestra/core`
-in `packages/core/src/` (10.12). `scene/` is the package `@pawchestra/render` in
-`packages/render/src/`, and `audio/` is the package `@pawchestra/audio` in
-`packages/audio/src/`. The other modules are the app `@pawchestra/web` in `apps/web/src/`, with
-the HTML entries, `public/`, and `vite.config.ts` in `apps/web/`. The root of the repository
-holds `tools/` and the configs of the workspace (10.12). Each folder of `tools/`, except
-`git-hooks/`, is a package, and the e2e tests are in `tools/measure/e2e/`. A module path in the
-design, such as
-`score/score.ts`, starts at the `src/` folder of its package. `scene/` and `audio/` each name a
-whole package, so `scene/stage-scene.ts` is `packages/render/src/stage-scene.ts`, and
-`audio/player.ts` is `packages/audio/src/player.ts`. Code outside a package imports its files
-by the package name, such as `@pawchestra/core/score/score.ts` or
-`@pawchestra/render/stage-scene.ts`. A path of the app, such as `index.html` or `public/`, starts
-at `apps/web/`. The server package `apps/server/` (10.12) imports the pure modules and
-`contract/` of the core (11.9). The user asked for the restructure on 2026-12-05, and the
-compiler now enforces the pure core.
+The pure modules (the column "Pure" says yes) and `math.ts` are the package `@pawchestra/core` in
+`packages/core/src/` (10.12). `scene/` is the package `@pawchestra/render` in
+`packages/render/src/`, and `audio/` is the package `@pawchestra/audio` in `packages/audio/src/`.
+The other modules are the app `@pawchestra/web` in `apps/web/src/`, with the HTML entries,
+`public/`, and `vite.config.ts` in `apps/web/`. The root of the repository holds `tools/` and the
+configs of the workspace (10.12). Each folder of `tools/`, except `git-hooks/`, is a package, and
+the e2e tests are in `tools/measure/e2e/`. A module path in the design, such as `score/score.ts`,
+starts at the `src/` folder of its package. `scene/` and `audio/` each name a whole package, so
+`scene/stage-scene.ts` is `packages/render/src/stage-scene.ts`, and `audio/player.ts` is
+`packages/audio/src/player.ts`. Code outside a package imports its files by the package name, such
+as `@pawchestra/core/score/score.ts` or `@pawchestra/render/stage-scene.ts`. A path of the app, such
+as `index.html` or `public/`, starts at `apps/web/`. The server package `apps/server/` (10.12)
+imports the pure modules and `contract/` of the core (11.9).
 
 ### Pure modules
 
-A pure module gets all inputs as arguments, reads no clock, uses only seeded randomness, and
-touches no DOM. It can use the math classes of `three/src/math/`, because they are plain
-JavaScript that runs in Node, and Three.js is already in the first download. It uses no
-scene-graph object of Three.js (`Object3D`, `Mesh`, `Bone`, geometry, material, or renderer). It
-returns plain data: typed arrays, tuples, or plain objects. Thus a test can compare it, and
-`poseAt()` stays stateless (5.1). `notation/` uses `parseOnly()` and `setUpAudio()` of abcjs,
-which read no DOM and no clock, so the server runs the same checks (11.9). A long calculation, such as `layoutScene()`, also has a step
+A pure module gets all inputs as arguments, reads no clock, uses only seeded randomness, and touches
+no DOM. It can use the math classes of `three/src/math/`, because they are plain JavaScript that
+runs in Node, and Three.js is already in the first download. It uses no scene-graph object of
+Three.js (`Object3D`, `Mesh`, `Bone`, geometry, material, or renderer). It returns plain data: typed
+arrays, tuples, or plain objects. Thus a test can compare it, and `poseAt()` stays stateless (5.1).
+`notation/` uses `parseOnly()` and `setUpAudio()` of abcjs, which read no DOM and no clock, so the
+server runs the same checks (11.9). A long calculation, such as `layoutScene()`, also has a step
 form that the app runs in slices of the main thread (7.2, "Short tasks during the load").
 
-The compiler enforces the part of these rules that it can see. The user asked for the
-restructure of the workspace on 2026-12-05, and since then the compiler enforces the pure core:
+The compiler enforces the part of these rules that it can see:
 `packages/core/tsconfig.json` has only the ES2023 lib and no type packages, so a DOM call or a
 Node global does not compile. `packages/core/types/web.d.ts` declares the four web globals that
 the core uses and that each runtime has: `TextDecoder`, `TextEncoder`, `atob`, and `btoa`. The
@@ -168,12 +164,12 @@ check the real motion and the sound of one role with no MIDI file.
   the stage fills the rest of the width. In the panel of the controls, two arrow buttons at the
   two sides of the role name pick the role before and the role after in the list. The list wraps
   around at its ends.
-- **Phrase.** `phraseOf()` of `test-page/phrases.ts` gives each instrument a test note list of
-  about 8 s: long notes, fast notes, string crossings or changes of the register, and rests.
+- **Phrase.** `phraseOf()` of `test-page/phrases.ts` gives each instrument a short test note
+  list: long notes, fast notes, string crossings or changes of the register, and rests.
   `partsFile()` writes it as a MIDI file, and the score rules read it. Thus the sound and the
   motion come from one `Score`.
 - **Conductor phrase.** `conductorPhrase()` of `test-page/conductor-phrase.ts` gives six sections
-  8 bars of 4/4 at 120 BPM, one player each, because a group of five or fewer has no conductor
+  in 4/4, one player each, because a group of five or fewer has no conductor
   (4.2). It holds each input of the conductor pose (5.4): a soft legato start, entries
   after a rest that the left hand cues, a crescendo, a staccato forte with an accent, a tutti
   that the baton cues, a diminuendo, and a held final chord with a cut-off.
@@ -229,13 +225,12 @@ check the real motion and the sound of one role with no MIDI file.
 - **Link.** The URL hash names the role and rest mode, such as `/test#rabbit-violin` or
   `/test#rabbit-violin&rest`, so a reload or a shared link shows the same role in the same mode.
 
-`pnpm build` builds the test page in a second pass (`SIDE_PAGES_MODE` of
-`apps/web/vite.config.ts`). As a fourth entry of one build, the test page put the modules that it
-shares with the start page into common chunks, and the first download grew. The pass adds its files
-to `dist/` and keeps the manifest of the first pass. `vercel.json` routes `/test` to `test.html`.
-The html fallback of Vite serves `/test` in dev and in preview. `vercel.json` also routes
-`/discover` and `/create` to `index.html`, so that a link to a page of the top nav loads the app
-(2.3).
+`pnpm build` builds the test page in a second pass (`SIDE_PAGES_MODE` of `apps/web/vite.config.ts`),
+because a fourth entry of one build puts the modules that the test page shares with the start page
+into common chunks, and the first download grows. The pass adds its files to `dist/` and keeps the
+manifest of the first pass. `vercel.json` routes `/test` to `test.html`. The html fallback of Vite
+serves `/test` in dev and in preview. `vercel.json` also routes `/discover` and `/create` to
+`index.html`, so that a link to a page of the top nav loads the app (2.3).
 
 ```typescript
 /** One role of the test page: a player, or the conductor. */
@@ -265,37 +260,39 @@ export interface ConductorRole {
 
 ### Development pages on the site
 
-The site holds `gallery.html`, `views.html`, and `test.html`, because the screenshot script and
-the review checks open the first two on the built site, and a person opens the test page. No page links them, and each one has
-`<meta name="robots" content="noindex" />`, so that search engines leave them out.
+The site holds `gallery.html`, `views.html`, and `test.html`, because the screenshot script and the
+review checks open the first two on the built site, and a person opens the test page. No page links
+them, and each one has `<meta name="robots" content="noindex" />`, so that search engines leave them
+out.
 
 ## 7.2 First download
 
-The first download is less than 1 MB (`SIZE_LIMIT_BYTES` of `tools/measure/src/size.ts`). CI fails above the
-limit and prints the size on each run. The limit goes up only with the approval of the project
-owner. A change that moves the size by more than 5 KB states the reason in its commit message.
+The first download is less than 1 MB (`SIZE_LIMIT_BYTES` of `tools/measure/src/size.ts`). CI fails
+above the limit and prints the size on each run. The limit goes up only with the approval of the
+project owner. A change that moves the size by more than 5 KB states the reason in its commit
+message.
 
-`pnpm size` (`tools/measure/src/size.ts`) sums the gzip sizes of `index.html`, the CSS, the entry chunk with
-its static imports and their assets, the MIDI file of the default demo (`DEFAULT_DEMO`, 8.2), and
-the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, the other demos, and the texture points of the bodies. The
-app loads the audio code and the texture points after the first frame, another demo when the user selects it, the
-note lights at their first use (2.8), the chunk `sheet` at the first use of the sheet music
-(11.6), the chunks of the library soon after the first piece shows, at the first show of a page
-of the top nav, or at a `/m/` path (10.10), and
-the chunk `agent` only in a browser with WebMCP (12.6). A file that is gzip data already counts with its own size,
-because the host sends it with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
+`pnpm size` (`tools/measure/src/size.ts`) sums the gzip sizes of `index.html`, the CSS, the entry
+chunk with its static imports and their assets, the MIDI file of the default demo (`DEFAULT_DEMO`,
+8.2), and the chunks of the bodies that the default demo casts. It does not count the audio code,
+the SF3 files, the development pages, the other demos, and the texture points of the bodies. The app
+loads the audio code and the texture points after the first frame, another demo when the user
+selects it, the note lights at their first use (2.8), the chunk `sheet` at the first use of the
+sheet music (11.6), the chunks of the library soon after the first piece shows, at the first show of
+a page of the top nav, or at a `/m/` path (10.10), and the chunk `agent` only in a browser with
+WebMCP (12.6). A file that is gzip data already counts with its own size, because the host sends it
+with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
 
-The packed meshes of the bodies are the largest part of the app. Thus each body module
-is a chunk of its own, and the app loads only the bodies that a piece casts. The first step of
-the scene plan loads the bodies of the score (`castBodiesSteps()` of `app/body-loads.ts`): the
-bear conductor and the species of each seat with players. A body loads one time, so a piece
-change loads only its new species. When the address opens the default demo, `apps/web/src/main.ts`
-starts the load of its bodies at once, beside the start of the scene and the score build. The
-attribute `data-cast` of the canvas names them, and the plugin `INDEX_VALUES` of
-`apps/web/vite.config.ts` writes it from the score of `DEFAULT_DEMO`. On the phone probe, the layout
-waited about 0.3 s for the bodies after the score build. The layout needs the head height and the
-seat height of each species before the load, so `pnpm body-module` writes these two values into
-`models/body-heights.ts`, and `species.ts` reads them from there.
+The packed meshes of the bodies are the largest part of the app. Thus each body module is a chunk of
+its own, and the app loads only the bodies that a piece casts. The first step of the scene plan
+loads the bodies of the score (`castBodiesSteps()` of `app/body-loads.ts`): the bear conductor and
+the species of each seat with players. A body loads one time, so a piece change loads only its new
+species. When the address opens the default demo, `apps/web/src/main.ts` starts the load of its
+bodies at once, beside the start of the scene and the score build. The attribute `data-cast` of the
+canvas names them, and the plugin `INDEX_VALUES` of `apps/web/vite.config.ts` writes it from the
+score of `DEFAULT_DEMO`. The layout needs the head height and the seat height of each species before
+the load, so `pnpm body-module` writes these two values into `models/body-heights.ts`, and
+`species.ts` reads them from there.
 
 The pure core reads each body from a registry (`bodyOf()` of `models/body.ts`). In
 Node, the registry holds all bodies and all texture points of `models/bodies.ts`, so the tools
@@ -311,8 +308,9 @@ export function loadBodies(names?: readonly BodyName[]): Promise<void>;
 export function castBodies(score: Score): BodyName[];
 ```
 
-Each packed mesh has a gzip budget (`bodyBudget()` of `packages/core/src/models/test-body-budgets.ts`, 4.4), and the
-bodies of the default demo count against the limit. `pnpm body-module` stops above the budget. `packBodyMesh()` writes one stream for
+Each packed mesh has a gzip budget (`bodyBudget()` of
+`packages/core/src/models/test-body-budgets.ts`, 4.4), and the bodies of the default demo count
+against the limit. `pnpm body-module` stops above the budget. `packBodyMesh()` writes one stream for
 each kind of number, so that gzip finds the repeats.
 
 The color map of a body (4.5) is not in the first download. The first draw of the body starts
@@ -321,9 +319,8 @@ the load of its image in the next animation frame, from a lazy URL chunk of Vite
 main thread. Its size is the smallest that shows the fur strands in a close view at a device
 pixel ratio of 2. The normal map of the fur (`<name>-normal.webp`) loads in the same way and in
 the same frame. A tier that loads the maps at half size (2.6) decodes and resizes them in a Worker
-(`scene/map-worker.ts`), because the resize of a bitmap runs in the thread of the call. On the
-main thread, the resize of each body made a task of about 20 ms on the development Mac and of
-about 90 ms with the 4x CPU of a phone. The Worker gives the same pixels.
+(`scene/map-worker.ts`), because the resize of a bitmap runs in the thread of the call, and on the
+main thread it makes a long task. The Worker gives the same pixels.
 
 The color map and the normal map of a body wait together in a queue of uploads (`queueUpload()`).
 The queue gives the maps of at most one body to the GPU in each animation frame. Thus the uploads
@@ -335,8 +332,8 @@ The texture points of the map load at the same time. `packBodyUvs()` writes two 
 of Tripo has about two points for each vertex, so the code of the corners (`BodyTexture.corners`)
 gives the place of the point of each corner among the points of its vertex. The new points
 predict each value from two known corners of the triangle and the places of the vertices, as the
-parallelogram rule of a mesh codec does, and hold only the miss. The new points are about 80 % of
-the gzip size, and they go into a module of their own (`bodies/<name>-uvs.ts`), a lazy chunk that
+parallelogram rule of a mesh codec does, and hold only the miss. The new points are most of the gzip
+size, and they go into a module of their own (`bodies/<name>-uvs.ts`), a lazy chunk that
 `loadBodyUvs()` of `scene/body-uvs.ts` loads. Only the code of the corners stays in the body
 module. Before the points load, `uv1` of a player geometry holds the number of the point of each
 corner (`PlayerTexture.loaded`). Two corners have the same number exactly when they have the same
@@ -346,35 +343,33 @@ the point of each vertex into each waiting geometry (`fillUvsOnLoad()`). A map t
 after its image and the points of its body are in, so no frame shows a map with the numbers in
 place of the points.
 
-`index.html` preloads the file of the default demo with a low priority when the hash names no
-demo and the path is no link `/m/<id>` (10.3), so that the score build does not wait for a fetch after the scripts. The preload starts
-after the first contentful paint. The LCP that Lighthouse simulates holds each request that ends
-before the paint of the LCP element, and the file of 30 kB added 150 ms on mobile.
+`index.html` preloads the file of the default demo with a low priority when the hash names no demo
+and the path is no link `/m/<id>` (10.3), so that the score build does not wait for a fetch after
+the scripts. The preload starts after the first contentful paint, because the LCP that Lighthouse
+simulates holds each request that ends before the paint of the LCP element.
 
 The largest contentful paint (LCP) of the page is the piece title (2.8). `index.html` holds the
 title lines of the default demo, so the browser paints them with the first paint, before the
 scripts run. `Title` keeps the header and its text nodes, because a new or a moved node paints
 its text again as a later LCP candidate.
 
-A lazy chunk imports no module of the first download that the entry chunk holds. The build has
-three entries, so Rolldown moves such a module into a common chunk, and each common chunk adds
-gzip overhead and a request. The chunk `sheet` thus gets `runSliced()`, `buildTimelineSteps()`,
-`assignSeatsSteps()`, and `createIcon()` from the app (`SheetTools` of `sheet/sheet.ts`). Its
-direct imports made three common chunks and 1.2 kB more in the first download. The library panel
-gets its functions of the first download in the same way (`LibraryTools` of `library/host.ts`),
-and so do the agent tools (`AgentTools` of `app/agent-controls.ts`). A lazy chunk also holds no
-`import()`: the preload helper of Vite that two chunks share becomes a chunk of the first
-download, so the entry gives such loads to the chunk (12.6).
-Only `ui/dom.ts` is in a common chunk already, so both chunks import it.
+A lazy chunk imports no module of the first download that the entry chunk holds. The build has three
+entries, so Rolldown moves such a module into a common chunk, and each common chunk adds gzip
+overhead and a request. The chunk `sheet` thus gets `runSliced()`, `buildTimelineSteps()`,
+`assignSeatsSteps()`, and `createIcon()` from the app (`SheetTools` of `sheet/sheet.ts`). The
+library panel gets its functions of the first download in the same way (`LibraryTools` of
+`library/host.ts`), and so do the agent tools (`AgentTools` of `app/agent-controls.ts`). A lazy
+chunk also holds no `import()`: the preload helper of Vite that two chunks share becomes a chunk of
+the first download, so the entry gives such loads to the chunk (12.6). Only `ui/dom.ts` is in a
+common chunk already, so both chunks import it.
 
 The plugin `INDEX_VALUES` of `apps/web/vite.config.ts` writes the URL and the title lines from
 `DEFAULT_DEMO` into the placeholders of `index.html`, so that the page and the app cannot differ.
 
 The build puts the CSS of `index.html` inline in its head (`INLINE_CSS` of
 `apps/web/vite.config.ts`), because a linked style sheet blocks the first paint for one more
-request. The CSS is about 6 kB after compression. Only a new deploy loads it again, because a repeat
-visit gets the page from its ETag. The dev server keeps the links. `pnpm size` counts the CSS in
-`index.html`.
+request. Only a new deploy loads it again, because a repeat visit gets the page from its ETag. The
+dev server keeps the links. `pnpm size` counts the CSS in `index.html`.
 
 ### Short tasks during the load
 
@@ -403,13 +398,11 @@ module task ─> probe of WebGL2 ─> renderer ─> app and fetch ─> slices of
   main thread while the GPU is busy. One draw of each player geometry on a warm layer uploads its
   buffers and builds its morph texture. The first frame thus compiles and uploads nothing new.
   The hall builds in steps too (`createHallSteps()` of `scene/hall.ts`): one step for each part
-  of the shell, each level of the boxes, and each part of its see-through test. As one step, the
-  hall took about 90 ms on the development Mac and about 370 ms with the 4x CPU of a phone. The
-  Christmas town (`createChristmasTownSteps()`) has one step for each building, lamp post, and
+  of the shell, each level of the boxes, and each part of its see-through test. The Christmas
+  town (`createChristmasTownSteps()`) has one step for each building, lamp post, and
   pine, and the island (`createSunnyIslandSteps()`) one step for each group of its parts. Both
   run the steps of their see-through test (`seePartsSteps()`), and the ground of the town is one
-  step. As one step, the town took about 180 ms on the development Mac, and a venue switch
-  stopped the frames for that time.
+  step. One step for a whole venue would stop the frames during a venue switch.
 - **Stopped build.** A build writes the pool and the rim lights of its layout into the shared
   uniforms, because its capture renders with them. A stopped build calls
   `StageScene.cancelBuild()`, which frees its scene, its targets, and its camera, and writes the
@@ -487,20 +480,19 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
   dark edge of the page background.
 - **Share image**: a card shows small in a feed, so the image tells what the app is and shows the
   animals. It is a frame of the default demo during play from `SHARE_CAMERA` of
-  `tools/rig/src/share-image.ts`: above and behind the conductor, so that the players fill most of the width
-  with depth. The camera stands a little left of the middle line, because the layout is wider on the
-  right. The conductor stands in the middle of the lower half, no player is cut, and the head of
-  each back row shows above the row in front of it. The front edge of the stage crosses the bottom.
-  The build of the tool hides the visible beam of the stage (4.5), and the card adds no beam, so
-  that the logo stands out on a dark wall. The top third stays dark for the title: the paw and the
-  wordmark in gold, and under them the line "A web-based MIDI player with an animal orchestra." in
-  Fraunces (`SHARE_LINE`). The layer of `tools/rig/src/share-card.ts` adds a vignette, a warm grade, and a
-  soft glow. It blurs the hall wall behind the title, so that the wall is dark and smooth and no
-  lamp shows there. Chromium draws the layer from HTML and CSS, so the tool needs no image library.
-  The font file of the line (`assets/fraunces/fraunces.ttf`) stays out of the build, so the license
-  file (7.3) does not change. A close shot of the players under the wordmark shows the faces larger
-  at 300 px wide (`--camera` of the tool), but each trial cut or blurred a body at an edge or in
-  front, so the card keeps the stage view.
+  `tools/rig/src/share-image.ts`: above and behind the conductor, so that the players fill most of
+  the width with depth. The camera stands a little left of the middle line, because the layout is
+  wider on the right. The conductor stands in the middle of the lower half, no player is cut, and
+  the head of each back row shows above the row in front of it. The front edge of the stage crosses
+  the bottom. The build of the tool hides the visible beam of the stage (4.5), and the card adds no
+  beam, so that the logo stands out on a dark wall. The top third stays dark for the title: the paw
+  and the wordmark in gold, and under them the line "A web-based MIDI player with an animal
+  orchestra." in Fraunces (`SHARE_LINE`). The layer of `tools/rig/src/share-card.ts` adds a
+  vignette, a warm grade, and a soft glow. It blurs the hall wall behind the title, so that the wall
+  is dark and smooth and no lamp shows there. Chromium draws the layer from HTML and CSS, so the
+  tool needs no image library. The font file of the line (`assets/fraunces/fraunces.ttf`) stays out
+  of the build, so the license file (7.3) does not change. The card keeps the stage view, because a
+  close shot of the players under the wordmark cuts or blurs a body at an edge or in front.
 - **Pieces of a library**: the link of a piece gets its own share tags and its own share image
   from the server (10.4).
 - **Icons and manifest**: `index.html` links `favicon.svg`, `apple-touch-icon.png` (180 px, the
@@ -521,10 +513,11 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
   crawlers, because a visible text block covers the stage and a hidden one breaks this rule.
   An agent reads the Markdown copy and the site pages. An agent in the browser of the user gets
   the tools of section 12, and the page `/agents` tells them (12.7).
-- **Site pages**: `tools/site/src/site-pages.ts` writes them from one source into the build. `/about`,
-  `/contact`, `/privacy`, and `/agents` (12.7) are static HTML pages in the colors of the UI, with all text in the
-  HTML, because an agent checks such pages before it names a site. The contact page sends each
-  message to the issues of the repository, so no page holds an email address.
+- **Site pages**: `tools/site/src/site-pages.ts` writes them from one source into the build.
+  `/about`, `/contact`, `/privacy`, and `/agents` (12.7) are static HTML pages in the colors of the
+  UI, with all text in the HTML, because an agent checks such pages before it names a site. The
+  contact page sends each message to the issues of the repository, so no page holds an email
+  address.
 - **Markdown for agents**: each site page and the start page have a Markdown copy. `llms.txt` holds
   the text of `index.md`, with the sections "When to use" and "When to use a different tool".
   The routes of `vercel.json` send the copy when the `Accept` header names `text/markdown`, and
