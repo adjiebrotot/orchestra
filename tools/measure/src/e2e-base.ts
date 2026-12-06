@@ -28,7 +28,6 @@ import {
   sha256,
   shortHash,
   storeBase,
-  toolPath,
   withRefTree,
 } from '@pawchestra/site/ref-tree.ts';
 
@@ -306,11 +305,6 @@ async function baseOutcomes(args: E2eBaseArgs, port: number, stamp: string): Pro
   const outcomes = await withRefTree(
     args.ref,
     async (dir) => {
-      if (!existsSync(join(dir, toolPath(dir, 'e2e-port.ts')))) {
-        throw new Error(
-          `${label} has no tools/measure/src/e2e-port.ts, so its tests use the port 4182.`,
-        );
-      }
       linkModules(dir);
       return runTests(dir, port, run, args.testArgs);
     },
