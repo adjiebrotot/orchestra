@@ -38,8 +38,7 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
   cast with a `SAFETY:` comment is permitted.
 - **Pure ESM.** Use `import type` for an import of types only.
 - **Import cycles.** A dynamic import from a main module with a top-level `await` can make an
-  import cycle that stops the tool, as `pnpm pose-depth` stopped through `tools/rig/src/hold-reach.ts`.
-  Run such a tool in a child process.
+  import cycle that stops the tool. Run such a tool in a child process.
 - **Naming.** Follow the [Google TypeScript Style Guide](https://ts.dev/style/). Use no
   underscore prefixes, except for a parameter that a callback signature forces and the body does
   not read (`noUnusedParameters`), such as `_config` of a Vite hook.
@@ -50,10 +49,10 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
 
 - **Format.** oxfmt formats TypeScript with `.oxfmtrc.json`: a print width of 100, 2 spaces,
   semicolons, and single quotes. CI checks the format. It checks `tools/` with its subfolders,
-  except the plugin code of `tools/oxlint-plugin/src/anti-slop/`. Format a Python script of `tools/rig/` with
-  `uvx ruff format <file>`, and lint it with `uvx ruff check <file>`. `tools/rig/ruff.toml` holds the
-  options. Do not run
-  oxfmt on a Markdown file: it reflows the tables and the lines of the whole file.
+  except the plugin code of `tools/oxlint-plugin/src/anti-slop/`. Format a Python script of
+  `tools/rig/` with `uvx ruff format <file>`, and lint it with `uvx ruff check <file>`.
+  `tools/rig/ruff.toml` holds the options. Do not run oxfmt on a Markdown file: it reflows the
+  tables and the lines of the whole file.
 - **Blank lines.** Put one empty line between top-level declarations. Use blank lines or
   separate files for structure, with no banner comments and no divider comments.
 - **Code blocks.** Inside a function body, put one empty line between the logical steps. For
