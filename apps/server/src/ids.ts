@@ -6,15 +6,11 @@ import {
   PIECE_ID_PATTERN,
 } from '@pawchestra/core/contract/api.ts';
 
-/** The mask of the low 5 bits of a random byte, which give one character of an id. */
 const CHAR_MASK = PIECE_ID_ALPHABET.length - 1;
 
 /**
- * Makes a new piece id (design 10.3): 12 characters of the lower-case Crockford base 32
- * alphabet from the random source of the system. Each character takes the low 5 bits of one
- * random byte. 256 is a multiple of 32, so each character has the same chance.
- *
- * @returns The id, such as `7k2m9x4q8r1t`.
+ * Makes a new piece id (design 10.3). 256 is a multiple of 32, so each character has the same
+ * chance.
  */
 export function newPieceId(): string {
   return Array.from(
@@ -23,12 +19,7 @@ export function newPieceId(): string {
   ).join('');
 }
 
-/**
- * Tells if a text is a piece id. A route refuses each other text before it queries (design 10.8).
- *
- * @param text The text of the path.
- * @returns True for a piece id.
- */
+/** A route refuses each other text before it queries (design 10.8). */
 export function isPieceId(text: string): boolean {
   return PIECE_ID_PATTERN.test(text);
 }

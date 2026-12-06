@@ -1,8 +1,6 @@
-/** The size of an image, in pixels. */
+/** In pixels. */
 interface ImageSize {
-  /** The width. */
   readonly width: number;
-  /** The height. */
   readonly height: number;
 }
 
@@ -19,13 +17,7 @@ const BARE_MARKERS: ReadonlySet<number> = new Set([
 /** The start of scan and the end of the image. A frame header comes before both. */
 const SCAN_OR_END: ReadonlySet<number> = new Set([0xda, 0xd9]);
 
-/**
- * Reads the size of a JPEG file from its frame header (design 10.4). The server accepts a share
- * image only with the exact size, and it reads no pixel.
- *
- * @param bytes The bytes of the file.
- * @returns The size, or `null` for bytes that are no JPEG file with a frame header.
- */
+/** Reads the size of a JPEG file from its frame header (design 10.4). */
 export function jpegSize(bytes: Uint8Array): ImageSize | null {
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) {
     return null;

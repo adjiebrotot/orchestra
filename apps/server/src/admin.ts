@@ -18,7 +18,6 @@ import { piece, report, user } from './db/schema.ts';
 import { readEnv } from './env.ts';
 import { isPieceId } from './ids.ts';
 
-/** The commands of the tool. */
 type AdminCommand =
   | 'reports'
   | 'show-piece'
@@ -27,7 +26,6 @@ type AdminCommand =
   | 'delete-piece'
   | 'delete-user';
 
-/** The commands, for the check of the arguments. */
 const COMMANDS: readonly AdminCommand[] = [
   'reports',
   'show-piece',
@@ -37,12 +35,6 @@ const COMMANDS: readonly AdminCommand[] = [
   'delete-user',
 ];
 
-/**
- * Lists the reported pieces, the piece with the most reports first.
- *
- * @param db The database.
- * @returns One line for each piece, or one line for no report.
- */
 async function reportLines(db: Db): Promise<string> {
   const reports = count();
   const rows = await db
@@ -62,24 +54,10 @@ async function reportLines(db: Db): Promise<string> {
     .join('\n');
 }
 
-/**
- * Tells if a text is a command of the tool.
- *
- * @param text The first argument.
- * @returns True for a command.
- */
 function isCommand(text: string): text is AdminCommand {
   return COMMANDS.some((command) => command === text);
 }
 
-/**
- * Runs one command.
- *
- * @param db The database.
- * @param command The command.
- * @param value The id of the piece, the email address of the user, or '' for `reports`.
- * @returns The line of the result.
- */
 async function run(db: Db, command: AdminCommand, value: string): Promise<string> {
   if (command === 'reports') {
     return reportLines(db);

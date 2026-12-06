@@ -10,35 +10,24 @@ import type { ServerEnv } from '../env.ts';
 import { MEMORY_DB } from '../env.ts';
 import * as schema from './schema.ts';
 
-/** The tables of the database, for the queries of Drizzle. */
 export type Schema = typeof schema;
 
-/** A Drizzle database with the tables of {@link Schema}: PostgreSQL in production, or PGlite. */
 export type Db = PgDatabase<PgQueryResultHKT, Schema>;
 
-/** An open database and the step that closes it. */
 export interface Database {
-  /** The Drizzle database. */
   readonly db: Db;
-  /** A text for the log, such as `PGlite in apps/server/.data/pglite`. It holds no secret. */
+  /** A text for the log. It holds no secret. */
   readonly label: string;
-  /** Closes the connections. */
   close(): Promise<void>;
 }
 
-/** The folder of the SQL migrations that `drizzle-kit generate` writes (design 10.7). */
+/** The folder of the SQL migrations (design 10.7). */
 export const MIGRATIONS_DIR = join(import.meta.dirname, '..', '..', 'drizzle');
 
 /**
  * Opens the database of the settings (design 10.11): PostgreSQL with `DATABASE_URL`, or else
- * PGlite, the embedded PostgreSQL, in its folder or in memory. PGlite speaks the SQL of the
- * production database, so one schema and one set of migrations serve both. PGlite is a dev
- * package, so its modules load only in this branch, and the bundle of the function holds none
- * of them (design 10.11).
- *
- * @param env The settings of the server.
- * @param migrate True to apply the migrations of {@link MIGRATIONS_DIR} first.
- * @returns The open database.
+ * PGlite. PGlite is a dev package, so its modules load only in this branch, and the bundle of
+ * the function holds none of them.
  */
 export async function openDatabase(env: ServerEnv, migrate: boolean): Promise<Database> {
   if (env.databaseUrl !== null) {

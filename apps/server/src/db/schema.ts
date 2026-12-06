@@ -18,35 +18,20 @@ import type {
   Visibility,
 } from '@pawchestra/core/contract/api.ts';
 
-/**
- * The key of an AI request (design 11.8): a key of the user, the key of the server, or the offline
- * model. The free limit counts the kinds `server` and `fake`.
- */
+/** The free limit counts the kinds `server` and `fake` (design 11.8). */
 export type AiKeySource = 'user' | 'server' | 'fake';
 
-/** The task of an AI request: a new score, or a change of a score. */
 export type AiTask = 'generate' | 'edit';
 
-/**
- * The result of an AI request: `running` until it ends, then a valid score, the problems of the
- * last text, a failure of the service, or a stop of the page.
- */
 export type AiResult = 'running' | 'ok' | 'invalid' | 'error' | 'stopped';
 
-/**
- * Makes a column of a time with its time zone (design 10.5).
- *
- * @param name The name of the column.
- * @returns The column builder.
- */
 function time(name: string) {
   return timestamp(name, { withTimezone: true });
 }
 
 /**
- * The users (design 10.5, 10.7): the fields of better-auth and the public name. The column `image`
- * is a field of better-auth, and the hooks of `createAuth()` keep it empty, because the server
- * stores no photo URL.
+ * The users (design 10.5, 10.7). The hooks of `createAuth()` keep `image` empty, because the
+ * server stores no photo URL.
  */
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -81,8 +66,8 @@ export const session = pgTable(
 );
 
 /**
- * The accounts of better-auth: one row for each provider of a user (design 10.7). The hooks of
- * `createAuth()` keep the token columns empty. Only the dev sign-in writes `password`.
+ * The accounts of better-auth (design 10.7). The hooks of `createAuth()` keep the token columns
+ * empty. Only the dev sign-in writes `password`.
  */
 export const account = pgTable(
   'account',
@@ -106,7 +91,6 @@ export const account = pgTable(
   (table) => [index('account_user_id_idx').on(table.userId)],
 );
 
-/** The verification values of better-auth, such as the state of an OAuth sign-in. */
 export const verification = pgTable(
   'verification',
   {
@@ -121,9 +105,7 @@ export const verification = pgTable(
 );
 
 /**
- * The rate limit of better-auth (design 10.7): one row for each client IP address and path of
- * `/api/auth/`. The database store serves each function instance of Vercel, where a store in
- * memory holds the requests of one instance only. `last_request` is a time in milliseconds.
+ * The rate limit of better-auth (design 10.7). `last_request` is in milliseconds.
  */
 export const rateLimit = pgTable('rate_limit', {
   id: text('id').primaryKey(),
@@ -132,19 +114,14 @@ export const rateLimit = pgTable('rate_limit', {
   lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
 });
 
-/**
- * A column of bytes (`bytea`): the MIDI bytes of a revision and the share image of a piece
- * (design 10.5). PGlite gives a `Uint8Array`, and `pg` gives a `Buffer`, which is one too.
- */
+/** PGlite gives a `Uint8Array`, and `pg` gives a `Buffer`, which is one too (design 10.5). */
 const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
   dataType: () => 'bytea',
 });
 
 /**
  * The pieces of the libraries (design 10.5). `kind` and `duration_sec` copy the head revision, so
- * the list needs no join. The list of a user reads the index on the owner and the time of the
- * last change. `listed_at` is the time when the owner put a public piece into the list "Discover",
- * or null for a piece that the list does not show.
+ * the list needs no join.
  */
 export const piece = pgTable(
   'piece',
@@ -171,10 +148,7 @@ export const piece = pgTable(
   ],
 );
 
-/**
- * The reports of the public pieces (design 10.5, 10.8): one row for each piece and user. The list
- * "Discover" hides a piece with `DISCOVER.hideReports` rows, and the admin tool reads the rows.
- */
+/** The reports of the public pieces (design 10.5, 10.8). */
 export const report = pgTable(
   'report',
   {
@@ -192,8 +166,6 @@ export const report = pgTable(
 
 /**
  * The revisions of the pieces (design 10.5, 11.5). A save adds a revision and never changes one.
- * The key is (`piece_id`, `number`), and the numbers start at 1. `score_text` is set for the
- * kind `score`, and `midi` holds the bytes of each kind.
  */
 export const revision = pgTable(
   'revision',
@@ -213,11 +185,7 @@ export const revision = pgTable(
   (table) => [primaryKey({ columns: [table.pieceId, table.number] })],
 );
 
-/**
- * The fixed window counters of the write limits (design 10.8). The key names the limit and the
- * user, such as `upload:<user id>`. A count in the database also holds on a host that starts many
- * function instances.
- */
+/** The fixed window counters of the write limits (design 10.8). */
 export const rateBucket = pgTable('rate_bucket', {
   key: text('key').primaryKey(),
   windowStart: time('window_start').notNull(),
@@ -225,9 +193,8 @@ export const rateBucket = pgTable('rate_bucket', {
 });
 
 /**
- * The AI keys of the users (design 10.5, 11.8): one row for each user and AI service. `secret`
- * holds the key encrypted with AES-256-GCM and its tag, and `nonce` the random nonce of
- * `sealKey()` of `ai/keys.ts`. `last4` is the only part of a key that a route gives.
+ * The AI keys of the users (design 10.5, 11.8). `secret` holds the key encrypted with
+ * AES-256-GCM and its tag.
  */
 export const aiKey = pgTable(
   'ai_key',
@@ -245,10 +212,8 @@ export const aiKey = pgTable(
 );
 
 /**
- * The AI requests (design 10.5, 11.8): one row for each request that calls the model. The limits
- * of `ai/limits.ts` count the rows of an account key and the free rows of all users since the
- * start of the day. The two indexes serve these counts. A delete of the user keeps the rows with
- * no user id, so a new account with the same email address gets the same counts.
+ * The AI requests (design 10.5, 11.8). A delete of the user keeps the rows with no user id, so a
+ * new account with the same email address gets the same counts.
  */
 export const aiUsage = pgTable(
   'ai_usage',

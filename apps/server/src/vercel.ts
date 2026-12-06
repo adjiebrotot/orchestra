@@ -12,11 +12,8 @@ import { flagReader } from './flags.ts';
 import { fileTemplate, TEMPLATE_FILE } from './page/template.ts';
 
 /**
- * Makes the app of the function of the site on Vercel (design 10.11). It reads the settings with
- * no dev default, so a missing secret or a dev flag stops the function at its start. It applies
- * no migration: `pnpm --filter @pawchestra/server db:migrate` runs before a deploy.
- *
- * @returns The app.
+ * Makes the app of the function of the site on Vercel (design 10.11). It applies no migration:
+ * `db:migrate` runs before a deploy.
  */
 async function productionApp(): Promise<Hono<AppEnv>> {
   const env = readEnv(process.env, 'production');
@@ -26,7 +23,7 @@ async function productionApp(): Promise<Hono<AppEnv>> {
 }
 
 /**
- * The production entry: the Node listener of the app. The function streams its answers, so the
- * event streams of the AI routes reach the page while the model writes (design 11.8).
+ * The function streams its answers, so the event streams of the AI routes reach the page while
+ * the model writes (design 11.8).
  */
 export default getRequestListener((await productionApp()).fetch);

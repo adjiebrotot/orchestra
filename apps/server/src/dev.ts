@@ -7,12 +7,7 @@ import { DEV_HOST, readEnv } from './env.ts';
 import { flagReader } from './flags.ts';
 import { devTemplate } from './page/template.ts';
 
-/**
- * Starts the local server on Node (design 10.11): the settings with the dev defaults, the
- * database with its migrations, better-auth, and the app. The page of a link reads its template
- * from the dev server of Vite. SIGINT and SIGTERM close the server and
- * the database.
- */
+/** Starts the local server on Node (design 10.11). */
 async function main(): Promise<void> {
   let env;
   try {

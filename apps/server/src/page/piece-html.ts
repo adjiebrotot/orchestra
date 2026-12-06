@@ -4,54 +4,30 @@ import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 
 /** The facts of a public piece that its page shows (design 10.4). */
 export interface SharedPiece {
-  /** The id of the link. */
   readonly id: string;
-  /** The title. */
   readonly title: string;
-  /** The composer, or an empty text. */
   readonly composer: string;
-  /** The public name of the owner, or `null`. */
   readonly publicName: string | null;
-  /** The time of the share image, or `null` for a piece with no image. */
   readonly shareImageAt: Date | null;
 }
 
-/** The two marks of a block of the template that the server writes again. */
 interface BlockMarks {
-  /** The comment before the block. */
   readonly start: string;
-  /** The comment after the block. */
   readonly end: string;
 }
 
-/** The marks of the texts of search and share in the head of `index.html` (design 10.4). */
 const SHARE_MARKS: BlockMarks = { start: '<!--share-->', end: '<!--/share-->' };
 
-/** The marks of the two title lines of the header of `index.html` (design 2.8, 10.4). */
 const TITLE_MARKS: BlockMarks = { start: '<!--title-->', end: '<!--/title-->' };
 
-/**
- * The tag that keeps each page of a piece out of a search engine. The project has no moderation
- * for pages that a search engine lists (design 10.4).
- */
+/** The project has no moderation for pages that a search engine lists (design 10.4). */
 const NO_INDEX = '<meta name="robots" content="noindex" />';
 
-/** The last sentence of the description of a piece. */
 const DESCRIPTION_END = 'An orchestra of animals plays this music in your browser.';
 
-/** The title lines of the page of a missing or private piece: empty, as a link with no piece. */
 const EMPTY_TITLE = '<h2></h2>\n      <p></p>';
 
-/**
- * Replaces the block between two marks of the template. The marks stay, so the result is a
- * template too.
- *
- * @param html The HTML.
- * @param marks The marks of the block.
- * @param block The new HTML of the block.
- * @returns The HTML with the new block.
- * @throws Error when the template has no pair of the marks.
- */
+/** The marks stay, so the result is a template too. */
 function replaceBlock(html: string, marks: BlockMarks, block: string): string {
   const start = html.indexOf(marks.start);
   const end = html.indexOf(marks.end, start);
@@ -64,14 +40,6 @@ function replaceBlock(html: string, marks: BlockMarks, block: string): string {
   return `${html.slice(0, start + marks.start.length)}\n${block}\n${indent}${html.slice(end)}`;
 }
 
-/**
- * Gives the block between two marks of the template.
- *
- * @param html The HTML.
- * @param marks The marks of the block.
- * @returns The HTML between the marks.
- * @throws Error when the template has no pair of the marks.
- */
 function blockOf(html: string, marks: BlockMarks): string {
   const start = html.indexOf(marks.start);
   const end = html.indexOf(marks.end, start);
@@ -81,23 +49,11 @@ function blockOf(html: string, marks: BlockMarks): string {
   return html.slice(start + marks.start.length, end).trim();
 }
 
-/**
- * Makes a sentence of a text: the text with a full stop, when it has no end mark.
- *
- * @param text The text.
- * @returns The sentence.
- */
 function sentence(text: string): string {
   return /[.!?]$/u.test(text) ? text : `${text}.`;
 }
 
-/**
- * Gives the second title line of a piece (design 10.2): "{composer} · Shared by {public name}",
- * or one of the two parts.
- *
- * @param piece The piece.
- * @returns The line, or an empty text.
- */
+/** Gives the second title line of a piece (design 10.2). */
 export function sharedLine(piece: SharedPiece): string {
   const parts = [piece.composer];
   if (piece.publicName) {
@@ -106,13 +62,7 @@ export function sharedLine(piece: SharedPiece): string {
   return parts.filter(Boolean).join(' · ');
 }
 
-/**
- * Gives the description of a piece (design 10.4): "{composer}. Shared by {public name}. An
- * orchestra of animals plays this music in your browser.", with no sentence for a missing value.
- *
- * @param piece The piece.
- * @returns The description.
- */
+/** Gives the description of a piece (design 10.4). */
 function pieceDescription(piece: SharedPiece): string {
   const sentences: string[] = [];
   if (piece.composer) {
@@ -125,14 +75,7 @@ function pieceDescription(piece: SharedPiece): string {
   return sentences.join(' ');
 }
 
-/**
- * Makes the texts of search and share of a public piece (design 7.4, 10.4). Each value goes
- * through `escapeHtml()`, in a tag text and in an attribute.
- *
- * @param piece The piece.
- * @param siteUrl The origin of the site, with no final slash.
- * @returns The HTML of the share block.
- */
+/** Makes the texts of search and share of a public piece (design 7.4, 10.4). */
 function shareBlock(piece: SharedPiece, siteUrl: string): string {
   const title = pageTitle({ title: piece.title, composer: piece.composer }, true);
   const link = `${siteUrl}/m/${piece.id}`;
@@ -164,16 +107,8 @@ function shareBlock(piece: SharedPiece, siteUrl: string): string {
 }
 
 /**
- * Makes the HTML of the page of a link `/m/<id>` from the template, the built `index.html`
- * (design 10.4). A public piece gets its title, its description, its link, and its share image
- * in the share block, and its title lines in the header. A private piece and a missing id get the
- * same page: the tags of the start page and empty title lines. Each page gets `noindex`.
- *
- * @param template The HTML of `index.html` with the marks of the share block and of the title.
- * @param piece The public piece, or `null` for a private piece and a missing id.
- * @param siteUrl The origin of the site, with no final slash.
- * @returns The HTML of the page.
- * @throws Error when the template has no pair of a mark.
+ * Makes the HTML of the page of a link `/m/<id>` from the built `index.html` (design 10.4). A
+ * private piece and a missing id get the same page.
  */
 export function pieceHtml(template: string, piece: SharedPiece | null, siteUrl: string): string {
   if (!piece) {

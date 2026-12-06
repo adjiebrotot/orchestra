@@ -24,15 +24,7 @@ import { pieceRoutes } from './routes/pieces.ts';
 import { revisionRoutes } from './routes/revisions.ts';
 import { shareImageRoutes } from './routes/share-image.ts';
 
-/**
- * Makes the gate of the launch flag (design 10.11). It reads the flag of the request, and keeps
- * it for `GET /api/flags`. While the flag is off, each other route of the API answers 404, as
- * a path with no route does, and the page of a link sends the browser to the player.
- *
- * @param readFlag The reader of the launch flag.
- * @param closed The answer while the flag is off: `api` or `page`.
- * @returns The middleware.
- */
+/** Makes the gate of the launch flag (design 10.11). */
 function launchGate(readFlag: FlagReader, closed: 'api' | 'page'): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     const serverFeatures = await readFlag(c);
@@ -48,21 +40,9 @@ function launchGate(readFlag: FlagReader, closed: 'api' | 'page'): MiddlewareHan
 }
 
 /**
- * Makes the Hono app of the server (design 10.11). The local server and the function of the
- * site serve the same app. Each route is under `/api`, and the page of a link is `/m/<id>`.
- *
- * - The gate of the launch flag comes first, so a visitor with the flag off reaches no other
- *   route. `GET /api/flags` also comes before the session, so its answer reads no database.
- * - `bodyLimit()` refuses a body above `LIMITS.bodyBytes` before a route reads it (10.8).
- * - `csrf()` refuses a form of a different origin. better-auth has its own origin check.
- * - better-auth answers `/api/auth/*`. Each other route gets the user of the session cookie.
- *
- * @param env The settings of the server.
- * @param auth The better-auth instance.
- * @param db The database.
- * @param template The source of the template of the page of a link (design 10.4).
- * @param readFlag The reader of the launch flag (`flagReader()`).
- * @returns The app.
+ * Makes the Hono app of the server (design 10.11). The gate of the launch flag comes first, so a
+ * visitor with the flag off reaches no other route. `GET /api/flags` also comes before the
+ * session, so its answer reads no database.
  */
 export function createApp(
   env: ServerEnv,

@@ -13,16 +13,12 @@ import type { ServerEnv } from './env.ts';
 /** The key of the launch flag in Vercel Flags (design 10.11). */
 export const SERVER_FEATURES_FLAG = 'server-features';
 
-/** The cookie in which the Vercel Toolbar keeps the flag overrides of one browser. */
 const OVERRIDES_COOKIE = 'vercel-flag-overrides';
 
-/** The path at which the Vercel Toolbar reads the flags of the site. */
 export const DISCOVERY_PATH = '/.well-known/vercel/flags';
 
-/** Reads the launch flag for one request (design 10.11). */
 export type FlagReader = (c: Context<AppEnv>) => Promise<boolean>;
 
-/** The flags of the site, for the Flags Explorer of the Vercel Toolbar. */
 const DISCOVERY: ApiData = {
   definitions: {
     [SERVER_FEATURES_FLAG]: {
@@ -37,19 +33,12 @@ const DISCOVERY: ApiData = {
   },
 };
 
-/**
- * The overrides of the Vercel Toolbar, with only the launch flag. The cookie can hold the
- * overrides of other flags too, and the schema drops them.
- */
+/** The cookie can hold the overrides of other flags too, and the schema drops them. */
 const OVERRIDES = z.object({ [SERVER_FEATURES_FLAG]: z.boolean().optional() });
 
 /**
- * Reads the override of the launch flag that the Vercel Toolbar keeps for this browser.
  * `decryptOverrides()` accepts only a cookie that Vercel signed or that `FLAGS_SECRET` encrypted,
  * so a visitor cannot write the override.
- *
- * @param c The request.
- * @returns The value of the override, or `null` with no valid override.
  */
 async function toolbarOverride(c: Context<AppEnv>): Promise<boolean | null> {
   const cookie = getCookie(c, OVERRIDES_COOKIE);
@@ -69,13 +58,8 @@ async function toolbarOverride(c: Context<AppEnv>): Promise<boolean | null> {
 }
 
 /**
- * Makes the reader of the launch flag (design 10.11). A fixed value of the settings wins, so the
- * local server has the features with no account at Vercel. Else an override of the Vercel Toolbar
- * wins, and then the value of Vercel Flags for the environment of the deploy. A failure of Vercel
- * Flags gives `false`, so the features stay closed.
- *
- * @param env The settings of the server.
- * @returns The reader.
+ * Makes the reader of the launch flag (design 10.11). A fixed value of the settings wins, then an
+ * override of the Vercel Toolbar, and then Vercel Flags.
  */
 export function flagReader(env: ServerEnv): FlagReader {
   const fixed = env.serverFeatures;
@@ -99,10 +83,8 @@ export function flagReader(env: ServerEnv): FlagReader {
 }
 
 /**
- * Makes the route `GET /flags` (design 10.11). It gives the launch flag that the gate of
- * `createApp()` read for the request. The answer differs for each browser, so no cache keeps it.
- *
- * @returns The routes, for the mount at `/api`.
+ * Makes the route `GET /flags` (design 10.11). The answer differs for each browser, so no cache
+ * keeps it.
  */
 export function flagRoutes(): Hono<AppEnv> {
   return new Hono<AppEnv>().get('/flags', (c) => {
@@ -113,9 +95,7 @@ export function flagRoutes(): Hono<AppEnv> {
 
 /**
  * Makes the discovery route of the Vercel Toolbar (design 10.11). Only a request that Vercel
- * signed for this project gets the definitions, so the route shows no flag to a visitor.
- *
- * @returns The routes, for the mount at `/`.
+ * signed for this project gets the definitions.
  */
 export function discoveryRoutes(): Hono<AppEnv> {
   return new Hono<AppEnv>().get(DISCOVERY_PATH, async (c) => {

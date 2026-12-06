@@ -4,7 +4,6 @@ import { insertPiece } from '../routes/pieces.ts';
 import type { Db } from './client.ts';
 import { user } from './schema.ts';
 
-/** The owner of the piece of {@link seedPiece}: a user with no account at a provider. */
 const SEED_USER = {
   id: 'pawchestra-seed',
   name: 'Seed',
@@ -13,16 +12,8 @@ const SEED_USER = {
 } as const;
 
 /**
- * Stores one public piece of a MIDI file, as an upload of {@link SEED_USER} that is then shared
- * (design 10.11). `tools/site/src/serve-output.ts` gives the bundle of the function a database with this
- * piece, because the bundle refuses the dev sign-in.
- *
- * @param db The database, with its migrations.
- * @param midi The bytes of the MIDI file.
- * @param fileName The name of the file, for the title.
- * @returns The id of the piece.
- * @throws Error when the file rules refuse the bytes, or when the library of the seed user is
- *   full.
+ * Stores one public piece of a MIDI file for `tools/site/src/serve-output.ts`, because the bundle refuses
+ * the dev sign-in (design 10.11).
  */
 export async function seedPiece(db: Db, midi: Uint8Array, fileName: string): Promise<string> {
   const built = buildScore(midi, 'auto');
