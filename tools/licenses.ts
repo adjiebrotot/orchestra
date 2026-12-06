@@ -38,6 +38,9 @@ const SERVER_GROUP = 'Server';
 /** The folder of the server package, relative to the root. */
 const SERVER_DIR = join('packages', 'server');
 
+/** The scope of the packages of the workspace, which are code of this repository. */
+const WORKSPACE_SCOPE = '@pawchestra/';
+
 /**
  * The SPDX license of each package that ships no license file. The package `drizzle-orm` names
  * Apache-2.0 in its package.json, and its repository holds the standard text of that license,
@@ -177,7 +180,8 @@ export async function packageEntries(
 }
 
 /**
- * Gives the dependencies of a package.json that a list does not name.
+ * Gives the dependencies of a package.json that a list does not name. A package of the workspace
+ * (`@pawchestra/*`) is code of this repository, not a third party, so the result skips it.
  *
  * @param manifestPath The path of the package.json.
  * @param listed The names of the list.
@@ -188,7 +192,9 @@ async function unlistedDependencies(
   listed: readonly string[],
 ): Promise<string[]> {
   const manifest = await readManifest(manifestPath);
-  return Object.keys(manifest.dependencies ?? {}).filter((name) => !listed.includes(name));
+  return Object.keys(manifest.dependencies ?? {}).filter(
+    (name) => !name.startsWith(WORKSPACE_SCOPE) && !listed.includes(name),
+  );
 }
 
 /**
