@@ -126,17 +126,17 @@ export const CONDUCTOR_HOLD = {
   readyOut: 44 * MathUtils.DEG2RAD,
   /**
    * In the ready gesture, the left paw turns this far around its fingers, by the right hand rule,
-   * so that the palm faces in and down, as in the quiet place. With no turn, the left forearm of
-   * the Tripo bear twists 94° more from the ready gesture to the quiet place than the arm gate
-   * permits.
+   * so that the palm faces in and down, as in the quiet place. With no turn, the left forearm
+   * twists more from the ready gesture to the quiet place than the arm gate permits.
    */
   readyRoll: -46 * MathUtils.DEG2RAD,
   /**
    * The hanging arms of the rest pose (design 5.2). The search of the swing out to the side starts
    * at `minOut`, and each part then swings out by `extraOut` more. With the angles of a standing
-   * player (20° and 60°), the forearms of the Tripo bear lie on the top of its belly. With 4°, the
-   * upper arm goes 4.8 cm into the side of the chest at rest, past the limit of 4 cm (`pnpm
-   * hold-fit conductor`), with 15° it goes 4.1 cm into it, and with 20° 3.7 cm.
+   * player (20° and 60°), the forearms of the Tripo bear lie on the top of its belly. With 4° and
+   * with 15°, the upper arm goes into the side of the chest at rest, past the limit of `pnpm
+   * hold-fit conductor`. With 20°, it stays in the limit. A larger angle moves the upper arm out
+   * of the chest.
    */
   restArm: {
     forward: 30 * MathUtils.DEG2RAD,
@@ -201,9 +201,9 @@ export const LEFT_HAND_PLACES = {
   /**
    * The lowered hand of a diminuendo and of a soft passage stays 0.25 H below the shoulder joint.
    * A palm at the height of the shoulder rose from the low quiet place in a diminuendo. With the
-   * fingers 31° down and the wrist at (-0.59, 0.06, -0.78), the left forearm stretched 0.42 of the
-   * upper arm (p95 of the arm gate, limit 0.35). With the wrist 0.06 H further in, the left upper
-   * arm went 1.6 cm into the shoulder in a turn to the right (limit 1.5 cm).
+   * fingers 31° down and the wrist at (-0.59, 0.06, -0.78), the left forearm stretches past the
+   * limit of the arm gate (p95). With the wrist 0.06 H further in, the left upper arm goes into
+   * the shoulder in a turn to the right, past its limit.
    */
   fade: {
     wrist: [-0.54, -0.25, -0.78],
@@ -238,8 +238,8 @@ const MIRROR_SCALE = 0.45;
 
 /**
  * In meters. The mirror moves the left hand at most this far inward, so that the hand mirrors
- * outside of the torso (`conductor-technique.md`). With no limit, the left upper arm went 1.6 cm
- * into the shoulder.
+ * outside of the torso (`conductor-technique.md`). With no limit, the left upper arm goes into the
+ * shoulder.
  */
 const MIRROR_IN = 0.12;
 
@@ -685,8 +685,8 @@ function poseLeftHand(
   poseShoulder(rig.left, chest, rig.chestBind, shrugTurn, left);
   setBoneRotation(rotations, rig.left.bones.shoulder, shrugTurn);
   // The places turn with the upper body to each side. When the places stayed in a turn to the
-  // right, the left arm reached back across the turned chest: the left forearm stretched 0.58 of
-  // the upper arm, and the left upper arm went 2.4 cm into the shoulder at a climax.
+  // right, the left arm reached back across the turned chest: the left forearm stretched past the
+  // limit of the arm gate, and the left upper arm went into the shoulder at a climax.
   const turn = cue.torsoYaw;
   placeOf(rig, places.quiet, state, turn, null);
   wrist.copy(place);
