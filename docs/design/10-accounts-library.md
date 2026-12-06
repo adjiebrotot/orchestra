@@ -952,7 +952,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 | `@pawchestra/render` | `packages/render/` | The Three.js scene of 7.1: the stage, the venues, the lights, the camera, the quality tiers, and the post passes. |
 | `@pawchestra/audio` | `packages/audio/` | The audio of 7.1: the `Player`, the decode Worker, the worklet processor, and the output chain (6.8). |
 | `@pawchestra/server` | `apps/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
-| `@pawchestra/site` | `tools/site/` | The site tools: the dev server, the build steps of the site, the deploy, and the trees of a commit (`ref-tree.ts`, `base-tree.sh`, `link-modules.sh`). The asset builds: the SoundFont file and the hall impulse responses. |
+| `@pawchestra/site` | `tools/site/` | The site tools: the dev server, the build steps of the site, the deploy, and the trees of a commit (`ref-tree.ts`, `base-tree.sh`, `link-modules.sh`). The asset builds: the SoundFont file, the hall impulse responses, and the demo files of `musescore/`. |
 | `@pawchestra/measure` | `tools/measure/` | The checks and the measures: the frame rate, the frozen shots, the smoke test, the size, Lighthouse, the screenshots, the e2e tests of `e2e/`, and the round checks. |
 | `@pawchestra/rig` | `tools/rig/` | The tools of a body (4.4): the rig and pose probes, the body module, the close views, the Blender and Python scripts, and `ruff.toml`. |
 | `@pawchestra/oxlint-plugin` | `tools/oxlint-plugin/` | The lint plugins: the anti-slop rules and the rules of the workspace. |

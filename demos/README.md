@@ -87,8 +87,8 @@ to 6 (Harpsichord) for Baroque continuo.
 (87 in the main score, 83 in the part scores). These lyrics held the CC BY-SA annotations, so the
 remaining score is CC0 only. Its `copyright` meta tag still names the annotations.
 
-`src/boulanger-matin.mid` comes from this pipeline. The scripts are in `tools/rig/musescore/`, and
-`tools/rig/musescore/README.md` explains them. CI does not run the pipeline, because it needs
+`src/boulanger-matin.mid` comes from this pipeline. The scripts are in `tools/site/musescore/`, and
+`tools/site/musescore/README.md` explains them. CI does not run the pipeline, because it needs
 MuseScore 4.
 
 When two parts on one channel overlap on the same key, `remap_midi.py` ends the sounding note just
@@ -96,7 +96,7 @@ before the later note-on. Without this rule, 110 notes have no note off and soun
 the piece.
 
 ```bash
-P=tools/rig/musescore
+P=tools/site/musescore
 T=$(mktemp -d)
 MS=mscore                                                  # the CLI of MuseScore 4.7.5
 python3 -I $P/remap_score.py unique demos/boulanger/matin-nolyrics.mscz $T/matin-unique.mscz
@@ -127,7 +127,7 @@ has the sung text as lyrics and its annotations as staff text. The MuseScore exp
 staff text, and `remap_midi.py` drops the lyric events. Thus each result holds no text of the
 score: only the group names, the tempo, and the time and key signatures.
 
-`groups/` holds the group map of each score (`tools/rig/musescore/README.md`). Each group gets one
+`groups/` holds the group map of each score (`tools/site/musescore/README.md`). Each group gets one
 MIDI channel:
 
 - Beethoven 9: the four soloists form one group and the choir another. The excerpt has no note
@@ -174,7 +174,7 @@ two passes of the export hold the same notes, and no note sounds across a join.
 | `Beethoven_Op.68_1.mscz` | `c5fd6b92a920e703ab11510a71d0801894023879515c5fecb8f254839b8359a5` |
 
 ```bash
-P=tools/rig/musescore
+P=tools/site/musescore
 T=$(mktemp -d)
 MS=mscore                                                  # the CLI of MuseScore 4.7.5
 H=https://raw.githubusercontent.com/MarkGotham/Hauptstimme/8f677853c45b74ca0afcd79677e5379c06c82354/data

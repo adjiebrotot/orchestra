@@ -117,7 +117,7 @@ marks, it can play a whole part as Tremolo Strings, and it writes the CC BY-SA a
 events. Each solo and divisi staff becomes a seat, so the player count goes above `MAX_PLAYERS`
 (3.8).
 
-A pipeline in `tools/rig/musescore/` makes a 16-channel file instead:
+A pipeline in `tools/site/musescore/` makes a 16-channel file instead:
 
 ```text
 score with the lyrics removed (CC0 only)
