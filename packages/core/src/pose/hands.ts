@@ -148,15 +148,14 @@ export const HANDS_HOLDS = {
   // edge of the keys (`pianoKeyFront()`) and the curled claws lie on the key tops. `palmL` and
   // `palmR` differ because the two paws of the mesh differ.
   // The pose follows a professional pianist (`docs/reference/piano-technique.md`): the lean of 6°
-  // and the shoulder drop of 4° bend the elbows 97° to 103°. A lean of 15° and a drop of 16° put
-  // the trunk over the knees and bent the elbows 69° to 74°, and a lean of 8° folded 9 faces of
-  // the left elbow and 13 of the right.
-  // With `reach` to B♭4 and from C4, the arms went 10.6 cm (forearms) and 9.5 cm (upper arms) into
-  // the trunk in the play, against 10.0 cm and 8.5 cm with this reach.
+  // and the shoulder drop of 4° keep the elbows in the 90° to 110° of the reference. A lean of 15°
+  // and a drop of 16° put the trunk over the knees and bent the elbows below 90°, and a lean of 8°
+  // folded faces of the two elbows.
+  // With `reach` to B♭4 and from C4, the forearms and the upper arms go deeper into the trunk in
+  // the play than with this reach.
   // On the lifted piano, the case front stands above the rest paws: a `restArc` of 0.2 H up and
-  // 0.15 H forward put the paws 3.1 cm into the case in the lift and 3.5 cm in the lowering,
-  // 0.35 H up and 0.05 H forward 0.4 cm and 2.1 cm, and 0.5 H up and 0.1 H forward 0.4 cm and
-  // 0.8 cm.
+  // 0.15 H forward puts the paws into the case in the lift and in the lowering, 0.35 H up and
+  // 0.05 H forward less deep, and 0.5 H up and 0.1 H forward the least.
   piano: {
     action: 'strike',
     keyPoint: pianoKeyFront,
@@ -172,22 +171,22 @@ export const HANDS_HOLDS = {
     restLean: 8 * MathUtils.DEG2RAD,
     restHeadLift: 8 * MathUtils.DEG2RAD,
     // In the hold of 3 s after a stop at the outermost key, the breath turns the chest about 2°,
-    // pushing the arm further into the belly. With 60° and 10° at most, the forearm went 5.8 cm
-    // and the upper arm 6.2 cm in, against 4.0 cm and 3.9 cm with 80° and 18°. Elbows 0.1 up in
-    // place of the side lean folded 10 faces of each arm in the play (limit 8).
+    // pushing the arm further into the belly. With 60° and 10° at most, the forearm and the upper
+    // arm go deeper in than with 80° and 18°. Elbows 0.1 up in place of the side lean fold more
+    // faces of each arm in the play than the limit permits.
     sideLean: 80 * MathUtils.DEG2RAD,
     sideLeanMax: 18 * MathUtils.DEG2RAD,
     shoulderDrop: 4 * MathUtils.DEG2RAD,
     reach: { leftHighest: 65, rightLowest: 63 },
     span: HAND_MOTION.span,
     most: Infinity,
-    // The wide paws of the polar bear go up to 4.7 cm into each other when the palms are nearer
-    // than 24 semitones. At 24 they go at most 0.2 cm in, and at 22 up to 1.1 cm. At 25 and more,
-    // the right paw turns more than 15° further from its accepted grip.
+    // The wide paws of the polar bear go into each other when the palms are nearer than 24
+    // semitones. At 24 they go only a little in, and at 22 deeper. At 25 and more, the right paw
+    // turns further from its accepted grip.
     apart: 24,
-    // With the elbows 0.3 down, the right arm goes 6.2 cm (forearm) and 7.5 cm (upper arm) into
-    // the belly in the play, against 5.3 cm and 6.8 cm at 0.15 down. Level elbows go less deep,
-    // but they fold 9 faces of each arm in the play, against 8 and 6 at 0.15 down.
+    // With the elbows 0.3 down, the right forearm and the right upper arm go deeper into the belly
+    // in the play than at 0.15 down. Level elbows go less deep, but they fold more faces of each
+    // arm in the play than at 0.15 down.
     poleL: [-1, -0.15, 0.2],
     poleR: [1, -0.15, 0.2],
     curl: 30 * MathUtils.DEG2RAD,
@@ -198,11 +197,11 @@ export const HANDS_HOLDS = {
     // section 8). The head lifts against `restLean` so the gaze is level and the face shows over
     // the lid. The offset lets the arms hang beside the belly: with 1.0 H up and 0.45 H forward
     // the paws sat at the chest, and offsets 0.5 H to 0.7 H up nearer the middle put the forearms
-    // 1.0 cm to 5.5 cm into the belly. `along` 0.85 puts the wrists above the knee; `along` 1 put
-    // the forearms 9.5 cm into the belly, against 1.4 cm here. The right paw turns in the plane of
-    // its palm only toward a baton (`palmTurnAngle()` of `models/body-rig.ts`), so `restR.fingers`
-    // turns 70° from the mirror of `restL.fingers`: the mirror swung the right paw 65° from its
-    // bind and folded 17 faces of the inner wrist at rest, against 36° and 8 faces here.
+    // into the belly. `along` 0.85 puts the wrists above the knee; `along` 1 put the forearms
+    // deeper into the belly than here. The right paw turns in the plane of its palm only toward a
+    // baton (`palmTurnAngle()` of `models/body-rig.ts`), so `restR.fingers` turns 70° from the
+    // mirror of `restL.fingers`: the mirror swung the right paw further from its bind and folded
+    // more faces of the inner wrist at rest than here.
     restL: {
       lap: { along: 0.85, offset: [-0.4, 0.5, -0.2] },
       palm: [0.3, -0.6, 1],
@@ -220,19 +219,18 @@ export const HANDS_HOLDS = {
   // fawn set the values, measured at 1/1.3 of the current size before the body and the harp grew
   // by 1.3 (design 4.4).
   // The spine stays erect (`lean` 0): with a lean of 3°, the muzzle touched the neck of the harp,
-  // against a gap of at least 2.3 cm when erect.
-  // For `palmL`, at 16 cm left of the strings the left fingers went up to 1.3 cm through the
-  // strings, against 0 cm at 19 cm. For `faceL` (56° down), the paw swing is 74° at 45° down and
-  // 70° at 50° (limit 70°), against 65° at 56°; at 63° the fingers went 3.9 cm through the
-  // strings. For `aimL`, fingers along the line from the shoulder bent the left paw 86° to 91° on
-  // its bind forearm.
-  // For `faceR` (27° down and 20° back), at 6° down the right paw missed 1.3 % of its note targets
-  // by up to 8.5 mm, and without the turn back the right forearm twisted 62° instead of 42°. For
-  // `palmR`, the higher palm of the smaller harp bent the right elbow to 82° against 96°.
+  // against a gap when erect.
+  // For `palmL`, at 16 cm left of the strings the left fingers go through the strings, and at
+  // 19 cm they stay out. For `faceL` (56° down), the paw swing is at or past its limit at 45° down
+  // and at 50°, and in the limit at 56°; at 63° the fingers go through the strings. For `aimL`,
+  // fingers along the line from the shoulder bend the left paw too far on its bind forearm.
+  // For `faceR` (27° down and 20° back), at 6° down the right paw misses some of its note targets,
+  // and without the turn back the right forearm twists more. For `palmR`, the higher palm of the
+  // smaller harp bent the right elbow more.
   // For `poleR`, the right elbow points out, up, and back to pass outside the top of the soundbox:
-  // with `[1, -1, 0]`, the right upper arm went 1.7 cm into the soundbox in 17 % of the samples.
-  // For `poleL`, `[-0.85, -1, 0]` put the left paw 4.4 cm into the body against 1.1 cm here, and
-  // `[-0.85, -1.5, 0.5]` folded 7 faces of the left arm against 6.
+  // with `[1, -1, 0]`, the right upper arm goes into the soundbox. For `poleL`, `[-0.85, -1, 0]`
+  // puts the left paw deeper into the body than here, and `[-0.85, -1.5, 0.5]` folds more faces of
+  // the left arm.
   harp: {
     action: 'pluck',
     keyPoint: harpStringPosition,
@@ -240,11 +238,11 @@ export const HANDS_HOLDS = {
     palmR: [0.409, 0.24, 0.18],
     // The highest strings of the left hand lie near the chest, so from C3 to D4 the palm moves
     // nearer to the strings, down, and toward the column. With the move from F3 and 4 cm toward
-    // the column, the left paw went 3.3 cm into the chest, against 0.8 cm here.
+    // the column, the left paw goes deeper into the chest than here.
     highL: { from: 48, to: 62, offset: [0.181139, -0.271708, -0.271708] },
     // From B3 to C7, the right palm moves down the strings and away from them, as the right wrist
-    // of a harpist comes near the soundboard in the upper register (section 4). With a move of 17
-    // cm from G4, the right elbow bent to 74°, against 96° here.
+    // of a harpist comes near the soundboard in the upper register (section 4). With a move of
+    // 17 cm from G4, the right elbow bends more than here.
     highR: { from: 59, to: 96, offset: [0.1806, -0.85, 0] },
     faceL: [1, -1.5, 0],
     faceR: [-1, -0.55, 0.4],
@@ -257,9 +255,9 @@ export const HANDS_HOLDS = {
     sideLeanMax: 0,
     shoulderDrop: 0,
     // The right hand reaches down to G2 and the left hand up to D4
-    // (`docs/reference/harp-technique.md`, section 7.9): with the limit G4, the left paw went
-    // 6.2 cm into the chest, against 2.6 cm with D4. One hand reaches a tenth and plays at most
-    // four strings (section 7.4).
+    // (`docs/reference/harp-technique.md`, section 7.9): with the limit G4, the left paw goes
+    // deeper into the chest than with D4. One hand reaches a tenth and plays at most four strings
+    // (section 7.4).
     reach: { leftHighest: 62, rightLowest: 43 },
     span: 16,
     most: HARP_FINGERING.fingers,
@@ -275,11 +273,10 @@ export const HANDS_HOLDS = {
     restArc: [0, 0, 0],
     // The arms hang at the sides with each hoof against the outer thigh, as the arms of a harpist
     // hang loose in a rest (`docs/reference/harp-technique.md`, section 5). The deep belly covers
-    // the thigh tops: with the palms at the front of the thighs, the hooves went 4 to 7 cm into
-    // the belly, and with the palms 0.48 H up and 0.5 H forward they hung in the air while a right
-    // elbow forward twisted the right paw 82°. With the palms square to the thighs, the paws twist
-    // 49° and 33° (against 29° and 13° here), and turned 0.5 back the claws go 1.2 cm into the
-    // thighs.
+    // the thigh tops: with the palms at the front of the thighs, the hooves went into the belly,
+    // and with the palms 0.48 H up and 0.5 H forward they hung in the air while a right elbow
+    // forward twisted the right paw. With the palms square to the thighs, the paws twist more than
+    // here, and turned 0.5 back the claws go into the thighs.
     restL: {
       lap: { along: 0.4, offset: [-0.36, 0.05, 0.1] },
       palm: [1, 0, 0.4],
