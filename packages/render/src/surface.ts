@@ -2,19 +2,17 @@ import { Matrix4, Vector2, Vector4 } from 'three';
 import type { PerspectiveCamera, ShaderMaterial } from 'three';
 
 /**
- * The contact shade (design 4.5, post effects): a soft dark where two surfaces meet, such as under
- * the feet, the chairs, and the stands, and in the crease between an arm and the trunk. A pass at
- * half size (a quarter on the medium tier) finds it from the depth of the scene, as the ambient
- * occlusion of a film render. The final pass multiplies the scene by it.
+ * The contact shade from the depth of the scene at half size, or a quarter on the medium tier
+ * (design 4.5, post effects).
  */
 export const CONTACT_SHADE = {
-  /** The reach of the shade from a surface, in meters. */
+  /** In meters. */
   radius: 0.28,
   /** The part of the light that a fully closed point loses. */
   strength: 0.7,
   /**
-   * The cosine of the smallest angle above the surface that a sample needs to count. It keeps the
-   * small angles between the faces of a curved surface, such as a body, free of shade.
+   * The cosine of the smallest angle above the surface that a sample needs to count, keeping
+   * curved faces free of shade.
    */
   bias: 0.12,
   /** The largest strength after the factor of a venue: a closed point keeps a part of its light. */
@@ -22,35 +20,23 @@ export const CONTACT_SHADE = {
 } as const;
 
 /**
- * The gloss of the stage floor (design 4.5, post effects): the lacquered planks show a soft
- * reflection of the players, the chairs, and the stands. The pass of the contact shade traces
- * each floor pixel along its mirror ray through the depth of the scene, at half size, and reads
- * the mean of a small box of the scene color at the hit. The ray takes a jitter in a small cone.
- * A blur in two passes over only the floor pixels (`SURFACE_ROWS_FRAGMENT`,
- * `SURFACE_BLUR_FRAGMENT`) joins the rays of a wide tent, so the reflection is soft, and one ray
- * that hits or misses as the camera moves changes only a faint spot. The final pass adds the
- * reflection only on the floor pixels at full size, so it does not spread onto the feet.
+ * The gloss of the stage floor (design 4.5, post effects): traces mirror rays at half size and
+ * blurs over only the floor pixels (`SURFACE_ROWS_FRAGMENT`, `SURFACE_BLUR_FRAGMENT`).
  */
 export const FLOOR_GLOSS = {
   /**
-   * The factor of the reflection. 0 turns it off. The lacquer of a real stage reflects about 5% at
-   * the angle of the default view, and the players in the dark hall are not bright, so the
-   * physical reflection did not show. The factor is the middle of a lineup of three factors.
+   * 0 turns it off. The lacquer of a real stage reflects about 5% at the angle of the default
+   * view, where the physical reflection did not show.
    */
   strength: 3,
-  /** The reflection of the lacquer at a right angle (Schlick). It grows to 1 at a flat angle. */
+  /** The reflection of the lacquer at a right angle (Schlick). */
   f0: 0.04,
-  /** The longest mirror ray, in meters. The reflection fades along it. */
+  /** The longest mirror ray, in meters. */
   reach: 1.6,
-  /** The half angle of the cone of the jitter of the mirror ray, in radians: the blur. */
+  /** The half angle of the cone of the jitter of the mirror ray, in radians. */
   spread: 0.09,
 } as const;
 
-/**
- * Makes the uniforms of the surface pass that change with each frame.
- *
- * @returns New uniforms.
- */
 export function surfaceUniforms() {
   return {
     uDepth: { value: null },
@@ -65,15 +51,7 @@ export function surfaceUniforms() {
   };
 }
 
-/**
- * Sets the uniforms of the surface pass for the camera of a frame and the current look values.
- *
- * @param material The surface pass.
- * @param camera The camera of the frame. Its world matrix is current.
- * @param floorGloss The factor of the floor gloss of the venue (`floorGloss` of `VenueLook`).
- * @param contactShade The factor of the contact shade of the venue (`contactShade` of
- *   `VenueLook`): it scales the reach and the strength, and the strength stays below 1.
- */
+/** Sets the uniforms of the surface pass for `camera`, whose world matrix must be current. */
 export function setSurfaceCamera(
   material: ShaderMaterial,
   camera: PerspectiveCamera,
@@ -116,23 +94,16 @@ export function setSurfaceCamera(
   }
 }
 
-/** The number of steps of the mirror ray of the floor gloss, before the refine. */
 const GLOSS_STEPS = 14;
 
 /**
- * The surface pass at half size (design 4.5, post effects): the contact shade in the alpha
- * channel, as the factor of the scene light, and the reflection of the floor gloss in the color.
- * `CONTACT_SAMPLES` sets the samples of the shade, and `FLOOR_GLOSS` turns the gloss on. Each
- * pixel takes a turn of its samples and a jitter of its ray from a 4 × 4 Bayer pattern, which the
- * blur removes: a box of 4 × 4 pixels for the shade, and a tent for the gloss. With the gloss, a pixel that is not on the floor gets the color
- * `NO_FLOOR`, so that the blur mixes no such pixel into the reflection.
+ * The surface pass at half size (design 4.5, post effects): the contact shade in alpha, and the
+ * floor reflection in color, or `NO_FLOOR` off the floor. A 4 × 4 Bayer pattern jitters samples
+ * and rays, which the blur removes.
  *
- * The flat floor never hides its own mirror ray, so a step of the ray over a depth texel of the
- * floor goes on. The test reads the point at the middle of the texel, because a depth texel holds
- * a range of the floor. At a flat angle far from the camera, this range is several centimeters
- * deep. The depth of the texel can then be in front of the ray. These false hits drew the floor
- * itself as blocky patches at the back of a large stage. The patches flickered as the camera
- * moved.
+ * The flat floor never hides its own mirror ray, so a step over a depth texel of the floor goes
+ * on. The test reads the middle of the texel, because at a flat far angle a depth texel spans
+ * several centimeters and false hits drew flickering blocky patches at the back of a large stage.
  */
 export const SURFACE_FRAGMENT = /* glsl */ `
 uniform sampler2D uDepth;
@@ -292,11 +263,9 @@ void main() {
 `;
 
 /**
- * The first half of the blur of the floor gloss, at half size: a tent along each row of 16 pixels,
- * with the weights 1 to 8 and 8 to 1. It takes only the floor pixels, so that a body beside the
- * floor does not darken the reflection. The color is their mean, and the alpha is their share of
- * the weight. Each value of the 4 × 4 pattern of the surface pass gets the same weight, so the
- * pattern does not show. Each tap is at the middle of a pixel, so it reads that pixel alone.
+ * The first half of the blur of the floor gloss, at half size: a tent along each row of 16
+ * pixels over only the floor pixels, with their weight share in alpha. Each tap is at the middle
+ * of a pixel, so non-floor pixels do not mix in.
  */
 export const SURFACE_ROWS_FRAGMENT = /* glsl */ `
 uniform sampler2D uSource;
@@ -320,12 +289,9 @@ void main() {
 `;
 
 /**
- * The blur of the surface pass at half size. The contact shade is the mean of a box of 4 × 4
- * pixels, with four linear samples. The box holds each value of the 4 × 4 pattern of the surface
- * pass one time, so the pattern does not show. With `FLOOR_GLOSS`, the reflection is the second
- * half of the tent of `SURFACE_ROWS_FRAGMENT`, along each column, with the floor share of each
- * row as a weight. Thus one ray that hits or misses changes a soft spot and not a square. A pixel
- * with no floor in its tent gets no reflection.
+ * The blur of the surface pass at half size: a 4 × 4 box (matching the Bayer pattern) for the
+ * contact shade, and the vertical half of the tent of `SURFACE_ROWS_FRAGMENT` weighted by
+ * `uRows.a`.
  */
 export const SURFACE_BLUR_FRAGMENT = /* glsl */ `
 uniform sampler2D uSource;

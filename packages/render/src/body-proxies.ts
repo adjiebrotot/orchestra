@@ -2,7 +2,6 @@ import { BufferAttribute, BufferGeometry, Mesh } from 'three';
 
 import type { PlacedBox } from '@pawchestra/core/models/footprint.ts';
 
-/** The corners of a unit box, as signs of the x, y, and z half sizes. */
 const CORNERS = [
   [-1, 0, -1],
   [1, 0, -1],
@@ -14,7 +13,6 @@ const CORNERS = [
   [-1, 1, 1],
 ] as const;
 
-/** The 12 triangles of a box, as indexes of {@link CORNERS}. */
 const TRIANGLES = [
   [0, 1, 2],
   [0, 2, 3],
@@ -35,9 +33,6 @@ const TRIANGLES = [
  * that give the floor near a body its contact occlusion in the bake (`scene/stage-bake.ts`). The
  * boxes are in the stage axes, so the mesh has the identity matrix. The mesh never draws in a
  * frame: only the bake reads it.
- *
- * @param boxes The placed boxes of the bodies.
- * @returns The mesh, or `null` with no box.
  */
 export function bodyProxyMesh(boxes: readonly PlacedBox[]): Mesh | null {
   if (boxes.length === 0) {

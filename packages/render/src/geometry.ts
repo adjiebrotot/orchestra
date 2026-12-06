@@ -22,12 +22,9 @@ import type { RimUniforms } from './rim-light.ts';
 import type { ShotUniforms } from './shot-light.ts';
 
 /**
- * Makes the finish table of design 4.5: one texel for each finish, with the roughness in the
- * green channel and the metalness in the blue channel, as three.js reads them from a roughness map
- * and a metalness map. The red channel holds a quarter of the factor of the reflection
- * ({@link addFinishReflection}).
- *
- * @returns The texture, one texel high.
+ * Makes the finish table of design 4.5: the roughness in the green channel and the metalness in
+ * the blue channel, as three.js reads them. The red channel holds a quarter of the factor of the
+ * reflection ({@link addFinishReflection}).
  */
 function createFinishTexture(): DataTexture {
   const texels = new Uint8Array(FINISH_ORDER.length * 4);
@@ -46,11 +43,8 @@ function createFinishTexture(): DataTexture {
 }
 
 /**
- * Scales the fill light and the diffuse light of the environment of a material by `FILL.players`
- * (design 4.5). Call it in `onBeforeCompile`.
- *
- * @param shader The shader of the material.
- * @throws Error if the shader has no light chunk of three.js that the patch knows.
+ * Scales the fill light and the diffuse light of the environment by `FILL.players` (design 4.5).
+ * Call it in `onBeforeCompile`.
  */
 function addPlayerFill(shader: WebGLProgramParametersWithUniforms): void {
   if (!shader.fragmentShader.includes('#include <lights_fragment_end>')) {
@@ -63,12 +57,8 @@ function addPlayerFill(shader: WebGLProgramParametersWithUniforms): void {
 }
 
 /**
- * Scales the reflection of the environment of a material by the factor of the finish of each
- * pixel: the red channel of the finish table (design 4.5, materials). Call it in
- * `onBeforeCompile`.
- *
- * @param shader The shader of the material.
- * @throws Error if the shader has no light chunk of three.js that the patch knows.
+ * Scales the reflection of the environment by the red channel of the finish table (design 4.5,
+ * materials). Call it in `onBeforeCompile`.
  */
 function addFinishReflection(shader: WebGLProgramParametersWithUniforms): void {
   if (!shader.fragmentShader.includes('#include <lights_fragment_end>')) {
@@ -82,30 +72,20 @@ function addFinishReflection(shader: WebGLProgramParametersWithUniforms): void {
 
 /**
  * The fade of the piano strings (design 4.5): a string is 4 mm to 7 mm wide, so at a distance it
- * is thinner than a pixel and the strings make a moiré that shimmers in a camera move. The shader
- * fades each pixel of the finish `string` toward the color of the plate below the strings over a
- * range of the size of a pixel on the surface, in meters.
+ * is thinner than a pixel and makes a moiré. The sizes of a pixel are on the surface, in meters.
  */
 const STRING_FADE = {
   /** The size of a pixel at which the fade starts: a treble string is 2 pixels wide. */
   from: 0.002,
   /** The size of a pixel at which the fade ends: a treble string is one pixel wide. */
   to: 0.004,
-  /**
-   * The part of the color of the string that stays at the end of the fade. The plate shows
-   * between the strings, so the area keeps a little of their lighter color, and the moiré keeps
-   * this part of its contrast.
-   */
+  /** The part of the color of the string that stays at the end of the fade, because the plate shows between the strings. */
   keep: 0.3,
 } as const;
 
 /**
- * Fades the pixels of the finish `string` toward the color of the piano plate when a string is
- * thinner than a pixel ({@link STRING_FADE}). `fwidth()` of the view position gives the size of
- * a pixel on the surface. Call it in `onBeforeCompile`.
- *
- * @param shader The shader of the material.
- * @throws Error if the shader has no color chunk of three.js that the patch knows.
+ * Fades the finish `string` toward the color of the piano plate when a string is thinner than a
+ * pixel ({@link STRING_FADE}). Call it in `onBeforeCompile`.
  */
 function addStringFade(shader: WebGLProgramParametersWithUniforms): void {
   if (!shader.fragmentShader.includes('#include <color_fragment>')) {
@@ -131,17 +111,9 @@ function addStringFade(shader: WebGLProgramParametersWithUniforms): void {
 }
 
 /**
- * Creates the material of design 4.5. It uses the crease normals and the vertex colors of
- * {@link createGeometry}. The `uv` of each vertex points at the texel of its finish, so one
- * material and one draw call give each triangle its own roughness and metalness.
- *
- * @param pool The uniforms of the pool of the stage lights (design 4.5), or `null` for a page with
- *   no pool, such as the gallery.
- * @param shot The uniforms of the light of a close shot (design 4.5, 5.6), or `null` for a page
- *   with no shots. It needs the pool.
- * @param rim The uniforms of the rim lights (design 4.5), or `null` for a page with no rim
- *   lights. It needs the pool.
- * @returns The material, in an array for the one geometry group of {@link createGeometry}.
+ * Creates the material of design 4.5. The `uv` of each vertex points at the texel of its finish,
+ * so one material and one draw call give each triangle its own roughness and metalness. `shot`
+ * (design 4.5, 5.6) and `rim` (design 4.5) need `pool`.
  */
 export function createMaterials(
   pool: PoolUniforms | null = null,
@@ -174,15 +146,9 @@ export function createMaterials(
 }
 
 /**
- * Creates a geometry from mesh data, with one group for the material of
- * {@link createMaterials}. The `uv` of each vertex points at the middle of the texel of the
- * finish of its triangle.
- *
- * @param data The mesh data of `models/`.
- * @param parents The parent of each bone of a player, for the baked occlusion of design 4.5, or
- *   `null` for a static mesh with no occlusion.
- * @returns The geometry, with positions, colors, finish coordinates, and the crease normals of
- *   design 4.5. The colors hold the occlusion.
+ * Creates a geometry from mesh data, with one group for {@link createMaterials} and the crease
+ * normals of design 4.5. `parents` gives the parent of each bone for the baked occlusion, or
+ * `null` for a static mesh.
  */
 export function createGeometry(
   data: MeshData,

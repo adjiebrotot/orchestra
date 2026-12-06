@@ -5,10 +5,7 @@ function reply(message: MapReply, transfer: Transferable[] = []): void {
   self.postMessage(message, { transfer });
 }
 
-/**
- * Decodes a body map at a smaller scale, and transfers the bitmap with no copy (design 7.2). A
- * failure gives a `failed` reply.
- */
+/** Decodes a body map at a smaller scale, and transfers the bitmap with no copy (design 7.2). */
 async function decode(request: MapRequest): Promise<void> {
   try {
     const bitmap = await decodeMap(request.blob, request.scale);

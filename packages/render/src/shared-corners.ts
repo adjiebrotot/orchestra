@@ -1,14 +1,10 @@
 import { BufferAttribute, BufferGeometry, StaticDrawUsage } from 'three';
 import type { TypedArray } from 'three';
 
-/** The keys of the morph attributes of a geometry. */
 const MORPH_KEYS = ['position', 'normal', 'color'] as const;
 
-/** The bits of the values of one attribute, so that two values compare by their bits. */
 interface Channel {
-  /** The bits of each value, as 32-bit integers. */
   readonly bits: Uint32Array;
-  /** The values of each vertex. */
   readonly size: number;
 }
 
@@ -16,9 +12,6 @@ interface Channel {
  * Gives the values of an attribute as 32-bit integers for a compare by bits: a float array as
  * its bits, so that `-0` differs from `0`, and an integer array as a copy. One array type keeps
  * the loops of the compare fast.
- *
- * @param array The array of the attribute.
- * @returns The values to compare, or `null` for another array type, such as 64-bit floats.
  */
 function bitsOf(array: TypedArray): Uint32Array | null {
   if (array instanceof Float32Array) {
@@ -35,14 +28,6 @@ function bitsOf(array: TypedArray): Uint32Array | null {
   return integers ? Uint32Array.from(array) : null;
 }
 
-/**
- * Tells if two vertices have the same bits in each channel.
- *
- * @param channels The channels.
- * @param a The first vertex.
- * @param b The second vertex.
- * @returns True if each value is the same.
- */
 function sameVertex(channels: readonly Channel[], a: number, b: number): boolean {
   for (const { bits, size } of channels) {
     const from = a * size;
@@ -56,13 +41,6 @@ function sameVertex(channels: readonly Channel[], a: number, b: number): boolean
   return true;
 }
 
-/**
- * Gives the hash of the first values of a vertex: the position and the next attribute.
- *
- * @param channels The channels. The first one holds the positions.
- * @param v The vertex.
- * @returns The hash, a 32-bit integer.
- */
 function vertexHash(channels: readonly Channel[], v: number): number {
   let hash = 0x811c9dc5;
   for (let c = 0; c < Math.min(2, channels.length); c++) {
@@ -74,13 +52,6 @@ function vertexHash(channels: readonly Channel[], v: number): number {
   return hash >>> 0;
 }
 
-/**
- * Copies the values of the kept vertices of an attribute into a new attribute.
- *
- * @param attribute The attribute.
- * @param kept The first corner of each kept vertex, in the new order.
- * @returns The new attribute, with the same array type, item size, and normalization.
- */
 function keptAttribute(attribute: BufferAttribute, kept: Uint32Array): BufferAttribute {
   const size = attribute.itemSize;
   const from = attribute.array;
@@ -98,16 +69,9 @@ function keptAttribute(attribute: BufferAttribute, kept: Uint32Array): BufferAtt
 }
 
 /**
- * Gives the corners of a geometry with no index one vertex each when all their values are the
- * same: each attribute and each morph attribute (design 4.5, 9.7). The geometry gets an index,
- * and the draws keep each triangle and the order of the triangles. A vertex shader gives the same
- * result for the same values, so the pixels do not change, and the GPU runs the vertex shader
- * one time for each kept vertex in place of each corner. The groups count the corners, which the
- * index keeps.
- *
- * @param geometry A geometry with no index, with a plain attribute for each name.
- * @returns The same geometry. A geometry with an index, an interleaved attribute, or an array of
- *   64-bit floats does not change.
+ * Gives the corners of a geometry with no index one vertex each when all their attribute and
+ * morph values have the same bits (design 4.5, 9.7). A geometry with an index, an interleaved
+ * attribute, or an array of 64-bit floats does not change.
  */
 export function shareCorners(geometry: BufferGeometry): BufferGeometry {
   const position = geometry.getAttribute('position');
@@ -188,22 +152,15 @@ export function shareCorners(geometry: BufferGeometry): BufferGeometry {
   return geometry;
 }
 
-/** The attributes that a depth pass reads: the place of each vertex. */
 const DEPTH_ATTRIBUTES = ['position', 'skinIndex', 'skinWeight'] as const;
 
-/** The depth geometry of each player geometry ({@link createDepthGeometry}). */
 const depthGeometries = new WeakMap<BufferGeometry, BufferGeometry>();
 
 /**
  * Creates the geometry of the depth passes and of the shadow maps of a geometry, and keeps it for
- * {@link depthGeometryOf} (design 4.5, 9.7): only the attributes that move a vertex, the
- * positions, the skin, and the morph positions, with the groups of the geometry. A depth pass
- * writes no color, so the normals, the colors, and the finish coordinates are not needed, and
- * more corners share one vertex ({@link shareCorners}). The corners of a dynamic position
- * attribute, such as the positions of a keyboard, keep one vertex each.
- *
- * @param geometry A geometry with no index.
- * @returns The depth geometry. It shares the attributes of the geometry that it does not change.
+ * {@link depthGeometryOf} (design 4.5, 9.7). A depth pass needs only positions, skin, and morph
+ * positions, so more corners share one vertex. The corners of a dynamic position attribute, such
+ * as a keyboard, keep one vertex each.
  */
 export function createDepthGeometry(geometry: BufferGeometry): BufferGeometry {
   const depth = new BufferGeometry();
@@ -228,12 +185,6 @@ export function createDepthGeometry(geometry: BufferGeometry): BufferGeometry {
   return depth;
 }
 
-/**
- * Gives the depth geometry of a geometry from {@link createDepthGeometry}.
- *
- * @param geometry The geometry.
- * @returns The depth geometry, or `null` for a geometry with none.
- */
 export function depthGeometryOf(geometry: BufferGeometry): BufferGeometry | null {
   return depthGeometries.get(geometry) ?? null;
 }

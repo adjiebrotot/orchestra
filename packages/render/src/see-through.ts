@@ -6,28 +6,20 @@ import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { FocusSpot } from '@pawchestra/core/lens/focus.ts';
 
 /**
- * The see-through objects of the venues (design 4.5, venues). An object of a venue, such as a
- * palm, a house, or a bay of the hall, stays solid until it hides a player from the camera. Then
- * it fades to a low opacity, and it fades back when the camera moves on. The test runs on the CPU
- * once in each frame: a segment from the camera to a few points of each player meets the solid
- * parts of the object. The opacity of each object is in a small texture, which the vertex shader
- * of the venue reads by the id of the object ({@link SEE_VERTEX}).
+ * The see-through objects of the venues (design 4.5, venues): an object fades when a segment
+ * from the camera to a player meets its solid parts.
  */
 export const SEE = {
   /**
-   * The opacity of an object that hides a player: the least value for an object at the camera,
-   * and the largest value for an object far from it. A near object fills much of the image, so a
-   * near palm or wall must fade more than a far one.
+   * The opacity of an object that hides a player: the least value at the camera and the largest
+   * far from it, because a near object fills more of the image.
    */
   opacity: [0.1, 0.3],
-  /** The distances from the camera to the bounds of an object between which the opacity rises. */
+  /** The distances from the camera to the bounds of an object between which the opacity rises, in meters. */
   reach: [3, 12],
-  /**
-   * The time constant of the fade, in seconds. The fade reaches 95 % of its way in three time
-   * constants, which is about 0.25 s.
-   */
+  /** The time constant of the fade, in seconds. It reaches 95 % of its way in about 0.25 s. */
   easeSec: 0.085,
-  /** The margin around each solid part for the test, in meters. */
+  /** In meters. */
   margin: 0.1,
   /** The half width of the body of a player for the test, in meters. */
   radius: 0.3,
@@ -35,14 +27,14 @@ export const SEE = {
   headLift: 0.15,
   /** The test points on the column of a player, as parts of its height. */
   heights: [0.05, 0.4, 0.75, 1],
-  /** The height of the points at the sides of the body, as a part of the height of the column. */
+  /** As a part of the height of the column. */
   sideHeight: 0.6,
   /**
-   * An object that hid a player keeps its fade for this time after the last frame that it hid
-   * one, so that a segment that grazes its edge makes no flicker, in seconds.
+   * Keeps the fade for this time after the last frame that an object hid a player, in seconds, so
+   * that a segment that grazes its edge makes no flicker.
    */
   hold: 0.12,
-  /** A camera that moves more than this in one frame is a cut: the fade snaps, in meters. */
+  /** A camera that moves more than this in one frame snaps the fade, in meters. */
   jump: 3,
   /** A frame after a pause of more than this snaps the fade, in seconds. */
   gap: 0.5,
@@ -52,7 +44,6 @@ export const SEE = {
 
 /** The solid parts of the objects of a venue, in the world axes. */
 interface SeeParts {
-  /** The number of objects. */
   readonly count: number;
   /** The box around each object: x, y, z of the low corner, and of the high corner. */
   readonly bounds: Float32Array;
@@ -65,13 +56,11 @@ interface SeeParts {
 /** The id of the vertex of a part that stays solid in each view. */
 export const NO_SEE = -1;
 
-/** The number of cells that a key keeps on each axis. */
 const CELL_RANGE = 8192;
 
 /**
- * Collects the solid parts of the objects from their triangles. Each triangle splits until it
- * fits a cell, and the boxes of one cell join, so a thin wall stays thin and a roof keeps its
- * slope.
+ * Splits each triangle until it fits a cell and joins the boxes of one cell, so a thin wall
+ * stays thin and a roof keeps its slope.
  */
 class PartsBuilder {
   readonly #cell: number;
@@ -79,20 +68,12 @@ class PartsBuilder {
   readonly #cells: Map<number, number>[] = [];
   readonly #stack: number[] = [];
 
-  /**
-   * @param cell The size of a cell, in meters.
-   */
+  /** `cell` is the size of a cell, in meters. */
   constructor(cell: number) {
     this.#cell = cell;
   }
 
-  /**
-   * Adds a triangle of an object.
-   *
-   * @param id The id of the object.
-   * @param p The values of the corners.
-   * @param o The index of the first of the nine values of the three corners.
-   */
+  /** `o` is the index of the first of the nine values of the three corners in `p`. */
   add(id: number, p: ArrayLike<number>, o: number): void {
     while (this.#boxes.length <= id) {
       this.#boxes.push([]);
@@ -125,7 +106,6 @@ class PartsBuilder {
         continue;
       }
 
-      // Split the longest edge at its middle.
       const ab = (ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2;
       const bc = (bx - cx) ** 2 + (by - cy) ** 2 + (bz - cz) ** 2;
       const ca = (cx - ax) ** 2 + (cy - ay) ** 2 + (cz - az) ** 2;
@@ -181,12 +161,6 @@ class PartsBuilder {
     boxes[found + 5] = Math.max(boxes[found + 5] ?? highZ, highZ);
   }
 
-  /**
-   * Makes the parts.
-   *
-   * @param count The number of objects: an object with no triangle has no box.
-   * @returns The parts.
-   */
   build(count: number): SeeParts {
     const total = this.#boxes.reduce((sum, boxes) => sum + boxes.length, 0);
     const boxes = new Float32Array(total);
@@ -220,16 +194,8 @@ class PartsBuilder {
 const SEE_PARTS_STEP = 4000;
 
 /**
- * Collects the solid parts of the objects of a mesh of triangles in steps, so that the build of
- * the scene runs in short tasks (design 7.2).
- *
- * @param positions The corners of the triangles: x, y, z of each, three corners for each triangle.
- * @param ids The id of the object of each corner, or {@link NO_SEE}.
- * @param count The number of objects.
- * @param cell The size of a cell, in meters: a part is at most this big, and a triangle splits
- *   until it fits.
- * @param keep Tells if the triangle with this corner index takes part, or `null` for each one.
- * @returns The steps, which return the parts.
+ * Collects the solid parts of the objects of a mesh in steps (design 7.2). `cell` is in meters,
+ * and `keep` tells if the triangle with that corner index takes part.
  */
 export function* seePartsSteps(
   positions: ArrayLike<number>,
@@ -253,20 +219,7 @@ export function* seePartsSteps(
   return builder.build(count);
 }
 
-/**
- * Tells if a segment meets a box (the slab test).
- *
- * @param ox The x of the start of the segment.
- * @param oy The y of the start.
- * @param oz The z of the start.
- * @param dx The x of the vector from the start to the end.
- * @param dy The y of the vector.
- * @param dz The z of the vector.
- * @param boxes The array of the boxes.
- * @param at The index of the first value of the box.
- * @param margin The margin around the box.
- * @returns True if the segment meets the box.
- */
+/** Tells if a segment meets a box (the slab test). */
 function meetsBox(
   ox: number,
   oy: number,
@@ -305,25 +258,14 @@ function meetsBox(
 }
 
 /**
- * The slack of the boxes of {@link overlapsBox}, in meters. The slab test of {@link meetsBox} can
- * round a meeting at an end of a segment to a point a little outside the box of the segment. The
- * slack is much larger than this error, so the pre-test rejects only boxes that the slab test
- * rejects too.
+ * In meters. The slab test of {@link meetsBox} can round a meeting at an end of a segment a
+ * little outside the box of the segment, so {@link overlapsBox} adds this slack.
  */
 const BOX_SLACK = 1e-3;
 
 /**
- * Tells if a box, with a margin, overlaps another box. A segment lies inside the box of its two
- * ends, so a box that does not overlap it cannot meet the segment: a fast exact pre-test of
- * {@link meetsBox}.
- *
- * @param boxes The array of the boxes.
- * @param at The index of the first value of the box.
- * @param margin The margin around the box.
- * @param other The other box: the low corner, and then the high corner. It includes
- *   {@link BOX_SLACK}.
- * @param from The index of the first value of the other box.
- * @returns False if the boxes are apart.
+ * A fast exact pre-test of {@link meetsBox}: a box that does not overlap the box of a segment
+ * cannot meet the segment. `other` includes {@link BOX_SLACK}.
  */
 function overlapsBox(
   boxes: Float32Array,
@@ -343,37 +285,25 @@ function overlapsBox(
   return true;
 }
 
-/**
- * The objects of one venue and their opacity. Call {@link SeeThrough.update} in each frame with the
- * camera and the players. The texture {@link SeeThrough.texture} holds the opacity of each object.
- */
+/** The objects of one venue and their opacity, stored in {@link SeeThrough.texture}. */
 export class SeeThrough {
-  /** The opacity of each object, one float each: the texture of the shaders of the venue. */
   readonly texture: DataTexture;
-  /** The uniform of the shaders of the venue: the texture. */
   readonly uniform: { value: DataTexture };
   readonly #parts: SeeParts;
   readonly #ghostRange: readonly [number, number];
   readonly #opacity: Float32Array;
-  /** The time of the last frame in which each object hid a player. */
   readonly #lastHit: Float64Array;
   /** The bounding sphere of each object: x, y, z, and the radius. */
   readonly #spheres: Float32Array;
-  /** The ends of the test segments: x, y, z of each. */
   #ends = new Float32Array(0);
   /**
-   * The box of each test segment, from the camera to its end, and then the box of all segments:
-   * the low corner and the high corner of each, with {@link BOX_SLACK}.
+   * The box of each test segment, and then the box of all segments: the low corner and the high
+   * corner of each, with {@link BOX_SLACK}.
    */
   #boxes = new Float64Array(0);
   #lastSec = Number.NaN;
   readonly #lastCamera = new Float32Array(3);
 
-  /**
-   * @param parts The solid parts of the objects.
-   * @param ghost The least and the largest opacity of an object that hides a player, as
-   *   {@link SEE}.opacity.
-   */
   constructor(parts: SeeParts, ghost: readonly [number, number] = SEE.opacity) {
     this.#parts = parts;
     this.#ghostRange = ghost;
@@ -397,19 +327,13 @@ export class SeeThrough {
     }
   }
 
-  /** The number of objects. */
   get count(): number {
     return this.#parts.count;
   }
 
   /**
-   * Updates the opacity of each object for the camera of a frame.
-   *
-   * @param camera The camera position.
-   * @param spots The players, as columns from the stage top to their heads. No player: no object
-   *   hides one, and each object fades back to solid.
-   * @param nowSec The time of the frame, in seconds, from a clock that runs also in the reduced
-   *   motion mode.
+   * Updates the opacity of each object for a frame. `nowSec` is in seconds, from a clock that runs
+   * also in the reduced motion mode.
    */
   update(camera: Vec3, spots: readonly FocusSpot[], nowSec: number): void {
     const parts = this.#parts;
@@ -424,7 +348,6 @@ export class SeeThrough {
       cz - (this.#lastCamera[2] ?? cz),
     );
     const elapsed = nowSec - this.#lastSec;
-    // A cut, a long pause, or the first frame: the fade snaps.
     const snap = Number.isNaN(elapsed) || elapsed > SEE.gap || elapsed < 0 || moved > SEE.jump;
     this.#lastSec = nowSec;
     this.#lastCamera.set([cx, cy, cz]);
@@ -456,7 +379,6 @@ export class SeeThrough {
     }
   }
 
-  /** The opacity of an object that hides a player, from its distance to the camera. */
   #ghost(id: number, camera: Vec3): number {
     const bounds = this.#parts.bounds;
     let sum = 0;
@@ -472,7 +394,6 @@ export class SeeThrough {
     return least + (most - least) * share * share * (3 - 2 * share);
   }
 
-  /** Fills the ends of the test segments, and gives their number. */
   #segments(camera: Vec3, spots: readonly FocusSpot[]): number {
     const per = SEE.heights.length + 2;
     if (this.#ends.length < spots.length * per * 3) {
@@ -504,7 +425,6 @@ export class SeeThrough {
     return count;
   }
 
-  /** Fills the box of each test segment and the box of all segments. */
   #fillBoxes(camera: Vec3, count: number): void {
     if (this.#boxes.length < (count + 1) * 6) {
       this.#boxes = new Float64Array((count + 1) * 6);
@@ -547,7 +467,6 @@ export class SeeThrough {
     ];
   }
 
-  /** Tells if an object hides a test point of a player from the camera. */
   #hides(
     id: number,
     camera: Vec3,
@@ -610,24 +529,13 @@ export class SeeThrough {
     return false;
   }
 
-  /** Frees the texture. */
   dispose(): void {
     this.texture.dispose();
   }
 }
 
-/** The key of `userData` of the group of a venue that holds its {@link SeeThrough}. */
 export const SEE_KEY = 'seeThrough';
 
-/**
- * Updates the see-through objects of a venue group for the camera of a frame. A group with no
- * objects does nothing.
- *
- * @param venue The group of the venue.
- * @param camera The camera position.
- * @param spots The players.
- * @param nowSec The time of the frame, in seconds.
- */
 export function updateSeeThrough(
   venue: Object3D,
   camera: Vec3,
@@ -641,10 +549,8 @@ export function updateSeeThrough(
 }
 
 /**
- * The GLSL of the vertex shader of an object that can be see-through: the attribute with the id
- * of the object, the texture of the opacities, and the varying that the fragment shader writes
- * into the alpha. The material needs `alphaToCoverage`, so that the multisample target turns the
- * opacity into a cover of its samples: no sort, no blend, and the depth stays right.
+ * The material needs `alphaToCoverage`, so that the multisample target turns the opacity into a
+ * cover of its samples: no sort, no blend, and the depth stays right.
  */
 export const SEE_VERTEX_HEAD = /* glsl */ `
 attribute float see;
@@ -652,12 +558,10 @@ uniform sampler2D uSee;
 varying float vSee;
 `;
 
-/** The line of the vertex shader that reads the opacity of the object of the vertex. */
 export const SEE_VERTEX_BODY = /* glsl */ `
   vSee = see < 0.0 ? 1.0 : texelFetch(uSee, ivec2(int(see + 0.5), 0), 0).r;
 `;
 
-/** The line of the fragment shader head: the varying of the opacity. */
 export const SEE_FRAGMENT_HEAD = /* glsl */ `
 varying float vSee;
 `;

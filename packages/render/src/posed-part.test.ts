@@ -11,12 +11,6 @@ import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 import { createMaterials } from './geometry.ts';
 import { applyPose, createPlayerGeometry, createPlayerMesh } from './player.ts';
 
-/**
- * Makes a pose that bends the right elbow forward.
- *
- * @param degrees The bend, in degrees.
- * @returns The pose, with open eyes.
- */
 function bentElbow(degrees: number): AnimalPose {
   const rotations = Float32Array.from(BIND_ROTATIONS);
   new Quaternion()
@@ -34,7 +28,6 @@ describe('posedPart', () => {
     mesh.updateMatrixWorld(true);
     const part = posedPart(poseSkeleton(model, pose), ['upperArmR', 'forearmR']);
 
-    // The triangles of the two bones, in the order of the mesh, against the vertices of three.js.
     const wanted = new Set([boneIndex('upperArmR'), boneIndex('forearmR')]);
     const firsts = [];
     for (let v = 0; v < model.mesh.bones.length; v += 3) {

@@ -13,11 +13,7 @@ import {
 import type { BodyName } from '@pawchestra/core/models/body.ts';
 import type { Body, BodyTexture } from '@pawchestra/core/models/body-format.ts';
 
-/**
- * The load of the module of the texture points of each body with a color map (design 7.2),
- * by the value of `SpeciesParams.body`. Each module is a chunk of its own, so the first download
- * holds no texture point.
- */
+/** Each module is a chunk of its own, so the first download holds no texture point (design 7.2). */
 const UV_LOADS = {
   badger: async () =>
     (await import('@pawchestra/core/models/bodies/badger-uvs.ts')).BODY_BADGER_UVS,
@@ -46,41 +42,24 @@ const UV_LOADS = {
   wolf: async () => (await import('@pawchestra/core/models/bodies/wolf-uvs.ts')).BODY_WOLF_UVS,
 } as const satisfies Readonly<Partial<Record<BodyName, () => Promise<string>>>>;
 
-/**
- * Tells if a body has a module of texture points.
- *
- * @param name The body.
- * @returns True for a key of {@link UV_LOADS}.
- */
 function hasUvModule(name: BodyName): name is keyof typeof UV_LOADS {
   return Object.hasOwn(UV_LOADS, name);
 }
 
-/** A player geometry that waits for the texture points of its body. */
 interface UvFill {
-  /** The geometry, with the numbers of the points in its attribute `uv1` (`PlayerTexture`). */
   readonly geometry: BufferGeometry;
-  /** The body of the player. */
   readonly body: Body;
   /** The number of corners of the mesh of the player, with the instrument. */
   readonly total: number;
 }
 
-/** The geometries that wait for the texture points of each color map. */
 const fills = new Map<BodyTexture, UvFill[]>();
 
-/** The load of the texture points of each color map, started one time. */
 const loads = new Map<BodyTexture, Promise<void>>();
 
 /**
- * Writes the texture points of the corners of a player into the attribute `uv1` of its geometry.
- * A geometry with shared corners (`shareCorners()`) gets the point of each vertex from each of its
- * corners. The corners of one vertex have one point, because the numbers of their points were the
- * same when the corners became one vertex.
- *
- * @param geometry The geometry of the player, with or with no index.
- * @param uvs u and v of each corner of the mesh of the player (`playerUvs()`).
- * @throws Error if the geometry has no attribute `uv1` of 32-bit floats.
+ * The corners of one vertex of a geometry with shared corners (`shareCorners()`) have one point,
+ * because the numbers of their points were the same when the corners became one vertex.
  */
 function writeUvs(geometry: BufferGeometry, uvs: Float32Array): void {
   const attribute = geometry.getAttribute('uv1');
@@ -100,13 +79,9 @@ function writeUvs(geometry: BufferGeometry, uvs: Float32Array): void {
 
 /**
  * Gives a player geometry the texture points of its body when they load (design 7.2). Call it
- * for a geometry whose `PlayerTexture.loaded` is false, after its corners are shared. A geometry
- * whose points loaded since its build gets them now. The players of a keyboard or a harp share the
- * attribute `uv1` of the geometry of their model, so they get the points too.
- *
- * @param geometry The geometry, with the numbers of the points in its attribute `uv1`.
- * @param body The body of the player.
- * @param total The number of corners of the mesh of the player, with the instrument.
+ * when `PlayerTexture.loaded` is false, after its corners are shared; `total` is the number of
+ * corners of the mesh of the player, with the instrument. The players of a keyboard or a harp
+ * share the attribute `uv1` of the geometry of their model, so they get the points too.
  */
 export function fillUvsOnLoad(geometry: BufferGeometry, body: Body, total: number): void {
   const texture = body.texture;
@@ -127,12 +102,8 @@ export function fillUvsOnLoad(geometry: BufferGeometry, body: Body, total: numbe
 }
 
 /**
- * Loads the module of the texture points of a body, reads the points, and writes them into each
- * geometry that waits for them ({@link fillUvsOnLoad}). The read and the writes run in tasks of
- * their own, so that no task of the main thread grows long (design 7.2).
- *
- * @param texture The color map of the body.
- * @throws Error if the body of the color map has no module of points.
+ * The read and the writes run in tasks of their own, so that no task of the main thread grows
+ * long (design 7.2).
  */
 async function loadPoints(texture: BodyTexture): Promise<void> {
   if (!hasBodyUvs(texture)) {
@@ -163,9 +134,6 @@ async function loadPoints(texture: BodyTexture): Promise<void> {
  * Loads the texture points of a body one time (design 7.2). The promise resolves after each
  * waiting geometry has its points, so a color map that waits for it shows no corner with the
  * number of its point. In Node, the points are loaded already.
- *
- * @param texture The color map of the body.
- * @returns The load.
  */
 export function loadBodyUvs(texture: BodyTexture): Promise<void> {
   let load = loads.get(texture);

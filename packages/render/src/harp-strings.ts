@@ -6,56 +6,43 @@ import type { HarpStrings } from '@pawchestra/core/models/instruments/hold.ts';
 /** The look of the swing of the harp strings (design 4.5, 4.6). */
 export const STRING_SWING = {
   /**
-   * The factor of the swing of each string over the swing of a real pluck (`StringLine.swing`).
-   * The harp of the deer is small, and a swing of a few millimeters shows only in a close shot,
-   * so the band is wider than the real swing. The band of a loud bass pluck then spans about two
-   * gaps of the strings, and it overlaps mostly the bands of the next strings.
+   * The factor of the swing over a real pluck (`StringLine.swing`). A swing of a few millimeters
+   * shows only in a close shot, so the band is wider than the real swing.
    */
   strength: 1.5,
   /**
-   * The factor of the coverage of each pixel of a band. 1 is the share of the time in which the
-   * wire covers the pixel, as a camera with a long shutter sees it. A thin pale string on the
-   * pale harp then almost disappears, so the band is denser than the real blur.
+   * The factor of the coverage of each pixel. At 1 (the share of the time in which the wire
+   * covers the pixel), a thin pale string on the pale harp almost disappears.
    */
   density: 1.5,
   /**
-   * The largest opacity of a pixel of a band. The bass strings stand closer than the width of
-   * their bands, so the bands of plucked neighbors overlap. Below 1, each band stays a
-   * translucent swing of its string, and a group of plucked strings does not fill one solid area.
+   * The largest opacity of a pixel of a band. Below 1, the overlapping bands of the bass strings
+   * stay translucent and do not fill one solid area.
    */
   opacity: 0.4,
 };
 
-/**
- * The number of segments of the band of each string along the string. One segment border lies
- * at the pluck point, where the triangle of the pluck has its apex.
- */
+/** One segment border lies at the pluck point, where the triangle of the pluck has its apex. */
 const BAND_SEGMENTS = 8;
 
-/** The height of the target of the scene pass, in pixels, which the bands read. */
+/** In pixels. */
 const bandViewHeight = { value: 900 };
 
-/** The factor of the coverage of the bands ({@link STRING_SWING.density}), set in each frame. */
 const bandDensity = { value: 1 };
 
-/** The largest opacity of the bands ({@link STRING_SWING.opacity}), set in each frame. */
 const bandOpacity = { value: 1 };
 
 /**
- * Sets the height of the target of the scene pass (design 4.6), so that each band is at least
- * one pixel wide.
- *
- * @param pixels The height of the drawing buffer, in pixels.
+ * Sets the height of the target of the scene pass, in pixels, so that each band is at least one
+ * pixel wide (design 4.6).
  */
 export function setBandViewHeight(pixels: number): void {
   bandViewHeight.value = Math.max(pixels, 1);
 }
 
 /**
- * The GLSL of the band in the vertex shader, in place of the chunk `beginnormal_vertex`: the band
- * faces the camera, and its half width is the radius of the wire plus the part of the swing that
- * the camera sees across the string. The swing follows the triangle of the pluck, which rounds
- * off to the arc of the first mode. The vertex normal points to the camera.
+ * Widens the band toward the camera to the wire radius plus the swing across the string,
+ * rounding from the triangle of the pluck to the arc of the first mode.
  */
 const BAND_VERTEX = /* glsl */ `
 vec3 bandAlong = aBandWire.xyz;
@@ -86,7 +73,6 @@ vBandFront = mat3(modelViewMatrix) * bandFront;
 vec3 objectNormal = bandFront;
 `;
 
-/** The declarations of the band in the vertex shader. */
 const BAND_VERTEX_HEAD = /* glsl */ `
 attribute vec4 aBandWire;
 attribute vec3 aBandPlace;
@@ -102,9 +88,8 @@ varying vec3 vBandFront;
 `;
 
 /**
- * The declarations of the band in the fragment shader, and the integral of the time share of the
- * swing: a wire center on a sine swing of the amplitude `a` passes the lateral place `y` in the
- * share `1 / (pi sqrt(a^2 - y^2))` of the time.
+ * A wire center on a sine swing of the amplitude `a` passes the lateral place `y` in the share
+ * `1 / (pi sqrt(a^2 - y^2))` of the time.
  */
 const BAND_FRAGMENT_HEAD = /* glsl */ `
 uniform float uBandDensity;
@@ -121,10 +106,8 @@ float bandIntegral(float y, float a) {
 `;
 
 /**
- * The GLSL of the coverage of the band, after the chunk `color_fragment`: the share of the time
- * in which the swinging wire covers the pixel, as a mean over the width of the pixel. Thus the
- * band is brightest at its edges, where the wire turns, and it holds the light of the wire at
- * each width.
+ * The share of the time in which the swinging wire covers the pixel, as a mean over the width of
+ * the pixel.
  */
 const BAND_COVERAGE = /* glsl */ `
 {
@@ -142,11 +125,7 @@ const BAND_COVERAGE = /* glsl */ `
 }
 `;
 
-/**
- * The GLSL of the normal of the band, after the chunk `normal_fragment_maps`: the normal of a
- * round wire across the band, so that the light runs along the string. A wide swing spreads the
- * normals toward the face of the band.
- */
+/** The normal of a round wire across the band; a wide swing spreads it toward the face. */
 const BAND_NORMAL = /* glsl */ `
 {
   float width = vBandRadius + vBandSwing;
@@ -157,11 +136,8 @@ const BAND_NORMAL = /* glsl */ `
 `;
 
 /**
- * Adds the band of a swinging string to the shader of a standard material (design 4.6). Call it
- * in `onBeforeCompile`, after the patch of the shared material.
- *
- * @param shader The shader of the material.
- * @throws Error if the shader has no chunk of three.js that the patch knows.
+ * Adds the band of a swinging string to a standard material (design 4.6). Call it in
+ * `onBeforeCompile`, after the patch of the shared material.
  */
 function addBand(shader: WebGLProgramParametersWithUniforms): void {
   const vertexChunks = [
@@ -193,16 +169,11 @@ function addBand(shader: WebGLProgramParametersWithUniforms): void {
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${BAND_NORMAL}`);
 }
 
-/** The band material of each shared material. */
 const bandMaterials = new WeakMap<MeshStandardMaterial, MeshStandardMaterial>();
 
 /**
- * Gives the material of the bands for a shared material: a copy with its values and its patch,
- * plus the band, with alpha blend and no depth write. Thus the depth passes and the shadow map
- * skip the bands, as they skip the light effects.
- *
- * @param shared The shared material of the players.
- * @returns The material, one for each shared material.
+ * Clones the shared material with alpha blend and no depth write, so that the depth passes and
+ * the shadow map skip the bands.
  */
 function bandMaterial(shared: MeshStandardMaterial): MeshStandardMaterial {
   let material = bandMaterials.get(shared);
@@ -223,27 +194,17 @@ function bandMaterial(shared: MeshStandardMaterial): MeshStandardMaterial {
   return material;
 }
 
-/** The bands of the strings of one harp player, which {@link updateStringBands} moves. */
 export interface StringBands {
   readonly strings: HarpStrings;
-  /** The mesh of the bands, a child of the player mesh. It follows the bone of the strings. */
+  /** A child of the player mesh that follows the bone of the strings. */
   readonly mesh: Mesh;
-  /** The swing and the round share of each vertex. */
   readonly swing: BufferAttribute;
-  /** The swing of each string in {@link StringBands.swing}, in meters, and its round share. */
+  /** The swing of each string in meters, and its round share. */
   readonly shown: Float32Array;
 }
 
-/** The number of vertices of the band of one string. */
 const BAND_VERTICES = 2 * (BAND_SEGMENTS + 1);
 
-/**
- * Gives the places of the vertex rows of a band along its string, as shares of the length from
- * the bottom: an equal split below the pluck point and above it.
- *
- * @param pluck The share of the length at the pluck point.
- * @returns The share of each row, from 0 to 1.
- */
 function bandRows(pluck: number): number[] {
   const below = BAND_SEGMENTS / 2;
   return Array.from({ length: BAND_SEGMENTS + 1 }, (_, k) =>
@@ -252,16 +213,9 @@ function bandRows(pluck: number): number[] {
 }
 
 /**
- * Creates the bands of the strings of one harp player (design 4.6): for each string, a strip of
- * {@link BAND_SEGMENTS} segments along its line, which the vertex shader widens toward the camera.
- * Each band takes the color and the finish of the first corner of its string in the geometry of
- * the player, so that it has the color of the string with its baked light.
- *
- * @param strings The strings of the player model.
- * @param geometry The geometry of the player model, with the colors and the finish coordinates.
- * @param shared The shared material of the players.
- * @returns The bands. They draw nothing until a string swings.
- * @throws Error if the geometry has no colors or no finish coordinates.
+ * Creates the bands of the strings of one harp player (design 4.6). Each band takes the color
+ * and the finish of the first corner of its string in `geometry`, so that it has the color of
+ * the string with its baked light.
  */
 export function createStringBands(
   strings: HarpStrings,
@@ -335,17 +289,10 @@ export function createStringBands(
 }
 
 /**
- * Moves the bands of a harp player to the swings of a pose (design 4.6): the swing of each string
- * in meters, its round share, and the move of the bone of the strings. Only the strings whose
- * swing changed go to the GPU. With no swinging string, the draw range is empty, so a still harp
- * draws no band. The visibility of the mesh stays on, because the depth pass of the post effects
- * hides the light effects and the bands, and then shows them again.
- *
- * @param bands The bands of the player.
- * @param swings The swings of the pose (`AnimalPose.strings`). With none, all strings are still.
- * @param matrices The bone moves of the pose, 16 numbers for each bone.
- * @param offset The first number of the move of the bone of the strings in `matrices`.
- * @returns The swing of each string in meters, from {@link StringBands.shown}.
+ * Moves the bands of a harp player to `swings` (design 4.6) and returns the swing of each string
+ * in meters. `matrices` holds 16 numbers for each bone, with the bone of the strings at `offset`.
+ * The visibility of the mesh stays on, because the depth pass of the post effects hides and shows
+ * the bands.
  */
 export function updateStringBands(
   bands: StringBands,

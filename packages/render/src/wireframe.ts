@@ -29,123 +29,85 @@ import type { PlayerArmature } from './player.ts';
  * `StageScene` (design 7.2), so the lazy chunk splits no common chunk out of `index.js`.
  */
 export interface WireframeTools {
-  /** The ordered body bone names (`BODY_BONES`). */
   readonly bodyBones: readonly BodyBone[];
-  /** The digit bone names of a hand rig (`DIGIT_BONES`). */
   readonly digitBones: readonly BodyBone[];
-  /** Gives the index of a player bone in `BONE_NAMES`. */
   readonly boneIndex: (name: BoneName) => number;
-  /** Gives the model and the current bone matrices of a player skinned mesh. */
   readonly armatureOf: (mesh: SkinnedMesh) => PlayerArmature | null;
 }
 
 /**
  * The colors and proportions of the wireframe viewport and its octahedral armature (design 2.8,
- * 4.5).
+ * 4.5). All colors are in sRGB.
  */
 export const WIREFRAME_LOOK = {
-  /** The viewport background, in sRGB. */
   background: '#1e2127',
-  /** The dark surface backing behind player wireframes, in sRGB. */
   playerFill: '#1a1e25',
-  /** The dark surface backing behind stage and prop wireframes, in sRGB. */
   propFill: '#171a20',
-  /** The wireframe edge color of the animal bodies, in sRGB. */
   bodyWire: '#7c92ad',
-  /** The wireframe edge color of the instruments, in sRGB. */
   instrumentWire: '#cdb379',
-  /** The wireframe edge color of the props and sheets, in sRGB. */
   propWire: '#6a798d',
-  /** The wireframe edge color of the stage and podium, in sRGB. */
   stageWire: '#5b6b80',
-  /** The translucent wireframe edge color of the venue around the stage, in sRGB. */
   venueWire: '#55647a',
-  /** The opacity of the venue wireframe, so orbiting behind a wall or tree keeps the stage clear. */
+  /** Keeps the stage clear when orbiting behind a wall or a tree. */
   venueOpacity: 0.28,
-  /** The opacity of the shaded octahedral bone faces. */
   boneOpacity: 0.86,
-  /** The opacity of the crisp bone edge outlines. */
   boneEdgeOpacity: 0.98,
-  /** The color of the center trunk, head, tail, and root bones, in sRGB. */
   centerBone: '#f0b84a',
-  /** The color of the left-side bones, in sRGB. */
   leftBone: '#4eaaff',
-  /** The color of the right-side bones, in sRGB. */
   rightBone: '#f26d5b',
-  /** The color of the instrument, bow, mallet, baton, and slide bones, in sRGB. */
   instrumentBone: '#4bd989',
-  /** The color of the dashed relationship lines between unconnected bones, in sRGB. */
   linkColor: '#dce5f2',
-  /** The opacity of the dashed relationship lines. */
   linkOpacity: 0.85,
-  /** The length of one dash cycle of a relationship line, in meters. */
+  /** In meters. */
   dashPeriod: 0.055,
-  /** The position of the widest waist of an octahedral bone along its length, from 0 to 1. */
+  /** Along the bone length, from 0 to 1. */
   waistAt: 0.12,
-  /** The half-width of an octahedral bone as a share of its length. */
+  /** As a share of the bone length. */
   waistRatio: 0.09,
-  /** The smallest half-width of an octahedral bone, in meters. */
+  /** In meters. */
   minRadius: 0.003,
-  /** The largest half-width of an octahedral bone, in meters. */
+  /** In meters. */
   maxRadius: 0.02,
-  /** The radius of a joint sphere as a share of the half-width of its bone. */
+  /** As a share of the half-width of the bone. */
   jointRatio: 0.85,
-  /** The smallest radius of a joint sphere, in meters. */
+  /** In meters. */
   minJointRadius: 0.005,
-  /** The largest radius of a joint sphere, in meters. */
+  /** In meters. */
   maxJointRadius: 0.018,
 } as const;
 
-/** The color group of one armature bone. */
 type BoneGroup = 'center' | 'left' | 'right' | 'instrument';
 
-/** The bind geometry and hierarchy links of one bone in a player armature. */
 interface BoneSpec {
-  /** The index of the bone matrix in `BodyPose.matrices`. */
+  /** The index in `BodyPose.matrices`. */
   readonly matrixIndex: number;
-  /** The bind head in model axes. */
+  /** In model axes. */
   readonly head: Vec3;
-  /** The bind tail in model axes. */
+  /** In model axes. */
   readonly tail: Vec3;
-  /**
-   * The index in `BodyPose.matrices` of the connected child bone whose posed head gives the posed
-   * tail of this bone, or -1 for a leaf bone whose tail moves with {@link BoneSpec.matrixIndex}.
-   */
+  /** The index in `BodyPose.matrices` of the connected child bone, or -1 for a leaf bone. */
   readonly tailMatrix: number;
-  /** The bind point that moves to the posed tail: the child head when connected, else `tail`. */
+  /** The child head when connected, else `tail`. */
   readonly tailPoint: Vec3;
   /** A unit vector normal to the bind bone axis, which tracks the roll of the bone in each pose. */
   readonly ref: Vec3;
-  /** The color group of the bone. */
   readonly group: BoneGroup;
-  /**
-   * The index in the player bone list of the parent bone for a dashed relationship line, or -1
-   * when the bone starts at the tail of its parent or has no parent.
-   */
+  /** The index in the player bone list of the parent for a dashed link, or -1 for none. */
   readonly linkParent: number;
-  /** True when the relationship line starts at the tail of the parent bone, false at its head. */
+  /** True when the link starts at the tail of the parent bone, and false at its head. */
   readonly linkFromTail: boolean;
-  /** True when the bone draws a joint sphere at its tail. */
   readonly showTip: boolean;
 }
 
-/** The active scene objects that {@link WireframeRenderer.render} draws. */
 export interface WireframeView {
-  /** The 3D scene of the layout. */
   readonly scene: Scene;
-  /** The venue group around the stage (`hall`, `christmas-town`, or `sunny-island`). */
   readonly hall: Group;
-  /** The stage group, which holds the stage and podium mesh. */
   readonly stageGroup: Object3D;
-  /** The merged props mesh and its child music sheets mesh. */
   readonly props: Object3D;
-  /** The player skinned meshes, in the order of the scene. */
   readonly players: readonly SkinnedMesh[];
-  /** The light effects and sky domes that write no depth. */
   readonly effects: readonly Object3D[];
 }
 
-/** The primary connected child of each body bone that continues a chain. */
 const CONNECTED_CHILD: Readonly<Partial<Record<BodyBone, BodyBone>>> = {
   hips: 'spine',
   spine: 'spine1',
@@ -170,7 +132,6 @@ const CONNECTED_CHILD: Readonly<Partial<Record<BodyBone, BodyBone>>> = {
   foot_R: 'toes_R',
 };
 
-/** The core body bones shown in the armature before optional digit bones. */
 const CORE_BODY_BONES: readonly BodyBone[] = [
   'root',
   'hips',
@@ -208,7 +169,6 @@ const CORE_BODY_BONES: readonly BodyBone[] = [
   'tail_tip',
 ];
 
-/** The instrument bones that can carry a piece in `PlayerModel.mesh`. */
 const INSTRUMENT_BONES: readonly InstrumentBone[] = [
   'instrument',
   'bow',
@@ -233,15 +193,8 @@ const CORE_BODY_LINKS: readonly (readonly [BodyBone, BodyBone, boolean])[] = [
   ['jaw', 'head', false],
 ];
 
-/** The cached bone specifications for each player model. */
 const specsByModel = new WeakMap<PlayerModel, readonly BoneSpec[]>();
 
-/**
- * Gives the color group of a body bone.
- *
- * @param bone The bone name.
- * @returns `left`, `right`, or `center`.
- */
 function bodyBoneGroup(bone: BodyBone): BoneGroup {
   if (bone.endsWith('_L')) {
     return 'left';
@@ -252,13 +205,6 @@ function bodyBoneGroup(bone: BodyBone): BoneGroup {
   return 'center';
 }
 
-/**
- * Computes a unit vector perpendicular to the axis from `head` to `tail`.
- *
- * @param head The bone head.
- * @param tail The bone tail.
- * @returns A unit reference axis normal to the bone axis.
- */
 function bindReferenceAxis(head: Vec3, tail: Vec3): Vec3 {
   const dx = tail[0] - head[0];
   const dy = tail[1] - head[1];
@@ -280,18 +226,7 @@ function bindReferenceAxis(head: Vec3, tail: Vec3): Vec3 {
   return clen > 1e-6 ? [cx / clen, cy / clen, cz / clen] : [0, 0, 1];
 }
 
-/**
- * Estimates the bind tail of a leaf body bone from the vertices of the body mesh weighted to it.
- *
- * @param mesh The unpacked body mesh.
- * @param boneIdx The index of the bone in `BODY_BONES`.
- * @param head The bind head of the bone.
- * @param fallbackDir The fallback unit direction if no vertices are weighted to the bone.
- * @param fallbackLen The fallback bone length, in meters.
- * @param minLen The smallest permitted length, in meters.
- * @param maxLen The largest permitted length, in meters.
- * @returns The bind tail point.
- */
+/** All lengths are in meters. */
 function bodyLeafTail(
   mesh: BodyMesh,
   boneIdx: number,
@@ -355,14 +290,6 @@ function bodyLeafTail(
   return [head[0] + ux * length, head[1] + uy * length, head[2] + uz * length];
 }
 
-/**
- * Estimates the bind tail of an active instrument bone from the corners of `PlayerModel.mesh`
- * skinned to it.
- *
- * @param model The player model.
- * @param bone The instrument bone name.
- * @returns The bind tail point, or `null` when the player model has no corner on this bone.
- */
 function instrumentBoneTail(
   model: PlayerModel,
   bone: InstrumentBone,
@@ -443,12 +370,6 @@ function instrumentBoneTail(
   return [head[0] + ux * length, head[1] + uy * length, head[2] + uz * length];
 }
 
-/**
- * Computes the armature bone specifications for a player model once and caches them.
- *
- * @param model The player model.
- * @returns The ordered list of bones for the armature overlay.
- */
 function armatureBonesOf(model: PlayerModel, tools: WireframeTools): readonly BoneSpec[] {
   const cached = specsByModel.get(model);
   if (cached) {
@@ -608,10 +529,8 @@ function armatureBonesOf(model: PlayerModel, tools: WireframeTools): readonly Bo
 }
 
 /**
- * Builds the canonical Blender-style octahedral bone geometry from `(0, 0, 0)` to `(0, 1, 0)` with
- * flat face normals and a waist of unit half-width at `WIREFRAME_LOOK.waistAt`.
- *
- * @returns The non-indexed geometry of 8 triangular faces.
+ * Builds the octahedral bone geometry from `(0, 0, 0)` to `(0, 1, 0)` with a waist of unit
+ * half-width at `WIREFRAME_LOOK.waistAt`.
  */
 function createOctahedronGeometry(): BufferGeometry {
   const w = WIREFRAME_LOOK.waistAt;
@@ -647,7 +566,6 @@ function createOctahedronGeometry(): BufferGeometry {
   return geometry;
 }
 
-/** The vertex shader for instanced studio-lit octahedral bones and joint spheres. */
 const BONE_VERTEX = /* glsl */ `
 varying vec3 vNormalView;
 varying vec3 vColor;
@@ -669,7 +587,6 @@ void main() {
 }
 `;
 
-/** The fragment shader for studio-lit octahedral bone faces and joint spheres. */
 const BONE_FILL_FRAGMENT = /* glsl */ `
 varying vec3 vNormalView;
 varying vec3 vColor;
@@ -687,7 +604,6 @@ void main() {
 }
 `;
 
-/** The fragment shader for animated venue meshes (such as flying gulls) in wireframe mode. */
 const VENUE_ANIMATED_WIRE_FRAGMENT = /* glsl */ `
 uniform vec3 uWireColor;
 uniform float uWireOpacity;
@@ -697,7 +613,6 @@ void main() {
 }
 `;
 
-/** The fragment shader for crisp bright octahedral bone edge outlines. */
 const BONE_EDGE_FRAGMENT = /* glsl */ `
 varying vec3 vColor;
 uniform float uOpacity;
@@ -708,7 +623,6 @@ void main() {
 }
 `;
 
-/** The vertex shader for dashed parent-child relationship lines. */
 const LINK_VERTEX = /* glsl */ `
 attribute float aDash;
 varying float vDash;
@@ -718,7 +632,6 @@ void main() {
 }
 `;
 
-/** The fragment shader for dashed parent-child relationship lines. */
 const LINK_FRAGMENT = /* glsl */ `
 uniform vec3 uColor;
 uniform float uOpacity;
@@ -734,31 +647,19 @@ void main() {
 `;
 
 /**
- * Gives the program-variant key of a player skinned mesh so each morph-target count gets its own
- * wireframe material pair without shader-program thrashing.
- *
- * @param mesh The player skinned mesh.
- * @returns The variant key.
+ * Keys player wireframe materials by morph-target count so they do not look up shader programs
+ * again.
  */
 function playerVariantKey(mesh: SkinnedMesh): string {
   const morphs = mesh.geometry.morphAttributes['position']?.length ?? 0;
   return `skin:${morphs}`;
 }
 
-/** One fill and wireframe material pair for a player morph variant. */
 interface PlayerWireMaterials {
-  /** The dark surface backing material with polygon offset. */
   readonly fill: MeshBasicMaterial;
-  /** The wireframe material that tints body and instrument edges apart. */
   readonly wire: MeshBasicMaterial;
 }
 
-/**
- * Creates a fill and wireframe material pair for one player skinned-mesh variant.
- *
- * @param bodyBoneCount The number of body bones before the player instrument bones.
- * @returns The material pair.
- */
 function createPlayerWireMaterials(bodyBoneCount: number): PlayerWireMaterials {
   const fill = new MeshBasicMaterial({
     color: WIREFRAME_LOOK.playerFill,
@@ -802,33 +703,18 @@ function createPlayerWireMaterials(bodyBoneCount: number): PlayerWireMaterials {
   return { fill, wire };
 }
 
-/** One vertex-animated venue mesh paired with its translucent wireframe shader material. */
 interface AnimatedVenueMesh {
-  /** The animated venue mesh, such as the circling gulls of the island. */
   readonly mesh: Mesh;
-  /** The wireframe material that shares the mesh vertex shader and uniforms. */
   readonly wire: ShaderMaterial;
 }
 
-/** The classified opaque meshes of one layout scene, cached by scene. */
 interface SceneWireMeshes {
-  /** The stage and podium meshes. */
   readonly stage: readonly Mesh[];
-  /** The props and sheet music meshes. */
   readonly props: readonly Mesh[];
-  /** The venue meshes that receive the translucent venue wireframe material. */
   readonly venue: readonly Mesh[];
-  /** The vertex-animated venue meshes (such as gulls) with their matching wireframe shaders. */
   readonly venueAnimated: readonly AnimatedVenueMesh[];
 }
 
-/**
- * Collects the opaque meshes of a subtree, skipping light effects and sky domes.
- *
- * @param root The subtree root.
- * @param effects The light effects to skip.
- * @returns The meshes.
- */
 function collectMeshes(root: Object3D, effects: ReadonlySet<Object3D>): Mesh[] {
   const out: Mesh[] = [];
   root.traverse((object) => {
@@ -839,16 +725,8 @@ function collectMeshes(root: Object3D, effects: ReadonlySet<Object3D>): Mesh[] {
   return out;
 }
 
-/** Cached single-element material arrays for meshes whose `material` property is a 1-item list. */
 const singleMaterialList = new WeakMap<Material, Material[]>();
 
-/**
- * Assigns a replacement material to a mesh, keeping a material list for multi-group meshes.
- *
- * @param mesh The mesh.
- * @param replacement The replacement material.
- * @param own The original material of the mesh.
- */
 function assignMaterial(mesh: Mesh, replacement: Material, own: Material | Material[]): void {
   if (!Array.isArray(own)) {
     mesh.material = replacement;
@@ -869,18 +747,13 @@ function assignMaterial(mesh: Mesh, replacement: Material, own: Material | Mater
 /**
  * Renders the 3D scene in a Blender-style wireframe viewport with an octahedral bone armature
  * overlay drawn in front of the meshes (design 2.8, 4.5). All GPU resources are created only when
- * this renderer is instantiated, so normal shaded rendering pays zero cost.
+ * this renderer is created, so normal shaded rendering pays zero cost.
  */
 export class WireframeRenderer {
-  /** The runtime helpers of the first download. */
   readonly #tools: WireframeTools;
-  /** The separate scene that holds the instanced armature bones, joints, and relationship lines. */
   readonly #armatureScene = new Scene();
-  /** The canonical octahedral bone geometry shared by bone faces and bone edges. */
   readonly #octahedron = createOctahedronGeometry();
-  /** The joint sphere geometry. */
   readonly #jointGeometry = new IcosahedronGeometry(1, 1);
-  /** The studio-lit material of the octahedral bone faces. */
   readonly #boneFillMaterial = new ShaderMaterial({
     vertexShader: BONE_VERTEX,
     fragmentShader: BONE_FILL_FRAGMENT,
@@ -892,7 +765,6 @@ export class WireframeRenderer {
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
   });
-  /** The bright edge-outline material of the octahedral bones. */
   readonly #boneEdgeMaterial = new ShaderMaterial({
     vertexShader: BONE_VERTEX,
     fragmentShader: BONE_EDGE_FRAGMENT,
@@ -902,7 +774,6 @@ export class WireframeRenderer {
     depthTest: true,
     depthWrite: false,
   });
-  /** The studio-lit material of the joint spheres. */
   readonly #jointMaterial = new ShaderMaterial({
     vertexShader: BONE_VERTEX,
     fragmentShader: BONE_FILL_FRAGMENT,
@@ -911,7 +782,6 @@ export class WireframeRenderer {
     depthTest: true,
     depthWrite: true,
   });
-  /** The dashed-line material of the parent-child relationship lines. */
   readonly #linkMaterial = new ShaderMaterial({
     vertexShader: LINK_VERTEX,
     fragmentShader: LINK_FRAGMENT,
@@ -924,26 +794,22 @@ export class WireframeRenderer {
     depthTest: true,
     depthWrite: false,
   });
-  /** The dark surface backing material of the stage and props. */
   readonly #propFill = new MeshBasicMaterial({
     color: WIREFRAME_LOOK.propFill,
     polygonOffset: true,
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
   });
-  /** The wireframe material of the stage and podium. */
   readonly #stageWire = new MeshBasicMaterial({
     color: WIREFRAME_LOOK.stageWire,
     wireframe: true,
     depthWrite: false,
   });
-  /** The wireframe material of the props and sheets. */
   readonly #propWire = new MeshBasicMaterial({
     color: WIREFRAME_LOOK.propWire,
     wireframe: true,
     depthWrite: false,
   });
-  /** The translucent wireframe material of the venue around the stage. */
   readonly #venueWire = new MeshBasicMaterial({
     color: WIREFRAME_LOOK.venueWire,
     wireframe: true,
@@ -952,78 +818,42 @@ export class WireframeRenderer {
     depthTest: true,
     depthWrite: false,
   });
-  /** The fill and wireframe materials of the player skinned meshes, keyed by morph variant. */
   readonly #playerMaterials = new Map<string, PlayerWireMaterials>();
-  /** The classified opaque meshes of each layout scene. */
   readonly #sceneCache = new WeakMap<Scene, SceneWireMeshes>();
-  /** The animated venue wireframe materials created across layouts, for disposal. */
   readonly #animatedVenueMaterials: ShaderMaterial[] = [];
-  /** The cached palette colors for the four bone groups. */
   readonly #groupColors: Readonly<Record<BoneGroup, Color>> = {
     center: new Color(WIREFRAME_LOOK.centerBone),
     left: new Color(WIREFRAME_LOOK.leftBone),
     right: new Color(WIREFRAME_LOOK.rightBone),
     instrument: new Color(WIREFRAME_LOOK.instrumentBone),
   };
-  /** The instanced octahedral bone faces, resized when a scene has more bones. */
   #boneFill: InstancedMesh | null = null;
-  /** The instanced octahedral bone edge outlines sharing `#boneFill`'s instance buffers. */
   #boneEdge: InstancedMesh | null = null;
-  /** The instanced joint spheres. */
   #joints: InstancedMesh | null = null;
-  /** The batched dashed relationship lines. */
   #links: LineSegments | null = null;
-  /** The allocated capacity of `#boneFill` and `#boneEdge`. */
   #boneCapacity = 0;
-  /** The allocated capacity of `#joints`. */
   #jointCapacity = 0;
-  /** The allocated segment capacity of `#links`. */
   #linkCapacity = 0;
-  /** The saved clear color of the renderer before a wireframe frame. */
   readonly #savedClearColor = new Color();
-  /** The viewport clear color. */
   readonly #clearColor = new Color(WIREFRAME_LOOK.background);
-  /** Scratch pose matrix for one bone in model axes. */
   readonly #boneMatrix = new Matrix4();
-  /** Scratch pose matrix for a connected child bone in model axes. */
   readonly #childMatrix = new Matrix4();
-  /** Scratch world-space matrix of one bone. */
   readonly #worldBone = new Matrix4();
-  /** Scratch instance transform matrix. */
   readonly #instanceMatrix = new Matrix4();
-  /** Scratch head point. */
   readonly #head = new Vector3();
-  /** Scratch tail point. */
   readonly #tail = new Vector3();
-  /** Scratch bone direction vector. */
   readonly #yAxis = new Vector3();
-  /** Scratch bone perpendicular X axis. */
   readonly #xAxis = new Vector3();
-  /** Scratch bone perpendicular Z axis. */
   readonly #zAxis = new Vector3();
-  /** Scratch posed reference vector. */
   readonly #ref = new Vector3();
-  /** Scratch posed bone heads of one player, for parent relationship lines. */
   #playerHeads: Float32Array = new Float32Array(0);
-  /** Scratch posed bone tails of one player, for parent relationship lines. */
   #playerTails: Float32Array = new Float32Array(0);
 
-  /**
-   * Creates the wireframe and armature renderer.
-   *
-   * @param tools The runtime helpers of the first download (`WireframeTools`).
-   */
   constructor(tools: WireframeTools) {
     this.#tools = tools;
   }
 
-  /**
-   * Renders one frame in wireframe mode with the octahedral bone armature overlay.
-   *
-   * @param renderer The WebGL2 renderer, with its render target already bound.
-   * @param camera The camera of the frame.
-   * @param view The scene objects of the layout.
-   */
+  /** Renders one frame into the render target already bound on `renderer`. */
   render(renderer: WebGLRenderer, camera: PerspectiveCamera, view: WireframeView): void {
     const meshes = this.#meshesOf(view);
     const savedClearAlpha = renderer.getClearAlpha();
@@ -1166,7 +996,6 @@ export class WireframeRenderer {
     }
   }
 
-  /** Frees all GPU geometries and materials owned by the wireframe renderer. */
   dispose(): void {
     this.#octahedron.dispose();
     this.#jointGeometry.dispose();
@@ -1190,12 +1019,6 @@ export class WireframeRenderer {
     this.#disposeArmatureBuffers();
   }
 
-  /**
-   * Returns the classified opaque meshes of a layout scene, computing them once per scene.
-   *
-   * @param view The scene objects of the layout.
-   * @returns The classified meshes.
-   */
   #meshesOf(view: WireframeView): SceneWireMeshes {
     const cached = this.#sceneCache.get(view.scene);
     if (cached) {
@@ -1239,12 +1062,6 @@ export class WireframeRenderer {
     return entry;
   }
 
-  /**
-   * Returns the fill and wireframe material pair for one player mesh morph variant.
-   *
-   * @param mesh The player skinned mesh.
-   * @returns The material pair.
-   */
   #playerMaterialsOf(mesh: SkinnedMesh): PlayerWireMaterials {
     const key = playerVariantKey(mesh);
     let pair = this.#playerMaterials.get(key);
@@ -1255,13 +1072,6 @@ export class WireframeRenderer {
     return pair;
   }
 
-  /**
-   * Ensures the instanced armature buffers have enough capacity for the visible players.
-   *
-   * @param bones The required bone instance count.
-   * @param joints The required joint sphere count.
-   * @param links The required relationship line segment count.
-   */
   #ensureCapacity(bones: number, joints: number, links: number): void {
     if (bones > this.#boneCapacity) {
       if (this.#boneFill) {
@@ -1334,12 +1144,6 @@ export class WireframeRenderer {
     }
   }
 
-  /**
-   * Updates the instanced bone, joint, and relationship-line buffers from the posed visible
-   * players of the current frame.
-   *
-   * @param players The player skinned meshes of the scene.
-   */
   #updateArmature(players: readonly SkinnedMesh[]): void {
     let needBones = 0;
     let needJoints = 0;
@@ -1546,15 +1350,6 @@ export class WireframeRenderer {
     links.geometry.setDrawRange(0, linkCount * 2);
   }
 
-  /**
-   * Writes one joint sphere instance into the instanced sphere mesh.
-   *
-   * @param mesh The instanced sphere mesh.
-   * @param index The instance index.
-   * @param center The sphere center in world axes.
-   * @param radius The sphere radius, in meters.
-   * @param color The color of the joint.
-   */
   #writeSphereInstance(
     mesh: InstancedMesh,
     index: number,
@@ -1583,7 +1378,6 @@ export class WireframeRenderer {
     mesh.setColorAt(index, color);
   }
 
-  /** Frees the instanced armature meshes and line geometry. */
   #disposeArmatureBuffers(): void {
     if (this.#boneFill) {
       this.#armatureScene.remove(this.#boneFill);

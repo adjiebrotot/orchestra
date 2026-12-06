@@ -2,23 +2,15 @@ import type { Steps } from '@pawchestra/core/score/steps.ts';
 
 /**
  * The time after which a slice of the main thread ends, in ms (design 7.2). Lighthouse multiplies
- * each task by 4 for a phone, and a task above 50 ms blocks. A slice ends after the first step past
- * this time, so a step of up to about 7 ms keeps each task below 10 ms on the development Mac.
+ * each task by 4 for a phone, and a task above 50 ms blocks.
  */
 const SLICE_MS = 3;
 
-/** The resolvers of the calls of {@link yieldToMain} that wait for the message of the channel. */
 const waiting: (() => void)[] = [];
 
-/** The channel of {@link yieldToMain} in a browser with no `scheduler.yield()`. */
 let channel: MessagePort | null = null;
 
-/**
- * Gives the port that ends a yield with no `scheduler.yield()`: a message of a `MessageChannel`
- * comes in a new task, with no minimum delay of a timer.
- *
- * @returns The port that sends the message.
- */
+/** A message of a `MessageChannel` comes in a new task, with no minimum delay of a timer. */
 function yieldPort(): MessagePort {
   if (!channel) {
     const pair = new MessageChannel();
@@ -32,11 +24,8 @@ function yieldPort(): MessagePort {
 }
 
 /**
- * Gives the main thread back to the browser for one turn, so that it can draw a frame and run the
- * input events. It uses `scheduler.yield()` where it exists, because the rest of the work then
- * keeps its place before the other tasks of the page.
- *
- * @returns A promise that resolves in a later task.
+ * Gives the main thread back for one turn. It uses `scheduler.yield()` where it exists, because
+ * the rest of the work then keeps its place before the other tasks of the page.
  */
 export function yieldToMain(): Promise<void> {
   if ('scheduler' in globalThis && 'yield' in scheduler) {
@@ -49,12 +38,8 @@ export function yieldToMain(): Promise<void> {
 }
 
 /**
- * Waits for the GPU between two checks of a step that waits, such as a shader program that
- * compiles in parallel. The message of a `MessageChannel` comes in a new task with no minimum
- * delay of a timer, so the wait ends soon after the GPU. The other tasks of the page keep their
- * place before it.
- *
- * @returns A promise that resolves in a later task.
+ * Waits for the GPU in a new task with no minimum delay of a timer, while the other tasks of the
+ * page keep their place before it.
  */
 function waitForGpu(): Promise<void> {
   return new Promise((resolve) => {
@@ -64,23 +49,15 @@ function waitForGpu(): Promise<void> {
 }
 
 /**
- * Runs the steps of a calculation in slices of the main thread (design 7.2). A slice runs steps
- * until {@link SLICE_MS} pass, and then gives the main thread back. A step that waits for the GPU
- * gives it back at once, and a step that yields the promise of a load gives it back until the load
- * ends. The first slice starts in a later task.
- *
- * @param steps The steps.
- * @param live Tells if the result is still needed. A later selection makes it false, and the run
- *   then stops at the end of a slice. A stop ends the steps, so that their `finally` blocks free
- *   the resources of the step that did not finish, such as the targets of a bake.
- * @returns The result, or `null` if the run stopped.
+ * Runs `steps` in slices of {@link SLICE_MS} (design 7.2), starting in a later task. A `'wait'`
+ * step yields for the GPU and a promise step waits for its load. When `live()` turns false, the
+ * steps end so their `finally` blocks free resources.
  */
 export async function runSliced<T>(steps: Steps<T>, live: () => boolean): Promise<T | null> {
   await yieldToMain();
   let start = performance.now();
   for (;;) {
     if (!live()) {
-      // The steps give no result, so their end takes `null`.
       const stopped: Generator<unknown, T | null, undefined> = steps;
       stopped.return(null);
       return null;

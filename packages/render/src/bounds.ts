@@ -15,15 +15,14 @@ export interface BoneSpheres {
 }
 
 /**
- * The largest distance of the sum of the weights of a vertex from 1. A sum of `1 + e` moves the
- * vertex by `e` times its distance from the origin of the axes of the bone matrices, so the fit
- * adds this move to the radius.
+ * A sum of `1 + e` moves the vertex by `e` times its distance from the origin of the axes of the
+ * bone matrices, so the fit adds this move to the radius.
  */
 const WEIGHT_SUM_TOLERANCE = 1e-3;
 
 /**
- * The margin of a fitted sphere, in meters: it holds the float error of the transform of the
- * sphere into the world axes for the frustum test.
+ * In meters. It holds the float error of the transform of the sphere into the world axes for the
+ * frustum test.
  */
 const SPHERE_MARGIN = 0.001;
 
@@ -33,12 +32,6 @@ const SPHERE_MARGIN = 0.001;
  * `w_k` of each of its bones. Each bone matrix of a player is a turn, a move, and a scale of at
  * most 1 (the eyes). Thus `B_k * v` lies within the radius of bone `k` of `B_k` times its center,
  * and a vertex whose weights sum to 1 lies in the convex hull of these balls.
- *
- * @param geometry The geometry, with the attributes `position`, `skinIndex`, and `skinWeight`, and
- *   relative morph targets of the position, if any.
- * @param boneCount The count of bones of the skeleton.
- * @returns The spheres, or `null` when a vertex has weights that do not sum to 1 or a weight below
- *   0, or the geometry has no skin.
  */
 export function boneSpheres(geometry: BufferGeometry, boneCount: number): BoneSpheres | null {
   const position = geometry.getAttribute('position');
@@ -61,7 +54,6 @@ export function boneSpheres(geometry: BufferGeometry, boneCount: number): BoneSp
     }
   }
 
-  // The box of the vertices of each bone gives its center.
   const low = new Float32Array(boneCount * 3).fill(Infinity);
   const high = new Float32Array(boneCount * 3).fill(-Infinity);
   for (let v = 0; v < vertexCount; v++) {
@@ -93,7 +85,6 @@ export function boneSpheres(geometry: BufferGeometry, boneCount: number): BoneSp
     centers[i] = ((low[i] ?? 0) + (high[i] ?? 0)) / 2;
   }
 
-  // The radius of each bone: the farthest vertex with its morph moves.
   const radii = new Float32Array(boneCount).fill(-1);
   for (let v = 0; v < vertexCount; v++) {
     for (let k = 0; k < 4; k++) {
@@ -113,15 +104,7 @@ export function boneSpheres(geometry: BufferGeometry, boneCount: number): BoneSp
   return { centers, radii, weightError };
 }
 
-/**
- * Calculates the sphere of a skinned geometry in its bind pose from its bone spheres
- * ({@link boneSpheres}): the middle of the box of the bone centers, and the farthest bone sphere
- * from it.
- *
- * @param spheres The bone spheres of the geometry.
- * @param out The sphere to write, in the axes of the geometry.
- * @returns `out`.
- */
+/** Writes the bind-pose sphere into `out`, in the axes of the geometry. */
 export function bindSphere(spheres: BoneSpheres, out: Sphere): Sphere {
   const { centers, radii } = spheres;
   let lowX = Infinity;
@@ -164,16 +147,8 @@ export function bindSphere(spheres: BoneSpheres, out: Sphere): Sphere {
 let moved = new Float32Array(0);
 
 /**
- * Fits the bounding sphere of a posed skinned mesh from the bone matrices of its frame
- * ({@link boneSpheres}), so that three.js can leave the mesh out of each pass whose view or shadow
- * camera does not see the sphere. A pass draws no pixel of a mesh outside its frustum, so the cut
- * keeps each pixel.
- *
- * @param mesh The mesh, whose skeleton computed the bone matrices of the frame in the axes of
- *   the mesh: a player mesh that reads its pose (`readPoseLocals()` of `scene/player.ts`).
- * @param spheres The bone spheres of its geometry.
- * @param out The sphere to write, in the axes of the mesh.
- * @returns `out`.
+ * Fits the bounding sphere of a posed skinned mesh into `out`, in the axes of the mesh. The
+ * skeleton of `mesh` must hold the bone matrices of the frame in the axes of the mesh.
  */
 export function fitPoseSphere(mesh: SkinnedMesh, spheres: BoneSpheres, out: Sphere): Sphere {
   const m = mesh.skeleton.boneMatrices;
@@ -189,7 +164,6 @@ export function fitPoseSphere(mesh: SkinnedMesh, spheres: BoneSpheres, out: Sphe
     moved = new Float32Array(boneCount * 3);
   }
 
-  // The box of the moved centers gives the center of the sphere.
   let lowX = Infinity;
   let lowY = Infinity;
   let lowZ = Infinity;
