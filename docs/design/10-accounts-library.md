@@ -220,7 +220,7 @@ their owners listed, the newest first (`DiscoverPanel` of `library/discover.ts`)
 sees it, with no session.
 
 - **Rows.** A row has the title, the second title line of a link ("{composer} · Shared by {public
-  name}", `sharedText()`), and the length. A click plays the piece and writes its link into the
+  name}", `sharedLine()`), and the length. A click plays the piece and writes its link into the
   address bar, as a link does.
 - **Search and pages.** The search field of the page sends its text `SEARCH_DELAY_MS` after the
   last key. "Show more" adds the next page of `DISCOVER.pageSize` pieces.

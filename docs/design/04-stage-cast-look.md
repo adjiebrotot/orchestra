@@ -289,8 +289,7 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
 - **Colors.** The texture shows as one color for each face. A color rule of the rig can move the
   fur toward the color of the species in the reference images. The faces near a color edge of the
   texture take mixed colors, and the color blend of the render (`colorBlend`) spreads each such
-  face into a smudge. So a body of two plain colors, such as the black and white penguin, gives
-  each face one of the two colors (`colors.twoTone`).
+  face into a smudge.
 - **Color edges.** A large face across a sharp color edge gives a saw-tooth edge. A script cuts
   such faces along the edge in a copy (`colors.split`), and each new vertex lies on an old face.
   The rig takes the weights of the mesh before the cut. The cut adds few and large faces, because
@@ -767,10 +766,7 @@ hold for all of them:
   it at the haunch (`chair.front`).
 - The rig writes the seat of its config into the extras of the asset (`seat`, `SeatExtras` below),
   and the export fits the seat of the app to it.
-- The sit lowers the underside of the haunch onto the seat. A tail ball moves down with the mean
-  drop of the ring of the haunch around it (`sit.carryTail`), and the haunch near the ball moves
-  with it by a share that falls to 0 over a band (`sit.tailSpread`), so the ball keeps its round
-  form.
+- The sit lowers the underside of the haunch onto the seat.
 - A hand chain has no sit step of the rig config. The seat top is the lowest body point over the
   seat, so a round haunch can hang over the seat with a gap. A key `bind_sit` (`sit_move()` of
   `tools/rig/blender/bind_edit.py`, `sit` of `params.json`) then moves the haunch underside behind
@@ -1435,7 +1431,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     view: the town builds it at its full size and then moves its points toward its foot. Each window
     is lit (`HOUSES.litShare`). Each cottage draws its details from its own seed, so that a change
     of one cottage keeps the others. No cottage has a string of bulbs, so the cottages are calm,
-    large forms with a few lit windows. `planHouse()` also has a half-timbered kind, which the town
+    large forms with a few lit windows. `planCottage()` also has a half-timbered kind, which the town
     does not use.
   - **Streets** (`TOWN.paving`, `TOWN.streets`, `planStreets()`). Plain cottages with lit windows
     stand beside the streets and on the rising ground behind the square (`placePlainCottages()`,
