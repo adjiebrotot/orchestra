@@ -68,7 +68,7 @@ describe('withRefTree', () => {
         'HEAD',
         async (dir) => {
           expect(readdirSync(parent)).toHaveLength(1);
-          expect(existsSync(join(dir, 'src'))).toBe(false);
+          expect(existsSync(join(dir, 'packages'))).toBe(false);
           return readFileSync(join(dir, 'package.json'), 'utf8');
         },
         { parent, paths: ['package.json'] },
