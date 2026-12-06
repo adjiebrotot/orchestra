@@ -21,13 +21,6 @@ const FLUTE: SmfFile = {
   ],
 };
 
-/**
- * Gives the forward direction of a posed bone on the level: its turn of -z, with no y.
- *
- * @param posed The posed skeleton.
- * @param bone The bone.
- * @returns The unit direction.
- */
 function facing(posed: PosedSkeleton, bone: 'chest' | 'head'): Vector3 {
   const frame = posed.frames[boneIndex(bone)];
   return new Vector3(0, 0, -1)
@@ -64,7 +57,6 @@ describe('the head turn of a wind hold (design 5.3)', () => {
     if (!grips.mouth) {
       throw new Error('The flute has no grip of the mouth.');
     }
-    // The place of the lip plate on the head: the mouth, moved by the hold.
     const lip = new Vector3(...hold.lipShift)
       .multiplyScalar(player.model.body.headHeight)
       .add(new Vector3(...player.model.body.mouth))

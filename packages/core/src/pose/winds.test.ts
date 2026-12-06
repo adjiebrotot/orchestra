@@ -23,7 +23,6 @@ import type { Transport } from './types.ts';
 import { WIND_BODY, WIND_HOLDS } from './winds.ts';
 import type { WindInstrument } from './winds.ts';
 
-/** The GM program of each wind instrument. */
 const PROGRAMS = {
   flute: 73,
   oboe: 68,
@@ -35,7 +34,6 @@ const PROGRAMS = {
   tuba: 58,
 } as const satisfies Readonly<Record<WindInstrument, number>>;
 
-/** The keys of each section: a scale in its range, with leaps, then a chord. */
 const KEYS = {
   flute: [72, 74, 76, 79, 84, 88, 91, 77],
   oboe: [62, 64, 67, 69, 72, 76, 79, 65],
@@ -66,10 +64,8 @@ const FILE: SmfFile = {
   ],
 };
 
-/** A wind player of a test scene, with its model. */
 type WindPlayer = ScenePlayer<WindInstrument>;
 
-/** The distances of the two palms from their grips, and of the mouth from the mouthpiece. */
 interface GripGaps {
   readonly palmL: number;
   readonly palmR: number;
@@ -237,7 +233,6 @@ describe('poseWind (design 5.3, 4.7)', () => {
     }
     // The chord ends with B♭2 in the first position.
     expect(slideAt(3.2).dot(axis)).toBeCloseTo(0, 6);
-    // In the rest pose, the slide is closed.
     const rest = poseAt(scene.plan, 0.2, 0, NOT_STARTED, allAudible(scene.score)).players[
       trombone.index
     ];

@@ -11,7 +11,6 @@ import {
 } from './wind-notes.ts';
 import type { WindState } from './wind-notes.ts';
 
-/** Makes a note of player 0 of seat 0. */
 function n(startSec: number, endSec: number, pitch: number): PlayerNote {
   return {
     seatIndex: 0,

@@ -17,7 +17,6 @@ import { WIND_HOLDS, poseWind, windRig } from './winds.ts';
 import type { AnimalPose } from './types.ts';
 import type { WindHold, WindPoseOut, WindRig } from './winds.ts';
 
-/** A flute hold whose left paw rests on the left thigh in the rest pose. */
 const FREE: WindHold = {
   ...WIND_HOLDS.flute,
   restFreeL: {
@@ -28,23 +27,13 @@ const FREE: WindHold = {
   },
 };
 
-/** The flute hold with the left palm on its grip in the rest pose. */
 const HELD: WindHold = WIND_HOLDS.flute;
 
-/** A turn and a move of the root, as the sway gives them. */
 const SWAY = new Quaternion()
   .setFromAxisAngle(new Vector3(0, 0, 1), 4 * MathUtils.DEG2RAD)
   .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 9 * MathUtils.DEG2RAD));
 const SWAY_OFFSET: Vec3 = [0.02, -0.01, 0.015];
 
-/**
- * Poses a wind player at a weight of the playing pose, with a swayed root.
- *
- * @param model The player model.
- * @param rig The rig of the player.
- * @param weight The weight of the playing pose.
- * @returns The posed skeleton.
- */
 function poseAtWeight(model: PlayerModel, rig: WindRig, weight: number): PosedSkeleton {
   const rotations = new Float32Array(BIND_ROTATIONS);
   setBoneRotation(rotations, boneIndex('root'), SWAY);
@@ -71,23 +60,10 @@ function poseAtWeight(model: PlayerModel, rig: WindRig, weight: number): PosedSk
   return poseSkeleton(model, pose);
 }
 
-/**
- * Gives the posed place of a bone.
- *
- * @param posed The posed skeleton.
- * @param bone The bone.
- * @returns The place.
- */
 function boneAt(posed: PosedSkeleton, bone: 'handL' | 'root'): Vector3 {
   return posed.frames[boneIndex(bone)]?.position.clone() ?? new Vector3(NaN, NaN, NaN);
 }
 
-/**
- * Gives the distance of the left palm from its grip.
- *
- * @param posed The posed skeleton.
- * @returns The distance, in meters.
- */
 function gripGap(posed: PosedSkeleton): number {
   const grip = posed.model.instrument.grips.palmL;
   if (!grip) {
@@ -116,7 +92,7 @@ describe('the free left paw of a wind hold in the rest pose (design 5.3)', () =>
     const palm = new Vector3(...posedPoint(posed, 'handL', seated.body.palmL));
 
     expect(palm.distanceTo(lap)).toBeLessThan(1e-4);
-    // The bind palm of the left paw faces +x. It faces the side of the rest, turned by the root.
+    // The bind palm of the left paw faces +x.
     const face = new Vector3(1, 0, 0).applyQuaternion(
       posed.frames[boneIndex('handL')]?.rotation ?? new Quaternion(),
     );
@@ -148,7 +124,7 @@ describe('the free left paw of a wind hold in the rest pose (design 5.3)', () =>
   it('moves the left wrist from its rest place to its grip by the weight of the instrument', () => {
     const rest = boneAt(poseAtWeight(seated, free, 0), 'handL');
     const h = seated.body.headHeight;
-    // The arc goes out to the left (-x), up, and forward (-z), turned by the root.
+    // The arc goes out to the left (-x), up, and forward (-z).
     const arc = new Vector3(-0.1 * h, 0.2 * h, -0.3 * h).applyQuaternion(SWAY);
     for (const weight of [0.25, 0.5, 0.75]) {
       const posed = poseAtWeight(seated, free, weight);
@@ -159,7 +135,6 @@ describe('the free left paw of a wind hold in the rest pose (design 5.3)', () =>
         .addScaledVector(arc, 4 * weight * (1 - weight));
 
       expect(boneAt(posed, 'handL').distanceTo(expected), `weight ${weight}`).toBeLessThan(1e-4);
-      // The instrument and the right arm do not change.
       for (const bone of ['instrument', 'upperArmR', 'forearmR', 'handR'] as const) {
         const at = boneIndex(bone) * 4;
         expect(posed.pose.rotations.slice(at, at + 4), bone).toEqual(

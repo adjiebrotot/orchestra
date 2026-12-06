@@ -1,24 +1,19 @@
 import type { InstrumentOf } from './family.ts';
 
-/** A woodwind of the app. */
 export type Woodwind = InstrumentOf<'woodwind'>;
 
-/** A brass instrument of the app. */
 export type Brass = InstrumentOf<'brass'>;
 
 /**
  * The fundamental of each brass tube, as a MIDI key: F1, B♭2, B♭1, and B♭0. The horn is the F
- * side of a double horn, a tube of about 3.7 m, so its written C4 is the fourth partial
- * (`docs/reference/wind-technique.md` 2.2).
+ * side of a double horn (`docs/reference/wind-technique.md` 2.2).
  */
 const BRASS_FUNDAMENTALS = { horn: 29, trumpet: 46, trombone: 34, tuba: 22 } as const;
 
 /**
- * The partials of the trumpet, the trombone, and the tuba, in semitones above the fundamental:
- * the notes that the player plays with no valve and the slide in the first position. The list
- * has no seventh partial (34 semitones). It is about 31 cents flat, so players play its notes
- * from the eighth partial (`docs/reference/wind-technique.md` 1.2). Thus the trombone plays A♭4
- * in the third position, and the trumpet plays the written A5 with the valves 1-2.
+ * In semitones above the fundamental. The list has no seventh partial (34 semitones). It is about
+ * 31 cents flat, so players play its notes from the eighth partial
+ * (`docs/reference/wind-technique.md` 1.2).
  */
 const PARTIALS = [0, 12, 19, 24, 28, 31, 36, 38, 40, 42, 43, 45, 46, 48] as const;
 
@@ -31,22 +26,17 @@ const HORN_PARTIALS = [0, 12, 19, 24, 28, 31] as const;
 /** The lowest semitone below a partial that three valves or the slide reach: 1-2-3, position 7. */
 const MAX_LOWER = 6;
 
-/** The bits of the valves 1, 2, 3, and 4 in a combination. */
 const V1 = 1;
 const V2 = 2;
 const V3 = 4;
 const V4 = 8;
 
-/**
- * The valves of three valves for each semitone below an open partial: 0, 2, 1, 1-2, 2-3, 1-3, and
- * 1-2-3 (`docs/reference/wind-technique.md` 7.3).
- */
+/** The valves for each semitone below an open partial (`docs/reference/wind-technique.md` 7.3). */
 const THREE_VALVES = [0, V2, V1, V1 | V2, V2 | V3, V1 | V3, V1 | V2 | V3] as const;
 
 /**
  * The valves of the tuba for each semitone below B♭1 down to B0: valve 4 lowers a fourth, so it
- * takes 1-3 and 2-4 takes 1-2-3, and the combinations with valve 4 reach the low notes
- * (`docs/reference/wind-technique.md` 7.3).
+ * takes 1-3 and 2-4 takes 1-2-3 (`docs/reference/wind-technique.md` 7.3).
  */
 const TUBA_LOW_VALVES = [
   0,
@@ -83,8 +73,7 @@ const HORN_F_TOP = 67;
 
 /**
  * The valves of the B♭ side of the double horn for the written G♯4 to C6, from the chart of
- * Weidner (`docs/reference/wind-technique.md` 7.3). The left thumb holds the B♭ valve down. A
- * higher note takes the note of its pitch class an octave lower.
+ * Weidner (`docs/reference/wind-technique.md` 7.3).
  */
 const HORN_B_FLAT = [
   V2 | V3,
@@ -106,7 +95,6 @@ const HORN_B_FLAT = [
   0,
 ] as const;
 
-/** The first written key of {@link HORN_B_FLAT}: G♯4. */
 const HORN_B_FLAT_FIRST = 68;
 
 /**
@@ -154,7 +142,6 @@ const WOODWIND_CHARTS: Readonly<
   },
 };
 
-/** The count of each letter of {@link WOODWIND_CHARTS}. */
 const COUNTS = new Map<string, number>([
   ['0', 0],
   ['1', 1],
@@ -166,7 +153,6 @@ const COUNTS = new Map<string, number>([
   ['g', 1.5],
 ]);
 
-/** The valves of one brass note. */
 interface ValveCombination {
   /** The valves that go down, as bits: 1, 2, 4, and 8 for the valves 1 to 4. */
   readonly valves: number;
@@ -174,7 +160,6 @@ interface ValveCombination {
   readonly thumb: boolean;
 }
 
-/** The fingering of one note of a wind player. */
 interface WindFingering {
   /** The share of the main fingers of the left paw that close, from 0 to 1, or -1 to only hold. */
   readonly left: number;
@@ -189,14 +174,8 @@ interface WindFingering {
 }
 
 /**
- * Gives the semitones below each partial at or above a key that a valve combination or a slide
- * position reaches: from 0 to 6, the smallest first. A key out of the reach of the partials gives
- * 0 above the highest partial and 6 below.
- *
- * @param key The MIDI key.
- * @param fundamental The MIDI key of the fundamental of the tube.
- * @param partials The partials of the tube, in semitones above the fundamental, sorted.
- * @returns The semitones, at least one value.
+ * Gives the semitones below each partial at or above a MIDI key, from 0 to 6, the smallest first,
+ * for sorted `partials` in semitones above `fundamental`.
  */
 function lowerings(key: number, fundamental: number, partials: readonly number[]): number[] {
   const out = partials
@@ -208,25 +187,10 @@ function lowerings(key: number, fundamental: number, partials: readonly number[]
   return out;
 }
 
-/**
- * Gives the semitones below the nearest partial at or above a key: a valve combination or a slide
- * position lowers that partial by these semitones ({@link lowerings}).
- *
- * @param key The MIDI key.
- * @param fundamental The MIDI key of the fundamental of the tube.
- * @param partials The partials of the tube, in semitones above the fundamental.
- * @returns The semitones, from 0 to 6.
- */
 function semitonesBelow(key: number, fundamental: number, partials: readonly number[]): number {
   return lowerings(key, fundamental, partials)[0] ?? MAX_LOWER;
 }
 
-/**
- * Gives the number of valves of a combination.
- *
- * @param valves The valves, as bits.
- * @returns The count.
- */
 function valveCount(valves: number): number {
   let count = 0;
   for (let v = valves; v > 0; v >>= 1) {
@@ -235,14 +199,6 @@ function valveCount(valves: number): number {
   return count;
 }
 
-/**
- * Moves an index of a chart by octaves into the chart: a key out of the chart takes the key of its
- * pitch class in the nearest octave of the chart.
- *
- * @param at The index of the key, in semitones from the first key of the chart.
- * @param length The number of keys of the chart.
- * @returns The index in the chart.
- */
 function inOctaves(at: number, length: number): number {
   let index = at;
   while (index < 0) {
@@ -254,14 +210,7 @@ function inOctaves(at: number, length: number): number {
   return index;
 }
 
-/**
- * Gives the valves of a brass key and the thumb valve of the horn
- * (`docs/reference/wind-technique.md` 7.3).
- *
- * @param instrument The brass instrument with valves.
- * @param key The MIDI key of the sound.
- * @returns The valves, as bits, and the thumb valve.
- */
+/** `key` is the MIDI key of the sound (`docs/reference/wind-technique.md` 7.3). */
 function valvesOf(instrument: Exclude<Brass, 'trombone'>, key: number): ValveCombination {
   switch (instrument) {
     case 'trumpet':
@@ -296,11 +245,8 @@ function valvesOf(instrument: Exclude<Brass, 'trombone'>, key: number): ValveCom
 }
 
 /**
- * Gives the closed share of each hand of a woodwind key from its chart ({@link inOctaves}).
- *
- * @param instrument The woodwind.
- * @param key The MIDI key of the sound.
- * @returns The closed share of the left and of the right main fingers, from 0 to 1.
+ * Gives the closed share of the left and the right main fingers, from 0 to 1. `key` is the MIDI
+ * key of the sound.
  */
 function holesOf(instrument: Woodwind, key: number): readonly [left: number, right: number] {
   const chart = WOODWIND_CHARTS[instrument];
@@ -310,32 +256,23 @@ function holesOf(instrument: Woodwind, key: number): readonly [left: number, rig
 }
 
 /**
- * Gives the trombone positions of a key: the position on each partial that reaches the key, from
- * the lowest position (`docs/reference/wind-technique.md` 7.3, 1.3). The list has no seventh
- * partial, so F♯4, G4, and A♭4 take the positions 5, 4, and 3.
- *
- * @param key The MIDI key.
- * @returns The positions, from 1 (closed) to 7, the first the lowest. A key below the reach of the
- *   slide gives the seventh position alone.
+ * Gives the trombone positions of a MIDI key, from 1 (closed) to 7, from the lowest position
+ * (`docs/reference/wind-technique.md` 7.3, 1.3). A key below the reach of the slide gives the
+ * seventh position alone.
  */
 export function slidePositions(key: number): number[] {
   return lowerings(key, BRASS_FUNDAMENTALS.trombone, PARTIALS).map((lower) => lower + 1);
 }
 
 /**
- * The rule of the alternate trombone positions (`docs/reference/wind-technique.md` 1.3): a note
- * that starts less than `fastSec` after the note before takes another position of its key when
- * that saves at least `saving` positions of slide travel from the position before. Trombonists
- * use alternates to move the slide less in fast passages.
+ * Trombonists use alternate positions to move the slide less in fast passages
+ * (`docs/reference/wind-technique.md` 1.3). `saving` is in slide positions.
  */
 const SLIDE_ALTERNATE = { fastSec: 0.3, saving: 2 } as const;
 
 /**
- * Gives the trombone position of each note: the lowest position, or an alternate of a fast note
- * ({@link SLIDE_ALTERNATE}).
- *
- * @param notes The pitch and the start of each shown note, sorted by start.
- * @returns The position of each note, from 1 to 7.
+ * Gives the trombone position of each note, from 1 to 7, for `notes` sorted by start: the lowest
+ * position, or an alternate of a fast note ({@link SLIDE_ALTERNATE}).
  */
 export function planSlide(
   notes: readonly { readonly pitch: number; readonly start: number }[],
@@ -359,16 +296,9 @@ export function planSlide(
 }
 
 /**
- * Gives the fingering of one note of a wind player (`docs/reference/wind-technique.md` 7): the
- * closed share of the main fingers of each woodwind hand from the chart, the valves of a brass
- * key with the hand that presses them, or the slide position of the trombone. A hand that only
- * holds the instrument gives -1.
- *
- * @param instrument The wind instrument.
- * @param key The MIDI key of the sound.
- * @param position The trombone position of the note ({@link planSlide}). The other instruments
- *   ignore it.
- * @returns The fingering.
+ * Gives the fingering of one note of a wind player (`docs/reference/wind-technique.md` 7). `key`
+ * is the MIDI key of the sound, and `position` is the trombone position ({@link planSlide}); the
+ * other instruments ignore it.
  */
 export function windFingering(
   instrument: Woodwind | Brass,
