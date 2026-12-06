@@ -623,7 +623,6 @@ describe('WorkletPlayer session banks (design 6.3)', () => {
       ['https://pawchestra.test/sf/0/40.sf3'],
     ]);
     expect(banks).toEqual(urls);
-    expect(player.pcmBytes).toBe(16);
   });
 
   it('asks the Worker for all presets again after a failure', async () => {
@@ -635,7 +634,6 @@ describe('WorkletPlayer session banks (design 6.3)', () => {
     expect(last(workers).requests.map((request) => request.urls)).toEqual([
       ['https://pawchestra.test/sf/0/0.sf3'],
     ]);
-    expect(player.pcmBytes).toBe(8);
   });
 });
 

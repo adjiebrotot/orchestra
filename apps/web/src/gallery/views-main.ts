@@ -50,16 +50,6 @@ const LOW_STAND = { distance: 0.7, height: 0.6 } as const;
  */
 const PODIUM_SHIFT = 0.25;
 
-interface PodiumView {
-  /** The turn around y, in radians. */
-  readonly turn: number;
-  /** In meters. */
-  readonly shift: number;
-  readonly stand: boolean;
-}
-
-const ROW_PODIUM: PodiumView = { turn: Math.PI / 2, shift: PODIUM_SHIFT, stand: true };
-
 const PAGE = viewPageOf(window.location.search);
 
 /** The views of each group, in the order of {@link ViewGroup.centers}. */
@@ -74,8 +64,7 @@ function element<T extends HTMLElement>(selector: string, type: new () => T): T 
 }
 
 function buildView(
-  group: Pick<ViewGroup, 'stand'>,
-  podium: PodiumView | null,
+  group: Pick<ViewGroup, 'stand' | 'podium'>,
   model: PlayerModel,
   pose: AnimalPose | null,
   materials: readonly MeshStandardMaterial[],
@@ -96,10 +85,10 @@ function buildView(
     stand.scale.y = LOW_STAND.height;
     view.add(stand);
   }
-  if (podium) {
-    const mesh = createStaticMesh(buildPodium(podium.stand), materials);
-    mesh.rotation.y = podium.turn;
-    mesh.position.x = -podium.shift;
+  if (group.podium) {
+    const mesh = createStaticMesh(buildPodium(true), materials);
+    mesh.rotation.y = Math.PI / 2;
+    mesh.position.x = -PODIUM_SHIFT;
     view.add(mesh);
     player.position.y = PODIUM_SIZE[1];
   }
@@ -163,7 +152,7 @@ for (const row of PAGE.rows) {
     const pose = viewPose(group, model, played);
     let pixelsPerMeter = 0;
     for (const [i, view] of VIEWS.entries()) {
-      const object = buildView(group, group.podium ? ROW_PODIUM : null, model, pose, materials);
+      const object = buildView(group, model, pose, materials);
       object.rotation.y = viewTurn(view);
       object.updateMatrixWorld(true);
       const box = new Box3().setFromObject(object, true);

@@ -151,7 +151,6 @@ export class WorkletPlayer implements Player {
   #live: Engine | undefined;
   #anchors: readonly ClockAnchor[] = [];
   #durationSec = 0;
-  #pcmBytes = 0;
   #rate: number | undefined;
   #requestId = 0;
   /** The URLs of the banks that the synth of the live engine holds for the session (design 6.3). */
@@ -184,11 +183,6 @@ export class WorkletPlayer implements Player {
 
   get anchors(): readonly ClockAnchor[] {
     return this.#anchors;
-  }
-
-  /** The PCM SF2 size of all banks that the synth holds, in bytes (design 6.3, 9.7). */
-  get pcmBytes(): number {
-    return this.#pcmBytes;
   }
 
   async load(score: PlayerScore, onProgress: ProgressListener): Promise<void> {
@@ -254,8 +248,6 @@ export class WorkletPlayer implements Player {
     if (this.#rate !== undefined) {
       this.#send(engine.node, { type: 'rate', rate: this.#rate }, []);
     }
-    // The transfer to the worklet detaches the buffers, so the sizes are read before it.
-    const pcmBytes = banks.reduce((sum, bank) => sum + bank.data.byteLength, 0);
     const ready = new Promise<void>((resolve, reject) => {
       this.#readyQueue.push({ resolve, reject });
     });
@@ -269,7 +261,6 @@ export class WorkletPlayer implements Player {
       this.#loadedBanks.add(bank.id);
       this.#bankDecodes.delete(bank.id);
     }
-    this.#pcmBytes += pcmBytes;
     await Promise.race([ready, replaced]);
   }
 
@@ -590,7 +581,6 @@ export class WorkletPlayer implements Player {
     this.#engine = undefined;
     this.#loadedBanks.clear();
     this.#bankDecodes.clear();
-    this.#pcmBytes = 0;
     engine.node.disconnect();
     for (const worker of engine.workers) {
       worker.terminate();
