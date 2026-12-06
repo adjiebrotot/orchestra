@@ -20,7 +20,7 @@ Notes with a section ───> Seats (3.7)
 Score: seats, player notes, beats, synth events, presets
    │                                  │
    v                                  v
-pose/: poses for the scene       audio/: the worklet plays the synth events
+pose/: poses for the scene       @pawchestra/audio: the worklet plays the synth events
 ```
 
 The sound and the visuals come from the same `Score`. Thus they follow the same rules.
@@ -151,15 +151,15 @@ function buildScore(bytes: Uint8Array, sectionSize: SectionSize): ScoreResult;
 ## 3.3 File rules
 
 - **Refused files.** The app shows a message of 2.8 and keeps the current piece, also a demo that
-  still loads, for each of these: a file that is not a valid Standard MIDI File, a file of
-  format 2, a file with no notes, a file that the page cannot read (`readScoreFile()` in
-  `app/file-rules.ts`), and a file of more than `MAX_FILE_BYTES`. The size check comes before
-  the read into the memory.
+  still loads, for each of these: a file that is not a valid Standard MIDI File, a file of format 2,
+  a file with no notes, a file that the page cannot read (`readScoreFile()` in
+  `apps/web/src/app/file-rules.ts`), and a file of more than `MAX_FILE_BYTES`. The size check comes
+  before the read into the memory.
 - A file with SMPTE time division is not valid, because music files use ticks for each quarter
   note.
-- A file with more than `MAX_BEATS` conducted beats or beats of the meter (5.4) is not valid. Without this limit, one
-  far note off gives a song of thousands of hours, and its beat list fills the memory. The limit
-  counts beats, so it also holds for a very fast tempo.
+- A file with more than `MAX_BEATS` conducted beats or beats of the meter (5.4) is not valid.
+  Without this limit, one far note off gives a song of thousands of hours, and its beat list fills
+  the memory. The limit counts beats, so it also holds for a very fast tempo.
 - The text of a name event (`FF 03`) is UTF-8, else Latin-1 read with the `windows-1252` decoder
   of the WHATWG Encoding standard.
 - The app removes all SysEx messages before the synth and the visuals get the events. Thus a GS
@@ -251,14 +251,14 @@ A **seat** is one group of animals of one section. The seat key is (port, channe
   this rule keeps one part in one seat. A rhythm channel never merges with a melodic channel.
 - **Single players.** All channels of the piano, the harp, or the timpani form one seat with one
   player. A piece for two pianos thus shows one pianist.
-- **More than 60 seats.** If more than `MAX_PLAYERS` seats have players, the seat with the fewest
+- **Too many seats.** If more than `MAX_PLAYERS` seats have players, the seat with the fewest
   notes moves its notes to the sound-only seat until `MAX_PLAYERS` remain. Of two equal seats, the
   later one moves. The synth events stay, so the sound does not change.
 
 ## 3.8 Players
 
-`assignPlayersSteps()` in `score/players.ts` gives the players. `CAPS` holds the cap of each seat, and
-`BASE_SIZES` the base sizes of the strings and the choir.
+`assignPlayersSteps()` in `score/players.ts` gives the players. `CAPS` holds the cap of each seat,
+and `BASE_SIZES` the base sizes of the strings and the choir.
 
 | Seat | Players |
 |---|---|
@@ -296,8 +296,8 @@ A **seat** is one group of animals of one section. The seat key is (port, channe
 
 **Soloist.** A seat that is clearly the soloist sits at the front left of the conductor, as in a
 real concerto. `findSoloist()` in `score/soloist.ts` finds it with the player counts of the size
-rule, before the removal above 60 players, on a time grid. `SOLOIST_RULE` holds the shares. The
-soloist gets one player, and `Score.soloist` holds it.
+rule, before the removal above `MAX_PLAYERS` players, on a time grid. `SOLOIST_RULE` holds the
+shares. The soloist gets one player, and `Score.soloist` holds it.
 
 - A **piano seat** with a piano program (0 to 5) is always the soloist, so a piano with an
   orchestra has the layout of a piano concerto (4.2). A harpsichord, a clavinet, a celesta, or an
