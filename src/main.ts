@@ -10,7 +10,7 @@ import { DEFAULT_DEMO, filmFromHash, sceneFromHash } from './app/demos.ts';
 import type { DevHook } from './app/dev-hook.ts';
 import { NO_WEBGL2_TEXT } from './app/messages.ts';
 import { linkTarget } from './app/piece-link.ts';
-import { yieldToMain } from './app/slices.ts';
+import { yieldToMain } from './scene/slices.ts';
 import { probeWebgl2 } from './app/webgl.ts';
 import { isBodyName } from './models/body.ts';
 import { boneIndex } from './models/rig.ts';

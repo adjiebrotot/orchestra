@@ -7,7 +7,7 @@ import type { SceneId } from '../scene/venue.ts';
 import type { Steps } from '../score/steps.ts';
 import type { BuiltScore } from './piece.ts';
 import type { PlannedScore } from './scene-plan.ts';
-import { runSliced } from './slices.ts';
+import { runSliced } from '../scene/slices.ts';
 import { STOPPED } from './transport.ts';
 
 /** The parts of the 3D scene that {@link SceneBuilds} uses. */

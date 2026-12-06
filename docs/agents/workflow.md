@@ -203,7 +203,7 @@ These traps make a task of the main thread long:
   context. A layout read puts the first layout into that task (about 10 ms), and each context
   costs about 4 ms.
 - Yield with `scheduler.yield()` or a `MessageChannel` message, as `runSliced()` of
-  `src/app/slices.ts` does. The browser clamps nested `setTimeout` calls to 4 ms.
+  `src/scene/slices.ts` does. The browser clamps nested `setTimeout` calls to 4 ms.
 - Let a step poll a fence or a program status, and never wait on a promise. `runAll()` runs the
   steps with no yield, so a promise wait stops it.
 

@@ -3,7 +3,7 @@ import './style.css';
 import { startPlayer } from '../app/audio-session.ts';
 import { DEFAULT_VOLUME, volumeGain } from '../app/bar-rules.ts';
 import { loadBodies } from '../app/body-loads.ts';
-import { runSliced } from '../app/slices.ts';
+import { runSliced } from '../scene/slices.ts';
 import {
   STOPPED,
   changeAudibility,

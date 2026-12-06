@@ -15,7 +15,7 @@ import type { TitleLines } from './file-rules.ts';
 import type { SampleState } from './play-control.ts';
 import type { SeatFlags } from './seat-flags.ts';
 import type { SeatRowText } from './seat-text.ts';
-import { runSliced } from './slices.ts';
+import { runSliced } from '../scene/slices.ts';
 
 /**
  * The functions and the values of the first download that the chunk `agent` uses. The app gives
@@ -23,7 +23,7 @@ import { runSliced } from './slices.ts';
  * chunks (design 7.2, 12.6).
  */
 export interface AgentTools {
-  /** Runs steps in slices of the main thread: `runSliced()` of `app/slices.ts`. */
+  /** Runs steps in slices of the main thread: `runSliced()` of `scene/slices.ts`. */
   readonly run: <T>(steps: Steps<T>, live: () => boolean) => Promise<T | null>;
   /** Builds the timeline of MIDI bytes in steps: `buildTimelineSteps()` of `score/timeline.ts`. */
   readonly timelineSteps: typeof buildTimelineSteps;

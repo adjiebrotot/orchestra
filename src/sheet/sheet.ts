@@ -65,7 +65,7 @@ interface SheetSource {
  * first download grew by about 1.2 kB (design 7.2, 10.10).
  */
 export interface SheetTools {
-  /** Runs steps in slices of the main thread: `runSliced()` of `app/slices.ts`. */
+  /** Runs steps in slices of the main thread: `runSliced()` of `scene/slices.ts`. */
   readonly run: <T>(steps: Steps<T>, live: () => boolean) => Promise<T | null>;
   /** Builds the timeline of MIDI bytes in steps: `buildTimelineSteps()` of `score/timeline.ts`. */
   readonly timelineSteps: typeof buildTimelineSteps;

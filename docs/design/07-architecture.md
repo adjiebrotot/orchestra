@@ -362,7 +362,7 @@ module task ─> probe of WebGL2 ─> renderer ─> app and fetch ─> slices of
 - **Step form.** A long pure calculation has a step form: a generator that yields between its
   steps (`Steps` of `score/steps.ts`). A step reads no clock, so `runAll()` of a tool and the
   slices of the app give the same result.
-- **Slices.** `runSliced()` of `app/slices.ts` runs steps until `SLICE_MS` pass, and then gives
+- **Slices.** `runSliced()` of `scene/slices.ts` runs steps until `SLICE_MS` pass, and then gives
   the main thread back with `scheduler.yield()`, or a `MessageChannel` message. A step that waits
   for the GPU yields `wait`. A step that needs a load yields its promise, and the slices wait
   for it. A later selection stops a build at its next slice. The builds run

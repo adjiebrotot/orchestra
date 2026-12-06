@@ -9,7 +9,7 @@ type StepYield = undefined | 'wait' | Promise<void>;
 /**
  * The step form of a long calculation (design 7.2): a generator that yields between its steps and
  * returns its result. The app runs the steps in short slices of the main thread
- * (`app/slices.ts`), so that no task of the load blocks the page. A tool, a test, or a short
+ * (`scene/slices.ts`), so that no task of the load blocks the page. A tool, a test, or a short
  * calculation runs all steps at once with {@link runAll}. A step of a pure module reads no clock,
  * so the result is the same in both forms.
  */

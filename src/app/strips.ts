@@ -7,7 +7,7 @@ import type { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
 import type { LibraryHead, Piece } from './piece.ts';
 import type { NoteLightsSetting, SheetSetting } from './settings.ts';
-import { runSliced } from './slices.ts';
+import { runSliced } from '../scene/slices.ts';
 
 /**
  * Gives the chunk `sheet` the functions of the first download that it uses (design 11.6).

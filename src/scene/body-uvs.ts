@@ -1,7 +1,7 @@
 import { BufferAttribute } from 'three';
 import type { BufferGeometry } from 'three';
 
-import { yieldToMain } from '../app/slices.ts';
+import { yieldToMain } from './slices.ts';
 import {
   addBodyUvs,
   bodyOf,
