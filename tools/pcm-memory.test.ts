@@ -1,14 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { MEMORY_LIMIT_BYTES } from '../../tools/measure-targets.ts';
+import { MEMORY_LIMIT_BYTES } from './measure-targets.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import { choirFile } from '@pawchestra/core/models/test-choir.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { ScorePreset } from '@pawchestra/core/score/types.ts';
-import { resolvePresetFiles } from './preset-index.ts';
-import type { PresetFileEntry } from './preset-index.ts';
-import { testBanks, testIndex } from './test-banks.ts';
+import { resolvePresetFiles } from '../src/audio/preset-index.ts';
+import type { PresetFileEntry } from '../src/audio/preset-index.ts';
+import { testBanks, testIndex } from '../src/audio/test-banks.ts';
 
 describe('the decoded samples of each demo (design 9.7, "Memory")', () => {
   /** The presets of each demo file in demos/src/, by file name. */

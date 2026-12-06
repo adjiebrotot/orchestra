@@ -127,7 +127,7 @@ The development Mac is an Apple M1 Max with Chrome.
 | Frame time | 120 fps on the high tier, `perf-60.mid`, 1440 × 900 and 1728 × 1117 at the device scale 2, in each venue, in Free mode at the default view and in Cinematic mode: GPU time and main-thread time each at most 6 ms for 99% of the frames (`FRAME_LIMIT_MS`, `FRAME_SHARE`), and no frame above 8.3 ms (`FRAME_MAX_MS`) | `pnpm frame --scene=<id> [--free]` (`tools/measure-frame.ts`) | 5 |
 | Load | the presets of the default demo load and decode in at most 2 s at 50 Mbit/s | `pnpm load-probe` | 1 |
 | First sound | the first note sounds at its song time after the downbeat, never late. The count-in starts at most 300 ms after the click | `audio/clock-render.test.ts`, and the first anchor against the click in the browser | 1 |
-| Memory | at most 100 MB of decoded samples for each demo | `audio/pcm-memory.test.ts` | 2 |
+| Memory | at most 100 MB of decoded samples for each demo | `tools/pcm-memory.test.ts` | 2 |
 | Shot plan | `prepareShots()` at most 20 ms for the largest demo | `shots/shots-speed.test.ts` | 6b |
 | Camera | `cameraAt()` at most 0.01 ms for each call | the same test | 6b |
 | Model shading | `shadeMesh()` of the models of `perf-60.mid` at most 90 ms | `models/shading-speed.test.ts` | 8 |
