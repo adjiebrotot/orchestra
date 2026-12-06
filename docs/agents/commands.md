@@ -15,7 +15,7 @@ file. The packages are `site`, `measure`, and `rig` (design 10.12).
   `tools/rig/src/hold-sets.ts`.
 - **`--base <ref>`.** Runs a commit in a child process (`tools/site/src/ref-tree.ts`), and compares
   it with the working tree. A cache by tree keeps the result. `PROBE_NO_CACHE=1` runs the commit
-  again.
+  again. `--base` supports `09d4ae601` and later commits.
 - **`--glb <file>`.** Gives the animal the body of another GLB file, in a copy of `packages/`
   (`tools/rig/src/glb-swap.ts`), with no `pnpm body-module`. With `--base`, only the working tree
   takes it.
