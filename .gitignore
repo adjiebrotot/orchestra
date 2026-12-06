@@ -20,7 +20,7 @@ apps/web/public/sf/
 # Output of tools/site/src/patch-demos.ts: the demo files after demos/patches.json (design 8.3).
 apps/web/public/demos/
 
-# Output of tools/site/src/write-perf-60.ts: the file of the frame target (design 9.5). Only the dev
+# Output of tools/site/src/write-perf-60.ts: the file of the frame target (design 9.7). Only the dev
 # server serves it.
 apps/web/perf/
 
@@ -32,10 +32,8 @@ scratch/
 # report image (design 9.8).
 reports/
 
-
 # The backup copies that Blender writes beside a .blend file at each save.
 *.blend1
-/node_modules
 
 # The local database of the server: the PGlite folder (design 10.11).
 apps/server/.data/
