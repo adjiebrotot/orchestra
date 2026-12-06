@@ -1769,12 +1769,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
 - **Stage wall.** The wall behind the stage has a panelled part at its foot (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The slat walls hide its outer part,
   so it shows between them. The shader draws a dado, light boards with a framed panel in each bay,
-  and a frieze with a row of ivory dentils over a fascia with a gilded bead, so that it reads as
-  carved work, and full stripes read as a cheap pattern. Real geometry gives it depth: a pilaster at
-  each edge of a bay with a base, a fluted shaft, and a gilded capital, and a cornice of three steps
+  and a gilded frieze with dentils. Real geometry gives it depth: a pilaster at each edge of a bay
+  with a base, a fluted shaft, and a gilded capital, and a cornice of three steps
   (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never fade and
-  never hide a player. A warm wash of the lamps (`HALL_LIGHT.endWash`) lights this wall, so that the
-  stage end ranks above the side walls and below the players.
+  never hide a player. A warm wash of the lamps (`HALL_LIGHT.endWash`) lights this wall, so that
+  the stage end ranks above the side walls and below the players.
 - **Stage.** The stage fills the room from the left wall to the right wall and from the wall behind
   it to a curved front edge (`hallStage()` of `scene/hall-stage.ts`), as the stage of
   `hall-target.webp`. The edge is an arc of a circle that bulges toward the audience (`StageFront`
