@@ -206,7 +206,8 @@ describe('withRefBuild', () => {
         (dir) =>
           Promise.resolve({
             items: readFileSync(join(dir, items), 'utf8'),
-            linked: lstatSync(join(dir, 'node_modules')).isSymbolicLink(),
+            // tools/link-modules.sh makes a folder of links, with a link for .pnpm.
+            linked: lstatSync(join(dir, 'node_modules', '.pnpm')).isSymbolicLink(),
           }),
         parent,
         ['src/gallery'],
