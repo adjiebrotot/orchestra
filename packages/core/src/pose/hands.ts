@@ -479,8 +479,8 @@ function keyDepths(rig: HandsRig, notes: readonly HandNote[]): (number | null)[]
 }
 
 /**
- * The turns of the wrist of a piano paw (design 5.3). The paw already turns up to about 40° on its
- * forearm in the play, so each turn stays small, and the wrist does not twist.
+ * The turns of the wrist of a piano paw (design 5.3). The paw already turns far on its forearm in
+ * the play, so each turn stays small, and the wrist does not twist.
  */
 const FINGER_MOTION = {
   /**
@@ -608,10 +608,9 @@ export interface HandsState {
 
 /**
  * The half width of the window of the side lean of a keyboard player, in seconds (design 5.3).
- * With no window, the head of the polar bear swings 21 cm from side to side at up to 2.6 meters
- * per second in `bach-bwv1050`, and with 0.3 s it swings 14 cm at up to 0.5 meters per second.
- * With 0.35 s, the trunk lags behind the paws and the upper arms go deeper into the belly than
- * with no window.
+ * With no window, the head of the polar bear swings further from side to side and much faster in
+ * `bach-bwv1050` than with 0.3 s. With 0.35 s, the trunk lags behind the paws and the upper arms
+ * go deeper into the belly than with no window.
  */
 const SIDE_LEAN_WINDOW = 0.3;
 
