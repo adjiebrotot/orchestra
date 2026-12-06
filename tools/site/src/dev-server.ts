@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
 import type { InlineConfig } from 'vite';
@@ -28,13 +28,9 @@ export function unwatchedPaths(root: string): (path: string) => boolean {
   return (path) => folders.some((folder) => path === folder || path.startsWith(folder + sep));
 }
 
-/**
- * The folder `apps/web/` holds `vite.config.ts`, the HTML entries, and `public/`. The tree of an
- * older commit has the app at its root.
- */
+/** The folder `apps/web/` holds `vite.config.ts`, the HTML entries, and `public/`. */
 export function webRoot(tree: string): string {
-  const web = join(tree, 'apps', 'web');
-  return existsSync(join(web, 'vite.config.ts')) ? web : tree;
+  return join(tree, 'apps', 'web');
 }
 
 /**

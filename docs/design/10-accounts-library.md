@@ -963,9 +963,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   (`tools/site/src/dev.ts`). The Vite config sets the root of the app to `apps/web/` and reads
   `.env` of the repository. The build writes `dist/` at the root of the repository, because the
   deploy, `pnpm vercel-output`, and the tools read that folder. A tool finds the folder of the app
-  of a tree with `webRoot()` of `tools/site/src/dev-server.ts`, so a tree of an older commit, with
-  the app at its root, still works. A path of the app in the design, such as `index.html` or
-  `vite.config.ts`, starts at `apps/web/`.
+  of a tree with `webRoot()` of `tools/site/src/dev-server.ts`. A path of the app in the design,
+  such as `index.html` or `vite.config.ts`, starts at `apps/web/`.
 - **One set of checks.** `tsconfig.json` includes `packages/` and `apps/`, and the lint and the
   format scripts read them and `tools/` too. Each package of `tools/` has its own `tsconfig.json`,
   which `pnpm typecheck` runs. Thus `tools/measure/round-checks.sh` checks the workspace with no
