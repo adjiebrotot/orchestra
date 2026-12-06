@@ -2,7 +2,6 @@ import { DataTexture, FloatType, NearestFilter, RedFormat } from 'three';
 import type { Object3D } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
-import { runAll } from '../score/steps.ts';
 import type { Steps } from '../score/steps.ts';
 import type { FocusSpot } from './focus.ts';
 
@@ -252,27 +251,6 @@ export function* seePartsSteps(
   }
   yield;
   return builder.build(count);
-}
-
-/**
- * Collects the solid parts of the objects of a mesh of triangles in one call, as
- * {@link seePartsSteps} does.
- *
- * @param positions The corners of the triangles: x, y, z of each, three corners for each triangle.
- * @param ids The id of the object of each corner, or {@link NO_SEE}.
- * @param count The number of objects.
- * @param cell The size of a cell, in meters.
- * @param keep Tells if the triangle with this corner index takes part, or `null` for each one.
- * @returns The parts.
- */
-export function seeParts(
-  positions: ArrayLike<number>,
-  ids: ArrayLike<number>,
-  count: number,
-  cell: number,
-  keep: ((corner: number) => boolean) | null = null,
-): SeeParts {
-  return runAll(seePartsSteps(positions, ids, count, cell, keep));
 }
 
 /**

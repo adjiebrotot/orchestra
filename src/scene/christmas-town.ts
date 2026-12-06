@@ -69,7 +69,7 @@ import {
   SEE_VERTEX_HEAD,
   SEE_KEY,
   SeeThrough,
-  seeParts,
+  seePartsSteps,
 } from './see-through.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
 import { SNOW, walkToPaving } from './christmas-town-snow.ts';
@@ -1627,6 +1627,7 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
   const trodden = troddenMap(paths);
   groundMaterial.uniforms['uPaths'] = { value: trodden.texture };
   groundMaterial.uniforms['uPathBox'] = { value: trodden.box };
+  yield;
   const ground = new Mesh(
     groundGeometry(LAND.radius * unit, half, land, { paving, paths }, world),
     groundMaterial,
@@ -1791,7 +1792,7 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
   // A building, a lamp post, or a pine is solid until it hides a player. The multisample target
   // turns its opacity into the cover of its samples.
   const see = new SeeThrough(
-    seeParts(buildingList.positions, buildingSees, seeCount, TOWN.seeCell),
+    yield* seePartsSteps(buildingList.positions, buildingSees, seeCount, TOWN.seeCell),
   );
   buildingMaterial.uniforms['uSee'] = see.uniform;
   buildingMaterial.alphaToCoverage = true;

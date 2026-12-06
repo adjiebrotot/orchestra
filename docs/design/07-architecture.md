@@ -377,9 +377,10 @@ module task ─> probe of WebGL2 ─> renderer ─> app and fetch ─> slices of
   of the shell, each level of the boxes, and each part of its see-through test. As one step, the
   hall took about 90 ms on the development Mac and about 370 ms with the 4x CPU of a phone. The
   Christmas town (`createChristmasTownSteps()`) has one step for each building, lamp post, and
-  pine, and the island (`createSunnyIslandSteps()`) one step for each group of its parts. As one
-  step, the town took about 180 ms on the development Mac, and a venue switch stopped the frames
-  for that time.
+  pine, and the island (`createSunnyIslandSteps()`) one step for each group of its parts. Both
+  run the steps of their see-through test (`seePartsSteps()`), and the ground of the town is one
+  step. As one step, the town took about 180 ms on the development Mac, and a venue switch
+  stopped the frames for that time.
 - **Stopped build.** A build writes the pool and the rim lights of its layout into the shared
   uniforms, because its capture renders with them. A stopped build calls
   `StageScene.cancelBuild()`, which frees its scene, its targets, and its camera, and writes the

@@ -81,7 +81,7 @@ import {
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
 import type { QualityTier } from './quality.ts';
-import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
+import { SEE_KEY, SeeThrough, seePartsSteps } from './see-through.ts';
 import { DECK, DECK_SHADOW, deckLanternSpots } from './island-stage.ts';
 export { ISLAND_STAGE } from './island-stage.ts';
 import type { ShadowFrame } from './island-shadow.ts';
@@ -496,7 +496,9 @@ export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
   Object.assign(seaMaterial.uniforms, shadows, shore, reef);
   const sea = part(seaGeometry(plan), seaMaterial, 'sea', -16);
   // A palm, a hut, a plant, or the lighthouse is solid until it hides a player.
-  const see = new SeeThrough(seeParts(near.positions, near.sees, near.seeCount, ISLAND.seeCell));
+  const see = new SeeThrough(
+    yield* seePartsSteps(near.positions, near.sees, near.seeCount, ISLAND.seeCell),
+  );
   const nearMesh = part(near.geometry(), nearMaterial(shadows, see.uniform), 'island-parts', -10);
   DETAIL_STARTS.set(nearMesh.geometry, detailStart);
 
