@@ -275,65 +275,53 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
 
 - **Fidelity.** A source mesh stays as it is. The rig adds no stretch of a limb, unless a
   product choice sets an arm or a leg factor. The props and the instruments fit the body: each
-  chair fits the legs, and a species with short arms plays a smaller instrument in place of
-  longer arms (4.6). Each edit is a point edit of the chain of the body (`redits.py` and `edits`
-  of `params.json` in `tools/rig/blender/hand/<s>/`), which `build.py` applies to a copy of the
-  source FBX. Thus the source file stays unchanged, and a run gives the same bytes again.
+  chair fits the legs, and a species with short arms plays a smaller instrument (4.6). Each edit
+  is a point edit of the chain of the body (`redits.py` and `edits` of `params.json` in
+  `tools/rig/blender/hand/<s>/`), which `build.py` applies to a copy of the source FBX. Thus the
+  source file stays unchanged, and a run gives the same bytes again.
 - **Replacing body.** A new body of a species keeps three things of its old body in the app view:
   the chair, the seat height, and the leg length. The source mesh sets the head, the face, the
-  girths of the arms and the legs, the paws, and the tail. Reason: rules that copied the old body (a
-  smaller head, thinner arms) made the cat differ from its own mesh, and its paws then looked too
-  large. A point edit can stretch the legs to the old seat (the edit `legs` of a chain), and the
-  leg turns of the seat (`bind.legTurns`) keep the knees of the old body. The trunk length and
-  the trunk shape stay a product choice of the point edits. `pnpm body-shape` measures the seated
-  bind: the width and the depth of the trunk at 10 heights from the seat to the neck joint, the
-  girths of the limbs at their middles, the knee and the ankle gaps from the front, the distance of
-  the shoulder joints, and the bulge of the back line behind the line from the waist to the neck.
+  girths of the arms and the legs, the paws, and the tail. Reason: rules that copied the old body
+  made the cat differ from its own mesh, and its paws then looked too large. A point edit can
+  stretch the legs to the old seat (the edit `legs` of a chain), and the leg turns of the seat
+  (`bind.legTurns`) keep the knees of the old body. `pnpm body-shape` measures the trunk and the
+  limbs of the seated bind.
 - **Colors.** The texture shows as one color for each face. A color rule of the rig can move the
   fur toward the color of the species in the reference images. The faces near a color edge of the
-  texture take gray, tan, or pale yellow mixes, and the color blend of the render (`colorBlend`)
-  spreads each such face into a smudge. So a body of two plain colors, such as the black and white
-  penguin, gives each face one of the two colors, and its orange keeps its colors
-  (`colors.twoTone`).
-- **Color edges.** A large face across a sharp color edge gives a saw-tooth edge, or an angular
-  eye patch. A script cuts such faces along the edge in a copy, and each new vertex lies on an old
-  face. The rig takes the weights of the mesh
-  before the cut. Where the weights change fast, such as at the clavicles, the
-  skin moves a new vertex off the line of its old edge, and a small new face turns over in the
-  play. There the cut adds few and large faces: it splits no face at the middles of its edges, and
-  a change near a corner goes through that corner. The texture has a soft gray step at each edge,
-  so a face of the edge takes the larger half of its samples (`colors.split`).
-  A cut at the change of a noisy texture gives a jagged line, and the faces along it a staircase.
-  So the penguin copy cuts along the zero line of a smoothed side field over the surface in place
-  of the texture change, and a face of the other texture side takes the UVs of a near face of its
-  side (`assets/models/penguin/README.md`).
+  texture take mixed colors, and the color blend of the render (`colorBlend`) spreads each such
+  face into a smudge. So a body of two plain colors, such as the black and white penguin, gives
+  each face one of the two colors (`colors.twoTone`).
+- **Color edges.** A large face across a sharp color edge gives a saw-tooth edge. A script cuts
+  such faces along the edge in a copy (`colors.split`), and each new vertex lies on an old face.
+  The rig takes the weights of the mesh before the cut. The cut adds few and large faces, because
+  where the weights change fast, the skin moves a new vertex off its old edge and a small new face
+  turns over. On a noisy texture, the cut follows the zero line of a smoothed side field
+  (`assets/models/penguin/README.md`).
 - **Intake spec.** A new mesh comes with its arms apart from the trunk and with clean quad rings,
   as the table below gives, so that the rig keeps its faces and adds only the arm segments and the
   weights.
-- **Triangle budget.** The budget of a body (`BODY_BUDGET` of `packages/core/src/models/test-body-budgets.ts`) gives the
-  most triangles and the largest gzip size of the packed mesh, a little above the largest Tripo
-  body. `pnpm body-module` stops above it and writes no module. The rhino and the bear have budgets
-  of their own (`BODY_BUDGET_EXCEPTIONS`), because their Tripo sources have about 1.6 times the
-  faces of the other sources. The first download of 1 MB and the frame time of 9.7 stay the limits.
-  The whole scene has no triangle limit of its own.
+- **Triangle budget.** `BODY_BUDGET` of `models/test-body-budgets.ts` gives the most triangles
+  and the largest gzip size of the packed mesh of a body. `pnpm body-module` stops above it and
+  writes no module. The rhino and the bear have budgets of their own (`BODY_BUDGET_EXCEPTIONS`),
+  because their Tripo sources have more faces. The first download (7.2) and the frame time (9.7)
+  stay the limits. The whole scene has no triangle limit of its own.
 - **Licenses.** The project author made the meshes with Meshy or Tripo on a paid plan, and holds
-  their rights. The files of `assets/models/` and `packages/core/src/models/bodies/` are under CC BY-NC 4.0 (the
-  `README.md` of the repository), with no entry in the third-party license file (7.3).
-- **Test mannequin.** `tools/rig/blender/mannequin.py` makes an original test body for the rig chain
-  and for the Mixamo route (`assets/models/mannequin/README.md`). The preset `human` has the
-  proportions of an adult of 1.8 m, and the preset `animal` the mean proportions of the wolf and
-  the rabbit. A band and a front stripe on each limb show a twist. The palm and the back of the
-  hand have two colors, and the two sides have two tints. Each joint has quad rings of 16
-  vertices. The species `mannequin` has the animal preset as its body, from a fixed rig file, and
-  no section casts it.
-  The role tools test it with a recast role, such as `violinist@mannequin`. No piece casts it,
-  so the app does not load it (7.2).
+  their rights. The files of `assets/models/` and `packages/core/src/models/bodies/` are under
+  CC BY-NC 4.0 (the `README.md` of the repository), with no entry in the third-party license file
+  (7.3).
+- **Test mannequin.** `tools/rig/blender/mannequin.py` makes an original test body for the rig
+  chain and for the Mixamo route (`assets/models/mannequin/README.md`). The preset `human` has the
+  proportions of an adult, and the preset `animal` the mean proportions of the wolf and the
+  rabbit. A band and a front stripe on each limb show a twist, and the palm and the back of the
+  hand have two colors. The species `mannequin` has the animal preset as its body, from a fixed
+  rig file. No section or piece casts it, so the app does not load it (7.2). The role tools test
+  it with a recast role, such as `violinist@mannequin`.
 
 | Intake point | Target | Reason |
 | --- | --- | --- |
 | Pose | An A-pose: each upper arm 30° to 45° below the horizontal. | A hanging arm and a raised arm then bend the shoulder about the same angle from the bind. |
-| Arm gap | A gap between each arm and the trunk: the arm is free of the trunk from a shoulder line near the top of the upper arm, and the free arm stays clear of the trunk and the legs. | An arm that touches the trunk needs a cut with a flat cap, and bone heat then spreads the arm weights into the trunk. Both give flaps at the armpit. |
-| Limb rings | Each arm and leg is a quad tube. Its rings have 16 vertices, stand at a right angle to the bone, and lie about 0.45 to 0.5 radii apart. | Short arm segments keep each turn step small, and close rings keep the faces between them from a spiral fold. A ring of fewer vertices shows a flat side when the arm twists. |
+| Arm gap | Each arm is free of the trunk from a shoulder line near the top of the upper arm, and stays clear of the trunk and the legs. | An arm that touches the trunk needs a cut with a flat cap, and bone heat then spreads the arm weights into the trunk. Both give flaps at the armpit. |
+| Limb rings | Each arm and leg is a quad tube. Its rings have 16 vertices, stand at a right angle to the bone, and lie about 0.45 to 0.5 radii apart. | Close rings keep each turn step small and the faces between them from a spiral fold. A ring of fewer vertices shows a flat side when the arm twists. |
 | Joint rings | At least 3 rings within one radius of each elbow and knee, and 2 of each wrist. | The helper bone of a joint spans these rings, so that the bend spreads over several faces. |
 | Color edges | Each color edge of the texture lies on a ring or another edge, and no arm face crosses one. | Each face takes one color, so a face across a color edge gives a saw-tooth edge. |
 | Faces | Most of the triangles in quads, and at most the triangles of `BODY_BUDGET` after the rig. | A triangle stops an edge ring. The budget keeps the download and the frame time. |
@@ -347,45 +335,40 @@ the other, so the simple route joins each such pair into a quad again (`join_qua
 - The animal faces -z, with its left side at -x. The mouth is near the middle plane, below the
   eyes. The bones have the names of 4.7, so that the pose code of section 5 drives each body.
 - Each player is one `SkinnedMesh`: the body, the instrument, and the bow merge into one mesh,
-  with one draw call. One `Mesh` for each part gives about 25 draw calls for each animal, which
-  is too many for an integrated GPU. The static props merge into a few meshes.
+  with one draw call, because one `Mesh` for each part gives too many draw calls for an integrated
+  GPU. The static props merge into a few meshes.
 
 ### Export
 
 `pnpm body-module <animal>` reads the rigged GLB file with no Blender and writes the module. The
-entry of the animal in `ANIMALS` of `tools/rig/src/body-module.ts` gives its settings. A hand rig holds
-the facts of its body in its `.blend` ("Hand rig").
+entry of the animal in `ANIMALS` of `tools/rig/src/body-module.ts` gives its settings. A hand rig
+holds the facts of its body in its `.blend` ("Hand rig").
 
 - It turns the animal to face -z and scales it. It drops the props and the clips of the GLB file,
   because the app keeps its own, and it joins the digits of a paw into one `fingers` bone.
 - It drops the eyes of the mesh, and puts the bead eyes of the app on eye bones of their own, so
-  that they blink. A hand rig gives its eyes with objects of its `.blend` ("Hand rig"). A
-  hand rig with no eye objects keeps the eyes of its mesh (`eyes` is `null`): each eye bone lies at
-  the middle of the sphere that fits the eye faces of its side (`ownEyesOf()`), and the app adds no
-  bead eyes. Such eyes follow the head bone. A lid on each eye blinks over them
-  (`Body.lids`, "Hand rig"). Each eye bends to the head surface (`eyeBend()`), so its rim
-  lies at the fur.
-  `eyePush()` tests a coarse oval with no turn (`PUSH_OVAL`), so that the faces of the oval of the
-  app do not move the eye places. A test of the oval of the app pushed single eyes out, and it
-  closed no notch, because the fur covers a notch at the rim, which the push leaves in the head.
+  that they blink. A hand rig gives its eyes with objects of its `.blend` ("Hand rig"). A hand rig
+  with no eye objects keeps the eyes of its mesh (`eyes` is `null`): each eye bone lies at the
+  middle of the sphere that fits the eye faces of its side (`ownEyesOf()`), and the app adds no
+  bead eyes. A lid on each eye blinks over them (`Body.lids`). Each eye bends to the head surface
+  (`eyeBend()`), so its rim lies at the fur. `eyePush()` tests a coarse oval with no turn
+  (`PUSH_OVAL`), so that the faces of the oval of the app do not move the eye places.
 - A notch of the fur in a bead eye, or a crease beside it, comes from a few faces of the old eye
   socket. A body fixes it with a point edit of its chain.
 - A bead eye is an oval of `EYE_SEGMENTS` faces around its long axis and `EYE_RINGS` steps up, and
-  its light has the faces of `LIGHT_BALL`. Fewer steps showed an octagon and a hexagon in a close
-  view. Each oval turns in the plane of its eye so that it is upright in the front view
-  (`uprightRoll()` of `models/eyes.ts`), because a bend on a sloped cheek leaned the tops of the two
-  eyes toward each other, a sad look. Both lights stand at one place on the two eyes, to the upper
-  left in the front view, as the reflection of one lamp does (`lightAcross()`).
+  its light has the faces of `LIGHT_BALL`. Each oval turns in the plane of its eye so that it is
+  upright in the front view (`uprightRoll()` of `models/eyes.ts`), because a bend on a sloped
+  cheek leaned the tops of the two eyes toward each other, a sad look. Both lights stand at one
+  place on the two eyes, to the upper left in the front view, as the reflection of one lamp does
+  (`lightAcross()`).
 - The tip of the nose comes from the vertices near the middle plane (`NOSE_PLANE`), or below a
   horn (`noseTop`). The head measures leave out a long nose, the whiskers, and the antlers
   (`headFloor`, `headCeiling`), because the holds in `H` start at the head.
-- The mouth lies `MOUTH_DROP` H below the tip of the nose. A body whose nose is far in front of its
-  mouth gives the height of its mouth line (`mouthHeight`, a fact of the body), and its mouth is
-  then the front of the lips on the middle plane at that height (`mouthOf()`, `Body.mouth`).
-  The pig takes it. Reason: the rule put the pig mouth on the front of the snout disc, so the horn
-  mouthpiece touched the disc in front of the lips. A real player rests the mouthpiece on the lips
-  (winds 2.1, 2.2). A new mouth point moves the instrument of the bind pose, and the layout reads
-  that place (4.2), so a new mouth point moves the seats. A hold can move the mouthpiece to the lips
+- The mouth lies `MOUTH_DROP` below the tip of the nose. A body whose nose is far in front of its
+  mouth, such as the pig, gives the height of its mouth line (`mouthHeight`), and its mouth is then
+  the front of the lips on the middle plane at that height (`mouthOf()`, `Body.mouth`). Reason: a
+  real player rests the mouthpiece on the lips (winds 2.1, 2.2). A new mouth point moves the
+  instrument of the bind pose, and thus the seats (4.2). A hold can move the mouthpiece to the lips
   in place of it (`WindHold.lipShift`, 5.3).
 - **Scale.** The scale keeps a landmark that the scene depends on: the shoulders of the bear for
   the conductor stand, and the shoulders, the ear tips, or the head top at the chosen size for
@@ -395,17 +378,14 @@ the facts of its body in its `.blend` ("Hand rig").
 ### Rig file
 
 The rig file `<s>.rig.glb` (`pnpm rig-export <s>`) holds one mesh of faces with one color each,
-the skeleton of a body (`BODY_BONES`), a skin of up to four bones for each vertex, and up
-to `RAISE_LIMIT` corrective shapes (`Body.raises`). A hand chain fits them in the pose of a
-hold (`raise_key()` of `tools/rig/blender/hand/build_lib.py`), as the three shapes of the bow arm of
-the hippo (one of them for the bent elbow), the shape of the trumpet arm of the monkey, and the
-three shapes of the clarinet arms of the wolf. A shape of a paw can take its weight from the turn
-of the paw (`BodyRaise.bone`), so that it follows the finger curl of a wind hold. The rig config of
-a chain (`tools/rig/mesh-rigs/simple/<s>-tripo.json`) gives the joints and the rules, each with a
-note. The
-rig file holds only the animal, so that other tools can read it, and a role-neutral body holds no
-prop of a role. The seat of the config goes into the extras of the asset as numbers ("Seat"), and
-only the preview images show a chair.
+the skeleton of a body (`BODY_BONES`), a skin of up to four bones for each vertex, and up to
+`RAISE_LIMIT` corrective shapes (`Body.raises`). A hand chain fits each shape in the pose of a
+hold (`raise_key()` of `tools/rig/blender/hand/build_lib.py`). A shape of a paw can take its
+weight from the turn of the paw (`BodyRaise.bone`), so that it follows the finger curl of a wind
+hold. The rig config of a chain (`tools/rig/mesh-rigs/simple/<s>-tripo.json`) gives the joints
+and the rules, each with a note. The rig file holds only the animal, so that other tools can read
+it, and a role-neutral body holds no prop of a role. The seat of the config goes into the extras
+of the asset as numbers ("Seat"), and only the preview images show a chair.
 
 | Group | Config keys | Purpose |
 | --- | --- | --- |
@@ -417,80 +397,58 @@ only the preview images show a chair.
 
 **Arms.** A hold with the elbow out and level rolls the upper arm far, and the linear blend at
 the shoulder then twists the skin and squeezes the arm flat. So a body takes arm segments with a
-helper bone at the elbow and at the wrist (`armSegments`). The bind paw sets the zero of the paw twist, so
-the rig turns it toward supination where a hold supinates far (`bind.bindSupination`).
-
+helper bone at the elbow and at the wrist (`armSegments`). The bind paw sets the zero of the paw
+twist, so the rig turns it toward supination where a hold supinates far (`bind.bindSupination`).
 
 **Straight bind.** A bind that bends a thick elbow or paw (`bind.bindArms`) makes the rest shape
-a linear blend of that bend, with the skin on the inner side already pressed. Each pose then blends
-its own bend on top of it, and the bent wrists of the bear showed a dark slit that no weight rule
-removed. So a body can bind its arms as straight as the source (`bind.straightArms`): the skin
-blends one time, from the source. A straight arm has no elbow plane, so the body gives the elbow
-axis of each arm (`Body.hinges`). The axis is the axis of the bent bind of
-`bind.bindArms`, so that the upper arms and the paws keep their world turns in each pose. The
-inner elbow then bends further from its bind, so a `raise` shape of a bent elbow relaxes its faces.
-The linear blend of the larger bend also narrows the bent elbow, and a shape cannot widen it.
-Weights that keep the forearm and the elbow helper off the upper arm keep the elbow wide, but the
-whole bend then falls on the rings at the joint, and the inner skin folds. A fold-free inner
-elbow needs a turn ramp about as long as the elbow radius times the bend angle. The same rule
-holds for a deep curl of the fingers at the knuckles (`rows.knuckle` of a hand chain). The relax
-of a shape moves only the faces that turn over in the pose of its rule, so the fold can move to
-the next faces of the elbow ring. Thus a rule of a bent elbow can turn further than the mean turn of
-its folded samples, so that its pose also turns over the next faces.
+a linear blend of that bend, and each pose blends its own bend on top of it. That gave a dark slit
+at a bent wrist that no weight rule removed. So a body binds its arms as straight as the source
+(`bind.straightArms`), and the skin blends one time, from the source. A straight arm has no elbow
+plane, so the body gives the elbow axis of each arm (`Body.hinges`). The axis is the axis of the
+bent bind of `bind.bindArms`, so that the upper arms and the paws keep their world turns in each
+pose. A fold-free inner elbow needs a turn ramp about as long as the elbow radius times the bend
+angle, and the same rule holds for a deep finger curl (`rows.knuckle` of a hand chain). A `raise`
+shape of a bent elbow relaxes the faces that turn over in the pose of its rule.
 
-**Role-neutral bind.** The target of each body is a bind that fits no single role: straight bind
-arms, and one bind supination of each paw for all roles. A bind bent for one hold gives a rest
-shape that fits only that hold, and each other hold blends its own bend on top. So a body with
-the role-neutral bind takes a new role with no new rig, which is the way to one skeleton for each
-species and each instrument (Cast matrix). Each body of the app has this bind. A body with `raise`
-shapes also fits each shape against all its roles, because a shape fits only the poses near its
-hold. A pose gives the bend of a paw off its forearm as an angle (`pawBendR`), so that a new bind
-keeps the paw in the world.
+**Role-neutral bind.** Each body of the app has a bind that fits no single role: straight bind
+arms, and one bind supination of each paw for all roles. Reason: a bind bent for one hold gives a
+rest shape that fits only that hold. So a body takes a new role with no new rig, which is the way
+to one skeleton for each species and each instrument (Cast matrix). A body with `raise` shapes
+fits each shape against all its roles, because a shape fits only the poses near its hold. A pose
+gives the bend of a paw off its forearm as an angle (`pawBendR`), so that a new bind keeps the paw
+in the world.
 
 The bind supination of each paw is the value that makes the largest paw twist p95 of any role
-smallest. The roles are the roles of the cast matrix (`CAST_ROLES`) and the own roles of the body,
-each on the sample of the matrix (`CAST_SAMPLE`). A value from two roles only can put the paw twist
-of a third role near 180°, where the skin folds and the twist measure flips. A change of the
-supination moves each signed paw twist of its side by the same angle, so the signed twists of one
-rig give the value of each side (`pnpm bind-supination <species>`). A twist that passes 180° on the
-probed rig flips, and its shifted value is then wrong. So a value from a rig with such a twist is a
-first value: the body rigs it, and a probe of the new rig gives the change that remains. When the
-value of a side makes a clearance of the own role of the body grow in the concert, or dents its
-skin in the 2x crops, the own role wins, and the value of that side stays smaller: the concert
-plays the own role, and a recast role is only a test.
+smallest, over the roles of the cast matrix (`CAST_ROLES`) and the own roles of the body, each on
+the sample of the matrix (`CAST_SAMPLE`). `pnpm bind-supination <species>` gives it from the
+signed twists of one rig. A twist that passes 180° on the probed rig flips, so a value from such a
+rig is a first value: the body rigs it, and a probe of the new rig gives the change that remains.
+When the value of a side harms the own role of the body in the concert, the own role wins, because
+the concert plays the own role and a recast role is only a test.
 
 **Arm gate.** A fold count does not see a twisted or a flat arm. So `pnpm arm-check` reads all
 arm measures of each arm against one table of limits (`ARM_LIMITS`). A change of a pose, a hold,
-or a body runs it on request (9.8). The paw twist, the paw swing, and the flat share measure the skin, so
-they count from the bind. The grip turn asks if the paw holds its prop in the accepted way of the
-role (`ACCEPTED_GRIPS`), which is a question of the pose. So it reads the twist of the paw in the
-frame of the posed forearm (`GripFrames`): the axis from the elbow to the wrist, and the elbow
-axis of the retarget. The palm comes from the hand of the player, and the zero is its hanging arm
-with the palm inward. A new bind of the same pose then keeps each grip, and one entry of a role
-holds for each body. A paw that faces its tube in a shared wind hold with the elbow rule (the flute,
-the clarinet, and the right paw of the trumpet, design 5.3) has the palm turn in place of the grip turn: the angle between its
-palm and the palm of the accepted player of the role, both in the axes of the instrument
-(`ACCEPTED_PALMS`). Reason: the hold keeps such a paw on its keys while the elbow rule turns the
-forearm of a round body, and a real player keeps the turn of the hand on the instrument with any
-build of the arm. The left paw of the shared trumpet keeps the grip turn, because the hold does not
-roll it to the tube, so it turns with its forearm. The bowed holds keep it too: no bowed cell of the
-cast matrix fails on it, and the bow paw holds the bow.
+or a body runs it on request (9.8). The paw twist, the paw swing, and the flat share measure the
+skin, so they count from the bind. The grip turn asks if the paw holds its prop in the accepted
+way of the role (`ACCEPTED_GRIPS`). So it reads the twist of the paw in the frame of the posed
+forearm (`GripFrames`), with the hanging arm and the palm inward as the zero. A new bind of the
+same pose then keeps each grip, and one entry of a role holds for each body. A paw that faces its
+tube in a shared wind hold with the elbow rule (the flute, the clarinet, and the right paw of the
+trumpet, 5.3) has the palm turn in place of the grip turn: the angle between its palm and the palm
+of the accepted player of the role, in the axes of the instrument (`ACCEPTED_PALMS`). Reason: a
+real player keeps the turn of the hand on the instrument with any build of the arm.
 
 A new bind of the same bone pose moves the zero of the lines that count from the bind
-(`BIND_MEASURES`), so their margin against the base would fail a body for its bind alone. So the
-gate keys the bind of each body (the bind heads of the arm bones, the palms, and the elbow axes).
-When the key differs from the base, these lines take only their limits, and `REBIND` marks a line
-that the margin alone fails. The gate then compares the elbow and wrist ring widths in meters,
-because the flat share counts from the bind ring. A body with the same bind keeps the margin, so a
-round that keeps the binds stays as strict as before. A rebind must keep the pose of the bones, so
-`pnpm arm-check --world --base` compares the posed arm joints and palms of the two trees at the
-samples of the gate.
+(`BIND_MEASURES`). So the gate keys the bind of each body. When the key differs from the base,
+these lines take only their limits, `REBIND` marks a line that the margin alone fails, and the
+gate compares the elbow and wrist ring widths in meters. A rebind must keep the pose of the bones,
+so `pnpm arm-check --world --base` compares the posed arm joints and palms of the two trees.
 
 A value over its limit fails when the base is within the limit. A value that is worse than the
 base by its margin fails only past `NEAR_LIMIT` of its limit. Inside that share, it is `WORSE`
-with exit code 0, because such values stopped rounds with no fault in the crops. The move twist
-is the value of one worst sample, so it takes only its limit. A role with no entry in
-`ACCEPTED_GRIPS` has an `OPEN` grip until an entry comes from accepted crops.
+with exit code 0. The move twist is the value of one worst sample, so it takes only its limit. A
+role with no entry in `ACCEPTED_GRIPS` has an `OPEN` grip until an entry comes from accepted
+crops.
 
 ```typescript
 /** The bind frames of the grip of one arm (`tools/rig/src/arm-check.ts`). */
@@ -503,24 +461,16 @@ interface GripFrames {
 ```
 
 **Cast matrix.** The goal is one skeleton with which each species can play each instrument.
-`pnpm cast-matrix` measures the way to it: it recasts each species into each role (a recast role,
-see "Retarget and render"), and runs the arm gate and the clearance sweep with its note targets
-on the shortest demo of the role. A recast pair plays the shared hold of the instrument, because an
-own hold would hide a fault of the body. A violin or a viola takes the size of the rule of a violin
-shop, a cello the cello rule, and a trumpet, a clarinet, or a flute the size rule of the winds,
-each clamped to the real sizes (4.6). Each other instrument keeps the size of the app. The recast
-roles of `pnpm arm-check`, `pnpm pose-depth`, and `pnpm close-views` take the same size
-(`tools/rig/src/recast-scale.ts`), so that a run of one pair measures its cell. `--quick` takes a coarse
-sample, so that a round finds the faults of a pair early.
-`--set` and `--variant` change the holds in memory, as the other hold tools do, so that a try
-needs no edit of the source. A value over its limit fails, unless the own pair of the role has the
-same open item. The grip of each pair counts from
-the accepted grip of the role, because the frame of the grip does not move with the bind. Run the
-matrix after a change of a shared hold, a bind rule, or the skeleton, and compare the counts of
-each verdict. A shared hold can turn a hanging bind arm 110° or more from the bind, while the
-clavicle turns little. The linear blend then crushes the front of the arm root. A `raise` shape of
-that hold relaxes the root, because rigid faces or a Smooth of the weights only move the fold. A
-body has few shapes (`RAISE_LIMIT`), so a shape goes to the recast holds with the most folds.
+`pnpm cast-matrix` recasts each species into each role (a recast role, see "Retarget and
+render"), and runs the arm gate and the clearance sweep on the shortest demo of the role. A recast
+pair plays the shared hold of the instrument, because an own hold would hide a fault of the body.
+A recast bowed string or wind takes the size rule of its instrument (4.6), and each other
+instrument keeps the size of the app. The recast roles of `pnpm arm-check`, `pnpm pose-depth`,
+and `pnpm close-views` take the same size (`tools/rig/src/recast-scale.ts`). `--quick` takes a
+coarse sample, and `--set` and `--variant` change the holds in memory. A value over its limit
+fails, unless the own pair of the role has the same open item. Run the matrix after a change of a
+shared hold, a bind rule, or the skeleton, and compare the counts of each verdict. A body has few
+shapes (`RAISE_LIMIT`), so a shape goes to the recast holds with the most folds.
 
 ### Hand rig
 
