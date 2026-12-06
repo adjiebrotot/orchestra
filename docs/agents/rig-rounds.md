@@ -69,6 +69,9 @@ brief asks for them (`AGENTS.md`, "Checks").
   Else stop, and send the table to the manager.
 - When two goals conflict, keep this order: the clearance, the arm gate, the range of the
   instrument, and the look of the hold.
+- A hold fix loops on the fast probes first: `hold-reach --set` and `wind-grip --set`. Run the
+  slow `hold-fit` and `arm-check` only on the last variants, with all variants as `--set` options
+  of one run.
 - Run `pnpm pose-depth <role> --glb <file> --every 4` on the first variant of a mesh edit, and
   the full sweep only on the final rig.
 - Before a bind move edits a config, gate the straight variant with supination 0

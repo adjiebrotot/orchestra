@@ -83,16 +83,13 @@ header `Origin: http://localhost:5173` on each write. The AI routes answer with 
 
 ## Pose and body probes
 
-These probes need no build and change no source file. [`rigging.md`](rigging.md) gives the roles.
-
-A hold fix loops on the fast probes first: `hold-reach --set` and `wind-grip --set`. Run the slow
-`hold-fit` and `arm-check` only on the last variants, with all variants as `--set` options of one
-run.
+These probes need no build and change no source file. [`rigging.md`](rigging.md) gives the roles,
+and [`rig-rounds.md`](rig-rounds.md) the order of the probes in a round.
 
 | Command | Action |
 |---|---|
 | `pnpm pose-preview <role> [--skin] [--glb <file>]` | Writes the app pose of the first player of a role at the moments of `ROLE_VIEWS` into `scratch/pose-preview/<role>.json`, for `tools/rig/blender/body_preview.py`. `--skin` adds the skins of its `--check`. |
-| `pnpm pose-depth <role> [--demo <id>]... [--every <n>] [--base <ref>]`, or `<role> --where <bone> <demo>:<time>` | The clearance sweep of a role (design 9.3): the deepest point and the share over the limit of each moving part in each obstacle. In the work loop, sweep one demo with `--every 4`, and run one full sweep at the end. `--where` gives the corners of a bone in the axes of the instrument. |
+| `pnpm pose-depth <role> [--demo <id>]... [--every <n>] [--base <ref>]`, or `<role> --where <bone> <demo>:<time>` | The clearance sweep of a role (design 9.3): the deepest point and the share over the limit of each moving part in each obstacle. `--where` gives the corners of a bone in the axes of the instrument. |
 | `pnpm hold-scan <role>` | Scores the grids and the moves of a bowed instrument. A bow arm with no reach or a short reach to the hair gets `no reach` or `short` (`tools/rig/src/bow-warning.ts`), also in `pair-scan`, `pose-depth`, and `hold-fit`. |
 | `pnpm pair-scan <role> --pairs <set>:<part>:<obstacle>,...` | Scores the base and named variants on chosen pairs of parts. |
 | `pnpm trunk-form <role> [--base <ref>]` | Measures the form of the trunk of the first player in the bind and in the worst pose of each set. |
@@ -154,7 +151,7 @@ All tests are paused ([`workflow.md`](workflow.md), "Tests").
 
 | Command | Action |
 |---|---|
-| `pnpm test` | Runs the Vitest project `unit` (design 9.3). During the pause, it runs no test. |
+| `pnpm test` | Runs the Vitest project `unit` (design 9.3). |
 | `pnpm test:paused [--base <ref>] [<path>]...` | Runs the paused tests, or only the file of each path. `--base` prints only the failures of the working tree. |
 | `pnpm test:perf` | Runs the speed tests (`*-speed.test.ts`) one file at a time. |
 | `pnpm test:e2e` | Runs the Playwright tests of `tools/measure/e2e/*.e2e.ts` on the built site, on the port `PAWCHESTRA_E2E_PORT` (`tools/measure/playwright.config.ts`). |
