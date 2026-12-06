@@ -59,7 +59,7 @@ export const CONDUCTOR_MOTION = {
   /**
    * In the ready gesture of a count-in, the baton waits this much higher than the last beat of the
    * first bar, in units of the pattern, and above beat 1 (design 5.4). With 0.4 units, the right
-   * paw was 0.17 H higher than the left paw.
+   * paw was higher than the left paw.
    */
   readyLift: 0.22,
   /**

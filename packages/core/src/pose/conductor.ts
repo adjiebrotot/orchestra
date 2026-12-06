@@ -42,33 +42,33 @@ export const CONDUCTOR_HOLD = {
    * With the pivot, it puts the wrist of beat 1 about 0.4 H below the shoulder joint, in front of
    * the lower chest, at the ictus of a real conductor (`conductor-technique.md`, section 1). With
    * the point and the pivot 0.11 H higher, the paws stood at the height of the face. A drop of
-   * 0.16 H more stretched the skin of the right paw in the lift to 0.41 of the upper arm (`pnpm
-   * arm-check conductor`, limit 0.35), and a wrist 0.25 H nearer to the body put the forearm 6 cm
-   * into the belly (`pnpm pose-depth conductor`). With the tip 0.1 H lower, the baton came within
-   * 2 cm of the box of the desk in a cue to the left (`beethoven-8-4` 139 s).
+   * 0.16 H more stretched the skin of the right paw in the lift past the limit of
+   * `pnpm arm-check conductor`, and a wrist 0.25 H nearer to the body put the forearm into the
+   * belly (`pnpm pose-depth conductor`). With the tip 0.1 H lower, the baton came near the box of
+   * the desk in a cue to the left (`beethoven-8-4` 139 s).
    */
   beatPoint: [0.25, 0.15, -2.03],
   /**
    * The baton points from this place to its tip, from the right shoulder joint: forward, up 18°,
    * and 12° inward at beat 1, so that the baton is a longer line of the forearm
-   * (`conductor-technique.md` 7a). With 20° inward, the baton stood 53° off the forearm. With
-   * 3.5° inward, the baton touched the desk of the stand after the final chord of `beethoven-8-4`.
-   * With 25° up, the baton rises past the face in the views from the front. The pivot is about
-   * twice as far from the tip as the wrist, so that the wrist follows about half of the motion of
-   * the tip in the beat plane.
+   * (`conductor-technique.md` 7a). With 20° inward, the baton stood far off the line of the
+   * forearm. With 3.5° inward, the baton touched the desk of the stand after the final chord of
+   * `beethoven-8-4`. With 25° up, the baton rises past the face in the views from the front. The
+   * pivot is about twice as far from the tip as the wrist, so that the wrist follows about half of
+   * the motion of the tip in the beat plane.
    */
   batonPivot: [0.85, -0.755, 0.746],
   /**
    * The left elbow points down and out to the side, so that the left arm stays clear of the
-   * belly. With (-1, -0.45, -0.3), the left upper arm twisted 30° (p95 of `pnpm arm-check
-   * conductor`), and with (-1, -0.5, 0) it twisted 37°.
+   * belly. With (-1, -0.45, -0.3), the left upper arm twisted (p95 of `pnpm arm-check conductor`),
+   * and with (-1, -0.5, 0) it twisted more.
    */
   poleL: [-1, -0.8, 0],
   /**
    * The right elbow points down and out to the side, so that the forearm points forward and in to
    * the paw and the baton continues its line (`conductor-technique.md` 7a). With (1, -0.4, -0.2),
-   * the right upper arm twisted 36° in the count-in. With (1, -1, -0.2), the right elbow went
-   * 8.1 cm into the side of the belly in a turn to the left.
+   * the right upper arm twisted in the count-in. With (1, -1, -0.2), the right elbow went into the
+   * side of the belly in a turn to the left.
    */
   poleR: [1, -1, 0],
   /**
@@ -81,47 +81,46 @@ export const CONDUCTOR_HOLD = {
   /**
    * The turn of the right paw in the plane of its palm, in each pose (`pawTurnR` of `AnimalPose`),
    * so that the grip does not change (`conductor-technique.md`, section 7a). With the turn of the
-   * body toward the forearm (`PAW_TURN` of `models/body-rig.ts`), the stick moved 20° in the paw
-   * in the play, across the claws. The value is the median of that turn in the play of all demos.
+   * body toward the forearm (`PAW_TURN` of `models/body-rig.ts`), the stick moved in the paw in
+   * the play, across the claws. The value is the median of that turn in the play of all demos.
    */
   pawTurn: 18 * MathUtils.DEG2RAD,
   /**
    * In the rest pose (5.2), the hanging right paw bends this far off the line of its forearm,
-   * toward the little finger, in the plane of its palm, so that the tip points down and forward
-   * (about 49° from the vertical, in front of the leg). With no bend, the baton points forward,
-   * about 78° from the vertical. A turn of 45° on the forearm twisted the skin of the forearm, and
-   * the arm gate counted a stretch of 0.36 from the rest (limit 0.35).
+   * toward the little finger, in the plane of its palm, so that the tip points down and forward,
+   * in front of the leg. With no bend, the baton points forward, nearer to level. A turn of 45° on
+   * the forearm twisted the skin of the forearm, and the arm gate counted a stretch past its limit
+   * from the rest.
    */
   restBend: 35 * MathUtils.DEG2RAD,
   /**
    * The roll of the right paw around the baton from the top up, in radians, positive by the right
    * hand around the direction of the baton. It tilts the palm in to the body, so that the palm
-   * faces 45° down and in. With a roll of 40°, the right forearm of the Tripo bear twists 66° to
-   * 109° from the bind.
+   * faces 45° down and in. With a roll of 40°, the right forearm twists far from the bind.
    */
   batonRoll: 11.5 * MathUtils.DEG2RAD,
   cueCurl: 10 * MathUtils.DEG2RAD,
   /**
    * The curl of the fingers of the left hand in the ready gesture: a loose fist. With the open
-   * hand of a cue, the claws point up. At 80°, the knuckle crease of the left paw of the Tripo
-   * bear folded about 16 faces in each sample of the ready gesture.
+   * hand of a cue, the claws point up. At 80°, the knuckle crease of the left paw folded faces in
+   * each sample of the ready gesture.
    */
   readyCurl: 50 * MathUtils.DEG2RAD,
   /**
    * In the ready gesture of a count-in, the left hand points this far up: level, so that the left
-   * paw is at the height of the right paw, below the chin. With 34°, the left paw was 0.53 H
-   * higher than the right paw.
+   * paw is at the height of the right paw, below the chin. With 34°, the left paw was higher than
+   * the right paw.
    */
   readyLift: 0,
   /**
    * In the ready gesture, the left wrist is this part of the reach of the arm from the shoulder
-   * joint. With 0.75, the ready gesture folded 28 faces of the left arm (`pnpm arm-check
-   * conductor`, lift, limit 8).
+   * joint. With 0.75, the ready gesture folded faces of the left arm past the limit
+   * (`pnpm arm-check conductor`, lift).
    */
   readyReach: 0.9,
   /**
    * In the ready gesture, the left hand points this far outward, to the left of the front, so
-   * that the paw shows beside the body from behind. At 32°, the left paw is 0.16 H further in.
+   * that the paw shows beside the body from behind. At 32°, the left paw is further in.
    */
   readyOut: 44 * MathUtils.DEG2RAD,
   /**
@@ -247,8 +246,8 @@ const MAX_TWIST_L = 45 * MathUtils.DEG2RAD;
 
 /**
  * The twist of the left paw on its forearm for a palm up and a palm down (design 5.4). Each twist
- * is {@link MAX_TWIST_L}: the turn of the palm all the way up asked for 95° to 165° of twist, and
- * the turn all the way down for 65° to 90° (`boulanger-matin`, `mozart-k525`, `beethoven-9`).
+ * is {@link MAX_TWIST_L}: the turn of the palm all the way up, or all the way down, asked for more
+ * twist than this limit (`boulanger-matin`, `mozart-k525`, `beethoven-9`).
  */
 const PALM_TWIST = { up: -MAX_TWIST_L, down: MAX_TWIST_L } as const;
 
@@ -443,14 +442,14 @@ export function beatFollowAt(beats: Float64Array, time: number, rise: number): n
 /**
  * The power of the ease of the turn of the right paw in the lift and in the lowering of the arms
  * (design 5.2, 5.4), so that the baton comes up early and stays out at the right of the desk.
- * With a plain mix (1), the baton pointed 24° down at the middle.
+ * With a plain mix (1), the baton pointed down at the middle.
  */
 const LIFT_HAND_EASE = 3;
 
 /**
  * The part of the forward lean of the expression that the beat plane follows (design 5.4). With a
- * full lean of 10°, the tip moved 13 cm down and came onto the desk of the conductor stand in a
- * soft passage (`beethoven-8-4` 694 s).
+ * full lean of 10°, the tip moved down and came onto the desk of the conductor stand in a soft
+ * passage (`beethoven-8-4` 694 s).
  */
 const BATON_LEAN = 0.4;
 
@@ -464,8 +463,7 @@ const hangFrame = createFrame();
 
 /**
  * The part of the turn of the upper body that a hanging arm follows. In the bow at the song end,
- * arms that follow the whole bend swing the paws into the belly of the bear (2.8 cm at a bend of
- * 32°).
+ * arms that follow the whole bend swing the paws into the belly of the bear (at a bend of 32°).
  */
 const HANG_FOLLOW = 0.5;
 const tip = new Vector3();
@@ -533,8 +531,8 @@ function turnWithTorso(rig: ConductorRig, point: Vector3, yaw: number): Vector3 
 /**
  * Writes the point of the tip of the baton in the model axes (design 5.4), turning the beat plane
  * with the upper body toward a cued section. With half of a turn to the left, the low right paw
- * reached out to the side of the turned chest, and the right upper arm twisted 64° (`pnpm
- * arm-check conductor`, `bach-bwv1047`, limit 55°).
+ * reached out to the side of the turned chest, and the right upper arm twisted past the limit of
+ * `pnpm arm-check conductor` (`bach-bwv1047`).
  */
 function batonPoint(rig: ConductorRig, state: ConductorState, out: Vector3): Vector3 {
   out
@@ -623,8 +621,8 @@ export function poseConductor(
 /**
  * Mixes the wrist of the hanging arm (`from`) and the wrist of the playing pose (`to`, written in
  * place), keeping the distance from `shoulder` at least at the mix of the two distances (design
- * 5.4). A straight mix passed near the shoulder in the lift, and the inner elbow of the Tripo bear
- * folded 9 faces at 0.2 s of the lift.
+ * 5.4). A straight mix passed near the shoulder in the lift, and the inner elbow folded faces at
+ * 0.2 s of the lift.
  */
 function mixWrist(shoulder: Vector3, from: Vector3, to: Vector3, weight: number): Vector3 {
   const reach = MathUtils.lerp(from.distanceTo(shoulder), to.distanceTo(shoulder), weight);
