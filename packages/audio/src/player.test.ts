@@ -18,21 +18,13 @@ import { SOUNDFONT_HEADROOM_DB } from './soundfont-info.ts';
 import type { PresetFileEntry } from './preset-index.ts';
 import type { ProcessorCommand, ProcessorReply } from './processor-messages.ts';
 
-/** The site root of the tests. */
 const BASE_URL = new URL('https://pawchestra.test/');
 
-/** The content of `sf/index.json` in the tests. */
 const INDEX: readonly PresetFileEntry[] = [
   { bank: 0, program: 0, drumKit: false, file: 'sf/0/0.sf3', size: 100 },
   { bank: 0, program: 40, drumKit: false, file: 'sf/0/40.sf3', size: 100 },
 ];
 
-/**
- * Makes a score with one note of a program, from 0.5 s to 1.5 s, with no mix and the gain 0 dB.
- *
- * @param program The GM program, which must be in {@link INDEX}.
- * @returns The score for the player.
- */
 function scoreWith(program: number): PlayerScore {
   const score = scoreOf({
     tracks: [[programChange(0, 0, program), noteOn(480, 0, 60), noteOff(1440, 0, 60)]],
@@ -40,13 +32,12 @@ function scoreWith(program: number): PlayerScore {
   return { ...score, mix: [], gainDb: 0 };
 }
 
-/** The port of a fake worklet node. It records the commands of the Player. */
 class FakePort {
   readonly commands: ProcessorCommand[] = [];
   started = false;
   #listener: ((event: { data: ProcessorReply }) => void) | undefined;
 
-  /** Records a copy of the command, and detaches the transferred buffers, as a real port does. */
+  /** Detaches the transferred buffers, as a real port does. */
   postMessage(command: ProcessorCommand, transfer: Transferable[] = []): void {
     this.commands.push(structuredClone(command, { transfer }));
   }
@@ -61,16 +52,13 @@ class FakePort {
     this.started = true;
   }
 
-  /** Sends a reply of the processor to the Player. */
   reply(message: ProcessorReply): void {
     this.#listener?.({ data: message });
   }
 }
 
-/** The fake worklet nodes that the Player made, the newest last. */
 const nodes: FakeNode[] = [];
 
-/** A node that a fake node can connect to. */
 type FakeTarget =
   | FakeGain
   | FakeConvolver
@@ -81,12 +69,10 @@ type FakeTarget =
   | FakeMerger
   | FakeDestination;
 
-/** The fake `destination` of a fake audio context. */
 class FakeDestination {
   readonly maxChannelCount = 2;
 }
 
-/** A fake Web Audio node of the output chain. It records its connections. */
 class FakeAudioNode {
   readonly targets: FakeTarget[] = [];
 
@@ -95,15 +81,12 @@ class FakeAudioNode {
   }
 }
 
-/** The fake `AudioBuffer` of `decodeAudioData()`: the size of the file. */
 interface FakeBuffer {
   readonly bytes: number;
 }
 
-/** A call of `setTargetAtTime()`: the target, the start time, and the time constant. */
 type TargetCall = readonly [number, number, number];
 
-/** A fake `AudioParam` of a gain. It records the calls of `setTargetAtTime()`. */
 class FakeGainParam {
   value = 1;
   readonly targets: TargetCall[] = [];
@@ -113,20 +96,16 @@ class FakeGainParam {
   }
 }
 
-/** A fake `GainNode`. */
 class FakeGain extends FakeAudioNode {
   readonly gain = new FakeGainParam();
-  /** The context that made the node. */
   context: FakeContext | undefined;
 }
 
-/** A fake `ConvolverNode`, with the defaults of Web Audio. */
 class FakeConvolver extends FakeAudioNode {
   normalize = true;
   buffer: FakeBuffer | null = null;
 }
 
-/** A fake `DynamicsCompressorNode`, with the defaults of Web Audio. */
 class FakeCompressor extends FakeAudioNode {
   readonly threshold = { value: -24 };
   readonly knee = { value: 30 };
@@ -135,7 +114,6 @@ class FakeCompressor extends FakeAudioNode {
   readonly release = { value: 0.25 };
 }
 
-/** A fake `BiquadFilterNode`. */
 class FakeFilter extends FakeAudioNode {
   type: BiquadFilterType = 'lowpass';
   readonly frequency = { value: 350 };
@@ -143,22 +121,17 @@ class FakeFilter extends FakeAudioNode {
   readonly Q = { value: 1 };
 }
 
-/** A fake `DelayNode`. */
 class FakeDelay extends FakeAudioNode {
   readonly delayTime = { value: 0 };
 }
 
-/** A fake `ChannelSplitterNode`. */
 class FakeSplitter extends FakeAudioNode {}
 
-/** A fake `ChannelMergerNode`. */
 class FakeMerger extends FakeAudioNode {}
 
-/** A fake `AudioWorkletNode`. */
 class FakeNode {
   readonly port = new FakePort();
   connected = false;
-  /** The node that gets the output. */
   target: FakeTarget | undefined;
 
   constructor() {
@@ -179,16 +152,13 @@ class FakeNode {
   }
 }
 
-/** The fake decode Workers that the Player made, the newest last. */
 const workers: FakeWorker[] = [];
 
-/** The fields of a Worker event that the Player reads. */
 interface FakeWorkerEvent {
   readonly data?: DecodeReply;
   readonly message?: string;
 }
 
-/** A fake decode Worker. The test sends its replies. */
 class FakeWorker {
   readonly requests: DecodeRequest[] = [];
   terminated = false;
@@ -210,19 +180,16 @@ class FakeWorker {
     this.terminated = true;
   }
 
-  /** Sends the progress of a request: the files that are ready, and the bytes that arrived. */
   progress(request: DecodeRequest, done: number, bytes = 0): void {
     this.#listeners.get('message')?.({
       data: { type: 'progress', id: request.id, done, bytes },
     });
   }
 
-  /** Sends the error event of a Worker script that did not load. */
   fail(): void {
     this.#listeners.get('error')?.({ message: '' });
   }
 
-  /** Sends the decoded banks of a request, with 8 bytes for each file. */
   decode(request: DecodeRequest): void {
     const banks = request.urls.map((url) => ({ id: url, data: new ArrayBuffer(8) }));
     this.#listeners.get('message')?.({
@@ -231,19 +198,16 @@ class FakeWorker {
   }
 }
 
-/** The fake audio contexts of the players, the newest last. */
 const contexts: FakeContext[] = [];
 
-/** A fake `AudioContext` with the members that the Player reads. */
 class FakeContext {
   readonly audioWorklet = { addModule: async (): Promise<void> => undefined };
   readonly destination = new FakeDestination();
-  /** The tests move this time. `now()` reads it, because the timestamp is 0. */
+  /** `now()` reads this time, because the timestamp is 0. */
   currentTime = 0;
   readonly outputLatency = 0;
   readonly baseLatency = 0;
 
-  /** The number of calls of `decodeAudioData()`. */
   decodes = 0;
 
   getOutputTimestamp(): AudioTimestamp {
@@ -280,7 +244,6 @@ class FakeContext {
     return new FakeMerger();
   }
 
-  /** Gives a fake buffer that holds the size of the file. */
   async decodeAudioData(data: ArrayBuffer): Promise<FakeBuffer> {
     this.decodes += 1;
     return { bytes: data.byteLength };
@@ -290,7 +253,6 @@ class FakeContext {
     contexts.push(this);
   }
 
-  /** The error of the next `resume()`, or undefined for a resume that succeeds. */
   resumeError: Error | undefined;
 
   async resume(): Promise<void> {
@@ -300,21 +262,12 @@ class FakeContext {
   }
 }
 
-/** The HTTP status of `sf/index.json` in the tests. */
 let indexStatus = 200;
 
-/** The size of the hall impulse response in the tests, in bytes. */
 const IMPULSE_BYTES = 12;
 
-/** The state of a promise. */
 type PromiseState = 'pending' | 'resolved' | 'rejected';
 
-/**
- * Finds the state of a promise after the pending callbacks have run.
- *
- * @param promise The promise.
- * @returns Its state.
- */
 async function stateOf(promise: Promise<void>): Promise<PromiseState> {
   let state: PromiseState = 'pending';
   void promise.then(
@@ -329,14 +282,12 @@ async function stateOf(promise: Promise<void>): Promise<PromiseState> {
   return state;
 }
 
-/** Waits until the pending promise callbacks and messages of the Player have run. */
 async function flush(): Promise<void> {
   await new Promise((resolve) => {
     setTimeout(resolve, 0);
   });
 }
 
-/** Gives the last element of a list, and fails the test if the list is empty. */
 function last<T>(items: readonly T[]): T {
   const item = items.at(-1);
   if (item === undefined) {
@@ -345,12 +296,6 @@ function last<T>(items: readonly T[]): T {
   return item;
 }
 
-/**
- * Loads a score, and sends the replies of the Worker and of the processor.
- *
- * @param player The player.
- * @param score The score.
- */
 async function loadFully(player: WorkletPlayer, score: PlayerScore): Promise<void> {
   const loading = player.load(score, () => undefined);
   await flush();
@@ -361,12 +306,6 @@ async function loadFully(player: WorkletPlayer, score: PlayerScore): Promise<voi
   await loading;
 }
 
-/**
- * Gives the volume gain of the newest player: the node of the output chain that connects to the
- * destination.
- *
- * @throws Error if no gain connects to the destination.
- */
 function volumeNode(): FakeGain {
   const context = last(contexts);
   let node: FakeTarget | undefined = last(nodes).target;
@@ -701,21 +640,11 @@ describe('WorkletPlayer session banks (design 6.3)', () => {
 });
 
 describe('WorkletPlayer output chain (design 6.8)', () => {
-  /**
-   * Gives the one target of a fake node.
-   *
-   * @throws Error if the node has not exactly one target.
-   */
   function onlyTarget(node: FakeAudioNode): FakeTarget | undefined {
     expect(node.targets).toHaveLength(1);
     return node.targets[0];
   }
 
-  /**
-   * Gives a value as a fake node of a class.
-   *
-   * @throws Error if the value is not an instance of the class.
-   */
   function as<T extends FakeTarget>(value: FakeTarget | undefined, type: new () => T): T {
     if (!(value instanceof type)) {
       throw new Error(`The node is not a ${type.name}.`);

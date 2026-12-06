@@ -1,12 +1,6 @@
 /**
- * Reads the body of a response in chunks, and reports the bytes of each chunk as it arrives. The
- * decode Worker uses it, so that the load ring follows the bytes of the preset files on a slow
- * network (design 2.8, 6.3). This module has no imports, so that the Worker can use it at a small
- * cost.
- *
- * @param response The response.
- * @param onBytes Gets the byte count of each chunk.
- * @returns The bytes of the body.
+ * Reads a response body in chunks and reports each chunk's byte count (design 2.8, 6.3). This
+ * module has no imports, so that the decode Worker can use it at a small cost.
  */
 export async function readWithProgress(
   response: Response,

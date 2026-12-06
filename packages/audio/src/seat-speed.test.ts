@@ -13,19 +13,17 @@ import { OfflineHarness } from './test-banks.ts';
  */
 const LIMIT = 2;
 
-/** The rounds of a measurement. Each round times each kind of block one time. */
 const ROUNDS = 12;
 
-/** The ticks of one eighth note at the default 120 BPM: 0.25 s. */
+/** One eighth note at 120 BPM: 0.25 s. */
 const EIGHTH = 240;
 
-/** The notes of each channel. 15 channels give about 24,000 events, as the Boulanger demo. */
+/** 15 channels give about 24,000 events, as the Boulanger demo. */
 const NOTES = 800;
 
 /** One long-sound program on each channel, so that the end of a solo starts held notes again. */
 const PROGRAMS = [40, 41, 42, 43, 73, 68, 71, 70, 60, 56, 57, 58, 52, 19, 89] as const;
 
-/** A file of 15 channels and at least 15 seats. Each channel holds two notes at each time. */
 function fifteenSeats(): SmfFile {
   return {
     tracks: PROGRAMS.map((program, i) => {
@@ -39,23 +37,17 @@ function fifteenSeats(): SmfFile {
   };
 }
 
-/** The least block times of each kind of seat change, in milliseconds. */
+/** The least block times, in milliseconds. */
 interface SeatTimes {
-  /** All seats but seat 0 become silent in one block. */
   readonly solo: number;
-  /** All seats become audible again in one block. */
   readonly endOfSolo: number;
-  /** Seat 1 becomes silent. */
   readonly mute: number;
-  /** Seat 1 becomes audible again. */
   readonly unmute: number;
 }
 
 /**
- * Times the blocks of seat changes during play at 60 % of the song. Load on the machine only
- * adds time, so the least time of each kind over all rounds is near its time with no load.
- *
- * @returns The least block time of each kind.
+ * Times seat changes at 60 % of the song. Machine load only adds time, so the least time over all
+ * rounds is near the time with no load.
  */
 function seatTimes(): SeatTimes {
   const score = scoreOf(fifteenSeats());

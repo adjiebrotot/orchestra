@@ -1,4 +1,3 @@
-// The source SoundFont for the tests and the tools in Node (design 6.2).
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -15,12 +14,6 @@ export const SOUNDFONT_PATH = join(
   'Pawchestra.sf3',
 );
 
-/**
- * Parses an SF3 file.
- *
- * @param path The path of the file.
- * @returns The parsed bank.
- */
 export async function loadSoundBank(path: string): Promise<BasicSoundBank> {
   await BasicSoundBank.isSF3DecoderReady;
   const data = await readFile(path);

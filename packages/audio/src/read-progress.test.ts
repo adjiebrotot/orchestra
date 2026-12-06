@@ -2,12 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { readWithProgress } from './read-progress.ts';
 
-/**
- * Makes a response whose body arrives in chunks.
- *
- * @param chunks The chunks of the body.
- * @returns The response.
- */
 function chunkedResponse(chunks: readonly number[][]): Response {
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {

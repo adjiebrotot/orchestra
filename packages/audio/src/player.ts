@@ -22,117 +22,80 @@ import processorUrl from './processor.ts?worker&url';
 import { packSynthEvents, tableBuffers } from './synth-events.ts';
 import { SOUNDFONT_HEADROOM_DB } from './soundfont-info.ts';
 
-/** The fields of the `Score` that the audio needs, and the mix of the piece (design 3.2, 6.8). */
+/** Design 3.2, 6.8. */
 export interface PlayerScore extends Pick<Score, 'durationSec' | 'synthEvents' | 'presets'> {
-  /**
-   * The pan, the reverb send, and the gain of each synth channel, from `stageMix()` with the
-   * layout of the score (design 6.1). They replace the pan and the reverb send of the file.
-   */
+  /** Replaces the pan and the reverb send of the file (design 6.1). */
   readonly mix: readonly ChannelMix[];
-  /**
-   * The gain of the piece in dB, from `pieceGainDb()`: it brings a demo to the loudness of the
-   * others, and it is 0 for a file of the user (design 6.8).
-   */
+  /** In dB, from `pieceGainDb()` (design 6.8). */
   readonly gainDb: number;
 }
 
-/** The progress of the load of the presets of a score (design 2.8, 6.3). */
+/** Design 2.8, 6.3. */
 export interface LoadProgress {
-  /** The preset files that are ready. */
   readonly done: number;
-  /** The preset files that the load fetches: only the presets that the synth does not have. */
+  /** Only the presets that the synth does not have. */
   readonly total: number;
-  /** The bytes of these files that arrived. */
   readonly bytes: number;
-  /** The sum of the sizes of these files, from `sf/index.json`. */
+  /** From `sf/index.json`. */
   readonly totalBytes: number;
 }
 
-/** The function that gets the progress of a load. */
 type ProgressListener = (progress: LoadProgress) => void;
 
 /**
  * The audio interface of the app (design 6.8).
  *
- * The player keeps the last rate, and sends it with each score. The volume is a gain node of the
- * output chain, so it stays the same over loads and failures. After the decode, a load posts its
- * score and its banks in one task. A play, a pause, a seek, or a seat flag before this task acts
- * on the old score, and the new score resets the transport and the flags. At the first load, it
- * has no effect. Such a command after this task acts on the new score, also before `load()`
- * resolves. Each new score starts with all seats audible (design 6.6, 6.8).
+ * The player keeps the last rate, and sends it with each score. The volume stays the same over
+ * loads and failures. After the decode, a load posts its score and its banks in one task: a
+ * command before this task acts on the old score, and a command after it acts on the new score.
+ * Each new score starts with all seats audible (design 6.6, 6.8).
  */
 export interface Player {
   /**
    * Loads the engine on the first call, then the presets of the score. After a failure, the next
-   * call starts a new engine. A later call replaces a pending call, and the promise of the earlier
-   * call rejects with a {@link LoadReplacedError}. The progress starts at 0 when the list of the
-   * preset files is known, and follows the bytes that arrive.
+   * call starts a new engine. A later call rejects a pending call with {@link LoadReplacedError}.
    */
   load(score: PlayerScore, onProgress: ProgressListener): Promise<void>;
   /**
-   * Plays from the start point: the pause point, or 0 at the song end (design 6.5). The song time
-   * starts one count-in before the start point, and the first sound comes at the start point.
-   *
-   * @param countInSec The count-in in song seconds, 0 or more.
+   * Plays from the pause point, or 0 at the song end (design 6.5). `countInSec` is the count-in
+   * in song seconds, 0 or more.
    */
   play(countInSec: number): void;
   pause(): void;
   seek(songSec: number): void;
   setRate(rate: number): void;
-  /**
-   * Sets the volume gain at the end of the output chain, with a short curve (design 6.6, 6.8).
-   *
-   * @param gain The gain, 0 for a mute and 1 for the full level.
-   */
+  /** `gain` is 0 for a mute and 1 for the full level (design 6.6, 6.8). */
   setVolume(gain: number): void;
-  /**
-   * Sets if a seat sounds. The app calculates this value from the mute and solo rules (6.6).
-   *
-   * @param seatIndex The index of the seat in `Score.seats`.
-   * @param audible False to silence the seat.
-   */
+  /** `seatIndex` is in `Score.seats` (design 6.6). */
   setSeatAudible(seatIndex: number, audible: boolean): void;
-  /** Gives the song seconds of the sound that the listener hears now (6.7), smooth between blocks. */
+  /** Gives the song seconds of the sound that the listener hears now (design 6.7). */
   now(): number;
 }
 
-/**
- * The function that gets an audio failure that no pending `load()` reports, for example a render
- * error of the processor during play (design 6.8).
- */
+/** Receives an audio failure that no pending `load()` reports (design 6.8). */
 type ErrorListener = (error: Error) => void;
 
 /** The error of a `load()` that a later `load()` replaced (design 6.8). */
 export class LoadReplacedError extends Error {
-  /** Creates the error. */
   constructor() {
     super('A later load replaced this load.');
     this.name = 'LoadReplacedError';
   }
 }
 
-/** The largest number of decode Workers of an engine. */
 const MAX_DECODE_WORKERS = 4;
 
 /**
- * Gives the number of decode Workers: one for each logical processor after the first, which the
- * page and the audio thread share, and at most {@link MAX_DECODE_WORKERS} (design 6.3).
- *
- * @param processors The logical processors, `navigator.hardwareConcurrency`. 0 if not known.
- * @returns The count, at least 1.
+ * One decode Worker for each logical processor after the first, which the page and the audio
+ * thread share, up to {@link MAX_DECODE_WORKERS} (design 6.3).
  */
 function decodeWorkerCount(processors: number): number {
   return Math.min(MAX_DECODE_WORKERS, Math.max(1, Math.floor(processors || 0) - 1));
 }
 
 /**
- * Splits the preset files over the decode Workers: each file, the largest first, goes to the
- * Worker with the fewest bytes so far. Thus the Workers end at about the same time.
- *
- * @param sizes The size of each file, in bytes.
- * @param workers The number of Workers.
- * @returns The indices of the files of each Worker, in the order of the files. A Worker can get no
- *   file.
+ * Splits preset files over decode Workers, the largest file first to the Worker with the fewest
+ * bytes so far. Gives the file indices of each Worker, in file order.
  */
 function splitDecodes(sizes: readonly number[], workers: number): number[][] {
   const lists: number[][] = Array.from({ length: workers }, () => []);
@@ -148,37 +111,31 @@ function splitDecodes(sizes: readonly number[], workers: number): number[][] {
   return lists.map((list) => list.toSorted((a, b) => a - b));
 }
 
-/** The engine parts that the first `load()` makes. */
 interface Engine {
   readonly node: AudioWorkletNode;
-  /** The decode Workers. */
   readonly workers: readonly Worker[];
   /** The number of scores that the player sent to the engine. The engine counts the same. */
   loads: number;
 }
 
 /**
- * The start of an engine (design 6.3). The Worker and the preset index are ready before the
+ * The start of an engine (design 6.3). The Workers and the preset index are ready before the
  * worklet and the hall impulse response, so that the presets load and decode while these load.
  */
 interface EngineStart {
-  /** The decode Workers. Each one gets requests before its script runs, and keeps them in order. */
+  /** Each Worker gets requests before its script runs, and keeps them in order. */
   readonly workers: readonly Worker[];
-  /** The entries of `sf/index.json`. */
   readonly index: Promise<readonly PresetFileEntry[]>;
-  /** The whole engine, after the worklet module and the hall impulse response load. */
   readonly engine: Promise<Engine>;
 }
 
-/** A preset file that a load decodes. */
 interface BankFile {
-  /** The absolute URL of the SF3 file. It is also the id of its bank. */
+  /** The absolute URL of the SF3 file, which is also the id of its bank. */
   readonly url: string;
-  /** The size of the file, from `sf/index.json`, in bytes. */
+  /** In bytes, from `sf/index.json`. */
   readonly size: number;
 }
 
-/** The resolve and reject functions of a pending promise. */
 interface Pending<T> {
   readonly resolve: (value: T) => void;
   readonly reject: (error: Error) => void;
@@ -189,39 +146,30 @@ export class WorkletPlayer implements Player {
   readonly #context: AudioContext;
   readonly #baseUrl: URL;
   readonly #onError: ErrorListener;
-  /** The nodes after the synth: the gain of the piece, the hall reverb, the mix bus, and the limiter. */
   readonly #output: OutputChain;
-  /** The start of the engine, while it runs or after it succeeds. */
   #engine: EngineStart | undefined;
-  /** The engine that gets the commands, after its start. */
   #live: Engine | undefined;
   #anchors: readonly ClockAnchor[] = [];
   #durationSec = 0;
   #pcmBytes = 0;
   #rate: number | undefined;
   #requestId = 0;
-  /** The URLs of the banks that the synth of the live engine holds for the session (6.3). */
+  /** The URLs of the banks that the synth of the live engine holds for the session (design 6.3). */
   readonly #loadedBanks = new Set<string>();
   /**
-   * The decode of each bank that a load started and that no load sent to the synth yet, by the URL
-   * of its file. A later load waits for the same decode (6.3). A failed decode leaves the map, so
-   * that the next load tries the file again.
+   * The pending decodes by URL, so that a later load waits for the same decode (design 6.3). A
+   * failed decode leaves the map.
    */
   readonly #bankDecodes = new Map<string, Promise<EngineBank>>();
   readonly #decodes = new Map<number, Pending<readonly EngineBank[]>>();
   readonly #progress = new Map<number, (done: number, bytes: number) => void>();
   /** One entry for each `banks` message. The processor answers each one with `ready`, in order. */
   readonly #readyQueue: Pending<void>[] = [];
-  /** The function that rejects the pending load, or undefined with no pending load. */
   #replaceLoad: (() => void) | undefined;
 
   /**
    * Creates the player with a new AudioContext and its output chain (design 6.8). Before a user
-   * gesture, the context starts in the suspended state (design 2.4).
-   *
-   * @param baseUrl The URL of the site root, which holds `sf/`.
-   * @param onError The function that gets an audio failure that no pending `load()` reports.
-   * @param mix The mix preset of the output chain, for the session.
+   * gesture, the context starts suspended (design 2.4). `baseUrl` is the site root with `sf/`.
    */
   constructor(baseUrl: URL, onError: ErrorListener, mix: MixName) {
     this.#context = new AudioContext({ latencyHint: 'interactive' });
@@ -230,12 +178,10 @@ export class WorkletPlayer implements Player {
     this.#output = createOutputChain(this.#context, MIX_BUSES[mix]);
   }
 
-  /** The AudioContext of the player, which the app resumes after a user gesture. */
   get context(): AudioContext {
     return this.#context;
   }
 
-  /** The clock anchors that `now()` uses, the last one at the end. */
   get anchors(): readonly ClockAnchor[] {
     return this.#anchors;
   }
@@ -263,13 +209,6 @@ export class WorkletPlayer implements Player {
     }
   }
 
-  /**
-   * Does the work of {@link load}. Each wait also ends when a later load replaces this one.
-   *
-   * @param score The score.
-   * @param onProgress The progress function of the load.
-   * @param replaced A promise that rejects when a later load replaces this one.
-   */
   async #runLoad(
     score: PlayerScore,
     onProgress: ProgressListener,
@@ -411,11 +350,8 @@ export class WorkletPlayer implements Player {
   }
 
   /**
-   * Starts an engine: the Worker, the fetch of `sf/index.json`, the worklet module, and the hall
-   * impulse response all start at once (design 6.3). A failure of the Worker before the engine
-   * is live fails the start, and a failed start ends its Worker.
-   *
-   * @returns The start of the engine.
+   * Starts the Workers, preset index, worklet module, and hall impulse response at once
+   * (design 6.3). A failed start terminates its Workers.
    */
   #makeEngine(): EngineStart {
     const workers = Array.from(
@@ -468,15 +404,6 @@ export class WorkletPlayer implements Player {
     return { workers, index, engine };
   }
 
-  /**
-   * Makes the worklet node of an engine after the preset index, the worklet module, and the hall
-   * impulse response load, and makes the engine live.
-   *
-   * @param workers The decode Workers of the engine.
-   * @param index The entries of `sf/index.json`.
-   * @param failed A promise that rejects when the Worker fails before the engine is live.
-   * @returns The engine.
-   */
   async #makeNode(
     workers: readonly Worker[],
     index: Promise<readonly PresetFileEntry[]>,
@@ -504,12 +431,7 @@ export class WorkletPlayer implements Player {
     return engine;
   }
 
-  /**
-   * Fetches and decodes the hall impulse response of the mix preset, one time for the player
-   * (design 6.8). When `decodeAudioData()` refuses the FLAC file, the player decodes the WAV file
-   * with the same samples. A failure is a failed start of the engine, so the next load tries
-   * again.
-   */
+  /** Fetches and decodes the hall impulse response one time for the player (design 6.8). */
   async #loadHall(): Promise<void> {
     const convolver = this.#output.convolver;
     if (convolver.buffer) {
@@ -530,15 +452,8 @@ export class WorkletPlayer implements Player {
   }
 
   /**
-   * Gives the banks of the preset files in the order of the files, so that the synth gets the
-   * banks in the same order. A file with a decode of an earlier load waits for that decode, and
-   * the Workers decode only the other files (design 6.3). The progress counts a file of an earlier
-   * decode, with its full size, when its bank is ready.
-   *
-   * @param workers The decode Workers.
-   * @param files The preset files that the synth does not have.
-   * @param onProgress Gets the files that are ready and the bytes that arrived.
-   * @returns The banks.
+   * Decodes `files` in file order, reusing any decode already running from an earlier load
+   * (design 6.3).
    */
   #decodeBanks(
     workers: readonly Worker[],
@@ -581,14 +496,6 @@ export class WorkletPlayer implements Player {
     );
   }
 
-  /**
-   * Starts the decode of the preset files on the decode Workers ({@link splitDecodes}), and adds
-   * the decode of each bank to `#bankDecodes`. A failed decode leaves the map.
-   *
-   * @param workers The decode Workers.
-   * @param files The preset files that no decode has.
-   * @param onProgress Gets the files that are ready and the bytes that arrived, on all Workers.
-   */
   #decodeAll(
     workers: readonly Worker[],
     files: readonly BankFile[],
@@ -673,10 +580,7 @@ export class WorkletPlayer implements Player {
     }
   }
 
-  /**
-   * Ends an engine after a failure (design 6.8). The clock stops at its song time, and the next
-   * load starts a new engine. A pending load gets the error. Else the error listener gets it.
-   */
+  /** Ends an engine after a failure and stops the clock at its song time (design 6.8). */
   #fail(engine: Engine, error: Error): void {
     if (this.#live !== engine) {
       return;

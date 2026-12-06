@@ -28,20 +28,12 @@ const SECOND_PORT: SmfFile = {
   tracks: [[program(0, 0, 0)], [port(1), on(0, 4, 60), off(1, 4, 60)]],
 };
 
-/** An offline harness for a score, and the index of the first seat of each section. */
 interface SeatRun {
   readonly run: OfflineHarness;
   readonly log: SentMessage[];
   seat(section: SectionId): number;
 }
 
-/**
- * Makes an offline harness for the score of a file of one track, and records its messages.
- *
- * @param banks The banks.
- * @param events The events of the track, with ticks from {@link SECOND}.
- * @returns The harness, the message log, and the seat finder.
- */
 function seatRun(banks: readonly EngineBank[], events: readonly SmfEvent[]): SeatRun {
   const score = scoreOf({ tracks: [events] });
   const run = new OfflineHarness(packSynthEvents(score.synthEvents), score.durationSec, banks);
@@ -56,14 +48,6 @@ function seatRun(banks: readonly EngineBank[], events: readonly SmfEvent[]): Sea
   };
 }
 
-/**
- * Makes an offline harness for the score of a file of one track.
- *
- * @param banks The banks.
- * @param events The events of the track, with ticks from {@link SECOND}.
- * @param durationSec The song length. The default is the length of the score.
- * @returns The harness.
- */
 function harness(
   banks: readonly EngineBank[],
   events: readonly SmfEvent[],
@@ -77,28 +61,18 @@ function harness(
   );
 }
 
-/** Gives the synth of an engine, for the channel state. */
 function synthOf(engine: SynthEngine): SpessaSynthProcessor {
   // Element access reaches the TypeScript private synth (docs/agents/code.md, "Visibility").
   return engine['synth'];
 }
 
-/** One message that the engine sent to the synth. */
 interface SentMessage {
-  /** The high nibble of the status byte. */
   readonly kind: number;
-  /** The synth channel. */
   readonly channel: number;
   readonly data1: number;
   readonly data2: number;
 }
 
-/**
- * Records each message that the engine sends to its synth, and passes it on.
- *
- * @param engine The engine.
- * @returns The list that gets the messages, the oldest first.
- */
 function recordMessages(engine: SynthEngine): SentMessage[] {
   const synth = synthOf(engine);
   const send = synth.processMessage;
@@ -113,14 +87,12 @@ function recordMessages(engine: SynthEngine): SentMessage[] {
   return log;
 }
 
-/** Lists the keys of the note ons of a synth channel in a message log. */
 function noteOnKeys(log: readonly SentMessage[], channel: number): number[] {
   return log.flatMap((item) =>
     item.kind === 0x90 && item.data2 > 0 && item.channel === channel ? [item.data1] : [],
   );
 }
 
-/** Lists the keys of the note offs of a synth channel in a message log. */
 function noteOffKeys(log: readonly SentMessage[], channel: number): number[] {
   return log.flatMap((item) =>
     item.channel === channel && (item.kind === 0x80 || (item.kind === 0x90 && item.data2 === 0))
@@ -129,7 +101,6 @@ function noteOffKeys(log: readonly SentMessage[], channel: number): number[] {
   );
 }
 
-/** Counts the voices of a synth channel. */
 function voices(run: OfflineHarness, channel: number): number {
   return synthOf(run.engine).midiChannels[channel]?.voiceCount ?? 0;
 }
@@ -274,10 +245,8 @@ describe('SynthEngine', () => {
   });
 
   describe('count-in (design 6.5)', () => {
-    /** The length of one block at the test sample rate. */
     const BLOCK_SEC = BLOCK_FRAMES / TEST_SAMPLE_RATE;
 
-    /** A violin from the downbeat to 6 s. */
     const VIOLIN: readonly SmfEvent[] = [program(0, 0, 40), on(0, 0, 60), off(6, 0, 60)];
 
     /**
@@ -379,7 +348,6 @@ describe('SynthEngine', () => {
   });
 
   describe('seat audibility (design 6.5, 6.6)', () => {
-    /** A violin on channel 0 and a piano on channel 1, from 0 to 6 s. */
     const VIOLIN_AND_PIANO: readonly SmfEvent[] = [
       program(0, 0, 40),
       program(0, 1, 0),
@@ -516,10 +484,6 @@ describe('SynthEngine', () => {
   });
 
   describe('warm-up at the bank add (spike report, section 8, item 2)', () => {
-    /**
-     * A violin and a piano from the start, and a string ensemble that enters at 2.5 s on the
-     * channel of the violin.
-     */
     const ENTRIES: readonly SmfEvent[] = [
       program(0, 0, 40),
       program(0, 1, 0),
@@ -532,7 +496,6 @@ describe('SynthEngine', () => {
       off(3, 0, 67),
     ];
 
-    /** Makes an engine with the score of {@link ENTRIES}, before the banks. */
     function engineBeforeBanks(anchors: ClockAnchor[] = []): SynthEngine {
       const engine = new SynthEngine(TEST_SAMPLE_RATE, (anchor) => anchors.push(anchor));
       const score = scoreOf({ tracks: [ENTRIES] });
@@ -572,12 +535,6 @@ describe('SynthEngine', () => {
   });
 
   describe('effects (design 6.1)', () => {
-    /**
-     * Plays a violin note after controller events, and sums the energy of the output.
-     *
-     * @param controls The controller events before the note, at the song start.
-     * @returns The sum of the squares of both channels over 2 s.
-     */
     function noteEnergy(controls: readonly SmfEvent[]): number {
       const run = harness(banks, [program(0, 0, 40), ...controls, on(0, 0, 60), off(1, 0, 60)]);
       run.engine.enqueue({ type: 'play', countInSec: 0 });

@@ -1,10 +1,6 @@
 /**
- * Fetches a URL, and refuses a response with an HTTP error status. This module has no imports,
- * so the Worker and the player can share it at a small cost.
- *
- * @param url The URL.
- * @returns The response, with a status of 200 to 299.
- * @throws Error `Cannot load <url>: HTTP <status>.` for another status.
+ * Fetches a URL, and refuses an HTTP error status. This module has no imports, so the Worker and
+ * the player can share it at a small cost.
  */
 export async function fetchOk(url: string | URL): Promise<Response> {
   const response = await fetch(url);
