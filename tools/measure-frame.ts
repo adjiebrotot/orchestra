@@ -1355,15 +1355,20 @@ interface RunRecord {
 }
 
 /**
- * Reads the commit of the working tree and tells if the tree has changes.
+ * Reads the commit of the working tree and tells if the tree has changes. A temporary tree of
+ * `pnpm frame-compare` has no commit, so it gives `none` and no changes.
  *
  * @param root The root of the repository.
  * @returns The commit hash and the flag.
  */
 function treeState(root: string): Pick<RunRecord, 'commit' | 'dirty'> {
   const git = (args: readonly string[]): string =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-  return { commit: git(['rev-parse', 'HEAD']), dirty: git(['status', '--porcelain']) !== '' };
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' }).trim();
+  try {
+    return { commit: git(['rev-parse', 'HEAD']), dirty: git(['status', '--porcelain']) !== '' };
+  } catch {
+    return { commit: 'none', dirty: false };
+  }
 }
 
 /**
