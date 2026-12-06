@@ -7,7 +7,6 @@ import { clamp01, smoothstep } from '../math.ts';
 import { KEY_STRIKE_START, keyPressSec, keyStrike } from './piano-keys.ts';
 import { lastAtOrBefore } from './blend.ts';
 
-/** The number of claws of a paw: the digits 1 (the thumb side) to 5. */
 const DIGIT_COUNT = 5;
 
 /**
@@ -16,12 +15,11 @@ const DIGIT_COUNT = 5;
  * the key, - up. The claw is short (about 3 cm in the app), so the angles stay moderate.
  */
 const DIGIT_MOTION = {
-  /** The bend of a claw on a key at the key bed. */
   press: 20 * MathUtils.DEG2RAD,
   /**
-   * The share of the press of a claw, from the rest bend, that each claw next to it follows. Little
-   * of the motion of a striking finger goes into its neighbors [38], so the share is small: about
-   * 4° at the full press. A claw does not bend past the press by the spill.
+   * The share of the press of a claw that each claw next to it follows. Little of the motion of a
+   * striking finger goes into its neighbors [38], so the share is small: about 4° at the full
+   * press.
    */
   spill: 0.15,
   /** The bend of a claw that plays no note: a little up, so that the pressing claw shows. */
@@ -46,27 +44,21 @@ const DIGIT_MOTION = {
   lift: [14, 12.5, 12.5, 11.6, 12.3].map((deg) => deg * MathUtils.DEG2RAD),
   /** The share that the lift grows from 2 notes/s up to {@link DIGIT_MOTION.fastRate} [39]. */
   liftGrowth: 0.3,
-  /**
-   * The share of the lift of a note of loudness 0. The lift grows to the full lift at loudness
-   * 1, as louder notes fall from a greater height. No source gives the share.
-   */
+  /** The share of the lift of a note of loudness 0. No source gives the share. */
   liftSoft: 0.5,
   /**
    * The turn of a claw through the key dip, in radians: the dip of a white key
-   * (`PIANO.keyDip`) over a claw of about 3 cm. The claw tip meets the key top at the press bend
-   * less this turn.
+   * (`PIANO.keyDip`) over a claw of about 3 cm.
    */
   keyTravel: PIANO.keyDip / 0.03,
   /** The rate of the notes of a hand, in notes/s, at and above which the overlap starts [40]. */
   fastRate: 8,
-  /** The time of the drop from the lift to the key bed at a slow tempo, in seconds. */
   dropSec: 0.08,
   /**
    * The share of the time from the note before at which a fast drop starts: above 1, the claw
    * starts down before the key of the note before reaches the key bed [40].
    */
   fastDrop: 1.2,
-  /** The time of the lift before the drop, in seconds. */
   liftSec: 0.12,
   /**
    * The time from the end of the last press of a claw to its next drop below which the claw does
@@ -92,7 +84,6 @@ interface DigitPresses {
   readonly downs: Float64Array;
   /** The note start: the claw is at the key bed. */
   readonly starts: Float64Array;
-  /** The note end: the claw comes up. */
   readonly ends: Float64Array;
   /** The bend at the start of the drop, in radians: the lift, or less after a short gap. */
   readonly froms: Float64Array;
@@ -106,17 +97,8 @@ export interface DigitTrack {
 }
 
 /**
- * Builds the presses of each claw of a piano paw from its fingering (design 5.3): each key of a
- * hand note is a press of the claw of its finger. The drop takes {@link DIGIT_MOTION.dropSec}, or
- * a share of the time from the note before at {@link DIGIT_MOTION.fastRate} notes/s and faster,
- * so that the claw starts down before the last key reaches the key bed. The lift grows with the
- * rate of the notes and with the loudness ({@link DIGIT_MOTION.liftSoft}), within the largest
- * mean speed of the drop. Each press keeps the press time of its key, so that the claw and the
- * key take the same strike curve ({@link dropBend}).
- *
- * @param notes The notes of the hand, sorted by start.
- * @param fingering The fingering of the hand.
- * @returns The track.
+ * Builds the presses of each claw of a piano paw from its fingering (design 5.3). `notes` is
+ * sorted by start.
  */
 export function buildDigitTrack(notes: readonly HandNote[], fingering: PianoFingering): DigitTrack {
   const m = DIGIT_MOTION;
@@ -160,7 +142,6 @@ export function buildDigitTrack(notes: readonly HandNote[], fingering: PianoFing
   return {
     digits: rows.map((row) => {
       const presses = row.toSorted((a, b) => a[0] - b[0]);
-      // After a short gap, the claw lifts less, and after no gap, it stays down.
       const froms = Float64Array.from(presses, (p, k) => {
         const gap = p[0] - (presses[k - 1]?.[2] ?? Number.NEGATIVE_INFINITY);
         const share = MathUtils.clamp((gap - m.stayDownSec) / (m.liftSec - m.stayDownSec), 0, 1);
@@ -178,19 +159,9 @@ export function buildDigitTrack(notes: readonly HandNote[], fingering: PianoFing
 }
 
 /**
- * Gives the bend of a claw in its drop to the key bed (design 5.3): one strike curve, so that the
- * claw and its key reach the key bottom together at their full speed. The claw eases out of its
- * lift and meets the key top ({@link DIGIT_MOTION.keyTravel} above the press) with the speed at
- * which the key starts ({@link KEY_STRIKE_START}). For the press time of the key, it follows the
- * key on its strike curve ({@link keyStrike}). A claw that starts on the key top or lower, or a
- * drop with only the press time, takes the strike curve for the whole drop.
- *
- * @param from The bend at the start of the drop, in radians.
- * @param down The start of the drop.
- * @param start The note start: the claw is at the key bed.
- * @param keySec The press time of the key, in seconds.
- * @param time The song time, from `down` to `start`.
- * @returns The bend, in radians.
+ * Gives the bend of a claw in its drop to the key bed, in radians (design 5.3): one strike curve,
+ * so that the claw and its key reach the key bottom together at their full speed. `from` is in
+ * radians, `keySec` is in seconds, and `time` is from `down` to `start`.
  */
 function dropBend(from: number, down: number, start: number, keySec: number, time: number): number {
   const m = DIGIT_MOTION;
@@ -214,29 +185,11 @@ function dropBend(from: number, down: number, start: number, keySec: number, tim
   return from + (top - from) * y * y * (3 - 2 * y + speed * (y - 1));
 }
 
-/**
- * Gives the eased share of the way from one time to another, from 0 to 1.
- *
- * @param from The start time.
- * @param to The end time.
- * @param time The time.
- * @returns The share.
- */
 function ramp(from: number, to: number, time: number): number {
   return to > from ? smoothstep((time - from) / (to - from)) : 1;
 }
 
-/**
- * Gives the bend of one claw at a song time (design 5.3). The claw drops from its lift to the key
- * bed at the note start on the strike curve of its key ({@link dropBend}), and stays down until
- * the note end, then comes back to the rest bend. Before
- * its next press, it lifts over {@link DIGIT_MOTION.liftSec}, but not before the end of its last
- * press. A claw with no press near the time keeps the rest bend.
- *
- * @param presses The presses of the claw.
- * @param time The song time.
- * @returns The bend, in radians.
- */
+/** Gives the bend of one claw at a song time, in radians (design 5.3). */
 function digitBendAt(presses: DigitPresses, time: number): number {
   const m = DIGIT_MOTION;
   const i = lastAtOrBefore(presses.downs, time);
@@ -268,17 +221,9 @@ function digitBendAt(presses: DigitPresses, time: number): number {
 }
 
 /**
- * Writes the bends of the five claws of a paw at a song time (design 5.3): only from the track, the
- * time, and the weight, so a seek or a speed change is correct. Between the rest pose and the
- * play, the bend blends to the bend of the play. The lap bend is gone at the weight
- * {@link DIGIT_MOTION.lapFade}.
- *
- * @param track The presses of the claws of the paw.
- * @param time The song time.
- * @param weight The weight of the playing pose: 0 is the rest pose, with the bend
- *   {@link DIGIT_MOTION.lap}.
- * @param out The bends of both paws, the left paw first.
- * @param offset The index of the first claw of the paw in `out`: 0 or 5.
+ * Writes the bends of the five claws of a paw at a song time, in radians (design 5.3). `weight` is
+ * the weight of the playing pose (0 is the rest pose). `out` holds the bends of both paws, the
+ * left paw first, at `offset` 0 or 5.
  */
 export function digitBendsAt(
   track: DigitTrack,
@@ -293,7 +238,6 @@ export function digitBendsAt(
     ownBends[k] = presses ? digitBendAt(presses, time) : 0;
   }
   for (let k = 0; k < DIGIT_COUNT; k++) {
-    // Each claw follows a part of the press of the claws next to it, as the tendons join them.
     const own = ownBends[k] ?? 0;
     const spill = m.spill * (pressOf(k - 1) + pressOf(k + 1));
     const play = Math.min(Math.max(own, m.press), own + spill);
@@ -301,12 +245,6 @@ export function digitBendsAt(
   }
 }
 
-/**
- * Gives the press of one claw past the rest bend, from {@link ownBends}.
- *
- * @param k The index of the claw, or an index out of the paw for no claw.
- * @returns The press, in radians: 0 or more.
- */
 function pressOf(k: number): number {
   return Math.max(0, (ownBends[k] ?? DIGIT_MOTION.rest) - DIGIT_MOTION.rest);
 }

@@ -14,10 +14,7 @@ import { armBindOf, createArmPose, solveArm } from './ik.ts';
 import type { ArmBind } from './ik.ts';
 import { smoothstep } from '../math.ts';
 
-/**
- * The time of one press or one release of the damper pedal, in seconds. A pianist changes the
- * pedal in a short move of the ankle (design 5.3).
- */
+/** The time of one press or one release of the damper pedal, in seconds (design 5.3). */
 const PEDAL_SEC = 0.1;
 
 /**
@@ -29,25 +26,17 @@ const BALL_SHARE = 0.64;
 /** The height above the lowest point of the foot that still counts as the sole, in meters. */
 const SOLE = 0.015;
 
-/** The gap between the foot and the sostenuto pedal, in meters. */
+/** In meters. */
 const SOSTENUTO_GAP = 0.01;
 
 /** The distance of the ball of the foot behind the tip of the pedal, in meters. */
 const TIP_INSET = 0.01;
 
-/** The sustain pedal of a pianist, with the level at each change for the stateless ramp. */
 export interface PedalMotion extends PedalTrack {
-  /** The level of the pedal at each change, where the ramp of the change starts. */
+  /** The level of the pedal at each change, where the stateless ramp of the change starts. */
   readonly from: Float32Array;
 }
 
-/**
- * Makes the motion of the damper pedal from the sustain pedal of a seat. Each change ramps the
- * pedal in {@link PEDAL_SEC} from the level that the change finds.
- *
- * @param track The changes of the sustain pedal of the seat.
- * @returns The motion.
- */
 export function pedalMotion(track: PedalTrack): PedalMotion {
   const from = new Float32Array(track.times.length);
   for (let i = 1; i < from.length; i++) {
@@ -56,28 +45,13 @@ export function pedalMotion(track: PedalTrack): PedalMotion {
   return { ...track, from };
 }
 
-/**
- * Gives the level of the pedal in the ramp of one change.
- *
- * @param track The changes.
- * @param from The level at each change.
- * @param i The index of the change.
- * @param time The song time, at or after the change.
- * @returns The level, from 0 (up) to 1 (down).
- */
 function rampLevel(track: PedalTrack, from: Float32Array, i: number, time: number): number {
   const start = from[i] ?? 0;
   const end = track.down[i] ?? 0;
   return start + (end - start) * smoothstep((time - (track.times[i] ?? 0)) / PEDAL_SEC);
 }
 
-/**
- * Gives the level of the damper pedal at a song time: a pure function of the motion and the time.
- *
- * @param motion The motion of the pedal.
- * @param time The song time of the note layer, in seconds.
- * @returns The level, from 0 (up) to 1 (down).
- */
+/** Gives the level of the damper pedal at `time` in seconds, from 0 (up) to 1 (down). */
 export function pedalLevelAt(motion: PedalMotion, time: number): number {
   const i = lastAtOrBefore(motion.times, time);
   return i < 0 ? 0 : rampLevel(motion, motion.from, i, time);
@@ -102,7 +76,6 @@ export interface PedalFoot {
   readonly travel: number;
 }
 
-/** The bones of the right leg. */
 const LEG = {
   thigh: boneIndex('thighR'),
   shin: boneIndex('shinR'),
@@ -110,13 +83,9 @@ const LEG = {
 } as const;
 
 /**
- * Finds the right leg of a pianist and the place of its foot on the damper pedal (design 5.3).
- * The heel stays on the floor, and the ball of the foot lies on the pedal, as a pianist pedals.
- * A wide foot keeps its inner edge right of the sostenuto pedal, so that only the damper pedal
- * lies under it.
- *
- * @param model A player with the piano.
- * @returns The foot, or `null` for a body with no corner on the right foot.
+ * Finds the right leg of a pianist and the place of its foot on the damper pedal (design 5.3), or
+ * `null` for a body with no corner on the right foot. A wide foot keeps its inner edge right of
+ * the sostenuto pedal, so that only the damper pedal lies under it.
  */
 export function pedalFoot(model: PlayerModel): PedalFoot | null {
   const { positions, bones } = model.mesh;
@@ -171,17 +140,10 @@ const footTurn = new Quaternion();
 const local = new Quaternion();
 
 /**
- * Puts the right foot of a pianist on the damper pedal and writes the local rotations of the
- * thigh, the shin, and the foot (design 5.3). The heel stays on the floor, the foot turns up
- * around it, and the ball of the foot lies on the top of the pedal. In the first half of the
- * lift, the foot turns up in its bind place. In the second half, it moves onto the pedal, so that
- * the sole comes down on the pedal from above and does not go through its edge.
- *
- * @param foot The foot.
- * @param level The level of the pedal, from 0 (up) to 1 (down).
- * @param weight The eased weight of the playing pose.
- * @param rotations The rotations of the pose to write.
- * @returns The drop of the damper pedal, in meters.
+ * Puts the right foot of a pianist on the damper pedal, writes the leg rotations, and returns the
+ * drop of the pedal in meters (design 5.3). `level` is from 0 (up) to 1 (down). In the first half
+ * of the lift, the foot turns up in its bind place. In the second half, it moves onto the pedal,
+ * so that the sole comes down on the pedal from above and does not go through its edge.
  */
 export function posePedalFoot(
   foot: PedalFoot,

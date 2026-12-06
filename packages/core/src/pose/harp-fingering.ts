@@ -46,18 +46,13 @@ export const HARP_FINGERING = {
   pluckSec: 0.08,
   /** The largest share of the gap to the next note of the hand that a pluck takes. */
   pluckShare: 0.3,
-  /**
-   * The time in which a finger opens again for its next pluck, after the place of its group, in
-   * seconds.
-   */
+  /** The time in which a finger opens again for its next pluck, after the place of its group. */
   openSec: 0.12,
 } as const;
 
 /**
- * The fingering of one harp hand (design 5.3): a finger, a pluck time, and a close time for each
- * fingered note, and a group and a crossing flag for each note of the hand. A digit pose reads it:
- * finger 1 (the thumb) closes on its own, and fingers 2 to 4 close as one group
- * ({@link fingerClosesAt}).
+ * The fingering of one harp hand (design 5.3). Finger 1 (the thumb) closes on its own, and
+ * fingers 2 to 4 close as one group ({@link fingerClosesAt}).
  */
 export interface HarpFingering {
   /**
@@ -102,34 +97,26 @@ export interface HarpFingering {
   readonly groupHigh: Uint8Array;
 }
 
-/** One group of notes of one hand while the plan builds it. */
 interface GroupDraft {
   /** The first note of the hand in the group. */
   readonly from: number;
   /** The strings of the group, sorted up, each one time. */
   strings: number[];
-  /** The MIDI key of each string of the group. */
   readonly keyOf: Map<number, number>;
   /** The start of the last note of the group. */
   last: number;
 }
 
-/** The strings of one note of a hand. */
 interface NoteStrings {
   /** The strings, sorted up, each one time. */
   readonly strings: number[];
-  /** The MIDI key of each string. */
   readonly keyOf: Map<number, number>;
 }
 
 /**
- * Gives the strings that one note of a hand plays: the string of each key (`harpString()`), each
- * string one time, at most {@link HARP_FINGERING.fingers} of them. A chord with more strings keeps
- * its lowest and its highest string and the inner strings nearest to an even spread. The sound
- * keeps each note.
- *
- * @param keys The keys of the note, sorted up.
- * @returns The strings, sorted up, and the key of each string.
+ * Gives the strings of `keys` (sorted up), each string one time, at most
+ * {@link HARP_FINGERING.fingers} of them. A chord with more strings keeps its lowest and its
+ * highest string and the inner strings nearest to an even spread. The sound keeps each note.
  */
 function noteStrings(keys: readonly number[]): NoteStrings {
   const keyOf = new Map<number, number>();
@@ -152,13 +139,9 @@ function noteStrings(keys: readonly number[]): NoteStrings {
 }
 
 /**
- * Gives the fingers of the strings of one position, from the lowest string (section 7.4): the
- * thumb on the highest string, and the next fingers down from it. With fewer than four strings,
- * a wide gap at the bottom takes a finger further from the thumb, as the hand opens: finger 4 for
- * a gap of a fifth or more under three strings, and finger 3 or 4 under two strings.
- *
- * @param strings The strings of the position, sorted up.
- * @returns The finger of each string.
+ * Gives the finger of each string of a sorted position (section 7.4): the thumb on the highest
+ * string, and the next fingers down from it. With fewer than four strings, a wide gap at the
+ * bottom takes a finger further from the thumb, as the hand opens.
  */
 function positionFingers(strings: readonly number[]): number[] {
   const count = strings.length;
@@ -173,17 +156,7 @@ function positionFingers(strings: readonly number[]): number[] {
   return fingers;
 }
 
-/**
- * Tells if a note joins the group of the notes before it (section 7.4): the strings of the group
- * and of the note stay within {@link HARP_FINGERING.fingers} strings and the span of a tenth, and
- * the note starts less than {@link HARP_FINGERING.groupGapSec} after the last note of the group.
- * Thus a scale goes in groups of four: 4321 up and 1234 down.
- *
- * @param group The group.
- * @param strings The strings of the note.
- * @param start The start of the note.
- * @returns True if the note joins the group.
- */
+/** Tells if a note joins `group` (section 7.4), so a scale goes in groups of four: 4321 up and 1234 down. */
 function joins(group: GroupDraft, strings: readonly number[], start: number): boolean {
   const all = new Set([...group.strings, ...strings]);
   const low = Math.min(...all);
@@ -196,13 +169,9 @@ function joins(group: GroupDraft, strings: readonly number[], start: number): bo
 }
 
 /**
- * Plans the fingering of one harp hand (design 5.3, `docs/reference/harp-technique.md` section 7):
- * the notes go into groups, one position of the hand each, and each string of a group gets the
- * finger of its place in the position ({@link positionFingers}). A pure function of the notes.
- *
- * @param notes The notes of the hand, sorted by start.
- * @returns The fingering, with each pluck at its note start. {@link planHarpFingerings} rolls the
- *   chords.
+ * Plans the fingering of one harp hand from `notes`, sorted by start (design 5.3,
+ * `docs/reference/harp-technique.md` section 7). Each pluck is at its note start;
+ * {@link planHarpFingerings} rolls the chords.
  */
 function planHand(notes: readonly HandNote[]): HarpFingering {
   const f = HARP_FINGERING;
@@ -289,16 +258,8 @@ function planHand(notes: readonly HandNote[]): HarpFingering {
 }
 
 /**
- * Finds the crossing at the first note of a group (section 7.4): a run that goes on up past the
- * thumb passes finger 4 under it, and a run that goes on down past finger 4 crosses the thumb over
- * it. The run goes on when the first note of the group is near the last note before it in time
- * and in strings, in the direction of the last two notes.
- *
- * @param notes The notes of the hand.
- * @param parts The strings of each note.
- * @param i The first note of the group.
- * @param before The strings of the group before, sorted up.
- * @returns +1 up, -1 down, or 0.
+ * Finds the crossing at the first note `i` of a group (section 7.4): +1 when finger 4 passes under
+ * the thumb to go on up, -1 when the thumb crosses over finger 4 to go on down, or 0.
  */
 function crossingOf(
   notes: readonly HandNote[],
@@ -329,14 +290,9 @@ function crossingOf(
 }
 
 /**
- * Rolls the chords of both hands of a harp player (section 7.4): at each start with at least
- * {@link HARP_FINGERING.rollFrom} strings of both hands, the fingers pluck from the lowest string
- * to the highest, with the last pluck on the start. A chord of two strings, such as an octave,
- * does not roll. The roll ends no earlier than the end of the pluck before in either hand, so that
- * it stays short in a fast passage. The sound keeps one start.
- *
- * @param hands The fingering of the left and of the right hand. The call moves their plucks and
- *   closes.
+ * Rolls the chords of both hands by moving their `plucks` and `closes` (section 7.4): the fingers
+ * pluck from the lowest string to the highest, with the last pluck on the start. The sound keeps
+ * one start.
  */
 function rollChords(hands: readonly HarpFingering[]): void {
   const f = HARP_FINGERING;
@@ -356,7 +312,6 @@ function rollChords(hands: readonly HarpFingering[]): void {
     const sorted = list.toSorted(
       (a, b) => (a.hand.strings[a.index] ?? 0) - (b.hand.strings[b.index] ?? 0),
     );
-    // The latest end of a pluck before the start, of either hand.
     let free = -Infinity;
     for (const close of allPlucks) {
       if (close < start - 1e-9 && close > free) {
@@ -375,13 +330,7 @@ function rollChords(hands: readonly HarpFingering[]): void {
 
 /**
  * Plans the fingering of both hands of a harp player (design 5.3,
- * `docs/reference/harp-technique.md` section 7): the groups and the fingers of each hand, the
- * crossings of the runs, the place times of the groups, and the rolls of the chords. A pure
- * function of the notes of the hands.
- *
- * @param left The notes of the left hand, sorted by start.
- * @param right The notes of the right hand, sorted by start.
- * @returns The fingering of the left and of the right hand.
+ * `docs/reference/harp-technique.md` section 7). `left` and `right` are sorted by start.
  */
 export function planHarpFingerings(
   left: readonly HandNote[],
@@ -395,13 +344,8 @@ export function planHarpFingerings(
 }
 
 /**
- * Gives the place time of each group of a hand (section 7.2): the end of the pluck of the last
- * fingered note of the group before, as a harpist places at once after the pluck before, and at
- * the latest the first pluck of the group. The first group places
- * {@link HARP_FINGERING.openSec} before its first pluck. The times do not go down.
- *
- * @param fingering The fingering of the hand. The call writes its place times.
- * @param notes The notes of the hand.
+ * Writes the place time of each group into `fingering.places` (section 7.2): a harpist places at
+ * once after the pluck before. The times do not go down.
  */
 function placeGroups(fingering: HarpFingering, notes: readonly HandNote[]): void {
   const { first, groupFirst, places, plucks, closes } = fingering;
@@ -427,22 +371,14 @@ function placeGroups(fingering: HarpFingering, notes: readonly HandNote[]): void
 
 /** The close of the fingers of one harp hand at one time, from 0 (open) to 1 (closed). */
 export interface FingerCloses {
-  /** The close of the thumb (finger 1). */
   thumb: number;
   /** The close of fingers 2 to 4, which close as one group. */
   fingers: number;
 }
 
 /**
- * Calculates the close of the thumb and of fingers 2 to 4 of a harp hand at a song time (design
- * 5.3): a pure function of the fingering and the time. A finger closes into the palm from its
- * pluck to its close time, and opens again in {@link HARP_FINGERING.openSec} when the next group
- * places. Fingers 2 to 4 close as one group: the group follows the last pluck of those fingers in
- * the group of the hand, so it stays open until the last of them has plucked.
- *
- * @param fingering The fingering of the hand.
- * @param time The song time of the note layer.
- * @param out The closes to write.
+ * Writes the close of the thumb and of fingers 2 to 4 into `out` at `time` (design 5.3). Fingers
+ * 2 to 4 close as one group after the last pluck of those fingers in the group.
  */
 export function fingerClosesAt(fingering: HarpFingering, time: number, out: FingerCloses): void {
   const group = lastAtOrBefore(fingering.places, time);
@@ -465,21 +401,13 @@ export function fingerClosesAt(fingering: HarpFingering, time: number, out: Fing
 }
 
 /**
- * Calculates the close of the thumb, or of fingers 2 to 4, in one group of a hand at a song time.
- * The thumb follows its last pluck. Fingers 2 to 4 close only at the last pluck of any of them in
- * the group.
- *
- * @param fingering The fingering of the hand.
- * @param group The group.
- * @param thumb True for the thumb, false for fingers 2 to 4.
- * @param time The song time.
- * @returns The close, from 0 (open) to 1 (closed).
+ * Gives the close from 0 (open) to 1 (closed) in one group: the thumb (`thumb` is true) follows
+ * its last pluck, and fingers 2 to 4 close only at the last pluck of any of them in the group.
  */
 function groupClose(fingering: HarpFingering, group: number, thumb: boolean, time: number): number {
   const { first, groupFirst, plucks, closes, fingers } = fingering;
   const from = first[groupFirst[group] ?? 0] ?? 0;
   const to = first[groupFirst[group + 1] ?? 0] ?? from;
-  // The last pluck of the part in the group, and the last pluck of the part up to the time.
   let last = -1;
   let played = -1;
   for (let j = from; j < to; j++) {
@@ -502,23 +430,16 @@ function groupClose(fingering: HarpFingering, group: number, thumb: boolean, tim
   return smoothstep((time - pluck) / Math.max(1e-6, (closes[at] ?? pluck) - pluck));
 }
 
-/** The note data of one harp hand that {@link notePlucks} reads. */
 interface PluckedHand {
   /** The start of each note of the hand, sorted. */
   readonly starts: Float64Array;
-  /** The fingering of the hand, or `null` for none. */
   readonly fingering: HarpFingering | null;
 }
 
 /**
- * Gives the pluck time of each note of a harp player (design 5.3): the note start, or the earlier
- * pluck of its finger in a rolled chord. The string of the note swings from this time, so the
- * strings of a rolled chord start to swing from the lowest to the highest. The sound keeps the
+ * Gives the pluck time of each note in song seconds (design 5.3): the note start, or the earlier
+ * pluck of its finger in a rolled chord so its string swings with the roll. The sound keeps the
  * note start.
- *
- * @param notes The notes of the player, sorted by start.
- * @param hands The note data of the two hands.
- * @returns The pluck time of each note, in song seconds.
  */
 export function notePlucks(
   notes: readonly PlayerNote[],

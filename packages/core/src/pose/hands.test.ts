@@ -37,10 +37,6 @@ import type { Transport } from './types.ts';
 const PIANO_KEYS = [36, 72, 31, 98, 43, 79, 50, 73] as const;
 const HARP_KEYS = [24, 103, 36, 84, 47, 72, 55, 64] as const;
 
-/**
- * The piano and the harp at 120 BPM: single notes of the two hands in turn, then a chord of two
- * hands.
- */
 const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
@@ -57,7 +53,6 @@ const FILE: SmfFile = {
   ],
 };
 
-/** The place of the palm over a key (design 5.3), in head heights, in the instrument axes. */
 const PALM_OFFSETS = {
   piano: { L: HANDS_HOLDS.piano.palmL, R: HANDS_HOLDS.piano.palmR },
   harp: { L: HANDS_HOLDS.harp.palmL, R: HANDS_HOLDS.harp.palmR },
@@ -76,7 +71,6 @@ function layerOf(player: ScenePlayer<HandsInstrument>): HandsLayer {
   return layer;
 }
 
-/** Gives the place of the palm of a hand for the middle of two keys, in the model axes. */
 function expectedPalm(
   player: ScenePlayer<HandsInstrument>,
   side: 'L' | 'R',
@@ -103,7 +97,6 @@ function palmOf(posed: PosedSkeleton, side: 'L' | 'R'): Vector3 {
   );
 }
 
-/** The time at which a hand of a player is on the keys or the string of a note. */
 function onKeysAt(player: ScenePlayer<HandsInstrument>, start: number): number {
   const offset = scene.plan.players[player.index]?.timeOffset ?? 0;
   // A piano hand is down on the keys after the note start. A harp hand rests on its string
@@ -176,8 +169,7 @@ describe('poseHands (design 5.3, 4.7)', () => {
     }
     const layer = layerOf(piano);
     const offset = scene.plan.players[piano.index]?.timeOffset ?? 0;
-    // The left hand moves from C2 to G1 in the 0.15 s before 1 s, and the palm takes the lift of
-    // its hand state, before the wrist kick of the note starts.
+    // This time is before the wrist kick of the note starts.
     const time = 1 - HAND_MOTION.moveSec / 2;
     const middle = posedAt(scene, piano, time + offset);
     const state = createHandState();
@@ -206,7 +198,6 @@ describe('poseHands (design 5.3, 4.7)', () => {
     const pull = away.dot(right);
     expect(pull).toBeCloseTo(0.025 * (layer.right.gestures[0] ?? 0), 4);
     expect(away.addScaledVector(right, -pull).length()).toBeLessThan(1e-4);
-    // The fingers curl 15° on the string, and 60° after the pluck.
     const curl = (t: number): number => {
       const pose = poseAt(scene.plan, t + offset, 10, PLAYING, allAudible(scene.score)).players[
         harp.index
@@ -228,21 +219,15 @@ describe('poseHands (design 5.3, 4.7)', () => {
         );
         const knee = posed.frames[boneIndex(`shin${side}`)]?.position ?? new Vector3();
         if (player.instrument === 'harp') {
-          // The arms of the harpist hang at the sides, and the paws stand beside the knees.
           expect(Math.abs(palm.x), label).toBeGreaterThan(Math.abs(knee.x));
         } else if (player.model.bodyRig) {
-          // The skin of a body blends the thighs into the hips and the belly, and the
-          // body is one closed shell with the arms. The paw of the round polar bear rests on
-          // the low front of the belly over its thigh, as the hands of a pianist rest in the lap
-          // before a performance. It touches the lap, and the test of the pianist clearance
-          // keeps it and the forearm out of the body (`test-pianist-clearance.ts`). The palm is
-          // nearer to the middle line than the knee.
+          // The skin of a body blends the thighs into the hips and the belly, so the lap includes
+          // them.
           const paw = posedPart(posed, [`hand${side}`, `fingers${side}`]);
           const lap = posedPart(posed, ['hips', 'spine', `thigh${side}`, `shin${side}`]);
           expect(partDistance(paw, lap, 0.5 * h), label).toBeLessThanOrEqual(0.015);
           expect(Math.abs(palm.x), label).toBeLessThan(Math.abs(knee.x));
         } else {
-          // The palm is on the thigh.
           const gap = signedDistance(posedPart(posed, [`thigh${side}`]), palm) / h;
           expect(gap, label).toBeGreaterThan(0);
           expect(gap, label).toBeLessThan(0.2);
@@ -254,7 +239,6 @@ describe('poseHands (design 5.3, 4.7)', () => {
         const wrist = posed.frames[boneIndex(`hand${side}`)]?.position ?? new Vector3();
         const angle = shoulder.clone().sub(elbow).angleTo(wrist.clone().sub(elbow));
         expect(angle * MathUtils.RAD2DEG, label).toBeLessThan(150);
-        // The hand stays out of the instrument.
         const instrument = posedPart(posed, ['instrument']);
         for (const bone of [`hand${side}`, `fingers${side}`] as const) {
           const distance = partDistance(posedPart(posed, [bone]), instrument, 0.01);
@@ -286,9 +270,6 @@ describe('poseHands (design 5.3, 4.7)', () => {
     if (!piano) {
       throw new Error('The test file has a piano.');
     }
-    // A pianist sits tall before a performance, with the hands in the lap. The trunk leans a
-    // little toward the piano, and less than while it plays. The lean is the angle of the line
-    // from the hips joint to the neck joint from the vertical, forward to -z.
     const lean = (transport: Transport): number => {
       const posed = posedAt(scene, piano, 1.2, 10, transport);
       const hips = posed.frames[boneIndex('hips')]?.position ?? new Vector3();
@@ -305,8 +286,6 @@ describe('poseHands (design 5.3, 4.7)', () => {
     if (!piano) {
       throw new Error('The test file has a piano.');
     }
-    // The paws rest in the lap, away from the keys. Paws that hang near the case look as if the
-    // bear holds them up at the keys before a first chord.
     const posed = posedAt(scene, piano, 1.2, 10, NOT_STARTED);
     const { surface } = pianoCase(posed);
     for (const side of ['L', 'R'] as const) {
@@ -320,8 +299,6 @@ describe('poseHands (design 5.3, 4.7)', () => {
     if (!piano) {
       throw new Error('The test file has a piano.');
     }
-    // The head lifts against the lean of the trunk, so that the face shows over the lid and the
-    // gaze is level, as a pianist sits with the head up before a performance.
     const posed = posedAt(scene, piano, 1.2, 10, NOT_STARTED);
     const head = posed.frames[boneIndex('head')]?.rotation ?? new Quaternion();
     const forward = new Vector3(0, 0, -1).applyQuaternion(head);
@@ -330,7 +307,6 @@ describe('poseHands (design 5.3, 4.7)', () => {
 });
 
 describe('the reach of the hands (design 5.3)', () => {
-  /** Gives the palm error and the reach of a hand that plays one key. */
   function reachOf(instrument: HandsInstrument, side: 'L' | 'R', key: number) {
     const player = players.find((p) => p.instrument === instrument);
     if (!player) {

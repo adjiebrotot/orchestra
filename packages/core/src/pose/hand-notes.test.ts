@@ -11,7 +11,6 @@ import {
 } from './hand-notes.ts';
 import type { HandAction, HandNote, HandState, HandTrack } from './hand-notes.ts';
 
-/** Makes a note of player 0 of seat 0. */
 function n(startSec: number, pitch: number, endSec = startSec + 0.4): PlayerNote {
   return {
     seatIndex: 0,
@@ -25,7 +24,6 @@ function n(startSec: number, pitch: number, endSec = startSec + 0.4): PlayerNote
   };
 }
 
-/** Splits notes with the loudness 0.5, and gives the keys of each hand. */
 function keysOf(notes: readonly PlayerNote[]): [string[], string[]] {
   const [left, right] = splitHands(
     notes,
@@ -35,7 +33,6 @@ function keysOf(notes: readonly PlayerNote[]): [string[], string[]] {
   return [left.map(show), right.map(show)];
 }
 
-/** Places the palm of a key range at x = the middle key / 100. */
 const pointOf = (low: number, high: number): Vec3 => [(low + high) / 200, 0.7, 0];
 
 function track(action: HandAction, starts: readonly number[], keys: readonly number[]): HandTrack {
@@ -120,7 +117,6 @@ describe('handStateAt (design 5.3)', () => {
     // A move of 0.12 m lifts 0.03 m at a gesture size of 1, at 2/3 of the move.
     expect(stateAt(t, 1 - HAND_MOTION.moveSec / 3).lift).toBeCloseTo(HAND_MOTION.lift, 9);
     expect(middle.lift).toBeLessThan(HAND_MOTION.lift);
-    // Just before the note, the hand comes down fast. At the note, it is on the keys.
     expect(stateAt(t, 0.999).lift).toBeGreaterThan(0.0005);
     expect(stateAt(t, 1).lift).toBe(0);
     expect(stateAt(t, 1).point[0]).toBeCloseTo(0.6, 9);
@@ -155,7 +151,6 @@ describe('handStateAt (design 5.3)', () => {
     );
     expect(stateAt(t, 1.5).pull).toBeCloseTo(HAND_MOTION.pull, 9);
     expect(stateAt(t, 1.5).closed).toBe(1);
-    // The hand comes back to the strings for the next note, and rests on its string.
     const next = stateAt(t, 2 - HAND_MOTION.restSec);
     expect(next.pull).toBe(0);
     expect(next.closed).toBe(0);

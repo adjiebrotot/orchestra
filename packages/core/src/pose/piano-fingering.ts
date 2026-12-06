@@ -1,9 +1,8 @@
 import { PIANO, PIANO_SCALE, isBlack, pianoKeyPosition } from '../models/instruments/piano.ts';
 import type { Steps } from '../score/steps.ts';
 
-/** The keys and the times of one note of one hand that the fingering plan reads (design 5.3). */
 interface FingeringNote {
-  /** The start of the note, in song seconds. */
+  /** In song seconds. */
   readonly start: number;
   /** The latest end of the keys of the note, in song seconds. */
   readonly end: number;
@@ -17,9 +16,8 @@ interface FingeringNote {
   readonly shift?: number;
 }
 
-/** The size and the claws of the paw that plays the fingering (design 5.3). */
 interface PianoPaw {
-  /** The size of the hand, as a part of a human hand: the spans of the table scale with it. */
+  /** The size of the hand, as a part of a human hand. */
   readonly spanScale: number;
   /** The distance between the tips of two claws in a row, in white keys. */
   readonly clawPitch: number;
@@ -33,18 +31,14 @@ interface PianoPaw {
  */
 export const POLAR_BEAR_PAW: PianoPaw = { spanScale: 0.85, clawPitch: 0.87 };
 
-/** The width of one white key of the piano, in meters. */
+/** In meters. */
 const WHITE_KEY = (PIANO.keyboardWidth / 52) * PIANO_SCALE;
 
 /**
- * Gives the place of the tip of a claw along the keys, from the tip of claw 3 (design 5.3). The
- * palm faces down, so the thumb of the right paw lies toward the low keys, and the thumb of the
- * left paw toward the high keys.
- *
- * @param finger The finger: 1 (the thumb) to 5.
- * @param side The hand.
- * @param paw The paw.
- * @returns The offset along the keys, in meters: positive toward the high keys.
+ * Gives the offset of the tip of a claw along the keys from the tip of claw 3, in meters, positive
+ * toward the high keys (design 5.3). `finger` is 1 (the thumb) to 5. The palm faces down, so the
+ * thumb of the right paw lies toward the low keys, and the thumb of the left paw toward the high
+ * keys.
  */
 export function clawOffset(finger: number, side: 'L' | 'R', paw: PianoPaw): number {
   return (side === 'R' ? finger - 3 : 3 - finger) * paw.clawPitch * WHITE_KEY;
@@ -104,10 +98,7 @@ const PIANO_FINGERING_COSTS = {
   passLevel: 1,
   /** Rule 12: the points of a finger on a white key below the thumb on a black key in a pass. */
   passUnderBlack: 3,
-  /**
-   * The points of a move of the whole hand between two notes that are not legato, plus
-   * {@link PIANO_FINGERING_COSTS.jumpSemitone} for each semitone of the move of the hand center.
-   */
+  /** The points of a move of the whole hand between two notes that are not legato. */
   jump: 4,
   /** The points for each semitone of the move of the hand center in a jump. */
   jumpSemitone: 1,
@@ -161,22 +152,16 @@ const PIANO_SPANS = [
  */
 const FINGER_OFFSETS = [0, -4, -2, 0, 1, 3] as const;
 
-/** The number of hand notes in one step of {@link planFingeringSteps}. */
 const NOTES_PER_STEP = 200;
 
-/** The limits of the spans of each ordered pair of fingers, after the span scale. */
 interface SpanLimits {
   /** MinPrac, MinComf, MinRel, MaxRel, MaxComf, and MaxPrac of the pair (a, b) at 6 * (6 a + b). */
   readonly values: Int32Array;
 }
 
 /**
- * Scales the span table for a hand of a size, and makes the limits of each ordered pair of fingers.
- * A pair from the higher to the lower finger takes the values of the reverse pair, negated, with
- * Min and Max swapped.
- *
- * @param scale The size of the hand, as a part of a human hand.
- * @returns The limits.
+ * Scales the span table by `scale`. A pair from the higher to the lower finger takes the values of
+ * the reverse pair, negated, with Min and Max swapped.
  */
 function spanLimits(scale: number): SpanLimits {
   const values = new Int32Array(6 * 36);
@@ -192,7 +177,6 @@ function spanLimits(scale: number): SpanLimits {
 
 /** One sounding note of a hand in the search: its keys in the axes of a right hand. */
 interface SearchNote {
-  /** The index of the note in the notes of the hand. */
   readonly index: number;
   readonly start: number;
   readonly end: number;
@@ -202,7 +186,6 @@ interface SearchNote {
   readonly black: Uint8Array;
   /** The place of each key along the keys, in white keys, in the axes of a right hand. */
   readonly places: Float64Array;
-  /** The finger choices: the fingers of each key, in the order of `keys`. */
   readonly choices: readonly Uint8Array[];
   /**
    * The distance of the palm from the mean of the keys that the shift of the note asks, in white
@@ -211,10 +194,8 @@ interface SearchNote {
   readonly away: number;
 }
 
-/** The choice of finger 3 alone: a fallback for a missing choice. */
 const MIDDLE_FINGER = Uint8Array.of(3);
 
-/** The finger choices of a chord of each size up to 5 keys: the fingers rise with the keys. */
 const CHOICES: readonly (readonly Uint8Array[])[] = [0, 1, 2, 3, 4, 5].map((size) => {
   const out: Uint8Array[] = [];
   const pick = (from: number, chosen: number[]): void => {
@@ -230,15 +211,7 @@ const CHOICES: readonly (readonly Uint8Array[])[] = [0, 1, 2, 3, 4, 5].map((size
   return out;
 });
 
-/**
- * Gives the finger choices of the keys of a note (design 5.3). The fingers of a chord do not
- * cross. An octave takes 1-5, or 1-4 when its upper key is black. A chord of more than 5 keys
- * gives 1 and 5 to its outer keys, and its inner keys take 2, 3, and 4 by their place.
- *
- * @param keys The keys in the axes of a right hand, sorted up.
- * @param black 1 for a black key, in the order of `keys`.
- * @returns The choices.
- */
+/** Gives the finger choices of the keys of a note, in the axes of a right hand (design 5.3). */
 function choicesOf(keys: Int32Array, black: Uint8Array): readonly Uint8Array[] {
   const n = keys.length;
   if (n === 2 && (keys[1] ?? 0) - (keys[0] ?? 0) === 12) {
@@ -255,15 +228,9 @@ function choicesOf(keys: Int32Array, black: Uint8Array): readonly Uint8Array[] {
 }
 
 /**
- * Plans the fingering of the notes of one piano hand (design 5.3): the fingering of the lowest
- * cost by the rules of {@link PIANO_FINGERING_COSTS}. A second-order dynamic program keeps a node
- * for each pair of finger choices of two notes in a row, so the rules of three notes are exact.
- * The left hand mirrors the right hand. The plan runs in steps (design 7.2).
- *
- * @param notes The notes of the hand, sorted by start.
- * @param side The hand: `L` or `R`.
- * @param paw The size and the claws of the paw.
- * @returns The steps, which return the fingering.
+ * Plans the fingering of one piano hand in steps (design 5.3, design 7.2). A second-order dynamic
+ * program keeps a node for each pair of finger choices of two notes in a row, so the rules of
+ * three notes are exact. `notes` is sorted by start.
  */
 export function* planFingeringSteps(
   notes: readonly FingeringNote[],
@@ -314,7 +281,6 @@ export function* planFingeringSteps(
     return a === 1 && b > 1 && s < 0 ? -1 : 0;
   };
 
-  /** The points of one key of a note to one key of the next note. */
   const stepCost = (
     a: number,
     pa: number,
@@ -360,7 +326,6 @@ export function* planFingeringSteps(
     return legato ? cost : Math.min(cost, jump);
   };
 
-  /** The points of the keys and the fingers of one note alone. */
   const noteCost = (i: number, fingers: Uint8Array): number => {
     const note = sounding[i];
     if (!note) {
@@ -414,7 +379,6 @@ export function* planFingeringSteps(
     return misfit;
   };
 
-  /** The points of the move from note i - 1 to note i. */
   const pairCost = (i: number, from: Uint8Array, to: Uint8Array): number => {
     const a = sounding[i - 1];
     const b = sounding[i];
@@ -456,11 +420,8 @@ export function* planFingeringSteps(
   };
 
   /**
-   * Makes the points of the rules 4, 5, and 7 of three single notes: notes i - 2, i - 1, and i.
-   * The arm carries the hand from chord to chord, so a group with a chord has no points.
-   *
-   * @returns The points for the fingers of the three notes, at 36 f1 + 6 f2 + f3, or null for a
-   *   group with no points. Each call writes the same buffer.
+   * Makes the points of the rules 4, 5, and 7 of three single notes at `36 f1 + 6 f2 + f3`, or
+   * null for a group with a chord. Each call writes the same buffer.
    */
   const tripleBuffer = new Float64Array(216);
   const tripleCosts = (i: number): Float64Array | null => {
@@ -498,9 +459,9 @@ export function* planFingeringSteps(
     return out;
   };
 
-  // The forward pass. A node of note i is the pair (choice of note i - 1, choice of note i), at
-  // the index j * (choices of note i) + k. Note 0 has one node for each choice. A plain function
-  // does the work of one note, because the engine optimizes a loop in a generator less well.
+  // A node of note i is the pair (choice of note i - 1, choice of note i), at index
+  // j * (choices of note i) + k. A plain function does the work of one note, because the engine
+  // optimizes a loop in a generator less well.
   const back: Int16Array[] = [];
   let totals = new Float64Array(0);
   const advance = (i: number, note: SearchNote): void => {
@@ -555,7 +516,6 @@ export function* planFingeringSteps(
   }
   yield;
 
-  // The backward pass from the node of the lowest cost. Of equal costs, the lower index wins.
   const chosen = new Int32Array(sounding.length);
   let bestNode = 0;
   for (let n = 1; n < totals.length; n++) {
@@ -580,16 +540,7 @@ export function* planFingeringSteps(
   return fingeringOf(notes, sounding, chosen, side);
 }
 
-/**
- * Writes the chosen fingers of the sounding notes into the arrays of a fingering, in the order of
- * the real keys. A note with no keys gets no entries.
- *
- * @param notes The notes of the hand.
- * @param sounding The sounding notes of the search.
- * @param chosen The chosen choice of each sounding note.
- * @param side The hand.
- * @returns The fingering.
- */
+/** Writes the chosen fingers of the sounding notes in the order of the real keys. */
 function fingeringOf(
   notes: readonly FingeringNote[],
   sounding: readonly SearchNote[],

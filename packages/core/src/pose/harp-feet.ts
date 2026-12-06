@@ -39,7 +39,6 @@ const HEEL_PITCH = 45 * (Math.PI / 180);
  */
 const HEEL_LIFT = { pitch: 60 * (Math.PI / 180), back: 0.15 };
 
-/** The rest place of the hoof and the knee of one leg of a harpist ({@link LEG_RESTS}). */
 interface LegRest {
   /** The move of the hoof from its place in the bind, in head heights, in the model axes. */
   readonly hoof: Vec3;
@@ -48,8 +47,7 @@ interface LegRest {
 }
 
 /**
- * The rest place of the hoof and the knee of each leg: the left leg, then the right leg. A
- * harpist sits with the knees apart around the harp, and the feet stand at the sides of the base
+ * A harpist sits with the knees apart around the harp, and the feet stand at the sides of the base
  * (`docs/reference/harp-technique.md`, sections 2 and 7.7). The near diagonal harp of the Tripo
  * fawn puts the foot of its soundbox and its base over the bind place of the left hoof: there,
  * the left hoof went 3.7 cm into the soundbox and 3.0 cm into the base, and the left shin 3.5 cm
@@ -67,7 +65,7 @@ const LEG_RESTS: readonly [left: LegRest, right: LegRest] = [
   { hoof: [0.25, 0, 0], knee: null },
 ];
 
-/** One leg of a harpist and the harp pedals in front of it, in the model axes. */
+/** One leg of a harpist, in the model axes. */
 interface HarpFoot {
   /** The bind joints of the leg: the hip (`thigh`), the knee (`shin`), the ankle (`foot`). */
   readonly bind: ArmBind;
@@ -79,7 +77,6 @@ interface HarpFoot {
   readonly heel: Vec3;
   /** The move of the hoof from its bind place to its rest place, in meters ({@link LEG_RESTS}). */
   readonly rest: Vec3;
-  /** The bones of the leg. */
   readonly bones: { readonly thigh: number; readonly shin: number; readonly foot: number };
 }
 
@@ -87,19 +84,13 @@ interface HarpFoot {
 export interface HarpFeet {
   readonly left: HarpFoot;
   readonly right: HarpFoot;
-  /**
-   * The point where the hoof presses each pedal, in the order of `HARP_PEDALS.order`: in the flat,
-   * the natural, and the sharp notch, in the model axes.
-   */
+  /** The press point of each pedal, in the order of `HARP_PEDALS.order`, in the model axes. */
   readonly pedals: readonly (readonly [flat: Vec3, natural: Vec3, sharp: Vec3])[];
 }
 
 /**
- * Finds the legs of a harpist and the press point of each harp pedal (design 5.3).
- *
- * @param model A player with the harp.
- * @param scale The scale of the harp of the species (`SpeciesParams.harpScale`).
- * @returns The feet, or `null` for a body with no corner on a foot.
+ * Finds the legs of a harpist and the press point of each harp pedal (design 5.3), or `null` for a
+ * body with no corner on a foot. `scale` is `SpeciesParams.harpScale`.
  */
 export function harpFeet(model: PlayerModel, scale: number): HarpFeet | null {
   const leg = (side: 'L' | 'R'): HarpFoot | null => {
@@ -177,15 +168,7 @@ const local = new Quaternion();
 const press = new Vector3();
 const pressNext = new Vector3();
 
-/**
- * Gives the press point of a pedal at a notch between the notches.
- *
- * @param feet The feet.
- * @param pedal The index of the pedal.
- * @param notch The notch, from -1 (flat) to 1 (sharp).
- * @param out The point to write.
- * @returns `out`.
- */
+/** Writes the press point of `pedal` into `out`, where `notch` is from -1 (flat) to 1 (sharp). */
 function pressPoint(feet: HarpFeet, pedal: number, notch: number, out: Vector3): Vector3 {
   const [flat, natural, sharp] = feet.pedals[pedal] ?? [
     [0, 0, 0],
@@ -199,20 +182,9 @@ function pressPoint(feet: HarpFeet, pedal: number, notch: number, out: Vector3):
 }
 
 /**
- * Puts the legs of a harpist on the harp pedals and writes the local rotations of the thighs, the
- * shins, and the feet (design 5.3). Each foot goes from its rest place to the pedal of its next
- * change ({@link footStateAt}), lifted in the move, presses the pedal into its new notch, and goes
- * back. The hoof turns up around its heel until the front of its sole lies on the top of the
- * pedal, so the heel stays on the floor, as a harpist presses a pedal with the ball of the foot.
- * The two-bone IK of each leg places the knee, and a pedal out of the reach of the leg stays at
- * the end of the stretched leg.
- *
- * @param feet The feet.
- * @param plan The pedal plan of the player.
- * @param notches The notch of each pedal at the time (`pedalNotchesAt()`).
- * @param time The song time of the note layer.
- * @param weight The eased weight of the playing pose: at rest, the feet stay in their rest places.
- * @param rotations The rotations of the pose to write.
+ * Puts the legs of a harpist on the harp pedals and writes the leg rotations (design 5.3).
+ * `notches` comes from `pedalNotchesAt()`, and `weight` is the eased weight of the playing pose
+ * (at rest, the feet stay in their rest places).
  */
 export function poseHarpFeet(
   feet: HarpFeet,
@@ -243,8 +215,6 @@ export function poseHarpFeet(
     }
     toeAt.lerp(fromAt, weight);
 
-    // The hoof pitches around its heel until the front of the sole reaches its height above the
-    // rest, and the heel goes to the place behind it. The ankle turns with the hoof.
     sole.fromArray(foot.toe).sub(press.fromArray(foot.heel));
     const length = sole.length();
     const rise = Math.min(Math.max((toeAt.y - (foot.toe[1] ?? 0)) / length, 0), 1);
