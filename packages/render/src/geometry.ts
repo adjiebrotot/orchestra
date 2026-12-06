@@ -147,20 +147,13 @@ export function createMaterials(
 
 /**
  * Creates a geometry from mesh data, with one group for {@link createMaterials} and the crease
- * normals of design 4.5. `parents` gives the parent of each bone for the baked occlusion, or
- * `null` for a static mesh.
+ * normals of design 4.5.
  */
-export function createGeometry(
-  data: MeshData,
-  parents: readonly number[] | null = null,
-): BufferGeometry {
+export function createGeometry(data: MeshData): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
-  const { normals, light } = shadeMesh(data, parents);
-  const colors = light
-    ? data.colors.map((value, i) => value * (light[Math.floor(i / 3)] ?? 1))
-    : data.colors;
-  geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  const normals = shadeMesh(data);
+  geometry.setAttribute('color', new BufferAttribute(data.colors, 3));
   const vertexCount = data.positions.length / 3;
   const uv = new Float32Array(vertexCount * 2);
   for (let v = 0; v < vertexCount; v++) {

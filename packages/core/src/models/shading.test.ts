@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MeshBuilder, transform } from './mesh.ts';
-import type { CornerSkin, MeshData } from './mesh.ts';
-import { ball, box, cylinder, quad } from './primitives.ts';
-import { buildPlayer } from './player.ts';
-import { boneIndex } from './rig.ts';
+import type { MeshData } from './mesh.ts';
+import { box, cylinder } from './primitives.ts';
 import { shadeMesh, weldCorners } from './shading.ts';
 
 function normalAt(normals: Float32Array, corner: number): [number, number, number] {
@@ -71,7 +69,7 @@ describe('shadeMesh normals', () => {
     const builder = new MeshBuilder();
     builder.add(box(1, 1, 1), { color: [1, 1, 1] });
     const mesh = builder.build();
-    const normals = shadeMesh(mesh, null).normals;
+    const normals = shadeMesh(mesh);
     for (let t = 0; t < 12; t++) {
       const a = normalAt(normals, t * 3);
       for (let k = 1; k < 3; k++) {
@@ -86,7 +84,7 @@ describe('shadeMesh normals', () => {
     const builder = new MeshBuilder();
     builder.add(cylinder(1, 1, 1, 16), { color: [1, 1, 1], finish: 'varnish' });
     const mesh = builder.build();
-    const normals = shadeMesh(mesh, null).normals;
+    const normals = shadeMesh(mesh);
     // A corner on the rim: the side corners point out from the axis, the cap corners up.
     const rim = cornersAt(mesh, RIM);
     expect(rim.length).toBeGreaterThan(2);
@@ -112,7 +110,7 @@ describe('shadeMesh normals', () => {
     builder.add(left, { color: [1, 1, 1], bone: 1, finish: 'varnish' });
     builder.add(right, { color: [1, 1, 1], bone: 2, finish: 'varnish' });
     const mesh = builder.build();
-    const normals = shadeMesh(mesh, null).normals;
+    const normals = shadeMesh(mesh);
     const side = cornersAt(mesh, RIM).filter((c) => Math.abs(normalAt(normals, c)[1]) < 0.5);
     expect(side.length).toBeGreaterThan(1);
     for (const c of side) {
@@ -127,7 +125,7 @@ describe('shadeMesh normals', () => {
     builder.add(left, { color: [1, 1, 1], finish: 'varnish' });
     builder.add(right, { color: [0, 0, 0], finish: 'varnish' });
     const mesh = builder.build();
-    const normals = shadeMesh(mesh, null).normals;
+    const normals = shadeMesh(mesh);
     const side = cornersAt(mesh, RIM).filter((c) => Math.abs(normalAt(normals, c)[1]) < 0.5);
     expect(side.length).toBeGreaterThan(1);
     for (const c of side) {
@@ -140,80 +138,9 @@ describe('shadeMesh normals', () => {
     const builder = new MeshBuilder();
     builder.add(cylinder(1, 0.5, 2, 10), { color: [1, 1, 1], finish: 'metal' });
     builder.add(box(1, 2, 3), { color: [1, 1, 1], at: transform([3, 0, 0]) });
-    const normals = shadeMesh(builder.build(), null).normals;
+    const normals = shadeMesh(builder.build());
     for (let c = 0; c < normals.length / 3; c++) {
       expect(Math.hypot(...normalAt(normals, c))).toBeCloseTo(1, 5);
     }
-  });
-});
-
-function floorCorners(): number[] {
-  const out: number[] = [];
-  for (let i = 0; i < 30; i++) {
-    const x = -0.3 + i * 0.02;
-    out.push(...quad([x, 0, 0.1], [x + 0.02, 0, 0.1], [x + 0.02, 0, -0.1], [x, 0, -0.1]));
-  }
-  return out;
-}
-
-const PARENTS = buildPlayer('rabbit', 'violin').skeleton.parents;
-
-function floorLight(floorBone: number, wallBone: number, wallSkin?: CornerSkin) {
-  const builder = new MeshBuilder();
-  builder.add(floorCorners(), { color: [1, 1, 1], bone: floorBone });
-  const wall = new MeshBuilder();
-  wall.add(box(0.02, 0.2, 0.2), {
-    color: [1, 1, 1],
-    bone: wallBone,
-    at: transform([0.11, 0.1, 0]),
-  });
-  const { positions, colors, finishes } = wall.build();
-  const skin = wallSkin ?? { bone: wallBone, blendBone: wallBone, blendWeight: 0 };
-  builder.addFaces(positions, colors, finishes, () => skin);
-  const mesh = builder.build();
-  const { light } = shadeMesh(mesh, PARENTS);
-  const at = (point: readonly [number, number, number]): number =>
-    light?.[cornersAt(mesh, point)[0] ?? -1] ?? Number.NaN;
-  return { near: at([0.08, 0, 0.1]), far: at([-0.3, 0, 0.1]) };
-}
-
-describe('shadeMesh occlusion', () => {
-  it('darkens a floor beside a wall, and keeps the far floor lit', () => {
-    const { near, far } = floorLight(boneIndex('chest'), boneIndex('chest'));
-    expect(near).toBeLessThan(0.9);
-    expect(far).toBe(1);
-  });
-
-  it('lets the bones of the body shade each other', () => {
-    expect(floorLight(boneIndex('chest'), boneIndex('head')).near).toBeLessThan(0.9);
-  });
-
-  it('keeps an arm from shading the torso', () => {
-    expect(floorLight(boneIndex('chest'), boneIndex('upperArmL')).near).toBe(1);
-  });
-
-  it('reads the main bone of a corner with two bones (design 4.7)', () => {
-    const chest = boneIndex('chest');
-    const arm = boneIndex('upperArmL');
-    // A wall mainly on the arm does not shade the torso. A wall mainly on the chest does.
-    expect(floorLight(chest, chest, { bone: arm, blendBone: chest, blendWeight: 0.4 }).near).toBe(
-      1,
-    );
-    expect(
-      floorLight(chest, chest, { bone: chest, blendBone: arm, blendWeight: 0.4 }).near,
-    ).toBeLessThan(0.9);
-  });
-
-  it('keeps a convex part fully lit', () => {
-    const builder = new MeshBuilder();
-    builder.add(ball(0.1, 16, 8), { color: [1, 1, 1] });
-    const { light } = shadeMesh(builder.build(), PARENTS);
-    expect(new Set(light)).toEqual(new Set([1]));
-  });
-
-  it('gives no occlusion to a mesh with no parents', () => {
-    const builder = new MeshBuilder();
-    builder.add(floorCorners(), { color: [1, 1, 1] });
-    expect(shadeMesh(builder.build(), null).light).toBeNull();
   });
 });

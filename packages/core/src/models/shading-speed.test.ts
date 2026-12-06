@@ -18,17 +18,17 @@ describe('the time of the shading (design 4.5, 9.7)', () => {
   it('shades the player models and the props of perf-60.mid in at most 2 times the time on the development Mac', () => {
     const models = new ModelCache();
     const layout = layoutScene(scoreOf(perf60File(), 'one-per-part'), models);
-    const players = new Map<MeshData, readonly number[]>();
+    const players = new Set<MeshData>();
     for (const { cast } of layout.players) {
       const model = models.get(cast.species, cast.instrument, cast.kettles, cast.support);
-      players.set(model.mesh, model.skeleton.parents);
+      players.add(model.mesh);
     }
     const props = buildSceneProps(layout);
     const ratio = timeRatio(() => {
-      for (const [mesh, parents] of players) {
-        shadeMesh(mesh, parents);
+      for (const mesh of players) {
+        shadeMesh(mesh);
       }
-      shadeMesh(props, null);
+      shadeMesh(props);
     }, ROUNDS);
     expect(players.size).toBeGreaterThan(15);
     expect(ratio).toBeLessThan(LIMIT);

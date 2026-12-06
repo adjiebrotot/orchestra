@@ -27,7 +27,7 @@ describe('createGeometry', () => {
     builder.add(cylinder(1, 1, 1, 16), { color: [1, 1, 1] });
     const data = builder.build();
     const normal = createGeometry(data).getAttribute('normal');
-    expect(normal.array).toEqual(shadeMesh(data, null).normals);
+    expect(normal.array).toEqual(shadeMesh(data));
   });
 
   it('keeps each matte face of an animal flat', () => {
@@ -56,20 +56,6 @@ describe('createGeometry', () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(1000);
-  });
-
-  it('darkens the vertex colors of a player by the baked occlusion', () => {
-    const model = buildPlayer('wolf', 'violin');
-    const { light } = shadeMesh(model.mesh, model.skeleton.parents);
-    const colors = createPlayerGeometry(model).getAttribute('color');
-    let darker = 0;
-    for (let v = 0; v < colors.count; v++) {
-      expect(colors.getX(v)).toBeCloseTo((model.mesh.colors[v * 3] ?? 0) * (light?.[v] ?? 1), 6);
-      if ((light?.[v] ?? 1) < 0.9) {
-        darker++;
-      }
-    }
-    expect(darker).toBeGreaterThan(0);
   });
 
   it('keeps the colors of a static mesh', () => {

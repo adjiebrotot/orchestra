@@ -5,7 +5,6 @@ import type { PlayerPlace } from '@pawchestra/core/models/layout.ts';
 import { INSTRUMENT_COLORS, SCENE_COLORS, SPECIES_COLORS } from '@pawchestra/core/models/colors.ts';
 import { FINISHES, srgb } from '@pawchestra/core/models/mesh.ts';
 import { STAGE_COLORS } from '@pawchestra/core/models/props.ts';
-import { OCCLUSION } from '@pawchestra/core/models/shading.ts';
 import { SPECIES_IDS, isSpeciesId } from '@pawchestra/core/models/species.ts';
 import { FREE_BEAM_FADE, SHOT_BEAM_OPACITY } from '@pawchestra/core/shots/beam-opacity.ts';
 import { ESTABLISH_MOVE, FOCUS_PULL } from '@pawchestra/core/shots/camera-at.ts';
@@ -101,7 +100,6 @@ const LOOK_ROOTS = {
   LENS_FRINGE,
   LIGHT_POOL,
   MODE_BLEND,
-  OCCLUSION,
   POST_LOOK,
   RIM_LIGHT,
   RIM_PLACE,

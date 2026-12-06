@@ -852,9 +852,8 @@ interface SeatExtras {
   alone (`raiseWeight()`), so the rule of stateless poses holds.
 - **Render.** The fur gets smooth normals within the crease angle of the body (`crease`,
   `bodyNormals()`). A body can also blend its face colors (`colorBlend`), and no body of the app
-  takes it. The colors hold the baked occlusion of the rig. A corrective shape changes the normals
-  of the corners near its moved vertices only, so `bodyCorrectiveNormalsSteps()` calculates these
-  corners again for each shape, and no other.
+  takes it. A corrective shape changes the normals of the corners near its moved vertices only, so
+  `bodyCorrectiveNormalsSteps()` calculates these corners again for each shape, and no other.
 - **Bind mesh.** `buildBody()` gives the mesh in the bind pose of the player, with two bones for
   each corner, for the footprints, the budgets, and the tests.
 - **Recast role.** A role tool tests a body in a role that is not its own with a recast role
