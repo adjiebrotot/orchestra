@@ -664,110 +664,79 @@ The rest of each family follows these rules:
 - **Breath.** The breath in takes one beat, from `WIND_MOTION.inhaleMinSec` to `inhaleMaxSec`,
   and at most the rest before the phrase, as the conductor breathes on the beat before an entry
   (5.4). The depth grows with the length of the phrase, from `breathShort` to the full depth at
-  `breathFullSec`, and with its loudest note, from `breathSoft` (`breathOf()`). The breath in
-  rises from the breath out of the phrase before at that time (`breathAt()`). Reason: one depth
-  and one time of 0.4 s gave a single short note the lean of a long solo, and the larger of two
-  envelopes made a kink where two phrases met. With no loudness, each phrase breathes as a loud
-  phrase, and with no beats, the breath in takes `inhaleSec` (`buildWindTrack()`).
-- **Mouthpiece on the lips.** The mouthpiece of each own hold touches the lips over the whole play,
-  and the lift ends on the lips (winds 4.2): a brass rim presses the lips 0.2 cm to 0.3 cm, with its
-  middle at or a little below the mouth line, so that it lies mostly on the upper lip. A reed or a
-  clarinet mouthpiece goes 0.3 cm to 0.6 cm between the lips. The flute lip plate presses the lips
-  and the chin, with the embouchure hole at the lower lip. The hold moves the mouthpiece from the
-  mouth point of the body (4.4) to the lips (`WindHold.lipShift`). A new mouth point of the body
-  moves the seats of the layout, so only the pig has one (`mouthHeight`). A hold that moves the
-  mouthpiece moves its rest place by the opposite step (`restShift`), so the rest pose stays.
-  Reason: with the mouth of the rule of the nose drop, the mouthpieces of five holds stood 0.15 cm
-  to 2.4 cm off the lips.
-- Each paw closes around its tube (`WindHold.faceTube`, `gripShiftL`). `pnpm wind-grip` measures
-  the grasp in each phase.
+  `breathFullSec`, and with its loudest note, from `breathSoft` (`breathOf()`), so that a single
+  short note does not take the lean of a long solo. The breath in rises from the breath out of the
+  phrase before at that time (`breathAt()`), so two phrases meet with no kink. With no loudness,
+  each phrase breathes as a loud phrase, and with no beats, the breath in takes `inhaleSec`
+  (`buildWindTrack()`).
+- **Mouthpiece on the lips.** The mouthpiece of each own hold touches the lips over the whole
+  play, and the lift ends on the lips (winds 4.2): a brass rim presses the lips a few millimeters,
+  with its middle at or a little below the mouth line, a reed or a clarinet mouthpiece goes a few
+  millimeters between the lips, and the flute lip plate presses the lips and the chin. The hold
+  moves the mouthpiece from the mouth point of the body (4.4) to the lips (`WindHold.lipShift`). A
+  new mouth point of the body moves the seats of the layout, so only the pig has one
+  (`mouthHeight`). A hold that moves the mouthpiece moves its rest place by the opposite step
+  (`restShift`), so the rest pose stays.
+- **Grasp.** Each paw closes around its tube (`WindHold.faceTube`, `gripShiftL`). `pnpm
+  wind-grip` measures the grasp in each phase. The digit block of each paw has one bone and the
+  thumb none, so the paws close as mittens.
 - **Clarinet of the wolf.** The left paw holds the upper joint and the right paw the lower joint,
   with the fingers curled over the front of the tube (`WOLF_CLARINET`). The clarinet hangs from the
-  mouth forward over the knees, at less than the 45° of a real player. Both shoulder bones turn
-  forward, and the elbows point down and out, a little away from the body. Reason: a real
-  clarinetist holds the clarinet at about 45° with the elbows away from the sides (winds 3, 1.8),
-  but the long muzzle of the wolf puts the mouthpiece far in front of the chest, and at 45° the
-  arms do not reach the grips.
-- **Oboe of the mouse.** The left paw holds the upper joint and the right paw the lower joint,
-  each at the tone holes of its joint, with the digits curled over the front of the tube
-  (`MOUSE_OBOE`, `gripShiftL`, `gripShiftR`, `gripCurl`). The reed goes between the lips at the
-  front of the muzzle, on the middle line (`lipShift`). Reason: a real oboist puts the reed at
-  the middle of the lips and the fingers on the holes (winds 2.3), and the reed under the muzzle
-  further back read as the corner of the mouth. The left grip lies low enough on the upper joint
-  that the reed and the top of the joint show between the lips and the paw. The head bows 15° in
-  the play by the rule of the far mouth (`MOUSE_OBOE_FIT`), and the oboe turns with the head,
-  about 15° from the vertical. Reason: a real oboist bows the head a little to the reed, and the
-  paws then hold the oboe below the shoulders with the elbows down. With the head up, the arms
-  pointed straight forward at the height of the shoulders. A real oboist holds the oboe 40° to
-  45° from the body, but the reed at the front of the long muzzle puts the grips of a larger
-  angle out of the reach of the short arms. At rest, the left elbow points down and a little out
-  and forward (`restPoleL`). Reason: an elbow further out showed as a cone. Both shoulder bones turn forward, the right more than the left (`reach`, `reachL`), as
-  the shoulder blades of a real player slide forward. Reason: the arms of the Tripo mouse keep
-  the length of its source, and with square shoulders the paws missed their grips by 2.7 cm and
-  5.2 cm. The mouse plays a smaller oboe (`oboeScale`, 4.6), the largest size at which the right
-  paw reaches the holes of the lower joint with a bent elbow. The scale of an instrument is a
-  factor of the instrument of the app, so the oboe keeps its size in meters when the body scale
-  changes. The digit block of each paw has one bone and the thumb none, so the paws close as
-  mittens.
+  mouth forward over the knees, at less than the 45° of a real player, because the long muzzle puts
+  the mouthpiece far in front of the chest. Both shoulder bones turn forward, and the elbows point
+  down and out, a little away from the body (winds 3, 1.8).
+- **Oboe of the mouse.** Each paw holds its joint at its tone holes, with the digits curled over
+  the front of the tube (`MOUSE_OBOE`, `gripShiftL`, `gripShiftR`, `gripCurl`). The reed goes
+  between the lips at the front of the muzzle, on the middle line (`lipShift`), as a real oboist
+  puts the reed at the middle of the lips (winds 2.3). The head bows in the play by the rule of the
+  far mouth (`MOUSE_OBOE_FIT`), and the oboe turns with the head, closer to the vertical than the
+  40° to 45° of a real oboist, because the short arms reach no larger angle. Both shoulder bones
+  turn forward, the right more than the left (`reach`, `reachL`), as the shoulder blades of a real
+  player slide forward. The mouse plays a smaller oboe (`oboeScale`, 4.6), the largest at which the
+  right paw reaches the holes of the lower joint with a bent elbow.
 - **Flute and clarinet holds from the body.** The shared flute and clarinet holds (`WIND_HOLDS`)
   take the arm values of the accepted tan fox and wolf, as directions and in `H`, with the lip
   plate or the mouthpiece at the mouth landmark of the body. Each paw keeps the side sign of its
-  accepted player (`WindHold.aimSigns`). The shoulders turn forward only in the play
-  (`turnShare()`). The rest comes from the hanging arms (5.2). Reason: the sign from the geometry
-  turned the right flute paw of 7 recast bodies about 180°, and the lip shift of the wolf under
-  its long muzzle put the forearms of short snouts into the body. The tan fox and the wolf keep
-  their own holds (`FOX_FLUTE`, `WOLF_CLARINET`). `FOX_FLUTE` also keeps the side signs of the
-  accepted grip, so the right palm of the fox faces the audience behind the flute, with the paw up
-  and the digits over the keys, as a flutist turns the right palm away from the body (winds 2.4).
-  Reason: the short arms of the Tripo fox put the right paw nearly in the plane of its shoulder and
-  its tube, the sign from the geometry turned, and the palm faced up under the flute. The left
-  fingers of the fox curl less than the right fingers (`FOX_FLUTE.gripCurl`). Reason: a deeper
-  curl folded the knuckle crease of the short left paw, with the short knuckle rows of the fox
-  body before (`assets/models/fox/README.md`), and the left paw holds the flute in the same share
-  of the play with the smaller curl. The shared
-  trumpet hold turns both shoulder bones forward (`reach`, `reachL`), as the shoulder blades of a
-  real player slide forward. Reason: with
-  square shoulders, the paws of most recast bodies miss the valves, also with the smallest trumpet
-  of the size rule (4.6). A body with a far mouth also bows the head ("Far mouth in a shared
+  accepted player (`WindHold.aimSigns`), because a sign from the geometry turns a paw about 180°.
+  The shoulders turn forward only in the play (`turnShare()`). The rest comes from the hanging arms
+  (5.2). The tan fox and the wolf keep their own holds (`FOX_FLUTE`, `WOLF_CLARINET`). The right
+  palm of the fox faces the audience behind the flute, with the digits over the keys, as a flutist
+  turns the right palm away from the body (winds 2.4). The left fingers of the fox curl less than
+  the right fingers (`FOX_FLUTE.gripCurl`), so that the knuckle crease of the short left paw does
+  not fold.
+- **Shared trumpet hold.** The hold turns both shoulder bones forward (`reach`, `reachL`), as the
+  shoulder blades of a real player slide forward, because with square shoulders the paws of most
+  recast bodies miss the valves. A body with a far mouth also bows the head ("Far mouth in a shared
   hold"). The right palm faces the valve tops, and the right paw points a part of the way across
-  them (`faceTube`, `aimSide`), as the monkey holds them. The right shoulder turns a little more
-  than the left. Reason: with the roll of the shoulder, the right paw of each recast body stood up
-  behind the valves, with its palm to the mouthpiece and its finger tips up, and a real player
-  rests the finger tips on the valves (winds 2.1). The side aim moves the wrist off the line from
-  the shoulder to the grip, so a short arm reaches the grip only with the larger turn, and a larger
-  aim or turn made the arm of a slim body fold. The left paw keeps the roll of its shoulder.
+  them (`faceTube`, `aimSide`), as a real player rests the finger tips on the valves (winds 2.1).
+  The right shoulder turns a little more than the left. A larger aim or turn folds the arm of a
+  slim body.
 - **Fingering.** Each note takes the fingering of a real chart (winds 7, `windFingering()` of
   `pose/wind-fingering.ts`), a pure function of the notes. A woodwind paw closes by the share of
-  its main fingers that close a hole or a plate. A brass paw closes by the share of its valves
-  that go down: the trumpet and the horn press with three valves, the horn takes the B♭ side
-  above the written G4, and the tuba takes valve 4 for 1-3 and 2-4 for 1-2-3 below B♭2. The
-  partials skip the flat seventh partial, as real players do (`PARTIALS`). Reason: a paw has one
-  `fingers` bone, so the count of the closed fingers is the part of the chart that shows.
+  its main fingers that close a hole or a plate. A brass paw closes by the share of its valves that
+  go down: the trumpet and the horn press with three valves, the horn takes the B♭ side above the
+  written G4, and the tuba takes valve 4 for 1-3 and 2-4 for 1-2-3 below B♭2. The partials skip the
+  flat seventh partial, as real players do (`PARTIALS`). A paw has one `fingers` bone, so the count
+  of the closed fingers is the part of the chart that shows.
 - **Presses.** A press or a release ends at the note start and takes `WIND_MOTION.moveShare` of
   the time from the note before, from `moveMinSec` to `moveMaxSec`. In a note with less than
   `fastGapSec` to the next note, the close moves toward the mean close of the notes within
-  `meanSec`, in proportion to the time (`calmCloses()`), as the strings, the percussion, and the
-  piano reduce their motion in fast notes. Reason: the paw curls as one block, and with a move of
-  20 ms, a trill flapped the whole paw from 15° to 50° in one or two frames. The press adds a small
-  curl to the grip (`WIND_BODY.keyCurl`), so the fingers stay close to the keys, as the fingers of
-  a professional do (winds 7.4).
-- The trombone slide takes the position of the chart, the lowest one, or an alternate of a fast
-  note that saves two positions of travel (`planSlide()`, `SLIDE_ALTERNATE`). The positions map
-  into the travel that the arm reaches, by the ratios of the real distances (`slideTravel()`) and
-  a curve that spreads the near positions (`reachedShare()`). Reason: with the ratios alone, the
-  second position moved the slide of the panda about 1 cm, and the slide did not show the notes.
-  A move of the slide takes `WIND_MOTION.slideSec`, or the time from the note before, but at
-  least `slideSecPerTravel` for each 1.0 of its travel, so a long move in fast notes starts in an
-  earlier note of the old position (`slideMoves()`), as a shift of the strings does. Reason: a
-  real slide moves in about one time for each distance (winds 1.5), and with the gap alone, the
-  slide crossed its whole travel in one fast note.
-  The arms do not grow in the pose. The panda plays the trombone of the app with the longer arms
-  of its mesh (4.4) and points the slide a little to the right of straight ahead and down,
-  toward the audience (`PANDA_PLAY`), lower than a real trombonist. Reason: at 45° to the right,
-  the slide pointed at the next panda, at 20° the bell stood at the right knee, and the short arms
-  of the Tripo panda reach little of the travel with the slide straight ahead or a little down.
-  A lean or a turn of the chest in the far positions adds no reach, because the mouthpiece follows
-  the chest. The slide keeps clear of the music desk.
+  `meanSec` (`calmCloses()`), as the strings, the percussion, and the piano reduce their motion in
+  fast notes, because the paw curls as one block and a trill would flap the whole paw. The press
+  adds a small curl to the grip (`WIND_BODY.keyCurl`), so the fingers stay close to the keys, as
+  the fingers of a professional do (winds 7.4).
+- **Trombone slide.** The slide takes the position of the chart, the lowest one, or an alternate
+  of a fast note that saves two positions of travel (`planSlide()`, `SLIDE_ALTERNATE`). The
+  positions map into the travel that the arm reaches, by the ratios of the real distances
+  (`slideTravel()`) and a curve that spreads the near positions (`reachedShare()`), so that the
+  slide shows the notes. A move takes `WIND_MOTION.slideSec`, or the time from the note before, but
+  at least `slideSecPerTravel` for each 1.0 of its travel, so a long move in fast notes starts in an
+  earlier note (`slideMoves()`), as a real slide moves in about one time for each distance (winds
+  1.5). The arms do not grow in the pose. The panda plays the trombone of the app with the longer
+  arms of its mesh (4.4), and points the slide a little to the right of straight ahead and down,
+  toward the audience (`PANDA_PLAY`), lower than a real trombonist, so that the slide points at no
+  neighbor and the short arms reach the travel. A lean of the chest adds no reach, because the
+  mouthpiece follows the chest. The slide keeps clear of the music desk.
 
 **Percussion** (`pose/strikes.ts`, `pose/percussion.ts`, percussion 10):
 
