@@ -520,222 +520,142 @@ The rest of each family follows these rules:
 **Bowed strings** (`pose/fingering.ts`, `pose/strokes.ts`, `pose/bowed.ts`, strings 3):
 
 - A search (Viterbi) gives each stroke its string, position, and finger before the play
-  (`planHandSteps()`, `FINGERING_COSTS`), in the orchestral style: low positions and open strings. The
-  hand shifts only when the notes leave its position. The players of a section with the same
-  strokes share one plan of the score (`HandPlans`). Vibrato keeps the width of a real player.
-  A large shift takes a least time for its length (`LEFT_HAND.shiftSecPerPlace`), and in fast
-  notes it starts in an earlier note of the old position. Reason: in the second half of one fast
-  note, a large shift turned the left forearm by up to 89° in one frame.
+  (`planHandSteps()`, `FINGERING_COSTS`), in the orchestral style: low positions and open strings.
+  The hand shifts only when the notes leave its position. The players of a section with the same
+  strokes share one plan of the score (`HandPlans`). Vibrato keeps the width of a real player. A
+  large shift takes a least time for its length (`LEFT_HAND.shiftSecPerPlace`), and in fast notes
+  it starts in an earlier note of the old position, so that the forearm does not turn in one frame.
 - **Left paw on the neck.** The palm of the left paw stands beside the neck on the side of the
   high strings, and the finger block curls over the fingerboard and lies with its pads on the
   strings (`stopHandAt()`), as a player keeps an open space at the palm and presses the strings
-  from above (strings 1.9). The grip measures each body. The pads of the palm and of the block lie
-  a depth off their bones (`pawPads()`, `BowedRig.padsL`), and the fingerboard has a half width
+  from above (strings 1.9). The grip measures each body: the pads of the palm and of the block lie a
+  depth off their bones (`pawPads()`, `BowedRig.padsL`), and the fingerboard has a half width
   (`BowedRig.boardHalf`). The contact with the strings lies on the pads of the block, at the
   distance from the knuckles that keeps the pads of the palm the gap of the hold off the edge of
   the fingerboard (`BowedHold.gapL`, `restGapL`), in a part of the block (`BOWED_HANDS.padSpan`).
   The block curls 90° less the tilt of the hand (`tiltL`), plus the dip of the hold (`dipL`,
   `stopCurl()`). The press of a stopped note curls the block further by `BOWED_HANDS.pressL` times
-  the gesture size, at most `pressGestureMax`. Reason: with the loudness stretched to the score, a
-  loud note has a gesture size of up to 1.2 times the amplitude, and the larger press of the first
-  note folded the skin of the left paw at the end of the lift, past the fold limit of the arm gate. The pose gives the paw its turn in the plane of its palm (`BowedHold.turnL`,
-  `pawTurnL`, design 4.4), and the paw turns around its contact with the strings. Reason: one
-  `fingers` bone moves the whole digit block. With the middle of the block on the strings and the
-  turn of the retarget around the wrist, the paw lay along the neck, the fingerboard and the nut
-  went through the fist, and no digit lay over the strings.
+  the gesture size, at most `pressGestureMax`, so that a loud first note does not fold the skin of
+  the paw. The pose gives the paw its turn in the plane of its palm (`BowedHold.turnL`, `pawTurnL`,
+  4.4), and the paw turns around its contact with the strings, because one `fingers` bone moves the
+  whole digit block.
 - **Turn and tilt of the left paw.** On the violin and the viola, the forearm comes from the side
   of the bridge, so the paw turns a part of the way toward it and tilts a little over the neck
-  (`CHIN_HOLD`). The wrist then bends less, and the knuckles stay near the line of the neck. On
-  the cello and the contrabass, the forearm comes from behind the neck, so the paw has no turn
-  and a small tilt (`FLOOR_HOLD`), and the wrist is nearly straight. Reason: a full turn onto the
-  line of the forearm rolls the block onto its edge on the strings, and a large tilt bends the
-  wrist toward the palm.
+  (`CHIN_HOLD`). On the cello and the contrabass, the forearm comes from behind the neck, so the
+  paw has no turn and a small tilt (`FLOOR_HOLD`). Reason: a full turn onto the line of the forearm
+  rolls the block onto its edge, and a large tilt bends the wrist toward the palm.
 - **Left paw off the pegbox.** The left paw stops the strings from a start of the hold
   (`BowedHold.stopStart`, `stopRangeOf()`), and holds the neck at rest further from the nut
-  (`restPlace`). Reason: the paw of the dog and of the hippo is wider than the distance from the
-  first position to the pegs, so the pegs went through the back of the paw.
-- The bow changes direction on each note, and short notes in one beat join into one slur
-  (`slurSizes()`), because the MIDI files have no slurs. Pizzicato plucks the string, and tremolo
-  makes short fast strokes (`BOW_MOTION`). Each player takes a seeded tremolo rate within
+  (`restPlace`), because a wide paw is wider than the distance from the first position to the pegs.
+- **Strokes.** The bow changes direction on each note, and short notes in one beat join into one
+  slur (`slurSizes()`), because the MIDI files have no slurs. Pizzicato plucks the string, and
+  tremolo makes short fast strokes (`BOW_MOTION`). Each player takes a seeded tremolo rate within
   `tremoloHzSpread` of `tremoloHz` (`tremoloRate()`), and a tremolo after a rest or another
-  technique starts at a seeded phase, with its amplitude grown from 0 in `tremoloFadeSec`. A run
-  of tremolo notes goes on with one phase around one place. Reason: with one rate and the phase
-  from each note start, a section shimmered as one machine, and the bow jumped in speed at each
-  note.
-- The bow turns to the string of the next note in a smooth step of `BOW_MOTION.crossSec` for each
-  string step, also in fast notes (`crossAt()`). The step ends `BOW_MOTION.crossLeadSec` before
-  the note. When it does not fit into the note before, it starts in an earlier note and ends
-  later by half of the part that does not fit. The steps of the strokes add up, so in a fast
-  alternation they overlap, and the arm swings less around the middle of the strings. Reason:
-  with a share of the note interval, a skip of two strings after a note of 53 ms took 16 ms, and
-  the bow paw jumped up to 32 cm in one frame. A real player prepares the new string in the note
-  before, and in a fast crossing the bow passes between the strings a little before the bow
-  change (strings 2.3).
-- A short run of the other technique keeps the technique of the right hand (`handTechniques()`,
-  `BOW_MOTION.techniqueHoldSec`), and a change can start in the notes before the new technique.
-  Reason: merged parts alternate the bow and pizzicato each 0.1 s to 0.2 s, and each change
-  turned the paw by up to 175° in a few frames.
-- A change from the bow to pizzicato starts at the end of the last bowed note, but not later
-  than `BOW_MOTION.techniqueLeastSec` before the pizzicato note. Reason: a change that started
-  `BOW_MOTION.techniqueLeadSec` before the note took the bow off the string while the last
-  bowed note sounded, and a shorter change turned the bow arm at up to 3000°/s.
-- In a change between the bow and pizzicato, the pose solves the bow hold and the pizzicato hold
-  each with its own elbow (`holdArm()`). The hand turns at an even speed on the side on which it
-  stays nearer the mean of the two forearms (`turnNear()`). The elbow moves on a straight line
-  between the two holds, and the bend of the elbow mixes evenly (`mixWrist()`). Reason: a roll
-  toward the elbow of the moving arm swung the cello paw by 68° in 1/240 s, the bow hand and the
-  pluck hand of the contrabass are near 180° apart, and the pluck palm of the red fox is out of
-  reach.
-- In the lift and the lowering, the bow hand mixes the rest bow with the bow of the steady hold
-  of the play (`holdArm()`), and the bow wrist has a smooth reach limit up to
-  `SOFT_REACH_UNTIL` of the move (`softReach()`). Reason: the roll toward the elbow of the moving
-  arm passed the far side of the stick and flicked the hippo paw by 50° in 12 ms, and the rest bow
-  path went out of reach, so the arm went straight and the elbow stopped in one step.
-- In the lift and the lowering, the roll of the bow hand toward the elbow has a soft limit
-  around the mix of the rolls (`ROLL_SPREAD`), and it fades out near the play, so that the roll
-  meets the roll of the play. Reason: the hard limit stopped and started the roll, and the play
-  roll of a pizzicato hand lies at its limit, so the bow paw of the dog turned at up to 4,350°/s
-  at the start of a lowering.
-- The arms are a little short for the instruments. So the right shoulder turns forward and the
-  stick leans, so that the bow reaches the full hair (`bowRangeOf()`).
-- **Reached bow hair.** The strokes use only the part of the hair that the bow arm reaches on
-  all strings with a bent elbow (`BowedRig.bowRange`, `ARM_REACH`). A hold whose bow hand turns
-  on the stick (`stickTurnR`) takes the hand of the pose in the search (`steadyHand()`), at the
-  sounding point of the hold in piano and in forte. Reason: with the bind grip at the contact
-  point of the model, the search and the pose did not agree. The dog then played a short part
-  near the tip, and the hippo played the fallback part of the search, with no visible stroke.
-  The rig tells when the arm reaches no place of the hair (`BowedRig.bowReached`), and the probe
-  tools warn about such a hold and about a short part (`tools/rig/src/bow-warning.ts`).
+  technique starts at a seeded phase, with its amplitude grown from 0 in `tremoloFadeSec`. A run of
+  tremolo notes goes on with one phase, so that a section does not shimmer as one machine.
+- **String crossing.** The bow turns to the string of the next note in a smooth step of
+  `BOW_MOTION.crossSec` for each string step, also in fast notes (`crossAt()`). The step ends
+  `BOW_MOTION.crossLeadSec` before the note. When it does not fit into the note before, it starts
+  in an earlier note. The steps of the strokes add up, so in a fast alternation they overlap, and
+  the arm swings less around the middle of the strings. A real player prepares the new string in
+  the note before (strings 2.3).
+- **Technique changes.** A short run of the other technique keeps the technique of the right hand
+  (`handTechniques()`, `BOW_MOTION.techniqueHoldSec`), because merged parts alternate the bow and
+  pizzicato fast. A change from the bow to pizzicato starts at the end of the last bowed note, but
+  not later than `BOW_MOTION.techniqueLeastSec` before the pizzicato note. In the change, the pose
+  solves the bow hold and the pizzicato hold each with its own elbow (`holdArm()`). The hand turns
+  at an even speed on the side on which it stays nearer the mean of the two forearms
+  (`turnNear()`), the elbow moves on a straight line between the two holds, and the bend of the
+  elbow mixes evenly (`mixWrist()`).
+- **Bow in the moves.** In the lift and the lowering, the bow hand mixes the rest bow with the bow
+  of the steady hold of the play (`holdArm()`), and the bow wrist has a smooth reach limit up to
+  `SOFT_REACH_UNTIL` of the move (`softReach()`). The roll of the bow hand toward the elbow has a
+  soft limit around the mix of the rolls (`ROLL_SPREAD`) that fades out near the play. Reason: a
+  roll toward the elbow of the moving arm, a hard limit, or a path out of reach flicks the paw.
+- **Reached bow hair.** The arms are a little short for the instruments, so the right shoulder
+  turns forward and the stick leans (`bowRangeOf()`). The strokes use only the part of the hair
+  that the bow arm reaches on all strings with a bent elbow (`BowedRig.bowRange`, `ARM_REACH`). A
+  hold whose bow hand turns on the stick (`stickTurnR`) takes the hand of the pose in the search
+  (`steadyHand()`), so that the search and the pose agree. The rig tells when the arm reaches no
+  place of the hair (`BowedRig.bowReached`), and the probe tools warn about such a hold and about a
+  short part (`tools/rig/src/bow-warning.ts`).
 - **Cello hold from the body.** The shared cello hold (`BOWED_HOLDS.cello`) reads the landmarks of
-  the body in place of fixed values (`BowedHold.fit`, `fitCelloPlace()`). The end pin stands on
-  the floor right of the middle, the cello leans back and to the left (`CELLO_PLACE`), the top of
-  its back stands at the height of the chest, and the middle line of its back stands a gap in
-  front of the trunk and the thighs, the room of the arms. The arms take the values of the
-  accepted dog cellist, as directions and in `H`. The right elbow points out and down, near the
-  body, so the bow paw stays near the direction of no paw twist. At rest, the right upper arm
-  hangs as in the bind pose, and the grip lies at the end of the forearm (`forearmGrip()`), so
-  the rest elbow stays near the play elbow on each body. In the high positions, the left paw tilts
-  further over the neck (`highTilt`), so the wrist comes up beside the upper bout. Reason: a hold
-  with fixed values fits one body only. With the old shared hold, the elbow pointed out and up, and the bow paw of
-  12 recast bodies flipped through 180° (cast matrix, 4.4). The dog takes its place from its body
-  too, with its own gap and a larger lean to the left (`DOG_HOLD.fit`), so that the scroll stands
-  beside the left ear and not in front of the long muzzle, and the short bow arm reaches the
-  strings. Its fit also tests lines across the upper half of the back (`CelloFit.across`), and the
-  cello leans back less, so that the back of the upper bout touches the chest at the sternum. Its
-  trunk leans further forward and its right shoulder turns further, so that the bow paw reaches
-  the strings in front of the chest and plays about half of the hair, and its bow paw turns on
-  the stick (`stickTurnR`), so that it does not flip. Reason: the chest of the beagle is round, and with the middle line alone, the
-  upper bout stood deep in the chest in each sample. The short paw of the beagle holds the stick
-  under its curled finger tips at the frog end, across the fingers (`SpeciesParams.bowGrip` of the
-  dog), and curls the fingers further than the other holds (`BowedHold.curlR`). Its turn on the
-  stick keeps the forearm on the line of the palm. Reason: with the shared grip, the stick lay
-  under the palm and the finger tips stayed off it. A larger curl folds the knuckles, and a turn
-  that keeps the forearm at an angle bends the bow elbow until its skin folds. The contrabass of the hippo takes its
-  place from the body by the same rule, with its own lean back, lean to the left, turn of the top
-  plate, end pin place, and gap (`HIPPO_HOLD.fit`): it stands nearly upright at the left side, in front of the belly, with a
-  small tilt back and a turn to the right, as a standing bassist holds it. The lower bout
-  rests against the left thigh, the upper bout stands below the left shoulder, and the scroll
-  stands beside the head. The left elbow points out to the side, and the bow plays near level in
-  front of the belly, near the end of the fingerboard (`HIPPO_HOLD.soundingPoint`). Reason: with a place that leaned the bass far
-  across the body, the hippo hugged it as a cello. The turn to the right brings the frog side of
-  the bow nearer to the bow arm, the right shoulder turns far forward (`reach`), and the string
-  planes lie near each other (`stringTurn`), so that the short arm plays about 0.4 of the hair
-  over the round belly. Reason: with a smaller turn of the bass and of the shoulder, the arm
-  reached no part of the hair with a bent elbow. The other
-  instruments can take this pattern: a place from the landmarks, and the
-  arm values of an accepted player.
+  the body in place of fixed values (`BowedHold.fit`, `fitCelloPlace()`), because a hold with fixed
+  values fits one body only. The end pin stands on the floor right of the middle, the cello leans
+  back and to the left (`CELLO_PLACE`), the top of its back stands at the height of the chest, and
+  the middle line of its back stands a gap in front of the trunk and the thighs. The arms take the
+  values of the accepted dog cellist, as directions and in `H`. The right elbow points out and
+  down, so the bow paw stays near the direction of no paw twist. At rest, the right upper arm hangs
+  as in the bind pose, and the grip lies at the end of the forearm (`forearmGrip()`). In the high
+  positions, the left paw tilts further over the neck (`highTilt`). Other instruments can take this
+  pattern: a place from the landmarks, and the arm values of an accepted player.
+- **Cello of the dog.** The dog takes its place from its body with its own gap and lean
+  (`DOG_HOLD.fit`, `CelloFit.across`), so that the scroll stands beside the left ear and not in
+  front of the long muzzle, and the back of the upper bout touches the chest at the sternum. Its
+  trunk leans further forward and its right shoulder turns further, so that the short bow arm
+  reaches the strings. Its short paw holds the stick under its curled finger tips at the frog end
+  (`SpeciesParams.bowGrip`, `BowedHold.curlR`), and its bow paw turns on the stick (`stickTurnR`).
+  Its left elbow points out to the side and a little down (`DOG_HOLD.poleL`), and goes up for each
+  lower string (`elbowPerString`) and in the high positions (`highElbow`), as a cellist raises the
+  elbow for the lower strings (strings 1.8). The shared cello hold keeps its nearly level left
+  elbow until a cast matrix run checks this elbow on the recast bodies.
+- **Contrabass of the hippo.** The contrabass takes its place from the body by the same rule
+  (`HIPPO_HOLD.fit`): nearly upright at the left side, in front of the belly, with a small tilt
+  back and a turn to the right, as a standing bassist holds it. The lower bout rests against the
+  left thigh, and the scroll stands beside the head. The left elbow points out to the side, and the
+  bow plays near level in front of the belly, near the end of the fingerboard
+  (`HIPPO_HOLD.soundingPoint`). The turn to the right, the forward turn of the right shoulder
+  (`reach`), and the string planes (`stringTurn`) let the short arm play a part of the hair over the
+  round belly.
 - **Violin hold from the body.** The shared violin hold (`BOWED_HOLDS.violin`) takes the arm
   values of the accepted rabbit violinist, as directions and in `H`, and its place from the
   landmarks of the body (`BowedHold.chinFit`, `fitViolinPlace()`). The tail end lies on the left
-  collarbone: a share of the way from the middle line to the left shoulder joint, above the base of
-  the neck, and behind the front of the upper chest (`chestFront()`), the depth of the chest. The
-  violin keeps the turn of the hold. Then the head turns down or up in a small range until the jaw
-  touches the chin rest and the strings at the bow (`jawGap()`), and the violin moves up or down
-  for the rest of the gap, as a violinist rests the jaw on the chin rest with a straight head
-  (strings 1.10). Reason: a place in `H` from the head fits one body only. With the chin hold, the
-  arms of each recast body went into the body, and with the head turn of the rabbit, the jaw went
-  into the violin of six bodies. The rabbit and the red fox keep their own holds (`SHOULDER_HOLD`,
-  `FOX_HOLD`). The red fox turns the head to the left in the play (`BowedHold.headTurn`), so that
-  its long snout points over the neck of the violin and above the bow paw at the frog. Reason:
-  with a square head, the bow paw at the frog went into the snout. The bow elbow of the red fox
-  points a little up at the frog and at the tip, and its left paw tilts less over the neck than in
-  the chin hold. Reason: one fox body plays the violin and the flute, and with a lower bow elbow
-  and more tilt, a part of an arm of the fox with four-digit paws turned more than 45°. Their holds and the viola hold of the cat turn the top plate 25° back toward up
-  (`violinTurn()`), so that the instrument lies about level and tilts only a little down to the
-  right (strings 1.10). Reason: with the 50° of the chin hold, the instrument read as upright on
-  the chest, and the bow at the frog stood up across the face.
-- **Thick paw on a floor neck.** The pads of the round paws of the dog and of the hippo are
-  deeper than the finger block is long, so the contact lies at the end of its part of the block
-  (`BOWED_HANDS.padSpan`), and the pads of the palm press the edge of the fingerboard. Reason:
-  with the contact nearer to the finger tips, the digits stayed beside the strings.
+  collarbone, behind the front of the upper chest (`chestFront()`). The head turns down or up in a
+  small range until the jaw touches the chin rest (`jawGap()`), and the violin moves for the rest of
+  the gap, as a violinist rests the jaw on the chin rest with a straight head (strings 1.10). The
+  rabbit and the red fox keep their own holds (`SHOULDER_HOLD`, `FOX_HOLD`). The holds of the
+  violin and the viola turn the top plate back toward up (`violinTurn()`), so that the instrument
+  lies about level and tilts only a little down to the right (strings 1.10).
+- **Violin of the red fox.** The red fox turns the head to the left in the play
+  (`BowedHold.headTurn`), so that its long snout points over the neck and above the bow paw at the
+  frog. Its bow elbow points a little up, and its left paw tilts less over the neck, so that no arm
+  part turns more than 45° in the violin and the flute holds of its one body.
+- **Violin of the rabbit.** In the play, the left elbow of the rabbit comes in under the violin,
+  down, out, and forward (`RABBIT_HOLD.poleL`), as a violinist swings the elbow under the
+  instrument (strings 1.10), and at rest it points out (`RABBIT_HOLD.restPoleL`). The two elbows
+  move a part of the paw turn from the forearm into the upper arm, so that no arm part shows a
+  twist of its skin. The longer arms and the smaller violin of the rabbit (4.4, 4.6) let the left
+  paw stop the strings from the nut, as a violinist in the first position holds the neck near the
+  scroll (strings 1.9).
+- **Thick paw on a floor neck.** The pads of a round paw are deeper than the finger block is long,
+  so the contact lies at the end of its part of the block (`BOWED_HANDS.padSpan`), and the pads of
+  the palm press the edge of the fingerboard.
 - **Grip clearance from the girth.** The shared cello hold takes the gap of the left paw from the
-  body (`BowedHold.girthFit`, `GIRTH_FIT`). It keeps the girth of the left paw of its accepted
-  player, and a thicker paw keeps its palm further off the edge of the fingerboard by the
-  difference (`pawGirth()`, added to `gapL`), in the play, at rest, and in the moves. Thus the paw
-  keeps the free gap of the accepted
-  player. A thinner paw keeps the gap of the hold, and the own holds have no rule. Reason: a real
-  player holds the neck with the fingers and keeps the forearm free of the body of the instrument
-  (strings 1.9), and the gap of the hold fits a thin paw. The shared violin hold has no gap rule,
-  and takes the wrist clearance in its place. Reason: the paw at rest keeps its hanging wrist, so a
-  rest gap from the girth of the wrist moved the violin into the belly of the heavy bodies, and a
-  gap along the normal of the palm does not move the thick wrist out of the upper bout in the play.
+  body (`BowedHold.girthFit`, `GIRTH_FIT`). A paw thicker than the paw of its accepted player keeps
+  its palm further off the edge of the fingerboard by the difference (`pawGirth()`, added to
+  `gapL`), in the play, at rest, and in the moves, as a real player keeps the forearm free of the
+  body of the instrument (strings 1.9). A thinner paw keeps the gap of the hold, and the own holds
+  have no rule.
 - **Wrist clearance from the girth.** The shared violin hold takes the rest grip of the left paw
   from the body (`BowedHold.wristFit`, `wristGirth()`). The girth of the wrist end of the left
-  forearm counts as a share of the length of the fingerboard, so a smaller violin of the size rule
-  (4.6) counts as a thicker wrist. A wrist thicker than the wrist of the accepted rabbit holds the
-  neck at rest nearer to the nut, in proportion up to a limit. The violin keeps the rest place and
-  the path of the grip of the hold (`RigPoints.restCarryPlace`), and the paw slides up the neck
-  in the moves. A thinner wrist and the own holds keep their grip. Reason: a real player keeps the
-  forearm free of the body of the instrument (strings 1.9), and at the grip of the hold, the thick
-  wrist end goes into the upper bout. The play keeps its grip, because no move of the wrist and no
-  turn of the elbow moves the thick wrist end out of the upper bout.
+  forearm counts as a share of the length of the fingerboard, so a smaller violin counts as a
+  thicker wrist. A wrist thicker than the wrist of the accepted rabbit holds the neck at rest nearer
+  to the nut, in proportion up to a limit, and the paw slides up the neck in the moves
+  (`RigPoints.restCarryPlace`). The play keeps its grip.
 - **Left forearm clear of the upper bout.** The left wrist of a violin or a viola stays on the
-  side of the back of the instrument, so that the forearm passes under the upper bout, as the
-  wrist of a real player stays under the neck (strings 1.9). The cat tilts its paw less over the
-  neck than the chin hold (`CAT_HOLD.tiltL`), and plays a viola with which its left paw reaches
-  the nut (`violaScale`, `BowedRig.stopRange`). Reason: the short left arm of the cat runs from the
-  shoulder to the neck. With a larger viola, the paw reached the fingerboard only from its middle,
-  so the first position lay over the upper bout. With the wrist over the plane of the top plate,
-  its forearm went through the upper bout in each sample of the play and of the rest. The forearm
-  of the rabbit still touches the back of the violin.
+  side of the back of the instrument, so that the forearm passes under the upper bout, as the wrist
+  of a real player stays under the neck (strings 1.9). The cat tilts its paw less over the neck
+  (`CAT_HOLD.tiltL`), and plays a viola with which its left paw reaches the nut (`violaScale`,
+  `BowedRig.stopRange`).
 - **Bow clear of a wide head.** The stick of the bow keeps off the head over the whole stroke. The
   head of the cat is wider than its shoulders, so the cat holds the tail end of the viola on the
-  left collarbone, further left of the middle line than the shared violin hold
-  (`CAT_HOLD.chinFit`), and its bow slants in the plane of the strings with the tip toward the
-  scroll (`slant`). Reason: with the viola under the middle of the jaw, the bridge lay under the
-  left cheek, and the stick went through the cheek in the play. A real player holds the
-  instrument on the left collarbone (strings 1.10). The viola lies against the neck and the
-  chest, and the head lifts toward the chin rest (`fitViolinPlace()`). Reason: with a fixed place,
-  the viola hung in front of the chest and the jaw, and both elbows rose to shoulder height. The
-  fit reads the head of the bind pose, so the jaw of the cat stays about 2 cm above the viola in
-  the play.
+  left collarbone, further left than the shared violin hold (`CAT_HOLD.chinFit`), and its bow slants
+  in the plane of the strings with the tip toward the scroll (`slant`). A real player holds the
+  instrument on the left collarbone (strings 1.10). The viola lies against the neck and the chest,
+  and the head lifts toward the chin rest (`fitViolinPlace()`).
 - **Cello and contrabass rest grip on the neck.** At rest, the left paw of the shared cello hold
-  holds the neck near the nut (`restPlace`). The dog holds it nearer to the nut than the middle,
-  and the hippo holds the neck of the contrabass above the upper bout. Reason: at 0.6, the paw
-  holds the fingerboard at the top of the upper bout, and the left forearm or the paw of most
-  recast bodies, the paw of the dog, and the claws of the hippo go into the upper bout at rest
-  and in the moves.
-- **Violin left elbow of the rabbit.** In the play, the left elbow of the rabbit comes in under
-  the violin, down, out, and forward (`RABBIT_HOLD.poleL`), as a violinist swings the elbow
-  under the instrument (strings 1.10), and out past the round belly of the Tripo rabbit. At rest, it points out (`RABBIT_HOLD.restPoleL`). Reason:
-  the paw of the Tripo P2 hand rig turns far from its source paw in this hold, and the two
-  elbows move a part of that turn from the forearm into the upper arm, so that no arm part shows
-  a twist of its skin (design 4.4). The longer arms of the rabbit and its smaller violin (4.4,
-  4.6) let the left paw stop the strings from the nut (`BowedRig.stopRange`), so in the first
-  position the paw holds the neck next to the pegbox, and the forearm rises under the neck, free
-  of the upper bout. At rest, the left elbow bends less than the elbow of the shared hold
-  (`RABBIT_HOLD.restArms`), so that the paw of the longer arm keeps the lower end of the violin
-  just above the lap. Reason: a violinist in the first position holds the neck near the scroll,
-  with the back of the hand in line with the forearm (strings 1.9).
-- **Cello left elbow of the dog.** In the play, the left elbow of the dog points out to the side
-  and a little down (`DOG_HOLD.poleL`), so that the forearm rises from the elbow to the neck. It
-  goes up for each lower string (`elbowPerString`), as a cellist raises the elbow for the lower
-  strings (strings 1.8), and further in the high positions (`highElbow`). Reason: with the
-  nearly level elbow of the shared hold, the upper arm stood out level from the shoulder, and the
-  elbow made a sharp point behind the forearm. The left upper arm of the Tripo beagle is about
-  level in the play, and a cellist holds it lower. The elbow turn of the high positions keeps the
-  forearm out of the upper bout. The shared hold keeps its nearly level elbow until a cast matrix
-  run checks the new elbow on the recast bodies.
+  holds the neck near the nut (`restPlace`), so that the forearm and the claws stay out of the
+  upper bout. The hippo holds the neck of the contrabass above the upper bout.
 
 **Woodwinds and brass** (`pose/wind-notes.ts`, `pose/winds.ts`, winds 4):
 
