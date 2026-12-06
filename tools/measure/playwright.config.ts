@@ -24,6 +24,8 @@ const SITE = `http://localhost:${PORT}${process.env['PAWCHESTRA_BASE'] ?? '/'}`;
 export default defineConfig({
   testDir: 'e2e',
   testMatch: '*.e2e.ts',
+  // The failure files stay in test-results/ of the root, which CI uploads.
+  outputDir: join(import.meta.dirname, '..', '..', 'test-results'),
   // The load of the samples can take 20 s on a slow runner, and the play takes 4 s.
   timeout: 120_000,
   forbidOnly: Boolean(process.env['CI']),
