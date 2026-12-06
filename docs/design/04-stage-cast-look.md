@@ -1064,7 +1064,7 @@ the parts of the stage mesh (`StageParts` of `models/stage.ts`) and its surface 
   podium, and the conductor stand are the same in each venue, because the layout, the seats, the
   poses, and the camera depend on them.
 - **Mesh parts.** `addTop()` adds the faces of the top at y = 0, and `addEdge()` adds the sides and
-  the rim. The rim stays in the outline and within `STAGE_EDGE_ROOM` of it, so it touches no
+  the rim. The rim stays in the outline and within `EDGE_MARGIN` of it, so it touches no
   player and no prop. A venue puts each part outside the outline, such as a bank, into its own
   scene.
 - **Surface.** A surface gives the finish of the material and GLSL for five places of the

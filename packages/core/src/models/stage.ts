@@ -476,12 +476,9 @@ export function buildSheets(layout: SceneLayout, models: ModelCache): Float32Arr
 /** The venue-supplied top and edge of the stage; the outline, y = 0 top, and podium stay fixed (design 4.5). */
 export interface StageParts {
   readonly addTop: (builder: MeshBuilder, side: number) => void;
-  /** Must stay inside the outline and within {@link STAGE_EDGE_ROOM} so it touches no player or prop. */
+  /** Must stay inside the outline and within the stage edge margin (0.3 m) so it touches no player or prop. */
   readonly addEdge: (builder: MeshBuilder, side: number) => void;
 }
-
-/** In meters (`EDGE_MARGIN` of `models/layout-scene.ts`). */
-export const STAGE_EDGE_ROOM = 0.3;
 
 export const WALNUT_PARTS: StageParts = { addTop: addPlanks, addEdge: addSlab };
 

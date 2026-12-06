@@ -528,10 +528,6 @@ export class SeeThrough {
     }
     return false;
   }
-
-  dispose(): void {
-    this.texture.dispose();
-  }
 }
 
 export const SEE_KEY = 'seeThrough';

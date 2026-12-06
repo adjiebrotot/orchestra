@@ -5,8 +5,6 @@ export type SeatGroup = Instrument | 'first-violin' | 'second-violin' | 'continu
 /** From left to right as the audience sees them. */
 export const DESK_GROUPS = ['first-violin', 'second-violin', 'viola', 'cello'] as const;
 
-export type DeskGroup = (typeof DESK_GROUPS)[number];
-
 /**
  * The rows behind the desk rows of the strings, from the front and from left to right (design 4.5,
  * American seating).

@@ -815,26 +815,3 @@ export function animalTooNear(
   }
   return false;
 }
-
-/** `fov` is in degrees. */
-export function inFrame(
-  point: Vec3,
-  camera: Vec3,
-  target: Vec3,
-  fov: number,
-  aspect: number,
-): boolean {
-  const a = cameraAxes(camera, target);
-  const tanV = Math.tan(((fov / 2) * Math.PI) / 180);
-  const tanH = tanV * aspect;
-  const dx = point[0] - camera[0];
-  const dy = point[1] - camera[1];
-  const dz = point[2] - camera[2];
-  const depth = dx * a.fx + dy * a.fy + dz * a.fz;
-  if (depth <= 0) {
-    return false;
-  }
-  const x = Math.abs(dx * a.rx + dz * a.rz) / (depth * tanH);
-  const y = Math.abs(dx * a.ux + dy * a.uy + dz * a.uz) / (depth * tanV);
-  return x <= 1 && y <= 1;
-}

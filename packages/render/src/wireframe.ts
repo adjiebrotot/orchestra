@@ -820,7 +820,6 @@ export class WireframeRenderer {
   });
   readonly #playerMaterials = new Map<string, PlayerWireMaterials>();
   readonly #sceneCache = new WeakMap<Scene, SceneWireMeshes>();
-  readonly #animatedVenueMaterials: ShaderMaterial[] = [];
   readonly #groupColors: Readonly<Record<BoneGroup, Color>> = {
     center: new Color(WIREFRAME_LOOK.centerBone),
     left: new Color(WIREFRAME_LOOK.leftBone),
@@ -996,29 +995,6 @@ export class WireframeRenderer {
     }
   }
 
-  dispose(): void {
-    this.#octahedron.dispose();
-    this.#jointGeometry.dispose();
-    this.#boneFillMaterial.dispose();
-    this.#boneEdgeMaterial.dispose();
-    this.#jointMaterial.dispose();
-    this.#linkMaterial.dispose();
-    this.#propFill.dispose();
-    this.#stageWire.dispose();
-    this.#propWire.dispose();
-    this.#venueWire.dispose();
-    for (const pair of this.#playerMaterials.values()) {
-      pair.fill.dispose();
-      pair.wire.dispose();
-    }
-    this.#playerMaterials.clear();
-    for (const material of this.#animatedVenueMaterials) {
-      material.dispose();
-    }
-    this.#animatedVenueMaterials.length = 0;
-    this.#disposeArmatureBuffers();
-  }
-
   #meshesOf(view: WireframeView): SceneWireMeshes {
     const cached = this.#sceneCache.get(view.scene);
     if (cached) {
@@ -1046,7 +1022,6 @@ export class WireframeRenderer {
           side: mesh.material.side,
           vertexColors: mesh.material.vertexColors,
         });
-        this.#animatedVenueMaterials.push(wire);
         venueAnimated.push({ mesh, wire });
       } else {
         venue.push(mesh);
@@ -1376,31 +1351,5 @@ export class WireframeRenderer {
     e[15] = 1;
     mesh.setMatrixAt(index, this.#instanceMatrix);
     mesh.setColorAt(index, color);
-  }
-
-  #disposeArmatureBuffers(): void {
-    if (this.#boneFill) {
-      this.#armatureScene.remove(this.#boneFill);
-      this.#boneFill.dispose();
-      this.#boneFill = null;
-    }
-    if (this.#boneEdge) {
-      this.#armatureScene.remove(this.#boneEdge);
-      this.#boneEdge.dispose();
-      this.#boneEdge = null;
-    }
-    if (this.#joints) {
-      this.#armatureScene.remove(this.#joints);
-      this.#joints.dispose();
-      this.#joints = null;
-    }
-    if (this.#links) {
-      this.#armatureScene.remove(this.#links);
-      this.#links.geometry.dispose();
-      this.#links = null;
-    }
-    this.#boneCapacity = 0;
-    this.#jointCapacity = 0;
-    this.#linkCapacity = 0;
   }
 }

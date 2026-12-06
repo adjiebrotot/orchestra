@@ -215,12 +215,6 @@ export const TABLE_PLACES = {
   },
 } as const satisfies Readonly<Record<'tambourine' | 'triangle' | 'beater', TablePlace>>;
 
-/**
- * In the order of their copies (`PieceCopies` of `models/instruments/hold.ts`): copy `2 p` lies on
- * the trap table, and copy `2 p + 1` is in a paw.
- */
-export const SWITCHED_PIECES = ['tambourine', 'triangle', 'beater'] as const;
-
 /** In meters and radians (design 4.6). */
 export const TRIANGLE = {
   /**
@@ -1475,8 +1469,8 @@ function pawCopy(piece: InstrumentPiece, copy: number): InstrumentPiece {
 }
 
 /**
- * Builds the small percussion instruments (design 4.6, 5.3): each switched piece has a copy on the
- * trap table and a copy in a paw ({@link SWITCHED_PIECES}).
+ * Builds the small percussion instruments (design 4.6, 5.3): each switched piece (tambourine,
+ * triangle, beater) has a copy on the trap table and a copy in a paw.
  */
 export function buildSmallPercussion(): InstrumentModel {
   const table = new PieceBuilder();

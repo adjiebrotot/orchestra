@@ -54,7 +54,7 @@ export interface AnimalPose {
    */
   readonly pedals?: Float32Array | null;
   /**
-   * The place of each switched piece in the order of `SWITCHED_PIECES`: 1 is in the paw, and 0 is
+   * The place of each switched piece (tambourine, triangle, beater): 1 is in the paw, and 0 is
    * on the trap table (4.6, 5.3).
    */
   readonly held?: Float32Array | null;
