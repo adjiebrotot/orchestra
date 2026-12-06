@@ -119,15 +119,13 @@ descendants() {
   done
 }
 
-# Removes the temporary worktree, if it exists. The link to the node_modules of the caller goes
-# first, so that no removal can reach the files of the caller. An EXIT trap runs it.
+# Removes the temporary worktree, if it exists. The folders of links to the node_modules of the
+# caller go first, so that no removal can reach the files of the caller. An EXIT trap runs it.
 remove_worktree() {
   if [ -z "${CHECK_WT:-}" ] || [ ! -e "$CHECK_WT" ]; then
     return 0
   fi
-  if [ -L "$CHECK_WT/node_modules" ]; then
-    rm -f "$CHECK_WT/node_modules"
-  fi
+  rm -rf "$CHECK_WT/node_modules" "$CHECK_WT"/packages/*/node_modules
   if ! git -C "$TOP" worktree remove --force "$CHECK_WT" >/dev/null 2>&1; then
     rm -rf "$CHECK_WT"
     git -C "$TOP" worktree prune
@@ -148,9 +146,10 @@ stop_checks() {
   exit 130
 }
 
-# Adds the temporary worktree at HEAD, and gives it the dependencies: a link to the node_modules
-# of the caller when its installed lockfile is the lockfile of HEAD, else an offline install from
-# the store of pnpm. A tree with no lockfile takes the node_modules of the caller, if it has one.
+# Adds the temporary worktree at HEAD, and gives it the dependencies: links to the node_modules
+# of the caller (tools/link-modules.sh) when its installed lockfile is the lockfile of HEAD, else
+# an offline install from the store of pnpm. A tree with no lockfile takes the node_modules of the
+# caller, if it has one.
 # Sets DEPS to the way.
 make_worktree() {
   local lock="$CHECK_TMP/lock.yaml"
@@ -160,8 +159,8 @@ make_worktree() {
   fi
   if [ -d "$TOP/node_modules" ] &&
     { [ -z "$lock" ] || cmp -s "$TOP/node_modules/.pnpm/lock.yaml" "$lock"; }; then
-    ln -s "$TOP/node_modules" "$CHECK_WT/node_modules"
-    DEPS="a link to $TOP/node_modules"
+    "$TOP/tools/link-modules.sh" "$TOP" "$CHECK_WT"
+    DEPS="links to $TOP/node_modules"
   elif [ -n "$lock" ]; then
     if ! (cd "$CHECK_WT" && pnpm install --frozen-lockfile --offline) \
       >"$CHECK_TMP/install.log" 2>&1 </dev/null; then

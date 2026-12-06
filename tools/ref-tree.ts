@@ -19,7 +19,6 @@ import {
   readdirSync,
   renameSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { readFile, rm } from 'node:fs/promises';
@@ -1233,21 +1232,17 @@ export function withRefBuild<T>(
  * `node_modules`, and the `node_modules` of each package of the workspace (`packages/*`) that the
  * tree holds. pnpm installs the dependencies of a workspace package into its own folder, so a
  * build of the tree, such as the server bundle and the license file (design 10.12), needs both.
+ * `tools/link-modules.sh` makes each folder of links, so that a link to a workspace package, such
+ * as `@pawchestra/core`, goes to the package of the tree and not to the package of the checkout.
  *
  * @param dir The folder of the tree, with no `node_modules` yet.
  */
 export function linkModules(dir: string): void {
-  symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
-  const packages = join(ROOT, 'packages');
-  if (!existsSync(packages)) {
-    return;
-  }
-  for (const name of readdirSync(packages)) {
-    const modules = join(packages, name, 'node_modules');
-    const target = join(dir, 'packages', name);
-    if (existsSync(modules) && existsSync(target)) {
-      symlinkSync(modules, join(target, 'node_modules'), 'dir');
-    }
+  const result = spawnSync(join(ROOT, 'tools', 'link-modules.sh'), [ROOT, dir], {
+    encoding: 'utf8',
+  });
+  if (result.status !== 0) {
+    throw new Error(`tools/link-modules.sh failed for ${dir}: ${result.stderr}`);
   }
 }
 

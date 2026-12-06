@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Extracts the paths of a commit into a new temporary folder with a link to the node_modules of
-# the repository, and prints the folder. Thus a tool with no --base runs on the code of the commit:
-# copy a newer tool into the folder if the commit does not have it, and run it there. The default
-# paths are the paths of a probe of a commit (PROBE_PATHS of tools/ref-tree.ts). A tool that reads
-# a model or a reference file needs its path too, such as assets/models/wolf.
+# Extracts the paths of a commit into a new temporary folder with links to the installed packages
+# of the repository (tools/link-modules.sh), and prints the folder. Thus a tool with no --base
+# runs on the code of the commit: copy a newer tool into the folder if the commit does not have
+# it, and run it there. The default paths are the paths of a probe of a commit (PROBE_PATHS of
+# tools/ref-tree.ts). A tool that reads a model or a reference file needs its path too, such as
+# assets/models/wolf.
 #
 # Usage: tools/base-tree.sh <ref> [<path>...]
 #        tools/base-tree.sh --remove <folder>...
@@ -19,7 +20,7 @@
 #
 # Remove the folder at the end with --remove. It removes only a folder base-tree-* of the
 # temporary folder (TMPDIR, or /tmp) that holds a .git folder. It refuses each other path, and
-# then it removes no folder. It does not follow the link to node_modules.
+# then it removes no folder. It does not follow the links in node_modules.
 #
 #   dir=$(tools/base-tree.sh 4fca86e5)
 #   cp tools/bind-supination.ts "$dir/tools/"
@@ -108,7 +109,7 @@ if ! git -C "$top" archive "$ref" -- "$@" | tar -x -C "$dir"; then
   echo "base-tree: git archive of $ref failed." >&2
   exit 2
 fi
-ln -s "$top/node_modules" "$dir/node_modules"
+"$top/tools/link-modules.sh" "$top" "$dir"
 git -C "$dir" init --quiet
 echo "$main" >"$dir/.main-checkout"
 if [ -d "$dir/tools" ]; then
