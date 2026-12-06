@@ -1,11 +1,11 @@
 import { setTimeout } from 'node:timers/promises';
 import { PerformanceObserver } from 'node:perf_hooks';
 
-import { chaseEvents, restartNotes } from '../src/audio/block-scheduler.ts';
-import { BLOCK_FRAMES } from '../src/audio/engine.ts';
-import type { EngineBank } from '../src/audio/engine.ts';
-import { packSynthEvents, synthChannelCount } from '../src/audio/synth-events.ts';
-import { OfflineHarness, TEST_SAMPLE_RATE, testBanks } from '../src/audio/test-banks.ts';
+import { chaseEvents, restartNotes } from '@pawchestra/audio/block-scheduler.ts';
+import { BLOCK_FRAMES } from '@pawchestra/audio/engine.ts';
+import type { EngineBank } from '@pawchestra/audio/engine.ts';
+import { packSynthEvents, synthChannelCount } from '@pawchestra/audio/synth-events.ts';
+import { OfflineHarness, TEST_SAMPLE_RATE, testBanks } from '@pawchestra/audio/test-banks.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';

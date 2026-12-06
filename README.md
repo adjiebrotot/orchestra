@@ -135,7 +135,7 @@ produces the right pose.
 - `packages/core/src/shots/`: Plans camera shots and computes the camera for a given song time.
 - `packages/render/src/`: Renders the stage with Three.js: venues, lights, the spotlight, quality tiers, and
   animal bones.
-- `src/audio/`: Plays the SoundFont in an AudioWorklet. A Worker decodes the SoundFont files
+- `packages/audio/src/`: Plays the SoundFont in an AudioWorklet. A Worker decodes the SoundFont files
   before playback.
 - `packages/core/src/notation/`: Converts between MIDI and score text, and checks score text.
 - `src/sheet/`: Displays the sheet music drawn by abcjs along with the play line.

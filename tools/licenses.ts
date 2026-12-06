@@ -3,8 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { LICENSES_FILE } from '../src/app/credits.ts';
-import { HALL_CREDIT, KONZERTHAUS_CREDIT } from '../src/audio/hall-credit.ts';
-import type { AssetCredit } from '../src/audio/hall-credit.ts';
+import { HALL_CREDIT, KONZERTHAUS_CREDIT } from '@pawchestra/audio/hall-credit.ts';
+import type { AssetCredit } from '@pawchestra/audio/hall-credit.ts';
 
 /** npm packages that the site bundles, and whose license texts it ships (design 7.3). */
 const BUNDLED_PACKAGES: readonly string[] = [

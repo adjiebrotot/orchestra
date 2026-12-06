@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { INDEX_FILE } from '../src/audio/preset-index.ts';
-import type { PresetFileEntry } from '../src/audio/preset-index.ts';
-import { presetFilePath, presetTarget, splitPreset } from '../src/audio/preset-split.ts';
-import { SOUNDFONT_PATH, loadSoundBank } from '../src/audio/test-soundfont.ts';
+import { INDEX_FILE } from '@pawchestra/audio/preset-index.ts';
+import type { PresetFileEntry } from '@pawchestra/audio/preset-index.ts';
+import { presetFilePath, presetTarget, splitPreset } from '@pawchestra/audio/preset-split.ts';
+import { SOUNDFONT_PATH, loadSoundBank } from '@pawchestra/audio/test-soundfont.ts';
 import type { ScorePreset } from '@pawchestra/core/score/types.ts';
 
 /**

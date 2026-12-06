@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { HALL_CREDIT } from '../src/audio/hall-credit.ts';
+import { HALL_CREDIT } from '@pawchestra/audio/hall-credit.ts';
 import {
   githubMarkEntry,
   hallEntry,

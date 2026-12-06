@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LoadProgress } from '../audio/player.ts';
+import type { LoadProgress } from '@pawchestra/audio/player.ts';
 import {
   INSTRUMENTS_TEXT,
   INTRO_TEXT,

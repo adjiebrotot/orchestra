@@ -1,4 +1,4 @@
-import type { MixName } from '../audio/output-chain.ts';
+import type { MixName } from '@pawchestra/audio/output-chain.ts';
 
 /**
  * The names of the mix presets (design 6.8). The list holds the names of `MIX_BUSES` of

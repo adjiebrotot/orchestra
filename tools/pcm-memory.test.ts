@@ -6,9 +6,9 @@ import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import { choirFile } from '@pawchestra/core/models/test-choir.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { ScorePreset } from '@pawchestra/core/score/types.ts';
-import { resolvePresetFiles } from '../src/audio/preset-index.ts';
-import type { PresetFileEntry } from '../src/audio/preset-index.ts';
-import { testBanks, testIndex } from '../src/audio/test-banks.ts';
+import { resolvePresetFiles } from '@pawchestra/audio/preset-index.ts';
+import type { PresetFileEntry } from '@pawchestra/audio/preset-index.ts';
+import { testBanks, testIndex } from '@pawchestra/audio/test-banks.ts';
 
 describe('the decoded samples of each demo (design 9.7, "Memory")', () => {
   /** The presets of each demo file in demos/src/, by file name. */

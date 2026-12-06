@@ -1,7 +1,7 @@
-import konzerthausFlacUrl from '../../assets/hall/detmold-konzerthaus-r2.flac?url';
-import konzerthausWavUrl from '../../assets/hall/detmold-konzerthaus-r2.wav?url';
-import stPaulsFlacUrl from '../../assets/hall/st-pauls-hall-c8m.flac?url';
-import stPaulsWavUrl from '../../assets/hall/st-pauls-hall-c8m.wav?url';
+import konzerthausFlacUrl from '../../../assets/hall/detmold-konzerthaus-r2.flac?url';
+import konzerthausWavUrl from '../../../assets/hall/detmold-konzerthaus-r2.wav?url';
+import stPaulsFlacUrl from '../../../assets/hall/st-pauls-hall-c8m.flac?url';
+import stPaulsWavUrl from '../../../assets/hall/st-pauls-hall-c8m.wav?url';
 
 /**
  * The files of one hall impulse response (design 6.8, `assets/hall/README.md`). The build copies

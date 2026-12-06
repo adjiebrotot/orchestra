@@ -1,4 +1,4 @@
-import type { Player } from '../audio/player.ts';
+import type { Player } from '@pawchestra/audio/player.ts';
 
 /** The part of the `Player` that gives the song time of the test page (design 6.5, 7.1). */
 export type SongClock = Pick<Player, 'play' | 'pause' | 'seek' | 'setRate' | 'now'>;

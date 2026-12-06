@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
-import { HALL_CREDIT } from '../audio/hall-credit.ts';
+import { HALL_CREDIT } from '@pawchestra/audio/hall-credit.ts';
 import { HALL_REVERB_CREDITS, SOUND_CREDITS, creditTexts, licensesUrl } from './credits.ts';
 
 describe('creditTexts (design 2.8, 7.3, 8.1)', () => {

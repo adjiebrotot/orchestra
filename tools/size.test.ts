@@ -17,7 +17,7 @@ const manifest: Manifest = {
     isEntry: true,
     css: ['assets/index.css'],
     imports: ['_three.js', '_shared.js'],
-    dynamicImports: ['src/audio/player.ts'],
+    dynamicImports: ['packages/audio/src/player.ts'],
   },
   '_three.js': {
     file: 'assets/three.js',
@@ -25,7 +25,7 @@ const manifest: Manifest = {
     assets: ['assets/rabbit-skin.webp'],
   },
   '_shared.js': { file: 'assets/shared.js', css: ['assets/shared.css'] },
-  'src/audio/player.ts': {
+  'packages/audio/src/player.ts': {
     file: 'assets/player.js',
     isDynamicEntry: true,
     assets: ['assets/hall.wav'],

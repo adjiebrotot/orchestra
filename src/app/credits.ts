@@ -1,5 +1,5 @@
-import { HALL_CREDIT, KONZERTHAUS_CREDIT } from '../audio/hall-credit.ts';
-import { SOUNDFONT_CREDITS } from '../audio/soundfont-info.ts';
+import { HALL_CREDIT, KONZERTHAUS_CREDIT } from '@pawchestra/audio/hall-credit.ts';
+import { SOUNDFONT_CREDITS } from '@pawchestra/audio/soundfont-info.ts';
 import { DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import type { CreditLink, DemoId, DemoInfo } from '@pawchestra/core/contract/demos.ts';
 

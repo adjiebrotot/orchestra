@@ -1,0 +1,19 @@
+{
+  "name": "@pawchestra/audio",
+  "version": "0.0.0",
+  "private": true,
+  "license": "(Apache-2.0 AND CC-BY-NC-4.0)",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@pawchestra/core": "workspace:*",
+    "spessasynth_core": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

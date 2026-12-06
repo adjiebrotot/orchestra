@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { headroomComment } from './build-soundfont.ts';
 import { BASE_SOUNDFONT, SOURCES } from './soundfont-recipes.ts';
-import { SOUNDFONT_PATH, loadSoundBank } from '../src/audio/test-soundfont.ts';
-import { SOUNDFONT_CREDITS, SOUNDFONT_HEADROOM_DB } from '../src/audio/soundfont-info.ts';
+import { SOUNDFONT_PATH, loadSoundBank } from '@pawchestra/audio/test-soundfont.ts';
+import { SOUNDFONT_CREDITS, SOUNDFONT_HEADROOM_DB } from '@pawchestra/audio/soundfont-info.ts';
 
 describe('the SoundFont information', () => {
   it('gives the headroom that the build wrote into the SoundFont (design 6.2)', async () => {

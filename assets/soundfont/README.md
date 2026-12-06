@@ -95,5 +95,5 @@ node tools/build-soundfont.ts --update-lock      # after a change of the recipes
 ```
 
 The build prints the level of each new preset against GeneralUser GS and the headroom. When the headroom changes, change
-`SOUNDFONT_HEADROOM_DB` in `src/audio/soundfont-info.ts` to the same value. A test compares the
+`SOUNDFONT_HEADROOM_DB` in `packages/audio/src/soundfont-info.ts` to the same value. A test compares the
 two.

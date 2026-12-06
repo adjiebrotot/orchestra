@@ -13,7 +13,7 @@ import {
 } from '../app/transport.ts';
 import type { PlayState } from '../app/transport.ts';
 import { probeWebgl2 } from '../app/webgl.ts';
-import type { Player } from '../audio/player.ts';
+import type { Player } from '@pawchestra/audio/player.ts';
 import { boundsOf } from '../gallery/items.ts';
 import { keyName } from '../gallery/notes.ts';
 import type { TestNote } from '../gallery/notes.ts';

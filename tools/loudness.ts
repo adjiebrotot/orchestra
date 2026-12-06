@@ -7,7 +7,7 @@
  * For each demo (all demos when the run has no `--demo` and no `--file`) and each file of
  * `--file`, it renders the synth output in Node with the `SynthEngine`, the SoundFont of design
  * 6.2, the room of the synth, and the stage mix of the layout, as the app and its worklet do.
- * Then the code of `src/audio/output-chain.ts` runs in an `OfflineAudioContext` of headless
+ * Then the code of `packages/audio/src/output-chain.ts` runs in an `OfflineAudioContext` of headless
  * Chromium, with the mix bus of the mix preset, its hall impulse response, the glue compressor,
  * the limiter, and their trims. The input gain is `SOUNDFONT_HEADROOM_DB` plus `pieceGainDb()`,
  * as in the `Player`. The render has the full song and 3 s of tail, at 48 kHz.
@@ -26,7 +26,7 @@
  * - `--fit` finds the piece gain that brings each demo within 0.05 LU of `TARGET_LOUDNESS`, in
  *   steps of 0.1 dB, and gives the value for `DEMO_LOUDNESS`: the target minus that gain.
  * - `--write` with `--fit` writes the value of each demo of the run into `DEMO_LOUDNESS` of
- *   `src/audio/demo-loudness.ts`, in the block of the mix preset, after the last demo. It changes
+ *   `packages/audio/src/demo-loudness.ts`, in the block of the mix preset, after the last demo. It changes
  *   only these rows, so the order of the keys and the format stay. It refuses a file of `--file`.
  * - `--target <LUFS>` fits to this target in place of `TARGET_LOUDNESS`. Each target gives one
  *   row for each demo, from one synth render.
@@ -56,11 +56,11 @@ import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import { isDemoId } from '../src/app/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { DEFAULT_MIX, isMixName } from '../src/app/mix-query.ts';
-import { TARGET_LOUDNESS, pieceGainDb } from '../src/audio/demo-loudness.ts';
-import type { MixName } from '../src/audio/output-chain.ts';
-import { SOUNDFONT_HEADROOM_DB } from '../src/audio/soundfont-info.ts';
-import { packSynthEvents } from '../src/audio/synth-events.ts';
-import { OfflineHarness, TEST_SAMPLE_RATE, testBanks } from '../src/audio/test-banks.ts';
+import { TARGET_LOUDNESS, pieceGainDb } from '@pawchestra/audio/demo-loudness.ts';
+import type { MixName } from '@pawchestra/audio/output-chain.ts';
+import { SOUNDFONT_HEADROOM_DB } from '@pawchestra/audio/soundfont-info.ts';
+import { packSynthEvents } from '@pawchestra/audio/synth-events.ts';
+import { OfflineHarness, TEST_SAMPLE_RATE, testBanks } from '@pawchestra/audio/test-banks.ts';
 import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
@@ -99,7 +99,7 @@ const CHECK_TOLERANCE = 0.5;
 const CHECK_TRUE_PEAK = -1;
 
 /** The file of `DEMO_LOUDNESS`, which `--write` changes. */
-const TABLE_FILE = 'src/audio/demo-loudness.ts';
+const TABLE_FILE = 'packages/audio/src/demo-loudness.ts';
 
 /** The synth output of one demo and its song length. */
 interface SynthRender {
@@ -220,14 +220,14 @@ async function readPieces(demos: readonly DemoId[], paths: readonly string[]): P
 }
 
 /**
- * Gives the JavaScript of `src/audio/output-chain.ts` for the page: the types removed, and each
- * URL import of Vite replaced by the route of its file in `assets/hall/`.
+ * Gives the JavaScript of `packages/audio/src/output-chain.ts` for the page: the types removed,
+ * and each URL import of Vite replaced by the route of its file in `assets/hall/`.
  *
  * @returns The module text.
  */
 function chainModule(): string {
-  const source = readFileSync(join(ROOT, 'src/audio/output-chain.ts'), 'utf8').replaceAll(
-    /^import (\w+Url) from '\.\.\/\.\.\/assets\/hall\/([\w.-]+)\?url';$/gm,
+  const source = readFileSync(join(ROOT, 'packages/audio/src/output-chain.ts'), 'utf8').replaceAll(
+    /^import (\w+Url) from '(?:\.\.\/)+assets\/hall\/([\w.-]+)\?url';$/gm,
     `const $1 = '/hall/$2';`,
   );
   return stripTypeScriptTypes(source);

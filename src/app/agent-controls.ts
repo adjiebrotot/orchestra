@@ -1,4 +1,4 @@
-import { plainBytes } from '../audio/plain-bytes.ts';
+import { plainBytes } from '@pawchestra/audio/plain-bytes.ts';
 import type { LibraryPiece } from '../library/host.ts';
 import { MAX_FILE_BYTES } from '@pawchestra/core/midi/parse.ts';
 import { assignSeatsSteps } from '@pawchestra/core/score/seats.ts';

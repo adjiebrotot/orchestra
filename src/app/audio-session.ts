@@ -1,5 +1,5 @@
-import type { MixName } from '../audio/output-chain.ts';
-import type { WorkletPlayer } from '../audio/player.ts';
+import type { MixName } from '@pawchestra/audio/output-chain.ts';
+import type { WorkletPlayer } from '@pawchestra/audio/player.ts';
 
 /** The audio session of Safari (the Audio Session API): its type sets how the page plays sound. */
 interface AudioSessionLike {
@@ -77,7 +77,7 @@ export async function startPlayer(
   mix: MixName,
   onError: (error: Error) => void,
 ): Promise<StartedPlayer> {
-  const { LoadReplacedError, WorkletPlayer } = await import('../audio/player.ts');
+  const { LoadReplacedError, WorkletPlayer } = await import('@pawchestra/audio/player.ts');
   // With the audio service started, the `AudioContext` does not block the main thread.
   await output;
   const baseUrl = new URL(import.meta.env.BASE_URL, window.location.href);

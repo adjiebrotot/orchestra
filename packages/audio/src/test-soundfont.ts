@@ -9,6 +9,7 @@ export const SOUNDFONT_PATH = join(
   import.meta.dirname,
   '..',
   '..',
+  '..',
   'assets',
   'soundfont',
   'Pawchestra.sf3',

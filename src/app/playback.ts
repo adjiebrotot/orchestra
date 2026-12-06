@@ -1,6 +1,6 @@
-import { pieceGainDb } from '../audio/demo-loudness.ts';
-import type { MixName } from '../audio/output-chain.ts';
-import type { Player } from '../audio/player.ts';
+import { pieceGainDb } from '@pawchestra/audio/demo-loudness.ts';
+import type { MixName } from '@pawchestra/audio/output-chain.ts';
+import type { Player } from '@pawchestra/audio/player.ts';
 import { startPlayer, warmAudioOutput } from './audio-session.ts';
 import { DEFAULT_SPEED, DEFAULT_VOLUME, volumeGain } from './bar-rules.ts';
 import type { Speed } from './bar-rules.ts';

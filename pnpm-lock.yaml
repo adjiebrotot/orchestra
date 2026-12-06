@@ -279,6 +279,9 @@ importers:
 
   .:
     dependencies:
+      '@pawchestra/audio':
+        specifier: workspace:*
+        version: link:packages/audio
       '@pawchestra/core':
         specifier: workspace:*
         version: link:packages/core
@@ -334,6 +337,25 @@ importers:
       wasm-media-encoders:
         specifier: 'catalog:'
         version: 0.7.0
+
+  packages/audio:
+    dependencies:
+      '@pawchestra/core':
+        specifier: workspace:*
+        version: link:../core
+      spessasynth_core:
+        specifier: 4.3.22
+        version: 4.3.22
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
 
   packages/core:
     dependencies:

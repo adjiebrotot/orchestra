@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 
-import { INDEX_FILE } from '../src/audio/preset-index.ts';
-import type { PresetFileEntry } from '../src/audio/preset-index.ts';
+import { INDEX_FILE } from '@pawchestra/audio/preset-index.ts';
+import type { PresetFileEntry } from '@pawchestra/audio/preset-index.ts';
 
 /** The folder of the demo files in the site (design 8.3). */
 const DEMOS_DIR = 'demos';
@@ -64,7 +64,7 @@ async function gzipInPlace(path: string): Promise<FileSizes> {
 /**
  * Gzips the preset files of `sf/` and the demo files of `demos/` in a built site, in place and
  * with the same names (design 6.2, 7.2). GitHub Pages sends these types with no gzip, and the
- * client removes the gzip layer (`src/audio/plain-bytes.ts`). The function also writes the gzip
+ * client removes the gzip layer (`packages/audio/src/plain-bytes.ts`). The function also writes the gzip
  * size of each preset into `sf/index.json`. Thus the load ring counts the bytes that arrive
  * against the sizes of the files that the host sends.
  *

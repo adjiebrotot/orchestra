@@ -30,7 +30,7 @@ import { gradeUniforms } from '@pawchestra/render/post.ts';
 import { GRADE_FUNCTION } from '@pawchestra/render/post-shaders.ts';
 import { loadBodies } from '../app/body-loads.ts';
 import { demoUrl } from '../app/demos.ts';
-import { fetchPlainBytes } from '../audio/plain-bytes.ts';
+import { fetchPlainBytes } from '@pawchestra/audio/plain-bytes.ts';
 import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import { conductorPose, gripPose, playingPoses } from './view-poses.ts';

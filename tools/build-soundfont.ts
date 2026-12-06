@@ -18,7 +18,7 @@ import {
 import type { BasicPresetZone, BasicZone } from 'spessasynth_core';
 import { createOggEncoder } from 'wasm-media-encoders';
 
-import { sf3ToPcmSf2 } from '../src/audio/decode.ts';
+import { sf3ToPcmSf2 } from '@pawchestra/audio/decode.ts';
 import {
   cutDecay,
   cutSustain,
@@ -33,8 +33,8 @@ import { parseSfz } from './sfz.ts';
 import type { SfzRegion } from './sfz.ts';
 import { BASE_SOUNDFONT, PRESET_ALIASES, PRESET_RECIPES, SOURCES } from './soundfont-recipes.ts';
 import type { PartRecipe, PresetRecipe, SourceId } from './soundfont-recipes.ts';
-import { SOUNDFONT_PATH } from '../src/audio/test-soundfont.ts';
-import { presetTarget, splitPreset } from '../src/audio/preset-split.ts';
+import { SOUNDFONT_PATH } from '@pawchestra/audio/test-soundfont.ts';
+import { presetTarget, splitPreset } from '@pawchestra/audio/preset-split.ts';
 import { decodeWav } from './wav.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 
@@ -115,7 +115,7 @@ export function attenuationGenerator(db: number): number {
 
 /**
  * Writes the sentence of the INFO comment that gives the headroom (design 6.2). The engine reads
- * the same value from `SOUNDFONT_HEADROOM_DB` of `src/audio/soundfont-info.ts`, and a test
+ * the same value from `SOUNDFONT_HEADROOM_DB` of `packages/audio/src/soundfont-info.ts`, and a test
  * compares the two.
  *
  * @param db The headroom in dB.

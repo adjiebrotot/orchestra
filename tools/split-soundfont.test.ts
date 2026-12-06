@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { BasicSoundBank } from 'spessasynth_core';
 
 import { sortIndex } from './split-soundfont.ts';
-import { SOUNDFONT_PATH, loadSoundBank } from '../src/audio/test-soundfont.ts';
-import { presetFilePath, presetTarget, splitPreset } from '../src/audio/preset-split.ts';
+import { SOUNDFONT_PATH, loadSoundBank } from '@pawchestra/audio/test-soundfont.ts';
+import { presetFilePath, presetTarget, splitPreset } from '@pawchestra/audio/preset-split.ts';
 
 describe('presetTarget', () => {
   it('puts a GM or GS drum kit into bank 128', () => {

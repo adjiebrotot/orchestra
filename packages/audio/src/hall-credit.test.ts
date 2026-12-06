@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { HALL_CREDIT, KONZERTHAUS_CREDIT } from './hall-credit.ts';
 
 /** The folder of the hall impulse response. */
-const HALL_DIR = join(import.meta.dirname, '..', '..', 'assets', 'hall');
+const HALL_DIR = join(import.meta.dirname, '..', '..', '..', 'assets', 'hall');
 
 describe('HALL_CREDIT (design 2.8, 7.3)', () => {
   it('has the credit line of the README of the asset', async () => {

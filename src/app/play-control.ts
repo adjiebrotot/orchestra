@@ -1,4 +1,4 @@
-import type { LoadProgress } from '../audio/player.ts';
+import type { LoadProgress } from '@pawchestra/audio/player.ts';
 import type { FirstScreenView } from '../ui/first-screen.ts';
 
 /** The state of the samples of the current piece in the `Player`. */

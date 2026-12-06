@@ -1,5 +1,5 @@
-import type { LoadProgress } from '../audio/player.ts';
-import { fetchPlainBytes } from '../audio/plain-bytes.ts';
+import type { LoadProgress } from '@pawchestra/audio/player.ts';
+import { fetchPlainBytes } from '@pawchestra/audio/plain-bytes.ts';
 import type { RevisionKind } from '@pawchestra/core/contract/api.ts';
 import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
 import { createScenePose } from '@pawchestra/core/pose/pose-at.ts';

@@ -41,7 +41,7 @@ credits panel and the third-party license file show this line (design 2.8, 7.3):
 > University of Huddersfield), CC BY 4.0. Changed: decoded to stereo, direct sound removed,
 > shortened.
 
-`HALL_CREDIT` in `src/audio/hall-credit.ts` holds the same text and the links.
+`HALL_CREDIT` in `packages/audio/src/hall-credit.ts` holds the same text and the links.
 
 ### Changes of St Paul's Hall
 
@@ -98,7 +98,7 @@ The credits panel and the third-party license file show this line (design 2.8, 7
 > Sebastià V. Amengual Garí, Banu Sahin, Dusty Eddy, and Malte Kob (Detmold University of Music),
 > CC BY 4.0. Changed: decoded to stereo, direct sound removed, shortened.
 
-`KONZERTHAUS_CREDIT` in `src/audio/hall-credit.ts` holds the same text and the links.
+`KONZERTHAUS_CREDIT` in `packages/audio/src/hall-credit.ts` holds the same text and the links.
 
 ### Changes of the Konzerthaus
 
