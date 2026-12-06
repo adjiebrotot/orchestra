@@ -244,7 +244,7 @@ if printf '%s\n' "${TOUCHED[@]}" | grep -E '^(package\.json|pnpm-lock\.yaml)$' >
   pnpm install --frozen-lockfile >/dev/null
 fi
 # The files of the app. A change of one of them needs the smoke test (AGENTS.md, "Checks").
-APP_FILES='^(src|public|assets)/|^(index\.html|vite\.config\.ts|package\.json)$'
+APP_FILES='^(apps/web|packages|assets)/|^package\.json$'
 CHECK_ARGS=(--fast)
 if printf '%s\n' "${TOUCHED[@]}" | grep -E "$APP_FILES" >/dev/null; then
   CHECK_ARGS=()
