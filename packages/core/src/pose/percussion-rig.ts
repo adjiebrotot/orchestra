@@ -385,9 +385,9 @@ export const PERCUSSION_HOLDS = {
     restPitch: 0.5,
     pair: true,
     // The left kettle is nearer than the right one, so each side has its own `reach`. A `turn` of
-    // 17° twisted the chest 13° in 0.06 s. With a `press` of 2.5 cm and no `arc`, the left skin
-    // goes into the kettle on the way and at the muffle, past the body-clip limit. `speed` caps
-    // the move (in 0.06 s it moved 6.7 m/s). With a lean of 15°, a reach of 0.46 m, and a press of
+    // 17° twisted the chest too fast. With a `press` of 2.5 cm and no `arc`, the left skin goes
+    // into the kettle on the way and at the muffle, past the body-clip limit. `speed` caps the
+    // move (in 0.06 s it moved too fast). With a lean of 15°, a reach of 0.46 m, and a press of
     // 1.7 cm, the stump, the forearm, and the trunk go into the kettles.
     damp: {
       kind: 'fingers',
@@ -479,7 +479,7 @@ export const PERCUSSION_HOLDS = {
     damp: { kind: 'chest', restSec: 0.5, hold: 0.8, drop: 0.3, room: 0.04104 },
   },
   // With `across.peak` at 1.5, the beater goes into the belly, and at 3, deeper. With `sizes.lift`
-  // at 0.05, the beater waited at its peak and turned 46° in one frame in the last 0.05 s. `ready`
+  // at 0.05, the beater waited at its peak and jumped in one frame in the last 0.05 s. `ready`
   // keeps the triangle up at rest, because the turn from a hanging arm swings the left paw far and
   // the trap table stands about 3 cm below the triangle.
   'small-percussion': {
@@ -559,8 +559,8 @@ export const PERCUSSION_HOLDS = {
  * past the rim. For `set.rise`, 0° and 9° up crossed the shafts in an X, and 7° down on the right
  * turned the right paw from its grip past the limit. For `damp`, no extra `lean` stretched the
  * arm. `around` at 0 twisted the arm in a lift. A `grip` 3 cm out and 5 cm down hung the paw below
- * the rim. 8 shares pointed the mallet up toward the chin. Without `speed`, the mallet head moved
- * 7 cm in one frame.
+ * the rim. 8 shares pointed the mallet up toward the chin. Without `speed`, the mallet head jumped
+ * in one frame.
  */
 export const SUSPENDED_CYMBAL_HOLD: PercussionHold = {
   ...PERCUSSION_BASE,
