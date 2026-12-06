@@ -2651,9 +2651,10 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   also soften the stage wall, 1.5 m behind the back row, so these views use a focus band
   (`FocusBand`), as the Gaussian depth of field of a game engine. The blur is 0 in the depth range
   of the players (`playerDepths()`). In front of the nearest player and behind the farthest
-  player, it ramps up with a smoothstep over 3 m to a full blur of a few pixels. Thus each player
-  stays sharp, and the near frame, the floor in front of the stage, the stage wall, and the far
-  walls soften, as in a film of a real concert. Reason: a more realistic image. A shot between the
+  player, it ramps up with a smoothstep over 3 m to a light full blur. Thus each player stays
+  sharp, and the near frame, the floor in front of the stage, the stage wall, and the far walls
+  soften a little and stay clear, as in a film of a real concert. Reason: a more realistic image.
+  The blur is light, because the user wants a crisp hall and island. A shot between the
   two closing distances mixes the blur of the thin lens and of the band (`Focus.bandShare`). The
   band comes only from the camera and the layout, so it does not move by itself, also with reduced
   motion. The low tier has no blur passes.

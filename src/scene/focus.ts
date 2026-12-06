@@ -376,12 +376,16 @@ export function heroFocusDepth(view: FocusView, hero: HeroHead, detail: boolean)
  */
 export const HOLD_LENS = {
   /**
-   * The full blur disc in front of the players, as a part of the image height: 4 px at the height
-   * 900 px. The near frame of a far view is the hall, the floor, or a plant, and no player.
+   * The full blur disc in front of the players, as a part of the image height: 2.4 px at the
+   * height 900 px. The near frame of a far view is the hall, the floor, or a plant, and no player.
+   * At 0.0045, the near frame was too soft, and the user wanted a crisper depth.
    */
-  nearBlur: 0.0045,
-  /** The full blur disc behind the players, as a part of the image height: 3 px at 900 px. */
-  farBlur: 0.0033,
+  nearBlur: 0.0027,
+  /**
+   * The full blur disc behind the players, as a part of the image height: 1.8 px at 900 px. At
+   * 0.0033, the far walls, the sea, and the hut were too soft.
+   */
+  farBlur: 0.002,
   /** The length of the ramp from the nearest player to the full near blur, in meters. */
   nearRamp: 3,
   /**
