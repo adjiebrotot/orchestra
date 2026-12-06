@@ -47,7 +47,8 @@
     "anti-slop/no-widen-then-assert": "error",
     "anti-slop/require-safety-comment-for-type-assertion": "error",
     "anti-slop/no-array-filter-map": "off",
-    "anti-slop/require-readable-spacing": "off"
+    "anti-slop/require-readable-spacing": "off",
+    "pawchestra/no-relative-import-across-packages": "error"
   },
   "overrides": [
     {
