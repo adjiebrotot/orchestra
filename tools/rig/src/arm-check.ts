@@ -57,8 +57,8 @@
  * ({@link rebindLines}).
  *
  * `--glb <file>` gives the working tree the body of another GLB file, such as a file of
- * `pnpm rig-export --out`, in a copy of `src/` (`tools/rig/src/glb-swap.ts`). Each role must have
- * the animal of the file: a role of its species, or a recast role `<role>@<species>` of that
+ * `pnpm rig-export --out`, in a copy of the source (`tools/rig/src/glb-swap.ts`). Each role must
+ * have the animal of the file: a role of its species, or a recast role `<role>@<species>` of that
  * species ({@link checkGlbRoles}).
  *
  * The JSON of each role of the working tree goes into a cache by tree ({@link armCacheFile}), so a
@@ -83,7 +83,7 @@
  *
  * `--explain <measure>` explains `stretch` or `flat` of one role in this tree, with no child and
  * no cache ({@link explainLines}). With `--glb <file>`, it explains the body of the file, in a
- * copy of `src/` (`tools/rig/src/glb-swap.ts`).
+ * copy of the source (`tools/rig/src/glb-swap.ts`).
  *
  * `--json <file>` writes each line of the table of the gate with its values, its verdicts, and
  * its ring widths ({@link GateFile}). `--compare <file>` reads such a file of an earlier run, and

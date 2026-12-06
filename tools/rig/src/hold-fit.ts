@@ -45,9 +45,9 @@
  * {@link SCAN_GRID_LIMIT} variants), and `--demo`.
  *
  * `--glb <file>` fits the hold on the body that the export makes from another GLB file, such as a
- * GLB file of `pnpm rig-export --out`: the tool runs again in a child process, in a copy of `src/`
- * with the module of the file (`withGlbBody()` of `tools/rig/src/glb-swap.ts`). It goes with each
- * option except `--base`.
+ * GLB file of `pnpm rig-export --out`: the tool runs again in a child process, in a copy of the
+ * source with the module of the file (`withGlbBody()` of `tools/rig/src/glb-swap.ts`). It goes with
+ * each option except `--base`.
  *
  * Usage: pnpm hold-fit <role> [--set <path>=<value>[;<path>=<value>]...]...
  * [--grid <path>=<a>:<b>:<step>]... [--sets <set>[,<set>]...] [--demo <id>|all]...

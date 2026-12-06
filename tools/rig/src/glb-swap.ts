@@ -1,7 +1,7 @@
 /**
  * Runs a probe on the body that the export makes from another GLB file (`--glb <file>`), with no
- * edit of `ANIMALS` and no written module in `src/` (`docs/agents/rigging.md`, "The asset chain").
- * The pure core keeps no state: the probe runs in a child process on a copy of `src/` that holds
+ * edit of `ANIMALS` and no written body module (`docs/agents/rigging.md`, "The asset chain"). The
+ * pure core keeps no state: the probe runs in a child process on a copy of the source that holds
  * the module of the file, as `pnpm body-probe --base` runs the probe of a commit.
  */
 import { execFileSync, spawn } from 'node:child_process';

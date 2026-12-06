@@ -17,7 +17,7 @@
  * `--bins <face>` gives the turn of each bone of the arm of the face from its bind pose with a fold
  * and with no fold, and the share of the samples with a fold by that turn ({@link binProbe}).
  *
- * `--glb <file>` gives the role the body of another GLB file, in a copy of `src/`
+ * `--glb <file>` gives the role the body of another GLB file, in a copy of the source
  * (`tools/rig/src/glb-swap.ts`). With `--base`, the working tree takes the body of the file, and
  * the commit keeps its own ({@link compareFolds}).
  *
@@ -1409,8 +1409,8 @@ export function readFoldJson(text: string): FoldCounts {
 
 /**
  * With `--glb <file>`, only the child of the working tree takes the option, so it probes the body
- * of the file in a copy of `src/` (`tools/rig/src/glb-swap.ts`), and the commit keeps its own body
- * and its cache.
+ * of the file in a copy of the source (`tools/rig/src/glb-swap.ts`), and the commit keeps its own
+ * body and its cache.
  */
 async function compareFolds(
   name: string,
