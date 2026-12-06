@@ -1,6 +1,6 @@
 /**
  * Generates the 60-chord benchmark MIDI file and writes it to `apps/web/perf/perf-60.mid` for
- * the Vite dev server (design 9.5). The tool logs the output path and byte size. `pnpm dev`,
+ * the Vite dev server (design 9.7). The tool logs the output path and byte size. `pnpm dev`,
  * `pnpm dev:static`, `pnpm frame`, `pnpm frozen`, and `pnpm cpu-profile` run it.
  *
  * Usage: node tools/site/src/write-perf-60.ts
