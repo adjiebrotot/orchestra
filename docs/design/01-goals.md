@@ -29,8 +29,8 @@ they set.
 | `orchestra-latest.png` | The newest target: our cast, the logo, and the title | The scene, over each other scene image |
 | `orchestra-side.png` | The same scene from the front left | A second side of the forms |
 | `mockup.png`, `scene.png` | The app during play, and nine views of the scene | The look, over the prototype of 2.8 |
-| `town-target.webp` | The Christmas town venue in the app, with the settings drawer | The 3D scene of the town, not the controls |
-| `island-target.webp` | The sunny island venue in the app, with the settings drawer | The 3D scene of the island, not the controls |
+| `town-target.webp` | The Christmas town venue in the app, with the settings drawer | Only the 3D scene of the town |
+| `island-target.webp` | The sunny island venue in the app, with the settings drawer | Only the 3D scene of the island |
 | `hall-target.webp` | The concert hall: the stage end, the organ, the boxes, and the warm light | The look of the hall only: the cast, the clothes, and the risers do not apply |
 | `cat-views.png`, `*-turnaround.png` | One species from each side | The form, the face, and the colors of the species |
 
