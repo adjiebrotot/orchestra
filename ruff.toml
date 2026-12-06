@@ -4,7 +4,7 @@ line-length = 100
 # The Python of Blender 5 and of the system.
 target-version = "py313"
 # The folders of the scripts that import each other, for the import groups.
-src = [".", "blender", "blender/hand", "../site/musescore"]
+src = ["tools/rig", "tools/rig/blender", "tools/rig/blender/hand", "tools/site", "tools/site/musescore"]
 
 [format]
 quote-style = "single"
@@ -16,4 +16,4 @@ extend-select = ["F401"]
 
 [lint.per-file-ignores]
 # The import order of a hand chain sets the order of the module loads after sys.path.insert().
-"blender/hand/**" = ["I001"]
+"tools/rig/blender/hand/**" = ["I001"]
