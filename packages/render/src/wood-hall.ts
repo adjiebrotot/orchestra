@@ -86,6 +86,10 @@ export const WOOD_HALL_LIGHT = {
   sheen: [0.1, 18, 0.35],
   /** The strength of the veneer bands of a shell, and of the fine grain near the camera. */
   grain: [0.26, 0.06],
+  /** In linear values: the even light of the hidden lamps on the plaster behind the shells. */
+  plaster: [0.62, 0.58, 0.51],
+  /** The part of that light that the plaster keeps at the top of the wall. */
+  plasterTop: 0.45,
   /** The least light share of a terrace and of its seats, behind the front that hides the stage. */
   houseShare: 0.4,
   /** In linear values: the light of the hidden lamp at the foot of a tall shell. */
@@ -328,6 +332,7 @@ function hallMaterial(unit: number): ShaderMaterial {
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth) },
+      uPlaster: { value: new Vector4(...light.plaster, light.plasterTop) },
     },
   });
   material.allowOverride = false;

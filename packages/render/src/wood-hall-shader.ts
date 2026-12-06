@@ -43,6 +43,9 @@ uniform vec4 uWash;
 uniform vec2 uContact;
 // The foot and the top of the mouth of a pipe above its foot, in meters.
 uniform vec2 uMouth;
+// The light of the hidden lamps on the plaster at the floor, and the part of it at the top of the
+// wall.
+uniform vec4 uPlaster;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -91,6 +94,9 @@ void main() {
     float lobe = pow(max(dot(n, h), 0.0), uSheen.y);
     float rim = pow(1.0 - max(dot(n, view), 0.0), 4.0);
     gloss = uGlow * (uSheen.x * lobe * fall * vShare) + albedo * light * (uSheen.z * rim);
+  } else if (kind == ${WOOD_KIND.plaster}) {
+    float high = smoothstep(0.0, 1.2 * uUnit, vWorld.y);
+    light += uPlaster.rgb * mix(1.0, uPlaster.w, high) * (0.45 + 0.55 * vShare);
   } else if (kind == ${WOOD_KIND.seat}) {
     // A seat is darker at its foot, where the next row hides the light.
     albedo *= mix(0.4, 1.0, smoothstep(0.0, 0.75, vUv.y));
