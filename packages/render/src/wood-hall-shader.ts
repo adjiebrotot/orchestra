@@ -54,10 +54,10 @@ ${WOOD_GRAIN_GLSL}
 // The veneer of a shell, from 0 to 1: broad bands along the shell with clear edges, and fine
 // lines that show only near the camera.
 float veneer(vec2 uv) {
-  float broad = woodNoise(vec2(uv.x * 0.14, uv.y * 3.2));
-  float band = woodNoise(vec2(uv.x * 0.3 + broad * 1.5, uv.y * 8.5));
+  float broad = woodNoise(vec2(uv.x * 0.14, uv.y * 4.0));
+  float band = woodNoise(vec2(uv.x * 0.32 + broad * 1.5, uv.y * 13.0));
   float fine = woodOctave(vec2(uv.x * 1.1, uv.y * 48.0));
-  return smoothstep(0.2, 0.8, broad) * 0.45 + smoothstep(0.25, 0.75, band) * 0.4 + fine * 0.15;
+  return smoothstep(0.2, 0.8, broad) * 0.35 + smoothstep(0.2, 0.8, band) * 0.45 + fine * 0.2;
 }
 
 void main() {

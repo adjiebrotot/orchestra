@@ -24,13 +24,13 @@ export { woodHallStage } from './wood-hall-stage.ts';
 /** The colors of the wood hall, as sRGB (design 4.5, wood hall). */
 export const WOOD_HALL_COLORS = {
   /** Light maple. Each shell changes it a little (`WOOD_HALL.tone`). */
-  shell: '#bd7b42',
+  shell: '#c1854e',
   /** The thin edge and the back of a shell. */
   edge: '#d9a56a',
   plaster: '#e9e2d6',
-  seat: '#9a6a3c',
-  cushion: '#6e4426',
-  deck: '#9a7048',
+  seat: '#b07a45',
+  cushion: '#70452a',
+  deck: '#6f4a2c',
   floor: '#241a13',
   tin: '#b9b2a6',
   /** The panel behind the pipes of the organ. */
@@ -46,7 +46,7 @@ export const WOOD_HALL = {
   /** The stride of the grid of a shell in its occluder (`gridOccluder()`). */
   occluderStride: 2,
   /** The seat: its width, the depth and the height of its cushion, and the height and the depth of its back, in meters. */
-  seat: { width: 0.5, depth: 0.44, height: 0.42, back: 0.86, backDepth: 0.07 },
+  seat: { width: 0.46, depth: 0.44, height: 0.42, back: 0.86, backDepth: 0.07 },
   /** The height of the top of the plaster wall, in hall units above the stage top. */
   wallTop: 1.2,
 } as const;
@@ -66,7 +66,7 @@ export const WOOD_HALL_LIGHT = {
     [0, 0.2, 0.36],
   ],
   /** In linear values. */
-  glow: [1.25, 0.98, 0.7],
+  glow: [1.22, 1.0, 0.76],
   /** The distance at which the glow halves, in hall units. */
   reach: 1.25,
   /** How far the glow goes around a face that turns away, from 0 to 1. */
@@ -82,7 +82,7 @@ export const WOOD_HALL_LIGHT = {
   /** The strength and the exponent of the sheen of the wood, and the strength of its rim. */
   sheen: [0.1, 18, 0.35],
   /** The strength of the veneer bands of a shell, and of the fine grain near the camera. */
-  grain: [0.36, 0.06],
+  grain: [0.26, 0.06],
   /** The least light share of a terrace and of its seats, behind the front that hides the stage. */
   houseShare: 0.4,
   /** In linear values: the light of the hidden lamp at the foot of a tall shell. */
@@ -265,7 +265,13 @@ function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: 
   const ledge: FaceLook = { color: palette.deck, kind: WOOD_KIND.deck, share };
   const panel: FaceLook = { color: palette.panel, kind: WOOD_KIND.deck, share: share * 0.6 };
   // The front of the ledge goes down behind the terrace, so that no wall shows below the organ.
-  const base = 0;
+  const base = loftSurface(
+    (s, t) => at(s * pieces, organ.ledge, organ.foot * t),
+    pieces,
+    2,
+    roomHeart(unit),
+  );
+  faces.addGrid(base, palette.shell, WOOD_KIND.shell, share);
   for (let k = 0; k < pieces; k++) {
     faces.addQuad(
       [
@@ -276,16 +282,6 @@ function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: 
       ],
       ledge,
       [0, 1, 0],
-    );
-    faces.addQuad(
-      [
-        at(k, organ.ledge, base),
-        at(k + 1, organ.ledge, base),
-        at(k + 1, organ.ledge, organ.foot),
-        at(k, organ.ledge, organ.foot),
-      ],
-      ledge,
-      toRoom,
     );
     faces.addQuad(
       [
