@@ -1,5 +1,5 @@
 import { LIMITS } from '@pawchestra/core/contract/api.ts';
-import { GUIDE_TOPICS } from '../notation/guide.ts';
+import { GUIDE_TOPICS } from '@pawchestra/core/notation/guide.ts';
 import { AGENT_LIMITS } from './limits.ts';
 import type { CallKind } from './limits.ts';
 import type { InputSchema, PropertySchema, ToolAnnotations } from './model-context.ts';

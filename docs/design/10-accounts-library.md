@@ -823,7 +823,7 @@ before it. A failure of this load shows no message, and the first use loads the 
 | Chunk | Holds | Loads at |
 |---|---|---|
 | `library` | `src/library/`: the chunk `panel` (the panel, the pages "Discover" and "Create", the list "Discover", the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | `LIBRARY_PRELOAD_MS` after the first piece shows, or before it at the first show of a page, `#library`, or "Save to the library". A `/m/` path loads `piece-client` and the common chunk first. |
-| `sheet` | `src/sheet/`, `src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
+| `sheet` | `src/sheet/`, `packages/core/src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
 | `editor` | `src/library/editor/`: the score editor with the versions and the AI panel, the form "Make music with AI", the dialog "AI keys", and `editor.css`. It shares `sheet/sheet.ts`, `notation/`, and abcjs with the chunk `sheet` through a common chunk. | "Create" for a user, "Edit", "Edit the score", or "AI keys" (11.7, 11.8) |
 
 - A `/m/` path loads only `library/piece-client.ts` before the first frame of the piece: two
@@ -1053,7 +1053,7 @@ not change.
 
 - **Goal.** The pure module `notation/`, the sheet strip with the play cursor for each piece, and
   its controls (11.2 to 11.6, 11.9).
-- **Owns.** `src/notation/`, `src/sheet/`, `packages/core/src/midi/` (the writer moves to `midi/smf.ts`),
+- **Owns.** `packages/core/src/notation/`, `src/sheet/`, `packages/core/src/midi/` (the writer moves to `midi/smf.ts`),
   `packages/core/src/score/timeline.ts` (the ticks of a note), and the controls in `src/app/` and `src/ui/`:
   the bar button, the key S, the setting, and the place of the strip. It edits the design files
   02, 03, 07, and 11, and it adds `notation/` to the pure modules of `AGENTS.md`.
@@ -1094,7 +1094,7 @@ not change.
 - **Owns.** `packages/server/src/` (`routes/revisions.ts`, `routes/ai.ts`, `routes/keys.ts`,
   `ai/`), a migration, `tools/vercel-output.ts`, `tools/serve-output.ts`,
   `tools/deploy-vercel.sh`, `vercel.json`, `packages/core/src/contract/api.ts`, and the scripts of
-  `package.json`. It imports `src/notation/` and changes no other file of `src/`. It edits the
+  `package.json`. It imports `packages/core/src/notation/` and changes no other file of `src/`. It edits the
   design files 09 and 11, and its report gives each needed change of 10.11, because round 4 owns
   the design file 10.
 - **Done when.** From the console: `POST /api/ai/generate` streams its events and ends with a
@@ -1107,7 +1107,7 @@ not change.
 It is built, with no menu "Score" (11.7).
 
 - **Goal.** The score editor, the versions, and the AI screens (11.7, 11.8).
-- **Owns.** `src/library/`, `src/notation/edit.ts`, `src/notation/score-check.ts`, `src/sheet/`,
+- **Owns.** `src/library/`, `packages/core/src/notation/edit.ts`, `packages/core/src/notation/score-check.ts`, `src/sheet/`,
   `packages/core/src/midi/test-file.ts`, and small hooks in `src/app/app.ts`: the host functions of the editor
   and the source of the score text of the strip. It edits the design files 10 and 11.
 - **Done when.** In the browser: "Edit the score" opens the editor of an uploaded piece. A

@@ -1,11 +1,16 @@
 import abcjs from 'abcjs';
 import type { TuneObject } from 'abcjs';
-import { pageText, scoreLines } from '../notation/bars.ts';
-import { cursorAt, cursorTable } from '../notation/cursor.ts';
-import { readLayout } from '../notation/engine.ts';
-import { transcribeSteps } from '../notation/from-midi.ts';
-import { voiceChannels } from '../notation/to-midi.ts';
-import type { CursorEntry, PageText, ScoreLayout, ScoreSystem } from '../notation/types.ts';
+import { pageText, scoreLines } from '@pawchestra/core/notation/bars.ts';
+import { cursorAt, cursorTable } from '@pawchestra/core/notation/cursor.ts';
+import { readLayout } from '@pawchestra/core/notation/engine.ts';
+import { transcribeSteps } from '@pawchestra/core/notation/from-midi.ts';
+import { voiceChannels } from '@pawchestra/core/notation/to-midi.ts';
+import type {
+  CursorEntry,
+  PageText,
+  ScoreLayout,
+  ScoreSystem,
+} from '@pawchestra/core/notation/types.ts';
 import type { assignSeatsSteps } from '@pawchestra/core/score/seats.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { Timeline, buildTimelineSteps } from '@pawchestra/core/score/timeline.ts';

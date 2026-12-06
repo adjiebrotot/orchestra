@@ -7,6 +7,9 @@
   "exports": {
     "./*": "./src/*"
   },
+  "dependencies": {
+    "abcjs": "catalog:"
+  },
   "devDependencies": {
     "@types/node": "catalog:",
     "spessasynth_core": "catalog:",

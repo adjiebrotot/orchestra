@@ -333,6 +333,10 @@ importers:
         version: 0.7.0
 
   packages/core:
+    dependencies:
+      abcjs:
+        specifier: 'catalog:'
+        version: 6.7.2
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

@@ -5,7 +5,7 @@ import type {
   AiProvider,
   RevisionInfo,
 } from '@pawchestra/core/contract/api.ts';
-import type { EditRefusal } from '../../notation/edit.ts';
+import type { EditRefusal } from '@pawchestra/core/notation/edit.ts';
 import { LIBRARY_TEXTS } from '../texts.ts';
 
 /** The texts of the score editor and of the AI screens (design 11.7, 11.8). */

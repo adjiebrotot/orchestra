@@ -1,8 +1,8 @@
 import type { OpenFailure, PlaybackChange, Strip, ViewChange } from '../app/agent-controls.ts';
 import type { CameraMode } from '../app/camera-mode.ts';
 import type { Problem } from '@pawchestra/core/contract/api.ts';
-import { SCORE_GUIDE } from '../notation/guide.ts';
-import type { GuideTopic } from '../notation/guide.ts';
+import { SCORE_GUIDE } from '@pawchestra/core/notation/guide.ts';
+import type { GuideTopic } from '@pawchestra/core/notation/guide.ts';
 import { GESTURE_HINT } from './context.ts';
 import type { AgentContext, AgentDemo, AgentState } from './context.ts';
 import { downloadedText, startedText } from './indicator.ts';

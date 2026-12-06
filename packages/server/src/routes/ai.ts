@@ -11,9 +11,9 @@ import {
   scoreLines,
   sliceBars,
   spliceBars,
-} from '../../../../src/notation/bars.ts';
-import { checkScore } from '../../../../src/notation/check.ts';
-import { problem, readHeader } from '../../../../src/notation/profile.ts';
+} from '@pawchestra/core/notation/bars.ts';
+import { checkScore } from '@pawchestra/core/notation/check.ts';
+import { problem, readHeader } from '@pawchestra/core/notation/profile.ts';
 import { ownedPiece } from '../access.ts';
 import { openedKeys } from '../ai/key-store.ts';
 import { accountKey, freeLeftOf, usageCounts } from '../ai/limits.ts';

@@ -1,5 +1,5 @@
 import type { EditScope, Problem } from '@pawchestra/core/contract/api.ts';
-import { SCORE_GUIDE } from '../../../../src/notation/guide.ts';
+import { SCORE_GUIDE } from '@pawchestra/core/notation/guide.ts';
 
 /**
  * The instruction text of each call of the model (design 11.8): the task, and the parts of

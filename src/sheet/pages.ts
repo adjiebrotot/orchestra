@@ -1,4 +1,4 @@
-import type { ScoreSystem, VoiceInfo } from '../notation/types.ts';
+import type { ScoreSystem, VoiceInfo } from '@pawchestra/core/notation/types.ts';
 
 /** One onset of a drawn page: a time at which an element starts, and its x on the page. */
 export interface Onset {

@@ -11,7 +11,7 @@ import {
   SITE_URL,
 } from '@pawchestra/core/contract/page-title.ts';
 import { MAX_FILE_BYTES } from '@pawchestra/core/midi/parse.ts';
-import { GUIDE_TOPICS, SCORE_GUIDE } from '../src/notation/guide.ts';
+import { GUIDE_TOPICS, SCORE_GUIDE } from '@pawchestra/core/notation/guide.ts';
 
 /**
  * One block of a site page. A text can hold links in the Markdown form `[text](target)`. A target

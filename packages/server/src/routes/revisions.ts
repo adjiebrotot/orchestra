@@ -12,8 +12,8 @@ import type {
   ScoreAnswer,
 } from '@pawchestra/core/contract/api.ts';
 import { LIMITS } from '@pawchestra/core/contract/api.ts';
-import { normalizeScore } from '../../../../src/notation/bars.ts';
-import { checkScore } from '../../../../src/notation/check.ts';
+import { normalizeScore } from '@pawchestra/core/notation/bars.ts';
+import { checkScore } from '@pawchestra/core/notation/check.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { PieceRow } from '../access.ts';
 import { ownedPiece, PIECE_COLUMNS, readablePiece } from '../access.ts';

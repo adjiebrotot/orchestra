@@ -1,4 +1,4 @@
-import type { Problem } from '@pawchestra/core/contract/api.ts';
+import type { Problem } from '../contract/api.ts';
 import type { Clef, Meter, ScoreHeader, VoiceInfo } from './types.ts';
 
 /** The number of bars of a system, and thus of a page of the sheet music (design 11.2, 11.6). */

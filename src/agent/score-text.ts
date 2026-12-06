@@ -1,11 +1,11 @@
 import type { AgentTools } from '../app/agent-controls.ts';
 import type { Problem } from '@pawchestra/core/contract/api.ts';
-import { normalizeScore, scoreLines, sliceBars } from '../notation/bars.ts';
-import { readScore } from '../notation/engine.ts';
-import { transcribeSteps } from '../notation/from-midi.ts';
-import { SCORE_LIMITS, readHeader } from '../notation/profile.ts';
-import { scoreMidi } from '../notation/to-midi.ts';
-import type { ScoreSystem } from '../notation/types.ts';
+import { normalizeScore, scoreLines, sliceBars } from '@pawchestra/core/notation/bars.ts';
+import { readScore } from '@pawchestra/core/notation/engine.ts';
+import { transcribeSteps } from '@pawchestra/core/notation/from-midi.ts';
+import { SCORE_LIMITS, readHeader } from '@pawchestra/core/notation/profile.ts';
+import { scoreMidi } from '@pawchestra/core/notation/to-midi.ts';
+import type { ScoreSystem } from '@pawchestra/core/notation/types.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 
 // The score code of the agent tools: the checks of a score text and the text of MIDI bytes

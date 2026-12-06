@@ -1,4 +1,4 @@
-import type { ScoreBar } from '../../notation/types.ts';
+import type { ScoreBar } from '@pawchestra/core/notation/types.ts';
 
 /**
  * The values of the score editor (design 11.7): the largest number of undo steps, and the time

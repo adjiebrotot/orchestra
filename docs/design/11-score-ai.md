@@ -964,7 +964,7 @@ function elementMarks(text: string, layout: ScoreLayout, element: ScoreElement):
 ```
 
 The server imports `notation/` with relative paths, as the tools do: `checkScore()` of
-`src/notation/check.ts` gives the bytes of a saved text. It runs in Node with no DOM, because
+`packages/core/src/notation/check.ts` gives the bytes of a saved text. It runs in Node with no DOM, because
 `notation/engine.ts` imports the CommonJS entry of abcjs as a default import.
 
 The app shows a piece of a library with `App.openPiece()` (10.3). The piece carries its owner

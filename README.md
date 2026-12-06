@@ -137,7 +137,7 @@ produces the right pose.
   animal bones.
 - `src/audio/`: Plays the SoundFont in an AudioWorklet. A Worker decodes the SoundFont files
   before playback.
-- `src/notation/`: Converts between MIDI and score text, and checks score text.
+- `packages/core/src/notation/`: Converts between MIDI and score text, and checks score text.
 - `src/sheet/`: Displays the sheet music drawn by abcjs along with the play line.
 - `src/app/`, `src/ui/`: Handles the load flow, transport, seat list, URL hash, and settings.
 - `src/agent/`: Browser tools for an AI agent via WebMCP, letting the agent play ABC notation text

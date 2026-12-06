@@ -1,4 +1,4 @@
-import type { Problem } from '@pawchestra/core/contract/api.ts';
+import type { Problem } from '../contract/api.ts';
 
 /** The clef of a voice of a score text (design 11.2). */
 export type Clef = 'treble' | 'alto' | 'tenor' | 'bass' | 'perc';

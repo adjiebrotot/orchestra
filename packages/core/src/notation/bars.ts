@@ -1,4 +1,4 @@
-import type { Problem } from '@pawchestra/core/contract/api.ts';
+import type { Problem } from '../contract/api.ts';
 import {
   PAGE_BARS,
   isBodyLine,

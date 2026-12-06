@@ -1,9 +1,19 @@
 import abcjs from 'abcjs';
-import { pageText, scoreLines } from '../../notation/bars.ts';
-import { checkScoreWith } from '../../notation/score-check.ts';
-import { DYNAMIC_MARKS, editElement, elementLabel, elementMarks } from '../../notation/edit.ts';
-import type { EditAction } from '../../notation/edit.ts';
-import type { PageText, ScoreCheck, ScoreElement, ScoreSystem } from '../../notation/types.ts';
+import { pageText, scoreLines } from '@pawchestra/core/notation/bars.ts';
+import { checkScoreWith } from '@pawchestra/core/notation/score-check.ts';
+import {
+  DYNAMIC_MARKS,
+  editElement,
+  elementLabel,
+  elementMarks,
+} from '@pawchestra/core/notation/edit.ts';
+import type { EditAction } from '@pawchestra/core/notation/edit.ts';
+import type {
+  PageText,
+  ScoreCheck,
+  ScoreElement,
+  ScoreSystem,
+} from '@pawchestra/core/notation/types.ts';
 import { SHEET, drawnElements, scaleDrawing } from '../../sheet/sheet.ts';
 import type { DrawnElement } from '../../sheet/sheet.ts';
 import { createButton, createElement, focusKindOf, setAttribute, setText } from '../../ui/dom.ts';

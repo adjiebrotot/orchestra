@@ -1,4 +1,4 @@
-import type { Timeline } from '@pawchestra/core/score/timeline.ts';
+import type { Timeline } from '../score/timeline.ts';
 import type { CursorEntry, CursorPlace, ScoreLayout } from './types.ts';
 
 /**

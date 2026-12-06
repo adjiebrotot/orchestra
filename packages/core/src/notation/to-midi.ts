@@ -7,8 +7,8 @@ import {
   timeSignature,
   trackName,
   writeSmf,
-} from '@pawchestra/core/midi/smf.ts';
-import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
+} from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
 import type { ScoreMidi, ScoreTune, VoiceInfo } from './types.ts';
 
 /** The ticks of one quarter note in the MIDI bytes of a score text (design 11.4). */

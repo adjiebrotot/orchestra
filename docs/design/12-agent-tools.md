@@ -416,7 +416,7 @@ Round 7 built this section, at the same time as round 6 of 10.13 in a different 
 ended with `tools/round-checks.sh`.
 
 - **Goal.** The tools of 12.4, the rules of 12.5, the page `/agents`, and the check.
-- **Owns.** `src/agent/`, `src/app/agent-controls.ts`, `src/notation/guide.ts`, and the changes
+- **Owns.** `src/agent/`, `src/app/agent-controls.ts`, `packages/core/src/notation/guide.ts`, and the changes
   of `src/app/app.ts`, `src/main.ts`, and `packages/server/src/ai/prompts.ts`. It also owns
   `tools/agent-check.ts`, `tools/agent-stub.ts`, `tools/site-pages.ts`, `public/sitemap.xml`,
   `vercel.json`, the script of `package.json`, and `docs/agents/commands.md`. It edits the design
