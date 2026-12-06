@@ -56,16 +56,11 @@ export const DEMO_LOUDNESS: Readonly<Record<MixName, Readonly<Record<DemoId, num
   },
 };
 
-const LOUDNESS_OF_FILE: Readonly<Record<MixName, ReadonlyMap<string, number>>> = {
-  hall: new Map(Object.entries(DEMO_LOUDNESS.hall)),
-  cinematic: new Map(Object.entries(DEMO_LOUDNESS.cinematic)),
-};
-
 /**
  * Gives the gain of a piece in dB, rounded to 0.1 dB (design 6.8): brings a demo to
  * {@link TARGET_LOUDNESS}, and gives 0 dB for a file of the user (`null`) and `perf-60.mid`.
  */
 export function pieceGainDb(file: StageFile | null, mix: MixName): number {
-  const loudness = file ? LOUDNESS_OF_FILE[mix].get(file) : undefined;
+  const loudness = file && file !== 'perf-60' ? DEMO_LOUDNESS[mix][file] : undefined;
   return loudness === undefined ? 0 : Math.round((TARGET_LOUDNESS - loudness) * 10) / 10;
 }

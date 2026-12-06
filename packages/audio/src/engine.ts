@@ -418,12 +418,16 @@ export class SynthEngine {
     this.#sendControl(channel, SUSTAIN, pedal);
   }
 
-  #sendControl(channel: number, controller: number, value: number): void {
+  #sendBytes(channel: number, kind: number, data1: number, data2: number): void {
     const message = this.#message;
-    message[0] = CONTROL_CHANGE | (channel % 16);
-    message[1] = controller;
-    message[2] = value;
+    message[0] = kind | (channel % 16);
+    message[1] = data1;
+    message[2] = data2;
     this.synth.processMessage(message, channel - (channel % 16));
+  }
+
+  #sendControl(channel: number, controller: number, value: number): void {
+    this.#sendBytes(channel, CONTROL_CHANGE, controller, value);
   }
 
   #releaseAll(): void {
@@ -433,21 +437,16 @@ export class SynthEngine {
 
   #sendNoteOff(index: number): void {
     const table = this.#table;
-    const channel = table.channel[index] ?? 0;
-    const message = this.#message;
-    message[0] = NOTE_OFF | (channel % 16);
-    message[1] = table.data1[index] ?? 0;
-    message[2] = 0;
-    this.synth.processMessage(message, channel - (channel % 16));
+    this.#sendBytes(table.channel[index] ?? 0, NOTE_OFF, table.data1[index] ?? 0, 0);
   }
 
   #send(index: number): void {
     const table = this.#table;
-    const channel = table.channel[index] ?? 0;
-    const message = this.#message;
-    message[0] = (table.kind[index] ?? 0) | (channel % 16);
-    message[1] = table.data1[index] ?? 0;
-    message[2] = table.data2[index] ?? 0;
-    this.synth.processMessage(message, channel - (channel % 16));
+    this.#sendBytes(
+      table.channel[index] ?? 0,
+      table.kind[index] ?? 0,
+      table.data1[index] ?? 0,
+      table.data2[index] ?? 0,
+    );
   }
 }
