@@ -9,11 +9,9 @@ import type { ArmRig } from './ik.ts';
 /**
  * The turn of an elbow for each radian of out swing that an arm needs more than the arm of the
  * body that a shared hold fits ({@link elbowOutTurn}). The turn of an elbow moves the upper arm
- * near the shoulder less than the elbow, so the turn is larger than the swing. With 1, the cast
- * matrix kept each cell of the clarinet over its limit (the cat 2.4 cm, the panda 5.4 cm, the
- * mannequin 2.5 cm). With 2, the mannequin and the rabbit clarinetists pass (0.8 cm and 1.1 cm),
- * and the panda goes 1.9 cm into the body. A larger turn also turns the paw on its forearm: the
- * left paw of the rabbit flutist turns 50° from its accepted grip (limit 45°).
+ * near the shoulder less than the elbow, so the turn is larger than the swing. A smaller turn
+ * keeps the clarinetists of the cast matrix over their limit. A larger turn also turns the paw on
+ * its forearm, and a flutist then goes past the limit of its grip turn.
  */
 const TURN_PER_SWING = 2;
 
@@ -29,9 +27,8 @@ export function elbowOutTurn(model: PlayerModel, arm: ArmRig, fitOut: number | n
 /**
  * The lift of a shoulder bone for each radian of out swing that an arm needs more than
  * {@link LIFT_FROM} and more than the arm of the body that a shared hold fits
- * ({@link shoulderLift}). With 0.5 and no {@link LIFT_FROM}, the upper arm root of the pig flutist
- * went 3.8 cm in place of 4.3 cm into the body, and the rabbit clarinetist failed the grip turn
- * (46°, limit 45°).
+ * ({@link shoulderLift}). With a smaller lift and no {@link LIFT_FROM}, the root of the upper arm
+ * stayed in the body, and a clarinetist went past the limit of its grip turn.
  */
 const LIFT_PER_SWING = 1.5;
 
@@ -67,11 +64,9 @@ export function shoulderLift(model: PlayerModel, arm: ArmRig, fitOut: number | n
 
 /**
  * The largest distance from the shoulder joint to the wrist in the middle of a move of a free paw,
- * as a share of the length of the arm ({@link keepBent}). With no limit, the wrist of the free
- * left paw of the dog flutist was up to 1.07 arm lengths from the shoulder joint, so the arm was
- * straight, and the upper arm went 2.0 cm into the chest in the lift (1.0 cm with 0.97, and 0.9 cm
- * with 0.94). With 0.97, the upper arm of the dog clarinetist still went 1.6 cm into the shoulder
- * in a lowering (1.3 cm with 0.94, and 1.1 cm with 0.9).
+ * as a share of the length of the arm ({@link keepBent}). With no limit, a free paw can pull the
+ * arm straight, and the upper arm then goes into the chest in the lift. A smaller share bends the
+ * elbow more and keeps the upper arm nearer to the surface of the body.
  */
 const BENT_REACH = 0.94;
 
@@ -108,9 +103,8 @@ const MOVE_BEND_SOFT = 0.06;
  * ({@link MOVE_BEND_SOFT}), changing `wrist` in place (design 5.2, "Bent elbows in the moves").
  * The limit fades to the whole length at `weight` 0 (the rest pose) and 1, so the paw keeps its
  * places there and moves with no jump. A wrist path that leaves the reach in the middle of a move
- * locks the arm straight, and the elbow angle changes fastest near a straight arm: the bow arm of
- * the red fox went from a bend of 97° to 0° and back to 88° in a lift of 0.7 s, and the elbow
- * moved at up to 1.7 m/s.
+ * locks the arm straight, and the elbow angle changes fastest near a straight arm, so the elbow
+ * snaps.
  */
 export function keepMoveBend(
   arm: ArmRig,

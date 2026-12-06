@@ -17,9 +17,8 @@ export const SOLO_LIGHT = {
   /** In meters: the pool of one player. */
   minRadius: 1.6,
   /**
-   * The part of the light kept far from the pool during a solo. In Boulanger, a cello solo lowers
-   * the conductor from 85 to 39 and the first violins from 80 to 27; with 0.4, they kept 50 and
-   * 38.
+   * The part of the light kept far from the pool during a solo. A larger part keeps too much light
+   * on the players out of the solo.
    */
   floor: 0.25,
   /** The extra light of the key light at the center of the solo pool, as a part of its light. */

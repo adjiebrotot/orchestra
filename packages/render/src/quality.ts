@@ -64,11 +64,10 @@ const MEDIUM_TIER = {
  * medium tier has only a cheap contact shade, at a quarter size with fewer samples, so that a
  * phone does not look flat. The floor gloss traces a ray for each floor pixel, so it stays on the
  * high tier. The medium and the low tiers load the body maps at half size: the maps of a large
- * cast took about 390 MB of GPU memory at full size, and a phone can lose the WebGL context
- * with so much. A head of a close shot on a phone is about 350 pixels high, so half size is
- * enough.
- * No tier has the shadows of the side lights: they cost about 0.9 ms of GPU time in each frame of
- * `perf-60.mid`, and they changed only small shadows on the players.
+ * cast at full size can take so much GPU memory that a phone loses the WebGL context, and a head
+ * of a close shot on a phone is small, so half size is enough.
+ * No tier has the shadows of the side lights: they cost GPU time in each frame, and they changed
+ * only small shadows on the players.
  * The steps `medium-125` and `medium-100` lower only the pixel ratio of the medium tier, because
  * the pixel count is a smooth lever, and the post effects make the look of the film.
  */

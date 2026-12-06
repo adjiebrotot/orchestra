@@ -16,9 +16,9 @@ interface LongRestRules {
   /** The lift ends at least this many conducted beats before the entry. */
   readonly liftEndBeats: number;
   /**
-   * The instruments that keep the playing pose in each rest of the music. In a long rest of the
-   * viola, the right paw of the cat went 0.1 cm deeper into the viola than in the lowering after a
-   * pause. The rest pose of the contrabass puts the left paw of the hippo 4.4 cm into the neck.
+   * The instruments that keep the playing pose in each rest of the music. The rest pose of the
+   * contrabass puts a paw into its neck, and the playing pose of the viola in a long rest is as
+   * clear of the body as its lowering.
    */
   readonly keepUp: ReadonlySet<InstrumentId>;
 }
