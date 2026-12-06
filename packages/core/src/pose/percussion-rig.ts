@@ -161,7 +161,7 @@ interface FingersDamp {
   readonly up: number;
   /**
    * The depth of the lowest point of the rigid paw under the head, in head heights `H`. The skin
-   * lies up to about 2.5 cm under that point, so a negative depth lays the paw lightly on the head.
+   * lies a little under that point, so a negative depth lays the paw lightly on the head.
    */
   readonly press: number;
   /** The share of `MalletAcross.pitch` at the damp. */
@@ -358,18 +358,17 @@ const PERCUSSION_BASE = {
 export const PERCUSSION_HOLDS = {
   // The elephant has short arms behind a deep belly and a trunk between the two front kettles, so
   // the outer kettles are beyond its reach (`pair`), and hanging paws reach into the kettles
-  // (`ready`). The homes at 0.66 H out give a V of about 60° (with 0.7 H, a right strike missed by
-  // 7 mm). Lower than -0.25 H puts the stump paws into the kettles. `across.pitch` of 0.3 lifts
-  // the ball about one inch over the head: with 0.1, the balls lay on the heads. With lift 0.2 and
-  // peak 8, the lift was only a few cm. Turning across the forearm lays the right mallet across
-  // the belly. The poles point down and a little out so the upper arms roll less and go less into
-  // the belly.
+  // (`ready`). The homes at 0.66 H out give a V of about 60° (with 0.7 H, a right strike missed).
+  // Lower than -0.25 H puts the stump paws into the kettles. `across.pitch` of 0.3 lifts the ball
+  // about one inch over the head: with 0.1, the balls lay on the heads. With lift 0.2 and peak 8,
+  // the lift was only a few cm. Turning across the forearm lays the right mallet across the belly.
+  // The poles point down and a little out so the upper arms roll less and go less into the belly.
   timpani: {
     ...PERCUSSION_BASE,
     hands: 'sides',
     sizes: { lift: 0.3, rest: 0.09 },
     // The left mallet strikes 8 cm toward the middle so it points in as far as the right mallet:
-    // with no offset, 17° left and 22° right.
+    // with no offset, it points in less.
     offsetL: [0.08, 0, 0],
     offsetR: [-0.05, 0, 0],
     // With no lift, half of the felt ball went into the head.
@@ -404,11 +403,11 @@ export const PERCUSSION_HOLDS = {
       speed: 1.2,
       arc: 0.04,
     },
-    // The stump has one bone for its end and no fingers. With 45°, 16 faces of the nail ring
-    // folded. With 60°, the sole stood out as a wedge. With 100°, 44 and 43 faces folded.
+    // The stump has one bone for its end and no fingers. With 45°, faces of the nail ring folded.
+    // With 60°, the sole stood out as a wedge. With 100°, many more faces folded.
     curl: [30 * MathUtils.DEG2RAD, 30 * MathUtils.DEG2RAD],
-    // The shaft runs along the stump, so a roll around it twists the paws 59° to 76° and puts the
-    // nails 2.8 cm into the heads. With no roll, they twist 8° to 9° (`pnpm hold-fit timpanist`).
+    // The shaft runs along the stump, so a roll around it twists the paws far and puts the nails
+    // into the heads. With no roll, they twist only a little (`pnpm hold-fit timpanist`).
     strikeRoll: false,
   },
   // The beater runs nearly parallel to the head (`docs/reference/percussion-technique.md` 5), and
@@ -428,8 +427,8 @@ export const PERCUSSION_HOLDS = {
     home: [0.425, -0.455, -0.128],
     ready: true,
     lean: 0.22,
-    // The head turns back up so the head skin stays at least 6.7 cm from the drum. With no head
-    // lift, the snout came within 1.0 cm of the top hoop.
+    // The head turns back up so the head skin stays clear of the drum. With no head lift, the
+    // snout came very near the top hoop.
     headUp: 1,
     damp: {
       kind: 'palm',
@@ -464,8 +463,8 @@ export const PERCUSSION_HOLDS = {
     set: { raise: 0.04104, rise: [0.1, 0.22] },
     lean: 0.05,
     fit: { drop: 0.07, gap: 0.15 },
-    // With the retarget turn of 24° to 35°, the claw tips stood 3.3 cm off the sticks and grasped
-    // in 5% of the samples (`pnpm wind-grip snare-drummer`).
+    // With the retarget turn, the claw tips stood off the sticks and grasped in few of the samples
+    // (`pnpm wind-grip snare-drummer`).
     keepPaw: true,
   },
   // The lift is the half of the gap between the inner faces of the two cymbals. The elbows point
@@ -491,7 +490,7 @@ export const PERCUSSION_HOLDS = {
     poleR: POLE_R,
     across: { rest: -0.6, lift: 0.3, pitch: null, peak: 1.35 },
     ready: true,
-    // With no lean, the beater missed the lower triangle by up to 2.1 cm.
+    // With no lean, the beater missed the lower triangle.
     lean: 0.1,
     // The clip sits in the palm (`TRIANGLE_PINCH`): with a curl of 118° in the claws, the knuckle
     // rows folded into one flap.
@@ -506,8 +505,8 @@ export const PERCUSSION_HOLDS = {
     ...PERCUSSION_BASE,
     hands: 'alternate',
     sizes: { lift: 0.09, rest: 0.03 },
-    // The offsets keep the heads apart on near bars: 3 cm bends the left wrist 53° at the lowest
-    // bars, and 2 cm bends it 49°.
+    // The offsets keep the heads apart on near bars: 3 cm bends the left wrist more at the lowest
+    // bars than 2 cm.
     offsetL: [0, 0, 0.02],
     offsetR: [0, 0, -0.02],
     // With no lift, half of the head went into the bar.
@@ -521,8 +520,8 @@ export const PERCUSSION_HOLDS = {
     // they go past the limit, and deeper with 0.15 H.
     home: [0.35, -0.2, -0.75],
     // The limit keeps the forearms near level at the end bars (percussion 9): with no limit, the
-    // forearms pointed 22° to 34° up. With 0.25 H, the targets miss by at most 3.5 mm (6.8 mm at
-    // 0.2 H). Moving the homes to 0.45 H spread the arms out 10 cm past the bars.
+    // forearms pointed up. With 0.25 H, the targets miss by less than at 0.2 H. Moving the homes
+    // to 0.45 H spread the arms out past the bars.
     gripRise: 0.25,
     across: { rest: -0.6, lift: 0.3, pitch: 0.15, peak: 6 },
     // Both heads keep one height between strikes, because the paws do not pass each other.
@@ -535,17 +534,17 @@ export const PERCUSSION_HOLDS = {
     gap: 0.02,
     // A pass of one bar put one shaft on the head of the other mallet for 2.8 s of the test score.
     pass: 0,
-    // With 2.175 H, the right mallet of the Tripo badger missed the highest bars by up to 12.5 cm.
+    // With 2.175 H, the right mallet missed the highest bars.
     reach: 1.7,
-    // With 14°, the mallets missed the far bars by up to 10 mm, and with 11°, by up to 2.6 cm.
+    // With 14°, the mallets missed the far bars, and with 11°, by more.
     lean: 0.3,
     // Moving the hips tilts the short legs and sinks the foot skin into the floor, so the spine
-    // takes the whole move. At 14°, the left paw bends 70° on the forearm, the limit of the arm
-    // gate.
+    // takes the whole move. At 14°, the left paw bends to the limit of the arm gate on the
+    // forearm.
     side: { span: 0.25, hips: 0, spine: 12 * MathUtils.DEG2RAD, moveSec: 0.6 },
     // A roll that removes the side bend at each strike turns the paws fast between the bars.
     strikeRoll: false,
-    // With the retarget turn, the paw turned up to 70° from the hand and grasped in no sample
+    // With the retarget turn, the paw turned far from the hand and grasped in no sample
     // (`pnpm wind-grip xylophonist`).
     keepPaw: true,
   },
@@ -586,7 +585,7 @@ export const SUSPENDED_CYMBAL_HOLD: PercussionHold = {
     lean: 0.16,
     speed: 1.2,
   },
-  // With the retarget turn, the paws grasped in 58% to 63% of the play samples.
+  // With the retarget turn, the paws grasped in only a part of the play samples.
   keepPaw: true,
 };
 
@@ -1608,7 +1607,7 @@ function towardPlayer(target: StrikeTarget, distance: number): StrikeTarget {
 
 /**
  * Gives the world rotation of the left paw that holds the clip of the triangle in line with its
- * forearm (design 5.3). With a turn of 90°, the paw twisted 84° at the wrist and its skin stood up
+ * forearm (design 5.3). With a turn of 90°, the paw twisted far at the wrist and its skin stood up
  * as a flat fin. Because the wrist follows the hand and the forearm follows the wrist, it solves
  * the arm four times.
  */
