@@ -58,8 +58,8 @@ export const HAND_MOTION = {
   /**
    * The distance that a piano hand draws back toward the player at full `over` height when it
    * makes way for one note and returns, in meters. With no draw back, the paws touched when
-   * passing at the same height in `bach-bwv1050`. A draw back toward the fallboard put them 0.1
-   * to 0.2 cm into each other, and drawing back every yield added 3 frames over 1,000° per second.
+   * passing at the same height in `bach-bwv1050`. A draw back toward the fallboard put them into
+   * each other, and drawing back every yield added 3 frames over 1,000° per second.
    */
   overBack: 0.03,
   /**
