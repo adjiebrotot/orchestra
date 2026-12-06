@@ -6,11 +6,10 @@
  * (`--every`) and all samples of the other sets, or only the samples of `--at`, and gives the
  * deepest point of each pair with its sample, and the share of the samples over the limit of the
  * pair (`depthLimit()`). A row of a bowed player also gives the reached fingerboard and bow hair,
- * with the mark `no reach` or `short` of `tools/rig/src/bow-warning.ts` at a hair part that shows nearly
- * no stroke.
- * `pnpm hold-scan` scores grids on 12 play samples and one rest, and this tool checks the chosen
- * pairs over the lift and the lowering too. Check the best rows with `pnpm pose-depth --set` and
- * `pnpm arm-check --variant`.
+ * with the mark `no reach` or `short` of `tools/rig/src/bow-warning.ts` at a hair part that shows
+ * nearly no stroke. `pnpm hold-scan` scores grids on 12 play samples and one rest, and this tool
+ * checks the chosen pairs over the lift and the lowering too. Check the best rows with
+ * `pnpm pose-depth --set` and `pnpm arm-check --variant`.
  */
 import { bowMark } from './bow-warning.ts';
 import { setHolds } from './hold-sets.ts';
@@ -21,70 +20,40 @@ import { depthLimit, sweepDepths } from '@pawchestra/core/pose/test-sweep.ts';
 import type { RoleSweep, SweepSample } from '@pawchestra/core/pose/test-sweep.ts';
 import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
 
-/** The text of the usage. */
 const USAGE = `Usage: pnpm pair-scan <${Object.keys(SWEEP_ROLES).join(' | ')}> --pairs <set>:<part>:<obstacle>,... [--demo <id>]... [--every <n>] [--at <demo>@<time>]... [--variant <name>=<changes>]...`;
 
-/** A pair of the sweep: a sample set, a moving part, and an obstacle. */
 interface ScanPair {
-  /** The name of the sample set, such as `play` or `lower`. */
   readonly set: string;
-  /** The name of the moving part, such as `upper arms`. */
   readonly part: string;
-  /** The name of the obstacle, such as `body`. */
   readonly into: string;
 }
 
-/** A sample of `--at`: a demo and a time, the song time in the play or the wall time else. */
 interface ScanAt {
-  /** The start of the file name of the demo. */
   readonly demo: string;
-  /** The time, in seconds. */
   readonly time: number;
 }
 
-/** The options of the command. */
 interface Options {
-  /** The role. */
   readonly role: RoleSweep;
-  /** The pairs of `--pairs`. */
   readonly pairs: readonly ScanPair[];
-  /** The demos of `--demo`, or none for all demos of the role. */
   readonly demos: readonly string[];
-  /** The step of the play samples of `--every`. */
   readonly every: number;
-  /** The samples of `--at`, or none for all samples. */
   readonly at: readonly ScanAt[];
-  /** The variants of `--variant`: the name and the changes, after the base with no change. */
   readonly variants: readonly (readonly [name: string, changes: string])[];
 }
 
-/** The deepest point of a pair over the samples, and the count of the samples over its limit. */
 interface PairResult {
-  /** The depth, in meters. */
   depth: number;
-  /** The demo and the time of the sample of the deepest point. */
   where: string;
-  /** The number of the samples. */
   samples: number;
-  /** The number of the samples over the limit of the pair. */
   over: number;
 }
 
-/** The measures of one variant. */
 interface VariantResult {
-  /** The result of each pair, by its text `<set>:<part>:<obstacle>`. */
   readonly results: Map<string, PairResult>;
-  /** The reached fingerboard and bow hair of the first bowed player, or `null`. */
   readonly reach: string | null;
 }
 
-/**
- * Reads the options.
- *
- * @param args The arguments.
- * @returns The options.
- * @throws Error if an option is not known, a value does not fit, or `--pairs` is missing.
- */
 function parseOptions(args: readonly string[]): Options {
   const [name, ...rest] = args;
   const role = Object.entries(SWEEP_ROLES).find(([key]) => key === name)?.[1];
@@ -149,16 +118,6 @@ function parseOptions(args: readonly string[]): Options {
   return { role, pairs, demos, every, at, variants };
 }
 
-/**
- * Gives the samples of a set that the scan sweeps: each n-th play sample and each sample of the
- * other sets, or only the samples of `--at` of the demo.
- *
- * @param options The options.
- * @param demo The file name of the demo.
- * @param set The name of the set.
- * @param samples The samples of the set.
- * @returns The samples.
- */
 function scanSamples(
   options: Options,
   demo: string,
@@ -174,13 +133,6 @@ function scanSamples(
   return all.filter((s) => times.some((t) => Math.abs((play ? s[0] : s[1]) - t) < 0.01));
 }
 
-/**
- * Measures the pairs in the scenes of one variant, applied by the caller.
- *
- * @param options The options.
- * @param scenes The scenes of the demos, built with the changes of the variant.
- * @returns The measures.
- */
 function scanVariant(
   options: Options,
   scenes: readonly (readonly [demo: string, scene: TestScene])[],
@@ -231,11 +183,6 @@ function scanVariant(
   return { results, reach };
 }
 
-/**
- * Runs the tool: `node tools/rig/src/pair-scan.ts <role> --pairs <list> [options]`. It prints one row for
- * the base and one row for each variant: for each pair, the deepest point in cm, the share of the
- * samples over the limit, and the sample of the deepest point.
- */
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
   const demos = await roleDemos(options.demos, [], options.role);

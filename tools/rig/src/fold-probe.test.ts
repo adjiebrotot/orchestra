@@ -46,14 +46,8 @@ import { ROOT, formatVersion, refRoleKeys } from '@pawchestra/site/ref-tree.ts';
 import { ANIMALS } from './body-module.ts';
 import type { Quat } from '@pawchestra/core/models/tuples.ts';
 
-/** The identity matrix, column by column. */
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
-/**
- * Makes a mesh of one triangle: the first two corners on bone 0, the third corner on bone 1.
- *
- * @returns The mesh.
- */
 function triangle(): Parameters<typeof foldedFaces>[0] {
   return {
     positions: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]),
@@ -89,7 +83,6 @@ describe('foldAngle', () => {
 });
 
 describe('turnBone', () => {
-  /** The triangle of the folded pose, with bone 2 (spine, a child of hips) on the third corner. */
   const mesh = {
     ...triangle(),
     joints: new Uint8Array([1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0]),
@@ -125,8 +118,6 @@ describe('mainBone', () => {
 /**
  * Makes a mesh of two triangles that share an edge. The first vertex has three bones, and the
  * other vertices have one bone each.
- *
- * @returns The mesh.
  */
 function twoTriangles(): Parameters<typeof faceFacts>[0] {
   return {
@@ -137,13 +128,6 @@ function twoTriangles(): Parameters<typeof faceFacts>[0] {
   };
 }
 
-/**
- * Makes a count of one sample set with the samples in which each face folds.
- *
- * @param samples The number of samples.
- * @param byFace The samples of each face, by the index of the face.
- * @returns The count.
- */
 function countOf(samples: number, byFace: readonly [number, number][]): FoldCount {
   return {
     samples,
@@ -210,24 +194,10 @@ describe('faceLines', () => {
   });
 });
 
-/**
- * Makes a worst fold.
- *
- * @param angle The angle of the fold, in degrees.
- * @param label The sample.
- * @returns The worst fold.
- */
 function fold(angle: number, label = 'a.mid 1.00 s'): FaceWorst {
   return { label, angle, bone: 'neck', turn: 40 };
 }
 
-/**
- * Makes a worst fold of a sample set, with no corners.
- *
- * @param angle The angle of the fold, in degrees.
- * @param label The sample.
- * @returns The worst fold.
- */
 function sampleFold(angle: number, label?: string): WorstSample {
   return { ...fold(angle, label), correctiveWeights: [], corners: [] };
 }
@@ -248,25 +218,10 @@ describe('worstFold', () => {
   });
 });
 
-/**
- * Makes a folded face of the JSON text.
- *
- * @param face The index of the face.
- * @param play The play samples with a fold.
- * @param middle The middle of the face.
- * @returns The face.
- */
 function record(face: number, play: number, middle: FaceRecord['middle'] = [0, 0, 0]): FaceRecord {
   return { face, folds: { rest: 0, play, lift: 0 }, bone: 'neck', middle, worst: fold(120) };
 }
 
-/**
- * Makes the folds of a tree.
- *
- * @param topology The hash of the corners.
- * @param faces The folded faces.
- * @returns The folds, with 100 play samples.
- */
 function folds(topology: string, faces: FaceRecord[]): FaceJson {
   const set = { samples: 100, withFold: 0, most: 0, split: { L: 0, R: 0, other: 0 } };
   return { sets: { rest: set, play: set, lift: set }, topology, faces, middles: {} };
@@ -435,13 +390,6 @@ describe('FOLD_ROLE_TABLE', () => {
   });
 });
 
-/**
- * Gives a turn around an axis.
- *
- * @param axis The axis.
- * @param degrees The angle, in degrees.
- * @returns The turn.
- */
 function turnOf(axis: readonly [number, number, number], degrees: number): Quat {
   const q = new Quaternion().setFromAxisAngle(
     new Vector3(...axis).normalize(),

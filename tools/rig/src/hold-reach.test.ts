@@ -193,12 +193,6 @@ describe('parseReachOptions', () => {
 });
 
 describe('holdReachVariantLines', () => {
-  /**
-   * Gives the distance from the left shoulder joint to the scroll of each report of the lines.
-   *
-   * @param lines The lines of the reports.
-   * @returns The distances, in meters.
-   */
   const scrolls = (lines: readonly string[]): number[] =>
     lines.flatMap((line) => {
       const match = /to the scroll in the playing pose: ([\d.]+) m/.exec(line);

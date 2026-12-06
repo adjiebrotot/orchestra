@@ -1,7 +1,3 @@
-/**
- * The sites of the close views: the server port, the variant site of a run, the Vite plugins
- * of the variant and of the play mode, and the site of a base commit.
- */
 import { existsSync, realpathSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -21,16 +17,8 @@ import type { Site } from '@pawchestra/measure/screenshots.ts';
 import { roleName, viewsOf } from './role-args.ts';
 import type { CloseViewsArgs } from './role-args.ts';
 
-/**
- * The first port of the servers of the tool. Vite takes the next free port above it, so a server
- * never takes 4182, the port of the end-to-end tests of the merge script.
- */
 export const SERVER_PORT = 4300;
 
-/**
- * A variant of the site of the working tree for the close views of a role (`--glb`, `--set`), or
- * for the play frames (`--set`).
- */
 export interface SiteVariant {
   /**
    * The module of the body of the GLB file: its path, its text, and the text of the module of its
@@ -42,38 +30,28 @@ export interface SiteVariant {
     readonly uvsText: string | null;
   } | null;
   /**
-   * The hold changes of each `--set`, or `null` for none. With more than one, the page applies
-   * the changes of the query `holds`, an index in the list ({@link HOLDS_QUERY}).
+   * With more than one, the page applies the changes of the query `holds`, an index in the list
+   * ({@link HOLDS_QUERY}).
    */
   readonly holds: readonly string[] | null;
-  /** The entry module of the page that applies the hold changes first. */
   readonly entry: string;
 }
 
-/** The query of the page that chooses a variant of a build of more than one `--set` of `play`. */
 export const HOLDS_QUERY = 'holds';
 
-/** The id of the module that applies the hold changes of a variant in its build. */
 const HOLDS_MODULE = 'virtual:close-views-holds';
 
-/** The entry module of the gallery page, which the close views of a role render. */
 export const GALLERY_ENTRY = join(webRoot(ROOT), 'src', 'gallery', 'main.ts');
 
-/** The entry module of the app page, which the play frames render. */
 export const APP_ENTRY = join(webRoot(ROOT), 'src', 'main.ts');
 
 /**
- * Checks the variant of `--glb` and `--set` of the close views of a role, and makes it: the
- * module of the body of the GLB file, as `pnpm fold-probe --glb` makes it. A recast role
+ * Makes the module of the body of the GLB file, as `pnpm fold-probe --glb` makes it. A recast role
  * also takes the scale of the size rule of its instrument, as the cast matrix gives it
- * (`recastChanges()` of `tools/rig/src/recast-scale.ts`). The build of `--base` keeps the scale of its
- * commit.
+ * (`recastChanges()` of `tools/rig/src/recast-scale.ts`). The build of `--base` keeps the scale of
+ * its commit.
  *
- * @param args The command line.
  * @param check True to only check the variant, with no export of the GLB file.
- * @returns The variant, or `null` with no change or with `check`.
- * @throws Error if a hold change does not fit, if the species of the role has no body, or
- *   if the GLB file does not exist.
  */
 export async function siteVariant(
   args: CloseViewsArgs,
@@ -118,16 +96,6 @@ export async function siteVariant(
   };
 }
 
-/**
- * Gives the plugin of the build of a variant: the module of the body of the GLB file in
- * place of the module of the tree, and a first import of the entry of the page that applies the
- * hold changes with `setHolds()` before the other modules of the page run, as the hold tools
- * change the holds in memory. A build of more than one variant of `--set` applies the changes
- * that the query {@link HOLDS_QUERY} of the page chooses, so one build renders each variant.
- *
- * @param variant The variant.
- * @returns The plugin.
- */
 export function variantPlugin(variant: SiteVariant): Plugin {
   const resolved = `\0${HOLDS_MODULE}`;
   const holdSets = join(import.meta.dirname, '..', 'hold-sets.ts');
@@ -160,15 +128,6 @@ export function variantPlugin(variant: SiteVariant): Plugin {
   };
 }
 
-/**
- * Builds the site of the working tree with the plugins of a variant ({@link variantPlugin}) and of
- * `--at` ({@link aimPlugin}) into a temporary folder, and serves it ({@link startSite}). The
- * folder goes away when the site closes. `pnpm share-image` also builds its site with it.
- *
- * @param plugins The plugins.
- * @returns The site.
- * @throws Error if the build fails.
- */
 export async function startVariantSite(plugins: readonly Plugin[]): Promise<Site> {
   const dir = await mkdtemp(join(tmpdir(), 'close-views-variant-'));
   const remove = (): Promise<void> => rm(dir, { recursive: true, force: true });
@@ -193,21 +152,7 @@ export async function startVariantSite(plugins: readonly Plugin[]): Promise<Site
   }
 }
 
-/**
- * Builds a commit in a temporary folder (`withRefBuild()`), serves its site with `vite preview`
- * from {@link SERVER_PORT} up, and gives the URL of the site to a function. The server stops at
- * the end, also after a failure of the function.
- *
- * @param ref The commit, the branch, or the tag.
- * @param label The name of the commit in the messages, such as `main (cc83899c)`.
- * @param use The function that reads the site.
- * @param overlay The paths of the working tree that replace the paths of the commit, such as
- *   `apps/web/src/gallery`.
- * @param plugins The plugins of the mode `play` ({@link playPlugins}). With one or more, the tool
- *   serves a second build of the commit with them, in `dist-tool/`.
- * @returns The result of the function.
- * @throws Error if the build fails, the server has no URL, or the function fails.
- */
+/** The server stops at the end, also after a failure of the function. */
 export function withRefSite<T>(
   ref: string,
   label: string,
@@ -247,35 +192,15 @@ export function withRefSite<T>(
   );
 }
 
-/** The site of the working tree, with the browser of the tool. */
 export interface TreeSite {
-  /** The URL of the site. */
   readonly base: string;
-  /** The browser. */
   readonly browser: Browser;
 }
 
-/**
- * The renders of a mode on the site of a commit, after the renders of the working tree. It gets
- * the URL of the site of the commit and the name of the commit, such as `main (cc83899c)`, and
- * writes the images of the commit and the grids of both trees.
- */
 export type CommitRender = (site: string, label: string) => Promise<void>;
 
-/**
- * A plugin of a build of the mode `play`: `aim` for the camera of `--at` ({@link aimPlugin}),
- * `freeze` for a frozen song time ({@link freezePlugin}, {@link freezesTime}), and `recast` for
- * the recast of `--recast` ({@link recastPlugin}).
- */
 export type PlayPlugin = 'aim' | 'freeze' | 'recast';
 
-/**
- * Makes the plugins of a build of the mode `play`.
- *
- * @param root The root of the tree to build.
- * @param kinds The plugins.
- * @returns The plugins of Vite.
- */
 export function playPlugins(root: string, kinds: readonly PlayPlugin[]): Plugin[] {
   return [
     ...(kinds.includes('aim') ? [aimPlugin(root)] : []),
@@ -284,25 +209,15 @@ export function playPlugins(root: string, kinds: readonly PlayPlugin[]): Plugin[
   ];
 }
 
-/** The query of the page that gives the recast of `--recast` as JSON ({@link recastPlugin}). */
 export const RECAST_QUERY = 'recast';
 
-/**
- * The code of `planSceneSteps()` of `apps/web/src/app/scene-plan.ts` that {@link recastPlugin}
- * changes.
- */
 const RECAST_ANCHOR = 'const layout = yield* layoutSceneSteps(score, models);';
 
 /**
- * Gives the plugin of a build of the app whose layout takes the recast of the query
- * {@link RECAST_QUERY}: JSON of a `Recast`. The plugin changes the source of
- * `apps/web/src/app/scene-plan.ts` before the compile, so that each player with the instrument of
- * the recast and a species of the role gets the new species and keeps its place, as
- * {@link recastLayout} does in the tool. The pose plan and the shot plan then take the new cast. A
- * page with no query is the page of the app.
+ * The plugin changes the source of `apps/web/src/app/scene-plan.ts` before the compile, so that
+ * each player with the instrument of the recast and a species of the role gets the new species and
+ * keeps its place, as {@link recastLayout} does in the tool.
  *
- * @param root The root of the tree to build.
- * @returns The plugin.
  * @throws Error in the build, when the app of the tree has no {@link RECAST_ANCHOR}. Then the
  *   commit of `--base` is too old for `--recast`.
  */
@@ -345,22 +260,10 @@ function recastPlugin(root: string): Plugin {
   };
 }
 
-/** The property of `window` that freezes the song time of a build of {@link freezePlugin}. */
 export const FREEZE_KEY = '__closeViewsFreeze';
 
-/**
- * The wall time of the poses of a strip frame at the song time 0, in seconds. It is long after
- * each lift of the page, so the instruments are up, and the idle motion of each tree is the same
- * at the same song time.
- */
 export const FREEZE_WALL = 1000;
 
-/**
- * The code of `frame()` of `apps/web/src/app/app.ts` that {@link freezePlugin} changes: the read of
- * the song time from the `Player`, and the call of `poseAt()`. The call has two forms: the call of
- * each frame before the cull of the poses (design 9.7), and the call in the `FramePoser` of the
- * frame. A tree with no such code stops the build.
- */
 const FREEZE_ANCHORS = {
   song: "this.#songTime = audio && piece.samples !== 'loading' ? audio.player.now() : 0;",
   pose: [
@@ -370,14 +273,10 @@ const FREEZE_ANCHORS = {
 } as const;
 
 /**
- * Gives the plugin of a build of the app whose song time and pose wall time follow the property
- * {@link FREEZE_KEY} of `window`: `{ song, wall }` in seconds. The plugin changes the source of
- * `apps/web/src/app/app.ts` before the compile: each frame then takes the song time of the property
- * in place of the time of the `Player`, and poses the players at its wall time. The audio, the UI,
- * and the camera keep the real clock. A page with no property is the page of the app.
+ * The plugin changes the source of `apps/web/src/app/app.ts` before the compile: each frame then
+ * takes the song time of the property in place of the time of the `Player`, and poses the players
+ * at its wall time. The audio, the UI, and the camera keep the real clock.
  *
- * @param root The root of the tree to build.
- * @returns The plugin.
  * @throws Error in the build, when the app of the tree has no anchor of {@link FREEZE_ANCHORS}.
  */
 function freezePlugin(root: string): Plugin {
@@ -412,19 +311,14 @@ function freezePlugin(root: string): Plugin {
   };
 }
 
-/** The id of the module that aims the stage camera of a build at the camera of the query `aim`. */
 const AIM_MODULE = 'virtual:close-views-aim';
 
 /**
- * Gives the plugin of a build of the app whose stage camera follows the camera of the query `aim`:
- * JSON of a `CameraPose` ({@link aimPose}). The last import of `apps/web/src/main.ts` replaces
- * `follow()` and `update()` of `StageCamera` with a call of the original `follow()` with that
- * camera. Thus each frame takes that camera, in Free mode and in Cinematic mode. A page with no
- * query `aim` is the page of the app. `pnpm share-image` sets the camera of the share image with
- * it.
+ * The last import of `apps/web/src/main.ts` replaces `follow()` and `update()` of `StageCamera`
+ * with a call of the original `follow()` with the camera of the query `aim`, so each frame takes
+ * that camera, in Free mode and in Cinematic mode. `pnpm share-image` sets the camera of the share
+ * image with it.
  *
- * @param root The root of the tree to build.
- * @returns The plugin.
  * @throws Error if the tree has no module of the stage camera.
  */
 export function aimPlugin(root: string): Plugin {

@@ -1,15 +1,15 @@
 /**
  * Scans the variants of a hold fast (`pnpm hold-scan <role>`, `docs/agents/rigging.md`, "Holds
- * and reach"): the product of the grids of `--grid`, and rigid moves of a bowed
- * instrument around the end of its bone with `--move` (`yaw`, `tilt`, `side`, and `roll` in
- * degrees, `dx`, `dy`, and `dz` in meters, on the hold of `--hold` or of the first player), each on
- * top of the changes of `--set`. For each variant, it prepares the plans of the players of the role
- * again (`preparePoses()` with a reuse), and sweeps `--samples` play samples, 12 by default, and
- * the rest of the first demo of the role, or of each `--demo`, with one part for each arm bone
- * (`perBoneRole()` of `tools/rig/src/pose-depth.ts`). A row gives the deepest point of each pair, the
- * reached share of the fingerboard and of the hair of a bowed player (with the mark `no reach` or
- * `short` of `tools/rig/src/bow-warning.ts` at a hair part that shows nearly no stroke), and the score
- * ({@link scoreOf}). The rows come sorted by the score, and `--top` rows show. A variant that
+ * and reach"): the product of the grids of `--grid`, and rigid moves of a bowed instrument around
+ * the end of its bone with `--move` (`yaw`, `tilt`, `side`, and `roll` in degrees, `dx`, `dy`, and
+ * `dz` in meters, on the hold of `--hold` or of the first player), each on top of the changes of
+ * `--set`. For each variant, it prepares the plans of the players of the role again
+ * (`preparePoses()` with a reuse), and sweeps `--samples` play samples, 12 by default, and the rest
+ * of the first demo of the role, or of each `--demo`, with one part for each arm bone
+ * (`perBoneRole()` of `tools/rig/src/pose-depth.ts`). A row gives the deepest point of each pair,
+ * the reached share of the fingerboard and of the hair of a bowed player (with the mark `no reach`
+ * or `short` of `tools/rig/src/bow-warning.ts` at a hair part that shows nearly no stroke), and the
+ * score ({@link scoreOf}). The rows come sorted by the score, and `--top` rows show. A variant that
  * changes a model, such as a scale of a species, builds new scenes, and takes about 1 s. Check the
  * best rows with `pnpm pose-depth --per-bone` and `pnpm arm-check --variant`.
  */
@@ -30,23 +30,14 @@ import { depthLimit, sweepDepths } from '@pawchestra/core/pose/test-sweep.ts';
 import type { RoleSweep, SweepSample } from '@pawchestra/core/pose/test-sweep.ts';
 import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
 
-/** The text of the usage. */
 const USAGE = `Usage: pnpm hold-scan <${Object.keys(SWEEP_ROLES).join(' | ')}> [--demo <id>]... [--set <changes>] [--grid <path>=<a>:<b>:<step>]... [--move <yaw|tilt|side|roll|dx|dy|dz>=<a>:<b>:<step>]... [--hold <instrument>[@<species>]] [--samples <n>] [--top <n>]`;
 
-/** The axes of `--move`: the turns in degrees and the moves in meters. */
 const MOVES = ['yaw', 'tilt', 'side', 'roll', 'dx', 'dy', 'dz'] as const;
 
-/** An axis of `--move`. */
 type MoveAxis = (typeof MOVES)[number];
 
-/** The root of the paths of `--move` in the grids, such as `move.yaw=10`. */
 const MOVE_ROOT = 'move.';
 
-/**
- * The roots of `--set` that change a model of the scene and not only a hold: the places of the
- * percussion and the harp. A scale of a species, such as `hippo.bassScale`, changes a model too.
- * A variant with such a root builds a new scene.
- */
 const MODEL_ROOTS: ReadonlySet<string> = new Set([
   'kettles',
   'harpPlace',
@@ -58,58 +49,30 @@ const MODEL_ROOTS: ReadonlySet<string> = new Set([
   'bars',
 ]);
 
-/**
- * The weight of a lost share of the fingerboard or of the hair in the score, in cm of depth: a
- * loss of the whole fingerboard counts as 10 cm past the limits.
- */
 const REACH_WEIGHT = 10;
 
-/** The options of the command. */
 interface Options {
-  /** The role. */
   readonly role: RoleSweep;
-  /** The demos of `--demo`, or none for the first demo of the role. */
   readonly demos: readonly string[];
-  /** The changes of `--set` under each variant. */
   readonly fixed: string;
-  /** The grids of `--grid` and `--move`, the moves with the root {@link MOVE_ROOT}. */
   readonly grids: readonly string[];
-  /** The hold of `--hold` that the moves change, or `null` for the hold of the player. */
   readonly hold: string | null;
-  /** The number of play samples. */
   readonly samples: number;
-  /** The number of rows to write, the best first. */
   readonly top: number;
 }
 
-/** The measures of one variant. */
 interface ScanRow {
-  /** The text of the changes, or empty for the base. */
   readonly variant: string;
-  /** The deepest point of each pair over the samples, in meters, by `<part>><obstacle>`. */
   readonly depths: ReadonlyMap<string, number>;
-  /** The depth past the limit of each pair, summed over the pairs, in meters. */
   readonly over: number;
-  /**
-   * The reached part of the fingerboard and of the hair of a bowed player, with the mark of a
-   * hair part that shows nearly no stroke (`bowMark()`), or `null`.
-   */
   readonly reach: {
     readonly fingerboard: number;
     readonly hair: number;
     readonly mark: ReturnType<typeof bowMark>;
   } | null;
-  /** The score ({@link scoreOf}). */
   score: number;
 }
 
-/**
- * Reads the options.
- *
- * @param args The arguments.
- * @returns The options.
- * @throws Error if an option is not known or a value does not fit.
- */
 function parseOptions(args: readonly string[]): Options {
   const [name, ...rest] = args;
   const role = Object.entries(SWEEP_ROLES).find(([key]) => key === name)?.[1];
@@ -175,23 +138,10 @@ function parseOptions(args: readonly string[]): Options {
   return { role, demos, fixed, grids, hold, samples, top };
 }
 
-/**
- * Tells if a text is a bowed instrument, with a hold of {@link BOWED_HOLDS}.
- *
- * @param id The text.
- * @returns True for a bowed instrument.
- */
 function isBowedInstrument(id: string): id is BowedInstrument {
   return Object.keys(BOWED_HOLDS).includes(id);
 }
 
-/**
- * Finds the bowed hold of a path of `--hold`, such as `contrabass@hippo` or `violin`.
- *
- * @param path The path.
- * @returns The hold object of the module.
- * @throws Error if the path names no bowed hold.
- */
 function bowedHoldOf(path: string): BowedHold {
   const [instrument = '', species] = path.split('@');
   const own = species && isSpeciesId(species) ? SPECIES_HOLDS[species] : undefined;
@@ -203,16 +153,6 @@ function bowedHoldOf(path: string): BowedHold {
   return found;
 }
 
-/**
- * Gives the hold path of the moves: `--hold`, or the own hold of the species of the first player
- * of the role, or the hold of its instrument.
- *
- * @param scene The first scene.
- * @param role The role.
- * @param given The path of `--hold`, or `null`.
- * @returns The path.
- * @throws Error if the role has no player in the scene.
- */
 function movePath(scene: TestScene, role: RoleSweep, given: string | null): string {
   if (given) {
     return given;
@@ -234,12 +174,6 @@ function movePath(scene: TestScene, role: RoleSweep, given: string | null): stri
  * forward for a positive tilt, the side lean around z, and the roll around the turned long axis),
  * on top of the turn of the hold (`BowedHold.playTurn`), and a move in meters
  * (`BowedHold.playShift`, in head heights).
- *
- * @param moves The values of each axis.
- * @param path The hold path.
- * @param hold The hold, with the changes of `--set`.
- * @param headHeight The head height H of the player, in meters.
- * @returns The changes, such as `contrabass@hippo.playTurn=[...];contrabass@hippo.playShift=[...]`.
  */
 function moveChanges(
   moves: ReadonlyMap<MoveAxis, number>,
@@ -269,14 +203,6 @@ function moveChanges(
   return `${path}.playTurn=${text(quat)};${path}.playShift=${text(shift)}`;
 }
 
-/**
- * Gives the play samples of a scene evenly over the play of the role, and the rest samples.
- *
- * @param role The role.
- * @param scene The scene.
- * @param count The number of play samples.
- * @returns The samples by set.
- */
 function scanSamples(
   role: RoleSweep,
   scene: TestScene,
@@ -303,12 +229,6 @@ function scanSamples(
   });
 }
 
-/**
- * Tells if a variant changes a model of the scene ({@link MODEL_ROOTS}, or a scale of a species).
- *
- * @param variant The changes.
- * @returns True when the scan must build a new scene.
- */
 function changesModel(variant: string): boolean {
   return variant
     .split(';')
@@ -316,17 +236,6 @@ function changesModel(variant: string): boolean {
     .some((root) => MODEL_ROOTS.has(root) || isSpeciesId(root));
 }
 
-/**
- * Measures one variant in the scenes: the deepest point of each pair of each arm bone and of the
- * other parts of the role ({@link perBoneRole}), the depth past the limits, and the reach of a
- * bowed player.
- *
- * @param role The role with one part for each arm bone.
- * @param scenes The scenes of the demos, with the models.
- * @param count The number of play samples.
- * @param variant The changes, applied by the caller.
- * @returns The row, with no score.
- */
 function scanVariant(
   role: RoleSweep,
   scenes: readonly TestScene[],
@@ -373,15 +282,6 @@ function scanVariant(
   return { variant, depths, over, reach, score: 0 };
 }
 
-/**
- * Gives the score of a row: the depth past the limit of each pair, summed over the pairs, in cm,
- * and {@link REACH_WEIGHT} for each share of the fingerboard and of the hair that the row reaches
- * less than the base. A lower score is better.
- *
- * @param row The row.
- * @param base The base row.
- * @returns The score.
- */
 function scoreOf(row: ScanRow, base: ScanRow): number {
   const lost =
     row.reach && base.reach
@@ -391,13 +291,6 @@ function scoreOf(row: ScanRow, base: ScanRow): number {
   return row.over * 100 + REACH_WEIGHT * lost;
 }
 
-/**
- * Builds the scene of each demo of the scan with the changes of now.
- *
- * @param options The options.
- * @returns The scenes.
- * @throws Error if no demo has the role.
- */
 async function scenesOf(options: Options): Promise<TestScene[]> {
   const demos = await roleDemos(options.demos, [], options.role);
   const chosen = options.demos.length > 0 ? demos : demos.slice(0, 1);
@@ -407,11 +300,6 @@ async function scenesOf(options: Options): Promise<TestScene[]> {
   return chosen.map((demo) => sceneOf(demo.bytes));
 }
 
-/**
- * Runs the tool: `node tools/rig/src/hold-scan.ts <role> [options]`. Each variant of the grids goes on top
- * of the changes of `--set`. The rows come sorted by the score ({@link scoreOf}), the base first
- * in a tie.
- */
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
   const role = perBoneRole(options.role);

@@ -1,27 +1,25 @@
 /**
- * Counts the folded faces of the skin of the body of a role (design 4.4). It poses the
- * body as the app does, over each demo of the role. The test of a fold is the test of the
- * body. The bind normal of a face moves by the mean of the skin matrices of its corners. The
- * face is folded when its posed normal is more than 90° from that normal. For each sample set,
- * the tool prints the samples, the samples with a fold, their share, and the most folded faces.
- * Then it prints the main bone of the folded faces. With `--faces <n>`, it also prints the `n`
- * faces that fold in the most samples, with their places, their corner angles, and the mark `ALL`
- * of a face that folds in each sample. A table of their corners in the worst fold of each face
- * follows: the places in the bind pose and in the posed skin, the moves of the corrective shapes,
- * and the weights. With `--json <file>`, it also writes the counts of each sample set into the
- * file, and `--middles <faces>` adds the middle of each named face to the file. With
- * `--turns <face>`, it also prints the mean turn of the
- * upper arm of the side of the face in the axes of the chest in the samples in which the face
- * folds, and the share of the samples with a fold by the angle from that turn. Each `--set` changes
- * the holds in memory, as `pnpm pose-depth --set` does. With `--base <ref> --faces-of <faces>`, the
- * faces of the commit pair with the folded faces of the working tree by their middles
- * ({@link pairBaseFaces}).
+ * Counts the folded faces of the skin of the body of a role (design 4.4). It poses the body as the
+ * app does, over each demo of the role. The bind normal of a face moves by the mean of the skin
+ * matrices of its corners. The face is folded when its posed normal is more than 90° from that
+ * normal. For each sample set, the tool prints the samples, the samples with a fold, their share,
+ * and the most folded faces. Then it prints the main bone of the folded faces. With `--faces <n>`,
+ * it also prints the `n` faces that fold in the most samples, with their places, their corner
+ * angles, and the mark `ALL` of a face that folds in each sample. A table of their corners in the
+ * worst fold of each face follows. With `--json <file>`, it also writes the counts of each sample
+ * set into the file, and `--middles <faces>` adds the middle of each named face to the file. With
+ * `--turns <face>`, it also prints the mean turn of the upper arm of the side of the face in the
+ * axes of the chest in the samples in which the face folds, and the share of the samples with a
+ * fold by the angle from that turn. Each `--set` changes the holds in memory, as `pnpm pose-depth
+ * --set` does. With `--base <ref> --faces-of <faces>`, the faces of the commit pair with the
+ * folded faces of the working tree by their middles ({@link pairBaseFaces}).
  *
  * `--bins <face>` gives the turn of each bone of the arm of the face from its bind pose with a fold
  * and with no fold, and the share of the samples with a fold by that turn ({@link binProbe}).
  *
- * `--glb <file>` gives the role the body of another GLB file, in a copy of `src/` (`tools/rig/src/glb-swap.ts`). With `--base`, the
- * working tree takes the body of the file, and the commit keeps its own ({@link compareFolds}).
+ * `--glb <file>` gives the role the body of another GLB file, in a copy of `src/`
+ * (`tools/rig/src/glb-swap.ts`). With `--base`, the working tree takes the body of the file, and
+ * the commit keeps its own ({@link compareFolds}).
  *
  * Usage: pnpm fold-probe <role> [--demo <id>]... [--step <seconds>] [--faces <n>] [--turns <face>]
  * [--bins <face>] [--set <changes>]... [--json <file> [--middles <faces>]] [--glb <file>]
@@ -74,30 +72,25 @@ import { BODY_OBSTACLE } from '@pawchestra/core/pose/test-sweep.ts';
 import type { RoleSweep, SweepObstacle } from '@pawchestra/core/pose/test-sweep.ts';
 import type { AnimalPose, Transport } from '@pawchestra/core/pose/types.ts';
 
-/** The source of the body of a role: the conductor, or each player of an instrument. */
 export type RoleSource =
   | {
-      /** The conductor of the plan. */
       readonly kind: 'conductor';
     }
   | {
-      /** Each player of the instrument with a body. */
       readonly kind: 'player';
-      /** The instrument of the players. */
       readonly instrument: InstrumentId;
       /**
-       * The species of the role. The rabbits of the first violins and the red foxes of the second
-       * violins play one instrument with two bodies, so each body has a role of its own.
+       * The rabbits of the first violins and the red foxes of the second violins play one
+       * instrument with two bodies, so each body has a role of its own.
        */
       readonly species: readonly SpeciesId[];
       /**
-       * The recast of a role `<role>@<species>` ({@link findRole}): the species of the role
-       * leave their seats to the new species, or none for a role of {@link FOLD_ROLES}.
+       * The species of the role leave their seats to the new species, or none for a role of {@link
+       * FOLD_ROLES}.
        */
       readonly recast?: Recast;
     };
 
-/** The roles with a body. A new role of route 3 adds one entry. */
 export const FOLD_ROLES: ReadonlyMap<string, RoleSource> = new Map<string, RoleSource>([
   ['conductor', { kind: 'conductor' }],
   ['pianist', { kind: 'player', instrument: 'piano', species: ['polar-bear'] }],
@@ -125,27 +118,19 @@ export const FOLD_ROLES: ReadonlyMap<string, RoleSource> = new Map<string, RoleS
 ]);
 
 /**
- * The table of {@link FOLD_ROLES}, which the commit of `--base` must hold with the role of the
- * probe (`checkRefRole()` of `tools/site/src/ref-tree.ts`). `pnpm hold-fit --base` checks it too.
+ * The commit of `--base` must hold this table with the role of the probe (`checkRefRole()` of
+ * `tools/site/src/ref-tree.ts`). `pnpm hold-fit --base` checks it too.
  */
 export const FOLD_ROLE_TABLE: Omit<RefRole, 'name'> = {
   module: 'fold-probe.ts',
   table: 'FOLD_ROLES',
 };
 
-/** The mark between a role and a species in the name of a recast role, such as `violinist@wolf`. */
 const RECAST_MARK = '@';
 
 /**
- * Finds a role by its name: a role of {@link FOLD_ROLES}, or a recast role `<role>@<species>`,
- * such as `violinist@wolf`. A recast role puts the species into the seats of the role, with the
- * instrument of the role (`recastScene()` of `packages/core/src/pose/test-scene.ts`). Each role tool reads its
- * role with this function.
- *
- * @param name The name of the role.
- * @returns The role, or `undefined` when no role has the name.
- * @throws Error if a recast role names an unknown species, the conductor, or the own species of
- *   the role.
+ * A recast role puts the species into the seats of the role, with the instrument of the role
+ * (`recastScene()` of `packages/core/src/pose/test-scene.ts`).
  */
 export function findRole(name: string): RoleSource | undefined {
   const at = name.indexOf(RECAST_MARK);
@@ -174,12 +159,6 @@ export function findRole(name: string): RoleSource | undefined {
   };
 }
 
-/**
- * Tells if a role has a name: a role of {@link FOLD_ROLES}, or a recast role ({@link findRole}).
- *
- * @param name The name.
- * @returns True for a role.
- */
 export function isRole(name: string): boolean {
   try {
     return findRole(name) !== undefined;
@@ -188,27 +167,10 @@ export function isRole(name: string): boolean {
   }
 }
 
-/**
- * Builds the scene of a demo for a role: the scene of the cast of the score, with the recast of a
- * recast role ({@link findRole}).
- *
- * @param role The role.
- * @param bytes The bytes of the MIDI file.
- * @returns The scene.
- */
 export function roleScene(role: RoleSource, bytes: Uint8Array): TestScene {
   return recastSceneOf(bytes, role.kind === 'player' ? role.recast : undefined);
 }
 
-/**
- * Gives the sweep of a role of `pnpm pose-depth` by its name: a role of `SWEEP_ROLES` of
- * `packages/core/src/pose/test-sweep-roles.ts`, or a recast role ({@link findRole}) with the body of its species
- * (`recastSweep()`, {@link homeBody}).
- *
- * @param name The name of the role.
- * @returns The sweep, or `undefined` when no sweep has the name.
- * @throws Error if the species of a recast role has no body obstacle ({@link homeBody}).
- */
 export function findSweep(name: string): RoleSweep | undefined {
   const own = Object.entries(SWEEP_ROLES).find(([key]) => key === name)?.[1];
   const role = own ? undefined : findRole(name);
@@ -222,14 +184,8 @@ export function findSweep(name: string): RoleSweep | undefined {
 }
 
 /**
- * Gives the obstacle of the body of a species for a recast role: the obstacle of a test species
- * (`TEST_BODY_OBSTACLES`), or the obstacle `body` of the sweep of the first role of
- * {@link FOLD_ROLES} with the species, such as the conductor for the bear. A role with no sweep of
- * its own takes the sweep of its instrument, such as the violinist for the red fox.
- *
- * @param species The species.
- * @returns The obstacle.
- * @throws Error if no role of `SWEEP_ROLES` has the species, or if its sweep has no body.
+ * A role with no sweep of its own takes the sweep of its instrument, such as the violinist for the
+ * red fox.
  */
 export function homeBody(species: SpeciesId): SweepObstacle {
   const test = TEST_BODY_OBSTACLES[species];
@@ -259,13 +215,6 @@ export function homeBody(species: SpeciesId): SweepObstacle {
   return body;
 }
 
-/**
- * Gives the species of a role: the conductor, the species of a recast, or the species of the role
- * in each section with the instrument of the role.
- *
- * @param role The role.
- * @returns The species.
- */
 export function roleSpecies(role: RoleSource): SpeciesId[] {
   if (role.kind === 'conductor') {
     return [CONDUCTOR.species];
@@ -282,13 +231,6 @@ export function roleSpecies(role: RoleSource): SpeciesId[] {
     .filter((species) => role.species.includes(species));
 }
 
-/**
- * Gives the animal of the body of a role (`tools/rig/src/glb-swap.ts`).
- *
- * @param role The role.
- * @returns The animal, such as `rabbit` for the violinist.
- * @throws Error if no species of the role has a body, or more than one has.
- */
 export function roleAnimal(role: RoleSource): string {
   const animals = [
     ...new Set(roleSpecies(role).flatMap((species) => speciesAnimal(species) ?? [])),
@@ -300,132 +242,66 @@ export function roleAnimal(role: RoleSource): string {
   return animal;
 }
 
-/** The names of the sample sets: the rest pose, the play, and the lift of the arms at the start. */
 export const SAMPLE_SETS = ['rest', 'play', 'lift'] as const;
 
-/** One set of samples. */
 export type SampleSet = (typeof SAMPLE_SETS)[number];
 
-/** The folded faces of one posed body by the side of their main body bone. */
 export interface SideSplit {
-  /** The faces whose main bone is a bone of the left side, such as `upper_arm_L`. */
   readonly L: number;
-  /** The faces whose main bone is a bone of the right side. */
   readonly R: number;
-  /** The faces whose main bone is a bone of the middle, such as `chest` or `neck`. */
   readonly other: number;
 }
 
-/**
- * Splits folded faces by the side of their main body bone: a name that ends with `_L` is on the
- * left, a name that ends with `_R` is on the right, and the other names are in the middle.
- *
- * @param bones The main bone of each folded face ({@link mainBone}).
- * @returns The faces of each side.
- */
 export function sideSplit(bones: readonly string[]): SideSplit {
   const L = bones.filter((bone) => bone.endsWith('_L')).length;
   const R = bones.filter((bone) => bone.endsWith('_R')).length;
   return { L, R, other: bones.length - L - R };
 }
 
-/**
- * Writes a split of folded faces.
- *
- * @param split The split.
- * @returns The text, such as `L 11 / R 0 / other 2`.
- */
 export function splitText(split: SideSplit): string {
   return `L ${split.L} / R ${split.R} / other ${split.other}`;
 }
 
-/** The folds of one set of samples. */
 export interface FoldCount {
-  /** The number of posed bodies. */
   samples: number;
-  /** The number of posed bodies with one folded face or more. */
   withFold: number;
-  /** The most folded faces of one posed body. */
   most: number;
-  /** The folded faces of the posed body with the most folded faces, by the side of their bone. */
   split: SideSplit;
-  /** The demo and the time of the posed body with the most folded faces. */
   worst: string;
-  /** The folded faces of all samples, by the main body bone of the face. */
   readonly bones: Map<string, number>;
-  /** The number of samples in which each folded face folds, by the index of the face. */
   readonly byFace: Map<number, number>;
-  /** The worst fold of each folded face in the set, by the index of the face. */
   readonly faceWorst: Map<number, WorstSample>;
 }
 
-/** The worst fold of a face: the sample in which its normal turns farthest. */
 export interface FaceWorst {
-  /** The demo and the time of the sample. */
   readonly label: string;
-  /**
-   * The angle between the posed normal of the face and its bind normal moved by the mean skin
-   * matrix of its corners, in degrees. A folded face has more than 90°.
-   */
+  /** In degrees. A folded face has more than 90°. */
   readonly angle: number;
-  /** The body bone whose turn changes the normal of the face most in the sample ({@link turnBone}). */
   readonly bone: string;
-  /** The change of the normal by the turn of that bone, in degrees. */
   readonly turn: number;
 }
 
-/** One corner of a face in a posed sample ({@link cornerSamples}). */
 interface CornerSample {
-  /** The index of the vertex in the mesh. */
   readonly vertex: number;
-  /** The place of the vertex in the bind pose, in meters. */
   readonly bind: Vec3;
-  /** The place of the vertex in the posed skin, in meters. */
   readonly posed: Vec3;
-  /**
-   * The length of the move of the vertex by each corrective shape at its full weight, in meters,
-   * in the order of the shapes of the mesh.
-   */
+  /** In meters, in the order of the shapes of the mesh. */
   readonly fullMoves: readonly number[];
-  /** The length of the move of the vertex by all corrective shapes at their weights, in meters. */
   readonly move: number;
 }
 
-/**
- * The worst fold of a face in a sample set, with the corners of the face in the sample of the
- * fold. The JSON text of `--json` holds only the fields of {@link FaceWorst}.
- */
 export interface WorstSample extends FaceWorst {
-  /** The weight of each corrective shape of the mesh in the sample, from 0 to 1. */
   readonly correctiveWeights: readonly number[];
-  /** The three corners of the face in the sample, in the order of the corners of the face. */
   readonly corners: readonly CornerSample[];
 }
 
-/** The folds of a role over its demos. */
 export interface FoldReport {
-  /** The demos that have the role. */
   readonly demos: string[];
-  /** The number of faces of the body. */
   faces: number;
-  /**
-   * The bind mesh of the first body of the role, or `null` when no demo has the role. The
-   * bodies of a role share their faces, so the facts of a face come from this mesh.
-   */
   mesh: BodyMesh | null;
-  /** The folds of each sample set. */
   readonly sets: Readonly<Record<SampleSet, FoldCount>>;
 }
 
-/**
- * Gives the normal of a triangle of a flat array of places, with the length of twice its area.
- *
- * @param p The places, three numbers for each vertex.
- * @param a The first corner.
- * @param b The second corner.
- * @param c The third corner.
- * @returns The normal.
- */
 function normal(p: ArrayLike<number>, a: number, b: number, c: number): Vec3 {
   const u = [0, 1, 2].map((k) => (p[b * 3 + k] ?? 0) - (p[a * 3 + k] ?? 0));
   const v = [0, 1, 2].map((k) => (p[c * 3 + k] ?? 0) - (p[a * 3 + k] ?? 0));
@@ -434,14 +310,6 @@ function normal(p: ArrayLike<number>, a: number, b: number, c: number): Vec3 {
   return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
 }
 
-/**
- * Moves a normal by the cofactor of a 3 × 3 linear part, which keeps a normal at right angles to
- * its moved face.
- *
- * @param m The linear part, column by column.
- * @param n The normal.
- * @returns The moved normal.
- */
 function cofactor(m: readonly number[], n: Vec3): Vec3 {
   const [a = 0, d = 0, g = 0, b = 0, e = 0, h = 0, c = 0, f = 0, i = 0] = m;
   const [x, y, z] = n;
@@ -452,23 +320,11 @@ function cofactor(m: readonly number[], n: Vec3): Vec3 {
   ];
 }
 
-/** The posed normal of a face, and its bind normal moved by the mean skin matrix of its corners. */
 interface FaceNormals {
-  /** The bind normal, moved by the mean of the skin matrices of the corners. */
   readonly expected: Vec3;
-  /** The normal of the posed face. */
   readonly now: Vec3;
 }
 
-/**
- * Writes the mean of the linear parts of the skin matrices of the corners of a face.
- *
- * @param mesh The body mesh in the bind pose.
- * @param matrices The skin matrices, 16 numbers for each bone, column by column.
- * @param corners The three corners of the face.
- * @param linear The 9 numbers of the mean, column by column, which the function writes.
- * @returns `linear`.
- */
 function meanLinear(
   mesh: Pick<BodyMesh, 'joints' | 'weights'>,
   matrices: ArrayLike<number>,
@@ -491,17 +347,6 @@ function meanLinear(
   return linear;
 }
 
-/**
- * Gives the posed normal of a face and its bind normal moved by the mean of the skin matrices of
- * its corners.
- *
- * @param mesh The body mesh in the bind pose.
- * @param matrices The skin matrices, 16 numbers for each bone, column by column.
- * @param posed The posed places, three numbers for each vertex.
- * @param face The index of the triangle.
- * @param linear A scratch array of 9 numbers, which the function writes before it reads it.
- * @returns The two normals.
- */
 function faceNormals(
   mesh: Pick<BodyMesh, 'positions' | 'joints' | 'weights' | 'corners'>,
   matrices: ArrayLike<number>,
@@ -520,13 +365,6 @@ function faceNormals(
   };
 }
 
-/**
- * Gives the angle between two directions.
- *
- * @param u The first direction.
- * @param v The second direction.
- * @returns The angle, in degrees, from 0 to 180. A direction of length 0 gives 0.
- */
 function angleOf(u: Vec3, v: Vec3): number {
   const lengths = Math.hypot(...u) * Math.hypot(...v);
   if (lengths === 0) {
@@ -536,16 +374,6 @@ function angleOf(u: Vec3, v: Vec3): number {
   return Math.acos(Math.min(1, Math.max(-1, cos))) * (180 / Math.PI);
 }
 
-/**
- * Finds the folded faces of a posed body mesh. The bind normal of a face moves by the mean of
- * the skin matrices of its corners. The face is folded when its posed normal is more than 90°
- * from that normal.
- *
- * @param mesh The body mesh in the bind pose.
- * @param matrices The skin matrices, 16 numbers for each bone, column by column.
- * @param posed The posed places, three numbers for each vertex.
- * @returns The folded faces, as indices of the triangles of the mesh.
- */
 export function foldedFaces(
   mesh: Pick<BodyMesh, 'positions' | 'joints' | 'weights' | 'corners'>,
   matrices: ArrayLike<number>,
@@ -562,16 +390,6 @@ export function foldedFaces(
   return folded;
 }
 
-/**
- * Gives the angle of the fold of a face: the angle between its posed normal and its bind normal
- * moved by the mean of the skin matrices of its corners ({@link foldedFaces}).
- *
- * @param mesh The body mesh in the bind pose.
- * @param matrices The skin matrices, 16 numbers for each bone, column by column.
- * @param posed The posed places, three numbers for each vertex.
- * @param face The index of the triangle.
- * @returns The angle, in degrees: more than 90 for a folded face.
- */
 export function foldAngle(
   mesh: Pick<BodyMesh, 'positions' | 'joints' | 'weights' | 'corners'>,
   matrices: ArrayLike<number>,
@@ -582,18 +400,6 @@ export function foldAngle(
   return angleOf(expected, now);
 }
 
-/**
- * Skins one vertex of a body mesh as `skinBodyMesh()` does: the corrective shapes by their
- * weights, then the blend of up to four bones. The vertex can take the skin matrix of another
- * bone in place of the matrix of one bone.
- *
- * @param mesh The body mesh.
- * @param pose The pose of the bones.
- * @param v The index of the vertex.
- * @param swap The bone whose matrix the vertex does not take, and the bone whose matrix it takes
- *   in its place, or `null` for no change.
- * @returns The posed place.
- */
 function skinVertex(
   mesh: BodyMesh,
   pose: Pick<BodyPose, 'matrices' | 'correctives'>,
@@ -631,25 +437,11 @@ function skinVertex(
   return [px, py, pz];
 }
 
-/** The bone whose turn changes the normal of a face most, with the change. */
 interface FaceTurn {
-  /** The name of the body bone, or empty when no bone of the face has a parent. */
   readonly bone: string;
-  /** The change of the normal, in degrees. */
   readonly turn: number;
 }
 
-/**
- * Finds the body bone whose turn changes the normal of a posed face most. For each bone of the
- * corners of the face, the corners take the skin matrix of its parent in place of its own matrix:
- * the face then moves as if the bone had no turn from its parent. The bone whose loss turns the
- * normal of the face farthest is the bone of the fold.
- *
- * @param mesh The body mesh in the bind pose.
- * @param pose The pose of the bones.
- * @param face The index of the triangle.
- * @returns The bone and the change of the normal.
- */
 export function turnBone(
   mesh: BodyMesh,
   pose: Pick<BodyPose, 'matrices' | 'correctives'>,
@@ -686,18 +478,6 @@ export function turnBone(
   return best;
 }
 
-/**
- * Gives the three corners of a face in a posed sample: the index of each vertex, its place in the
- * bind pose and in the posed skin, the length of the move of each corrective shape at its full
- * weight, and the length of the move of all shapes at their weights in the sample, as
- * `skinBodyMesh()` adds them before the blend of the bones.
- *
- * @param mesh The body mesh in the bind pose.
- * @param correctiveWeights The weight of each corrective shape of the mesh in the sample.
- * @param posed The posed places, three numbers for each vertex.
- * @param face The index of the triangle.
- * @returns The corners, in the order of the corners of the face.
- */
 function cornerSamples(
   mesh: Pick<BodyMesh, 'positions' | 'corners' | 'correctives'>,
   correctiveWeights: ArrayLike<number>,
@@ -725,13 +505,6 @@ function cornerSamples(
   });
 }
 
-/**
- * Gives the main body bone of a face: the bone with the largest weight over its three corners.
- *
- * @param mesh The body mesh.
- * @param face The index of the triangle.
- * @returns The name of the bone.
- */
 export function mainBone(
   mesh: Pick<BodyMesh, 'joints' | 'weights' | 'corners'>,
   face: number,
@@ -748,11 +521,6 @@ export function mainBone(
   return BODY_BONES[best?.[0] ?? 0] ?? '';
 }
 
-/**
- * Makes an empty count of folds.
- *
- * @returns The count.
- */
 function emptyCount(): FoldCount {
   return {
     samples: 0,
@@ -766,11 +534,6 @@ function emptyCount(): FoldCount {
   };
 }
 
-/**
- * Gets each posed body of {@link probeFolds}: the rig, the pose of its bones, the posed
- * places, the folded faces, the sample set, and the label of the sample: the demo and the time,
- * such as `bach-bwv1047.mid 12.25 s`.
- */
 export type FoldVisit = (
   rig: BodyRig,
   bodyPose: BodyPose,
@@ -780,16 +543,6 @@ export type FoldVisit = (
   label: string,
 ) => void;
 
-/**
- * Counts the folded faces of one posed body into a count.
- *
- * @param model The player model with its body rig.
- * @param pose The pose of the player.
- * @param label The demo and the time of the sample.
- * @param count The count to update.
- * @param set The sample set, for the visit.
- * @param visit Gets the posed body, or `undefined` for none.
- */
 function countPose(
   model: PlayerModel,
   pose: AnimalPose,
@@ -841,22 +594,13 @@ function countPose(
   }
 }
 
-/** One body of a role in a scene. */
 interface RoleBody {
-  /** The index of the player in the layout, or `null` for the conductor. */
   readonly index: number | null;
-  /** The player model, with its body rig. */
   readonly model: PlayerModel;
 }
 
 /**
- * Finds the bodies of a role in a scene: the first player of each model of a species of the
- * role. The violin seats of a demo hold many rabbits with one model, so the first of them stands
- * for all.
- *
- * @param role The role.
- * @param scene The scene of a demo.
- * @returns The bodies, or none when the scene has no body of the role.
+ * The violin seats of a demo hold many rabbits with one model, so the first of them stands for all.
  */
 export function roleBodies(role: RoleSource, scene: TestScene): RoleBody[] {
   if (role.kind === 'conductor') {
@@ -877,26 +621,11 @@ export function roleBodies(role: RoleSource, scene: TestScene): RoleBody[] {
   return bodies;
 }
 
-/**
- * Tells if a play sample of a body counts: it gets the scene, the index of the player in the
- * layout (`null` for the conductor), and the song time, in seconds.
- */
 export type PlayFilter = (scene: TestScene, player: number | null, song: number) => boolean;
 
 /**
- * Counts the folded faces of the body of a role over demos. Each demo has three sample
- * sets. The rest pose is the pose before the start. The play goes from the count-in to the end
- * at each step. The lift of the arms takes the first 3 s of wall time after the start.
- *
- * @param role The role.
- * @param demos The demos. A demo with no body of the role adds nothing.
- * @param step The step of the song time of the play, in seconds.
- * @param visit Gets each posed body, such as the turn probe of `--turns`.
- * @param sets The sample sets to count, all by default. A set that is not in the list keeps no
- *   sample, such as the play in the rest mode of `pnpm hold-fit --sets`.
- * @param keep Tells which play samples of a body count, such as the samples of one technique of
- *   `pnpm hold-fit --technique`, or none for all.
- * @returns The report.
+ * The lift of the arms takes the first 3 s of wall time after the start. A set that is not in
+ * `sets` keeps no sample, such as the play in the rest mode of `pnpm hold-fit --sets`.
  */
 export function probeFolds(
   role: RoleSource,
@@ -954,14 +683,6 @@ export function probeFolds(
   return report;
 }
 
-/**
- * Writes a report as lines: a table of the sample sets, and the bones of the folded faces.
- *
- * @param name The name of the role.
- * @param report The report.
- * @param step The step of the song time of the play, in seconds.
- * @returns The lines.
- */
 export function foldLines(name: string, report: FoldReport, step: number): string[] {
   const all = emptyCount();
   for (const set of SAMPLE_SETS) {
@@ -995,39 +716,19 @@ export function foldLines(name: string, report: FoldReport, step: number): strin
   ];
 }
 
-/** One bone of a corner of a face, with its weight. */
 interface CornerWeight {
-  /** The name of the body bone. */
   readonly bone: string;
-  /** The weight, from 0 to 1. */
   readonly weight: number;
 }
 
-/** The facts of one face of a body mesh in the bind pose. */
 interface FaceFacts {
-  /** The index of the triangle in the mesh. */
   readonly face: number;
-  /** The main body bone of the face ({@link mainBone}). */
   readonly bone: string;
-  /** The middle of the face: the mean of its three corners, in meters. */
   readonly middle: Vec3;
-  /** The angle at each corner, in degrees, in the order of the corners. */
   readonly angles: readonly [number, number, number];
-  /**
-   * The bones of each corner with a weight above 0, the largest weight first: at most 4 for each
-   * corner.
-   */
   readonly weights: readonly (readonly CornerWeight[])[];
 }
 
-/**
- * Gives the facts of one face of a body mesh in the bind pose: its main bone, its middle, the
- * angle at each corner, and the weights of each corner.
- *
- * @param mesh The body mesh in the bind pose.
- * @param face The index of the triangle.
- * @returns The facts.
- */
 export function faceFacts(
   mesh: Pick<BodyMesh, 'positions' | 'joints' | 'weights' | 'corners'>,
   face: number,
@@ -1066,13 +767,6 @@ export function faceFacts(
   };
 }
 
-/**
- * Gives the worst fold of a face over all sample sets of a report: the fold with the largest angle.
- *
- * @param report The report.
- * @param face The index of the face.
- * @returns The worst fold with the corners of its sample, or `null` when the face does not fold.
- */
 export function worstFold(report: FoldReport, face: number): WorstSample | null {
   let worst: WorstSample | null = null;
   for (const set of SAMPLE_SETS) {
@@ -1084,12 +778,6 @@ export function worstFold(report: FoldReport, face: number): WorstSample | null 
   return worst;
 }
 
-/**
- * Writes a worst fold: the sample, the angle, and the bone of the fold.
- *
- * @param worst The worst fold, or `null`.
- * @returns The text, such as `beethoven-8.mid 12.00 s, 134°, turn of neck 41°`.
- */
 export function worstText(worst: FaceWorst | null): string {
   if (!worst) {
     return '-';
@@ -1098,15 +786,6 @@ export function worstText(worst: FaceWorst | null): string {
   return `${worst.label}, ${worst.angle.toFixed(0)}°${turn}`;
 }
 
-/**
- * Tells if a face folds in each sample of each sample set that has samples: the mark `ALL` of the
- * table of the faces ({@link faceLines}).
- *
- * @param report The report.
- * @param face The index of the face.
- * @returns True when each set with samples has the face folded in all its samples. A report with
- *   no samples gives false.
- */
 function foldsInAll(report: FoldReport, face: number): boolean {
   const counts = SAMPLE_SETS.map((set) => report.sets[set]).filter((count) => count.samples > 0);
   return (
@@ -1114,16 +793,6 @@ function foldsInAll(report: FoldReport, face: number): boolean {
   );
 }
 
-/**
- * Writes the corners of each face in its worst fold ({@link worstFold}) as a table, one row for
- * each corner: the vertex, its place in the bind pose and in the posed skin, the move of each
- * corrective shape at its full weight with the weight of the shape in the sample, the move of all
- * shapes in the sample, and the bones and the weights of the corner.
- *
- * @param report The report.
- * @param faces The indices of the faces.
- * @returns The lines, or none when no face has a worst fold.
- */
 function cornerLines(report: FoldReport, faces: readonly number[]): string[] {
   const mesh = report.mesh;
   if (!mesh) {
@@ -1159,18 +828,6 @@ function cornerLines(report: FoldReport, faces: readonly number[]): string[] {
   ];
 }
 
-/**
- * Writes the faces that fold in the most samples of all sample sets as a table: for each face,
- * its index, the share of the samples of each set in which it folds, the mark `ALL` when it folds
- * in each sample ({@link foldsInAll}), its main bone, its middle, its corner angles
- * ({@link faceFacts}), and its worst fold with the bone whose turn changes its normal most
- * ({@link worstFold}). The table of the corners of each face
- * in its worst sample ({@link cornerLines}) follows it.
- *
- * @param report The report.
- * @param count The number of faces.
- * @returns The lines, or a line that names no face when no face folds.
- */
 export function faceLines(report: FoldReport, count: number): string[] {
   const totals = new Map<number, number>();
   for (const set of SAMPLE_SETS) {
@@ -1208,16 +865,11 @@ export function faceLines(report: FoldReport, count: number): string[] {
   ];
 }
 
-/** The width of an angle bin of the turn probe of `--turns`, in degrees. */
 const TURN_BIN = 10;
 
 /**
- * Gives the side of the body of a face: the side of its middle in the bind pose. The animal faces
- * -z, and its left side is -x, so a face of the chest near the right shoulder is on the right.
- *
- * @param mesh The places and the triangles of the body mesh in the bind pose.
- * @param face The index of the triangle.
- * @returns `L` for a middle at x < 0, else `R`.
+ * The animal faces -z, and its left side is -x, so a face of the chest near the right shoulder is
+ * on the right.
  */
 export function faceSide(mesh: Pick<BodyMesh, 'positions' | 'corners'>, face: number): Side {
   let x = 0;
@@ -1228,15 +880,8 @@ export function faceSide(mesh: Pick<BodyMesh, 'positions' | 'corners'>, face: nu
 }
 
 /**
- * Gives the turn of a bone from its bind pose in the bind axes of another bone, from the skin
- * matrices of a pose: the turn of the other bone from its bind pose comes off first. For the
- * upper arm and the chest, it is the turn of the arm in the axes of the chest, with no lean of
- * the body.
- *
- * @param matrices The skin matrices, 16 numbers for each bone, column by column.
- * @param bone The index of the bone.
- * @param frame The index of the other bone, such as the chest.
- * @returns The turn.
+ * The turn of the other bone from its bind pose comes off first. For the upper arm and the chest,
+ * it is the turn of the arm in the axes of the chest, with no lean of the body.
  */
 export function relativeTurn(matrices: ArrayLike<number>, bone: number, frame: number): Quat {
   const turnOf = (index: number): Quaternion =>
@@ -1249,26 +894,11 @@ export function relativeTurn(matrices: ArrayLike<number>, bone: number, frame: n
   return [q.x, q.y, q.z, q.w];
 }
 
-/**
- * Gives the angle between two turns: the angle of the turn from one to the other.
- *
- * @param a The first turn.
- * @param b The second turn.
- * @returns The angle, in degrees, from 0 to 180.
- */
 export function turnAngle(a: Quat, b: Quat): number {
   const dot = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]);
   return 2 * Math.acos(Math.min(1, dot)) * (180 / Math.PI);
 }
 
-/**
- * Gives the mean of some turns: the sum of the turns, each with the sign of the quaternion that is
- * nearest to the first turn, made a unit quaternion. For turns near each other, it is the middle
- * turn.
- *
- * @param turns The turns.
- * @returns The mean, or `null` with no turn.
- */
 export function meanTurn(turns: readonly Quat[]): Quat | null {
   const [first] = turns;
   if (!first) {
@@ -1287,33 +917,17 @@ export function meanTurn(turns: readonly Quat[]): Quat | null {
   return [x / length, y / length, z / length, w / length];
 }
 
-/** One sample of the turn probe: the turn of the upper arm in the axes of the chest. */
 export interface TurnSample {
-  /** The turn of the upper arm from its bind pose, in the bind axes of the chest. */
   readonly turn: Quat;
-  /** True when the face folds in the sample. */
   readonly folded: boolean;
 }
 
-/** The samples of one bin of the angle from the mean turn. */
 interface TurnBin {
-  /** The smallest angle of the bin, in degrees. */
   readonly from: number;
-  /** The samples in the bin. */
   readonly samples: number;
-  /** The samples in the bin in which the face folds. */
   readonly withFold: number;
 }
 
-/**
- * Sorts the samples into bins of the angle of their turn from a mean turn, from 0° up to the bin
- * of the largest angle.
- *
- * @param samples The samples.
- * @param mean The mean turn.
- * @param width The width of a bin, in degrees.
- * @returns The bins, the smallest angles first. A bin with no sample stays in the list.
- */
 export function turnBins(
   samples: readonly TurnSample[],
   mean: Quat,
@@ -1338,18 +952,6 @@ export function turnBins(
   }));
 }
 
-/**
- * Writes the turn probe of a face (`--turns`): the mean turn of the upper arm of the side of the
- * face in the axes of the chest over the samples in which the face folds, the mean direction of
- * the upper arm in these samples, and the share of the samples with a fold by the angle of the
- * turn from that mean ({@link turnBins}).
- *
- * @param face The index of the face.
- * @param side The side of the face ({@link faceSide}).
- * @param samples The turn of each sample, and if the face folds in it.
- * @param bind The direction of the upper arm in the bind pose: from its joint to the elbow.
- * @returns The lines.
- */
 export function turnLines(
   face: number,
   side: Side,
@@ -1384,25 +986,11 @@ export function turnLines(
   ];
 }
 
-/** The turn probe of a face: a visit of {@link probeFolds} and the lines of its result. */
 interface TurnProbe {
-  /** Keeps the turn of the upper arm and the fold of the face in each sample. */
   readonly visit: FoldVisit;
-  /**
-   * Writes the lines of the probe ({@link turnLines}).
-   *
-   * @throws Error if the mesh of the role has no such face.
-   */
   readonly lines: () => string[];
 }
 
-/**
- * Starts the turn probe of a face: a visit of {@link probeFolds} that keeps the turn of the upper
- * arm of the side of the face in the axes of the chest in each sample, and if the face folds.
- *
- * @param face The index of the face.
- * @returns The visit, and a function that writes the lines of the probe ({@link turnLines}).
- */
 export function turnProbe(face: number): TurnProbe {
   const samples: TurnSample[] = [];
   let found: { readonly side: Side; readonly bind: Vec3 } | null = null;
@@ -1432,34 +1020,17 @@ export function turnProbe(face: number): TurnProbe {
   return { visit, lines };
 }
 
-/** The width of a bin of the bin probe (`--bins`), in degrees. */
 const BONE_BIN = 20;
 
-/** The turn of no turn: the bind pose. */
 const NO_TURN: Quat = [0, 0, 0, 1];
 
-/** The bins of one bone of the bin probe of a face. */
 interface BoneBins {
-  /** The bone, such as `forearm_R`. */
   readonly bone: string;
-  /** The mean turn of the bone from its bind pose in the samples with a fold, in degrees. */
   readonly folded: number;
-  /** The mean turn of the bone from its bind pose in the samples with no fold, in degrees. */
   readonly clear: number;
-  /** The samples by the turn of the bone from its bind pose ({@link turnBins}). */
   readonly bins: readonly TurnBin[];
 }
 
-/**
- * Sums up the samples of the bin probe of each bone: the mean turn from the bind pose with a fold
- * and with no fold, and the bins of {@link BONE_BIN}. The bones go from the largest gap between
- * the two means, so that the bone whose turn comes with the fold comes first.
- *
- * @param bones The bones, in the order of the turns of a sample.
- * @param samples The turn of each bone in the axes of its parent, and if the face folds, of each
- *   sample.
- * @returns The bins of each bone.
- */
 function boneBins(
   bones: readonly string[],
   samples: readonly { readonly turns: readonly Quat[]; readonly folded: boolean }[],
@@ -1481,17 +1052,6 @@ function boneBins(
     .toSorted((a, b) => (b.folded - b.clear || 0) - (a.folded - a.clear || 0));
 }
 
-/**
- * Writes the bin probe of a face (`--bins`): for each bone of the arm of the side of the face, the
- * mean turn from its bind pose in the axes of its parent with a fold and with no fold, and the share
- * of the samples with a fold in each bin of that turn ({@link boneBins}).
- *
- * @param face The index of the face.
- * @param side The side of the face.
- * @param bins The bins of each bone.
- * @param samples The number of samples, and the samples with a fold.
- * @returns The lines.
- */
 function binLines(
   face: number,
   side: Side,
@@ -1517,14 +1077,6 @@ function binLines(
   ];
 }
 
-/**
- * Starts the bin probe of a face: a visit of {@link probeFolds} that keeps the turn of each bone of
- * the arm of the side of the face, from the clavicle to the fingers, in the axes of its parent, and
- * if the face folds, in each sample.
- *
- * @param face The index of the face.
- * @returns The visit, and a function that writes the lines of the probe ({@link binLines}).
- */
 function binProbe(face: number): TurnProbe {
   const samples: { readonly turns: Quat[]; readonly folded: boolean }[] = [];
   let side: Side | null = null;
@@ -1556,74 +1108,34 @@ function binProbe(face: number): TurnProbe {
   return { visit, lines };
 }
 
-/** The samples, the samples with a fold, and the most folded faces of one sample set. */
 interface SetCount {
-  /** The number of posed bodies. */
   readonly samples: number;
-  /** The number of posed bodies with one folded face or more. */
   readonly withFold: number;
-  /** The most folded faces of one posed body. */
   readonly most: number;
-  /** The folded faces of the posed body with the most folded faces, by the side of their bone. */
   readonly split: SideSplit;
 }
 
-/** The counts of the folds of each sample set, as `--json` writes them. */
 type FoldCounts = Readonly<Record<SampleSet, SetCount>>;
 
-/** One folded face of a report, as `--json` writes it. */
 export interface FaceRecord {
-  /** The index of the triangle in the mesh. */
   readonly face: number;
-  /** The number of samples of each set in which the face folds. */
   readonly folds: Readonly<Record<SampleSet, number>>;
-  /** The main body bone of the face ({@link mainBone}). */
   readonly bone: string;
-  /** The middle of the face in the bind pose, in meters. */
   readonly middle: Vec3;
-  /** The worst fold of the face over all sample sets ({@link worstFold}). */
   readonly worst: FaceWorst | null;
 }
 
-/** The folds of a report, as `--json` writes them. */
 export interface FaceJson {
-  /** The counts of each sample set. */
   readonly sets: FoldCounts;
-  /**
-   * The SHA-256 of the corners of the faces of the mesh, or empty with no mesh. Two bodies with
-   * the same corners give each face the same index.
-   */
   readonly topology: string;
-  /** Each face that folds in a sample, by its index. */
   readonly faces: readonly FaceRecord[];
-  /**
-   * The middle of each face of `--middles` in the bind pose, in meters, by the index of the face,
-   * or none.
-   */
   readonly middles: Readonly<Record<string, Vec3>>;
 }
 
-/**
- * The format version of the JSON text of `--json` (`ProbeFormat` of `tools/site/src/ref-tree.ts`). A
- * change of the format takes the next version. Version 3 added the middles of `--middles`.
- */
 export const FOLD_FORMAT = 3;
 
-/**
- * The oldest format version that {@link FOLD_FORMAT} only adds fields to (`ProbeFormat.since` of
- * `tools/site/src/ref-tree.ts`): a compare with `--base` reads a text of each version from it to
- * {@link FOLD_FORMAT}. A change that only adds fields keeps it, and a change of a field sets it to
- * the new version.
- */
 const FOLD_SINCE = 2;
 
-/**
- * Gives the fields of a worst fold that the JSON text of `--json` holds: the sample, the angle,
- * and the bone of the fold, with no corners.
- *
- * @param worst The worst fold, or `null`.
- * @returns The fields, or `null`.
- */
 function foldOnly(worst: FaceWorst | null): FaceWorst | null {
   if (!worst) {
     return null;
@@ -1632,15 +1144,6 @@ function foldOnly(worst: FaceWorst | null): FaceWorst | null {
   return { label, angle, bone, turn };
 }
 
-/**
- * Writes the folds of a report as the JSON text of `--json`: the format version
- * ({@link FOLD_FORMAT} and {@link FOLD_SINCE}), the counts of each sample set, the hash of the
- * corners of the mesh, each folded face ({@link FaceRecord}), and the middle of each named face.
- *
- * @param report The report.
- * @param named The faces of `--middles`. A face that the mesh does not have gets no middle.
- * @returns The JSON text.
- */
 export function foldJson(report: FoldReport, named: readonly number[] = []): string {
   const sets = Object.fromEntries(
     SAMPLE_SETS.map((set) => {
@@ -1688,14 +1191,6 @@ export function foldJson(report: FoldReport, named: readonly number[] = []): str
   });
 }
 
-/**
- * Reads the folded faces of the JSON text of `--json` ({@link foldJson}).
- *
- * @param text The JSON text.
- * @returns The counts of each sample set, the hash of the corners, the folded faces, and the
- *   middles of the named faces.
- * @throws Error if a sample set has no whole counts.
- */
 export function readFaceJson(text: string): FaceJson {
   // SAFETY: the text comes from foldJson() of this tool in a child process, and readFoldJson()
   // checks the counts.
@@ -1708,22 +1203,12 @@ export function readFaceJson(text: string): FaceJson {
   };
 }
 
-/** The largest distance of the middles of one face in two bodies with other corners, in meters. */
 const SAME_FACE_DISTANCE = 0.01;
 
 /**
- * Pairs the folded faces of two bodies one to one: each face goes into one pair at most. Two
- * bodies with the same corners give each face the same index, so a pair holds the faces of one
- * index. Else the pairs go in the order of the distance of the middles of their faces in the bind
- * pose, the nearest first, up to {@link SAME_FACE_DISTANCE}. A pair whose face of either body is in
- * a nearer pair does not count. Of two pairs at the same distance, the pair with the lower index
- * of the face of the first body goes first, then the pair with the lower index of the face of the
- * second body.
- *
- * @param first The folds of the first body.
- * @param second The folds of the second body.
- * @returns The face of the second body of each face of the first body that has a pair, by the
- *   index of the face of the first body.
+ * Each face goes into one pair at most. Two bodies with the same corners give each face the same
+ * index, so a pair holds the faces of one index. Else the pairs go in the order of the distance of
+ * the middles of their faces in the bind pose, the nearest first, up to {@link SAME_FACE_DISTANCE}.
  */
 export function sameFaces(first: FaceJson, second: FaceJson): Map<number, FaceRecord> {
   const pairs = new Map<number, FaceRecord>();
@@ -1760,13 +1245,6 @@ export function sameFaces(first: FaceJson, second: FaceJson): Map<number, FaceRe
   return pairs;
 }
 
-/**
- * Writes the share of the samples of each set in which a face folds.
- *
- * @param folds The folds of the tree of the face.
- * @param record The face, or `null` for a face that folds in no sample.
- * @returns The text, such as `0.0% / 13.7% / 0.0%`, in the order of the sample sets.
- */
 function shareCells(folds: FaceJson, record: FaceRecord | null): string {
   return SAMPLE_SETS.map((set) => {
     const share = (100 * (record?.folds[set] ?? 0)) / Math.max(1, folds.sets[set].samples);
@@ -1774,30 +1252,10 @@ function shareCells(folds: FaceJson, record: FaceRecord | null): string {
   }).join(' / ');
 }
 
-/**
- * Gives the total of the samples of all sets in which a face folds.
- *
- * @param record The face.
- * @returns The total.
- */
 function totalFolds(record: FaceRecord): number {
   return SAMPLE_SETS.reduce((sum, set) => sum + record.folds[set], 0);
 }
 
-/**
- * Writes the folded faces of a commit and of the working tree side by side: the `count` faces
- * that fold in the most samples of the working tree, then the `count` faces of the commit that the
- * rows do not hold yet. Each row gives the share of the samples of each set in which the face
- * folds on both trees ({@link sameFaces}), a mark `new` for a face that folds only on the working
- * tree and `gone` for a face that folds only on the commit, the main bone, and the worst fold with
- * the bone whose turn changes the normal most.
- *
- * @param label The name of the commit.
- * @param base The folds of the commit.
- * @param tree The folds of the working tree.
- * @param count The number of faces of each tree.
- * @returns The lines.
- */
 export function faceCompareLines(
   label: string,
   base: FaceJson,
@@ -1842,32 +1300,13 @@ export function faceCompareLines(
   return lines;
 }
 
-/** A face of `--faces-of` of the commit with its pair in the working tree ({@link pairBaseFaces}). */
 interface BaseFacePair {
-  /** The index of the face in the mesh of the commit. */
   readonly face: number;
-  /** The folds of the face on the commit, or `null` when it folds in no sample. */
   readonly base: FaceRecord | null;
-  /**
-   * The index of the face of the working tree: the same index when both meshes have the same
-   * corners, else the folded face with the nearest middle within {@link SAME_FACE_DISTANCE}, or
-   * `null` when no folded face is that near.
-   */
   readonly paired: number | null;
-  /** The folds of the face of the working tree, or `null` when it folds in no sample. */
   readonly tree: FaceRecord | null;
 }
 
-/**
- * Pairs faces with the folded faces of another mesh by the middles in the bind pose: the pairs go
- * in the order of the distance, the nearest first, up to {@link SAME_FACE_DISTANCE}, and each face
- * goes into one pair at most.
- *
- * @param faces The faces to pair.
- * @param middleOf Gives the middle of a face to pair.
- * @param records The folded faces of the other mesh.
- * @returns The folded face of each paired face.
- */
 function nearestFaces(
   faces: readonly number[],
   middleOf: (face: number, at: number) => Vec3,
@@ -1895,17 +1334,8 @@ function nearestFaces(
 }
 
 /**
- * Pairs the faces of `--faces-of`, as the commit numbers them, with the faces of the working tree.
- * Two meshes with the same corners keep the index of each face. Else the pairs go in the order of
- * the distance of the middles in the bind pose, the nearest first, up to
- * {@link SAME_FACE_DISTANCE}, and each face goes into one pair at most. A named face with no pair
- * folds in no sample of the working tree.
- *
- * @param base The folds of the commit, with the middles of the named faces (`--middles`).
- * @param tree The folds of the working tree.
- * @param faces The faces of the commit.
- * @returns The pair of each face, in the order of the faces.
- * @throws Error if the meshes have other corners and the commit gives no middle of a face.
+ * Two meshes with the same corners keep the index of each face. A named face with no pair folds in
+ * no sample of the working tree.
  */
 function pairBaseFaces(base: FaceJson, tree: FaceJson, faces: readonly number[]): BaseFacePair[] {
   const baseFaces = new Map(base.faces.map((record) => [record.face, record]));
@@ -1934,17 +1364,6 @@ function pairBaseFaces(base: FaceJson, tree: FaceJson, faces: readonly number[])
   }));
 }
 
-/**
- * Writes the faces of `--faces-of` of the commit with their pairs in the working tree
- * ({@link pairBaseFaces}): the share of the samples of each set in which each face folds on both
- * trees.
- *
- * @param label The name of the commit.
- * @param base The folds of the commit.
- * @param tree The folds of the working tree.
- * @param pairs The pairs.
- * @returns The lines.
- */
 function baseFaceLines(
   label: string,
   base: FaceJson,
@@ -1965,13 +1384,6 @@ function baseFaceLines(
   ];
 }
 
-/**
- * Reads the JSON text of `--json` ({@link foldJson}).
- *
- * @param text The JSON text.
- * @returns The counts of each sample set.
- * @throws Error if a sample set has no whole counts.
- */
 export function readFoldJson(text: string): FoldCounts {
   // SAFETY: the text comes from foldJson(), and the loop below checks each count that it reads.
   const parsed = JSON.parse(text) as {
@@ -1996,22 +1408,9 @@ export function readFoldJson(text: string): FoldCounts {
 }
 
 /**
- * Probes the folds of a commit and of the working tree at the same time, each in a child process
- * (`probeBeside()`), and writes the share of the samples with a fold of each set on both trees,
- * with the most folded faces of one sample split by the side of their main bone ({@link sideSplit}).
- * A role that the commit does not have stops the run before the probes (`checkRefRole()`). With
- * `faces` above 0, the table of the faces of {@link faceCompareLines} follows. With faces of
- * `--faces-of`, the commit also gives their middles (`--middles`), and the table of
- * {@link baseFaceLines} follows. With `--glb <file>`, only the child of the working tree takes the
- * option, so it probes the body of the file in a copy of `src/` (`tools/rig/src/glb-swap.ts`), and
- * the commit keeps its own body and its cache.
- *
- * @param name The name of the role.
- * @param ref The commit, the branch, or the tag.
- * @param args The arguments of the children, with no `--base`, no `--faces-of`, and no `--glb`.
- * @param faces The number of faces of each tree in the table of the faces, or 0 for no table.
- * @param facesOf The faces of `--faces-of`, as the commit numbers them, or none.
- * @param glb The absolute path of the GLB file of `--glb`, or `null`.
+ * With `--glb <file>`, only the child of the working tree takes the option, so it probes the body
+ * of the file in a copy of `src/` (`tools/rig/src/glb-swap.ts`), and the commit keeps its own body
+ * and its cache.
  */
 async function compareFolds(
   name: string,
@@ -2051,12 +1450,6 @@ async function compareFolds(
   console.log(lines.join('\n'));
 }
 
-/**
- * Runs the probe: `node tools/rig/src/fold-probe.ts <role> [--demo <id>]... [--step <seconds>]`. With
- * `--glb <file>`, the role gets the body that the export makes from the file, in a copy of
- * `src/` (`tools/rig/src/glb-swap.ts`). With `--base <ref>`, the probe of the commit and of the working
- * tree run at the same time ({@link compareFolds}), also with `--glb`.
- */
 async function main(): Promise<void> {
   const { glb, rest: args } = takeGlb(process.argv.slice(2));
   const name = args[0] ?? '';

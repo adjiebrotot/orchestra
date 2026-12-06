@@ -33,12 +33,6 @@ import { NO_TARGETS } from './pose-depth.ts';
 import type { DemoResult } from './pose-depth.ts';
 import { formatVersion } from '@pawchestra/site/ref-tree.ts';
 
-/**
- * Gives a role of `FOLD_ROLES`.
- *
- * @param name The name of the role.
- * @returns The role.
- */
 function foldRole(name: string): RoleSource {
   const role = FOLD_ROLES.get(name);
   if (!role) {
@@ -47,25 +41,10 @@ function foldRole(name: string): RoleSource {
   return role;
 }
 
-/**
- * Makes the deepest point of a pair.
- *
- * @param part The moving part.
- * @param into The obstacle.
- * @param depth The depth, in meters.
- * @returns The pair.
- */
 function pair(part: string, into: string, depth: number): PairDepth {
   return { part, into, depth, song: 1, wall: 11, bone: null, along: Number.NaN };
 }
 
-/**
- * Makes a count of a sample set.
- *
- * @param samples The samples.
- * @param withFold The samples with a fold.
- * @returns The count.
- */
 function count(samples: number, withFold: number): FoldCount {
   return {
     samples,
@@ -79,7 +58,6 @@ function count(samples: number, withFold: number): FoldCount {
   };
 }
 
-/** A report of folds with 2% play folds, 10% lift folds, and 13 faces in the worst rest sample. */
 const FOLDS: FoldReport = {
   demos: ['a.mid'],
   faces: 10,

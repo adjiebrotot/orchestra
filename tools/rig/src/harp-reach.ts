@@ -18,55 +18,36 @@ import { poseShoulder } from '@pawchestra/core/pose/ik.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 
-/** The spare reach of one arm to the pluck point of one string. */
 interface StringSpare {
-  /** The MIDI key of the natural note of the string. */
   readonly key: number;
   /** The arm less the distance from the posed shoulder joint to the palm, in meters. */
   readonly spare: number;
 }
 
-/** The strings that one hand plays in the demos. */
 interface PlayedRange {
-  /** The number of chords of the hand. */
   readonly chords: number;
   /** The lowest and the highest key of the hand, or `null` with no chord. */
   readonly low: number | null;
   readonly high: number | null;
-  /** The number of chords with a key out of the reach of the hand. */
   readonly missed: number;
 }
 
-/** The chords of one hand in the demos while the report sums them. */
 interface HandKeys {
-  /** The number of chords. */
   chords: number;
-  /** The lowest and the highest key. */
   low: number;
   high: number;
-  /** The keys of each chord. */
   readonly keys: number[][];
 }
 
-/** The reach of one hand of a harp player. */
 interface HandReachRow {
   readonly side: 'L' | 'R';
-  /** The arm from the shoulder joint over the elbow and the wrist to the middle of the palm. */
   readonly arm: number;
-  /** The spare reach to each string, from the bass string. */
   readonly strings: readonly StringSpare[];
-  /** The strings that the hand plays in the demos. */
   readonly played: PlayedRange;
 }
 
-/** The MIDI keys of the natural notes in an octave from C. */
 const NATURALS = [0, 2, 4, 5, 7, 9, 11] as const;
 
-/**
- * Gives the MIDI key of the natural note of each string, from the bass string.
- *
- * @returns One key for each string.
- */
 function stringKeys(): number[] {
   return Array.from(
     { length: HARP.strings },
@@ -74,26 +55,11 @@ function stringKeys(): number[] {
   );
 }
 
-/**
- * Writes a MIDI key as a note name, such as `C4`.
- *
- * @param key The key.
- * @returns The name.
- */
 export function keyName(key: number): string {
   const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   return `${names[key % 12] ?? '?'}${Math.floor(key / 12) - 1}`;
 }
 
-/**
- * Measures the reach of each arm of a harp player to each string in the playing pose: the arm
- * less the distance from the shoulder joint to the palm at the pluck point, with the lean of the
- * hold. The hand split of the hold gives the strings of each hand in the demos.
- *
- * @param species The species.
- * @param demos The demos. Only the harp seats count.
- * @returns One row for each hand.
- */
 export function harpReach(species: SpeciesId, demos: readonly DemoFile[]): HandReachRow[] {
   const model = buildPlayer(species, 'harp');
   const scale = instrumentScale(SPECIES[species], 'harp');
@@ -180,14 +146,6 @@ export function harpReach(species: SpeciesId, demos: readonly DemoFile[]): HandR
   });
 }
 
-/**
- * Writes the report of {@link harpReach}: for each hand, the arm, the strings in reach, the
- * strings of the demos, and the spare reach at the lowest, the middle, and the highest string.
- *
- * @param species The species.
- * @param rows The rows of the hands.
- * @returns The lines.
- */
 export function harpReachLines(species: SpeciesId, rows: readonly HandReachRow[]): string[] {
   const cm = (value: number): string => `${(value * 100).toFixed(1)} cm`;
   const lines = [

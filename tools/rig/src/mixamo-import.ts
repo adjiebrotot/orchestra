@@ -28,19 +28,10 @@ import { MIXAMO_BONES, isMixamoBone } from '@pawchestra/core/pose/mixamo-bones.t
 import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';
 import { trackChild } from '@pawchestra/site/stop-cleanup.ts';
 
-/** The Blender script of the conversion. */
 const SCRIPT = join(import.meta.dirname, '..', 'blender', 'mixamo_import.py');
 
-/** The usage line. */
 const USAGE = 'Usage: pnpm mixamo-import <file.fbx|file.glb> --out <dir>';
 
-/**
- * Tells whether git keeps a path out of the repository: a path outside the repository, or a path
- * that `.gitignore` ignores.
- *
- * @param path The absolute path.
- * @returns True when git ignores the path.
- */
 function outsideGit(path: string): boolean {
   const inside = relative(ROOT, path);
   if (inside.startsWith('..') || resolve(ROOT, inside) !== path) {
@@ -50,15 +41,7 @@ function outsideGit(path: string): boolean {
   return result.status === 0;
 }
 
-/**
- * Runs a Blender script of `tools/rig/blender/` with headless Blender, and prints its log lines: the
- * lines that start with the name of the script and a colon.
- *
- * @param script The path of the script.
- * @param args The arguments of the script.
- * @param onLine The reader of each log line, which prints the line by default.
- * @returns A promise that ends when Blender ends.
- */
+/** The lines that start with the name of the script and a colon. */
 function runBlenderScript(
   script: string,
   args: readonly string[],
@@ -102,12 +85,6 @@ function runBlenderScript(
   });
 }
 
-/**
- * Calculates the rest place of each bone of a file, in meters.
- *
- * @param file The file.
- * @returns The world place of each bone.
- */
 function restPlaces(file: SourceFile): Vector3[] {
   const { skeleton } = file;
   const worlds: Matrix4[] = [];
@@ -124,11 +101,6 @@ function restPlaces(file: SourceFile): Vector3[] {
   });
 }
 
-/**
- * Prints the facts of a converted file.
- *
- * @param file The file.
- */
 function printFacts(file: SourceFile): void {
   const { names, parents } = file.skeleton;
   const places = restPlaces(file);
@@ -198,13 +170,7 @@ async function main(): Promise<void> {
   printFacts(readSourceFile(new Uint8Array(readFileSync(await importMixamo(source, dir)))));
 }
 
-/**
- * Converts a Mixamo file into a GLB file in meters (`tools/rig/blender/mixamo_import.py`).
- *
- * @param source The FBX, GLB, or glTF file.
- * @param dir The output folder, which git must ignore.
- * @returns The path of `<dir>/<name>.glb`.
- */
+/** The output folder must be ignored by git. */
 async function importMixamo(source: string, dir: string): Promise<string> {
   mkdirSync(dir, { recursive: true });
   const out = join(dir, `${basename(source, extname(source))}.glb`);

@@ -39,9 +39,8 @@ import { SPECIES_WIND_HOLDS, WIND_HOLDS, holdTurn } from '@pawchestra/core/pose/
 import type { FreePaw, WindHold } from '@pawchestra/core/pose/winds.ts';
 
 /**
- * The own holds of the species (`SPECIES_HOLDS` of the bowed strings and `SPECIES_WIND_HOLDS` of
- * the winds), by the root `<instrument>@<species>`, such as `violin@rabbit` or `flute@fox-tan`. A
- * species with an own hold does not use the hold of its instrument.
+ * By the root `<instrument>@<species>`, such as `violin@rabbit` or `flute@fox-tan`. A species with
+ * an own hold does not use the hold of its instrument.
  */
 const OWN_HOLDS = Object.fromEntries(
   [...Object.entries(SPECIES_HOLDS), ...Object.entries(SPECIES_WIND_HOLDS)].flatMap(
@@ -52,20 +51,10 @@ const OWN_HOLDS = Object.fromEntries(
 
 /**
  * The holds that `--set` can change, by the first name of a path (design 5.3, 5.4). The tools
- * change the objects of the modules in memory, before they build a scene, and the source files
- * do not change. The rabbits hold the violin with a hold of their own: `violin` does not change
- * it, and `violin@rabbit` does. `kettles` changes the place of the kettles of the timpani
- * (`TIMPANI`), which the model of a scene reads when the tool builds it, `harpPlace` the place of
- * the harp at the player (`HARP_PLACE`) in the same way, and `percussion` the
- * places of the hands of a percussion player (`PERCUSSION_PLACES`). `bassDrum`, `snareDrum`,
- * `suspendedCymbal`, `tambourine`, `triangle`, and `bars` change the bass drum, the snare drum,
- * the suspended cymbal, the tambourine, the triangle, and the xylophone in the same way.
- * `suspended-cymbal` changes the hold of a species with a suspended cymbal
- * (`SpeciesParams.cymbalForm`), and `cymbals` the hold of the hand cymbals. `choir` changes the
- * hold of the flippers of a singer (`CHOIR_HOLD`), `choirMotion` the opening of the beak and the
- * lift of the head of a singer (`CHOIR_MOTION`), and `folder` the place of the choir folder
- * (`CHOIR_FOLDER`). The name of a wind instrument, such as `flute`, changes its shared hold
- * (`WIND_HOLDS`), which each recast species plays.
+ * change the objects of the modules in memory, before they build a scene, and the source files do
+ * not change. The rabbits hold the violin with a hold of their own: `violin` does not change it,
+ * and `violin@rabbit` does. The name of a wind instrument, such as `flute`, changes its shared
+ * hold (`WIND_HOLDS`), which each recast species plays.
  */
 const HOLDS = {
   ...WIND_HOLDS,
@@ -99,25 +88,17 @@ const HOLDS = {
   ...OWN_HOLDS,
 };
 
-/**
- * A value of a hold that `--set` writes from JSON text: a number, a flag, a text, `null`, a list,
- * or an object of such values.
- */
 type HoldValue = number | boolean | string | null | readonly HoldValue[] | HoldObject;
 
-/** An object of a hold, such as `restBow` of a bowed hold. */
 interface HoldObject {
-  /** The value of each key. */
   readonly [key: string]: HoldValue;
 }
 
 /**
- * The values that a field of a hold takes in place of `null`, by the path of the field below the
- * hold, such as `restBow.via` (design 5.2, 5.3). A `--set` of a field whose value is `null` takes
- * JSON text with the keys and the kinds of its entry ({@link fitJson}). Each entry satisfies the
- * type of its field, so a change of the type stops the typecheck until the entry follows it. The
- * fields of the bowed holds and of the wind holds that can be `null` have other names, so a path
- * names one field.
+ * A `--set` of a field whose value is `null` takes JSON text with the keys and the kinds of its
+ * entry ({@link fitJson}). Each entry satisfies the type of its field, so a change of the type
+ * stops the typecheck until the entry follows it. The fields of the bowed holds and of the wind
+ * holds that can be `null` have other names, so a path names one field.
  */
 const NULL_FIELDS: ReadonlyMap<string, HoldValue> = new Map<string, HoldValue>([
   [
@@ -179,10 +160,9 @@ const NULL_FIELDS: ReadonlyMap<string, HoldValue> = new Map<string, HoldValue>([
 ]);
 
 /**
- * The texts that a text field of a hold takes, by the last key of its path, such as `hands` of
- * `timpani.hands` (design 5.3). Each entry has each member of the union of its field as a key, so
- * a change of the union stops the typecheck until the entry follows it. A field with no entry,
- * such as `kind` of a rest place, changes with the JSON text of its object.
+ * Each entry has each member of the union of its field as a key, so a change of the union stops the
+ * typecheck until the entry follows it. A field with no entry, such as `kind` of a rest place,
+ * changes with the JSON text of its object.
  */
 const TEXT_FIELDS: ReadonlyMap<string, readonly string[]> = new Map([
   [
@@ -196,13 +176,6 @@ const TEXT_FIELDS: ReadonlyMap<string, readonly string[]> = new Map([
   ['top', Object.keys({ up: true, shoulder: true } satisfies Record<MalletTop, true>)],
 ]);
 
-/**
- * Tells if a value is a value that `--set` can write: a finite number, a flag, a text, `null`, a
- * list, or a plain object of such values.
- *
- * @param value The value of a hold, or the value of JSON text.
- * @returns True for such a value.
- */
 function isHoldValue(value: unknown): value is HoldValue {
   if (value === null || value === true || value === false || Number.isFinite(value)) {
     return true;
@@ -220,64 +193,26 @@ function isHoldValue(value: unknown): value is HoldValue {
   return typeof value === 'string';
 }
 
-/**
- * Tells if a value of a hold is a number.
- *
- * @param value The value.
- * @returns True for a number.
- */
 function isNumber(value: HoldValue): value is number {
   return Number.isFinite(value);
 }
 
-/**
- * Tells if a value of a hold is a flag.
- *
- * @param value The value.
- * @returns True for `true` or `false`.
- */
 function isFlag(value: HoldValue): value is boolean {
   return value === true || value === false;
 }
 
-/**
- * Tells if a value of a hold is a text: the kind that is left after `null`, a number, a flag, a
- * list, and an object.
- *
- * @param value The value.
- * @returns True for a text.
- */
 function isText(value: HoldValue): value is string {
   return value !== null && !isNumber(value) && !isFlag(value) && !(value instanceof Object);
 }
 
-/**
- * Tells if a value of a hold is a list.
- *
- * @param value The value.
- * @returns True for a list.
- */
 function isHoldList(value: HoldValue): value is readonly HoldValue[] {
   return Array.isArray(value);
 }
 
-/**
- * Tells if a value of a hold is an object that is not a list.
- *
- * @param value The value.
- * @returns True for such an object.
- */
 function isHoldObject(value: HoldValue): value is HoldObject {
   return value instanceof Object && !Array.isArray(value);
 }
 
-/**
- * Writes a value of a hold as the text of a change: a number or a list of numbers as `--set`
- * takes it, and another value as JSON text.
- *
- * @param value The value.
- * @returns The text, such as `0.5`, `0,1,0`, or `{"tip":[0,1,0]}`.
- */
 function valueText(value: HoldValue): string {
   if (isNumber(value) || (isHoldList(value) && value.every((item) => isNumber(item)))) {
     return String(value);
@@ -286,20 +221,11 @@ function valueText(value: HoldValue): string {
 }
 
 /**
- * Fits a value of JSON text to the old value of a hold: the new value keeps the keys and the kinds
- * of the old value. A number takes a number, or a text with the unit `deg` ({@link parseNumber}).
- * A list takes a list of the same length. An object takes an object with the same keys: a key
- * that the old object does not have stops the change, and so does a key that the new object does
- * not have. A flag takes a flag, and a text takes a text. `null` takes the entry of its field in
- * {@link NULL_FIELDS}, and a field of that table also takes `null`.
- *
- * @param old The old value.
- * @param value The value of the JSON text.
- * @param path The path of the value from the root of the hold, for the messages.
- * @param field The path of the value below the hold, the key of {@link NULL_FIELDS}.
- * @returns The new value.
- * @throws Error if the value does not fit, or if the old value is `null` and its field has no
- *   entry.
+ * The new value keeps the keys and the kinds of the old value. A number takes a number, or a text
+ * with the unit `deg` ({@link parseNumber}). A list takes a list of the same length. An object
+ * takes an object with the same keys: a key that the old object does not have stops the change, and
+ * so does a key that the new object does not have. `null` takes the entry of its field in {@link
+ * NULL_FIELDS}, and a field of that table also takes `null`.
  */
 function fitJson(old: HoldValue, value: HoldValue, path: string, field: string): HoldValue {
   const nullable = NULL_FIELDS.get(field);
@@ -365,22 +291,8 @@ function fitJson(old: HoldValue, value: HoldValue, path: string, field: string):
   );
 }
 
-/**
- * The text of a turn of a wind hold, `holdTurn(<x>,<z>)` or `holdTurn(<x>,<z>,<first turn>)`, with
- * the turns in degrees, as `holdTurn()` of `packages/core/src/pose/winds.ts` takes them.
- */
 const TURN_TEXT = /^holdTurn\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*(?:,\s*(.+?)\s*)?\)$/;
 
-/**
- * Parses the text of a turn of a wind hold, such as `holdTurn(20,20)` or
- * `holdTurn(-16,-1,holdTurn(30,26))` ({@link TURN_TEXT}).
- *
- * @param text The text.
- * @param path The path of the value, for the messages.
- * @returns The turn, or `null` when the text does not start with `holdTurn(`.
- * @throws Error if the text starts with `holdTurn(` and does not fit {@link TURN_TEXT}, or if a
- *   turn is not a number.
- */
 function parseTurn(text: string, path: string): Quat | null {
   const trimmed = text.trim();
   if (!trimmed.startsWith('holdTurn(')) {
@@ -408,24 +320,6 @@ function parseTurn(text: string, path: string): Quat | null {
   return holdTurn(degrees(x), degrees(z), inner);
 }
 
-/**
- * Parses the text of a `--set` for a value of a hold. A number takes a number, a flag takes
- * `true` or `false`, and a list of numbers takes the numbers separated by commas, with the same
- * count, or a JSON list, such as
- * `[-0.5,-1,-0.5]`. A turn of 4 numbers also takes `holdTurn(<x>,<z>)` in degrees
- * ({@link parseTurn}). A text takes a member of the union of its field ({@link TEXT_FIELDS}),
- * such as `timpani.hands=sides`. A value that is `null`, an object, or another list takes JSON
- * text, which fits the old value ({@link fitJson}). A field of {@link NULL_FIELDS} also takes
- * `null`, such as `violin@rabbit.liftPoleL=null`.
- *
- * @param old The old value.
- * @param text The text, such as `16deg`, `0,1,0`, `[0,1,0]`, `holdTurn(20,20)`, or
- *   `{"tip":[0,1,0],"hair":[0,0,-1]}`.
- * @param path The path of the value from the root of the hold, for the messages.
- * @param field The path of the value below the hold.
- * @returns The new value.
- * @throws Error if the text does not fit the old value.
- */
 function parseValue(old: HoldValue, text: string, path: string, field: string): HoldValue {
   if (text.trim() === 'null' && NULL_FIELDS.has(field)) {
     return null;
@@ -487,51 +381,22 @@ function parseValue(old: HoldValue, text: string, path: string, field: string): 
   return fitJson(old, parsed, path, field);
 }
 
-/** A change of a hold in memory. */
 interface HoldChange {
-  /** Puts the old value back. */
   readonly undo: () => void;
-  /** The text of the old value. */
   readonly before: string;
-  /** The text of the new value. */
   readonly after: string;
-  /**
-   * The other paths that the change moves too. A hold that copies another hold with a spread
-   * shares its nested objects, such as `violin.restBow` and `viola.restBow`. A change of the own
-   * hold of a species moves no other path ({@link copyPath}).
-   */
   readonly also: readonly string[];
 }
 
-/** The changes of a list of `--set`. */
 interface HoldChanges {
-  /** Puts all old values back. */
   readonly undo: () => void;
-  /** The text of the list. */
   readonly text: string;
 }
 
-/** The names of the holds that `--set` can change. */
 const HOLD_NAMES = Object.keys(HOLDS);
 
-/**
- * The scales of the instruments of a species that `--set` can change, with the id of the species
- * as the root, such as `mouse.oboeScale=0.8` (`SCALE_PARAMS` of `packages/core/src/models/species.ts`, design
- * 4.6). The tools build the players after the change, so the instrument, its grips, and its
- * shells follow the scale.
- */
 const SCALE_KEYS = Object.values(SCALE_PARAMS);
 
-/**
- * Changes the scale of an instrument of a species in memory, such as `mouse.oboeScale=0.8`. A
- * scale that the species does not give is 1, and the undo removes it again.
- *
- * @param species The species, the root of the path.
- * @param keys The keys after the root: one key of {@link SCALE_KEYS}.
- * @param text The new scale.
- * @returns The change.
- * @throws Error if the path names no scale, or if the scale is not a number above 0.
- */
 function setScale(species: SpeciesId, keys: readonly string[], text: string): HoldChange {
   const path = [species, ...keys].join('.');
   const key = SCALE_KEYS.find((k) => keys.length === 1 && k === keys[0]);
@@ -560,21 +425,11 @@ function setScale(species: SpeciesId, keys: readonly string[], text: string): Ho
   };
 }
 
-/** The forms of the cymbals that `<species>.cymbalForm` takes (`SpeciesParams.cymbalForm`). */
 const CYMBAL_FORMS = Object.keys({ hand: true, suspended: true } satisfies Record<
   CymbalForm,
   true
 >);
 
-/**
- * Changes the form of the cymbals of a species in memory, such as `badger.cymbalForm=suspended`.
- * A form that the species does not give is `hand`, and the undo removes it again.
- *
- * @param species The species, the root of the path.
- * @param text The new form.
- * @returns The change.
- * @throws Error if the text is not a form of {@link CYMBAL_FORMS}.
- */
 function setCymbalForm(species: SpeciesId, text: string): HoldChange {
   const form = CYMBAL_FORMS.find((f) => f === text);
   if (form === undefined) {
@@ -600,16 +455,6 @@ function setCymbalForm(species: SpeciesId, text: string): HoldChange {
   };
 }
 
-/**
- * Changes the lengths of the lead pipe of the tuba of a species in memory, back and to the left,
- * such as `rhino.tubaPipe=0.25,0.1` (`SpeciesParams.tubaPipe`, in meters). Lengths that the
- * species does not give are 0, and the undo removes them again.
- *
- * @param species The species, the root of the path.
- * @param text The new lengths, as two numbers with a comma, in brackets or not.
- * @returns The change.
- * @throws Error if the text is not two numbers.
- */
 function setTubaPipe(species: SpeciesId, text: string): HoldChange {
   const path = `${species}.tubaPipe`;
   const parts = text.replace(/^\[|\]$/g, '').split(',');
@@ -638,15 +483,9 @@ function setTubaPipe(species: SpeciesId, text: string): HoldChange {
 }
 
 /**
- * Changes the bow grip of a species in memory, such as `rabbit.bowGrip=-0.01,-0.04,0.05,40deg`
- * (`SpeciesParams.bowGrip`, design 4.6): the place of the stick from the middle of the right palm,
- * in head heights, and its turn. A grip that the species does not give is the grip of the bind
- * pose of the bow, and the undo removes the new grip again.
- *
- * @param species The species, the root of the path.
- * @param text The place and the turn, as four numbers with commas, in brackets or not.
- * @returns The change.
- * @throws Error if the text is not four numbers.
+ * The place of the stick from the middle of the right palm, in head heights, and its turn
+ * (`SpeciesParams.bowGrip`, design 4.6). A grip that the species does not give is the grip of the
+ * bind pose of the bow.
  */
 function setBowGrip(species: SpeciesId, text: string): HoldChange {
   const path = `${species}.bowGrip`;
@@ -678,15 +517,6 @@ function setBowGrip(species: SpeciesId, text: string): HoldChange {
   };
 }
 
-/**
- * Parses one number of a `--set` value. A number with the unit `deg` is an angle in degrees, and
- * the hold gets it in radians.
- *
- * @param text The text, such as `0.1` or `16deg`.
- * @param path The path, for the message.
- * @returns The number.
- * @throws Error if the text is not a number.
- */
 function parseNumber(text: string, path: string): number {
   const degrees = text.endsWith('deg');
   const value = Number(degrees ? text.slice(0, -3) : text);
@@ -696,24 +526,11 @@ function parseNumber(text: string, path: string): number {
   return degrees ? value * MathUtils.DEG2RAD : value;
 }
 
-/**
- * Gives the value of a key of an object, or reports that the object has no such key.
- *
- * @param node The object.
- * @param key The key.
- * @returns The entry of the key, or `undefined` if the object has no such key.
- */
 // oxlint-disable-next-line anti-slop/no-object-parameters -- a `--set` path is an I/O boundary that walks any hold.
 function entryOf(node: object, key: string): [string, unknown] | undefined {
   return Object.entries(node).find(([k]) => k === key);
 }
 
-/**
- * Finds each path from the roots of {@link HOLDS} to an object.
- *
- * @param target The object.
- * @returns The paths, such as `viola.restBow.lap`.
- */
 // oxlint-disable-next-line anti-slop/no-object-parameters -- a `--set` path is an I/O boundary that walks any hold.
 function pathsTo(target: object): string[] {
   const found: string[] = [];
@@ -735,25 +552,11 @@ function pathsTo(target: object): string[] {
   return found;
 }
 
-/** The copies of the objects on the path of a change ({@link copyPath}). */
 interface PathCopy {
-  /** The copy of the last object of the path, which gets the change. */
   readonly target: object;
-  /** Puts each shared object back in its parent. */
   readonly undo: () => void;
 }
 
-/**
- * Copies each object and each list on a path below a hold before a change, so that the change
- * reaches only that hold. A hold that copies another hold with a spread shares its nested objects
- * and lists, such as the `restBow` of two species, or a list of a module constant. Each copy is
- * shallow, and it takes the place of the shared object in its parent.
- *
- * @param hold The hold, the root of the path.
- * @param keys The keys from the hold to the object that holds the value, with no last key.
- * @returns The copy of the last object of the path, or the hold with no key, and a function that
- *   puts each shared object back in its parent.
- */
 // oxlint-disable-next-line anti-slop/no-object-parameters -- a `--set` path is an I/O boundary that walks any hold.
 function copyPath(hold: object, keys: readonly string[]): PathCopy {
   const copies: [parent: object, key: string, shared: object][] = [];
@@ -779,30 +582,15 @@ function copyPath(hold: object, keys: readonly string[]): PathCopy {
 }
 
 /**
- * Changes one value of a hold in memory, such as `piano.lean=16deg` or
- * `piano.restL.lap.offset=-0.75,0.1,0`. The path names the keys from a hold of {@link HOLDS}. The
- * new value has the type of the old value: a number, a list of numbers of the same length (also
- * as a JSON list, such as `bassoon@beaver.poleL=[-0.5,-1,-0.5]`), a turn of a wind hold as
- * `holdTurn(<x>,<z>)` ({@link parseTurn}), or a text of the union of its field, such as
- * `timpani.hands=sides` ({@link TEXT_FIELDS}). A
- * value that is `null`, an object, or another list takes JSON text with the keys and the kinds of
- * the old value ({@link parseValue}), such as
- * `viola.restBow.via={"tip":[-0.3,0.3,-1],"hair":[0,-1,0],"reach":[0,0,-0.4]}`. A path below a
- * value that is `null` names no value, and the message gives the keys of that value from
- * {@link NULL_FIELDS}. A change of the own hold of a species, with the root
- * `<instrument>@<species>`, first copies each object on its path ({@link copyPath}), so that it
- * changes only that species. A change with the root of an instrument, such as
+ * The path names the keys from a hold of {@link HOLDS}. The new value has the type of the old value
+ * ({@link parseValue}). A path below a value that is `null` names no value, and the message gives
+ * the keys of that value from {@link NULL_FIELDS}. A change of the own hold of a species, with the
+ * root `<instrument>@<species>`, first copies each object on its path ({@link copyPath}), so that
+ * it changes only that species. A change with the root of an instrument, such as
  * `violin.restBow.lap.along`, changes the shared object, and gives the other paths that it moves
- * too, such as `viola.restBow.lap.along`. A path with the id of a species as the root changes a
- * scale of an instrument of the species ({@link setScale}), such as `mouse.oboeScale=0.8`, or the
- * form of its cymbals ({@link setCymbalForm}), such as `badger.cymbalForm=suspended`, the
- * lead pipe of its tuba ({@link setTubaPipe}), such as `rhino.tubaPipe=0.25,0.1`, or its bow grip
- * ({@link setBowGrip}), such as `rabbit.bowGrip=-0.01,-0.04,0.05,40deg`.
- *
- * @param change The change, as `<path>=<value>`.
- * @returns A function that puts the old value back, the texts of the old and the new value, and
- *   the other paths that the change moves too.
- * @throws Error if the path has an unknown key, or if the value does not fit the old value.
+ * too. A path with the id of a species as the root changes a scale of an instrument of the species
+ * ({@link setScale}), the form of its cymbals ({@link setCymbalForm}), the lead pipe of its tuba
+ * ({@link setTubaPipe}), or its bow grip ({@link setBowGrip}).
  */
 export function setHold(change: string): HoldChange {
   const equals = change.indexOf('=');
@@ -881,14 +669,6 @@ export function setHold(change: string): HoldChange {
   };
 }
 
-/**
- * Applies a list of changes, separated by `;`, as {@link setHold} does.
- *
- * @param list The changes, such as `piano.lean=16deg;piano.curl=0.4`.
- * @returns A function that puts all old values back, and a text of the changes, with the other
- *   paths that they move too.
- * @throws Error if a change does not fit. The changes before it are then put back.
- */
 export function setHolds(list: string): HoldChanges {
   const done: HoldChange[] = [];
   const undo = (): void => {
