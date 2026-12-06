@@ -8,7 +8,10 @@
  * The tool opens the dev server of `--base` in Google Chrome with the GPU, because the software
  * renderer of a headless browser builds a venue too slowly. In the page, it wraps
  * `StageScene.show()`, so that each new layout hides the groups above. Start the dev server first
- * (`pnpm dev`), and give its URL with `--base`.
+ * (`pnpm dev`), and give its URL with `--base`. `--out` sets the folder of the pictures (the
+ * postcards go into its `postcards/`), and `--settle` the wait for each venue in milliseconds.
+ *
+ * Usage: pnpm scene-pictures [--base <url>] [--out <dir>] [--settle <ms>]
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
