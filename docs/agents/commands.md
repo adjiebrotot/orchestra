@@ -5,7 +5,7 @@ pnpm of the `packageManager` field of `package.json`.
 
 A row gives the main options. The head comment or the `USAGE` text of
 `tools/<package>/src/<name>.ts` gives each option of `pnpm <name>`, unless the row names another
-file. The packages are `site`, `measure`, and `rig` (design 10.12).
+file.
 
 ## Shared options
 
@@ -49,15 +49,10 @@ file. The packages are `site`, `measure`, and `rig` (design 10.12).
 
 ## Sign-in from the console
 
-With `pnpm dev`, this line in the console of the page signs in a dev user (design 10.7):
-
-```js
-await fetch('/api/dev/sign-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"user":"fox"}' });
-```
-
-`POST /api/auth/sign-out` signs out. A `curl` call needs a cookie jar (`-c` and `-b`) and the
-header `Origin: http://localhost:5173` on each write. The AI routes answer with an event stream
-(design 11.8), with the offline model when no AI key is set: use `curl -N`.
+With `pnpm dev`, a JSON `POST` of `{"user":"fox"}` to `/api/dev/sign-in` from the console of the
+page signs in a dev user, and `POST /api/auth/sign-out` signs out (design 10.7). A `curl` call
+needs a cookie jar (`-c` and `-b`) and the header `Origin: http://localhost:5173` on each write.
+`curl -N` shows the event stream of the AI routes (design 11.8).
 
 ## Images
 
@@ -68,7 +63,7 @@ header `Origin: http://localhost:5173` on each write. The AI routes answer with 
 | `node tools/site/src/wordmark.ts [--write]` | Makes the wordmark of the logo from `APP_NAME` with HarfBuzz (`hb-view`, design 2.8). `--write` puts it into `apps/web/src/ui/icons.ts` and `index.html`. |
 | `pnpm snapshot` | Saves the play frame of the default demo and a close view of each gallery model into `scratch/snapshots/`. |
 | `pnpm choir-check <dir>` | Puts the gallery penguin beside a penguin of each of the two newest reference images. |
-| `pnpm close-views <role> <dir> [--base <ref>] [--set <changes>]...`, or `<mode> <dir>` | Writes the moments and the views of `ROLE_VIEWS` of a role, and a grid. Only `play --at <species>` shows the light of the app. Only the role mode takes `--glb`. Modes: `lineup`, `species`, `batch`, `play`, `audit`, and `parts` (next row). `play --quality <tier>` pins "Quality", and `play --scene <id>` opens a venue. |
+| `pnpm close-views <role> <dir> [--base <ref>] [--set <changes>]...`, or `<mode> <dir>` | Writes the moments and the views of `ROLE_VIEWS` of a role, and a grid. Only `play --at <species>` shows the light of the app. Only the role mode takes `--glb`. Modes: `lineup`, `species`, `batch`, `play`, `audit`, and `parts` (next row). |
 | `pnpm close-views parts <dir> [--roles <list>] [--base <ref>]` | Writes close-ups of each part of `BODY_PARTS` of each role into `<dir>/<role>/<part>/`, and one sheet `<dir>/<role>-<part>.png` for each part. `--base` puts the commit above the working tree. |
 | `pnpm clip-views <dir> --clip <file>[:<animation>]` | Shows a clip of `scratch/clips/<file>.glb` on each species from the four sides (design 4.4), with the depth of each arm part in the body. |
 | `pnpm look-lab <dir>`, `pnpm look-variants <file> --out <dir>` | Measure frames of `close-views play` against `orchestra-latest.png`: one tree, or each variant. |
@@ -90,7 +85,7 @@ and [`rig-rounds.md`](rig-rounds.md) the order of the probes in a round.
 |---|---|
 | `pnpm pose-preview <role> [--skin] [--glb <file>]` | Writes the app pose of the first player of a role at the moments of `ROLE_VIEWS` into `scratch/pose-preview/<role>.json`, for `tools/rig/blender/body_preview.py`. `--skin` adds the skins of its `--check`. |
 | `pnpm pose-depth <role> [--demo <id>]... [--every <n>] [--base <ref>]`, or `<role> --where <bone> <demo>:<time>` | The clearance sweep of a role (design 9.3): the deepest point and the share over the limit of each moving part in each obstacle. `--where` gives the corners of a bone in the axes of the instrument. |
-| `pnpm hold-scan <role>` | Scores the grids and the moves of a bowed instrument. A bow arm with no reach or a short reach to the hair gets `no reach` or `short` (`tools/rig/src/bow-warning.ts`), also in `pair-scan`, `pose-depth`, and `hold-fit`. |
+| `pnpm hold-scan <role>` | Scores the grids and the moves of a bowed instrument. A bow arm with no reach or a short reach to the hair gets `no reach` or `short`, also in `pair-scan`, `pose-depth`, and `hold-fit`. |
 | `pnpm pair-scan <role> --pairs <set>:<part>:<obstacle>,...` | Scores the base and named variants on chosen pairs of parts. |
 | `pnpm trunk-form <role> [--base <ref>]` | Measures the form of the trunk of the first player in the bind and in the worst pose of each set. |
 | `pnpm body-shape <role> [--base <ref>]` | Measures the body form of design 4.4 ("Replacing body") and the rest pose of a role. |
@@ -105,7 +100,7 @@ and [`rig-rounds.md`](rig-rounds.md) the order of the probes in a round.
 | `pnpm carry-check <role,...> [--base <ref>]` | Measures the carry of the violin or the viola in the left paw over each lift and lowering (design 5.2). |
 | `pnpm body-probe [--out <file>]`, `--compare <a> <b>`, or `--base <ref>` | Probes the rest joints and a mesh hash of each species, and a hash of the poses of each player of each demo. `--compare` and `--base` fail on a difference. |
 | `pnpm camera-probe [--out <file>]`, `--compare <a> <b>`, or `--base <ref>` | Prints a hash of the camera of `cameraAt()` for each demo (design 5.6). `--compare` and `--base` print the changed samples. |
-| `pnpm room-probe [--scene <id>] [--no-room]` | Counts the cameras of Cinematic mode outside the room of the hall, or of the wood hall with `--scene wood-hall` (design 5.6), for each demo and each section size, and the cuts that break the 30° rule. `--no-room` shows the plan before the room. |
+| `pnpm room-probe [--scene <id>] [--no-room]` | Counts the cameras of Cinematic mode outside the room of a venue with walls (design 5.6), for each demo and section size, and the cuts that break the 30° rule. `--no-room` shows the plan before the room. |
 | `pnpm sight-lines [--demo <id>]...` | Prints the players that do not see the conductor, and the players that the default view or the wide shots do not see (design 4.5). The count has no goal. |
 | `pnpm beat-rates [--demo <id>]... [--limit <bpm>]` | Prints the rate of each beat or note motion over a song (design 5.1, 5.4), and fails above the limit. |
 | `pnpm clip-probe [--demo <id>]... [--base <ref>]` | Finds the clips of all players over the whole song. Of the body, it tests the paws only: use `body-clip` for the trunk, the arms, and the legs. |
@@ -129,7 +124,7 @@ Blender 5.2 or later comes from the variable `BLENDER`, or from the path.
 | `blender -b --factory-startup <copy.blend> --python tools/rig/blender/body_preview.py -- --check <pose.json>` | Prints for each moment of a file of `pose-preview --skin` the largest gap of the preview from the GLB skin and from the app skin. |
 | `blender -b --factory-startup --python tools/rig/blender/mannequin.py -- <human\|animal> --out <dir>` | Writes the test mannequin of a preset (design 4.4) as GLB and FBX files, with the test clips (`assets/models/mannequin/README.md`). |
 | `pnpm mixamo-import <file> --out <dir>` | Converts a Mixamo file into a GLB file in meters with one animation for each take (design 4.4). The folder must be one that git ignores (design 8.1). |
-| `pnpm body-module <animal> [--inspect]`, or `--heights` | Writes `packages/core/src/models/bodies/<animal>.ts` and its texture points `<animal>-uvs.ts` from `glb` of `ANIMALS` with no Blender, then `packages/core/src/models/body-heights.ts`. `--heights` writes only the heights. `--inspect` prints the joints and the clips. Above the budget of the body (`bodyBudget()` of `packages/core/src/models/test-body-budgets.ts`), it writes no file (exit code 1). |
+| `pnpm body-module <animal> [--inspect]`, or `--heights` | Writes `packages/core/src/models/bodies/<animal>.ts` and its texture points `<animal>-uvs.ts` from `glb` of `ANIMALS` with no Blender, then `packages/core/src/models/body-heights.ts`. `--heights` writes only the heights. `--inspect` prints the joints and the clips. Above the body budget (`bodyBudget()`), it writes no file (exit code 1). |
 | `pnpm regen-bodies [<animal>...]`, or `--heights` | Runs `body-module` for each animal (default: all) and `--heights`, and compares each file with `HEAD`. Code: `tools/rig/regen-bodies.sh`. |
 | `pnpm view-point [<x>,<y>,<z>]...` | Projects each point into the default view with no render, and prints its pixel and its depth. |
 
@@ -159,7 +154,7 @@ All tests are paused ([`workflow.md`](workflow.md), "Tests").
 | `pnpm smoke [--port <p>]` | Runs the smoke test on the Vite dev server: the bow arm of a violin and the camera modes. |
 | `pnpm agent-check [--size-base <ref>]` | Runs the done steps of the agent tools (design 12.9) against `pnpm dev` with the dev sign-in and the variables of the head comment. `--size-base` also builds both trees for the size step. |
 | `pnpm round-checks [--fast] [<log dir>]` | Runs the end checks of a round (`AGENTS.md`, "Checks") one at a time. `--fast` skips the smoke test. Code: `tools/measure/round-checks.sh`. |
-| `pnpm frame [--demo=<id>] [--scene=<id>] [--free] [--keep=<dir>]` | Measures the frame target of design 9.7 in Google Chrome with a Metal System Trace (`tools/measure/src/measure-frame.ts`). `--free` measures Free mode, and the default is Cinematic mode. `--keep` saves the raw traces. The tool pins "Quality" at "High". |
+| `pnpm frame [--demo=<id>] [--scene=<id>] [--free] [--keep=<dir>]` | Measures the frame target of design 9.7 in Google Chrome with a Metal System Trace (`tools/measure/src/measure-frame.ts`). `--free` measures Free mode in place of Cinematic mode. `--keep` saves the raw traces. The tool pins "Quality" at "High". |
 | `pnpm frozen [--base <ref>] [--port <p>]` | Renders the frozen shots of the hall, the wood hall, the town, and the island. `--base` also renders the commit, and exits with 1 when a pixel changed. |
 | `pnpm cpu-profile [--demo <id>] [--scene <id>]` | Profiles the main thread during play, and prints the top functions for each frame. |
 | `pnpm frame-compare <ref\|patch>...` | Measures `pnpm frame` in turns on each commit, or on `HEAD` with each `.patch` file, and compares the frozen shots. |
