@@ -1,4 +1,4 @@
-import { smoothstepBetween } from '../math.ts';
+import { smoothstepBetween } from '@pawchestra/core/math.ts';
 import { pavingDistance } from './christmas-town-streets.ts';
 import type { FloorPoint, Paving } from './christmas-town-streets.ts';
 

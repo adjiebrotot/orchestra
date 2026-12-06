@@ -1,5 +1,5 @@
 import type { InstrumentId } from '../models/instruments/types.ts';
-import { clamp01, smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 import { isInFamily } from './family.ts';
 import { hashUnit, mixHash } from './random.ts';
 import type { SeatAudibility, Transport } from './types.ts';

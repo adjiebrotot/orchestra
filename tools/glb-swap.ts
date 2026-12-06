@@ -22,7 +22,7 @@ import { ANIMALS, glbBody, bodyModule, bodyUvsModule } from './body-module.ts';
 import type { AnimalEntry } from './body-module.ts';
 
 /** The paths of the working tree that the copy holds as files. */
-const COPIED = ['src', 'package.json'] as const;
+const COPIED = ['src', 'packages', 'package.json'] as const;
 
 /** The folders of the working tree that the copy links: the packages and the demo files. */
 const LINKED = ['node_modules', 'demos'] as const;

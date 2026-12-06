@@ -1,4 +1,4 @@
-import { smoothstep } from '../math.ts';
+import { smoothstep } from '@pawchestra/core/math.ts';
 
 /**
  * Gives one cycle of a motion that rises, falls, and rests (design 5.1), such as a breath: a rise

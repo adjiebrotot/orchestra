@@ -389,6 +389,7 @@ export function withRefTree<T>(
  */
 const PROBE_PATHS: readonly string[] = [
   'src',
+  'packages',
   'package.json',
   'demos/src',
   'demos/patches.json',

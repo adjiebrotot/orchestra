@@ -38,6 +38,8 @@ export const PAUSED_PATHS: readonly string[] = [
   'docs/design',
   'package.json',
   'tsconfig.json',
+  'tsconfig.base.json',
+  'packages',
   'vite.config.ts',
 ];
 

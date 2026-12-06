@@ -36,7 +36,7 @@ import type { PartRecipe, PresetRecipe, SourceId } from './soundfont-recipes.ts'
 import { SOUNDFONT_PATH } from '../src/audio/test-soundfont.ts';
 import { presetTarget, splitPreset } from '../src/audio/preset-split.ts';
 import { decodeWav } from './wav.ts';
-import { clamp01 } from '../src/math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The path of the checksums of all source files. */
 export const LOCK_PATH = join(import.meta.dirname, 'soundfont-lock.json');

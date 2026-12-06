@@ -10,7 +10,7 @@ import {
   spanEnvelope,
   spanMix,
 } from './note-groups.ts';
-import { smoothstep } from '../math.ts';
+import { smoothstep } from '@pawchestra/core/math.ts';
 
 /** The motion of a singer (design 5.3). */
 export const CHOIR_MOTION = {

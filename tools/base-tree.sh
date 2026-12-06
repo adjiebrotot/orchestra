@@ -85,7 +85,7 @@ fi
 ref=$1
 shift
 if [ $# -eq 0 ]; then
-  set -- src package.json demos/src demos/patches.json demos/README.md tools
+  set -- src packages package.json demos/src demos/patches.json demos/README.md tools
 fi
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) || {

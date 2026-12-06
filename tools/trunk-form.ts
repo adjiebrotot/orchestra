@@ -34,7 +34,7 @@ import { poseSkeleton } from '../src/pose/test-kinematics.ts';
 import { sceneOf } from '../src/pose/test-scene.ts';
 import type { RoleSweep, SweepPlayer, SweepSample } from '../src/pose/test-sweep.ts';
 import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
-import { clamp01 } from '../src/math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The text of the usage. */
 const USAGE = `Usage: pnpm trunk-form <${Object.keys(SWEEP_ROLES).join(' | ')}> [--sets <set>[@<n>],...] [--demo <id>] [--from <f>] [--to <f>] [--light <dark>:<light>] [--base <ref>] [--json <file>]`;

@@ -1,5 +1,5 @@
 import { VIEW_OFFSET_Y } from './view.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /**
  * The part of the canvas that shows the frame of the camera, in CSS pixels (design 4.5, camera).

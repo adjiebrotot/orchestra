@@ -12,7 +12,7 @@ import { boneIndex } from '../models/rig.ts';
 import { REST_TIMES, liftScale } from '../pose/rest.ts';
 import type { RestMotion } from '../pose/rest.ts';
 import type { Transport } from '../pose/types.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 import { PLAYING } from './view-poses.ts';
 
 /** One model of the gallery: a species with an instrument, or an instrument alone. */

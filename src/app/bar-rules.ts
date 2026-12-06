@@ -1,4 +1,4 @@
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /**
  * The time with no pointer motion after which the bar hides during play, in seconds (2.3). In

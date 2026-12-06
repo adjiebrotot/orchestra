@@ -1,7 +1,7 @@
 import type { PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { createSpanMix, groupChords, joinSpans, spanMix } from './note-groups.ts';
-import { smoothstep } from '../math.ts';
+import { smoothstep } from '@pawchestra/core/math.ts';
 
 /** The values of the passages of a player (design 5.1, the beat layer). */
 export const PASSAGE_MOTION = {

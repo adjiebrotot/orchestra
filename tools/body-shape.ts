@@ -52,7 +52,7 @@ import { sceneOf } from '../src/pose/test-scene.ts';
 import type { RoleSweep, SweepPlayer } from '../src/pose/test-sweep.ts';
 import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
 import { weightOn } from './skin-weight.ts';
-import { clamp01 } from '../src/math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The text of the usage. */
 const USAGE = 'Usage: pnpm body-shape <role> [--demo <id>] [--base <ref>] [--json <file>]';

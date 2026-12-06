@@ -8,7 +8,7 @@ import { createIcon, setIcon } from './icons.ts';
 import type { IconName } from './icons.ts';
 import type { PlaybackSlots } from './settings.ts';
 import type { Tooltips } from './tooltip.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The actions of the controls of the bar. */
 export interface BarActions {

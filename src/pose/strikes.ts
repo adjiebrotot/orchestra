@@ -3,7 +3,7 @@ import { MathUtils } from 'three';
 import type { Vec3 } from '../models/tuples.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { gestureSize } from './loudness.ts';
-import { clamp01, smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 
 /**
  * The times of a strike of a mallet, a stick, a beater, or a cymbal (design 5.3). The sizes of

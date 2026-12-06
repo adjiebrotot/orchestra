@@ -73,7 +73,7 @@ import { createSwitchState } from './percussion-switch.ts';
 import type { PercussionState } from './percussion.ts';
 import type { IdleState } from './idle.ts';
 import type { HandsLayer, NoteLayer, PlayerPlan, PosePlan } from './plan.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 import { armsWeight, seatHeight, transportHeight, trunkWeight } from './rest.ts';
 import { hipsOffset, plantFeet, sideMoveAt, stanceOffset, stepFeet } from './side-move.ts';
 import type { Stance } from './side-move.ts';

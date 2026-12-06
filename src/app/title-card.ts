@@ -1,4 +1,4 @@
-import { smoothstep } from '../math.ts';
+import { smoothstep } from '@pawchestra/core/math.ts';
 
 /**
  * The times of the title card of Cinematic mode (design 2.8), in song seconds. The card shows the

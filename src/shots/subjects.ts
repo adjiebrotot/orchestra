@@ -15,7 +15,7 @@ import { angleDifference, azimuthOf } from './camera-keys.ts';
 import { CONDUCTOR_OWNER } from './clearance.ts';
 import type { SightPoints } from './clearance.ts';
 import type { BodyPart, StageBody, StageHead } from './foreground.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /**
  * The groups of the section shots (design 5.6). `ensemble` is the two-shot of all players of a

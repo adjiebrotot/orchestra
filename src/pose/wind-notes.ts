@@ -4,7 +4,7 @@ import type { PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { PHRASE_GAP_SEC, groupChords, joinSpans } from './note-groups.ts';
 import { beatSecAt } from './strikes.ts';
-import { clamp01, smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 import { planSlide, windFingering } from './wind-fingering.ts';
 import type { Brass, Woodwind } from './wind-fingering.ts';
 

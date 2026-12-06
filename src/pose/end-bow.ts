@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 
-import { clamp01, smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 import type { Transport } from './types.ts';
 
 /**

@@ -1,6 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { smoothstepBetween } from '../math.ts';
+import { smoothstepBetween } from '@pawchestra/core/math.ts';
 import { mulberry32 } from '../pose/random.ts';
 import { addMound } from './christmas-town-props.ts';
 import { lightAt } from './christmas-town-mesh.ts';

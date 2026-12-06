@@ -13,7 +13,7 @@ import {
 } from './fingering.ts';
 import type { FingeredStroke, HandStep, StrokePitch } from './fingering.ts';
 import { CHORD_SEC, PHRASE_GAP_SEC, groupChords } from './note-groups.ts';
-import { clamp01, smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 
 /** The bowed strings of design 4.6. */
 type Bowed = InstrumentOf<'bowed'>;

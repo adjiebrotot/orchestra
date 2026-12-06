@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { mulberry32 } from './random.ts';
-import { smoothstep } from '../math.ts';
+import { smoothstep } from '@pawchestra/core/math.ts';
 import {
   CONDUCTOR_MOTION,
   LIFT_FIT_SEC,

@@ -20,7 +20,7 @@ import type { PosedSkeleton } from './test-kinematics.ts';
 import { posedCorner } from './test-skin.ts';
 import { PLAYING } from './test-scene.ts';
 import type { TestScene } from './test-scene.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The bones of the head and the face of an animal. */
 export const HEAD_BONES = [

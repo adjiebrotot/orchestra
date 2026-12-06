@@ -1,5 +1,5 @@
 import type { Vec3 } from '../models/tuples.ts';
-import { smoothstep } from '../math.ts';
+import { smoothstep } from '@pawchestra/core/math.ts';
 import type { ShotKind } from './types.ts';
 import { defaultDistance } from './view.ts';
 

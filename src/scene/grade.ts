@@ -2,7 +2,7 @@ import { Data3DTexture, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType
 
 import { runAll } from '../score/steps.ts';
 import type { Steps } from '../score/steps.ts';
-import { clamp01, smoothstepBetween } from '../math.ts';
+import { clamp01, smoothstepBetween } from '@pawchestra/core/math.ts';
 
 /** A color with three channels from 0 to 1. */
 type GradeColor = readonly [r: number, g: number, b: number];

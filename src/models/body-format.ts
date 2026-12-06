@@ -13,7 +13,7 @@ import {
 } from './packed-bytes.ts';
 import type { ByteReader } from './packed-bytes.ts';
 import type { Quat, Vec3 } from './tuples.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /**
  * The number of deform segments of each upper arm and of each forearm of a body with arm segments

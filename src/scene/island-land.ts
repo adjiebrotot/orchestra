@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
 import { STAGE_CORNER_CUT, STAGE_THICKNESS } from '../models/stage.ts';
-import { smoothstepBetween } from '../math.ts';
+import { smoothstepBetween } from '@pawchestra/core/math.ts';
 
 /**
  * The land and the sea of the sunny island (design 4.5, venues): the plan of the shore, the height

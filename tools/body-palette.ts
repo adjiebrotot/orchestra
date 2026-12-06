@@ -2,7 +2,7 @@ import type { SpeciesColors } from '../src/models/colors.ts';
 import { srgb } from '../src/models/mesh.ts';
 import type { Finish } from '../src/models/mesh.ts';
 import type { Vec3 } from '../src/models/tuples.ts';
-import { clamp01 } from '../src/math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /**
  * The map of another palette of a body (design 4.4, 4.5): the colors of the species of the

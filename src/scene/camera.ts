@@ -35,7 +35,7 @@ import { letterbox, mixBox } from './letterbox.ts';
 import type { FrameBox } from './letterbox.ts';
 import { blendShare, mix, modeBlendWeight, startOrbitBlend, stepOrbitBlend } from './mode-blend.ts';
 import type { OrbitBlend, OrbitView } from './mode-blend.ts';
-import { clamp01, smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 
 /**
  * The move of the orbit target to the stage center after a change from a close shot to Free mode

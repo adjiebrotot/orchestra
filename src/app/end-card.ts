@@ -1,7 +1,7 @@
 import { END_BOW_SEC } from '../pose/end-bow.ts';
 import { DEMO_IDS } from '../contract/demos.ts';
 import type { DemoId } from '../contract/demos.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /**
  * The times of the end card (design 2.8), in seconds after the song end. The card comes after the

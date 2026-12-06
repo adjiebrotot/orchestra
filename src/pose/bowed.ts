@@ -20,7 +20,7 @@ import {
 } from './ik.ts';
 import type { ArmRig } from './ik.ts';
 import { keepMoveBend, liftShoulder } from './round-arms.ts';
-import { smoothstep } from '../math.ts';
+import { smoothstep } from '@pawchestra/core/math.ts';
 import type { BowState } from './strokes.ts';
 import { ORIGIN } from '../models/tuples.ts';
 

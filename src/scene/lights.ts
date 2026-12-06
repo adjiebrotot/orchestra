@@ -8,7 +8,7 @@ import type { BeamPalette } from './beam.ts';
 import { createBeam, setBeamTier } from './beam.ts';
 import { TIER_SETTINGS } from './quality.ts';
 import type { QualityTier } from './quality.ts';
-import { smoothstep } from '../math.ts';
+import { smoothstep } from '@pawchestra/core/math.ts';
 
 /**
  * The key light (design 4.5): the stage spotlight, and the only light that casts shadows on the

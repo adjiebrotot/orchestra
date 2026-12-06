@@ -279,6 +279,9 @@ importers:
 
   .:
     dependencies:
+      '@pawchestra/core':
+        specifier: workspace:*
+        version: link:packages/core
       '@vercel/analytics':
         specifier: 'catalog:'
         version: 2.0.1
@@ -328,6 +331,8 @@ importers:
       wasm-media-encoders:
         specifier: 'catalog:'
         version: 0.7.0
+
+  packages/core: {}
 
   packages/server:
     dependencies:

@@ -25,7 +25,7 @@ import { SHOT_DEMOS, shotDemos, shotSceneOf } from './test-shots.ts';
 import type { ShotScene } from './test-shots.ts';
 import type { Shot } from './types.ts';
 import { BAR_COVER, viewFrame, viewOffset } from './frame.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /**
  * Gives the smallest count of checks of a test of a scene, so that the test of a demo is not

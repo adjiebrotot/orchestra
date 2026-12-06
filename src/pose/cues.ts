@@ -6,7 +6,7 @@ import { lastAtOrBefore } from './blend.ts';
 import type { BatonTrack } from './conductor-notes.ts';
 import { beatLengthAt } from './count-in.ts';
 import type { MotionFamily } from './family.ts';
-import { clamp01, smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 import { CONDUCTOR_MOTION, seatHeight } from './rest.ts';
 import type { SeatAudibility } from './types.ts';
 

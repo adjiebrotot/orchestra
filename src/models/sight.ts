@@ -5,7 +5,7 @@ import type { PlayerModel } from './player.ts';
 import { boneIndex } from './rig.ts';
 import { PODIUM_SIZE } from './stage.ts';
 import type { Vec3 } from './tuples.ts';
-import { clamp01 } from '../math.ts';
+import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The podium center: the origin of the points of {@link sightTargets}. */
 const PODIUM_CENTER: Vec3 = [0, 0, 0];

@@ -1,7 +1,7 @@
 import type { Vec3 } from '../models/tuples.ts';
 import { cameraAxes } from './camera-keys.ts';
 import type { Composition, ShotKey } from './types.ts';
-import { DEG } from '../math.ts';
+import { DEG } from '@pawchestra/core/math.ts';
 
 /**
  * The rules of film grammar of the shot planner (design 5.6, `docs/reference/camera-technique.md`).
