@@ -192,7 +192,7 @@ function widthStage(context: BaseAudioContext, width: number): WidthStage {
   return { input, output };
 }
 
-/** Makes the output chain of the synth (design 6.8). */
+/** Design 6.8. */
 export function createOutputChain(context: BaseAudioContext, bus: MixBus): OutputChain {
   const input = context.createGain();
   const dry = makeGain(context, DRY_GAIN);

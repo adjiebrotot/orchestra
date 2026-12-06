@@ -46,7 +46,7 @@ export const PLAYING_SECTIONS: readonly PlayingSection[] = [
   'choir',
 ];
 
-/** Design 4.3. Violin seats alternate rabbit and red fox. */
+/** Design 4.3. */
 export const SECTION_SPECIES = {
   violin: ['rabbit', 'fox-red'],
   viola: ['cat'],
