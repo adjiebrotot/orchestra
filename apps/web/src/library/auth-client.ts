@@ -1,20 +1,13 @@
 import type { AuthProvider, DevSignInRequest, DevUser } from '@pawchestra/core/contract/api.ts';
 import { ApiFailure, request } from './client.ts';
 
-/** The answer of `POST /api/auth/sign-in/social` of better-auth that the page reads. */
 interface SocialSignIn {
-  /** The page of the provider. */
   readonly url?: string;
 }
 
 /**
- * Sends the browser to the sign-in page of a provider (design 10.7). The provider sends it back
- * to the current path with `#library`, or with `#sign-in-error` after a failure. The page uses no
- * client library of better-auth, so that the chunk stays small.
- *
- * @param provider The provider.
- * @param target The window of the page.
- * @throws ApiFailure when the server gives no address.
+ * Sends the browser to the sign-in page of a provider (design 10.7). The page uses no client
+ * library of better-auth, so that the chunk stays small.
  */
 export async function signIn(provider: AuthProvider, target: Window): Promise<void> {
   const { pathname, search } = target.location;
@@ -36,11 +29,7 @@ export async function signIn(provider: AuthProvider, target: Window): Promise<vo
   target.location.assign(url);
 }
 
-/**
- * Signs in a fixed user of the dev sign-in (design 10.7). Only a local server has the route.
- *
- * @param user The dev user.
- */
+/** Signs in a fixed user on a local server (design 10.7). */
 export async function devSignIn(user: DevUser): Promise<void> {
   const body: DevSignInRequest = { user };
   await request('/dev/sign-in', {
@@ -50,7 +39,6 @@ export async function devSignIn(user: DevUser): Promise<void> {
   });
 }
 
-/** Ends the session (design 10.7). */
 export async function signOut(): Promise<void> {
   await request('/auth/sign-out', {
     method: 'POST',

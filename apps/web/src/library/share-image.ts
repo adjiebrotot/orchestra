@@ -1,13 +1,9 @@
 import { LIMITS, SHARE_IMAGE_SIZE } from '@pawchestra/core/contract/api.ts';
 import type { LibraryTools, StageCapture } from './host.ts';
 
-/** The JPEG qualities that the image tries, from the best, until the file fits its limit. */
 const JPEG_QUALITIES = [0.9, 0.82, 0.74, 0.66, 0.58, 0.5, 0.42, 0.34] as const;
 
-/**
- * The places and the sizes of the texts on the share image, in pixels of the image (design 10.4):
- * the margin, the logo line, the title, and the composer line.
- */
+/** In pixels of the image (design 10.4). */
 const LAYOUT = {
   margin: 56,
   logoTop: 46,
@@ -21,21 +17,14 @@ const LAYOUT = {
   shadeEnd: 0.6,
 } as const;
 
-/** The title lines of the share image. */
 interface ImageLines {
   readonly title: string;
-  /** The composer, or an empty text. */
   readonly composer: string;
 }
 
 /**
- * Draws the frame of the camera into a 2D canvas of `SHARE_IMAGE_SIZE` with a cover fit. It must
- * run in the task of the render, because the canvas of the stage keeps its pixels only until the
- * task ends.
- *
- * @param capture The rendered frame of the stage.
- * @returns The canvas of the share image.
- * @throws Error when the browser gives no 2D context.
+ * Draws the stage frame into a 2D canvas of `SHARE_IMAGE_SIZE`. This must run in the task of the
+ * render, because the stage canvas keeps its pixels only until the task ends.
  */
 function drawStage(capture: StageCapture): HTMLCanvasElement {
   const { width, height } = SHARE_IMAGE_SIZE;
@@ -66,27 +55,12 @@ function drawStage(capture: StageCapture): HTMLCanvasElement {
   return image;
 }
 
-/**
- * Loads an SVG image from its markup.
- *
- * @param markup The SVG markup.
- * @returns The image.
- */
 function loadSvg(markup: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
   return image.decode().then(() => image);
 }
 
-/**
- * Gives a font size at which a text fits a width, from the full size down to the least size.
- *
- * @param context The 2D context.
- * @param text The text.
- * @param family The font family.
- * @param maxWidth The width of the text box.
- * @returns The font size in pixels.
- */
 function fitSize(
   context: CanvasRenderingContext2D,
   text: string,
@@ -104,14 +78,6 @@ function fitSize(
   return size;
 }
 
-/**
- * Cuts a text with an ellipsis until it fits a width in the font of the context.
- *
- * @param context The 2D context with its font.
- * @param text The text.
- * @param maxWidth The width of the text box.
- * @returns The text, or a shorter text with an ellipsis.
- */
 function fitText(context: CanvasRenderingContext2D, text: string, maxWidth: number): string {
   let shown = text;
   while (shown.length > 1 && context.measureText(shown).width > maxWidth) {
@@ -120,14 +86,7 @@ function fitText(context: CanvasRenderingContext2D, text: string, maxWidth: numb
   return shown;
 }
 
-/**
- * Draws the shade, the logo, the title, and the composer over the stage (design 10.4). The colors
- * and the fonts are the tokens of 2.8. The system fonts draw each script of a title.
- *
- * @param image The canvas of the share image with the stage.
- * @param lines The title lines.
- * @param marks The paw and the wordmark of the logo.
- */
+/** Draws the shade, logo, title, and composer over the stage using the tokens of design 2.8 (design 10.4). */
 async function drawTexts(
   image: HTMLCanvasElement,
   lines: ImageLines,
@@ -180,14 +139,8 @@ async function drawTexts(
 }
 
 /**
- * Writes a canvas as a JPEG, and lowers the quality until the file fits
- * `LIMITS.shareImageBytes`. Each quality waits for the one before it, because most images fit at
- * the first quality.
- *
- * @param image The canvas.
- * @param step The index of the quality in {@link JPEG_QUALITIES}.
- * @returns The JPEG.
- * @throws Error when no quality fits the limit.
+ * Lowers the JPEG quality until the file fits `LIMITS.shareImageBytes`. Each quality waits for
+ * the one before it, because most images fit at the first quality.
  */
 async function writeJpeg(image: HTMLCanvasElement, step = 0): Promise<Blob> {
   const quality = JPEG_QUALITIES[step];
@@ -203,17 +156,7 @@ async function writeJpeg(image: HTMLCanvasElement, step = 0): Promise<Blob> {
   return writeJpeg(image, step + 1);
 }
 
-/**
- * Makes the share image of a piece in the browser of the owner (design 10.4): the frame of the
- * stage with a cover fit, a shade from the top, the paw and the wordmark in `--accent`, the title
- * in `--font-serif`, and the composer. The draw of the stage runs at once, in the task of the
- * render.
- *
- * @param capture The rendered frame of the stage, from `LibraryHost.captureStage()`.
- * @param lines The title lines.
- * @param marks The paw and the wordmark of the logo.
- * @returns The JPEG of `SHARE_IMAGE_SIZE`.
- */
+/** Makes the share JPEG of `SHARE_IMAGE_SIZE` in the browser (design 10.4). */
 export async function shareImage(
   capture: StageCapture,
   lines: ImageLines,

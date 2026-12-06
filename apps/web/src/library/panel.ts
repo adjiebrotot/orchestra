@@ -73,12 +73,11 @@ import {
 const SEARCH_MIN = 6;
 
 /**
- * The time that the sign-in buttons stay off after the page starts to leave for a provider, in
- * milliseconds. A page that comes back from the history shows them on again.
+ * In milliseconds. The sign-in buttons stay off while the page leaves for a provider, and show on
+ * again if the page comes back from history.
  */
 const LEAVE_WAIT_MS = 10_000;
 
-/** The line of the sign-in dialog for each intent (design 10.2). */
 const SIGN_IN_REASONS: Readonly<Record<SignInIntent, string>> = {
   library: LIBRARY_TEXTS.signInIntro,
   make: LIBRARY_TEXTS.signInToMake,
@@ -86,23 +85,14 @@ const SIGN_IN_REASONS: Readonly<Record<SignInIntent, string>> = {
   report: LIBRARY_TEXTS.signInToReport,
 };
 
-/** The state of the panel: the load, a failed load, or the library of a user or of nobody. */
 type PanelState = 'loading' | 'failed' | 'signed-out' | 'signed-in';
 
-/** The screens of the chunk `editor` (design 10.10, 11.9). */
 interface EditorScreens {
   readonly editor: ScoreEditor;
   readonly generate: GenerateForm;
   readonly keys: KeysDialog;
 }
 
-/**
- * Gives the state of a piece for its row (design 10.2): "Private", "Public", or "In Discover" for
- * a public piece that the list "Discover" shows.
- *
- * @param piece The piece.
- * @returns The text.
- */
 function stateText(piece: PieceSummary): string {
   if (piece.visibility !== 'public') {
     return LIBRARY_TEXTS.private;
@@ -110,24 +100,10 @@ function stateText(piece: PieceSummary): string {
   return piece.listed ? LIBRARY_TEXTS.inDiscover : LIBRARY_TEXTS.public;
 }
 
-/**
- * Gives the link of a piece on the origin of the page (design 10.3).
- *
- * @param id The id of the piece.
- * @returns The address.
- */
 function pieceUrl(id: string): string {
   return new URL(`/m/${id}`, window.location.href).href;
 }
 
-/**
- * Gives a piece of the user for the stage (design 10.2).
- *
- * @param piece The piece.
- * @param bytes The MIDI bytes of the head.
- * @param score The score of the bytes when the page built it already, or `null`.
- * @returns The piece for `LibraryHost.openPiece()`.
- */
 function libraryPiece(
   piece: PieceSummary,
   bytes: Uint8Array,
@@ -137,49 +113,29 @@ function libraryPiece(
   return { id, title, composer, sharedBy: null, bytes, score, owner: true, kind, text: null };
 }
 
-/**
- * Orders the pieces with the newest change first, as the list of the server (design 10.6).
- *
- * @param pieces The pieces.
- * @returns The ordered pieces.
- */
 function newestFirst(pieces: readonly PieceSummary[]): PieceSummary[] {
   return pieces.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-/**
- * Dispatches the session event of the page (design 12.6), which the agent tools follow.
- *
- * @param signedIn True while a user is signed in.
- */
+/** Dispatches the session event for the agent tools (design 12.6). */
 function tellSession(signedIn: boolean): void {
   const detail: SessionChange = { signedIn };
   document.dispatchEvent(new CustomEvent(SESSION_EVENT, { detail }));
 }
 
 /**
- * The library of the user and its controls (design 10.2). The panel lays them out on the page
- * "Create": a user with no session sees what Create does and "Sign in to start", and a user sees
- * the form "Make music with AI", "Upload a MIDI file", and the rows of the pieces. The account
- * button with its menu, or "Sign in", stands in the top nav. The panel also makes the list
- * "Discover", and gives it the sign-in and the stage. It reads the session when the chunk loads,
- * at the first show of a page (10.10).
+ * The library of the user, the account menu, and the "Discover" and "Create" pages (design 2.3,
+ * 10.2, 10.10).
  */
 export class LibraryPanel {
-  /** The page "Create" of the top nav, which holds the library (design 2.3). */
   readonly createPage: CreatePage;
-  /** The account button for the top nav, which shows while a user is signed in (design 2.3). */
   readonly account: HTMLButtonElement;
-  /** The list "Discover" of the community, which the page "Discover" holds (design 10.2). */
   readonly discover: DiscoverPanel;
-  /** The page "Discover" of the top nav, which holds {@link LibraryPanel.discover} (design 2.3). */
   readonly discoverPage: DiscoverPage;
   readonly #host: LibraryHost;
-  /** The load state, and the failure with its "Try again". */
   readonly #status: HTMLElement;
   readonly #statusText: HTMLElement;
   readonly #retry: HTMLButtonElement;
-  /** The button "Sign in to start" of the page "Create". */
   readonly #signInButton: HTMLButtonElement;
   readonly #avatar: HTMLElement;
   readonly #who: HTMLElement;
@@ -190,9 +146,7 @@ export class LibraryPanel {
   readonly #empty: HTMLElement;
   readonly #noMatch: HTMLElement;
   readonly #count: HTMLElement;
-  /** The status line of the library, for a line that the user reads after a sign-in. */
   readonly #statusLine = new StatusLine();
-  /** The row menu: "Share", "Rename", "Download", and "Delete" (design 10.2). */
   readonly #rowMenu: Menu;
   readonly #accountMenu: Menu;
   readonly #accountHead: HTMLElement;
@@ -202,49 +156,27 @@ export class LibraryPanel {
   readonly #shareDialog: ShareDialog;
   readonly #detailsDialog: DetailsDialog;
   readonly #reportDialog: ReportDialog;
-  /** The dialog "Public name", with its text field. */
   readonly #nameDialog: { readonly show: (opener: HTMLElement) => void };
   readonly #nameInput: HTMLInputElement;
   #signInDialog: SignInDialog | null = null;
-  /** The intent of the open sign-in dialog, which a sign-in at a provider keeps (10.2). */
   #signInIntent: SignInIntent = 'library';
-  /**
-   * The file of "Save to the library" while the sign-in dialog shows for it, or `null`. A
-   * sign-in at a provider keeps it in the session storage (design 10.2).
-   */
   #saveLater: { readonly file: File; readonly checked: CheckedFile | null } | null = null;
-  /** The action after a sign-in that does not leave the page, or `null`. */
   #afterSignIn: (() => void) | null = null;
-  /** True until the first load, which reads the kept intent of a sign-in at a provider. */
   #firstLoad = true;
   #state: PanelState = 'loading';
-  /** The list of the page that shows, or showed last: "discover" or "library" (on "Create"). */
   #view: 'discover' | 'library' = 'library';
   #config: ServerConfig | null = null;
   #user: MeUser | null = null;
   #pieces: PieceSummary[] = [];
-  /** The search text of the list, in lower case, or an empty text. */
   #query = '';
-  /** The row of each piece that shows, by its id. */
   readonly #rows = new Map<string, HTMLLIElement>();
-  /** The piece of the open row menu, or `null`. */
   #menuPiece: PieceSummary | null = null;
-  /** The row of the running upload, or `null`. */
   #uploading: HTMLLIElement | null = null;
-  /** The id of the piece on the stage, or `null`. */
   #current: string | null;
-  /** The end of the running load. */
   #loaded: Promise<void>;
-  /** The load of the chunk `editor`, or `null` before the first use and after a failure. */
   #screens: Promise<EditorScreens> | null = null;
-  /** The score editor after the load of the chunk `editor`, or `null` before it. */
   #editor: ScoreEditor | null = null;
 
-  /**
-   * Creates the panel and starts its load: the settings of the server and the user, then the list.
-   *
-   * @param host The parts of the app that the panel uses.
-   */
   constructor(host: LibraryHost) {
     this.#host = host;
     this.#current = host.currentId;
@@ -465,21 +397,11 @@ export class LibraryPanel {
     this.#loaded = this.#load();
   }
 
-  /**
-   * True while the score editor holds a changed draft (design 11.7). A tool of an agent that
-   * replaces the piece then gives `busy` (12.5).
-   */
+  /** True while the score editor holds a changed draft (design 11.7, 12.5). */
   get editing(): boolean {
     return this.#editor?.changed ?? false;
   }
 
-  /**
-   * Marks the row of the piece on the stage in the library and in "Discover", and gives it the
-   * level meter (design 10.2). A piece in both lists shows the meter in the list that the tab
-   * shows.
-   *
-   * @param id The id of the piece of a library on the stage, or `null`.
-   */
   showCurrent(id: string | null): void {
     this.#current = id;
     for (const [rowId, item] of this.#rows) {
@@ -493,12 +415,6 @@ export class LibraryPanel {
     this.discoverPage.show();
   }
 
-  /**
-   * Prepares a page at its show (design 2.3): "Discover" loads its list at the first show, and
-   * "Create" puts the form "Make music with AI" into its card for a user.
-   *
-   * @param view The list of the page: "discover" for "Discover", "library" for "Create".
-   */
   showView(view: 'discover' | 'library'): void {
     this.#view = view;
     if (view === 'discover') {
@@ -510,17 +426,7 @@ export class LibraryPanel {
     this.showCurrent(this.#current);
   }
 
-  /**
-   * Uploads the file of the device that played (design 10.2, "Save to the library"). A file above
-   * the upload limit gets its text at its row, before a sign-in, so that nobody signs in for a
-   * file that the library cannot keep. A user with no session gets the sign-in dialog first. A
-   * sign-in that does not leave the page then uploads the file. After the upload, the page
-   * "Create" shows the new row, so that the user sees the result.
-   *
-   * @param file The file.
-   * @param checked The bytes and the score of the file that plays now, or `null` to read the file.
-   * @param opener The control of the action, which gets the focus after a dialog.
-   */
+  /** Checks the size before a sign-in so that nobody signs in for a file above the limit (design 10.2). */
   saveFile(file: File, checked: CheckedFile | null, opener: HTMLElement): void {
     if (file.size > LIMITS.uploadBytes) {
       this.#host.showSaveError(LIBRARY_TEXTS.uploadTooLarge);
@@ -547,12 +453,6 @@ export class LibraryPanel {
       .catch(reportError);
   }
 
-  /**
-   * Uploads the file that the session storage kept through a sign-in at a provider (design
-   * 10.2), as "Save to the library" does after a sign-in that stays on the page.
-   *
-   * @param file The kept file.
-   */
   async #saveKept(file: File): Promise<void> {
     const id = await this.#upload(file, null);
     if (id !== null) {
@@ -561,12 +461,6 @@ export class LibraryPanel {
     }
   }
 
-  /**
-   * Opens the score editor for a piece of the user (design 11.7): "Edit" of a row of the library,
-   * and "Edit the score" of the sheet music. The chunk `editor` loads at the first use.
-   *
-   * @param id The id of the piece.
-   */
   editPiece(id: string): void {
     this.#loaded
       .then(() => {
@@ -580,12 +474,6 @@ export class LibraryPanel {
       .catch(reportError);
   }
 
-  /**
-   * Runs an action with the screens of the chunk `editor`, which loads at the first use (design
-   * 10.10). A failed load shows the message of a server failure, and the next use loads again.
-   *
-   * @param action The action.
-   */
   #withScreens(action: (screens: EditorScreens) => void): void {
     if (!this.#screens) {
       const context = this.#editorContext();
@@ -608,7 +496,6 @@ export class LibraryPanel {
     this.#screens.then(action).catch(() => undefined);
   }
 
-  /** Shows the page "Create", and gives the focus to the form "Make music with AI" of a user. */
   #showGenerate(): void {
     this.#host.pages.showPage('create');
     if (this.#state === 'signed-in') {
@@ -616,12 +503,6 @@ export class LibraryPanel {
     }
   }
 
-  /**
-   * Puts the form "Make music with AI" into its card on the page "Create" (design 2.3, 11.8). The
-   * chunk `editor` loads at the first call. The form then reads the AI facts.
-   *
-   * @param focus True to give the focus to the text field of the form.
-   */
   #loadForm(focus: boolean): void {
     this.#withScreens((screens) => {
       const { aiSlot } = this.createPage;
@@ -632,11 +513,6 @@ export class LibraryPanel {
     });
   }
 
-  /**
-   * Gives the chunk `editor` the parts of the panel that it uses (design 11.9).
-   *
-   * @returns The context.
-   */
   #editorContext(): EditorContext {
     return {
       host: this.#host,
@@ -672,12 +548,6 @@ export class LibraryPanel {
     };
   }
 
-  /**
-   * Opens the sign-in dialog for "Sign in" of the top nav (design 10.2), after the panel reads the
-   * session. A failed read tries again, and a second failure tells the user.
-   *
-   * @param opener The button, which gets the focus again when the dialog closes.
-   */
   openSignIn(opener: HTMLElement): void {
     if (this.#state === 'failed') {
       this.#loaded = this.#load();
@@ -693,15 +563,10 @@ export class LibraryPanel {
       .catch(reportError);
   }
 
-  /** Tells the user that the sign-in at a provider did not finish (design 10.2, 10.7). */
   showSignInError(): void {
     this.#host.showMessage(LIBRARY_TEXTS.signInFailed);
   }
 
-  /**
-   * Loads the settings of the server, the user, and the list of the user. The first load after
-   * the return from a provider also continues the action of the user (design 10.2).
-   */
   async #load(): Promise<void> {
     this.#show('loading');
     const loaded = await Promise.all([getConfig(), getMe()])
@@ -737,13 +602,6 @@ export class LibraryPanel {
     }
   }
 
-  /**
-   * Runs a request, and shows the text of its failure (design 10.2).
-   *
-   * @param request The request.
-   * @param fallback The text of a failure with no answer.
-   * @returns The result, or `null` after a failure.
-   */
   async #attempt<T>(request: Promise<T>, fallback: string): Promise<T | null> {
     return request.catch((error: Error) => {
       this.#fail(error, fallback);
@@ -751,11 +609,6 @@ export class LibraryPanel {
     });
   }
 
-  /**
-   * Shows a state of the panel.
-   *
-   * @param state The state.
-   */
   #show(state: PanelState): void {
     this.#state = state;
     const signedIn = state === 'signed-in';
@@ -784,16 +637,11 @@ export class LibraryPanel {
     }
   }
 
-  /** Empties the search field, so that a new or changed piece shows in the list. */
   #clearSearch(): void {
     this.#searchInput.value = '';
     this.#query = '';
   }
 
-  /**
-   * Writes the rows of the pieces again, with the row of a running upload at the top. A search
-   * text keeps only the pieces whose title or composer holds it.
-   */
   #renderRows(): void {
     const signedIn = this.#state === 'signed-in';
     const query = this.#query;
@@ -826,25 +674,10 @@ export class LibraryPanel {
     this.showCurrent(this.#current);
   }
 
-  /**
-   * Gives the menu button of the row of a piece.
-   *
-   * @param id The id of the piece.
-   * @returns The button, or `null` for a piece with no row.
-   */
   #moreButton(id: string): HTMLElement | null {
     return this.#rows.get(id)?.querySelector<HTMLElement>('.more') ?? null;
   }
 
-  /**
-   * Creates the row of a piece (design 10.2): the row button, which plays the piece, then "Edit"
-   * and the menu button. The row button shows the columns of the table of the page "Create": a
-   * round play mark, the title, the state, the length, and the date of the last change.
-   *
-   * @param piece The piece.
-   * @param now The time of now, for the date.
-   * @returns The list item.
-   */
   #createRow(piece: PieceSummary, now: Date): HTMLLIElement {
     const { tools } = this.#host;
     const item = createElement('li', 'library-row');
@@ -894,12 +727,6 @@ export class LibraryPanel {
     return item;
   }
 
-  /**
-   * Plays a piece: a click on its row (design 10.2). The bytes come from the server, and a click
-   * on the row of the piece that shows only plays it.
-   *
-   * @param piece The piece.
-   */
   async #play(piece: PieceSummary): Promise<void> {
     const host = this.#host;
     if (host.currentId === piece.id) {
@@ -913,13 +740,6 @@ export class LibraryPanel {
     await host.openPiece(libraryPiece(piece, bytes, null), true);
   }
 
-  /**
-   * Plays a piece of "Discover" (design 10.2): the piece and its bytes come in two requests at
-   * the same time, as for a link.
-   *
-   * @param piece The piece.
-   * @returns False if the piece is not public now.
-   */
   async #playShared(piece: DiscoverPiece): Promise<boolean> {
     const host = this.#host;
     if (host.currentId === piece.id) {
@@ -945,14 +765,6 @@ export class LibraryPanel {
     return true;
   }
 
-  /**
-   * Copies the link of a public piece, or opens the share sheet of a touch device (design 2.2),
-   * and shows the result in a status line.
-   *
-   * @param id The id of the piece.
-   * @param title The title of the piece.
-   * @param status The status line of the list of the action.
-   */
   #copyLink(id: string, title: string, status: StatusLine): void {
     const { tools } = this.#host;
     const touch = window.matchMedia('(pointer: coarse)').matches;
@@ -964,13 +776,6 @@ export class LibraryPanel {
       .catch(reportError);
   }
 
-  /**
-   * Opens the dialog "Report this music" for a piece of "Discover". A user with no session gets
-   * the sign-in dialog first.
-   *
-   * @param piece The piece.
-   * @param opener The menu button of the row.
-   */
   #askReport(piece: DiscoverPiece, opener: HTMLElement): void {
     this.#loaded
       .then(() => {
@@ -987,13 +792,6 @@ export class LibraryPanel {
       .catch(reportError);
   }
 
-  /**
-   * Sends a report (design 10.8).
-   *
-   * @param piece The piece.
-   * @param reason The reason.
-   * @returns True after the report.
-   */
   async #report(piece: ReportedPiece, reason: ReportReason): Promise<boolean> {
     const sent = reportPiece(piece.id, reason).then(() => true);
     if (!(await this.#attempt(sent, LIBRARY_TEXTS.serverFailed))) {
@@ -1003,15 +801,6 @@ export class LibraryPanel {
     return true;
   }
 
-  /**
-   * Uploads a file (design 10.2). The page checks the size and the file rules first, so that a bad
-   * file costs no upload. The row "Uploading {file name}" shows during the request. Then the
-   * piece plays, and its row is the current row.
-   *
-   * @param file The file.
-   * @param checked The bytes and the score of the file, or `null` to read the file.
-   * @returns The id of the new piece, or `null` when the file did not upload.
-   */
   async #upload(file: File, checked: CheckedFile | null): Promise<string | null> {
     const host = this.#host;
     if (this.#uploading) {
@@ -1057,12 +846,6 @@ export class LibraryPanel {
     return piece.id;
   }
 
-  /**
-   * Shows a piece that an agent added or changed (design 12.6): a new row, or the new state of its
-   * row. A signed-out panel shows no row.
-   *
-   * @param piece The piece.
-   */
   #showPiece(piece: PieceSummary): void {
     if (this.#state !== 'signed-in') {
       return;
@@ -1072,26 +855,12 @@ export class LibraryPanel {
     this.#renderRows();
   }
 
-  /**
-   * Replaces a piece of the list with its changed copy from the server. The list "Discover" can
-   * show the piece, so it loads again at its next show.
-   *
-   * @param piece The changed piece.
-   */
   #replace(piece: PieceSummary): void {
     this.#pieces = newestFirst(this.#pieces.map((p) => (p.id === piece.id ? piece : p)));
     this.discover.markStale();
     this.#renderRows();
   }
 
-  /**
-   * Saves the title and the composer of a piece: the dialog "Rename" (design 10.2).
-   *
-   * @param piece The piece.
-   * @param title The new title.
-   * @param composer The new composer, or an empty text.
-   * @returns True after the save.
-   */
   async #saveDetails(piece: PieceSummary, title: string, composer: string): Promise<boolean> {
     if (title === piece.title && composer === piece.composer) {
       return true;
@@ -1108,7 +877,6 @@ export class LibraryPanel {
     return true;
   }
 
-  /** Downloads the MIDI file of the piece of the row menu. The server names the file. */
   #download(): void {
     const piece = this.#menuPiece;
     if (!piece) {
@@ -1120,7 +888,6 @@ export class LibraryPanel {
     link.click();
   }
 
-  /** Asks, then deletes the piece of the row menu with each version. */
   async #delete(): Promise<void> {
     const piece = this.#menuPiece;
     const opener = piece ? this.#moreButton(piece.id) : null;
@@ -1145,7 +912,6 @@ export class LibraryPanel {
     (row ?? this.#uploadButton).focus();
   }
 
-  /** Opens the dialog "Share" for the piece of the row menu. */
   #share(): void {
     const piece = this.#menuPiece;
     const opener = piece ? this.#moreButton(piece.id) : null;
@@ -1154,13 +920,6 @@ export class LibraryPanel {
     }
   }
 
-  /**
-   * Changes the visibility of a piece, or its place in "Discover" (design 10.2).
-   *
-   * @param piece The piece.
-   * @param update The changed fields.
-   * @returns The changed piece, or `null` after a failure.
-   */
   async #update(piece: PieceSummary, update: PieceUpdate): Promise<PieceSummary | null> {
     const changed = await this.#attempt(updatePiece(piece.id, update), LIBRARY_TEXTS.serverFailed);
     if (changed) {
@@ -1169,13 +928,6 @@ export class LibraryPanel {
     return changed;
   }
 
-  /**
-   * Makes the share image of a piece from the current view of the stage, and stores it (design
-   * 10.4). A piece that the stage does not show opens on the stage first, with no play.
-   *
-   * @param piece The piece.
-   * @returns The image, or `null` after a failure.
-   */
   async #makeImage(piece: PieceSummary): Promise<Blob | null> {
     const host = this.#host;
     if (host.currentId !== piece.id) {
@@ -1197,12 +949,6 @@ export class LibraryPanel {
     return image;
   }
 
-  /**
-   * Saves the public name of the user (design 10.2).
-   *
-   * @param name The name, or `null` for none.
-   * @returns True after a save. False for the same name and after a failure.
-   */
   async #saveName(name: string | null): Promise<boolean> {
     if (name === (this.#user?.publicName ?? null)) {
       return false;
@@ -1216,15 +962,6 @@ export class LibraryPanel {
     return true;
   }
 
-  /**
-   * Opens the sign-in dialog. The dialog needs the settings of the server, so it is made at the
-   * first use.
-   *
-   * @param opener The control that opens it.
-   * @param intent What the user wanted to do. The dialog tells it, and the return from a provider
-   *   continues it.
-   * @param then The action after a sign-in that does not leave the page, or `null`.
-   */
   #openSignIn(opener: HTMLElement, intent: SignInIntent, then: (() => void) | null): void {
     const config = this.#config;
     if (!config) {
@@ -1251,12 +988,6 @@ export class LibraryPanel {
     );
   }
 
-  /**
-   * Sends the browser to a provider (design 10.7). The session storage keeps the intent of the
-   * user for the return, and the file of "Save to the library".
-   *
-   * @param provider The provider.
-   */
   async #signInAt(provider: AuthProvider): Promise<void> {
     keepIntent(this.#signInIntent);
     const later = this.#saveLater;
@@ -1276,11 +1007,6 @@ export class LibraryPanel {
     });
   }
 
-  /**
-   * Signs in a dev user, loads the library, and continues the action of the user (design 10.7).
-   *
-   * @param user The dev user.
-   */
   async #devSignIn(user: DevUser): Promise<void> {
     const done = devSignIn(user).then(() => true);
     if (!(await this.#attempt(done, LIBRARY_TEXTS.serverFailed))) {
@@ -1302,7 +1028,6 @@ export class LibraryPanel {
     }
   }
 
-  /** Ends the session, and shows the signed-out library. */
   async #signOut(): Promise<void> {
     const done = signOut().then(() => true);
     if (!(await this.#attempt(done, LIBRARY_TEXTS.serverFailed))) {
@@ -1312,11 +1037,6 @@ export class LibraryPanel {
     this.#signInButton.focus();
   }
 
-  /**
-   * Asks, then deletes the account with each piece (design 10.2, 10.9).
-   *
-   * @param opener The account button.
-   */
   async #deleteAccount(opener: HTMLElement): Promise<void> {
     if (!(await this.#deleteAccountDialog.ask(LIBRARY_TEXTS.deleteAccountText, opener))) {
       return;
@@ -1334,7 +1054,6 @@ export class LibraryPanel {
     this.#signInButton.focus();
   }
 
-  /** Forgets the user and the pieces, and shows the signed-out library. */
   #endSession(): void {
     this.#user = null;
     this.#pieces = [];
@@ -1345,13 +1064,6 @@ export class LibraryPanel {
     tellSession(false);
   }
 
-  /**
-   * Shows the text of a failed request (design 10.2): an ended session shows the signed-out
-   * library, and each other code has its text.
-   *
-   * @param error The error.
-   * @param fallback The text of a failure with no answer.
-   */
   #fail(error: Error, fallback: string): void {
     if (!(error instanceof ApiFailure)) {
       console.error(error);

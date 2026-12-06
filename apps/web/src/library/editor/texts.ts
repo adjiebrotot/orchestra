@@ -77,18 +77,12 @@ export const EDITOR_TEXTS = {
   badKey: 'A key has 8 to 500 characters with no space.',
 } as const;
 
-/** One idea of an AI dialog: the text of its button, and the text that it writes. */
 interface AiIdea {
-  /** The text of the button. */
   readonly label: string;
-  /** The description that the button writes into the text field. */
   readonly prompt: string;
 }
 
-/**
- * The ideas of the dialog "Make music with AI" (design 11.8). Each one names instruments of
- * `PROMPT_INSTRUMENTS`, and the first is the example of the text field.
- */
+/** Each idea names instruments of `PROMPT_INSTRUMENTS` (design 11.8). */
 export const AI_IDEAS: readonly AiIdea[] = [
   { label: 'Happy waltz', prompt: EDITOR_TEXTS.example },
   { label: 'Sad piano', prompt: 'A slow, sad piece for piano and cello' },
@@ -96,11 +90,8 @@ export const AI_IDEAS: readonly AiIdea[] = [
   { label: 'Lullaby', prompt: 'A calm lullaby for harp, flute, and violins' },
 ];
 
-/** The name and the help line of one length of the dialog "Make music with AI". */
 interface LengthText {
-  /** The text of the button. */
   readonly label: string;
-  /** The line below the buttons, with the bars and the time at a moderate tempo. */
   readonly help: string;
 }
 
@@ -155,56 +146,23 @@ const ORIGIN_TEXTS: Readonly<Record<RevisionInfo['origin'], string>> = {
   restore: 'Restored',
 };
 
-/**
- * Gives the text of a bar range, such as "Bars 5 to 8".
- *
- * @param first The first bar, from 1.
- * @param last The last bar, from 1.
- * @returns The text.
- */
 export function barsText(first: number, last: number): string {
   return `Bars ${first} to ${last}`;
 }
 
-/**
- * Gives the count line of the problems (design 11.7).
- *
- * @param count The number of problems.
- * @returns The text, such as "3 problems".
- */
 export function problemsText(count: number): string {
   return count === 1 ? '1 problem' : `${count} problems`;
 }
 
-/**
- * Gives the head of one revision in the versions list: "Version {n} · {MIDI file or Score} ·
- * {origin}" (design 11.7).
- *
- * @param revision The revision.
- * @returns The text.
- */
 export function versionText(revision: RevisionInfo): string {
   const kind = revision.kind === 'midi' ? 'MIDI file' : 'Score';
   return `Version ${revision.number} · ${kind} · ${ORIGIN_TEXTS[revision.origin]}`;
 }
 
-/**
- * Gives the line of a restored revision (design 11.5).
- *
- * @param parent The number of the restored revision.
- * @returns The text.
- */
 export function restoredText(parent: number): string {
   return `Restored from version ${parent}`;
 }
 
-/**
- * Gives the progress line of a status event of an AI request (design 11.8).
- *
- * @param event The status event.
- * @param calls The largest number of calls of one request.
- * @returns The text.
- */
 export function progressText(event: Extract<AiEvent, { type: 'status' }>, calls: number): string {
   switch (event.phase) {
     case 'write':
@@ -216,13 +174,6 @@ export function progressText(event: Extract<AiEvent, { type: 'status' }>, calls:
   }
 }
 
-/**
- * Gives the key line of the AI screens (design 11.8).
- *
- * @param provider The service of the key of the user, or `null` with no key.
- * @param freeLeft The free requests that remain today, or `null` with no key of the server.
- * @returns The text.
- */
 export function keyLineText(provider: AiProvider | null, freeLeft: number | null): string {
   if (provider) {
     return `Uses your key of ${PROVIDER_NAMES[provider]}.`;
@@ -233,12 +184,6 @@ export function keyLineText(provider: AiProvider | null, freeLeft: number | null
   return freeLeft > 0 ? `Free requests left today: ${freeLeft}.` : EDITOR_TEXTS.freeUsed;
 }
 
-/**
- * Gives the state of one service in the dialog "AI keys" (design 11.8).
- *
- * @param last4 The last four characters of the stored key, or `null` with none.
- * @returns The text.
- */
 export function keyStateText(last4: string | null): string {
   return last4 === null ? EDITOR_TEXTS.noKey : `Key ends with ${last4}`;
 }

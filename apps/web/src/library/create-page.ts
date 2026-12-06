@@ -2,45 +2,26 @@ import { createElement } from '../ui/dom.ts';
 import type { LibraryHost } from './host.ts';
 import { LIBRARY_TEXTS, PAGE_TEXTS } from './texts.ts';
 
-/** The images of the page, below the base path of the site (design 2.3). */
 const IMAGES = {
   intro: 'pages/fox-red.webp',
   ai: 'pages/brass.webp',
   steps: ['pages/cat.webp', 'pages/orchestra-wide.webp', 'pages/brass.webp'],
 } as const;
 
-/** The parts of the library panel that the page "Create" lays out (design 2.3, 10.2). */
 export interface CreateParts {
-  /** The line of the load and of a failed load, with "Try again". */
   readonly status: HTMLElement;
-  /** The button "Sign in to start" of the signed-out page. */
   readonly signIn: HTMLButtonElement;
-  /** The button "Upload a MIDI file" with its help line, and its hidden file input. */
   readonly upload: readonly [HTMLButtonElement, HTMLInputElement];
-  /** The search field of the library. */
   readonly search: HTMLElement;
-  /** The rows of the library. */
   readonly list: HTMLUListElement;
-  /** The text of an empty library. */
   readonly empty: HTMLElement;
-  /** The line that tells that no piece has the search text. */
   readonly noMatch: HTMLElement;
-  /** The status line of the actions of the rows. */
   readonly statusLine: HTMLElement;
-  /** The count of the pieces, for example "6 of 100". */
   readonly count: HTMLElement;
 }
 
-/** A view of the page: the load, the signed-out page, or the page of a user. */
 export type CreateView = 'status' | 'signed-out' | 'signed-in';
 
-/**
- * Creates an image of the page that loads only when it comes near the view.
- *
- * @param src The URL of the image.
- * @param alt The text of the image.
- * @returns The image.
- */
 function createImage(src: string, alt: string): HTMLImageElement {
   const image = createElement('img', '');
   image.src = src;
@@ -50,32 +31,14 @@ function createImage(src: string, alt: string): HTMLImageElement {
   return image;
 }
 
-/**
- * The page "Create" of the top nav (design 2.3, 10.2, 11.8). A user with no session sees what
- * Create does, "Sign in to start", and the three steps of "How it works". A user sees the heading,
- * the card "Make music with AI" with a render of the brass, the button "Upload a MIDI file", and
- * "Your library" with its count, its search field, and its rows. The library panel gives the
- * controls, and the form of the AI comes into {@link CreatePage.aiSlot} when the chunk `editor`
- * loads.
- */
+/** The page "Create" of the top nav (design 2.3, 10.2, 11.8). */
 export class CreatePage {
-  /** The content of the page, for the element `main` of the page. */
   readonly element: HTMLElement;
-  /** The place of the form "Make music with AI" in its card. */
   readonly aiSlot = createElement('div', 'ai-slot');
-  /** The line of the load and of a failed load, from the library panel. */
   readonly #status: HTMLElement;
-  /** The view of a user with no session: the intro and "How it works". */
   readonly #signedOut: HTMLElement;
-  /** The view of a user: the heading, the AI card, the upload, and "Your library". */
   readonly #signedIn: HTMLElement;
 
-  /**
-   * Creates the page.
-   *
-   * @param host The parts of the app that the library uses.
-   * @param parts The controls of the library panel.
-   */
   constructor(host: LibraryHost, parts: CreateParts) {
     this.element = createElement('div', 'page-body create-page');
     this.#status = parts.status;
@@ -127,25 +90,12 @@ export class CreatePage {
     this.show('status');
   }
 
-  /**
-   * Shows a view of the page.
-   *
-   * @param view The view.
-   */
   show(view: CreateView): void {
     this.#status.hidden = view !== 'status';
     this.#signedOut.hidden = view !== 'signed-out';
     this.#signedIn.hidden = view !== 'signed-in';
   }
 
-  /**
-   * Creates the page of a user with no session: the intro with "Sign in to start" and a render of
-   * the strings, then the three steps of "How it works", each with a render.
-   *
-   * @param host The parts of the app that the library uses.
-   * @param signIn The button "Sign in to start" of the library panel.
-   * @returns The view.
-   */
   #createSignedOut(host: LibraryHost, signIn: HTMLButtonElement): HTMLElement {
     const { base } = host.pages;
     const heading = createElement('h1', 'hero-title', PAGE_TEXTS.createHeading);

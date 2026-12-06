@@ -131,22 +131,10 @@ export const PAGE_TEXTS = {
   ],
 } as const;
 
-/**
- * Gives the name of the button "Edit" of a row of the library (design 10.2).
- *
- * @param title The title of the piece.
- * @returns For example "Edit Morning".
- */
 export function editText(title: string): string {
   return `Edit ${title}`;
 }
 
-/**
- * Gives the count of the classics (design 2.3).
- *
- * @param count The number of pieces.
- * @returns For example "18 pieces".
- */
 export function pieceCountText(count: number): string {
   return count === 1 ? '1 piece' : `${count} pieces`;
 }
@@ -175,105 +163,48 @@ export const REPORT_TEXTS: Readonly<Record<ReportReason, string>> = {
   other: 'It has a different problem',
 };
 
-/**
- * Gives the text of the dialog "Delete" (design 10.2).
- *
- * @param title The title of the piece.
- * @returns The question.
- */
 export function deleteText(title: string): string {
   return `Delete "${title}" and all its versions? You cannot undo this.`;
 }
 
-/**
- * Gives the status line of the library after the AI made a piece (design 11.8).
- *
- * @param title The title of the new piece.
- * @returns The text.
- */
 export function aiMadeText(title: string): string {
   return `The AI made "${title}". It plays now.`;
 }
 
-/**
- * Gives the name of the row during an upload (design 10.2).
- *
- * @param fileName The name of the file.
- * @returns The text.
- */
 export function uploadingText(fileName: string): string {
   return `Uploading ${fileName}`;
 }
 
-/**
- * Gives the name of the menu button of a row (design 10.2).
- *
- * @param title The title of the piece.
- * @returns The text.
- */
 export function moreText(title: string): string {
   return `More actions for ${title}`;
 }
 
-/**
- * Gives the name of the account button (design 10.2).
- *
- * @param name The name of the user.
- * @returns The text.
- */
 export function accountText(name: string): string {
   return `${LIBRARY_TEXTS.account}: ${name}`;
 }
 
-/**
- * Gives the line of a search with no result (design 10.2).
- *
- * @param query The search text.
- * @returns The text.
- */
 export function noMatchText(query: string): string {
   return `No music matches "${query}".`;
 }
 
-/**
- * Gives the count line below the list of the library (design 10.2).
- *
- * @param count The number of pieces.
- * @param limit The largest number of pieces.
- * @returns The text, such as "3 of 100".
- */
 export function countText(count: number, limit: number): string {
   return `${count} of ${limit}`;
 }
 
-/**
- * Gives the question of the dialog "Report this music" (design 10.2).
- *
- * @param title The title of the piece.
- * @returns The text.
- */
 export function reportText(title: string): string {
   return `What is wrong with "${title}"?`;
 }
 
-/** One day, in milliseconds. */
+/** In milliseconds. */
 const DAY_MS = 86_400_000;
 
-/** The date of a row for a change of 7 or more days before. */
 const ROW_DATE = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
 });
 
-/**
- * Gives the date of the last change of a piece for its row (design 10.2): "Today", "Yesterday",
- * "{n} days ago" to 6 days, and then the date.
- *
- * @param time The time of the change, in ISO 8601.
- * @param now The time of now.
- * @returns The text.
- */
+/** Formats an ISO 8601 change time for a library row (design 10.2). */
 export function changedText(time: string, now: Date): string {
   const changed = new Date(time);
   const startOfDay = (date: Date): number =>
@@ -288,14 +219,6 @@ export function changedText(time: string, now: Date): string {
   return days < 7 ? `${days} days ago` : ROW_DATE.format(changed);
 }
 
-/**
- * Gives the second line of a row of "Discover" (design 10.2): "{composer} · Shared by {public
- * name}", or one of the two parts, as the second title line of a link (`sharedLine()`).
- *
- * @param composer The composer, or an empty text.
- * @param sharedBy The public name of the owner, or `null`.
- * @returns The line, or an empty text.
- */
 export function sharedText(composer: string, sharedBy: string | null): string {
   const shared = sharedBy ? `Shared by ${sharedBy}` : '';
   return composer && shared ? `${composer} · ${shared}` : composer || shared;

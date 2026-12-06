@@ -24,50 +24,29 @@ import {
   progressText,
 } from './texts.ts';
 
-/** The bar count of a new piece before a choice (design 11.8). */
 const DEFAULT_BARS: AiBarCount = 16;
 
-/** The characters of a key: 8 to 500 printable ASCII characters with no space (design 11.8). */
+/** 8 to 500 printable ASCII characters with no space (design 11.8). */
 const KEY_PATTERN = /^[\x21-\x7e]{8,500}$/u;
 
-/**
- * Gives the service of the key of the user that a request uses: the first stored key (design
- * 11.8). The server uses the other key of the user when this one is missing.
- *
- * @param state The AI facts.
- * @returns The service, or `null` with no key of the user.
- */
+/** Returns the first stored key provider; the server uses the other key when this one is missing (design 11.8). */
 export function userProvider(state: AiState): AiProvider | null {
   return state.keys[0]?.provider ?? null;
 }
 
-/** The key line of the AI screens: the text, and the link that opens the dialog "AI keys". */
 export interface KeyLine {
   readonly element: HTMLParagraphElement;
   readonly text: HTMLSpanElement;
   readonly link: HTMLButtonElement;
 }
 
-/** The progress box of a run of the AI: its bar, the fill of the bar, and its text. */
 interface RunProgress {
-  /** The box, with the role `status`. It starts hidden. */
   readonly element: HTMLElement;
-  /** The bar. Its class `known` shows a known share. */
   readonly bar: HTMLElement;
-  /** The fill of the bar. Its width gives the known share. */
   readonly fill: HTMLElement;
-  /** The text beside the button "Stop". */
   readonly text: HTMLElement;
 }
 
-/**
- * Creates the progress box of a run of the AI (design 11.8): a bar, then a row with the text and
- * the button "Stop", then the hint, if one is given.
- *
- * @param onStop Stops the run.
- * @param hint The hint under the row, or `null` for none.
- * @returns The box and its parts.
- */
 export function createRunProgress(onStop: () => void, hint: string | null): RunProgress {
   const element = createElement('div', 'progress');
   element.setAttribute('role', 'status');
@@ -88,12 +67,6 @@ export function createRunProgress(onStop: () => void, hint: string | null): RunP
   return { element, bar, fill, text };
 }
 
-/**
- * Creates the key line with the link to the dialog "AI keys" (design 11.8).
- *
- * @param context The parts of the library panel.
- * @returns The line, its text part, and its link.
- */
 export function createKeyLine(context: EditorContext): KeyLine {
   const element = createElement('p', 'hint key-line');
   const text = createElement('span', '');
@@ -107,26 +80,12 @@ export function createKeyLine(context: EditorContext): KeyLine {
   return { element, text, link };
 }
 
-/**
- * Shows the AI facts in a key line (design 11.8): the key of the user, the free requests of the
- * key of the server, or the need of a key. With no key of the user, the link says "Use your own
- * key", so that the user knows what the dialog "AI keys" is for.
- *
- * @param line The key line.
- * @param state The AI facts.
- */
 export function showKeyLine(line: KeyLine, state: AiState): void {
   const provider = userProvider(state);
   setText(line.text, keyLineText(provider, state.config.ai.serverKey ? state.freeLeft : null));
   setText(line.link, provider ? EDITOR_TEXTS.keysHeading : EDITOR_TEXTS.ownKey);
 }
 
-/**
- * Gives the text of a request that the server refused before its stream (design 11.8).
- *
- * @param error The error.
- * @returns The text.
- */
 export function refusalText(error: Error): string {
   if (!(error instanceof ApiFailure)) {
     return LIBRARY_TEXTS.serverFailed;
@@ -145,14 +104,8 @@ export function refusalText(error: Error): string {
   }
 }
 
-/**
- * The form "Make music with AI" on the page "Create" (design 2.3, 11.8): the description with its
- * ideas, the length, the model with a key of the user, the key line, and "Make music". During the
- * run, the fields are off, and the progress with "Stop" takes the place of the button. At the end,
- * the description clears, and the new piece plays.
- */
+/** The form "Make music with AI" on the page "Create" (design 2.3, 11.8). */
 export class GenerateForm {
-  /** The form, with its heading, for the card of the page. */
   readonly element: HTMLElement;
   readonly #context: EditorContext;
   readonly #prompt: HTMLTextAreaElement;
@@ -168,18 +121,10 @@ export class GenerateForm {
   readonly #progressFill: HTMLElement;
   readonly #progressText: HTMLElement;
   readonly #error: HTMLElement;
-  /** The selected length, in bars. */
   #bars: AiBarCount = DEFAULT_BARS;
-  /** The AI facts of the last show. */
   #state: AiState | null = null;
-  /** The control of the running request, or `null`. */
   #run: AbortController | null = null;
 
-  /**
-   * Creates the form.
-   *
-   * @param context The parts of the library panel.
-   */
   constructor(context: EditorContext) {
     this.#context = context;
     const promptField = createElement('div', 'field');
@@ -287,12 +232,6 @@ export class GenerateForm {
     this.#showLength(DEFAULT_BARS);
   }
 
-  /**
-   * Reads the AI facts for the key line and the models, and can give the focus to the text field.
-   * The description and the length of the last use stay.
-   *
-   * @param focus True to give the focus to the text field.
-   */
   show(focus: boolean): void {
     this.#error.hidden = true;
     if (focus) {
@@ -308,11 +247,6 @@ export class GenerateForm {
       });
   }
 
-  /**
-   * Selects a length, and shows its help line.
-   *
-   * @param bars The length, in bars.
-   */
   #showLength(bars: AiBarCount): void {
     this.#bars = bars;
     for (const [count, button] of this.#lengths) {
@@ -321,11 +255,6 @@ export class GenerateForm {
     setText(this.#lengthHelp, LENGTH_TEXTS[bars].help);
   }
 
-  /**
-   * Shows the key line, and the model choice with a key of the user.
-   *
-   * @param state The AI facts.
-   */
   #showState(state: AiState): void {
     this.#state = state;
     showKeyLine(this.#keyLine, state);
@@ -341,21 +270,11 @@ export class GenerateForm {
     }
   }
 
-  /**
-   * Shows a failure in the dialog.
-   *
-   * @param text The text.
-   */
   #showError(text: string): void {
     setText(this.#error, text);
     this.#error.hidden = false;
   }
 
-  /**
-   * Turns the fields off during a run, and shows the progress in place of "Make music".
-   *
-   * @param running True during a run.
-   */
   #showRunning(running: boolean): void {
     this.#prompt.disabled = running;
     this.#model.disabled = running;
@@ -366,12 +285,6 @@ export class GenerateForm {
     this.#progress.hidden = !running;
   }
 
-  /**
-   * Shows one status event of the run: its text, and the part of the bars that the AI wrote. The
-   * bar moves with no known part while the AI corrects problems.
-   *
-   * @param event The status event.
-   */
   #showProgress(event: Extract<AiEvent, { type: 'status' }>): void {
     setText(this.#progressText, progressText(event, AI_LIMITS.calls));
     const known = event.phase !== 'repair';
@@ -380,7 +293,6 @@ export class GenerateForm {
     this.#progressFill.style.width = known ? `${Math.round(share * 100)}%` : '';
   }
 
-  /** Sends the request, shows its progress, and plays the new piece (design 11.8). */
   async #make(): Promise<void> {
     if (this.#run) {
       return;
@@ -441,29 +353,19 @@ export class GenerateForm {
   }
 }
 
-/** The controls of one service in the dialog "AI keys". */
 interface KeyRow {
   readonly state: HTMLElement;
   readonly input: HTMLInputElement;
   readonly remove: HTMLButtonElement;
 }
 
-/**
- * The dialog "AI keys" (design 11.8): one row for each service with the state of its key, a
- * password field, "Save", "Remove", and the link "Get a key". The page never gets a stored key
- * back: it shows only the last four characters.
- */
+/** The dialog "AI keys" (design 11.8). */
 export class KeysDialog {
   readonly #context: EditorContext;
   readonly #dialog: ModalDialog;
   readonly #rows: ReadonlyMap<AiProvider, KeyRow>;
   readonly #status: HTMLElement;
 
-  /**
-   * Creates the closed dialog.
-   *
-   * @param context The parts of the library panel.
-   */
   constructor(context: EditorContext) {
     this.#context = context;
     const rows = new Map<AiProvider, KeyRow>();
@@ -522,18 +424,12 @@ export class KeysDialog {
     document.body.append(this.#dialog.element);
   }
 
-  /**
-   * Opens the dialog, and reads the stored keys.
-   *
-   * @param opener The control that opens it.
-   */
   show(opener: HTMLElement): void {
     setText(this.#status, '');
     this.#dialog.show(opener);
     this.#load().catch(reportError);
   }
 
-  /** Reads the stored keys and shows the state of each service. */
   async #load(): Promise<void> {
     try {
       const keys = await listKeys();
@@ -548,11 +444,6 @@ export class KeysDialog {
     }
   }
 
-  /**
-   * Stores the key of the field of a service.
-   *
-   * @param provider The service.
-   */
   async #save(provider: AiProvider): Promise<void> {
     const row = this.#rows.get(provider);
     const key = row?.input.value.trim() ?? '';
@@ -575,11 +466,6 @@ export class KeysDialog {
     await this.#load();
   }
 
-  /**
-   * Removes the key of a service.
-   *
-   * @param provider The service.
-   */
   async #remove(provider: AiProvider): Promise<void> {
     try {
       await deleteKey(provider);
@@ -591,11 +477,6 @@ export class KeysDialog {
     await this.#load();
   }
 
-  /**
-   * Shows the text of a failed request.
-   *
-   * @param error The error.
-   */
   #fail(error: Error): void {
     if (error instanceof ApiFailure && error.code === 'signed-out') {
       this.#dialog.close();

@@ -60,23 +60,18 @@ import {
   versionText,
 } from './texts.ts';
 
-/** The tabs of the editor. "AI" shows only on a phone (design 11.7). */
+/** "AI" shows only on a phone (design 11.7). */
 type EditorTab = 'notes' | 'text' | 'versions' | 'ai';
 
-/** One tool of the notes (design 11.7). */
 interface Tool {
-  /** The name of the tool. */
   readonly label: string;
   /** The value of `aria-keyshortcuts`. */
   readonly keys: string;
-  /** The key that the button shows, or '' for none. */
   readonly kbd: string;
-  /** The sign that the button shows in place of its name, or '' for the name. */
   readonly sign: string;
   readonly action: EditAction;
 }
 
-/** The groups of the tools, in the order of the toolbar (design 11.7). */
 const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   [
     { label: 'Pitch up', keys: 'ArrowUp', kbd: '↑', sign: '', action: { kind: 'step', steps: 1 } },
@@ -120,28 +115,19 @@ const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   ],
 ];
 
-/** The letters of the note names, which set the pitch of the selection (design 11.7). */
 const NOTE_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 
-/** The format of the day of a version, as in the prototype: "16 November 2026". */
 const DAY_FORMAT = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 });
 
-/** The format of the time of a version, as in the prototype: "10:42". */
 const TIME_FORMAT = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-/** The largest distance of a click from a drawn element that still selects it, in CSS pixels. */
+/** In CSS pixels. */
 const CLICK_REACH = 28;
 
-/**
- * Gives the action of a key on the drawn page (design 11.7).
- *
- * @param event The key event.
- * @returns The action, or `null` for a key with no action.
- */
 function keyEdit(event: KeyboardEvent): EditAction | null {
   const { key, shiftKey } = event;
   switch (key) {
@@ -176,14 +162,6 @@ function keyEdit(event: KeyboardEvent): EditAction | null {
   }
 }
 
-/**
- * Gives the place of the text of a page: the header and the first system on page 1, and the
- * system alone on each other page (design 11.7).
- *
- * @param systems The systems of the text.
- * @param page The page.
- * @returns The start and the end of the part, or `null` for no system.
- */
 function pageRange(
   systems: readonly ScoreSystem[],
   page: number,
@@ -195,38 +173,27 @@ function pageRange(
   return [page === 0 ? 0 : system.start, system.end];
 }
 
-/** One radio button of the scope of the AI: its label, its input, and the text of the label. */
 interface RadioParts {
   readonly label: HTMLLabelElement;
   readonly input: HTMLInputElement;
   readonly text: HTMLSpanElement;
 }
 
-/** The bars of a page: the first and the last bar, from 1, and the bar count of the piece. */
+/** `first` and `last` start at 1. */
 interface PageBars {
   readonly first: number;
   readonly last: number;
   readonly count: number;
 }
 
-/** The drawn page of the tab "Notes". */
 interface DrawnEditorPage {
-  /** The text, the page, and the width: a change of one draws the page again. */
   readonly key: string;
   readonly text: PageText;
-  /** The drawn elements by their place in the score text. */
   readonly elements: ReadonlyMap<number, DrawnElement>;
 }
 
-/**
- * The score editor (design 11.7): a panel over the stage for a piece that the user owns. It
- * holds a draft with undo steps, draws one page with abcjs, changes a selected note with the
- * tools and the keys, shows the lines of the page with the problems of the checks, lists the
- * versions, and changes the draft with an AI model. The bar stays, so the user plays each change
- * before a save.
- */
+/** The score editor panel over the stage (design 11.7). */
 export class ScoreEditor {
-  /** The panel, a child of the body. */
   readonly element: HTMLElement;
   readonly #context: EditorContext;
   readonly #title: HTMLElement;
@@ -267,38 +234,24 @@ export class ScoreEditor {
   readonly #keyLine: KeyLine;
   readonly #discardDialog: ConfirmDialog;
   readonly #deleteDialog: ConfirmDialog;
-  /** The piece of the editor, or `null` while it is closed. */
   #piece: PieceSummary | null = null;
-  /** The number of the head that the editor loaded: the parent of a save. */
   #head = 0;
-  /** True while the draft comes from a revision of the kind `midi` with no save since (11.5). */
   #fromMidi = false;
   #state: EditorState | null = null;
-  /** The text of the last save or load. */
   #savedText = '';
-  /** True while a save waits for the server. A second save then does nothing. */
   #saving = false;
-  /** The score text of the bytes on the stage, or `null` for bytes of no draft. */
   #stageText: string | null = null;
-  /** The checks of the draft, for its text. */
   #check: { readonly text: string; readonly result: ScoreCheck } | null = null;
   #tab: EditorTab = 'notes';
   #pageIndex = 0;
   #drawn: DrawnEditorPage | null = null;
-  /** The width of the drawn page, in CSS pixels, from a `ResizeObserver`. */
+  /** In CSS pixels. */
   #width = 0;
-  /** The timer of a change in the tab "Text", or 0. */
   #textTimer = 0;
-  /** The control of the running AI request, or `null`. */
   #run: AbortController | null = null;
-  /** The ticket of the last open: a later open replaces an earlier load. */
+  /** A later open replaces an earlier load. */
   #ticket = 0;
 
-  /**
-   * Creates the hidden editor, and adds it to the body.
-   *
-   * @param context The parts of the library panel.
-   */
   constructor(context: EditorContext) {
     this.#context = context;
     const { tools } = context.host;
@@ -522,23 +475,15 @@ export class ScoreEditor {
     document.body.append(this.element, this.#discardDialog.element, this.#deleteDialog.element);
   }
 
-  /** True while the editor shows. */
   get open(): boolean {
     return !this.element.hidden;
   }
 
-  /** True while the editor shows a draft that differs from its saved text (design 12.5). */
+  /** True while the editor shows an unsaved draft (design 12.5). */
   get changed(): boolean {
     return this.open && (this.#state?.changed ?? false);
   }
 
-  /**
-   * Opens the editor for a piece of the user (design 11.7). The piece shows on the stage first,
-   * so that the user can play it. The draft is the score text of the head, or the text of
-   * `transcribe()` for a head of the kind `midi`.
-   *
-   * @param piece The piece.
-   */
   async edit(piece: PieceSummary): Promise<void> {
     if (this.#piece?.id === piece.id && this.open) {
       return;
@@ -576,12 +521,6 @@ export class ScoreEditor {
     this.#page.focus();
   }
 
-  /**
-   * Closes the editor. A changed draft asks first, and the stage then gets the sound of the head
-   * again.
-   *
-   * @returns True if the editor closed.
-   */
   async close(): Promise<boolean> {
     if (!(await this.#discardChanges(this.element))) {
       return false;
@@ -594,13 +533,6 @@ export class ScoreEditor {
     return true;
   }
 
-  /**
-   * Gives a changed draft a dialog before it goes, and gives the stage the sound of the head
-   * again when it plays a draft.
-   *
-   * @param opener The control that gets the focus after the dialog.
-   * @returns True if the draft can go.
-   */
   async #discardChanges(opener: HTMLElement): Promise<boolean> {
     const state = this.#state;
     const piece = this.#piece;
@@ -620,12 +552,6 @@ export class ScoreEditor {
     return true;
   }
 
-  /**
-   * Loads the head of a piece: its number, its kind, and its score text.
-   *
-   * @param id The id.
-   * @returns The head, or `null` for music that the score cannot hold.
-   */
   async #loadHead(
     id: string,
   ): Promise<{ readonly revision: number; readonly midi: boolean; readonly text: string } | null> {
@@ -641,11 +567,6 @@ export class ScoreEditor {
     return { revision: score.revision, midi: score.kind === 'midi', text };
   }
 
-  /**
-   * Starts a new draft from a loaded head.
-   *
-   * @param head The head.
-   */
   #start(head: { readonly revision: number; readonly midi: boolean; readonly text: string }): void {
     this.#head = head.revision;
     this.#fromMidi = head.midi;
@@ -664,7 +585,6 @@ export class ScoreEditor {
     this.#showKeyLine();
   }
 
-  /** Loads the newest head after a conflict, and drops the draft (design 11.7). */
   async #reload(): Promise<void> {
     const piece = this.#piece;
     if (!piece) {
@@ -679,14 +599,6 @@ export class ScoreEditor {
     }
   }
 
-  /**
-   * Creates a compact button with an icon.
-   *
-   * @param icon The icon.
-   * @param label The name and the tooltip.
-   * @param action The action of a click.
-   * @returns The button.
-   */
   #iconButton(
     icon: 'undo' | 'redo' | 'chevron-left' | 'chevron-right',
     label: string,
@@ -699,12 +611,6 @@ export class ScoreEditor {
     return button;
   }
 
-  /**
-   * Creates the button of a tool, with its key in its tooltip and in `aria-keyshortcuts`.
-   *
-   * @param tool The tool.
-   * @returns The button.
-   */
   #toolButton(tool: Tool): HTMLButtonElement {
     const button = createButton(tool.sign ? 'tool sign' : 'tool', tool.sign ? tool.label : '');
     button.setAttribute('aria-keyshortcuts', tool.keys);
@@ -724,12 +630,6 @@ export class ScoreEditor {
     return button;
   }
 
-  /**
-   * Creates one radio button of the scope of the AI.
-   *
-   * @param text The text of its label.
-   * @returns The label, the input, and the text part.
-   */
   #radio(text: string): RadioParts {
     const label = createElement('label', 'radio');
     const input = createElement('input');
@@ -740,17 +640,11 @@ export class ScoreEditor {
     return { label, input, text: span };
   }
 
-  /**
-   * Shows a line of the state of a load or a request.
-   *
-   * @param text The text, or '' for none.
-   */
   #setStatus(text: string): void {
     setText(this.#status, text);
     this.#status.hidden = text === '';
   }
 
-  /** Gives the checks of the draft, from the cache when its text did not change. */
   #checked(): ScoreCheck | null {
     const state = this.#state;
     if (!state) {
@@ -765,12 +659,10 @@ export class ScoreEditor {
     return this.#check.result;
   }
 
-  /** Gives the systems of the draft. */
   #systems(): readonly ScoreSystem[] {
     return this.#state ? scoreLines(this.#state.text).systems : [];
   }
 
-  /** Gives the first and the last bar of the page, from 1, and the bar count of the piece. */
   #pageBars(): PageBars {
     const systems = this.#systems();
     const system = systems[this.#pageIndex];
@@ -781,7 +673,6 @@ export class ScoreEditor {
     return { first, last, count };
   }
 
-  /** Shows the state of the draft in each part of the editor. */
   #render(): void {
     const state = this.#state;
     for (const [tab, button] of this.#tabs) {
@@ -826,11 +717,6 @@ export class ScoreEditor {
     }
   }
 
-  /**
-   * Draws the page of the tab "Notes" with the selection, and shows the state of the tools.
-   *
-   * @param check The checks of the draft.
-   */
   #renderNotes(check: ScoreCheck | null): void {
     const state = this.#state;
     if (!state || !check) {
@@ -875,12 +761,6 @@ export class ScoreEditor {
     this.#showElement(element, check);
   }
 
-  /**
-   * Shows the selected element in the live region, and the state of the tools.
-   *
-   * @param element The element, or `null` for none.
-   * @param check The checks of the draft.
-   */
   #showElement(element: ScoreElement | null, check: ScoreCheck | null): void {
     const state = this.#state;
     const tune = check?.ok ? check.tune : null;
@@ -909,12 +789,6 @@ export class ScoreEditor {
     setText(this.#elementLine, label || EDITOR_TEXTS.noSelection);
   }
 
-  /**
-   * Shows the lines of the page in the tab "Text", and the problems of the draft.
-   *
-   * @param check The checks of the draft.
-   * @param systems The systems of the draft.
-   */
   #renderText(check: ScoreCheck | null, systems: readonly ScoreSystem[]): void {
     const state = this.#state;
     if (!state) {
@@ -946,7 +820,6 @@ export class ScoreEditor {
     setText(this.#textLine, problems.length > 0 ? EDITOR_TEXTS.saveProblems : '');
   }
 
-  /** Puts the text of the tab "Text" back into the draft (design 11.7). */
   #textChanged(): void {
     const state = this.#state;
     if (!state) {
@@ -958,11 +831,6 @@ export class ScoreEditor {
     this.#render();
   }
 
-  /**
-   * Shows a tab.
-   *
-   * @param tab The tab.
-   */
   #showTab(tab: EditorTab): void {
     if (this.#tab === 'text' && this.#textTimer) {
       window.clearTimeout(this.#textTimer);
@@ -976,21 +844,11 @@ export class ScoreEditor {
     }
   }
 
-  /**
-   * Shows the page before or after the current page.
-   *
-   * @param step -1 or 1.
-   */
   #turn(step: number): void {
     this.#pageIndex += step;
     this.#render();
   }
 
-  /**
-   * Undoes or redoes one step of the draft.
-   *
-   * @param direction The direction.
-   */
   #step(direction: 'undo' | 'redo'): void {
     const state = this.#state;
     if (!state) {
@@ -1005,12 +863,6 @@ export class ScoreEditor {
     this.#render();
   }
 
-  /**
-   * Changes the draft at the selected element with a tool or a key (design 11.7). A refused
-   * action changes nothing and shows its reason.
-   *
-   * @param action The action.
-   */
   #edit(action: EditAction): void {
     const state = this.#state;
     const check = this.#checked();
@@ -1032,12 +884,6 @@ export class ScoreEditor {
     this.#render();
   }
 
-  /**
-   * Moves the selection to the element before or after it in its voice. A selection on another
-   * page turns the page.
-   *
-   * @param step -1 or 1.
-   */
   #move(step: number): void {
     const state = this.#state;
     const check = this.#checked();
@@ -1063,7 +909,6 @@ export class ScoreEditor {
     this.#render();
   }
 
-  /** Turns to the page that holds the selected element. */
   #followSelection(): void {
     const state = this.#state;
     const check = this.#checked();
@@ -1079,12 +924,6 @@ export class ScoreEditor {
     this.#pageIndex = Math.max(0, page);
   }
 
-  /**
-   * Selects the drawn element at a click: the element of the clicked node, else the nearest
-   * element.
-   *
-   * @param event The click.
-   */
   #click(event: MouseEvent): void {
     const drawn = this.#drawn;
     const state = this.#state;
@@ -1123,12 +962,6 @@ export class ScoreEditor {
     this.#page.focus();
   }
 
-  /**
-   * Does the action of a key on the drawn page (design 11.7): the arrows, the tools, and the
-   * note names.
-   *
-   * @param event The key event.
-   */
   #pageKey(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) {
       return;
@@ -1152,12 +985,6 @@ export class ScoreEditor {
     this.#edit(action);
   }
 
-  /**
-   * Does the actions of the keys of the whole editor: Space plays the draft, Ctrl or Cmd + S
-   * saves, and Ctrl or Cmd + Z and Shift + Z undo and redo outside a text field.
-   *
-   * @param event The key event.
-   */
   #rootKey(event: KeyboardEvent): void {
     const modified = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
@@ -1181,10 +1008,6 @@ export class ScoreEditor {
     }
   }
 
-  /**
-   * Plays or pauses the music (design 11.7). Before a play, a changed draft with no problem
-   * replaces the bytes of the stage, and the music starts at the first bar of the page.
-   */
   #playDraft(): void {
     const state = this.#state;
     const check = this.#checked();
@@ -1198,10 +1021,6 @@ export class ScoreEditor {
     host.togglePlay();
   }
 
-  /**
-   * Saves the draft as a new revision of the kind `score` (design 11.7). Save stays off during the
-   * request, and a second save during it does nothing, so a double click makes one revision.
-   */
   async #saveDraft(): Promise<void> {
     if (this.#saving) {
       return;
@@ -1216,7 +1035,6 @@ export class ScoreEditor {
     }
   }
 
-  /** Sends the draft to the server as a new revision, and shows the new head. */
   async #writeDraft(): Promise<void> {
     const state = this.#state;
     const piece = this.#piece;
@@ -1260,12 +1078,6 @@ export class ScoreEditor {
     }
   }
 
-  /**
-   * Shows the reason of a failed save (design 11.7): a newer head, a full list of versions, the
-   * problems of the server, or the text of the library.
-   *
-   * @param error The error.
-   */
   #saveFailed(error: Error): void {
     if (!(error instanceof ApiFailure)) {
       console.error(error);
@@ -1283,19 +1095,12 @@ export class ScoreEditor {
     }
   }
 
-  /**
-   * Shows a notice above the editor body.
-   *
-   * @param text The text.
-   * @param load True to show "Load the new version".
-   */
   #showNotice(text: string, load: boolean): void {
     setText(this.#noticeText, text);
     this.#noticeAction.hidden = !load;
     this.#notice.hidden = false;
   }
 
-  /** Lists the versions of the piece in the tab "Versions" (design 11.7). */
   async #loadVersions(): Promise<void> {
     const piece = this.#piece;
     if (!piece) {
@@ -1316,13 +1121,6 @@ export class ScoreEditor {
     );
   }
 
-  /**
-   * Creates the row of one version: its head, its date and note, and its buttons.
-   *
-   * @param revision The revision.
-   * @param original True for the uploaded file.
-   * @returns The list item.
-   */
   #versionRow(revision: RevisionInfo, original: boolean): HTMLLIElement {
     const item = createElement('li', '');
     const what = createElement('span', 'what', versionText(revision));
@@ -1365,11 +1163,6 @@ export class ScoreEditor {
     return item;
   }
 
-  /**
-   * Plays one version on the stage with no change of the head (design 11.7).
-   *
-   * @param revision The revision.
-   */
   async #listen(revision: RevisionInfo): Promise<void> {
     const piece = this.#piece;
     if (!piece) {
@@ -1386,13 +1179,6 @@ export class ScoreEditor {
     }
   }
 
-  /**
-   * Adds a new head with the content of a version (design 11.5, 11.7). The draft then starts
-   * from the new head, and the stage gets its sound.
-   *
-   * @param revision The revision.
-   * @param opener The button, which gets the focus after a dialog.
-   */
   async #restore(revision: RevisionInfo, opener: HTMLElement): Promise<void> {
     const piece = this.#piece;
     const state = this.#state;
@@ -1421,12 +1207,6 @@ export class ScoreEditor {
     }
   }
 
-  /**
-   * Asks, then deletes a version that is not the head (design 11.7).
-   *
-   * @param revision The revision.
-   * @param opener The button, which gets the focus after the dialog.
-   */
   async #deleteVersion(revision: RevisionInfo, opener: HTMLElement): Promise<void> {
     const piece = this.#piece;
     if (!piece || !(await this.#deleteDialog.ask(EDITOR_TEXTS.deleteVersion, opener))) {
@@ -1442,7 +1222,6 @@ export class ScoreEditor {
     await this.#loadVersions();
   }
 
-  /** Shows the key line of the AI panel. */
   #showKeyLine(): void {
     this.#context
       .aiState()
@@ -1452,10 +1231,6 @@ export class ScoreEditor {
       .catch(() => undefined);
   }
 
-  /**
-   * Changes the draft with an AI model (design 11.8): the whole score or the bars of the page.
-   * The result is one undo step. A text with problems goes to the tab "Text".
-   */
   async #changeScore(): Promise<void> {
     const piece = this.#piece;
     const state = this.#state;

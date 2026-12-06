@@ -4,38 +4,22 @@ import type { LibraryHost, PageDemo } from './host.ts';
 import { libraryIcon } from './icons.ts';
 import { PAGE_TEXTS, pieceCountText } from './texts.ts';
 
-/** The images of the page, below the base path of the site (design 2.3). */
 const IMAGES = {
   featured: 'pages/orchestra-wide.webp',
   make: 'pages/rabbit.webp',
 } as const;
 
-/** The row of one classic. */
 interface ClassicRow {
-  /** The demo of the row. */
   readonly demo: PageDemo;
-  /** The list item. */
   readonly item: HTMLLIElement;
-  /** The button of the row, which plays the demo. */
   readonly button: HTMLButtonElement;
 }
 
-/** A section of a page with its head line. */
 interface PageSection {
-  /** The section. */
   readonly section: HTMLElement;
-  /** The dim note after the heading, such as the count of the classics. */
   readonly note: HTMLElement;
 }
 
-/**
- * Creates a section of the page with its head line: a heading and a dim note after it.
- *
- * @param id The id of the heading, which labels the section.
- * @param heading The text of the heading.
- * @param note The dim note after the heading.
- * @returns The section and the element of the note.
- */
 function createSection(id: string, heading: string, note: string): PageSection {
   const section = createElement('section', 'page-section');
   section.setAttribute('aria-labelledby', id);
@@ -48,15 +32,6 @@ function createSection(id: string, heading: string, note: string): PageSection {
   return { section, note: noteElement };
 }
 
-/**
- * Creates an image of the page that loads only when it comes near the view, with no text for a
- * screen reader when the text is empty.
- *
- * @param src The URL of the image.
- * @param alt The text of the image.
- * @param className The class of the image.
- * @returns The image.
- */
 function createImage(src: string, alt: string, className: string): HTMLImageElement {
   const image = createElement('img', className);
   image.src = src;
@@ -66,35 +41,16 @@ function createImage(src: string, alt: string, className: string): HTMLImageElem
   return image;
 }
 
-/**
- * The page "Discover" of the top nav (design 2.3, 10.2): a full-width page with the heading and
- * the search field, a featured demo with a large render of the stage, the classics (the demos) in
- * two columns, the list "Discover" of the community, a band that leads to "Create", and a footer.
- * The search field filters the classics on the page and searches the community on the server.
- * Each row plays its piece on the stage.
- */
+/** The page "Discover" of the top nav (design 2.3, 10.2). */
 export class DiscoverPage {
-  /** The content of the page, for the element `main` of the page. */
   readonly element: HTMLElement;
-  /** The parts of the app that the library uses: the demos, the stage, and the pages. */
   readonly #host: LibraryHost;
-  /** The rows of the classics. */
   readonly #rows: readonly ClassicRow[];
-  /** The list of the classics. */
   readonly #classics: HTMLUListElement;
-  /** The line that tells that no classic has the search text. */
   readonly #noClassic: HTMLElement;
-  /** The count of the classics. */
   readonly #count: HTMLElement;
-  /** The search field of the community list. */
   readonly #search: HTMLInputElement;
 
-  /**
-   * Creates the page.
-   *
-   * @param host The parts of the app that the library uses.
-   * @param discover The list "Discover" of the community.
-   */
   constructor(host: LibraryHost, discover: DiscoverPanel) {
     this.#host = host;
     this.#search = discover.searchInput;
@@ -148,9 +104,6 @@ export class DiscoverPage {
     this.#filter();
   }
 
-  /**
-   * Marks the row of the demo on the stage. The page calls it at each show.
-   */
   show(): void {
     const current = this.#host.pages.currentDemo;
     for (const { demo, item, button } of this.#rows) {
@@ -164,12 +117,6 @@ export class DiscoverPage {
     }
   }
 
-  /**
-   * Creates the featured card: a large render of the stage, masked at its left so that the text
-   * stands on the dark page, and the button "Play on the stage".
-   *
-   * @returns The card.
-   */
   #createFeatured(): HTMLElement {
     const { pages, tools } = this.#host;
     const demo = pages.demos.find((item) => item.id === pages.featured);
@@ -203,13 +150,6 @@ export class DiscoverPage {
     return card;
   }
 
-  /**
-   * Creates the row of a classic: a round play mark, the title and the composer, and the length.
-   * The row of the demo on the stage shows four bars in place of the play mark.
-   *
-   * @param demo The demo.
-   * @returns The row.
-   */
   #createRow(demo: PageDemo): ClassicRow {
     const { pages, tools } = this.#host;
     const label = `${demo.title}, ${demo.composer}, ${tools.spokenTime(demo.lengthSec)}`;
@@ -232,11 +172,6 @@ export class DiscoverPage {
     return { demo, item, button };
   }
 
-  /**
-   * Creates the band that leads to the page "Create", with a render of the strings.
-   *
-   * @returns The band.
-   */
   #createMakeBand(): HTMLElement {
     const { pages } = this.#host;
     const band = createElement('section', 'page-band');
@@ -261,12 +196,6 @@ export class DiscoverPage {
     return band;
   }
 
-  /**
-   * Creates the footer: the line of the app, and the links "Open source", "Credits", and
-   * "Privacy".
-   *
-   * @returns The footer.
-   */
   #createFooter(): HTMLElement {
     const { pages } = this.#host;
     const source = createElement('a', '', PAGE_TEXTS.openSource);
@@ -289,7 +218,6 @@ export class DiscoverPage {
     return footer;
   }
 
-  /** Shows only the classics whose title or composer holds the search text. */
   #filter(): void {
     const query = this.#search.value.trim().toLowerCase();
     let shown = 0;

@@ -1,22 +1,11 @@
-/**
- * What a user wanted to do when the sign-in dialog opened (design 10.2): to open the library, to
- * make music with AI, to save a file of the device, or to report a piece.
- */
+/** What a user wanted to do when the sign-in dialog opened (design 10.2). */
 export type SignInIntent = 'library' | 'make' | 'save' | 'report';
 
-/** The key of the intent in the session storage of the tab. */
 const INTENT_KEY = 'pawchestra.sign-in-intent';
 
-/** Each intent, for the check of a stored value. */
 const INTENTS: readonly SignInIntent[] = ['library', 'make', 'save', 'report'];
 
-/**
- * Keeps the intent of the user for the return from a sign-in at a provider, which leaves the
- * page (design 10.2). The session storage holds this one word only until the return. A browser
- * that refuses the storage keeps nothing, and the user then starts the action again.
- *
- * @param intent The intent.
- */
+/** Keeps the intent for the return from a sign-in at a provider, which leaves the page (design 10.2). */
 export function keepIntent(intent: SignInIntent): void {
   try {
     sessionStorage.setItem(INTENT_KEY, intent);
@@ -25,11 +14,6 @@ export function keepIntent(intent: SignInIntent): void {
   }
 }
 
-/**
- * Reads the kept intent one time, and removes it.
- *
- * @returns The intent, or `null` for none.
- */
 export function takeIntent(): SignInIntent | null {
   try {
     const stored = sessionStorage.getItem(INTENT_KEY);
@@ -40,20 +24,13 @@ export function takeIntent(): SignInIntent | null {
   }
 }
 
-/** The key of the name of the kept file in the session storage of the tab. */
 const FILE_NAME_KEY = 'pawchestra.kept-file-name';
 
-/** The key of the bytes of the kept file, as base64 text, in the session storage of the tab. */
 const FILE_BYTES_KEY = 'pawchestra.kept-file';
 
 /**
- * Keeps the file of "Save to the library" for the return from a sign-in at a provider, which
- * leaves the page (design 10.2). The file stays in the session storage of the tab, on the device,
- * and no request sends it before the sign-in. A browser that refuses the storage, or that has no
- * room for the file, keeps nothing, and the library then asks for the file again.
- *
- * @param name The name of the file.
- * @param midi The bytes of the file as base64 text.
+ * Keeps the base64 file of "Save to the library" in session storage through a sign-in at a
+ * provider, so no request sends it before the sign-in (design 10.2).
  */
 export function keepFile(name: string, midi: string): void {
   try {
@@ -64,11 +41,6 @@ export function keepFile(name: string, midi: string): void {
   }
 }
 
-/**
- * Reads the kept file one time, and removes it.
- *
- * @returns The file, or `null` for none.
- */
 export function takeFile(): File | null {
   try {
     const name = sessionStorage.getItem(FILE_NAME_KEY);

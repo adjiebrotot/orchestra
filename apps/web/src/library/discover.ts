@@ -9,59 +9,27 @@ import { Menu } from './menu.ts';
 import { StatusLine } from './status-line.ts';
 import { DISCOVER_TEXTS, LIBRARY_TEXTS, moreText, noMatchText, sharedText } from './texts.ts';
 
-/** The time between the last key of the search field and its request, in milliseconds. */
+/** In milliseconds. */
 const SEARCH_DELAY_MS = 250;
 
-/** The state of the list: before the first load, a load, the rows, or a failed load. */
 type DiscoverState = 'idle' | 'loading' | 'ready' | 'failed';
 
-/** The actions of the list "Discover", which the library panel gives. */
 interface DiscoverActions {
-  /**
-   * Plays a piece on the stage.
-   *
-   * @param piece The piece.
-   * @returns False if the piece is not public now. The list then loads again.
-   */
+  /** Returns false if the piece is not public now, so the list loads again. */
   readonly play: (piece: DiscoverPiece) => Promise<boolean>;
-  /**
-   * Copies the link of a piece, or opens the share sheet of a touch device.
-   *
-   * @param piece The piece.
-   */
   readonly copyLink: (piece: DiscoverPiece) => void;
-  /**
-   * Opens the dialog "Report this music", after the sign-in for a user with no session.
-   *
-   * @param piece The piece.
-   * @param opener The menu button of the row.
-   */
   readonly report: (piece: DiscoverPiece, opener: HTMLElement) => void;
-  /**
-   * Tells if the user can report a piece. The owner cannot report an own piece.
-   *
-   * @param piece The piece.
-   * @returns False for a piece of the user.
-   */
   readonly canReport: (piece: DiscoverPiece) => boolean;
 }
 
-/**
- * The list "Discover" on the page "Discover" (design 10.2): the public pieces that their owners
- * listed, the newest first, with a search field and "Show more". Each visitor sees it, with no
- * session. A click on a row plays the piece, and the row menu copies its link or reports it. The
- * public piece of a link that the list does not hold is the first row.
- */
+/** The community list "Discover" (design 10.2). */
 export class DiscoverPanel {
-  /** The panel, which the page "Discover" shows below the classics. */
   readonly element: HTMLElement;
-  /** The status line, for the result of "Copy link" and of a report. */
   readonly status = new StatusLine();
-  /** The search field with its icon. The page "Discover" puts it into its header (design 2.3). */
+  /** The search field with its icon, which the page "Discover" puts into its header (design 2.3). */
   readonly search: HTMLElement;
   readonly #host: LibraryHost;
   readonly #actions: DiscoverActions;
-  /** The text field of the search, which also filters the classics of the page. */
   readonly searchInput: HTMLInputElement;
   readonly #notice: HTMLElement;
   readonly #noticeText: HTMLElement;
@@ -70,33 +38,20 @@ export class DiscoverPanel {
   readonly #list: HTMLUListElement;
   readonly #more: HTMLButtonElement;
   readonly #menu: Menu;
-  /** The item "Report" of the row menu, which a piece of the user does not show. */
   readonly #reportItem: HTMLButtonElement;
   readonly #rows = new Map<string, HTMLLIElement>();
   #state: DiscoverState = 'idle';
   #pieces: DiscoverPiece[] = [];
-  /** The search text of the rows that show. */
   #query = '';
-  /** The value `next` of the last page, or `null` at the end of the list. */
   #next: string | null = null;
-  /** True when a change of the user can change the list, so the next show loads it again. */
   #stale = false;
   /** The number of the last request, so that an older answer does not replace a newer one. */
   #request = 0;
   #searchTimer: ReturnType<typeof setTimeout> | undefined;
-  /** The piece of the open row menu, or `null`. */
   #menuPiece: DiscoverPiece | null = null;
-  /** The id of the piece on the stage, or `null`. */
   #current: string | null = null;
-  /** True if the current row of this list takes the level meter when the list has that row. */
   #takesMeter = false;
 
-  /**
-   * Creates the panel with no rows. The first show loads the list.
-   *
-   * @param host The parts of the app that the library uses.
-   * @param actions The actions of the rows.
-   */
   constructor(host: LibraryHost, actions: DiscoverActions) {
     this.#host = host;
     this.#actions = actions;
@@ -174,35 +129,20 @@ export class DiscoverPanel {
     this.#render();
   }
 
-  /**
-   * Tells if the list shows a piece.
-   *
-   * @param id The id of the piece.
-   * @returns True if the piece has a row.
-   */
   has(id: string): boolean {
     return this.#rows.has(id);
   }
 
-  /** Each show of "Discover": the first show loads the list, and a stale list loads again. */
   show(): void {
     if (this.#state === 'idle' || this.#state === 'failed' || this.#stale) {
       this.#load(false, this.#stale).catch(reportError);
     }
   }
 
-  /** Marks the list as stale after a change of the user, such as "Show in Discover". */
   markStale(): void {
     this.#stale = true;
   }
 
-  /**
-   * Marks the row of the piece on the stage.
-   *
-   * @param id The id of the piece of a library on the stage, or `null`.
-   * @param takesMeter True if the row of this list takes the level meter (design 10.2): the tab
-   *   shows "Discover", or the library has no row of the piece.
-   */
   showCurrent(id: string | null, takesMeter: boolean): void {
     this.#current = id;
     this.#takesMeter = takesMeter;
@@ -217,12 +157,6 @@ export class DiscoverPanel {
     }
   }
 
-  /**
-   * Loads one page of the list.
-   *
-   * @param more True to add the next page. False to load the first page of the search text.
-   * @param fresh True to read past the cache of the browser.
-   */
   async #load(more: boolean, fresh: boolean): Promise<void> {
     const request = ++this.#request;
     const query = this.searchInput.value.trim();
@@ -258,7 +192,6 @@ export class DiscoverPanel {
     this.#render();
   }
 
-  /** Writes the notice and the rows of the state. */
   #render(): void {
     const ready = this.#state === 'ready';
     const items: HTMLLIElement[] = [];
@@ -297,12 +230,6 @@ export class DiscoverPanel {
     this.showCurrent(this.#current, this.#takesMeter);
   }
 
-  /**
-   * Creates the row of a piece: the row button, which plays the piece, and its menu button.
-   *
-   * @param piece The piece.
-   * @returns The list item.
-   */
   #createRow(piece: DiscoverPiece): HTMLLIElement {
     const { tools } = this.#host;
     const item = createElement('li', 'library-row');

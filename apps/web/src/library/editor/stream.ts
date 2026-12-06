@@ -1,19 +1,7 @@
 import type { AiEvent, EditRequest, GenerateRequest } from '@pawchestra/core/contract/api.ts';
 import { ApiFailure, request } from '../client.ts';
 
-/**
- * Sends an AI request and reads its event stream (design 11.8). Each event has the name of its
- * type and one JSON line. A refusal before the stream is a JSON error, which throws an
- * `ApiFailure`. An abort of the signal closes the stream, and the server then stops the call of
- * the model.
- *
- * @param path The route: `/ai/generate` or `/ai/edit`.
- * @param body The request.
- * @param signal The signal of "Stop".
- * @param onEvent Gets each event in its order.
- * @returns The last event: `done` or `error`, or `null` for a stream that ended with neither.
- * @throws ApiFailure for a refusal before the stream and for a broken connection.
- */
+/** Sends an AI request and reads its event stream, returning the last event or `null` (design 11.8). */
 export async function runAiRequest(
   path: '/ai/generate' | '/ai/edit',
   body: GenerateRequest | EditRequest,
@@ -63,12 +51,6 @@ export async function runAiRequest(
   return last;
 }
 
-/**
- * Reads one event of the stream: the `data` lines hold the JSON of the event.
- *
- * @param block The lines of one event.
- * @returns The event, or `null` for a block with no data, such as a comment.
- */
 function readEvent(block: string): AiEvent | null {
   const data = block
     .split('\n')
