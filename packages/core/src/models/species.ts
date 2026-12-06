@@ -132,8 +132,8 @@ const SPECIES_ENTRIES = {
   /**
    * With a violin of 0.9, the left paw stopped the strings only from 0.64 of the fingerboard.
    * With the bow through the middle of the paw, the paw read as a mitten on a skewer. Moving the
-   * grip 1.6 cm toward the tip pushed the frog into the heel, and 3 cm toward the frog exposed
-   * 4 cm of stick under the little finger (`pnpm wind-grip violinist`).
+   * grip 1.6 cm toward the tip pushed the frog into the heel, and 3 cm toward the frog exposed the
+   * stick under the little finger (`pnpm wind-grip violinist`).
    */
   rabbit: {
     body: 'rabbit',
@@ -141,9 +141,9 @@ const SPECIES_ENTRIES = {
     bowGrip: { at: [-0.0854, -0.0788, -0.1383], turn: 40 * (Math.PI / 180) },
   },
   /**
-   * At 0.85, the thick left paw went 1.9 cm into the violin (limit 1.6 cm, `pnpm body-clip
-   * fox-red:violin`). A bow turn of 60° folds face 184 of the right arm in 43% of play samples,
-   * and `BOW_GRIP` puts the stick 4.0 cm to 5.3 cm under the paw.
+   * At 0.85, the thick left paw goes into the violin past the limit of `pnpm body-clip
+   * fox-red:violin`. A bow turn of 60° folds a face of the right arm in play, and `BOW_GRIP` puts
+   * the stick under the paw with a gap.
    */
   'fox-red': {
     body: 'fox',
@@ -173,7 +173,7 @@ const SPECIES_ENTRIES = {
   /**
    * At 0.85, the left paw reached only from 0.51 of the fingerboard (`CAT_HOLD` of
    * `pose/bowed-rig.ts`), while a 0.56 shop size read as a toy. The 50° bow turn aligns the stick
-   * with the arc of the paw under `PAW_TURN`; `BOW_GRIP` put the stick 4.3 cm under the paw.
+   * with the arc of the paw under `PAW_TURN`; `BOW_GRIP` put the stick under the paw with a gap.
    */
   cat: {
     body: 'cat',
@@ -182,9 +182,8 @@ const SPECIES_ENTRIES = {
     bowGrip: { at: [-0.002, 0.007, -0.079], turn: 50 * (Math.PI / 180) },
   },
   /**
-   * At 0.8 with a 0.2 m end pin, the left arm went 7 cm through the upper bout (`HIPPO_HOLD` of
-   * `pose/bowed-rig.ts`). The bow grip keeps the paw within 0.2 cm of the stick
-   * (`pnpm wind-grip bassist`).
+   * At 0.8 with a 0.2 m end pin, the left arm goes through the upper bout (`HIPPO_HOLD` of
+   * `pose/bowed-rig.ts`). The bow grip keeps the paw on the stick (`pnpm wind-grip bassist`).
    */
   hippo: {
     body: 'hippo',
@@ -194,7 +193,7 @@ const SPECIES_ENTRIES = {
   /**
    * The top of the soundbox rests against the chest (`docs/reference/harp-technique.md`, section
    * 6). At 0.85 the harp read as a child harp, and placing a larger harp at the right of the chest
-   * put the right upper arm 6.5 cm through the strings from 0.875.
+   * put the right upper arm through the strings from 0.875.
    */
   deer: {
     body: 'deer',
@@ -204,15 +203,15 @@ const SPECIES_ENTRIES = {
     body: 'panda',
   },
   /**
-   * At 0.5, the right paw reaches its grip with 1.1 cm to spare (0.2 cm at 0.55,
-   * `pnpm hold-fit oboist`).
+   * At 0.5, the right paw reaches its grip with more to spare than at 0.55 (`pnpm hold-fit
+   * oboist`).
    */
   mouse: {
     body: 'mouse',
     oboeScale: 0.5,
     noChair: true,
   },
-  /** At 0.8, the boot joint went 8 cm into the round belly. */
+  /** At 0.8, the boot joint goes into the round belly. */
   beaver: {
     body: 'beaver',
     bassoonScale: 0.7,
