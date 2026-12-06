@@ -15,7 +15,6 @@ import type { FingeredStroke, HandStep, StrokePitch } from './fingering.ts';
 import { CHORD_SEC, PHRASE_GAP_SEC, groupChords } from './note-groups.ts';
 import { clamp01, smoothstep } from '../math.ts';
 
-/** The bowed strings of design 4.6. */
 type Bowed = InstrumentOf<'bowed'>;
 
 /** The values of the bow motion of the bowed strings (design 5.3). */
@@ -25,16 +24,14 @@ export const BOW_MOTION = {
   /** The place on the bow of a tremolo after a rest, as a part of the bow range. */
   tremoloStart: 0.6,
   /**
-   * The length of a bow, as a part of the bow range: `base + perSecond × duration`, from `min` to
-   * `max`, multiplied by `1 - loudness + loudness × gesture` with the gesture size. A long note
-   * uses more bow, and a short note moves the bow faster for its length. The gesture size changes
-   * the length only a little, because real players change the sounding point and the force more
-   * than the bow speed for a louder note (`docs/reference/string-technique.md`, section 2.4).
+   * As a part of the bow range. The gesture size changes the length only a little, because real
+   * players change the sounding point and the force more than the bow speed for a louder note
+   * (`docs/reference/string-technique.md`, section 2.4).
    */
   length: { base: 0.1, perSecond: 0.4, min: 0.06, max: 0.8, loudness: 0.3 },
   /** The highest lift of the bow off the strings in a rest, in meters. */
   lift: 0.03,
-  /** A rest of at least this length lifts the bow fully. A shorter rest lifts it less. */
+  /** A rest of at least this length lifts the bow fully. */
   fullLiftGapSec: 0.4,
   /** A rest shorter than this keeps the bow on the strings. */
   stayGapSec: 0.04,
@@ -43,52 +40,41 @@ export const BOW_MOTION = {
   /** The most time that the bow takes to come down on the strings before a note. */
   landSec: 0.15,
   /**
-   * The mean rate of the tremolo strokes of the players: two strokes for each cycle. Each player
-   * takes a seeded rate within {@link BOW_MOTION.tremoloHzSpread} of it ({@link tremoloRate}), so
-   * that a section does not shimmer as one machine.
+   * The mean rate: two strokes for each cycle. Each player takes a seeded rate within
+   * {@link BOW_MOTION.tremoloHzSpread} of it, so that a section does not shimmer as one machine.
    */
   tremoloHz: 7.2,
-  /** The seeded change of the tremolo rate of each player, in hertz, to each side. */
+  /** The seeded change to each side, in hertz. */
   tremoloHzSpread: 1.2,
   /**
-   * A tremolo after a rest or after another technique starts at a seeded phase, and its amplitude
-   * grows from 0 in this time, so the bow does not jump at the note start. In a run of tremolo
-   * notes, the phase goes on, and the amplitude moves to the amplitude of the next note in this
-   * time.
+   * The amplitude grows from 0 or moves to the amplitude of the next note in this time, so the bow
+   * does not jump at the note start.
    */
   tremoloFadeSec: 0.08,
-  /** The amplitude of the tremolo strokes in meters, multiplied by the gesture size. */
+  /** In meters, multiplied by the gesture size. */
   tremoloAmplitude: 0.02,
   /**
-   * The string crossing (`docs/reference/string-technique.md`, section 2.3). The turn of the bow
-   * to the string of the next note takes `crossSec` for each string step, and at least `crossSec`.
-   * The time does not shrink in fast notes, so a crossing can start in an earlier note
-   * ({@link crossAt}). It ends `crossLeadSec` before the next note, as the crossing of a violinist
-   * leads the bow change by about 15° of the phase of a stroke pair.
+   * The string crossing (`docs/reference/string-technique.md`, section 2.3). The turn takes
+   * `crossSec` for each string step, and it ends `crossLeadSec` before the next note, as the
+   * crossing of a violinist leads the bow change by about 15° of the phase of a stroke pair.
    */
   crossSec: 0.08,
   crossLeadSec: 0.01,
   /**
    * A stroke whose next stroke starts within this time is fast: at least 4 notes a second, the
    * lower end of the fast patterns of 4 to 8 notes a second (`docs/reference/string-technique.md`,
-   * section 2.3). In a fast run across two strings, the right elbow keeps the mean string, and a
-   * fast bow moves toward the balance point.
+   * section 2.3).
    */
   fastSec: 0.25,
   /**
-   * The measured tremolo (`docs/reference/string-technique.md`, section 2.5): a run of at least
-   * `notes` normal strokes of one pitch, each shorter than `maxSec` (more than about 11 notes a
-   * second). A real player bows these notes with short strokes from the wrist and the fingers, so
-   * each stroke of the run moves the bow `travel` meters, multiplied by the gesture size, and the
-   * next stroke moves it back. With a bow of its own length for each note, the arm reverses up to
-   * 19 times a second, and the bow arm moves up and down too fast.
+   * The measured tremolo (`docs/reference/string-technique.md`, section 2.5): `travel` is in
+   * meters, multiplied by the gesture size. With a bow of its own length for each note, the arm
+   * reverses up to 19 times a second, and the bow arm moves up and down too fast.
    */
   measured: { notes: 4, maxSec: 0.09, travel: 0.012 },
   /**
-   * The slur rule (`docs/reference/string-technique.md`, section 2.5). The MIDI files have no
-   * slurs, so two to `notes` normal strokes in one beat join into one bow when each is shorter
-   * than `maxSec` and each gap is shorter than `gapSec`. A note that starts at most `beatSlackSec`
-   * before a beat belongs to that beat.
+   * The slur rule (`docs/reference/string-technique.md`, section 2.5): the MIDI files have no
+   * slurs, so short normal strokes in one beat join into one bow.
    */
   slur: { notes: 4, maxSec: 0.25, gapSec: 0.03, beatSlackSec: 0.03 },
   /**
@@ -100,23 +86,17 @@ export const BOW_MOTION = {
   /** The time constant of the loudness that the sounding point follows, in seconds. */
   loudnessSec: 0.2,
   /**
-   * The lowest loudness of the sounding point before and at the start of the first note. The
-   * players take the loudness stretched to the dynamics of the score, so a soft first note has a
-   * loudness near 0. Its sounding point then moved the bow hand up the strings in the count-in and
-   * in the lift, and the right arm of the violist folded more. The sounding point starts from
-   * this value and follows the loudness of the first note with `loudnessSec`.
+   * The lowest loudness of the sounding point before and at the start of the first note. A soft
+   * first note has a loudness near 0, which moved the bow hand up the strings in the count-in and
+   * in the lift, and the right arm of the violist folded more.
    */
   firstLoudness: 0.3,
-  /**
-   * The change between the bow and pizzicato starts this long before the note, and not before the
-   * first note of the technique before it.
-   */
+  /** The change between the bow and pizzicato starts this long before the note. */
   techniqueLeadSec: 0.3,
   /**
    * A change from the bow to pizzicato starts at the end of the last bowed note, so that the bow
    * stays on the string while that note sounds, but not later than this before the first
-   * pizzicato note (`docs/reference/string-technique.md`, section 2.10). Thus a pizzicato note
-   * right after a bowed note takes the shortest change.
+   * pizzicato note (`docs/reference/string-technique.md`, section 2.10).
    */
   techniqueLeastSec: 0.2,
   /**
@@ -138,9 +118,7 @@ export const BOW_MOTION = {
 
 /**
  * The values of the left hand of the bowed strings (design 5.3,
- * `docs/reference/string-technique.md`, sections 1.5 to 1.7). The hand keeps its position, and the
- * fingers play the notes. A shift takes a part of the note before it, and the finger of the new
- * note lands before the bow change.
+ * `docs/reference/string-technique.md`, sections 1.5 to 1.7).
  */
 const LEFT_HAND = {
   /** The finger of a new note lands this long before the note, and a shift ends then. */
@@ -151,9 +129,8 @@ const LEFT_HAND = {
   shiftSec: 0.35,
   /**
    * The least time of a shift for each 1.0 of `fingerboard` that the hand moves, up to
-   * `shiftSec`. A large shift in fast notes starts in an earlier note of the old position. With
-   * only the second half of a fast note, a shift of 0.4 turned the cello forearm by 89° in one
-   * frame at 120 fps.
+   * `shiftSec`. With only the second half of a fast note, a shift of 0.4 turned the cello forearm
+   * by 89° in one frame at 120 fps.
    */
   shiftSecPerPlace: 0.7,
   /** The most time of a change of the finger or of the stop string with no shift. */
@@ -164,17 +141,15 @@ const LEFT_HAND = {
   vibrato: {
     /** A note of at least this length gets vibrato, in seconds. */
     minSec: 0.35,
-    /** The vibrato starts this long after the note start, in seconds. */
+    /** The vibrato starts this long after the note start. */
     delaySec: 0.15,
-    /** The vibrato grows to its full width in this time, in seconds. */
     fadeSec: 0.2,
     /** The vibrato stops in this time before the end of the note or the start of a shift. */
     stopSec: 0.1,
-    /** The rate of each instrument, in hertz. */
     hz: { violin: 5.5, viola: 5.5, cello: 5.5, contrabass: 5 },
-    /** The seeded change of the rate of each player, in hertz, to each side. */
+    /** The seeded change of the rate of each player, to each side. */
     hzSpread: 0.4,
-    /** The width of each instrument, in cents to each side of the pitch. */
+    /** The width to each side of the pitch, in cents. */
     cents: { violin: 20, viola: 20, cello: 15, contrabass: 15 },
     /** The share that a high position and a loud note each add to the width, half each. */
     wider: 0.5,
@@ -186,12 +161,9 @@ const LEFT_HAND = {
 /** The part of the bow hair that a player uses, in meters from the frog end of the hair. */
 export type BowRange = readonly [low: number, high: number];
 
-/**
- * The motion of one bow: a note, or the notes of a slur in one bow direction (design 5.3). The
- * strokes of a slur share one bow.
- */
+/** The motion of one bow: a note, or the notes of a slur in one bow direction (design 5.3). */
 interface BowSlur {
-  /** The note start of the first note, in song seconds. */
+  /** In song seconds. */
   readonly start: number;
   /**
    * The note start of the last note, in song seconds. The bow moves at one speed until this
@@ -200,68 +172,51 @@ interface BowSlur {
   readonly lastStart: number;
   /** The end of the sound of the last note, in song seconds. */
   readonly end: number;
-  /** The place of the strings on the hair at the start of the bow, in meters from the frog. */
+  /** In meters from the frog. */
   readonly from: number;
-  /** The place of the strings on the hair at the end of the bow, in meters from the frog. */
+  /** In meters from the frog. */
   readonly to: number;
-  /** The number of notes in the bow: 1 for a separate bow. */
   readonly notes: number;
 }
 
 /** One bow stroke: a note or a double stop of one player, from its start to the next stroke. */
 export interface Stroke {
-  /** The note start, in song seconds. */
+  /** In song seconds. */
   readonly start: number;
   /** The end of the sound, in song seconds. It is not later than the start of the next stroke. */
   readonly end: number;
   readonly technique: Technique;
-  /**
-   * The string of the bow, from 0 (the lowest) to 3. A double stop lies between two strings. The
-   * plan of the left hand chooses it ({@link planHandSteps}).
-   */
+  /** From 0 (the lowest) to 3. A double stop lies between two strings. */
   readonly string: number;
-  /** The plan of the left hand: the position, the hand place, and the finger of the note. */
   readonly hand: HandStep;
-  /**
-   * The width of the vibrato to each side, as a part of the target `fingerboard`. 0 for no
-   * vibrato: an open string, a pizzicato note, or a note shorter than `LEFT_HAND.vibrato.minSec`.
-   */
+  /** The width to each side, as a part of the target `fingerboard`. 0 for no vibrato. */
   readonly vibrato: number;
-  /** The rate of the vibrato of the player, in hertz. */
   readonly vibratoHz: number;
-  /** The gesture size: the loudness of design 5.3 and the amplitude of the player. */
+  /** The loudness of design 5.3 and the amplitude of the player. */
   readonly gesture: number;
   /** The place of the strings on the hair at the start and at the end, in meters from the frog. */
   readonly bowFrom: number;
   readonly bowTo: number;
-  /** The bow of the stroke: its own bow, or the bow of its slur. */
   readonly slur: BowSlur;
   /**
    * The string that the right elbow follows: the mean of the two strings of a fast run across two
-   * strings ({@link crossStrings}), else {@link Stroke.string}.
+   * strings, else {@link Stroke.string}.
    */
   readonly crossMean: number;
-  /** The loudness of the stroke, from 0 to 1. The sounding point follows it. */
+  /** From 0 to 1. */
   readonly loudness: number;
-  /**
-   * The loudness that the sounding point follows at the start of the stroke: the loudness of the
-   * strokes before it, with the time constant `BOW_MOTION.loudnessSec`.
-   */
+  /** The loudness that the sounding point follows at the start of the stroke. */
   readonly loudnessFrom: number;
   /** The tremolo amplitude in meters. 0 for the other techniques. */
   readonly tremolo: number;
-  /** The tremolo amplitude at the start of the stroke, in meters: it moves to `tremolo`. */
+  /** The tremolo amplitude at the start of the stroke, in meters. */
   readonly tremoloFrom: number;
-  /** The phase of the tremolo at the start of the stroke, in radians. */
+  /** At the start of the stroke, in radians. */
   readonly tremoloPhase: number;
-  /** The rate of the tremolo of the player, in hertz ({@link tremoloRate}). */
   readonly tremoloHz: number;
   /** Whether the bow moves to `bowFrom` in the rest before the stroke, off the strings. */
   readonly retake: boolean;
-  /**
-   * Whether the right hand plucks in the stroke: the technique of the hand, which keeps its
-   * technique over a short run of the other technique ({@link handTechniques}).
-   */
+  /** Whether the right hand plucks in the stroke: the technique of the hand ({@link handTechniques}). */
   readonly plucked: boolean;
   /**
    * The start of the change of the right hand to the other technique after the stroke, in song
@@ -272,7 +227,6 @@ export interface Stroke {
   readonly turnTo: number;
 }
 
-/** The bow and the hands of a bowed string player at one time. The pose reads it. */
 export interface BowState {
   /** The place of the strings on the hair, in meters from the frog end of the hair. */
   bow: number;
@@ -282,23 +236,17 @@ export interface BowState {
   pizzicato: number;
   /** The place of the plucking finger across the strings, from -1 to 1. */
   pluck: number;
-  /** The string of the bow, from 0 to 3. */
+  /** From 0 to 3. */
   string: number;
-  /** The string that the right elbow follows, from 0 to 3 ({@link Stroke.crossMean}). */
+  /** The string that the right elbow follows, from 0 to 3. */
   crossMean: number;
-  /**
-   * The loudness that the sounding point follows, from 0 to 1: the loudness of the strokes with
-   * the time constant `BOW_MOTION.loudnessSec`.
-   */
+  /** The loudness that the sounding point follows, from 0 to 1. */
   loudness: number;
-  /**
-   * The middle of the hand frame on the target `fingerboard`, from 0 to 1. It changes only in a
-   * shift.
-   */
+  /** The middle of the hand frame on the target `fingerboard`, from 0 to 1. */
   fingerboard: number;
   /** The reach of the finger from the middle of the hand frame, from -1 to 1. */
   reach: number;
-  /** The string under the finger, from 0 to 3. */
+  /** From 0 to 3. */
   stopString: number;
   /** The vibrato move of the hand along the strings, as a part of the target `fingerboard`. */
   vibrato: number;
@@ -307,15 +255,9 @@ export interface BowState {
    * fades. 0 on an open string and in a shift.
    */
   press: number;
-  /** The gesture size of the current stroke. */
   gesture: number;
 }
 
-/**
- * Makes a bow state with no motion.
- *
- * @returns The state.
- */
 export function createBowState(): BowState {
   return {
     bow: 0,
@@ -335,12 +277,8 @@ export function createBowState(): BowState {
 }
 
 /**
- * Gives the rate of the vibrato of a player (`docs/reference/string-technique.md`, section 1.7):
- * the rate of the instrument, with a seeded change of each player.
- *
- * @param instrument The bowed string.
- * @param unit A seeded number of the player, from 0 to 1.
- * @returns The rate, in hertz.
+ * Gives the rate of the vibrato of a player, in hertz (`docs/reference/string-technique.md`,
+ * section 1.7). `unit` is a seeded number of the player, from 0 to 1.
  */
 export function vibratoRate(instrument: Bowed, unit: number): number {
   const v = LEFT_HAND.vibrato;
@@ -348,13 +286,8 @@ export function vibratoRate(instrument: Bowed, unit: number): number {
 }
 
 /**
- * Gives a seeded integer of a player from its vibrato rate, which `vibratoRate()` takes from the
- * seed of the player (`hashUnit()`). Thus the tremolo of each player has its own seeded values
- * with no new input of the plan.
- *
- * @param instrument The bowed string.
- * @param vibratoHz The vibrato rate of the player, in hertz.
- * @returns An unsigned 32-bit integer.
+ * Gives a seeded unsigned 32-bit integer of a player from its vibrato rate, so that the tremolo
+ * of each player has its own seeded values with no new input of the plan.
  */
 function playerSeed(instrument: Bowed, vibratoHz: number): number {
   const v = LEFT_HAND.vibrato;
@@ -362,40 +295,19 @@ function playerSeed(instrument: Bowed, vibratoHz: number): number {
   return Math.round(clamp01(unit) * 0xffffffff) >>> 0;
 }
 
-/**
- * Gives the rate of the unmeasured tremolo of a player (design 5.3): the mean rate with a seeded
- * change of each player, as {@link vibratoRate} does.
- *
- * @param seed The seeded integer of the player ({@link playerSeed}).
- * @returns The rate, in hertz.
- */
+/** Gives the rate of the unmeasured tremolo of a player, in hertz (design 5.3). */
 function tremoloRate(seed: number): number {
   return BOW_MOTION.tremoloHz + (2 * hashUnit(seed, 1) - 1) * BOW_MOTION.tremoloHzSpread;
 }
 
-/**
- * Gives the amplitude of a tremolo stroke at a time from its start: from its start amplitude to
- * its own, in `BOW_MOTION.tremoloFadeSec`.
- *
- * @param from The amplitude at the start, in meters.
- * @param to The amplitude of the stroke, in meters.
- * @param dt The time from the start of the stroke, in seconds.
- * @returns The amplitude, in meters.
- */
 function tremoloAmplitudeAt(from: number, to: number, dt: number): number {
   return from + (to - from) * smoothstep(dt / BOW_MOTION.tremoloFadeSec);
 }
 
 /**
  * Gives the width of the vibrato of a stopped note to each side, as a part of the target
- * `fingerboard` (design 5.3). The width in cents of the instrument grows by up to
- * `LEFT_HAND.vibrato.wider` in a high position and in a loud note, half for each. A cent moves
- * the finger less high on the string, as the string length gives.
- *
- * @param instrument The bowed string.
- * @param hand The plan of the left hand for the note.
- * @param loudness The loudness of the note, from 0 to 1.
- * @returns The width. 0 for an open string.
+ * `fingerboard` (design 5.3). A cent moves the finger less high on the string, as the string
+ * length gives.
  */
 function vibratoWidth(instrument: Bowed, hand: HandStep, loudness: number): number {
   if (hand.open) {
@@ -413,7 +325,6 @@ function vibratoWidth(instrument: Bowed, hand: HandStep, loudness: number): numb
   return (cents / 100) * slope;
 }
 
-/** The pitches, the times, the technique, and the loudness of one stroke. */
 interface StrokeNotes extends StrokePitch {
   /** The technique of the first note of the stroke. */
   readonly technique: Technique;
@@ -422,17 +333,13 @@ interface StrokeNotes extends StrokePitch {
 }
 
 /**
- * Gives the pitches and the times of the strokes of one player. Notes that start together form
- * one stroke, and an earlier note that still sounds at a new stroke joins it: two pitches make a
- * double stop. A stroke ends at the start of the next stroke at the latest.
- *
- * @param notes The notes of the player, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @returns One entry for each stroke, with its technique and its loudness.
+ * Gives the pitches and the times of the strokes of one player (`notes` is sorted by start).
+ * Notes that start together form one stroke, and an earlier note that still sounds at a new
+ * stroke joins it: two pitches make a double stop. A stroke ends at the start of the next stroke
+ * at the latest.
  */
 function strokePitches(notes: readonly PlayerNote[], loudness: readonly number[]): StrokeNotes[] {
   const groups = groupChords(notes, loudness);
-  // The notes of the earlier strokes that may still sound.
   let sounding: readonly PlayerNote[] = [];
   return groups.map((g, k): StrokeNotes => {
     const next = groups[k + 1];
@@ -455,14 +362,6 @@ function strokePitches(notes: readonly PlayerNote[], loudness: readonly number[]
   });
 }
 
-/**
- * Tells for each stroke if it is a stroke of a measured tremolo (`BOW_MOTION.measured`): a run of
- * at least `notes` normal strokes of one pitch, each shorter than `maxSec`, with each stroke
- * starting the next within `maxSec`.
- *
- * @param strokes The strokes of the player, sorted by start.
- * @returns For each stroke, `true` in a measured tremolo.
- */
 function measuredTremolo(strokes: readonly StrokeNotes[]): boolean[] {
   const { notes, maxSec } = BOW_MOTION.measured;
   const short = (s: StrokeNotes | undefined): boolean =>
@@ -495,22 +394,12 @@ function measuredTremolo(strokes: readonly StrokeNotes[]): boolean[] {
   return out;
 }
 
-/** The times, the pitches, and the technique of a stroke, for the slur rule. */
 type SlurNote = StrokePitch & { readonly technique: Technique };
 
 /**
- * Gives the slurs of the strokes of one player (design 5.3, `docs/reference/string-technique.md`,
- * section 2.5). The MIDI files have no slurs, so the rule guesses them: two to
- * `BOW_MOTION.slur.notes` normal strokes in one beat join into one bow when each stroke is shorter
- * than `BOW_MOTION.slur.maxSec`, each gap is shorter than `BOW_MOTION.slur.gapSec`, and each
- * stroke changes the pitch. A longer run splits into slurs of nearly equal size. A repeated pitch
- * takes a new bow, because the file plays it as a new note. With no beats, each stroke takes its
- * own bow.
- *
- * @param strokes The strokes of the player, sorted by start.
- * @param beats The times of the beats, sorted.
- * @returns For each stroke, the number of notes of the slur that starts at it, 0 for a stroke
- *   inside a slur, and 1 for a separate bow.
+ * Gives the slur size of each stroke (design 5.3, `docs/reference/string-technique.md`, section
+ * 2.5): the number of notes of the slur that starts at it, 0 for a stroke inside a slur, and 1
+ * for a separate bow. A repeated pitch takes a new bow, because the file plays it as a new note.
  */
 function slurSizes(strokes: readonly SlurNote[], beats: Float64Array): number[] {
   const rule = BOW_MOTION.slur;
@@ -548,9 +437,7 @@ function slurSizes(strokes: readonly SlurNote[], beats: Float64Array): number[] 
   return sizes;
 }
 
-/** The technique of the right hand in each stroke, and the times of its changes. */
 interface HandTechniques {
-  /** Whether the right hand plucks in each stroke. */
   readonly plucked: boolean[];
   /** The start of the next change of the right hand after each stroke, in song seconds. */
   readonly from: number[];
@@ -560,17 +447,7 @@ interface HandTechniques {
 
 /**
  * Gives the technique of the right hand in each stroke and the times of its changes (design 5.3,
- * `docs/reference/string-technique.md`, section 2.10). A player who alternates the bow and
- * pizzicato fast keeps the hand of one technique, so a run of strokes of the other technique keeps
- * the technique before it when the strokes of that technique come back within
- * `BOW_MOTION.techniqueHoldSec` of the start of the run. A change starts
- * `BOW_MOTION.techniqueLeadSec` before the first stroke of the new technique, but not before the
- * first stroke of the old technique, and it ends `BOW_MOTION.techniqueEndSec` before that stroke.
- * A change from the bow to pizzicato also starts not before the end of the last bowed stroke,
- * unless that end is less than `BOW_MOTION.techniqueLeastSec` before the new stroke.
- *
- * @param strokes The start, the end, and the technique of each stroke, sorted by start.
- * @returns The technique of the hand and the changes.
+ * `docs/reference/string-technique.md`, section 2.10).
  */
 function handTechniques(
   strokes: readonly {
@@ -627,26 +504,17 @@ function handTechniques(
   return { plucked, from, to };
 }
 
-/** The start, the technique, and the string of the bow of a stroke, for the crossing rule. */
 interface CrossNote {
   readonly start: number;
   readonly technique: Technique;
-  /** The string of the bow, from 0 to 3. */
+  /** From 0 to 3. */
   readonly string: number;
 }
 
 /**
- * Gives the string that the right elbow follows for each stroke (design 5.3,
+ * Gives the string that the right elbow follows for each stroke, from 0 to 3 (design 5.3,
  * `docs/reference/string-technique.md`, section 2.3). In a fast run across two neighbor strings,
- * the upper arm moves little: the elbow keeps the mean string, and the forearm and the wrist make
- * the rest of the crossing. A run is fast when each stroke but the last starts the next stroke
- * within `BOW_MOTION.fastSec`, and no stroke is pizzicato. The rule takes the part of a run on
- * two strings at most one string apart in which each stroke has a change of the string just
- * before or after it, when that part changes the string at least twice. A stroke of a run that
- * stays on its string follows its own string, as each other stroke.
- *
- * @param strokes The strokes of the player, sorted by start.
- * @returns The string of the elbow of each stroke, from 0 to 3.
+ * the elbow keeps the mean string, and the forearm and the wrist make the rest of the crossing.
  */
 function crossStrings(strokes: readonly CrossNote[]): number[] {
   const out = strokes.map((s) => s.string);
@@ -657,7 +525,6 @@ function crossStrings(strokes: readonly CrossNote[]): number[] {
       break;
     }
 
-    // The longest fast run from `k` on at most two neighbor strings.
     let low = head.string;
     let high = head.string;
     let changes = 0;
@@ -720,15 +587,9 @@ function crossStrings(strokes: readonly CrossNote[]): number[] {
 }
 
 /**
- * Gives the change of the move of a fast bow toward the balance point and the middle of the bow
- * (design 5.3, `docs/reference/string-technique.md`, section 2.5): the middle of the bow moves
- * `BOW_MOTION.balance.share` of the way to the target. The change is at most half of the move, so
+ * Gives the change of the move of a fast bow toward the balance point, in meters (design 5.3,
+ * `docs/reference/string-technique.md`, section 2.5). The change is at most half of `travel`, so
  * the bow keeps its direction.
- *
- * @param from The place of the strings on the hair at the start of the bow, in meters.
- * @param travel The move of the bow without the change, in meters: positive to the tip.
- * @param target The place of the balance point on the hair, in meters.
- * @returns The change of the move, in meters.
  */
 function balanceShift(from: number, travel: number, target: number): number {
   const most = 0.5 * Math.abs(travel);
@@ -736,29 +597,15 @@ function balanceShift(from: number, travel: number, target: number): number {
   return Math.min(most, Math.max(-most, shift));
 }
 
-/**
- * Gives the loudness that the sounding point follows (design 5.3): it moves from its value at the
- * start of a stroke to the loudness of the stroke, with the time constant
- * `BOW_MOTION.loudnessSec`.
- *
- * @param from The value at the start of the stroke.
- * @param loudness The loudness of the stroke.
- * @param dt The time since the start of the stroke, in seconds.
- * @returns The value, from 0 to 1.
- */
+/** Gives the loudness that the sounding point follows, from 0 to 1 (design 5.3). */
 function followLoudness(from: number, loudness: number, dt: number): number {
   return loudness + (from - loudness) * Math.exp(-Math.max(0, dt) / BOW_MOTION.loudnessSec);
 }
 
 /**
- * Gives the place of the strings on the hair in a bow. The bow starts at its full speed, keeps it
- * until its last note, and slows to a stop in its last note, so the change of direction at the
- * next bow is sharp. A separate note slows down from its start. The notes of a slur share one
- * bow, so the bow does not stop between them.
- *
- * @param slur The bow.
- * @param time The song time.
- * @returns The place, in meters from the frog end of the hair.
+ * Gives the place of the strings on the hair in a bow, in meters from the frog. The bow starts
+ * at its full speed, keeps it until its last note, and slows to a stop in its last note, so the
+ * change of direction at the next bow is sharp.
  */
 function bowInSlur(slur: BowSlur, time: number): number {
   const even = Math.max(0, slur.lastStart - slur.start);
@@ -775,21 +622,11 @@ function bowInSlur(slur: BowSlur, time: number): number {
 }
 
 /**
- * The plans of the left hand of the bowed players of one score ({@link planHandSteps}), by the
- * instrument and the start, the end, the low key, and the high key of each stroke. A plan depends
- * only on these values, so the players of a section with the same notes share one plan.
+ * The plans of the left hand of the bowed players of one score ({@link planHandSteps}), so the
+ * players of a section with the same notes share one plan.
  */
 export type HandPlans = Map<string, readonly FingeredStroke[]>;
 
-/**
- * Plans the left hand of one bowed player, or takes the plan of another player with the same
- * strokes on the same instrument.
- *
- * @param handPlans The plans of the score so far. The function adds the new plan.
- * @param strokes The strokes of the player, sorted by start.
- * @param instrument The bowed string of the player.
- * @returns The steps, which return the bow string and the hand of each stroke.
- */
 function* handPlanSteps(
   handPlans: HandPlans,
   strokes: readonly StrokePitch[],
@@ -811,33 +648,12 @@ function* handPlanSteps(
   return plan;
 }
 
-/** The number of strokes in one step of the bow plan of {@link buildStrokesSteps}. */
 const BOW_STROKES_PER_STEP = 500;
 
 /**
- * Builds the bow strokes of one bowed string player, in steps (design 5.3, 7.2). Notes that start
- * together form one stroke, a double stop. The plan of the left hand ({@link planHandSteps})
- * gives each stroke its string, its position, and its finger: the hand keeps its position, and
- * the fingers play the notes. The bow changes direction on each bow: a note, or a slur of short notes in one beat
- * ({@link slurSizes}). A phrase starts with a down-bow at the frog. The length of a bow comes
- * from its length in time, and a little from the gesture size, and a fast bow moves toward the
- * balance point ({@link balanceShift}). A stroke of a measured tremolo moves the bow only a short
- * way ({@link measuredTremolo}). In a fast run across two strings, the right elbow keeps the mean
- * string ({@link crossStrings}). Pizzicato strokes keep the bow where it is. A tremolo
- * stroke makes short fast strokes around the place of the bow. A stopped bowed note of at least
- * `LEFT_HAND.vibrato.minSec` gets vibrato.
- *
- * @param notes The notes of the player, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes` (design 5.3).
- * @param range The part of the bow hair that the player uses, in meters from the frog end of the
- *   hair. A small player cannot reach the tip of a long bow.
- * @param amplitude The seeded amplitude of the player, near 1.
- * @param instrument The bowed string of the player.
- * @param vibratoHz The rate of the vibrato of the player, from {@link vibratoRate}.
- * @param beats The times of the conducted beats, sorted. The slur rule reads them.
- * @param handPlans The plans of the left hand of the other players of the score. A player of a
- *   section with the same strokes on the same instrument takes the plan of the first one.
- * @returns The steps, which return the strokes, sorted by start, with no overlap.
+ * Builds the bow strokes of one bowed string player, in steps (design 5.3, 7.2). `notes` and
+ * `beats` are sorted by time, `loudness` matches `notes`, and `amplitude` is near 1. A player of
+ * a section with the same strokes on the same instrument shares the plan in `handPlans`.
  */
 export function* buildStrokesSteps(
   notes: readonly PlayerNote[],
@@ -864,8 +680,6 @@ export function* buildStrokesSteps(
   );
   const hands = handTechniques(pitches);
 
-  // The loudness that the sounding point follows, at the start of each stroke. The first stroke
-  // starts from at least `firstLoudness`, also in the wait before it.
   const levels = pitches.map((p) => clamp01(p.loudness));
   const levelsFrom: number[] = [];
   for (const [k, p] of pitches.entries()) {
@@ -916,9 +730,6 @@ export function* buildStrokesSteps(
         from = low + m.tremoloStart * span;
         retake = true;
       }
-      // A tremolo note right after a tremolo note goes on around the same middle, from the phase
-      // and the amplitude at the end of the note before. Another tremolo starts at a seeded phase
-      // with no amplitude.
       const goesOn = run && !retake && p.start - previousEnd < m.stayGapSec;
       if (run && goesOn) {
         from = run.middle;
@@ -1013,14 +824,7 @@ export function* buildStrokesSteps(
   return strokes;
 }
 
-/**
- * Gives the place of the strings on the hair during a stroke. A stroke moves with its bow
- * ({@link bowInSlur}), and a tremolo stroke makes short fast strokes around its place.
- *
- * @param stroke The stroke.
- * @param time The song time, from the start to the end of the stroke.
- * @returns The place, in meters from the frog end of the hair.
- */
+/** Gives the place of the strings on the hair during a stroke, in meters from the frog. */
 function bowInStroke(stroke: Stroke, time: number): number {
   if (stroke.technique === 'tremolo') {
     const dt = time - stroke.start;
@@ -1032,37 +836,17 @@ function bowInStroke(stroke: Stroke, time: number): number {
   return bowInSlur(stroke.slur, time);
 }
 
-/**
- * Gives 1 for a stroke in which the right hand plucks and 0 for a stroke in which it bows.
- *
- * @param stroke The stroke.
- * @returns The weight of pizzicato.
- */
 function pizzicatoOf(stroke: Stroke): number {
   return stroke.plucked ? 1 : 0;
 }
 
-/**
- * Gives the quintic ease `10x³ − 15x⁴ + 6x⁵`: its speed is a bell with no jump at the ends.
- *
- * @param x The time share, clamped to 0 to 1.
- * @returns The share of the move.
- */
+/** Gives the quintic ease `10x³ − 15x⁴ + 6x⁵`: its speed is a bell with no jump at the ends. */
 function quintic(x: number): number {
   const t = clamp01(x);
   return t * t * t * (10 + t * (6 * t - 15));
 }
 
-/**
- * Gives the press of the finger of a stroke (design 5.3). The finger lands in the time `land`
- * before the note, presses fully at the note start, and then the press fades. An open string has
- * no press.
- *
- * @param stroke The stroke.
- * @param time The song time.
- * @param land The time of the landing before the note, in seconds.
- * @returns The press, from 0 to 1.
- */
+/** Gives the press of the finger of a stroke, from 0 to 1 (design 5.3). `land` is in seconds. */
 function pressOf(stroke: Stroke, time: number, land: number): number {
   if (stroke.hand.open) {
     return 0;
@@ -1078,15 +862,8 @@ function pressOf(stroke: Stroke, time: number, land: number): number {
 const span: [number, number] = [0, 0];
 
 /**
- * Gives the time span of the shift into a stroke (design 5.3). The shift takes the second part
- * of the note before it, at most `LEFT_HAND.shiftSec`, and it ends when the finger of the stroke
- * lands, `LEFT_HAND.landSec` before the note. A large shift takes at least
- * `LEFT_HAND.shiftSecPerPlace` for each 1.0 of `fingerboard`, so in fast notes it starts in an
- * earlier note of the old position, at the earliest at the first note of that position.
- *
- * @param strokes The strokes of the player.
- * @param index The index of the stroke after the shift. It is at least 1.
- * @returns The start and the end of the shift, in a module tuple that the next call writes again.
+ * Gives the time span of the shift into `strokes[index]` (`index` is at least 1, design 5.3).
+ * It returns a module tuple that the next call writes again.
  */
 function shiftSpan(strokes: readonly Stroke[], index: number): readonly [number, number] {
   const l = LEFT_HAND;
@@ -1106,7 +883,6 @@ function shiftSpan(strokes: readonly Stroke[], index: number): readonly [number,
     l.shiftSecPerPlace * Math.abs(after.hand.place - before.hand.place),
   );
   if (landed - from < least) {
-    // Go back to the earliest note of the old position that the shift needs.
     let first = index - 1;
     while (
       first > 0 &&
@@ -1123,13 +899,8 @@ function shiftSpan(strokes: readonly Stroke[], index: number): readonly [number,
 }
 
 /**
- * Finds the next shift that can start before a time: the first stroke after the next stroke
- * with another position, up to the longest span of a shift after the time.
- *
- * @param strokes The strokes of the player.
- * @param index The index of the stroke at the time.
- * @param time The song time.
- * @returns The index of the stroke after the shift, or -1.
+ * Finds the next shift that can start before `time`: the first stroke after `index + 1` with
+ * another position within the longest span of a shift, or -1.
  */
 function laterShift(strokes: readonly Stroke[], index: number, time: number): number {
   const position = strokes[index]?.hand.position;
@@ -1147,18 +918,8 @@ function laterShift(strokes: readonly Stroke[], index: number, time: number): nu
 }
 
 /**
- * Writes the left hand of a bowed string player at one time (design 5.3). The hand frame keeps
- * its place in a position, and moves only in a shift to the next position, in the span of
- * {@link shiftSpan}, with a quintic ease. The finger turns toward the next note and moves to its
- * string with the shift, or in at most `LEFT_HAND.fingerSec` before the landing. The press of a
- * finger lifts in a shift, and a stopped note of the stroke has vibrato, with its phase from the
- * note start. The vibrato stops before the end of the note and before a shift.
- *
- * @param strokes The strokes of the player.
- * @param index The index of the stroke at the time.
- * @param time The song time, at or after the start of the stroke.
- * @param out The state to write: the fingerboard, the reach, the stop string, the vibrato, and
- *   the press.
+ * Writes the left hand of `out` at `time`, which is at or after the start of `strokes[index]`
+ * (design 5.3).
  */
 function leftHandAt(strokes: readonly Stroke[], index: number, time: number, out: BowState): void {
   const l = LEFT_HAND;
@@ -1192,7 +953,6 @@ function leftHandAt(strokes: readonly Stroke[], index: number, time: number, out
     } else {
       const from = Math.max(current.start, landed - l.fingerSec);
       x = smoothstep((time - from) / (landed - from));
-      // A large shift in fast notes can start in this note.
       const later = laterShift(strokes, index, time);
       const target = strokes[later];
       if (target) {
@@ -1222,24 +982,14 @@ function leftHandAt(strokes: readonly Stroke[], index: number, time: number, out
   out.press = Math.max(pressOf(current, time, 0) * (1 - shift), landing);
 }
 
-/** The largest string step of a crossing: from the lowest string to the highest string. */
 const CROSS_MOST_STEPS = 3;
 
 /**
  * Writes the string of the bow and the string of the right elbow at one time (design 5.3,
  * `docs/reference/string-technique.md`, section 2.3). Each change of the string between two
- * strokes is a smooth step that takes `BOW_MOTION.crossSec` for each string step, also in fast
- * notes. It ends `BOW_MOTION.crossLeadSec` before the later stroke when it fits into the time from
- * the stroke before. Else it ends later by half of the part that does not fit, so that its middle
- * moves toward the bow change. The value is the string of a stroke before the time plus the sum
- * of the later steps. Thus a crossing in fast notes starts in an earlier note, and in a fast
- * alternation the steps overlap, so the arm swings less around the middle of the strings and
- * never jumps.
- *
- * @param strokes The strokes of the player.
- * @param index The index of the stroke at the time, or 0 before the first stroke.
- * @param time The song time.
- * @param out The state to write: the string and the string of the elbow.
+ * strokes is a smooth step that takes `BOW_MOTION.crossSec` for each string step, ending
+ * `BOW_MOTION.crossLeadSec` before the later stroke when it fits, else later by half of the part
+ * that does not fit. Summing the steps lets fast alternations overlap with no jump.
  */
 function crossAt(strokes: readonly Stroke[], index: number, time: number, out: BowState): void {
   const m = BOW_MOTION;
@@ -1274,18 +1024,9 @@ function crossAt(strokes: readonly Stroke[], index: number, time: number, out: B
 }
 
 /**
- * Calculates the bow and the hands of a bowed string player at one time (design 5.3). The
- * state is a function of the strokes and the time only. Each note event happens at the note
- * start: the stroke of the bow starts, or the finger plucks. The motion before the note (the
- * landing of the bow, the retake, and the return of the plucking finger) ends at the note start.
- * The shift of the left hand and the finger of the note end a little earlier, when the finger
- * lands (`LEFT_HAND.landSec`), and the string crossing of the bow ends `BOW_MOTION.crossLeadSec`
- * before the note.
- *
- * @param strokes The strokes of the player, from {@link buildStrokesSteps}.
- * @param starts The starts of the strokes.
- * @param time The song time of the note layer, in seconds.
- * @param out The state to write.
+ * Calculates the bow and the hands of a bowed string player at `time`, in song seconds (design
+ * 5.3). Each note event happens at the note start; the shift and the finger land earlier
+ * (`LEFT_HAND.landSec`), and the string crossing ends `BOW_MOTION.crossLeadSec` before the note.
  */
 export function bowStateAt(
   strokes: readonly Stroke[],
@@ -1315,7 +1056,6 @@ export function bowStateAt(
     return;
   }
   if (!current) {
-    // Before the first note, the bow waits above the strings and lands at the note start.
     out.bow = first.bowFrom;
     out.lift = m.lift * smoothstep((first.start - time) / m.landSec);
     out.pizzicato = pizzicatoOf(first);
@@ -1331,8 +1071,6 @@ export function bowStateAt(
     return;
   }
 
-  // The bow on the strings, and the lift and the retake in a rest. In a slur, the bow moves on
-  // between its notes.
   if (time <= current.end) {
     out.bow = bowInStroke(current, time);
     out.lift = 0;
@@ -1359,21 +1097,16 @@ export function bowStateAt(
     }
   }
 
-  // The bow crosses to the string of the next note before it, and the right elbow follows the
-  // string of its arm. The sounding point follows the loudness.
   crossAt(strokes, i, time, out);
   out.loudness = followLoudness(current.loudnessFrom, current.loudness, time - current.start);
   leftHandAt(strokes, i, time, out);
 
-  // The change between the bow and pizzicato.
   out.pizzicato = pizzicatoOf(current);
   if (time > current.turnFrom) {
     const x = clamp01((time - current.turnFrom) / (current.turnTo - current.turnFrom));
     out.pizzicato += (1 - 2 * out.pizzicato) * x;
   }
 
-  // The pluck: the finger crosses the strings at the note start, then goes back before the
-  // next pluck and rests on the string.
   out.pluck = -1;
   if (current.plucked) {
     const interval = next ? next.start - current.start : Infinity;

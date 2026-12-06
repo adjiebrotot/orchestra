@@ -1,7 +1,6 @@
 import type { Steps } from '../score/steps.ts';
 import type { InstrumentOf } from './family.ts';
 
-/** The bowed strings of design 4.6. */
 type Bowed = InstrumentOf<'bowed'>;
 
 /** The open strings of each bowed string, low to high, as MIDI keys (design 4.6). */
@@ -12,43 +11,33 @@ export const TUNINGS = {
   contrabass: [28, 33, 38, 43],
 } as const satisfies Readonly<Record<Bowed, readonly number[]>>;
 
-/**
- * The semitones from the open string to the end of the fingerboard. The left hand reaches the
- * end of the target `fingerboard` at this interval.
- */
+/** The semitones from the open string to the end of the fingerboard. */
 const FINGERBOARD_SEMITONES = 20;
 
 /**
- * Gives the place of a stop on the target `fingerboard`. The place follows the string length:
- * one octave is half of the string.
- *
- * @param semitones The semitones above the open string. A value below 1 gives the place of 1.
- * @returns 0 at the nut, 1 at the end of the fingerboard.
+ * Gives the place of a stop on the target `fingerboard`: 0 at the nut, 1 at the end. The place
+ * follows the string length: one octave is half of the string.
  */
 export function fingerboardPlace(semitones: number): number {
   const k = Math.max(1, semitones);
   return (1 - 2 ** (-k / 12)) / (1 - 2 ** (-FINGERBOARD_SEMITONES / 12));
 }
 
-/**
- * The hand frame of a bowed string: the notes that the four fingers reach in one position
- * (`docs/reference/string-technique.md`, section 1.2).
- */
+/** The hand frame of a bowed string (`docs/reference/string-technique.md`, section 1.2). */
 interface HandFrame {
   /**
    * The notes that the fingers reach in a neck position with no extension, as semitones from the
    * position. The position is the place of the first finger: a whole tone above the open string
-   * in the first position. The first finger of the violin and the viola also takes the semitone
-   * below it.
+   * in the first position.
    */
   readonly reach: readonly [low: number, high: number];
   /** The semitones that an extension or a pivot adds below and above {@link HandFrame.reach}. */
   readonly extend: readonly [down: number, up: number];
   /** The finger of each semitone of the reach and of its extensions, from the lowest: 1 to 4. */
   readonly fingers: readonly number[];
-  /** The lowest position of the thumb position, in semitones. `Infinity` for no thumb position. */
+  /** In semitones. `Infinity` for no thumb position. */
   readonly thumbFrom: number;
-  /** The reach of the thumb position, in semitones from the thumb (0) up. */
+  /** In semitones from the thumb (0) up. */
   readonly thumbReach: number;
   /** The finger of each semitone of the thumb position, from the thumb (0). */
   readonly thumbFingers: readonly number[];
@@ -56,12 +45,7 @@ interface HandFrame {
   readonly top: number;
 }
 
-/**
- * The hand frame of each bowed string (`docs/reference/string-technique.md`, section 1.2): the
- * violin and the viola reach a perfect fourth from the first finger to the fourth finger, the
- * cello a minor third (a major third with an extension), and the contrabass a whole tone (the
- * closed hand of Simandl). The cello and the contrabass have a thumb position from the octave.
- */
+/** The hand frame of each bowed string (`docs/reference/string-technique.md`, section 1.2). */
 export const HAND_FRAMES = {
   violin: {
     reach: [-1, 5],
@@ -103,18 +87,13 @@ export const HAND_FRAMES = {
 
 /** The weights of the cost of a plan of the left hand. The unit is free: only the ratios count. */
 interface FingeringCosts {
-  /** The cost of each shift. */
   readonly shift: number;
-  /** The cost of each semitone of a shift. */
   readonly shiftPerSemitone: number;
-  /**
-   * The time that makes a shift twice as costly, in seconds: the cost of a shift is multiplied by
-   * `1 + quickSec / dt`, where `dt` is the time from the start of the last note to the new note.
-   */
+  /** The time that makes a shift twice as costly, in seconds. */
   readonly quickSec: number;
   /**
-   * The factor of the cost of a shift when the hand is free before the note: after an open
-   * string, or after a rest of at least {@link FingeringCosts.freeGapSec}.
+   * The factor of the cost of a shift when the hand is free: after an open string, or after a
+   * rest of at least {@link FingeringCosts.freeGapSec}.
    */
   readonly freeShift: number;
   /** A rest of at least this length frees the hand for a shift, in seconds. */
@@ -125,9 +104,7 @@ interface FingeringCosts {
   readonly homePosition: number;
   /** The extra cost of the half position (the first finger one semitone above the nut). */
   readonly halfPosition: number;
-  /** The extra cost of a note in the thumb position. */
   readonly thumb: number;
-  /** The cost of a note that needs an extension of the hand frame. */
   readonly extension: number;
   /** The cost of an open string for a short note. */
   readonly open: number;
@@ -141,9 +118,7 @@ interface FingeringCosts {
 
 /**
  * The weights of the plan of the left hand (`docs/reference/string-technique.md`, section 3.1):
- * the orchestral style, with low positions and open strings. A shift costs more in a fast passage
- * and less after an open string or a rest. A high position, an extension, an open string of a
- * long note, and a string crossing also cost.
+ * the orchestral style, with low positions and open strings.
  */
 export const FINGERING_COSTS: FingeringCosts = {
   shift: 3,
@@ -162,28 +137,25 @@ export const FINGERING_COSTS: FingeringCosts = {
   crossing: 0.2,
 };
 
-/** The pitches and the times of one stroke, the input of {@link planHandSteps}. */
 export interface StrokePitch {
-  /** The note start, in song seconds. */
+  /** In song seconds. */
   readonly start: number;
-  /** The end of the sound, in song seconds. */
+  /** In song seconds. */
   readonly end: number;
   /** The lowest MIDI key of the stroke. A key below the high key makes a double stop. */
   readonly low: number;
-  /** The highest MIDI key of the stroke. */
+  /** As a MIDI key. */
   readonly high: number;
 }
 
-/** The plan of the left hand for one stroke. */
 export interface HandStep {
-  /** The position: the semitones of the first finger (or the thumb) above the open string. */
+  /** The semitones of the first finger (or the thumb) above the open string. */
   readonly position: number;
   /** The middle of the hand frame on the target `fingerboard`: 0 at the nut, 1 at the end. */
   readonly place: number;
   /**
-   * The reach of the finger of the high note from the middle of the frame, from -1 (the lowest
-   * note of the frame) to 1 (the highest note). An open string keeps the reach of the stroke
-   * before it, because no finger moves.
+   * The reach of the finger of the high note from the middle of the frame, from -1 to 1. An open
+   * string keeps the reach of the stroke before it, because no finger moves.
    */
   readonly reach: number;
   /**
@@ -193,56 +165,39 @@ export interface HandStep {
   readonly stopString: number;
   /** The finger of the high note: 0 for an open string or the thumb, 1 to 4 for a finger. */
   readonly finger: number;
-  /** True when the high note is an open string: no finger presses it. */
+  /** True when the high note is an open string. */
   readonly open: boolean;
   /** The semitones of the high note above its open string. 0 for an open string. */
   readonly semitones: number;
 }
 
-/** The bow string and the hand of one stroke, the output of {@link planHandSteps}. */
 export interface FingeredStroke {
   /** The string of the bow, from 0 (the lowest) to 3. A double stop lies between two strings. */
   readonly string: number;
-  /** The plan of the left hand. */
   readonly hand: HandStep;
 }
 
-/** One candidate of a stroke for the search. */
 interface Candidate {
   /** The string of the bow: a double stop lies between two strings. */
   readonly string: number;
   /** The string of the high note. */
   readonly top: number;
-  /** The position of the hand ({@link HandStep.position}). */
   readonly position: number;
   /** True when the high note is an open string. */
   readonly open: boolean;
-  /** The finger of the high note ({@link HandStep.finger}). */
   readonly finger: number;
   /** The semitones of the high note above its open string. */
   readonly semitones: number;
-  /** The cost of the candidate alone. */
   readonly cost: number;
 }
 
-/**
- * Gives the reach of the hand frame in a position, with no extension.
- *
- * @param frame The hand frame.
- * @param position The position.
- * @returns The lowest and the highest semitone from the position.
- */
 function reachAt(frame: HandFrame, position: number): readonly [number, number] {
   return position >= frame.thumbFrom ? [0, frame.thumbReach] : frame.reach;
 }
 
 /**
- * Gives the place of the middle of the hand frame in a position. The place stops at the end of
- * the fingerboard.
- *
- * @param frame The hand frame.
- * @param position The position.
- * @returns The place on the target `fingerboard`: 0 at the nut, 1 at the end.
+ * Gives the place of the middle of the hand frame on the target `fingerboard`: 0 at the nut, 1
+ * at the end.
  */
 export function handPlaceOf(frame: HandFrame, position: number): number {
   const [low, high] = reachAt(frame, position);
@@ -250,12 +205,8 @@ export function handPlaceOf(frame: HandFrame, position: number): number {
 }
 
 /**
- * Gives the reach of a stopped note from the middle of the hand frame.
- *
- * @param frame The hand frame.
- * @param position The position.
- * @param semitones The semitones of the note above the open string.
- * @returns -1 at the lowest note of the frame, 1 at the highest, and the ends past them.
+ * Gives the reach of a stopped note from the middle of the hand frame: -1 at the lowest note of
+ * the frame, 1 at the highest, and the ends past them.
  */
 function reachOf(frame: HandFrame, position: number, semitones: number): number {
   const [low, high] = reachAt(frame, position);
@@ -265,12 +216,7 @@ function reachOf(frame: HandFrame, position: number, semitones: number): number 
 }
 
 /**
- * Gives the finger that stops a note in a position.
- *
- * @param frame The hand frame.
- * @param position The position.
- * @param semitones The semitones of the note above the open string.
- * @returns 0 for the thumb, 1 (the index finger) to 4.
+ * Gives the finger that stops a note in a position: 0 for the thumb, 1 (the index finger) to 4.
  */
 function fingerOf(frame: HandFrame, position: number, semitones: number): number {
   const offset = semitones - position;
@@ -281,16 +227,7 @@ function fingerOf(frame: HandFrame, position: number, semitones: number): number
   return frame.fingers[offset - first] ?? 4;
 }
 
-/**
- * Gives the candidates of one note on one string: one for each position that reaches it.
- *
- * @param frame The hand frame.
- * @param costs The weights of the cost.
- * @param string The string.
- * @param semitones The semitones above the open string.
- * @param duration The note length, in seconds.
- * @returns The positions with their finger and their cost.
- */
+/** Gives the candidates of one note on one string: one for each position that reaches it. */
 function placesOf(
   frame: HandFrame,
   costs: FingeringCosts,
@@ -344,13 +281,6 @@ function placesOf(
 /**
  * Gives the candidates of a stroke: a single note on each string that has it, or a double stop
  * on two neighbor strings in one position.
- *
- * @param stroke The stroke.
- * @param tuning The open strings, low to high, as MIDI keys.
- * @param frame The hand frame.
- * @param costs The weights of the cost.
- * @returns The candidates. A pitch below the lowest string takes the lowest open string, and a
- *   pitch above the highest place takes the highest place.
  */
 function candidatesOf(
   stroke: StrokePitch,
@@ -374,8 +304,6 @@ function candidatesOf(
     return singles(high);
   }
 
-  // A double stop: the high note on a string, and the low note on the string below, in the same
-  // position. The bow lies between the two strings.
   const out: Candidate[] = [];
   for (let string = 1; string < tuning.length; string++) {
     const upper = tuning[string] ?? 0;
@@ -395,24 +323,12 @@ function candidatesOf(
   return out.length > 0 ? out : singles(high);
 }
 
-/** The number of strokes in one step of {@link planHandSteps}. */
 const STROKES_PER_STEP = 200;
 
 /**
- * Plans the left hand of one bowed string player (design 5.3). The hand keeps its position while
- * the fingers reach the notes on all strings, and shifts only when the shift costs less than each
- * other choice: a search over the candidates of each stroke (a Viterbi search) finds the plan of
- * the lowest cost. A shift costs more in a fast passage and less after an open string or a rest,
- * because the hand then has time to move. A high position, an extension, an open string of a long
- * note, and a string crossing also cost. Pure: the same strokes give the same plan, so the pose
- * after a seek is the same. The plan runs in steps (design 7.2).
- *
- * @param strokes The strokes of the player, sorted by start.
- * @param tuning The open strings, low to high, as MIDI keys.
- * @param frame The hand frame of the instrument.
- * @param costs The weights of the cost.
- * @returns The steps, which return the bow string and the hand of each stroke.
- * @throws Error if a stroke has no candidate.
+ * Plans the left hand of one bowed string player with a Viterbi search, in steps (design 5.3,
+ * 7.2). `strokes` is sorted by start, and `tuning` holds the open strings, low to high, as MIDI
+ * keys.
  */
 export function* planHandSteps(
   strokes: readonly StrokePitch[],
@@ -489,7 +405,6 @@ export function* planHandSteps(
   }
 
   yield;
-  // Walk back from the cheapest end.
   const picks = Array.from({ length: layers.length }, () => 0);
   const last = totals[totals.length - 1];
   if (last) {
@@ -505,7 +420,6 @@ export function* planHandSteps(
     }
   }
 
-  // An open string keeps the finger place of the stroke before it.
   let reach = 0;
   let stopString = -1;
   return layers.map((layer, i): FingeredStroke => {

@@ -33,11 +33,10 @@ export const BOWED_HANDS = {
   /** The extra curl of the left fingers of a press at the note start, at a gesture size of 1. */
   pressL: 15 * MathUtils.DEG2RAD,
   /**
-   * The largest gesture size of the press of the left fingers. The players take the loudness
-   * stretched to the dynamics of the score, so a loud note has a gesture size of up to 1.2 times
-   * the amplitude. With that size, the press of the first note folded the skin of the left paw at
-   * the end of the lift: 14 faces at the 95th percentile against the limit 8 of the arm gate. With
-   * 1, 10 faces folded, and with 0.95, 8.
+   * The largest gesture size of the press of the left fingers. With a gesture size of up to 1.2,
+   * the press of the first note folded the skin of the left paw at the end of the lift: 14 faces
+   * at the 95th percentile against the limit 8 of the arm gate. With 1, 10 faces folded, and with
+   * 0.95, 8.
    */
   pressGestureMax: 0.95,
   /**
@@ -66,10 +65,7 @@ export const BOWED_HANDS = {
    * target is 165 mm long.
    */
   neckDepth: 0.18,
-  /**
-   * The curl of the right fingers around the bow stick (design 4.6), for a hold with no own curl
-   * (`BowedHold.curlR`).
-   */
+  /** The curl of the right fingers around the bow stick (design 4.6), for a hold with no own curl. */
   curlR: 45 * MathUtils.DEG2RAD,
 } as const;
 
@@ -79,7 +75,6 @@ const BONES = {
   bow: boneIndex('bow'),
 } as const;
 
-/** The instrument at its posed place. */
 interface InstrumentPlace {
   /** The rotation of the `instrument` bone relative to its parent. */
   readonly local: Quaternion;
@@ -87,14 +82,10 @@ interface InstrumentPlace {
   readonly rotation: Quaternion;
   /** The posed place of the `instrument` bone. */
   readonly pivot: Vector3;
-  /**
-   * The move of the `instrument` bone from its bind place, in the axes of its parent: the
-   * instrument offset of the pose (design 5.1).
-   */
+  /** The move of the `instrument` bone from its bind place, in the axes of its parent (design 5.1). */
   readonly offset: Vector3;
 }
 
-/** The strings of an instrument at their posed place. */
 interface StringsPlace {
   /** The point on the strings where the bow plays. */
   readonly contact: Vector3;
@@ -104,7 +95,6 @@ interface StringsPlace {
   readonly across: Vector3;
 }
 
-/** The bow at its posed place: the bow bone at the grip, and its world rotation. */
 interface BowPlace {
   /** The posed place of the `bow` bone: the grip on the stick. */
   readonly grip: Vector3;
@@ -112,7 +102,6 @@ interface BowPlace {
   readonly rotation: Quaternion;
 }
 
-/** The right hand that holds the bow. */
 interface BowHand {
   /** The posed place of the `handR` bone. */
   readonly wrist: Vector3;
@@ -130,16 +119,8 @@ const pivotBind = new Vector3();
 const liftReach = new Vector3();
 
 /**
- * Places the instrument: the violin and the viola go down in the rest pose. While the player
- * plays, the instrument has the play shift and the play turn of its hold. A weight between 0 and 1
- * mixes the two places. In the lift and the lowering of a violin or a viola, the left paw carries
- * the instrument in place of this mix ({@link carryLift}).
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the torso.
- * @param weight The weight of the playing pose.
- * @param out The place to write.
- * @returns `out`, with the place of the instrument.
+ * Places the instrument: `weight` mixes the rest pose (0) and the playing pose (1). In the lift
+ * and the lowering of a violin or a viola, {@link carryLift} replaces this mix.
  */
 export function instrumentAt(
   rig: RigPoints,
@@ -162,13 +143,8 @@ export function instrumentAt(
 }
 
 /**
- * Writes the instrument offset of a place from its pivot: the move of the `instrument` bone from
- * its bind place, in the axes of its parent.
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the torso.
- * @param out The place. The function writes its offset.
- * @returns `out`.
+ * Writes `out.offset` from `out.pivot`: the move of the `instrument` bone from its bind place,
+ * in the axes of its parent.
  */
 function placeOffset(rig: RigPoints, frames: TorsoFrames, out: InstrumentPlace): InstrumentPlace {
   const parent = rig.parent === BONES.chest ? frames.chest : frames.root;
@@ -181,25 +157,10 @@ function placeOffset(rig: RigPoints, frames: TorsoFrames, out: InstrumentPlace):
   return out;
 }
 
-/**
- * Gives the place of the left fingers on the target `fingerboard` at a weight of the playing pose
- * (design 5.2): the place of the rest at the rest, the place of the note at the play, and a mix
- * between them.
- *
- * @param hold The hold of the instrument.
- * @param note The place of the note.
- * @param weight The eased weight of the playing pose: 0 is the rest pose.
- * @returns The place, from 0 at the nut to 1 at the end of the fingerboard.
- */
 function stopAt(hold: BowedHold, note: number, weight: number): number {
   return hold.restPlace + (note - hold.restPlace) * weight;
 }
 
-/**
- * Makes an instrument place with no turn at the origin.
- *
- * @returns The place.
- */
 function createPlace(): InstrumentPlace {
   return {
     local: new Quaternion(),
@@ -209,26 +170,11 @@ function createPlace(): InstrumentPlace {
   };
 }
 
-/**
- * Moves a bind point of the instrument to its posed place.
- *
- * @param rig The points of the player.
- * @param place The place of the instrument.
- * @param point The bind point. The function moves it in place.
- * @returns `point`, at its posed place.
- */
+/** Moves a bind point of the instrument to its posed place, in place. */
 function onInstrument(rig: RigPoints, place: InstrumentPlace, point: Vector3): Vector3 {
   return point.sub(pivotBind.fromArray(rig.pivot)).applyQuaternion(place.rotation).add(place.pivot);
 }
 
-/**
- * Gives the strings at the place of the instrument.
- *
- * @param rig The points of the player.
- * @param place The place of the instrument.
- * @param out The strings to write.
- * @returns `out`, with the strings.
- */
 export function stringsAt(rig: RigPoints, place: InstrumentPlace, out: StringsPlace): StringsPlace {
   onInstrument(rig, place, out.contact.fromArray(rig.contact));
   out.axis.fromArray(rig.axis).applyQuaternion(place.rotation);
@@ -238,14 +184,8 @@ export function stringsAt(rig: RigPoints, place: InstrumentPlace, out: StringsPl
 }
 
 /**
- * Gives the forward turn of the right shoulder bone, so that the bow arm reaches the strings. In
- * the lift and the lowering, the turn fades with the weight of the playing pose. The lift of a round body (`RigPoints.shoulderLift`) adds
- * to it in each pose.
- *
- * @param rig The points of the player.
- * @param weight The weight of the playing pose.
- * @param out The quaternion to write.
- * @returns `out`, with the local rotation of the `shoulderR` bone.
+ * Gives the local rotation of `shoulderR` so that the bow arm reaches the strings, plus
+ * `RigPoints.shoulderLift`.
  */
 export function shoulderTurn(rig: RigPoints, weight: number, out: Quaternion): Quaternion {
   return liftShoulder(
@@ -256,17 +196,9 @@ export function shoulderTurn(rig: RigPoints, weight: number, out: Quaternion): Q
 }
 
 /**
- * Gives the forward turn of the left shoulder bone, so that the left arm reaches the fingerboard
- * (`BowedHold.reachL`). A violin or a viola on the lap in the rest pose turns it with the weight
- * of the playing pose, as a player brings the left shoulder forward under the instrument
+ * Gives the local rotation of `shoulderL` so that the left arm reaches the fingerboard
  * (`docs/reference/string-technique.md`, section 1.10). A floor instrument keeps the turn in the
- * rest pose, because the left hand holds it at its playing place in the rest. The lift of a round
- * body (`RigPoints.shoulderLift`) adds to it in each pose.
- *
- * @param rig The points of the player.
- * @param weight The weight of the playing pose.
- * @param out The quaternion to write.
- * @returns `out`, with the local rotation of the `shoulderL` bone.
+ * rest pose, because the left hand holds it at its playing place in the rest.
  */
 export function shoulderTurnL(rig: RigPoints, weight: number, out: Quaternion): Quaternion {
   const share = rig.hold.rest ? weight : 1;
@@ -290,23 +222,11 @@ const tiltTurn = new Quaternion();
 const tiltSide = new Vector3();
 
 /**
- * Places the bow so that its hair lies on a string, with a place of the hair on the contact
- * point. The string turns the bow around the strings, and the slant turns it in the plane of the
- * strings. The bow then turns around its hair by `BowedHold.bowTilt`, so that the stick leans
- * toward the fingerboard and the hair stays on the contact point
- * (`docs/reference/string-technique.md`, section 2.1). The function also gives the bow that the
- * right hand holds: the bow with no tilt, at the grip of the tilted bow. The fingers turn the
- * stick around its line by the tilt (`BowedHold.bowTilt`), so the hand keeps the turn of the bow
- * with no tilt, and the skin of the bow arm does not take the turn of the tilt.
- *
- * @param rig The points of the player.
- * @param strings The strings at their posed place.
- * @param string The string, from 0 (the lowest) to 3.
- * @param bow The place of the contact point on the hair, in meters from the frog end.
- * @param lift The distance of the hair above the strings.
- * @param out The bow to write, with its tilt.
- * @param held The bow of the hand to write: the rotation with no tilt, at the grip of `out`.
- * @returns The turn of the bow in the hand around the stick (`BowedRig.stick`), in radians.
+ * Places the bow on `string` (0 to 3) at `bow` meters from the frog and `lift` meters above the
+ * strings, with `BowedHold.bowTilt` toward the fingerboard
+ * (`docs/reference/string-technique.md`, section 2.1). `held` gets the bow with no tilt at the
+ * same grip, because the fingers turn the stick and the skin of the bow arm does not take the
+ * tilt. It returns the turn of the bow around the stick, in radians.
  */
 export function heldBowAt(
   rig: RigPoints,
@@ -323,19 +243,7 @@ export function heldBowAt(
   return turn;
 }
 
-/**
- * Places the bow on a string with a tilt around its hair ({@link heldBowAt}).
- *
- * @param rig The points of the player.
- * @param strings The strings at their posed place.
- * @param string The string, from 0 (the lowest) to 3.
- * @param bow The place of the contact point on the hair, in meters from the frog end.
- * @param lift The distance of the hair above the strings.
- * @param tilt The tilt of the stick toward the fingerboard, in radians.
- * @param out The bow to write.
- * @returns The signed turn of the tilt around the hair: the turn of the bow around the stick
- *   from the bow with no tilt, in radians.
- */
+/** Places the bow on `string` with `tilt` (in radians), and returns the signed turn around the stick. */
 function placeBow(
   rig: RigPoints,
   strings: StringsPlace,
@@ -390,16 +298,9 @@ const FAR_SIDE = 25 * MathUtils.DEG2RAD;
 const CLEAR_AIM = 0.5;
 
 /**
- * Gives the roll of the right hand around the stick that turns the back of the hand to a point,
- * such as the elbow. The roll stays within its range, and it fades to 0 near the far side of the
- * stick (`BowedHold.farSideR`), where it changes from one end of the range to the other end. An
- * aim near the line of the stick has less roll. Thus the roll changes with no jump when the aim
- * moves.
- *
- * @param rig The points of the player.
- * @param bow The bow at its posed place.
- * @param aim The point, in the model axes.
- * @returns The roll from the hold of the bind pose, in radians.
+ * Gives the roll of the right hand around the stick (in radians from the bind pose) that turns
+ * the back of the hand to `aim`, in the model axes. The roll fades to 0 near
+ * `BowedHold.farSideR` and near the line of the stick so it changes with no jump.
  */
 export function rollToward(rig: RigPoints, bow: BowPlace, aim: Vector3): number {
   // The bind hand hangs: from the wrist, the arm goes up (+y).
@@ -433,16 +334,7 @@ export function rollToward(rig: RigPoints, bow: BowPlace, aim: Vector3): number 
   return limited * smoothstep(Math.min(1, side / distance / CLEAR_AIM));
 }
 
-/**
- * Places the right hand around a bow. The stick lies in the fingers (design 4.6), so the hand can
- * roll around the stick and keep its grip.
- *
- * @param rig The points of the player.
- * @param bow The bow at its posed place.
- * @param angle The roll of the hand around the stick from the hold of the bind pose, in radians.
- * @param out The hand to write.
- * @returns `out`, with the wrist and the rotation of the hand.
- */
+/** Places the right hand around `bow` with roll `angle` (in radians from the bind hold, design 4.6). */
 export function gripHand(rig: RigPoints, bow: BowPlace, angle: number, out: BowHand): BowHand {
   stick.fromArray(rig.stick).applyQuaternion(bow.rotation);
   out.rotation.multiplyQuaternions(roll.setFromAxisAngle(stick, angle), bow.rotation);
@@ -450,7 +342,6 @@ export function gripHand(rig: RigPoints, bow: BowPlace, angle: number, out: BowH
   return out;
 }
 
-/** The number of steps in which the right hand turns on the stick ({@link turnOnStick}). */
 const STICK_PASSES = 3;
 
 const stickGrip = new Vector3();
@@ -461,21 +352,11 @@ const stickFore = new Vector3();
 const stickArm = createArmPose();
 
 /**
- * Turns the right hand in the plane of its palm around the grip on the stick
- * (`BowedHold.stickTurnR`), so that the solved forearm keeps one angle in the plane of the palm,
- * with a turn of at most `most` to each side. The retarget turns the paw toward the forearm in
- * that plane (`PAW_TURN` of `models/body-rig.ts`), so the paw then keeps one turn on the hand,
- * and the stick keeps its place in the paw. Each step solves the arm and turns the hand by the
- * angle that is left. The move of the wrist moves the forearm a little, so three steps leave less
- * than 0.3° (design 5.3).
- *
- * @param rig The points of the player.
- * @param keep The angle of the forearm in the plane of the palm, and the largest turn.
- * @param shoulder The posed right shoulder joint.
- * @param parent The world rotation of the shoulder bone.
- * @param pole The direction of the right elbow, in the model axes.
- * @param hand The right hand on the bow. The function turns it in place.
- * @returns The turn of the hand around the normal of its palm, in radians.
+ * Turns `hand` in the plane of its palm around the grip on the stick (`BowedHold.stickTurnR`)
+ * so that the solved forearm keeps `keep.forearm`, within `keep.most` to each side (design 5.3).
+ * The retarget turns the paw toward the forearm in that plane (`PAW_TURN` of
+ * `models/body-rig.ts`), so the stick keeps its place in the paw. Three passes leave less than
+ * 0.3°. It returns the turn around the normal of the palm, in radians.
  */
 function turnOnStick(
   rig: RigPoints,
@@ -503,33 +384,29 @@ function turnOnStick(
   return turn;
 }
 
-/** The left hand that presses the strings. */
 interface StopHand {
   readonly wrist: Vector3;
   /** The world rotation of the `handL` bone. */
   readonly rotation: Quaternion;
 }
 
-/** The finger of the left hand on the strings: its reach and its string. */
 interface StopFinger {
-  /** The reach of the finger from the middle of the hand frame, from -1 to 1. */
+  /** From -1 to 1. */
   readonly reach: number;
-  /** The string under the finger, from 0 to 3. 1.5 is the middle of the strings. */
+  /** From 0 to 3. 1.5 is the middle of the strings. */
   readonly stopString: number;
 }
 
-/** The finger in the middle of the hand frame and of the strings: no turn and no roll. */
 export const MIDDLE_FINGER: StopFinger = { reach: 0, stopString: 1.5 };
 
-/** The grip of the left paw on the neck ({@link stopHandAt}). */
 interface StopGrip {
-  /** The curl of the finger block, in radians. */
+  /** In radians. */
   curl: number;
   /** The further tilt of the hand over the neck, in radians ({@link leftTilt}). */
   tilt: number;
   /**
-   * The turn of the paw that the viewer sees in the plane of its palm, in radians (`pawTurnL` of
-   * `AnimalPose`): a positive turn points the paw toward the scroll.
+   * The turn of the paw in the plane of its palm, in radians (`pawTurnL` of `AnimalPose`): a
+   * positive turn points the paw toward the scroll.
    */
   turn: number;
   /** The free space between the pads of the palm and the edge of the fingerboard, in meters. */
@@ -548,48 +425,17 @@ const rollPivot = new Vector3();
 const rollAxis = new Vector3();
 const seenTurn = new Quaternion();
 
-/**
- * Gives the curl of the left finger block that lays its pads on the strings (design 5.3): 90°
- * minus the tilt of the hand over the neck, plus the dip of the hold (`BowedHold.dipL`). In a
- * high position, the dip changes to `BowedHold.highDipL`.
- *
- * @param hold The hold of the instrument.
- * @param tilt The further tilt of the hand over the neck, in radians ({@link leftTilt}).
- * @param high The share of the high position, from 0 to 1 ({@link highShare}).
- * @returns The curl, in radians.
- */
+/** Gives the curl of the left finger block that lays its pads on the strings, in radians (design 5.3). */
 export function stopCurl(hold: BowedHold, tilt: number, high: number): number {
   const dip = hold.dipL + ((hold.highDipL ?? hold.dipL) - hold.dipL) * high;
   return Math.PI / 2 - hold.tiltL - tilt + dip;
 }
 
 /**
- * Places the left hand on the neck at a place on the fingerboard, as the hand of a player holds
- * it (`docs/reference/string-technique.md`, section 1.9): the palm stands beside the neck on the
- * side of the high strings and does not touch it, and the finger block curls over the fingerboard
- * and lies with its pads on the strings. The hand points up from the strings, tilted over the
- * neck by `BowedHold.tiltL` and the further tilt of a high position, and the palm faces the neck.
- *
- * The contact with the strings lies on the pads of the block, at the distance from the knuckles
- * that puts the pads of the palm on the edge of the fingerboard, within `BOWED_HANDS.padSpan` of
- * the block. The gap of the grip then moves the palm that far off the edge. The pads of each paw lie off its bones by
- * `BowedRig.padsL`. The paw that the viewer sees turns in the plane of its palm by the turn of
- * the grip (`pawTurnL` of `AnimalPose`). The wrist takes the place that keeps the contact of that
- * paw on the strings, so the paw turns around its contact, and not around its wrist.
- *
- * The hand turns around the normal of the strings toward the finger of the note, by
- * `BOWED_HANDS.reachTurn` at a reach of 1, and it rolls around the neck to the string of the
- * finger, by `BOWED_HANDS.rollL` for each string from the middle of the strings.
- *
- * @param rig The points of the player.
- * @param place The place of the instrument.
- * @param strings The strings at their posed place.
- * @param stop The place on the target `fingerboard`: 0 at the nut, 1 at the end.
- * @param grip The curl, the tilt, the turn, and the gap of the grip.
- * @param finger The reach and the string of the finger. {@link MIDDLE_FINGER} gives no turn.
- * @param out The hand to write.
- * @returns `out`, with the wrist and the rotation of the hand of the player, before the turn of
- *   the paw in the plane of its palm.
+ * Places the left hand on the neck at `stop` (0 at the nut, 1 at the end,
+ * `docs/reference/string-technique.md`, section 1.9). The wrist takes the place that keeps the
+ * contact of the turned paw (`pawTurnL` of `AnimalPose`) on the strings, so the paw turns around
+ * its contact and not around its wrist. It writes the wrist and the rotation before that paw turn.
  */
 export function stopHandAt(
   rig: RigPoints,
@@ -668,22 +514,8 @@ export function stopHandAt(
 const restStop: StopGrip = { curl: 0, tilt: 0, turn: 0, gap: 0 };
 
 /**
- * Places the left paw in its rest grip on the neck of a violin or a viola (design 5.2): the
- * playing grip of the middle finger in the first position, at the rest place
- * (`BowedHold.restPlace`), with the fingers closed around the neck by `BowedHold.restCurlL`, the
- * palm off the fingerboard by `BowedRig.restGapL`, turned around the normal of the top plate
- * through the middle of the neck by `BowedHold.restYawL`, and rolled around the neck by
- * `BowedHold.restRollL`. The paw that the viewer sees turns around its contact with the strings in
- * the plane of its palm by `BowedHold.restPawTurnL` (`carryLift()`, design 4.4). Thus the paw
- * holds the neck from the side of the high strings, near the grip of the play, or from the side
- * to which the roll moves it.
- *
- * @param rig The points of the player.
- * @param place The place of the instrument.
- * @param strings The strings at their posed place.
- * @param out The hand of the player to write.
- * @param at The place of the grip on the target `fingerboard`: 0 at the nut, 1 at the end.
- * @returns `out`, with the wrist and the rotation of the hand.
+ * Places the left paw in its rest grip on the neck of a violin or a viola at `at` (0 at the nut,
+ * 1 at the end, design 5.2, 4.4).
  */
 export function restHandAt(
   rig: RigPoints,
@@ -701,18 +533,6 @@ export function restHandAt(
   return rollOnNeck(rig, place, strings, at, hold.restRollL, out);
 }
 
-/**
- * Turns a hand on the neck around the normal of the top plate, through the middle of the neck at
- * a place on the fingerboard (`BowedHold.restYawL`).
- *
- * @param rig The points of the player.
- * @param place The place of the instrument.
- * @param strings The strings at their posed place.
- * @param at The place on the target `fingerboard`: 0 at the nut, 1 at the end.
- * @param yaw The turn, in radians.
- * @param out The hand. The function turns it in place.
- * @returns `out`.
- */
 function yawOnNeck(
   rig: RigPoints,
   place: InstrumentPlace,
@@ -724,19 +544,6 @@ function yawOnNeck(
   return turnOnNeck(rig, place, strings, at, strings.top, yaw, out);
 }
 
-/**
- * Rolls a hand around the neck, around the axis of the strings through the middle of the neck at
- * a place on the fingerboard (`BowedHold.restRollL`). A positive roll moves the paw to the high
- * strings, as the roll of a finger on a higher string in {@link stopHandAt}.
- *
- * @param rig The points of the player.
- * @param place The place of the instrument.
- * @param strings The strings at their posed place.
- * @param at The place on the target `fingerboard`: 0 at the nut, 1 at the end.
- * @param angle The roll, in radians.
- * @param out The hand. The function turns it in place.
- * @returns `out`.
- */
 function rollOnNeck(
   rig: RigPoints,
   place: InstrumentPlace,
@@ -749,16 +556,8 @@ function rollOnNeck(
 }
 
 /**
- * Turns a hand around an axis through the middle of the neck at a place on the fingerboard.
- *
- * @param rig The points of the player.
- * @param place The place of the instrument.
- * @param strings The strings at their posed place.
- * @param at The place on the target `fingerboard`: 0 at the nut, 1 at the end.
- * @param axis The axis of the turn. It need not be a unit vector.
- * @param angle The turn, in radians.
- * @param out The hand. The function turns it in place.
- * @returns `out`.
+ * Turns `out` in place around `axis` through the middle of the neck at `at` (0 to 1), by `angle`
+ * radians. `axis` need not be a unit vector.
  */
 function turnOnNeck(
   rig: RigPoints,
@@ -789,15 +588,9 @@ function turnOnNeck(
 }
 
 /**
- * Moves the contact point of the bow along the strings to the sounding point of the loudness
- * (design 5.3): from `BowedHold.soundingPoint[0]` of the string length from the bridge in piano to
- * `BowedHold.soundingPoint[1]` in forte. A louder note plays nearer to the bridge
- * (`docs/reference/string-technique.md`, section 2.4).
- *
- * @param rig The points of the player.
- * @param loudness The loudness that the sounding point follows, from 0 to 1.
- * @param strings The strings at their posed place. The function moves the contact point in place.
- * @returns `strings`.
+ * Moves `strings.contact` along the strings to the sounding point of `loudness` (0 to 1, design
+ * 5.3): a louder note plays nearer to the bridge (`docs/reference/string-technique.md`, section
+ * 2.4).
  */
 export function soundingPointAt(
   rig: RigPoints,
@@ -816,19 +609,9 @@ const meanHand: BowHand = { wrist: new Vector3(), rotation: new Quaternion() };
 const meanArm = createArmPose();
 
 /**
- * Gives the direction of the right elbow in a fast run across two strings (design 5.3,
- * `docs/reference/string-technique.md`, section 2.3): the direction to the elbow of the bow on the
- * string of the arm (`BowState.crossMean`), the mean string of the run. With this direction, the
- * elbow stays as near to that elbow as the place of the wrist lets it, so the upper arm moves less
- * in a crossing, and the forearm and the wrist make the rest.
- *
- * @param rig The points of the player.
- * @param strings The strings at their posed place.
- * @param state The bow state.
- * @param shoulder The posed shoulder joint and the rotation of the `shoulder` bone.
- * @param hold The direction of the elbow of the hold, in the model axes.
- * @param out The direction to write, in the model axes. It must not be `hold`.
- * @returns `out`.
+ * Writes the direction of the right elbow in a fast run across two strings, in the model axes
+ * (design 5.3, `docs/reference/string-technique.md`, section 2.3): the direction to the elbow of
+ * the bow on `state.crossMean`. `out` must not be `hold`.
  */
 function crossPole(
   rig: RigPoints,
@@ -868,23 +651,13 @@ function crossPole(
   return out.subVectors(elbow, shoulder.position).normalize();
 }
 
-/** The places that the bow pose writes. */
 interface BowPlaces {
-  /** The instrument. */
   readonly place: InstrumentPlace;
-  /** The strings of the instrument. */
   readonly strings: StringsPlace;
-  /** The bow on the strings. */
   readonly bow: BowPlace;
-  /** The right hand that holds the bow. */
   readonly hand: BowHand;
 }
 
-/**
- * Makes the places that the bow pose writes.
- *
- * @returns The place of the instrument, the strings, the bow, and the bow hand.
- */
 export function createBowPlaces(): BowPlaces {
   return {
     place: {
@@ -955,18 +728,13 @@ const ROLL_SPREAD = 30 * MathUtils.DEG2RAD;
  */
 const MOVE_LIFT = 0.1;
 
-/**
- * The share of the move next to the play over which the bow rises to {@link MOVE_LIFT}, as one
- * less the weight of the playing pose, with an eased start (design 5.2).
- */
+/** The share of the move next to the play over which the bow rises to {@link MOVE_LIFT} (design 5.2). */
 const MOVE_LIFT_SPAN = 0.1;
 
 /**
- * The order of the arms in the move of a carried violin or viola (design 5.2). The instrument arm
- * takes the weight of the playing pose up to `leadUntil`, and the bow arm takes it from `bowFrom`,
- * each with a smoothstep. Thus in a lift the instrument comes up first and the bow follows, as a
- * real violinist brings the bow only to an instrument under the jaw. A lowering takes the reverse
- * order: the bow goes to the thigh first, then the instrument goes to the lap.
+ * The order of the arms in the move of a carried violin or viola (design 5.2): in a lift the
+ * instrument comes up first and the bow follows, as a real violinist brings the bow only to an
+ * instrument under the jaw, and a lowering takes the reverse order.
  */
 const CARRY_STAGGER = {
   /** The weight of the playing pose at which the instrument arm arrives. */
@@ -975,25 +743,13 @@ const CARRY_STAGGER = {
   bowFrom: 0.3,
 } as const;
 
-/**
- * Tells if the left paw carries the instrument from the lap in the lift and the lowering: the
- * violin and the viola ({@link carryLift}).
- *
- * @param hold The hold of the player.
- * @returns True for a carried instrument.
- */
 function carriedFromLap(hold: BowedHold): boolean {
   return hold.restPawTurnL !== null && hold.rest !== null;
 }
 
 /**
- * Gives the weight of the instrument arm in a move (design 5.2). A carried violin or viola leads
- * the bow ({@link CARRY_STAGGER}), and a head that holds it takes the same weight. Another
- * instrument keeps the weight of the playing pose.
- *
- * @param hold The hold of the player.
- * @param weight The eased weight of the arms in the playing pose, in [0, 1].
- * @returns The weight of the instrument arm, in [0, 1], with the same ends.
+ * Gives the weight of the instrument arm in a move, in [0, 1] (design 5.2). A carried violin or
+ * viola leads the bow ({@link CARRY_STAGGER}), and a head that holds it takes the same weight.
  */
 export function instrumentWeight(hold: BowedHold, weight: number): number {
   return carriedFromLap(hold) ? smoothstep(weight / CARRY_STAGGER.leadUntil) : weight;
@@ -1007,17 +763,10 @@ const restPole = new Vector3();
 const handL: StopHand = { wrist: new Vector3(), rotation: new Quaternion() };
 
 /**
- * Moves the rest bow of a hold with a via ({@link BowedRig}) for the lift and the lowering (design
- * 5.2): the pose mixes the moved rest bow and the playing bow by the weight of the playing pose.
- * The rest bow turns toward the via, all the way at the weight 0.5, so that the tip of an upright
- * bow turns through the side of the via and not through the head. The grip moves by
- * `4 × weight` times the reach of the via, so that the mixed grip moves by the reach at the weight
- * 0.5, and by 0 at the rest and at the play.
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the torso.
- * @param weight The eased weight of the playing pose: 0 is the rest pose.
- * @param bow The rest bow, in the posed axes. The function changes it in place.
+ * Moves the rest bow of a hold with a via in place (design 5.2). The rest bow turns toward the
+ * via so that the tip of an upright bow turns through the side and not through the head, and the
+ * grip moves by `4 × weight` times `via.reach` so that the mixed grip moves by the reach at
+ * `weight` 0.5 and by 0 at the ends.
  */
 function liftVia(rig: RigPoints, frames: TorsoFrames, weight: number, bow: BowPlace): void {
   const via = rig.restBow.via;
@@ -1036,25 +785,11 @@ function liftVia(rig: RigPoints, frames: TorsoFrames, weight: number, bow: BowPl
 /** The turn from the posed instrument to its place in the playing pose. Each pose writes it. */
 const toPlay = new Quaternion();
 
-/**
- * Turns a quaternion to the short turn: the quaternion with w ≥ 0.
- *
- * @param q The quaternion. The function changes it in place.
- * @returns `q`.
- */
 function shortTurn(q: Quaternion): Quaternion {
   return q.w < 0 ? q.set(-q.x, -q.y, -q.z, -q.w) : q;
 }
 
-/**
- * Writes {@link toPlay}: the turn that moves the instrument from its posed place in a lift or a
- * lowering to its place in the playing pose, in the model axes. The instrument takes the short
- * turn from the rest to the play, so the short turn gives the turn.
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the torso.
- * @param place The posed place of the instrument.
- */
+/** Writes {@link toPlay}: the turn from the posed instrument to its playing place, in the model axes. */
 function turnToPlay(rig: RigPoints, frames: TorsoFrames, place: InstrumentPlace): void {
   const parent = rig.parent === BONES.chest ? frames.chest : frames.root;
   placeInverse.copy(place.rotation).invert();
@@ -1063,19 +798,10 @@ function turnToPlay(rig: RigPoints, frames: TorsoFrames, place: InstrumentPlace)
 }
 
 /**
- * Mixes the rest bow and the playing bow, or the hands on them, by the weight of the playing pose
- * (design 5.2). The bow on the strings of the moving instrument turns with it, and it comes near
- * 180° from the rest bow in the middle of the move. There, the short path of {@link mixRotation}
- * can jump to the other side and turn the bow paw by about 170° in one frame. So the side of the
- * path comes from the playing bow at its place in the playing pose ({@link toPlay}), which stays
- * far from 180°: the path is the same up to that point, and it keeps its side after it. At the
- * rest and at the play, the mix is the same.
- *
- * @param from The rest bow or hand, moved by {@link liftVia}.
- * @param play The playing bow or hand on the posed instrument.
- * @param weight The eased weight of the playing pose: 0 is the rest pose.
- * @param out The quaternion to write. It can be `from` or `play`.
- * @returns `out`.
+ * Mixes the rest bow and the playing bow (or the hands on them) by `weight` (design 5.2). Near
+ * 180° in the middle of a move, the short path of {@link mixRotation} can jump and turn the bow
+ * paw by about 170° in one frame, so the side of the path comes from the playing bow at its
+ * playing place ({@link toPlay}). `out` can be `from` or `play`.
  */
 function liftMix(from: Quaternion, play: Quaternion, weight: number, out: Quaternion): Quaternion {
   if (weight <= 0 || weight >= 1) {
@@ -1092,21 +818,15 @@ function liftMix(from: Quaternion, play: Quaternion, weight: number, out: Quater
     .normalize();
 }
 
-/** The playing bow at its place in the playing pose, for {@link liftMix}. */
 const playBow = new Quaternion();
-
-/** The inverse of the turn of the posed instrument, for {@link turnToPlay}. */
 const placeInverse = new Quaternion();
-
-/** The finger of the left hand that the pose writes before each use. */
 const finger = { reach: 0, stopString: 1.5 } satisfies StopFinger;
 const playGrip: StopGrip = { curl: 0, tilt: 0, turn: 0, gap: 0 };
 
 /**
- * The places of the hand frame of the violin in the fourth and in the sixth positions, on the
- * target `fingerboard`. Between them, the left elbow turns by `BowedHold.highElbow`: on the
- * violin and the viola, the hand goes over the shoulder of the instrument, and the elbow swings a
- * little toward the body (`docs/reference/string-technique.md`, section 1.5).
+ * The fourth and the sixth positions of the violin on `fingerboard`. Between them, the left elbow
+ * swings toward the body as the hand goes over the shoulder (`docs/reference/string-technique.md`,
+ * section 1.5).
  */
 const HIGH_ELBOW = [
   handPlaceOf(HAND_FRAMES.violin, 7),
@@ -1124,29 +844,10 @@ const HIGH_ELBOW = [
  */
 const HIGH_HAND = [handPlaceOf(HAND_FRAMES.violin, 3), handPlaceOf(HAND_FRAMES.violin, 8)] as const;
 
-/**
- * Gives the further tilt of the left hand over the neck while the player plays (design 5.3): 0
- * up to the second position, `BowedHold.highTilt` from the fifth position, and a smooth change
- * between them ({@link HIGH_HAND}). The wrist comes up beside the shoulder of the instrument,
- * and the finger block keeps its place on the strings.
- *
- * @param hold The hold of the instrument.
- * @param fingerboard The place of the hand frame on the target `fingerboard`: 0 at the nut, 1 at
- *   the end.
- * @returns The tilt, in radians.
- */
 function leftTilt(hold: BowedHold, fingerboard: number): number {
   return hold.highTilt * highShare(fingerboard);
 }
 
-/**
- * Gives the share of the high position of the left hand (design 5.3): 0 up to the second
- * position, 1 from the fifth position, and a smooth change between them ({@link HIGH_HAND}).
- *
- * @param fingerboard The place of the hand frame on the target `fingerboard`: 0 at the nut, 1 at
- *   the end.
- * @returns The share, from 0 to 1.
- */
 function highShare(fingerboard: number): number {
   const [from, to] = HIGH_HAND;
   return smoothstep((fingerboard - from) / (to - from));
@@ -1156,17 +857,9 @@ const turnAxis = new Vector3();
 const elbowToward = new Vector3();
 
 /**
- * Gives the direction of the left elbow while the player plays (design 5.3): the direction of
- * the hold, turned toward `BowedHold.elbowToward` by `BowedHold.elbowPerString` for each string
- * of the finger below the highest string, and by `BowedHold.highElbow` from the fourth position
- * to the sixth position. The violin and the viola bring the elbow toward the body for the low
- * strings, and the cello and the contrabass raise it (`docs/reference/string-technique.md`,
- * section 1.8).
- *
- * @param hold The hold of the instrument.
- * @param state The bow state: the string of the finger and the place of the hand.
- * @param out The direction to write, in the axes of the chest.
- * @returns `out`.
+ * Writes the direction of the left elbow while playing, in the axes of the chest (design 5.3,
+ * `docs/reference/string-technique.md`, section 1.8): the violin and the viola bring the elbow
+ * toward the body for the low strings, and the cello and the contrabass raise it.
  */
 function leftElbow(
   hold: BowedHold,
@@ -1186,19 +879,11 @@ function leftElbow(
   return out.applyAxisAngle(turnAxis.multiplyScalar(1 / length), angle);
 }
 
-/** The left elbow in the middle of the move, for {@link leftPole}. */
 const liftPole = new Vector3();
 
 /**
- * Gives the direction of the left elbow at a weight of the playing pose (design 5.2): the rest
- * pole at the rest, the playing pole at the play, and a mix between them. With a pole of the
- * middle of the move (`BowedHold.liftPoleL`), the elbow turns from the rest pole to it, then to
- * the playing pole.
- *
- * @param rig The points of the player.
- * @param weight The eased weight of the playing pose: 0 is the rest pose.
- * @param play The playing pole, in the axes of the chest. The function writes the result into it.
- * @returns `play`, with the pole in the axes of the chest.
+ * Mixes the direction of the left elbow in place, in the axes of the chest (design 5.2), through
+ * `BowedHold.liftPoleL` when set.
  */
 function leftPole(rig: RigPoints, weight: number, play: Vector3): Vector3 {
   holdPole.fromArray(rig.restPoleL);
@@ -1212,34 +897,21 @@ function leftPole(rig: RigPoints, weight: number, play: Vector3): Vector3 {
     : mixDirection(liftPole, play, 2 * weight - 1, play);
 }
 
-/** The grip of the left paw on an instrument: the paw in the axes of the instrument. */
+/** The paw in the axes of the instrument. */
 interface PawGrip {
   /** The turn of the paw that the viewer sees, from the turn of the instrument. */
   readonly turn: Quaternion;
-  /** The wrist from the pivot of the instrument, in the axes of the instrument. */
+  /** From the pivot of the instrument, in the axes of the instrument. */
   readonly wrist: Vector3;
 }
 
-/**
- * Makes a grip with no turn at the pivot.
- *
- * @returns The grip.
- */
 function createGrip(): PawGrip {
   return { turn: new Quaternion(), wrist: new Vector3() };
 }
 
 const toInstrument = new Quaternion();
 
-/**
- * Gives the grip of a paw on an instrument: the paw in the axes of the instrument.
- *
- * @param place The place of the instrument.
- * @param wrist The wrist of the paw.
- * @param seen The world rotation of the paw that the viewer sees ({@link turnedPaw}).
- * @param out The grip to write.
- * @returns `out`.
- */
+/** Writes the grip of a paw in the axes of the instrument from `seen` ({@link turnedPaw}). */
 function gripOf(place: InstrumentPlace, wrist: Vector3, seen: Quaternion, out: PawGrip): PawGrip {
   toInstrument.copy(place.rotation).invert();
   out.turn.multiplyQuaternions(toInstrument, seen);
@@ -1247,7 +919,6 @@ function gripOf(place: InstrumentPlace, wrist: Vector3, seen: Quaternion, out: P
   return out;
 }
 
-/** The scratch objects of {@link carryLift}. */
 const liftRest = createPlace();
 const liftPlay = createPlace();
 const carryStrings = createBowPlaces().strings;
@@ -1279,18 +950,9 @@ const armHinge = new Vector3();
 const armBindTurn = new Quaternion();
 
 /**
- * Gives the frame of the left arm from its joints: the turn that moves the forearm and the elbow
- * axis of the bind pose to the posed forearm and the posed elbow axis (`upper × forearm`). The
- * twist of the paw in this frame is the twist that the body retarget gives the forearm (design
- * 4.4), and it does not depend on the path of the arm. The bind arm hangs, so its elbow axis is
+ * Gives the frame of the left arm from its joints so the twist of the paw in this frame matches
+ * the forearm twist of the body retarget (design 4.4). The bind arm hangs, so its elbow axis is
  * +x, normal to the forearm.
- *
- * @param rig The points of the player.
- * @param shoulder The posed shoulder joint.
- * @param elbow The posed elbow joint.
- * @param wrist The posed wrist joint.
- * @param out The quaternion to write.
- * @returns `out`.
  */
 function armFrame(
   rig: RigPoints,
@@ -1315,16 +977,8 @@ function armFrame(
 }
 
 /**
- * Gives the turn of the left paw in the frame of its arm ({@link armFrame}), with the arm solved to
- * the wrist of the paw. It leaves the solved arm in the module value `carryArm`.
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the torso.
- * @param weight The weight of the playing pose, for the turn of the left shoulder bone.
- * @param poleIn The direction of the left elbow, in the axes of the chest.
- * @param hand The paw.
- * @param out The quaternion to write.
- * @returns `out`.
+ * Gives the turn of the left paw in the frame of its arm ({@link armFrame}), with `poleIn` in
+ * the axes of the chest. It leaves the solved arm in `carryArm` and `carryShoulder`.
  */
 function handInArm(
   rig: RigPoints,
@@ -1345,15 +999,7 @@ function handInArm(
 
 const pawTurn = new Quaternion();
 
-/**
- * Gives the left paw that the viewer sees: the hand of the player turned in the plane of its palm,
- * as the body retarget turns it (design 4.4). The instrument hangs from this paw.
- *
- * @param hand The world rotation of the hand of the player.
- * @param angle The turn of the paw in the plane of its palm, in radians.
- * @param out The quaternion to write.
- * @returns `out`.
- */
+/** Gives the left paw that the viewer sees: turned in the plane of its palm by `angle` radians (design 4.4). */
 function turnedPaw(hand: Quaternion, angle: number, out: Quaternion): Quaternion {
   return out.copy(hand).multiply(pawTurn.setFromAxisAngle(X_AXIS, angle));
 }
@@ -1362,39 +1008,12 @@ const seenGrip = new Quaternion();
 const seenMix = new Quaternion();
 
 /**
- * Lets the left paw of a violin or a viola hold the neck at rest in the playing grip
- * ({@link restHandAt}) and carry the instrument from the lap to the jaw and back (design 5.2), as
- * a player lifts the instrument by its neck. The paw leads, and the instrument hangs from the paw
- * that the viewer sees ({@link turnedPaw}): it turns with the paw, in the same direction, as one
- * rigid object in a hand. At rest, the paw takes its own turn in the plane of its palm
- * (`BowedHold.restPawTurnL`), and at the play the turn of the hold (`BowedHold.turnL`). In the
- * move, the paw takes the turn of the play plus the rest difference times `(1 - weight)²`: with
- * the difference times `1 - weight`, the claws of the cat go 2.4 cm into the viola in a lowering.
- * Each value of the grip (the place on the neck, the curl, the tilt, the turn, the gap, the turn
- * around the top plate, and the roll around the neck) goes from the rest grip to the playing grip
- * of the note, so that the
- * neck stays between the palm and the finger block on the way ({@link stopHandAt}). The wrist
- * moves on a
- * line from its rest place to its playing place, plus `4 × weight × (1 - weight)` times
- * `BowedHold.liftReach`. The twist of the paw on its forearm goes from the rest to the play with a
- * supination ({@link mixTwist}), as a real forearm turns. The bind of the left paw of these bodies
- * is supinated (design 4.4), so the twist of the body paw stays on one side of 180° on the way.
- *
- * With a via (`BowedHold.carryVia`), the instrument leads: it turns on a curve near the via
- * ({@link viaTurn}), and the paw follows it by the mixed grip. The arm keeps its path, and the turn
- * of the paw in the plane of its palm goes on a line from the rest turn to the playing turn.
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the torso.
- * @param state The bow state.
- * @param weight The eased weight of the playing pose: 0 is the rest pose.
- * @param note The place of the hand frame on the fingerboard at the play.
- * @param elbow The left elbow at this weight, in the axes of the chest.
- * @param place The place of the instrument to write.
- * @param out The left hand to write.
- * @returns The turn of the left paw in the plane of its palm (`pawTurnL` of `AnimalPose`), or
- *   `null` for an instrument that the paw does not carry and at the play, where the paw takes the
- *   turn of the hold.
+ * Lets the left paw of a violin or a viola carry the instrument from the lap to the jaw and back
+ * (design 5.2, 4.4): the paw leads and the instrument hangs from the seen paw
+ * ({@link turnedPaw}), or with `BowedHold.carryVia`, the instrument leads on {@link viaTurn} and
+ * the paw follows. Without a via, the palm turn uses `(1 - weight)²`: with `1 - weight`, the claws
+ * of the cat go 2.4 cm into the viola in a lowering. It returns `pawTurnL` of `AnimalPose`, or
+ * `null` when the paw does not carry the instrument or at the play.
  */
 function carryLift(
   rig: RigPoints,
@@ -1412,7 +1031,6 @@ function carryLift(
     return null;
   }
 
-  // The rest: the instrument on the lap, and the paw in the playing grip with its own turn.
   instrumentAt(rig, frames, 0, liftRest);
   stringsAt(rig, liftRest, carryStrings);
   restHandAt(rig, liftRest, carryStrings, restHand);
@@ -1432,7 +1050,6 @@ function carryLift(
     carryShift.sub(restHand.wrist).applyQuaternion(carryInverse.copy(liftRest.rotation).invert());
   }
 
-  // The play: the instrument under the jaw, and the paw in the playing grip of the note.
   instrumentAt(rig, frames, 1, liftPlay);
   stringsAt(rig, liftPlay, carryStrings);
   playFinger.reach = state.reach;
@@ -1445,7 +1062,6 @@ function carryLift(
   carryGrip.gap = rig.gapL;
   stopHandAt(rig, liftPlay, carryStrings, note, carryGrip, playFinger, playHand);
 
-  // The paw at this weight: the wrist on its path, and the twist and the turn mixed.
   handInArm(rig, frames, 0, carryRestPole.fromArray(rig.restPoleL), restHand, handInRest);
   const restTwist = bodyTwist(rig, restHand.rotation, restTurn);
   handInArm(rig, frames, 1, leftElbow(hold, state, playPoleL), playHand, handInPlay);
@@ -1490,8 +1106,6 @@ function carryLift(
   rollOnNeck(rig, liftPlay, carryStrings, stop, hold.restRollL * (1 - weight), mixHand);
   gripOf(liftPlay, mixHand.wrist, turnedPaw(mixHand.rotation, angle, seenGrip), grip);
 
-  // The instrument hangs from the paw that the viewer sees by this grip. With a via, the
-  // instrument leads, and the paw follows it.
   if (rig.carryVia) {
     viaTurn(rig, rig.carryVia, frames, weight, place.rotation);
     seenMix.copy(place.rotation).multiply(grip.turn);
@@ -1515,18 +1129,9 @@ const viaFrom = new Quaternion();
 const viaTo = new Quaternion();
 
 /**
- * Gives the turn of a carried violin or viola with a via (`BowedHold.carryVia`, design 5.2): a
- * quadratic curve of turns from the rest turn to the playing turn ({@link liftRest},
- * {@link liftPlay}), whose middle at the weight 0.5 is near the via. The control turn of the
- * curve is `2 × via - (rest + play) / 2`, so the instrument turns on a smooth path with no stop at
- * the via.
- *
- * @param rig The points of the player.
- * @param carryVia The via of the rig (`RigPoints.carryVia`).
- * @param frames The posed frames of the torso.
- * @param weight The eased weight of the playing pose: 0 is the rest pose.
- * @param out The world rotation of the instrument to write.
- * @returns `out`.
+ * Gives the world rotation of a carried instrument with `carryVia` (design 5.2): a quadratic
+ * curve from `liftRest.rotation` to `liftPlay.rotation` whose control point
+ * `2 × via - (rest + play) / 2` passes near `carryVia` at `weight` 0.5 with no stop.
  */
 function viaTurn(
   rig: RigPoints,
@@ -1554,12 +1159,6 @@ function viaTurn(
   return mixRotation(viaFrom, viaTo, weight, out);
 }
 
-/**
- * Copies the place of an instrument.
- *
- * @param from The place to copy.
- * @param out The place to write.
- */
 function copyPlace(from: InstrumentPlace, out: InstrumentPlace): void {
   out.local.copy(from.local);
   out.rotation.copy(from.rotation);
@@ -1573,27 +1172,15 @@ const twistPlay = new Quaternion();
 const swingRest = new Quaternion();
 const swingPlay = new Quaternion();
 
-/**
- * Gives the angle of the twist of a turn around an axis: the twist part of the swing and twist
- * split, with the turn as the swing after the twist.
- *
- * @param q The turn.
- * @param axis The unit axis.
- * @returns The angle, from -π to π.
- */
+/** Gives the twist angle around unit `axis`, from -π to π, with `q` as the swing after the twist. */
 function twistOf(q: Quaternion, axis: Vector3): number {
   const angle = 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w);
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
 
 /**
- * Gives the twist of the left paw on its forearm from the bind of the body, for the arm in
- * the module values `carryShoulder` and `carryArm` (`bodyPawTwist()` of `models/body-rig.ts`).
- *
- * @param rig The points of the player.
- * @param hand The world rotation of the hand of the player.
- * @param palmTurn The turn of the paw in the plane of its palm, in radians.
- * @returns The twist, from -π to π.
+ * Gives the twist of the left paw from the bind of the body, from -π to π, using the arm in
+ * `carryShoulder` and `carryArm`. `palmTurn` is in radians.
  */
 function bodyTwist(rig: RigPoints, hand: Quaternion, palmTurn: number): number {
   const { position } = carryShoulder;
@@ -1601,24 +1188,11 @@ function bodyTwist(rig: RigPoints, hand: Quaternion, palmTurn: number): number {
 }
 
 /**
- * Mixes two turns of the left paw in the frame of its arm ({@link armFrame}, design 5.2): the
- * twist around the forearm goes on a straight line from its first angle to its second angle, and
- * the rest of the turn, the bend of the wrist, mixes on its own. The twist takes the way on which
- * the twist of the body paw from its bind stays between -π and π (`body`), so that the twist
- * bone of the forearm does not turn over in the move. On a supinated bind paw, this way is a
- * supination, as a real forearm turns from the rest grip to the playing grip of a violin. On a
- * pronated bind paw, the playing grip lies past π in the supination, so the paw turns the other way,
- * through the direction of no paw twist. A mix of the whole turns can bend the wrist far past both
- * ends in the middle.
- *
- * @param rig The points of the player.
- * @param from The turn at the weight 0.
- * @param to The turn at the weight 1.
- * @param body The change of the twist of the body paw from the rest to the play, from -2π to
- *   2π, with both ends between -π and π.
- * @param weight The weight.
- * @param out The quaternion to write. It must not be `from` or `to`.
- * @returns `out`.
+ * Mixes two turns of the left paw in the frame of its arm ({@link armFrame}, design 5.2) by
+ * separating the swing and the twist; a mix of the whole turns can bend the wrist far past both
+ * ends in the middle. The twist follows `pawChange` (from -2π to 2π) so the twist of the body paw
+ * stays between -π and π and the twist bone of the forearm does not turn over. `out` must not be
+ * `from` or `to`.
  */
 function mixTwist(
   rig: RigPoints,
@@ -1639,21 +1213,12 @@ function mixTwist(
   return out.multiply(twistRest.setFromAxisAngle(twistAxis, a + change * weight));
 }
 
-/**
- * Gives the curl of the left fingers at rest: the curl of the rest grip of a violin or a viola
- * ({@link restHandAt}), and the curl of the play for an instrument that stays at its place
- * ({@link stopCurl}).
- *
- * @param hold The hold of the instrument.
- * @returns The curl, in radians.
- */
 function restCurlOf(hold: BowedHold): number {
   return hold.restPawTurnL === null ? stopCurl(hold, 0, 0) : hold.restCurlL;
 }
 
-/** The bow arm of one hold: the bow on the strings, or pizzicato ({@link holdArm}). */
 interface HoldArm {
-  /** The wrist, in the model axes. */
+  /** In the model axes. */
   readonly wrist: Vector3;
   /** The world rotation of the hand. */
   readonly rotation: Quaternion;
@@ -1671,11 +1236,6 @@ interface HoldArm {
   onStick: number;
 }
 
-/**
- * Makes a bow arm with no pose.
- *
- * @returns The arm.
- */
 function createHoldArm(): HoldArm {
   return {
     wrist: new Vector3(),
@@ -1697,16 +1257,9 @@ const meanForearm = new Quaternion();
 const basePole = new Vector3();
 
 /**
- * Turns from one rotation to another at an even speed, on the side of {@link mixRotationNear}:
- * the side on which the middle stays nearer a reference rotation. On the long side, a normalized
- * linear mix turns fastest in the middle: the contrabass paw turned at 2,300°/s there.
- *
- * @param a The rotation at the weight 0.
- * @param b The rotation at the weight 1.
- * @param t The weight.
- * @param near The reference rotation.
- * @param out The quaternion to write. It must not be `a` or `b`.
- * @returns `out`, a unit quaternion.
+ * Turns from `a` to `b` at an even speed on the side of {@link mixRotationNear} (nearer `near`).
+ * On the long side, a normalized linear mix turns fastest in the middle: the contrabass paw
+ * turned at 2,300°/s there. `out` must not be `a` or `b`.
  */
 function turnNear(
   a: Quaternion,
@@ -1736,17 +1289,10 @@ const SOFT_REACH_UNTIL = 0.9;
 const softWrist = new Vector3();
 
 /**
- * Moves the right wrist target toward the shoulder past `arm.reach` with a smooth limit in the
- * lift and the lowering ({@link ARM_REACH}): the distance comes nearer the full length of the
- * arm, and never reaches it. A target out of reach straightened the arm, and the elbow stopped
- * from 1,000°/s in one step, as the rest bow of the rabbit moved on its path in the lift. A target
- * in `arm.reach` does not move, and the limit fades out from {@link SOFT_REACH_UNTIL} to the play.
- *
- * @param arm The arm.
- * @param shoulder The posed shoulder joint.
- * @param weight The eased weight of the playing pose: 0 is the rest pose.
- * @param wrist The wrist target. The function moves it in place.
- * @returns `wrist`.
+ * Moves `wrist` in place toward `shoulder` past `arm.reach` with a smooth limit in the lift and
+ * the lowering ({@link ARM_REACH}), fading out from {@link SOFT_REACH_UNTIL} to the play. A
+ * target out of reach straightened the arm, and the elbow stopped from 1,000°/s in one step, as
+ * the rest bow of the rabbit moved on its path in the lift.
  */
 function softReach(arm: ArmRig, shoulder: Vector3, weight: number, wrist: Vector3): Vector3 {
   const share = 1 - smoothstep((weight - SOFT_REACH_UNTIL) / (1 - SOFT_REACH_UNTIL));
@@ -1768,18 +1314,11 @@ const wristFrom = new Vector3();
 const wristTo = new Vector3();
 
 /**
- * Mixes the wrists of the bow hold and of the pizzicato hold ({@link bowArm}, {@link pluckArm})
- * in a change: the bend of the elbow mixes on a straight line, and the direction from the shoulder
- * to the wrist turns between the two directions. Each hold gives the wrist that the arm reaches.
- * The plucking palm of the red fox lies out of the reach of its arm: with a straight line between
- * the two wrists, the upper arm turned at 5,000°/s near the end of a change, and with a straight
- * line between the reached wrists, it stopped from 1,000°/s at the end.
- *
- * @param arm The arm.
- * @param shoulder The posed shoulder joint.
- * @param share The share of pizzicato.
- * @param out The wrist to write.
- * @returns `out`.
+ * Mixes the reached wrists of {@link bowArm} and {@link pluckArm}: the bend of the elbow mixes
+ * on a straight line, and the direction from the shoulder to the wrist turns between the two
+ * directions. The plucking palm of the red fox lies out of the reach of its arm: with a straight
+ * line between the two wrists, the upper arm turned at 5,000°/s near the end of a change, and
+ * with a straight line between the reached wrists, it stopped from 1,000°/s at the end.
  */
 function mixWrist(arm: ArmRig, shoulder: Vector3, share: number, out: Vector3): Vector3 {
   const upper = arm.bind.upperLength;
@@ -1800,18 +1339,9 @@ function mixWrist(arm: ArmRig, shoulder: Vector3, share: number, out: Vector3): 
 const steadyArm = createArmPose();
 
 /**
- * Places the right hand on a bow that plays on the strings, as the steady hold of
- * {@link holdArm}: the hand rolls so that its back points to the elbow, {@link ROLL_PASSES}
- * times, and then it turns on the stick (`BowedHold.stickTurnR`). The search for the reached part
- * of the bow hair uses it (`bowRangeOf()` of `pose/bowed-rig.ts`), so that it tests the wrist of
+ * Places the right hand on a playing bow as the steady hold of {@link holdArm} (`elbowPole` is
+ * in the model axes). `bowRangeOf()` of `pose/bowed-rig.ts` uses it so that it tests the wrist of
  * the pose.
- *
- * @param rig The points of the player.
- * @param bow The bow of the hand on the strings ({@link heldBowAt}).
- * @param shoulder The posed right shoulder joint and the rotation of the `shoulder` bone.
- * @param elbowPole The direction of the right elbow, in the model axes.
- * @param out The hand to write.
- * @returns `out`, with the wrist and the rotation of the hand.
  */
 export function steadyHand(
   rig: RigPoints,
@@ -1846,18 +1376,11 @@ const restArm = createArmPose();
 const restGrip: BowHand = { wrist: new Vector3(), rotation: new Quaternion() };
 
 /**
- * Gives the roll of the right hand around the rest bow in the rest pose, toward the elbow of the
- * rest arm, as {@link holdArm} gives it at the weight 0: the shoulder bone with no forward turn,
- * the rest pole, and {@link ROLL_PASSES} passes. In a move, the roll of the hand mixes from this
- * roll to the roll of the play (design 5.2). Reason: the roll toward the elbow of the moving arm
- * is far from steady where the stick points near the elbow, and the rest bow of the red fox
- * points up to the elbow. It turned the bow paw by 180° in the first fifth of each lift, at up to
- * 2,000°/s.
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the root and of the chest.
- * @param bow The rest bow with no move of the via, in the posed axes.
- * @returns The roll, in radians.
+ * Gives the roll of the right hand around `bow` (the rest bow with no move of the via) in the
+ * rest pose, in radians (design 5.2). In a move, the roll mixes from this roll to the roll of the
+ * play: the roll toward the elbow of the moving arm is far from steady where the stick points
+ * near the elbow, and the rest bow of the red fox turned the bow paw by 180° in the first fifth
+ * of each lift, at up to 2,000°/s.
  */
 function restRollOf(rig: BowedRig, frames: TorsoFrames, bow: BowPlace): number {
   const shoulder = poseShoulder(
@@ -1887,30 +1410,9 @@ function restRollOf(rig: BowedRig, frames: TorsoFrames, bow: BowPlace): number {
 
 /**
  * Places the bow hand of one hold: the bow on the strings (`pizzicato` 0) or pizzicato
- * (`pizzicato` 1). The caller places the playing bow (`places.bow`), the rest bow, the plucking
- * bow, the plucking palm, and the pole of the hold without pizzicato (`basePole`) first.
- *
- * First the hand keeps the hold of the bind pose, and the elbow the direction of the hold. Then
- * the hand rolls so that its back points to the elbow, three times. Each hold of the bow has its
- * own roll. In the lift and the lowering, the roll of the hand stays near the mix of the rolls of
- * the rest and of the play. The plucking palm is above the strings: the grip of the plucking bow
- * follows the palm. Last, the hand turns on the stick, so that the paw keeps its place on the
- * stick.
- *
- * The function takes the parts of the pose as separate arguments, so that a frame and the call
- * for the steady hold make no object of them.
- *
- * @param rig The rig of the player.
- * @param chest The posed frame of the chest.
- * @param shoulder The posed `shoulder` bone of the bow arm.
- * @param strings The strings at their place.
- * @param state The state of the bow.
- * @param weight The eased weight of the playing pose.
- * @param restRoll The roll of the hand around the rest bow in the rest pose, in radians
- *   ({@link restRollOf}).
- * @param pizzicato 0 for the bow on the strings, 1 for pizzicato.
- * @param out The arm to write.
- * @returns `out`.
+ * (`pizzicato` 1). The caller places `places.bow`, `restBow`, `pluckBow`, `pluckPalm`, and
+ * `basePole` first. The function takes separate arguments so that a frame and the call for the
+ * steady hold make no object.
  */
 function holdArm(
   rig: BowedRig,
@@ -1941,7 +1443,6 @@ function holdArm(
   held.grip.lerpVectors(restBow.grip, bow.grip, weight);
   gripHand(rig, held, 0, heldHand);
   wristR.lerpVectors(heldHand.wrist, pluckPalm, pizzicato * weight);
-  // The elbow turns to the direction of pizzicato.
   holdPole.copy(basePole);
   if (pizzicato * weight > 0) {
     mixDirection(
@@ -1973,7 +1474,6 @@ function holdArm(
   for (let pass = 0; pass < ROLL_PASSES; pass++) {
     const bowRoll = rollToward(rig, bow, aim);
     if (steady) {
-      // The bow plays: the hand holds it with its own roll.
       angle = bowRoll;
       gripHand(rig, bow, angle, heldHand);
     } else {
@@ -1989,7 +1489,6 @@ function holdArm(
       const playRoll = weight < 1 ? playArm.angle : bowRoll + (pluckRoll - bowRoll) * pizzicato;
       gripHand(rig, bow, bowRoll, heldHand);
       if (pizzicato > 0 && weight === 1) {
-        // In pizzicato, the hand is the plucking hand.
         mixRotationNear(
           heldHand.rotation,
           pluckHand.rotation,
@@ -2050,39 +1549,13 @@ function holdArm(
   return out;
 }
 
-/** The task of each arm of {@link poseBowed}, which the function writes before each solve. */
 const armTask = createArmTask();
 
 /**
- * Writes the arms and the instrument of a bowed string player (design 5.3, 4.7). The bow plays
- * on the strings at the place of the bow state, on the string of the stroke, and lifts in a rest.
- * Pizzicato moves the right hand over the strings near the end of the fingerboard to pluck. The
- * pads of the left finger block press the strings at the middle of the hand frame of the
- * position on the fingerboard, with the palm beside the neck ({@link stopHandAt}), and the hand
- * moves only in a shift and in the vibrato. The block turns toward the finger of the note and
- * rolls to its string, the hand tilts further over the neck in a high position, and the left
- * elbow follows the string. The two-bone IK places each arm. In the rest pose (design 5.2), the
- * violin and the viola stand on the left thigh, and the left fingers keep the strings. The right
- * hand holds the bow on the right thigh.
- *
- * The right elbow points to the directions of the hold, so that the arms stay out of the body.
- * The right hand rolls around the stick so that the back of the hand points to the elbow. A change
- * between the bow and pizzicato mixes the bow hold and the pizzicato hold ({@link holdArm}). The
- * `bow` bone turns back by the roll, so that the hair stays on the strings.
- *
- * The caller writes the lean of the hold into the spine before it calculates the frames.
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the root and of the chest.
- * @param state The bow state at the song time of the note layer.
- * @param weight The eased weight of the playing pose: 0 is the rest pose (5.2, 5.5).
- * @param rotations The rotations of the pose to write.
- * @param offset The instrument offset of the pose to write: the move of the violin and the viola
- *   to the lap.
- * @returns The turn of the left paw in the plane of its palm that the retarget takes in place of
- *   its own turn (`pawTurnL` of `AnimalPose`): the turn of the grip of a carried violin or viola
- *   at rest and in the lift and the lowering ({@link carryLift}), else the turn of the hold
- *   (`BowedHold.turnL`).
+ * Writes the arms and the instrument of a bowed string player into `rotations` and `offset`
+ * (design 5.3, 4.7, 5.2, 5.5). `weight` is the eased weight of the playing pose (0 is the rest
+ * pose). The caller writes the lean of the hold into the spine before it calculates `frames`. It
+ * returns `pawTurnL` of `AnimalPose`: the turn of the left paw in the plane of its palm.
  */
 export function poseBowed(
   rig: BowedRig,
@@ -2095,16 +1568,12 @@ export function poseBowed(
   const h = BOWED_HANDS;
   const chest = frames.chest;
   const { place, strings, bow, hand: heldHand } = places;
-  // In the move of a carried violin or viola, the instrument arm leads and the bow arm follows. A
-  // lowering takes the reverse order (design 5.2).
   const carries = carriedFromLap(rig.hold);
   const weightL = instrumentWeight(rig.hold, weight);
   const weightR = carries
     ? smoothstep((weight - CARRY_STAGGER.bowFrom) / (1 - CARRY_STAGGER.bowFrom))
     : weight;
   instrumentAt(rig, frames, weightL, place);
-  // The place of the left hand on the fingerboard: the place of its hand frame at the play, in the
-  // part of the fingerboard that the arm reaches, with the vibrato, and the place of the rest.
   const [low, high] = rig.stopRange;
   const note = low + (state.fingerboard + state.vibrato) * (high - low);
   const stop = stopAt(rig.hold, note, weightL);
@@ -2118,12 +1587,9 @@ export function poseBowed(
   const bowPlace = carries ? instrumentAt(rig, frames, weightR, bowInstrument) : place;
   turnToPlay(rig, frames, bowPlace);
   soundingPointAt(rig, state.loudness, stringsAt(rig, bowPlace, strings));
-  // The hand holds the bow with no tilt, and the fingers turn the stick by the tilt. In the move
-  // of a carried instrument, the bow is off the strings.
   const lift = state.lift + (carries ? MOVE_LIFT * smoothstep((1 - weightR) / MOVE_LIFT_SPAN) : 0);
   const tilt = heldBowAt(rig, strings, state.string, state.bow, lift, tilted, bow);
 
-  // Pizzicato: the right palm above the strings, with the bow tip up.
   tip.fromArray(rig.hold.pizzicatoTip).applyQuaternion(chest.rotation);
   tip.addScaledVector(strings.axis, -tip.dot(strings.axis)).normalize();
   setFromBasis(
@@ -2136,20 +1602,16 @@ export function poseBowed(
     .addScaledVector(strings.across, state.pluck * h.pluck * state.gesture - rig.pluckSide);
   pluckBow.grip.copy(pluckPalm);
 
-  // The right shoulder turns forward while the player plays.
   const pizzicato = smoothstep(state.pizzicato);
   shoulderTurn(rig, weightR, turn);
   const shoulder = poseShoulder(rig.armR, chest, rig.chestBind, turn, shoulderR);
 
-  // In the rest pose, the hand holds the bow on the right thigh.
   restBow.rotation.fromArray(rig.restBow.rotation).premultiply(frames.root.rotation);
   posePoint(frames.root, ORIGIN, rig.restBow.grip, restBow.grip);
   restBowAt.rotation.copy(restBow.rotation);
   restBowAt.grip.copy(restBow.grip);
   liftVia(rig, frames, weightR, restBow);
 
-  // The right elbow points out to the side in the rest pose. While the player plays, it turns
-  // from the direction of the frog to the direction of the tip with the place of the bow.
   // Each mix runs only when it changes the direction, to keep the time of a frame.
   const [bowLow, bowHigh] = rig.bowRange;
   const tipShare = MathUtils.clamp((state.bow - bowLow) / (bowHigh - bowLow), 0, 1);
@@ -2159,7 +1621,6 @@ export function poseBowed(
   }
   restPole.applyQuaternion(chest.rotation);
   if (weightR < 1) {
-    // Below the full play, the elbow turns from the rest pole to the playing pole (design 5.2).
     basePole.fromArray(rig.restPoleR).applyQuaternion(frames.root.rotation);
     mixDirection(basePole, restPole, weightR, basePole);
   } else {
@@ -2215,11 +1676,6 @@ export function poseBowed(
   }
   setBoneRotation(rotations, BONES.bow, bowLocal);
 
-  // The left hand keeps the place of its hand frame on the fingerboard, in the part of the
-  // fingerboard that the arm reaches, and moves with the vibrato. It turns toward the finger of
-  // the note and rolls to its string, and in a high position it tilts further over the neck. In
-  // the rest pose, it keeps the place of the rest. The press of a note curls the fingers more, but
-  // it does not move the hand.
   finger.reach = state.reach * weightL;
   finger.stopString = MIDDLE_FINGER.stopString + (state.stopString - 1.5) * weightL;
   const handTilt = leftTilt(rig.hold, state.fingerboard) * weightL;
@@ -2249,8 +1705,6 @@ export function poseBowed(
   setBoneRotation(rotations, rig.armL.bones.shoulder, turnL);
   setBoneRotation(rotations, BONES.instrument, place.local);
   place.offset.toArray(offset);
-  // The press of a note curls the finger block further onto the strings. A soft note presses
-  // less, and the press stops growing at the gesture size `pressGestureMax`.
   const pressSize = Math.min(state.gesture, h.pressGestureMax);
   writeCurl(rig.armL, curlL + h.pressL * state.press * pressSize * weightL, rotations);
   writeCurl(rig.armR, rig.hold.curlR, rotations);

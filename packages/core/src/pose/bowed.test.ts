@@ -54,9 +54,8 @@ function section(channel: number, program: number, keys: readonly number[]) {
 }
 
 /**
- * The four bowed sections, each on its own track, with notes on each string, and the second
- * violins. The first violins are rabbits with the shoulder hold, and the second violins are red
- * foxes with the chin hold.
+ * The four bowed sections and the second violins. The first violins are rabbits with the
+ * shoulder hold, and the second violins are red foxes with the chin hold.
  */
 const FILE: SmfFile = {
   tracks: [
@@ -69,16 +68,11 @@ const FILE: SmfFile = {
   ],
 };
 
-/** A bowed string player of a test scene, with its model. */
 type BowedPlayer = ScenePlayer<BowedInstrument>;
 
 /**
  * Finds the first player of each bowed instrument in a scene, and the first red fox of the
  * violins, which has the chin hold.
- *
- * @param scene The scene.
- * @returns The violin, the viola, the cello, the contrabass, and the violin of a red fox when the
- *   scene has one.
  */
 function bowedPlayers(scene: TestScene): BowedPlayer[] {
   const players = firstPlayers(scene, ['violin', 'viola', 'cello', 'contrabass'] as const);
@@ -93,7 +87,6 @@ function bowedPlayers(scene: TestScene): BowedPlayer[] {
   return players;
 }
 
-/** Gives the hold of a player: the hold of its species and its instrument. */
 function holdOfPlayer(scene: TestScene, player: BowedPlayer): BowedHold {
   const species = scene.layout.players[player.index]?.cast.species;
   if (!species) {
@@ -102,7 +95,7 @@ function holdOfPlayer(scene: TestScene, player: BowedPlayer): BowedHold {
   return holdOf(species, player.instrument);
 }
 
-/** Gives the angle of the turn of a violin in play: the play turn of its hold, in radians. */
+/** In radians. */
 function playAngle(scene: TestScene, player: BowedPlayer): number {
   const w = holdOfPlayer(scene, player).playTurn[3];
   return 2 * Math.acos(Math.min(1, Math.abs(w)));
@@ -116,12 +109,6 @@ function target(model: PlayerModel, kind: 'bow-contact' | 'fingerboard' | 'bow-h
   return found;
 }
 
-/**
- * Makes a vector from a point.
- *
- * @param p The point.
- * @returns A new vector.
- */
 function v(p: Vec3): Vector3 {
   return new Vector3(...p);
 }
@@ -147,17 +134,10 @@ interface StopPlace {
   readonly side: number;
   /** The place along the target `fingerboard`: 0 at the nut, 1 at the end. */
   readonly place: number;
-  /** The length of the target `fingerboard`, in meters. */
+  /** In meters. */
   readonly neckLength: number;
 }
 
-/**
- * Measures a point against the posed strings of a player.
- *
- * @param posed The posed skeleton of a bowed string player.
- * @param point The posed point.
- * @returns The place of the point on the strings.
- */
 function stopOf(posed: PosedSkeleton, point: Vector3): StopPlace {
   const board = target(posed.model, 'fingerboard');
   const nut = v(posedPiecePoint(posed, { bone: 'instrument', at: board.from }));
@@ -206,7 +186,6 @@ describe('poseBowed (design 5.3, 4.7)', () => {
     if (!rabbit || !fox) {
       throw new Error('The test file has the first and the second violins.');
     }
-    /** Gives the side of the tail end from the head, in H, and the rise of the scroll. */
     const place = (player: BowedPlayer) => {
       const posed = posedAt(scene, player, 1.3);
       const h = player.model.body.headHeight;
@@ -221,7 +200,7 @@ describe('poseBowed (design 5.3, 4.7)', () => {
     };
     const shoulder = place(rabbit);
     const chin = place(fox);
-    // The left side of the animal is -x. The scroll stays within 10° of the level line.
+    // The left side of the animal is -x.
     expect(shoulder.side).toBeLessThan(chin.side - 0.15);
     expect(Math.abs(shoulder.rise)).toBeLessThan(Math.sin((10 * Math.PI) / 180));
   });
@@ -296,7 +275,6 @@ describe('poseBowed (design 5.3, 4.7)', () => {
           expect(Math.max(...heights), label).toBeGreaterThan(0.01 * scale);
           expect(Math.min(...heights), label).toBeLessThan(-0.01 * scale);
         }
-        // The palm is below the strings, near the neck.
         const palm = stopOf(posed, v(posedPoint(posed, 'handL', player.model.body.palmL)));
         expect(palm.height, label).toBeLessThan(-0.005 * scale);
         expect(Math.hypot(palm.height, palm.side), label).toBeLessThan(
@@ -306,10 +284,6 @@ describe('poseBowed (design 5.3, 4.7)', () => {
     }
   });
 
-  /**
-   * Poses one player with a bow state, from the bind torso with the lean of the hold, and gives
-   * its posed skeleton.
-   */
   function posedWith(player: BowedPlayer, string: number, fingerboard = 0): PosedSkeleton {
     const rig = bowedRig(player.model, player.instrument);
     const rotations = Float32Array.from(BIND_ROTATIONS);
@@ -331,7 +305,6 @@ describe('poseBowed (design 5.3, 4.7)', () => {
       rotations,
       instrumentOffset,
     );
-    // The play shift of the hold moves the instrument bone (design 5.3).
     return poseSkeleton(player.model, {
       rotations,
       rootOffset: [0, 0, 0],
@@ -379,15 +352,12 @@ describe('poseBowed (design 5.3, 4.7)', () => {
   });
 });
 
-/** The depth in the legs, in head heights `H`, that the rest bow of a violinist may reach. */
+/** In head heights `H`. */
 const REST_BOW_LEG_DEPTH = 0.03;
 
 /**
  * Gives points on the edges of the posed bow, at most 5 mm apart, so that a long thin triangle of
  * the stick or the hair that crosses a part shows a point inside it.
- *
- * @param posed The posed skeleton.
- * @returns The points.
  */
 function bowEdgePoints(posed: PosedSkeleton): Vector3[] {
   const points: Vector3[] = [];
@@ -406,14 +376,7 @@ function bowEdgePoints(posed: PosedSkeleton): Vector3[] {
   return points;
 }
 
-/**
- * Gives the largest depth of some points in the posed parts of some bones.
- *
- * @param posed The posed skeleton.
- * @param bones The bones of the parts.
- * @param points The points.
- * @returns The depth in meters, or 0 when each point is outside.
- */
+/** Gives the largest depth in meters, or 0 when each point is outside. */
 function deepestIn(
   posed: PosedSkeleton,
   bones: readonly BoneName[],
@@ -477,7 +440,6 @@ describe('the rest pose of the bowed strings (design 5.2, 5.5)', () => {
     for (const player of players.slice(0, 2)) {
       const posed = posedAt(scene, player, 1, 0, NOT_STARTED);
       const h = player.model.body.headHeight;
-      // The tail end stands on the top of the thigh, and the scroll points up.
       const tail = positionOf(posed, 'instrument');
       const thigh = posedPart(posed, ['thighL']);
       const gap = signedDistance(thigh, tail) / h;
@@ -532,7 +494,7 @@ describe('the rest pose of the bowed strings (design 5.2, 5.5)', () => {
 });
 
 describe('the head and the neck of a floor instrument (review of step 5, F2)', () => {
-  /** The smallest distance from the head to the neck of the instrument, in meters. */
+  /** In meters. */
   const MARGIN = 0.03;
 
   /** Notes on the lowest and the highest string of the cello and of the contrabass. */
@@ -553,7 +515,6 @@ describe('the head and the neck of a floor instrument (review of step 5, F2)', (
       const players = scene.layout.players.flatMap((place, index) =>
         place.cast.instrument === instrument ? [{ index, cast: place.cast }] : [],
       );
-      // Each species of the section plays in the test file.
       expect(new Set(players.map((p) => p.cast.species))).toEqual(
         new Set(SECTION_SPECIES[instrument]),
       );
@@ -573,14 +534,7 @@ describe('the head and the neck of a floor instrument (review of step 5, F2)', (
   });
 });
 
-/**
- * Gives the angle between the rotations of one bone in two poses.
- *
- * @param a The rotations of the first pose.
- * @param b The rotations of the second pose.
- * @param bone The bone index.
- * @returns The angle, in degrees.
- */
+/** Gives the angle between the rotations of one bone in two poses, in degrees. */
 function turnBetween(a: Float32Array, b: Float32Array, bone: number): number {
   let dot = 0;
   for (let k = 0; k < 4; k++) {

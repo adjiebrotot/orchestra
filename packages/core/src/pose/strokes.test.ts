@@ -174,10 +174,8 @@ describe('bowStateAt (design 5.3)', () => {
     expect(stateAt(strokes, 0.25).lift).toBe(0);
     expect(stateAt(strokes, 1).lift).toBeCloseTo(BOW_MOTION.lift, 9);
     expect(stateAt(strokes, second.start - 0.05).lift).toBeGreaterThan(0);
-    // The landing ends at the note start with no jump.
     expect(stateAt(strokes, second.start - 0.001).lift).toBeLessThan(0.001);
     expect(stateAt(strokes, second.start).lift).toBe(0);
-    // Before the first note, the bow waits above the strings.
     expect(stateAt(strokes, -1).lift).toBeCloseTo(BOW_MOTION.lift, 9);
     expect(stateAt(strokes, 0).lift).toBe(0);
   });

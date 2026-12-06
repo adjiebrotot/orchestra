@@ -8,10 +8,8 @@ import type { Quat, Vec3 } from '../models/tuples.ts';
 import { NECK_SHARE } from './frames.ts';
 
 /**
- * The rule of the place of a violin or a viola under the jaw of a seated body (design 5.3,
- * `BowedHold.chinFit`): the place of the tail end from the landmarks of the body, in head heights
- * and as shares, so that it fits each body. The violinist places the instrument on the left
- * collarbone, beside the neck, and rests the left side of the jaw on the chin rest
+ * The place of a violin or a viola under the jaw of a seated body (design 5.3,
+ * `BowedHold.chinFit`), on the left collarbone beside the neck
  * (`docs/reference/string-technique.md`, section 1.10).
  */
 export interface ChinFit {
@@ -34,15 +32,13 @@ export interface ChinFit {
   readonly press: number;
 }
 
-/** The place of a violin or a viola from the body ({@link fitViolinPlace}). */
 interface ViolinPlace {
   /** The move of the tail end from its bind place, in head heights, in the axes of the chest. */
   readonly playShift: Vec3;
-  /** The turn of the head down while the player plays, in radians (`BowedHold.headDrop`). */
+  /** In radians (`BowedHold.headDrop`). */
   readonly headDrop: number;
 }
 
-/** The bones of the upper chest, whose front the place of the tail end counts from. */
 const CHEST_BONES = new Set(
   (['spine', 'chest', 'shoulderL', 'shoulderR'] as const).map((bone) => boneIndex(bone)),
 );
@@ -60,10 +56,8 @@ const CHEST_BAND = 0.3;
  */
 const HEAD_DROP = [-15 * MathUtils.DEG2RAD, 15 * MathUtils.DEG2RAD] as const;
 
-/** The step of the search of the head turn. */
 const DROP_STEP = MathUtils.DEG2RAD;
 
-/** The bones of the head, whose corners the jaw gap reads. */
 const HEAD_BONES = new Set((['head', 'jaw'] as const).map((bone) => boneIndex(bone)));
 
 /**
@@ -73,15 +67,8 @@ const HEAD_BONES = new Set((['head', 'jaw'] as const).map((bone) => boneIndex(bo
 const JAW_RADIUS = 0.1;
 
 /**
- * Finds the front of the upper chest on the left side: the front-most corner of the chest and the
- * shoulders of the bind pose within {@link CHEST_BAND} of the height of the left shoulder joint,
- * between the shoulder joint and the middle line. Thus a round chest moves the instrument forward.
  * A line along z through the tail end can miss the front of a short neck under a large head and
- * meet its back, so the front of a band takes its place.
- *
- * @param model The player model.
- * @param shoulder The left shoulder joint.
- * @returns The z of the front. The player faces -z.
+ * meet its back, so the front of a band takes its place. The player faces -z.
  */
 function chestFront(model: PlayerModel, shoulder: Vector3): number {
   const { positions, bones } = model.mesh;
@@ -102,7 +89,6 @@ function chestFront(model: PlayerModel, shoulder: Vector3): number {
   return front;
 }
 
-/** The corners of the head and the joints that a turn of the head moves. */
 interface HeadCorners {
   readonly corners: readonly Vector3[];
   readonly neck: Vector3;
@@ -110,16 +96,8 @@ interface HeadCorners {
 }
 
 /**
- * Gives the gap from the jaw down to the points under it: for each point, the lowest corner of the
- * head within a radius of it in the horizontal plane, less the height of the point. The head turns
- * down by an angle as the pose turns it: a share of {@link NECK_SHARE} at the neck joint, and the
- * rest at the head joint. A gap below 0 puts the jaw into the instrument.
- *
- * @param head The corners of the head and its joints.
- * @param points The points under the jaw: the chin rest and the strings at the bow.
- * @param radius The radius in the horizontal plane.
- * @param drop The turn of the head down, in radians.
- * @returns The smallest gap, or `Infinity` when no corner is near a point.
+ * `drop` is the turn of the head down, in radians. A gap below 0 puts the jaw into the instrument,
+ * and `Infinity` means no corner is within `radius` of a point.
  */
 function jawGap(
   head: HeadCorners,
@@ -146,19 +124,8 @@ function jawGap(
 }
 
 /**
- * Finds the place of a violin or a viola under the jaw of a body (design 5.3) with the rule of a
- * {@link ChinFit}. The tail end, the origin of the instrument piece, goes onto the left collarbone:
- * a share of the way to the left shoulder joint, above the base of the neck, and behind the front
- * of the upper chest. The instrument keeps the turn of the hold (`BowedHold.playTurn`), because it
- * is a direction that fits each body. Then the head turns down or up in {@link HEAD_DROP}, so that
- * the jaw presses the chin rest and the strings at the bow by `press`, and the instrument moves
- * up or down for the rest of the gap.
- *
- * @param model A player with a violin or a viola.
- * @param fit The rule of the place.
- * @param playTurn The turn of the instrument around its bone while the player plays.
- * @returns The play shift and the head turn.
- * @throws Error if the model has no instrument piece, no chin grip, or no bow contact.
+ * Finds the place of a violin or a viola under the jaw of a body (design 5.3). The instrument
+ * keeps the turn of the hold (`playTurn`), because it is a direction that fits each body.
  */
 export function fitViolinPlace(model: PlayerModel, fit: ChinFit, playTurn: Quat): ViolinPlace {
   const piece = model.pieces.find((p) => p.piece.bone === 'instrument');
@@ -179,7 +146,6 @@ export function fitViolinPlace(model: PlayerModel, fit: ChinFit, playTurn: Quat)
     chestFront(model, shoulder) + fit.back * h,
   );
 
-  // The points under the jaw in the play: the chin rest and the strings at the bow.
   const turn = new Quaternion(...playTurn);
   const played = (point: Vec3): Vector3 =>
     new Vector3(...point).sub(pivot).applyQuaternion(turn).add(tail);
@@ -201,7 +167,6 @@ export function fitViolinPlace(model: PlayerModel, fit: ChinFit, playTurn: Quat)
       new Vector3(...placePoint(model.pieces, { bone: 'instrument', at: nut.from })),
     );
 
-  // The smallest turn down at which the jaw reaches the press, and a move of the rest.
   const target = -fit.press * h;
   const [low, high] = HEAD_DROP;
   let drop = high;

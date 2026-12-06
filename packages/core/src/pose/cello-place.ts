@@ -7,9 +7,8 @@ import { boneIndex } from '../models/rig.ts';
 import { toQuat, toVec3 } from '../models/tuples.ts';
 import type { Quat, Vec3 } from '../models/tuples.ts';
 
-/** The place of a cello from the body, as the move and the turn of a hold (`BowedHold`). */
 interface CelloPlace {
-  /** The move of the cello from its bind place, in head heights. */
+  /** In head heights. */
   readonly playShift: Vec3;
   /** The turn of the cello around its end pin, from its bind place. */
   readonly playTurn: Quat;
@@ -42,28 +41,18 @@ export interface CelloFit {
   readonly across?: number;
 }
 
-/** The number of points on the middle line of the back that the contact tests. */
 const BACK_POINTS = 16;
 
-/** The lines across the upper half of the back that `CelloFit.across` adds, as shares of it. */
 const ACROSS_LINES = [-1, -0.5, 0, 0.5, 1] as const;
 
-/**
- * The bones of the trunk and the thighs, whose front the back of the cello rests on. The arms
- * hang beside the trunk in the bind pose, so they do not count.
- */
+/** The arms hang beside the trunk in the bind pose, so they do not count. */
 const FRONT_BONES = new Set(
   (['hips', 'spine', 'chest', 'neck', 'thighL', 'thighR'] as const).map((bone) => boneIndex(bone)),
 );
 
 /**
- * Finds the front of the trunk on the line along z through a point: the front-most crossing of
- * the line with a triangle of the trunk or the thighs of the bind pose. The player faces -z.
- *
- * @param model The player model.
- * @param x The x of the line.
- * @param y The y of the line.
- * @returns The z of the front, or `null` when the line misses the body.
+ * Finds the front-most crossing of the line along z with a triangle of the trunk or the thighs of
+ * the bind pose, or `null` when the line misses the body. The player faces -z.
  */
 export function trunkFront(model: PlayerModel, x: number, y: number): number | null {
   const { positions, bones, blendBones } = model.mesh;
@@ -75,7 +64,6 @@ export function trunkFront(model: PlayerModel, x: number, y: number): number | n
     if (!onTrunk(v)) {
       continue;
     }
-    // The barycentric weights of the point in the triangle, seen from the front.
     const [ax, ay, bx, by, cx, cy] = [
       corner(v, 0),
       corner(v, 1),
@@ -100,19 +88,10 @@ export function trunkFront(model: PlayerModel, x: number, y: number): number | n
 }
 
 /**
- * Finds the place of a cello at the body of a seated player (design 5.3), with the rule of
- * `CELLO_PLACE`: the end pin stands on the floor right of the middle, the cello leans back and to
- * the left, and it moves back until the middle line of its back (with `across`, also the lines
- * across the upper half of its back) stands `gap` in front of the trunk or the thighs, as the cello of a real player leans back onto the chest
- * (`docs/reference/string-technique.md`, section 2.7). The end pin of the model fits the chest
- * (`celloPinOf()`), so the top of the back stands at the height of the chest. A contrabass takes
- * the same rule with its own lean, turn, and end pin place (`CelloFit`), as a real bassist leans
- * the contrabass on the body (section 2.8). Its end pin keeps the length of its model.
- *
- * @param model A player with a cello or a contrabass.
- * @param fit The room in front of the body, the leans and the turn, and the end pin place.
- * @returns The move and the turn of the instrument from its bind place.
- * @throws Error if the model has no cello or contrabass piece, or no targets.
+ * Finds the place of a cello or a contrabass at the body (design 5.3;
+ * `docs/reference/string-technique.md`, sections 2.7 and 2.8). The end pin of the cello model
+ * fits the chest (`celloPinOf()`), so the top of the back stands at the height of the chest. The
+ * contrabass end pin keeps the length of its model.
  */
 export function fitCelloPlace(model: PlayerModel, fit: CelloFit): CelloPlace {
   const piece = model.pieces.find((p) => p.piece.bone === 'instrument');
@@ -123,7 +102,6 @@ export function fitCelloPlace(model: PlayerModel, fit: CelloFit): CelloPlace {
     throw new Error(`The ${model.instrument.id} is no cello or contrabass with its targets.`);
   }
 
-  // The size and the end pin of the model, from the targets in the axes of the piece.
   const size = (nut.from[1] - contact.from[1]) / (VIOLIN.nut - VIOLIN.bowContact);
   const pin = contact.from[1] - VIOLIN.bowContact * size;
   const half = (VIOLIN.bodyThickness / 2) * size;
@@ -164,12 +142,9 @@ export function fitCelloPlace(model: PlayerModel, fit: CelloFit): CelloPlace {
 }
 
 /**
- * Gives the turn of a cello piece in its place: the piece runs along +y to the scroll, and its top
- * plate faces -z (`uprightRotation()` of `models/instruments/strings.ts`).
- *
- * @param along The unit direction from the end pin to the scroll.
- * @param back The unit direction from the top plate to the back.
- * @returns The turn from the axes of the piece to the model axes.
+ * The piece runs along +y to the scroll, and its top plate faces -z (`uprightRotation()` of
+ * `models/instruments/strings.ts`). `along` points from the end pin to the scroll, and `back`
+ * from the top plate to the back.
  */
 function playRotation(along: Vector3, back: Vector3): Quaternion {
   const side = new Vector3().crossVectors(along, back);

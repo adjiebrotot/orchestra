@@ -34,25 +34,17 @@ const STRINGS: SmfFile = {
 /** The bowed strings of design 4.6. */
 const BOWED = new Set(['violin', 'viola', 'cello', 'contrabass']);
 
-/** The parts of the right arm that the bow must not enter. */
 const ARM_PARTS = ['handR', 'fingersR', 'forearmR', 'upperArmR'] as const;
 
-/** The number of points on each line of the bow. */
 const LINE_POINTS = 60;
 
-/** The stick and the hair of the bow, as lines in the axes of the bow piece. */
+/** In the axes of the bow piece. */
 interface BowLines {
   readonly stick: readonly [Vector3, Vector3];
   readonly hair: readonly [Vector3, Vector3];
 }
 
-/**
- * Gives the stick and the hair of the bow of a player, from its target `bow-hair`. The hair lies
- * `BOW.hairGap` below the stick, at the scale of the bow (design 4.6).
- *
- * @param model The player model.
- * @returns The lines in the axes of the bow piece.
- */
+/** The hair lies `BOW.hairGap` below the stick, at the scale of the bow (design 4.6). */
 function bowLines(model: PlayerModel): BowLines {
   const hair = model.instrument.targets.find((t) => t.kind === 'bow-hair');
   if (!hair) {
@@ -65,21 +57,12 @@ function bowLines(model: PlayerModel): BowLines {
   };
 }
 
-/** The deepest point of the bow in a part of the arm. */
 interface Depth {
-  /** The depth in the part, in head heights. 0 if the bow stays out. */
+  /** In head heights. 0 if the bow stays out. */
   readonly depth: number;
   readonly part: BoneName;
 }
 
-/**
- * Measures how deep the stick and the hair of a posed bow go into the right arm.
- *
- * @param posed The posed skeleton of a bowed string player.
- * @param lines The stick and the hair.
- * @param parts The posed parts of the arm, from {@link ARM_PARTS}.
- * @returns The deepest point.
- */
 function bowDepth(
   posed: PosedSkeleton,
   lines: BowLines,
@@ -106,7 +89,6 @@ function bowDepth(
   return deepest;
 }
 
-/** One bowed player of a scene of each species and instrument. */
 interface BowedPlayer {
   readonly index: number;
   readonly label: string;
@@ -172,10 +154,9 @@ describe('the bow in the right hand (design 4.6, 5.3)', () => {
   });
 
   it('lays the stick in the fingers, against the palm and the finger block', () => {
-    // A small file: each bowed section plays four quarter notes. The band of the gap fits the
-    // mitten of the parametric biped and the stick of the bow of the app. The rabbit is not
-    // here: its bow is smaller (`violinScale` of its species), and its paw has the skin of a
-    // body.
+    // The band of the gap fits the mitten of the parametric biped and the stick of the bow of the
+    // app. The rabbit is not here: its bow is smaller (`violinScale` of its species), and its paw
+    // has the skin of a body.
     const scene = sceneOf(STRINGS);
     const parametric = bowedPlayers(scene).filter((player) => !player.model.bodyRig);
     expect(parametric.length).toBeGreaterThan(2);
