@@ -81,12 +81,6 @@ def config_bones(rm, config):
     return rm['BONES'] + extra + (rm['segment_bones']() if 'armSegments' in config else ())
 
 
-def load_config(species):
-    """Reads `tools/rig/mesh-rigs/<species>.json`."""
-    with open(os.path.join(ROOT, 'tools', 'mesh-rigs', f'{species}.json')) as f:
-        return json.load(f)
-
-
 def rig_property(rig, name):
     """Gives a custom property of the armature object, or of its armature data when the object has
     none, as plain Python values."""
@@ -496,17 +490,15 @@ def surface_material(name):
     return mat
 
 
-def add_surface(body, species, texture=None, eye_fans=True, config=None):
+def add_surface(body, species, texture=None, eye_fans=True, *, config):
     """Gives the mesh of a hand rig its face colors, its eye fans, and its gloss nose (design 4.4,
     "Hand rig"), in place: each polygon takes the color of the base color texture of `texture`
-    through the UVs of the mesh, by the color rules of `tools/rig/mesh-rigs/<species>.json`. The
+    through the UVs of the mesh, by the color rules of `config`, the config dict of the rig. The
     texture is a GLB file (`assets/models/<species>/<species>-tpose.glb` by default) or an image
     file, as a path from the repository root, or an image of Blender (`base_texture()`). The fans
     and the vertices of the nose take the head bone alone, and the slots become `fur` and `gloss`.
     With `eye_fans` false, the mesh gets no fans: a rig with eye objects (`body_eyes.py`) needs
-    none. The faces of the old eyes take the fur color in both cases. A `config` dict replaces the
-    config of the species. Gives the counts of the faces."""
-    config = config or load_config(species)
+    none. The faces of the old eyes take the fur color in both cases. Gives the counts of the faces."""
     rm = body_lib()
     me = body.data
     if 'color' in me.attributes:
