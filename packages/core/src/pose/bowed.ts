@@ -34,9 +34,9 @@ export const BOWED_HANDS = {
   pressL: 15 * MathUtils.DEG2RAD,
   /**
    * The largest gesture size of the press of the left fingers. With a gesture size of up to 1.2,
-   * the press of the first note folded the skin of the left paw at the end of the lift: 14 faces
-   * at the 95th percentile against the limit 8 of the arm gate. With 1, 10 faces folded, and with
-   * 0.95, 8.
+   * the press of the first note folded the skin of the left paw at the end of the lift, past the
+   * limit of the arm gate (95th percentile). With 1, fewer faces folded, and with 0.95, the count
+   * is at the limit.
    */
   pressGestureMax: 0.95,
   /**
@@ -54,9 +54,8 @@ export const BOWED_HANDS = {
   /**
    * The roll of the left hand around the neck for each string from the middle of the strings, to
    * the string of the finger (`BowState.stopString`). On the depth of the neck, it moves the
-   * finger block across the strings of the violin model by 2.7 mm. The roll of the full space
-   * puts the left forearm of the red fox 2.4 cm into the violin in the play, and this roll
-   * 2.2 cm.
+   * finger block across the strings of the violin model by 2.7 mm. The roll of the full space puts
+   * the left forearm deeper into the violin in the play than this roll.
    */
   rollL: 2.5 * MathUtils.DEG2RAD,
   /**
