@@ -23,7 +23,7 @@ import { FIELD_OF_VIEW, NEAR, defaultView, farPlane } from '@pawchestra/core/sho
 import type { PixelBox, PixelMask } from './look-lab.ts';
 
 /**
- * A saturation below 0.4, as `back-fur-crops.py`, and a luma above 60, so that the black fur of
+ * A saturation below 0.4 and a luma above 60, so that the black fur of
  * the pandas, the dark stands, and the deep shade drop out. The saturation of a pixel moves with
  * the color of the light, so the pixel set of the mask changes from one light to the next.
  * Compare two frames with one pixel set (`--mask` of the regions).
@@ -42,12 +42,12 @@ export interface DefaultRegion {
   readonly pixels: Uint32Array;
   /** The pixels of the boxes of the region that nearer items cover. The region drops them. */
   readonly dropped: number;
-  /** From `back_measures.py`, or `null` when the reference shows no such region. */
+  /** The boxes in the reference image, or `null` when the reference shows no such region. */
   readonly reference: readonly PixelBox[] | null;
   readonly mask: PixelMask | null;
 }
 
-/** From `back_measures.py`. */
+/** The boxes of each region in the reference image, in its pixels. */
 const REFERENCE_BOXES = {
   frontRabbits: [
     [150, 650, 230, 790],
