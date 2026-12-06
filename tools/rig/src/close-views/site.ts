@@ -325,12 +325,8 @@ export function aimPlugin(root: string): Plugin {
   // Vite gives the real path of each module, and a temporary folder can sit under a link.
   const top = realpathSync(root);
   const entry = join(webRoot(top), 'src', 'main.ts');
-  // The tree of an older commit has the scene code in src/scene/.
-  const camera = [
-    join(top, 'packages', 'render', 'src', 'camera.ts'),
-    join(top, 'src', 'scene', 'camera.ts'),
-  ].find((path) => existsSync(path));
-  if (!camera) {
+  const camera = join(top, 'packages', 'render', 'src', 'camera.ts');
+  if (!existsSync(camera)) {
     throw new Error(`The tree ${root} has no module of the stage camera.`);
   }
   const resolved = `\0${AIM_MODULE}`;
