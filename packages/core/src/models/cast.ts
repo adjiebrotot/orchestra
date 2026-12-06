@@ -12,25 +12,20 @@ import type { Support } from './props.ts';
 
 /** The species and the instrument of one player (design 4.3, 4.6). */
 export interface PlayerCast {
-  /** The index of the seat of the player in `Score.seats`. */
+  /** The index in `Score.seats`. */
   readonly seatIndex: number;
   /** 0 is the principal player of the seat. */
   readonly player: number;
   readonly species: SpeciesId;
   readonly instrument: InstrumentId;
-  /** The number of kettles of the timpani (design 4.6). The other instruments ignore it. */
+  /** Used only for timpani (design 4.6). */
   readonly kettles: KettleCount;
-  /** The support of the player. The soloist of a wind or of a violin stands (design 4.5). */
   readonly support: Support;
 }
 
-/** The sections with players: all sections except the sound-only seat. */
 export type PlayingSection = Exclude<SectionId, 'sound-only'>;
 
-/**
- * The species of each section (design 4.3). The violin seats alternate their two variants: the
- * rabbit for the first seat, the red fox for the second seat, then the rabbit again.
- */
+/** Design 4.3. Violin seats alternate rabbit and red fox. */
 export const SECTION_SPECIES = {
   violin: ['rabbit', 'fox-red'],
   viola: ['cat'],
@@ -51,11 +46,7 @@ export const SECTION_SPECIES = {
   choir: ['penguin'],
 } as const satisfies Readonly<Record<PlayingSection, readonly SpeciesId[]>>;
 
-/**
- * The instruments of the players of each section (design 4.6). A percussion seat of a rhythm
- * channel gives each player the instrument of its key group, and a percussion seat of a melodic
- * channel plays the xylophone.
- */
+/** Design 4.6. */
 export const SECTION_INSTRUMENTS = {
   violin: ['violin'],
   viola: ['viola'],
@@ -76,49 +67,35 @@ export const SECTION_INSTRUMENTS = {
   choir: ['choir-folder'],
 } as const satisfies Readonly<Record<PlayingSection, readonly InstrumentId[]>>;
 
-/** The conductor: the bear with the baton (design 4.3, 4.6). It is not a player of a seat. */
+/** Design 4.3, 4.6. Not a player of a seat. */
 export const CONDUCTOR = { species: 'bear', instrument: 'baton' } as const satisfies {
   readonly species: SpeciesId;
   readonly instrument: InstrumentId;
 };
 
-/** The kettles of a timpani seat with no notes. */
 const DEFAULT_KETTLES: KettleCount = 4;
 
-/**
- * Gives the species of a seat (design 4.3).
- *
- * @param section The section of the seat.
- * @param indexInSection The index of the seat in its section.
- * @returns The species.
- */
+/** Design 4.3. */
 export function speciesOf(section: PlayingSection, indexInSection: number): SpeciesId {
   const variants: readonly SpeciesId[] = SECTION_SPECIES[section];
   return variants[indexInSection % variants.length] ?? variants[0] ?? 'rabbit';
 }
 
-/**
- * Finds if a seat plays a rhythm channel. Such a percussion seat has one player for each key
- * group (design 3.6, 3.8). The merge rule never mixes a rhythm channel with a melodic channel
- * (3.7).
- */
+/** The merge rule never mixes a rhythm channel with a melodic channel (design 3.7). */
 function isDrumSeat(seat: Seat): boolean {
   return seat.sources.some((source) => source.channel === RHYTHM_CHANNEL);
 }
 
-/** The facts of the notes that the cast needs, for each seat. */
 interface SeatNotes {
-  /** The highest key of the seat, or -1 with no notes. */
+  /** -1 when the seat has no notes. */
   highestKey: number;
-  /** The first key group of each drum player, as an index of `PERCUSSION_PARTS`. */
+  /** The first key group of each drum player, as an index in `PERCUSSION_PARTS`. */
   readonly drumParts: number[];
 }
 
 /**
- * Collects the highest key of each seat and the first key group of each drum player. A drum
- * player plays one key group, or the remaining groups if it is the last player (design 3.8).
- * Thus its first group in the order of 3.8 is the group of its rank. The key group of a note
- * uses the first drum kit of its seat.
+ * Collects the highest key of each seat and the first key group of each drum player (design 3.8),
+ * using the first drum kit of the seat.
  */
 function collectNotes(score: Score): SeatNotes[] {
   const facts = score.seats.map((): SeatNotes => ({ highestKey: -1, drumParts: [] }));
@@ -140,14 +117,8 @@ function collectNotes(score: Score): SeatNotes[] {
 }
 
 /**
- * Gives each player of a score its species and its instrument (design 4.3, 4.6). The soloist of
- * the score stands when its instrument allows it (design 4.5). In a chamber group, the soloist
- * rule does not apply: a player alone and the partner of a pianist in a recital stand when their
- * instruments allow it, and the players of an arc sit (design 4.2).
- *
- * @param score The score.
- * @returns One entry for each player, in the order of the seats, then of the players in a seat
- *   (the order of `ScenePose.players`, design 5.1).
+ * Casts each player in the order of `ScenePose.players` (design 4.2, 4.3, 4.5, 4.6, 5.1). In a
+ * chamber group, a solo player or recital partner stands when allowed, and arc players sit.
  */
 export function castScore(score: Score): PlayerCast[] {
   const facts = collectNotes(score);
