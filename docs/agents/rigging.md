@@ -89,12 +89,10 @@ Test a change of a shared hold on the mannequin with
 Design 4.4 ("Hand rig") gives the layout of the `.blend` and the folder of a trial. Export a trial
 only by path (`--blend <file> --out <file>`), never to `assets/models/<s>/`.
 
-The chain of a Tripo body lives in `tools/rig/blender/hand/<s>/`
-(`tools/rig/blender/hand/README.md`). The steps that two or more chains share live in `build_lib.py`
-and `redits_lib.py` of `tools/rig/blender/hand/`, so a fix there reaches each chain that runs the
-step. Change the chain, never its `.blend`, and run `pnpm hand-chain <s>`. A body that no chain
-rebuilt since `24a37cd34` shows one known `DIFF` in `--check` (the hand `README.md`). A size change is
-`metersPerUnit` in `params.json`. A worktree has the chain in git, so copy no scratch folder.
+The `README.md` of `tools/rig/blender/hand/` gives the chains and one known `DIFF` of `--check`.
+The steps that two or more chains share live in its `build_lib.py` and `redits_lib.py`, so a fix
+there reaches each chain that runs the step. Change the chain, never its `.blend`, and run
+`pnpm hand-chain <s>`. A size change is `metersPerUnit` in `params.json`. A worktree has the chain in git, so copy no scratch folder.
 
 In a live Blender, call only the functions of `body_preview.py` (`sp`), `body_armature.py`
 (`sa`), and `body_eyes.py` (`se`) of `tools/rig/blender/`. Run their command lines headless only.
@@ -173,7 +171,7 @@ Design 4.4 gives the rule and the reason of each config key.
 - Short arms do not reach the instruments. Size the instrument by the rule of real players, then
   fit the arm factor to the reach.
 - A hold trades folds against clearance. Check each hold change with `hold-fit`, `pose-depth`,
-  `arm-check`, and `body-clip` (the trunk, the arms, and the legs in the instrument and the seat).
+  `arm-check`, and `body-clip`.
 - The arm gate and the depths pass while a paw misses its instrument. Measure each grip with
   `pnpm wind-grip`, and look at the thumb. A paw that points at its tube cannot face it with the
   palm: put the grip beside the tube.
@@ -304,9 +302,8 @@ Design 4.4 gives the merges of each copy.
 - A closed beak cannot open by weights. Split a copy of the source.
 - A face takes black from a third of dark samples. Make the border faces light (`colors.border`).
 - An old eye that is a ball in a groove shows a light rim or a dark almond around the bead eye.
-  Move the dome and groove vertices along the eye axis onto the face
-  surface, and put the eye object on that surface. A ball with a painted eye
-  stays (step 3 of "Steps of a hand rig").
+  Move the dome and groove vertices along the eye axis onto the face surface, and put the eye
+  object on that surface. A ball with a painted eye stays (step 3 of "Steps of a hand rig").
 - The eye box and the nose box of `add_surface()` are in the units of the source. Run it before
   the legs lift the body, or lower the mesh for the run.
 
