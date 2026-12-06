@@ -34,8 +34,8 @@ const HEEL_PITCH = 45 * (Math.PI / 180);
  * The lift of the heel for a pedal behind the rest place of the toe: the hoof turns down around
  * its toe by up to `pitch` radians, in full when the toe goes `back` meters behind its rest. The
  * pedals of the near harp of the Tripo fawn lie under its knees. With the heel on the floor there,
- * the right shin went 2.0 cm into the front edge of the stool, and with this lift 0 cm (`pnpm
- * pose-depth harpist`). With 40° in full at 0.2 m, it still went 2.0 cm.
+ * the right shin goes into the front edge of the stool, and with this lift it stays out (`pnpm
+ * pose-depth harpist`). With 40° in full at 0.2 m, it still goes into the edge.
  */
 const HEEL_LIFT = { pitch: 60 * (Math.PI / 180), back: 0.15 };
 
@@ -50,15 +50,14 @@ interface LegRest {
  * A harpist sits with the knees apart around the harp, and the feet stand at the sides of the base
  * (`docs/reference/harp-technique.md`, sections 2 and 7.7). The near diagonal harp of the Tripo
  * fawn puts the foot of its soundbox and its base over the bind place of the left hoof: there,
- * the left hoof went 3.7 cm into the soundbox and 3.0 cm into the base, and the left shin 3.5 cm
- * into the soundbox, in each sample of `boulanger-matin`. So the left hoof rests to the left of
- * the base, behind the foot of the soundbox, and the harp stands between the knees. Its knee
- * points out, forward, and a little up: with the knee of the bind, the knee went back over the
- * front corner of the stool, and the left shin 2.0 cm into the stool. With this knee, the left
- * shin goes 1.8 cm into the stool only in a pedal move (0.7 % of the samples). The base stands to
- * the right of the middle (`HARP_PLACE.side`), so the right hoof rests 0.25 H to the right of its
- * bind place: on the harp of the scale 0.85, with 0.15 H, the right hoof went 1.7 cm into the base
- * in pedal moves (0.1 % of the play), and with 0.25 H 1.2 cm (`pnpm body-clip harpist`).
+ * the left hoof goes into the soundbox and into the base, and the left shin into the soundbox, in
+ * each sample of `boulanger-matin`. So the left hoof rests to the left of the base, behind the
+ * foot of the soundbox, and the harp stands between the knees. Its knee points out, forward, and a
+ * little up: with the knee of the bind, the knee goes back over the front corner of the stool, and
+ * the left shin into the stool. With this knee, the left shin goes into the stool only in a pedal
+ * move. The base stands to the right of the middle (`HARP_PLACE.side`), so the right hoof rests
+ * 0.25 H to the right of its bind place: on the harp of the scale 0.85, with 0.15 H, the right
+ * hoof goes deeper into the base in pedal moves than with 0.25 H (`pnpm body-clip harpist`).
  */
 const LEG_RESTS: readonly [left: LegRest, right: LegRest] = [
   { hoof: [-0.55, 0, 0.6], knee: [-0.5, 0.3, -1] },
@@ -209,7 +208,7 @@ export function poseHarpFeet(
       fromAt.lerp(pedalAt, footState.share);
       // The lift goes on after the mix, so the hoof stands the full lift above the line of its
       // move. With the lift on the pedal only, the hoof rose half of it in the middle, and the
-      // right hoof went 1.4 cm into the base in a move from one pedal to the next (116.8 s of
+      // right hoof went into the base in a move from one pedal to the next (116.8 s of
       // `boulanger-matin`, `pnpm body-clip harpist`).
       fromAt.y += PEDAL_LIFT * footState.lift;
     }
