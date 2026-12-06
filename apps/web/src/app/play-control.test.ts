@@ -19,7 +19,6 @@ import {
 } from './play-control.ts';
 import type { PieceStatus } from './play-control.ts';
 
-/** A piece on the first screen, with its samples ready. */
 const READY: PieceStatus = {
   samples: 'ready',
   playing: false,
@@ -149,15 +148,6 @@ describe('showsFirstScreen (design 2.2)', () => {
   });
 });
 
-/**
- * Gives the progress of a load.
- *
- * @param done The preset files that are ready.
- * @param total The preset files of the load.
- * @param bytes The bytes that arrived.
- * @param totalBytes The sum of the sizes of the files.
- * @returns The progress.
- */
 function progressOf(done: number, total: number, bytes = 0, totalBytes = 0): LoadProgress {
   return { done, total, bytes, totalBytes };
 }

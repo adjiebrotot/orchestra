@@ -10,176 +10,103 @@ import { followSeek, shownSongTime } from './seek.ts';
 import { STOPPED, followSongTime, seekPlayState, setPlaying, startPlay } from './transport.ts';
 import type { PlayState } from './transport.ts';
 
-/** The audio of the page: the `Player` and its helpers, from the module that loads late. */
 export interface Audio {
-  /** The player of the page. */
   readonly player: Player;
-  /**
-   * Tells if a load failed because a later load replaced it (design 6.8).
-   *
-   * @param error The error of the load.
-   * @returns True for a `LoadReplacedError`, which the app ignores.
-   */
+  /** True for a `LoadReplacedError`, which the app ignores (design 6.8). */
   readonly replaced: (error: Error) => boolean;
-  /**
-   * Resumes the suspended audio context in a user gesture. A click that waits for the samples
-   * calls it, because Safari can reject a resume outside a user gesture (design 2.4, 6.8).
-   */
+  /** Resumes the audio context in a user gesture, because Safari can reject a resume outside one (design 2.4, 6.8). */
   readonly resume: () => void;
-  /** Gives the state of the audio context: the agent tools test the autoplay rule (12.5). */
   readonly contextState: () => AudioContextState;
 }
 
-/** The parts of the app that {@link Playback} uses. */
 interface PlaybackHost {
-  /**
-   * Gives the current piece.
-   *
-   * @returns The piece, or `null` before the first piece.
-   */
   current(): Piece | null;
-  /**
-   * Gives the song time of `Player.now()` in the last frame. The frame of the app reads it.
-   *
-   * @returns The song time, in seconds.
-   */
+  /** In seconds. */
   songTime(): number;
-  /** Runs at each play, after the start of the count-in. */
   onPlay(): void;
-  /**
-   * Shows the failure of the audio of the current piece (design 2.8).
-   *
-   * @param failure `load` for the audio module or the samples, `play` for a later failure.
-   * @param wallTime The wall time of the failure, in seconds.
-   */
+  /** `wallTime` is in seconds (design 2.8). */
   onFail(failure: Failure, wallTime: number): void;
 }
 
-/**
- * The audio and the transport of the page (design 2.4, 6.5): the `Player` of the late audio
- * module, the play state of the poses, the seek point, the speed, and the volume. It loads the
- * samples of each piece, and pauses the transport after a failure.
- */
+/** Owns the lazy audio player, the transport state, seek, speed, and volume (design 2.4, 6.5). */
 export class Playback {
-  /** The parts of the app that the playback uses. */
   readonly #host: PlaybackHost;
-  /** The mix preset of the session, from the query `mix` (design 6.8). */
   readonly #mix: MixName;
-  /** The start of the audio output service, which the `AudioContext` waits for (design 6.3). */
   readonly #output: Promise<void>;
-  /** The audio, or `null` until the audio module loads. */
   #audio: Audio | null = null;
-  /** True after the first start of the audio module. */
   #started = false;
-  /** The play state of the transport of the poses. */
   #state: PlayState = STOPPED;
-  /** The seek point that the listener does not hear yet, or `null` (`app/seek.ts`). */
+  /** In song seconds, while the seek has not reached the listener yet. */
   #seekSec: number | null = null;
-  /** The speed of the bar (design 2.4). */
   #speed: Speed = DEFAULT_SPEED;
-  /** The position of the volume slider, from 0 to 100 (design 2.8). */
+  /** From 0 to 100. */
   #volume = DEFAULT_VOLUME;
-  /** True while the mute button is on. */
   #muted = false;
 
-  /**
-   * Starts the audio output service of the browser (`warmAudioOutput()`). Make it at the start
-   * of the app, so that the first `AudioContext` does not wait (design 6.3, 7.2).
-   *
-   * @param host The parts of the app that the playback uses.
-   * @param mix The mix preset of the session.
-   */
+  /** Starts warming the audio output service so the first `AudioContext` does not block (design 6.3, 7.2). */
   constructor(host: PlaybackHost, mix: MixName) {
     this.#host = host;
     this.#mix = mix;
     this.#output = warmAudioOutput(navigator);
   }
 
-  /** The audio, or `null` until the audio module loads. */
   get audio(): Audio | null {
     return this.#audio;
   }
 
-  /** The play state of the transport of the poses. */
   get state(): PlayState {
     return this.#state;
   }
 
-  /** True while the transport plays, also in the count-in. */
   get playing(): boolean {
     return this.#state.transport.playing;
   }
 
-  /** The song time that the bar shows: the seek point that the listener does not hear yet. */
   get shownSec(): number {
     return shownSongTime(this.#seekSec, this.#host.songTime());
   }
 
-  /** The speed of the bar (design 2.4). */
   get speed(): Speed {
     return this.#speed;
   }
 
-  /** The position of the volume slider, from 0 to 100 (design 2.8). */
   get volume(): number {
     return this.#volume;
   }
 
-  /** True while the mute button is on. */
   get muted(): boolean {
     return this.#muted;
   }
 
-  /** The state of the audio context, or `null` before the audio module loads (design 12.5). */
   get contextState(): AudioContextState | null {
     return this.#audio?.contextState() ?? null;
   }
 
-  /** Resumes the suspended audio context in a user gesture (design 2.4, 6.8). */
   resume(): void {
     this.#audio?.resume();
   }
 
-  /**
-   * Sets the speed of the bar (design 2.4).
-   *
-   * @param speed The new speed.
-   */
   setSpeed(speed: Speed): void {
     this.#speed = speed;
     this.#audio?.player.setRate(speed);
   }
 
-  /**
-   * Moves the volume slider (design 2.8): the slider and the up and the down arrow keys. A move of
-   * the volume turns the mute button off.
-   *
-   * @param volume The new position of the volume slider, from 0 to 100.
-   */
+  /** `volume` is from 0 to 100. */
   setVolume(volume: number): void {
     this.#volume = volume;
     this.#muted = false;
     this.#applyVolume();
   }
 
-  /** Turns the mute button on or off (design 2.8): the mute button and the key M. */
   toggleMute(): void {
     this.#muted = !this.#muted;
     this.#applyVolume();
   }
 
-  /** Sends the gain of the volume slider and the mute button to the `Player`. */
   #applyVolume(): void {
     this.#audio?.player.setVolume(volumeGain(this.#volume, this.#muted));
   }
 
-  /**
-   * Plays the piece, and records the change in the transport of the pose. A play starts the
-   * count-in from the start point (design 5.4, 6.5): the seek point that the listener does not
-   * hear yet, else the song time of the `Player`.
-   *
-   * @param piece The current piece, with its samples ready.
-   */
   play(piece: Piece): void {
     const audio = this.#audio;
     if (!audio || piece.samples !== 'ready') {
@@ -203,7 +130,6 @@ export class Playback {
     piece.playWhenReady = false;
   }
 
-  /** Pauses the piece. A pause in the count-in goes back to the start point and the rest pose. */
   pause(): void {
     const audio = this.#audio;
     if (!audio) {
@@ -214,11 +140,6 @@ export class Playback {
     this.#state = setPlaying(this.#state, false, performance.now() / 1000, now);
   }
 
-  /**
-   * Seeks the current piece (design 6.5). A seek during play ends the count-in.
-   *
-   * @param songSec The seek point, in song seconds.
-   */
   seek(songSec: number): void {
     const piece = this.#host.current();
     const audio = this.#audio;
@@ -231,20 +152,12 @@ export class Playback {
     this.#state = seekPlayState(this.#state, point);
   }
 
-  /**
-   * Follows the song time of a frame: the seek point goes when the listener hears it, and the
-   * transport pauses at the song end (design 6.5).
-   *
-   * @param durationSec The length of the current piece, in seconds.
-   * @param wallTime The wall time of the frame, in seconds.
-   */
   follow(durationSec: number, wallTime: number): void {
     const songTime = this.#host.songTime();
     this.#seekSec = followSeek(this.#seekSec, songTime);
     this.#state = followSongTime(this.#state, songTime, durationSec, wallTime);
   }
 
-  /** Stops the old piece before a new piece shows: the transport goes back to the start. */
   stop(): void {
     if (this.#state.transport.playing) {
       this.#audio?.player.pause();
@@ -253,13 +166,6 @@ export class Playback {
     this.#seekSec = null;
   }
 
-  /**
-   * Gives the `Player` the seats whose audibility changed (design 6.6). While the samples load,
-   * the `Player` gets the silent seats when they are ready.
-   *
-   * @param piece The current piece, with its new audibility.
-   * @param changed The seats that changed.
-   */
   sendSeats(piece: Piece, changed: readonly number[]): void {
     const player = this.#audio?.player;
     if (player && piece.samples === 'ready') {
@@ -269,13 +175,7 @@ export class Playback {
     }
   }
 
-  /**
-   * Sends the silent seats of a piece to the `Player` after its samples load. A load resets the
-   * seat flags of the `Player`, and a flag before the load has no effect on the new score
-   * (design 6.6, 6.8).
-   *
-   * @param piece The piece with its samples ready.
-   */
+  /** A load resets the seat flags of the `Player`, so silent seats are sent after load (design 6.6, 6.8). */
   #sendSilentSeats(piece: Piece): void {
     const player = this.#audio?.player;
     for (const [i, audible] of piece.audible.entries()) {
@@ -285,14 +185,6 @@ export class Playback {
     }
   }
 
-  /**
-   * Pauses the transport after a failure, and offers a retry on the play buttons and in the message
-   * of the failure (design 2.8). The console gets the error.
-   *
-   * @param failed The piece whose audio failed.
-   * @param error The error.
-   * @param failure `load` for the audio module or the samples, `play` for a later failure.
-   */
   #fail(failed: Piece, error: Error, failure: Failure): void {
     console.error(error);
     failed.samples = 'failed';
@@ -305,12 +197,6 @@ export class Playback {
     }
   }
 
-  /**
-   * Loads the samples of a piece into the `Player`. The piece starts when its samples are ready
-   * and its `playWhenReady` is true (design 2.2).
-   *
-   * @param loading The piece.
-   */
   load(loading: Piece): void {
     const audio = this.#audio;
     if (!audio) {
@@ -342,12 +228,6 @@ export class Playback {
       });
   }
 
-  /**
-   * Starts the audio module again, or loads the samples again, after a failure. A click on play
-   * asks for it, so the piece starts when its samples are ready.
-   *
-   * @param failed The piece whose audio failed.
-   */
   retry(failed: Piece): void {
     failed.samples = 'loading';
     failed.progress = null;
@@ -362,12 +242,7 @@ export class Playback {
     }
   }
 
-  /**
-   * Starts the audio module at the first frame of the first piece (design 6.3, 7.2). Each later
-   * call does nothing.
-   *
-   * @param piece The current piece.
-   */
+  /** Starts the audio module at the first frame of the first piece (design 6.3, 7.2). */
   startOnce(piece: Piece): void {
     if (this.#started) {
       return;
@@ -378,11 +253,6 @@ export class Playback {
     });
   }
 
-  /**
-   * Loads the audio module after the first frame of the scene (design 6.3, 7.2), creates the
-   * `Player` with the speed and the volume of the bar, and loads the samples of the current
-   * piece before the first click.
-   */
   async #start(): Promise<void> {
     // A failure during play pauses the transport, so that the animals do not play with no sound.
     // The next load starts a new engine (design 6.8).

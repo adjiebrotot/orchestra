@@ -10,50 +10,23 @@ import type { PlannedScore } from './scene-plan.ts';
 import { runSliced } from '@pawchestra/render/slices.ts';
 import { STOPPED } from './transport.ts';
 
-/** The parts of the 3D scene that {@link SceneBuilds} uses. */
 type BuildScene = Pick<StageScene, 'prepareSteps' | 'cancelBuild' | 'restoreSteps'>;
 
-/**
- * The queue of the builds of the 3D scene. Each build runs in slices of the main thread (design
- * 7.2), after the build before it, so that two builds do not share the renderer.
- */
+/** Serializes sliced 3D scene builds so two builds do not share the renderer (design 7.2). */
 export class SceneBuilds {
-  /** The 3D scene that the builds prepare. */
   readonly #scene: BuildScene;
-  /**
-   * The end of the last build of a scene. A later selection stops the build before it with its
-   * `live` function.
-   */
   #last: Promise<unknown> = Promise.resolve();
-  /** The number of builds and restores of a scene that run in slices. */
   #running = 0;
 
-  /**
-   * Makes the queue of the builds with no build.
-   *
-   * @param scene The 3D scene.
-   */
   constructor(scene: BuildScene) {
     this.#scene = scene;
   }
 
-  /**
-   * True while a build or a restore runs. Its slices make the frames slow, so the automatic tier
-   * does not measure them (design 2.6).
-   */
+  /** True while a build or restore runs, so the automatic tier skips those frames (design 2.6). */
   get running(): boolean {
     return this.#running > 0;
   }
 
-  /**
-   * Builds the score, the plans, and the 3D scene of a file in slices of the main thread (design
-   * 7.2), after the build before it.
-   *
-   * @param planned The steps of the score and its plans.
-   * @param live Tells if the result is still needed.
-   * @param venue The venue around the stage (design 4.5).
-   * @returns The score, its scene, and its 3D scene, or `null` if a later selection replaced it.
-   */
   async build(
     planned: Steps<PlannedScore>,
     live: () => boolean,
@@ -81,16 +54,6 @@ export class SceneBuilds {
     return run;
   }
 
-  /**
-   * Builds only the 3D scene of an existing layout for a new venue, in slices of the main thread
-   * after the build before it (design 4.5, 7.2). The score, the poses, and the audio stay intact.
-   *
-   * @param layout The layout of the current piece.
-   * @param models The player models of the current piece.
-   * @param venue The new venue around the stage.
-   * @param live Tells if the result is still needed.
-   * @returns The prepared 3D scene, or `null` if a later build replaced it.
-   */
   async buildVenue(
     layout: SceneLayout,
     models: ModelCache,
@@ -112,10 +75,8 @@ export class SceneBuilds {
   }
 
   /**
-   * Makes the maps of the 3D scene again after a restored WebGL context
-   * (`StageScene.restoreSteps()`), in slices of the main thread after the build before it (design
-   * 7.2). The steps wait for the GPU, and WebGL gives the end of a wait only in a later task, so
-   * one task cannot run them.
+   * Rebuilds GPU maps after a restored WebGL context (design 7.2). WebGL gives the end of a GPU
+   * wait only in a later task, so one task cannot run the steps.
    */
   restore(): void {
     const steps = this.#scene.restoreSteps();
@@ -124,14 +85,6 @@ export class SceneBuilds {
     run.catch(reportError);
   }
 
-  /**
-   * Runs the steps of a build in slices of the main thread (`runSliced()`), and counts the build
-   * while it runs.
-   *
-   * @param steps The steps.
-   * @param live Tells if the result is still needed.
-   * @returns The result, or `null` if the run stopped.
-   */
   async #run<T>(steps: Steps<T>, live: () => boolean): Promise<T | null> {
     this.#running++;
     try {

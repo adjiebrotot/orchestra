@@ -4,13 +4,6 @@ import { note, programChange, track } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { METER_BARS, meterBar, meterLevels, meterTrack } from './meter.ts';
 
-/**
- * Builds the meter track of a file: key 60 from 0 s to 1 s, then key 90 from 1 s to 2 s, on a
- * violin channel. The default tempo of 120 bpm gives 0.5 s for each 480 ticks.
- *
- * @param sectionSize The setting "Section size".
- * @returns The track and the score.
- */
 function twoNotes(sectionSize: 'one-per-part' | 'full' = 'one-per-part') {
   const score = scoreOf(
     { tracks: [track([programChange(0, 0, 40)], note(0, 0, 60, 960), note(960, 0, 90, 1920))] },
@@ -19,13 +12,6 @@ function twoNotes(sectionSize: 'one-per-part' | 'full' = 'one-per-part') {
   return { score, meter: meterTrack(score.notes, score.durationSec) };
 }
 
-/**
- * Gives the levels of the bars at a song time.
- *
- * @param songSec The song time, in seconds.
- * @param sectionSize The setting "Section size".
- * @returns The levels.
- */
 function levelsAt(songSec: number, sectionSize?: 'one-per-part' | 'full'): number[] {
   return [...meterLevels(twoNotes(sectionSize).meter, songSec, new Float32Array(METER_BARS))];
 }
