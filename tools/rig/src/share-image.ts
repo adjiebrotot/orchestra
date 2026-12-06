@@ -8,14 +8,12 @@
 // The tool builds the site with the camera plugin of `pnpm close-views` (`aimPlugin()`) and with
 // `hideBeamPlugin()` into a temporary folder, and serves it (`startVariantSite()`). The page gets
 // `SHARE_CAMERA` in the query `aim`, so each frame takes that camera, and the visible beam of the
-// stage does not show. The page opens in headless Chromium with the GPU of the Mac,
-// at `RENDER_SCALE` device pixels for each CSS pixel. A window of 1200 × 630 has the wide layout,
-// so the drawer opens at start (design 2.8). The tool closes the drawer, so that the frame of the
-// camera has the full width, and clicks play. After `PLAY_SEC`, it hides each element of the page
-// but the canvas, and takes a PNG of the stage. `composeCard()` draws the card over it at the same
-// scale. The tool then scales the card down to 1200 × 630 in a canvas, and saves the JPEG at the
-// highest quality that keeps the file at most `MAX_SHARE_BYTES`. The default file is
-// `apps/web/public/share.jpg`. No page element loads it, so the first download does not change.
+// stage does not show. The page opens in headless Chromium with the GPU of the Mac, at
+// `RENDER_SCALE` device pixels for each CSS pixel. A window of 1200 × 630 has the wide layout, so
+// the drawer opens at start (design 2.8). The tool closes the drawer, so that the frame of the
+// camera has the full width. The tool saves the JPEG at the highest quality that keeps the file at
+// most `MAX_SHARE_BYTES`. The default file is `apps/web/public/share.jpg`. No page element loads
+// it, so the first download does not change.
 import { realpathSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -35,17 +33,10 @@ import type { Site } from '@pawchestra/measure/screenshots.ts';
 import { composeCard } from './share-card.ts';
 import type { CardSize } from './share-card.ts';
 
-/** The time from the click on play to the image, in seconds. The bar hides after 3 s. */
 const PLAY_SEC = 6;
 
-/** The largest size of the share image, in bytes. */
 const MAX_SHARE_BYTES = 200_000;
 
-/**
- * The device pixels for each CSS pixel of the stage and the card. The tool scales the card down
- * to the size of {@link SHARE_IMAGE}, so each pixel of the file is the mean of 2 × 2 pixels, and
- * the edges of the text and the models are smooth.
- */
 const RENDER_SCALE = 2;
 
 /**
@@ -70,30 +61,12 @@ const SHARE_CAMERA: CameraPose = {
   spot: 0,
 };
 
-/**
- * The names of the parts of the visible beam of the stage (`createBeam()` of `packages/render/src/beam.ts`):
- * the cone of scattered light and its dust motes.
- */
 const STAGE_BEAM_PARTS = ['beam', 'motes'];
 
-/** The attribute of the body that counts the parts of the stage beam that a render hid. */
 const HIDDEN_BEAM_ATTRIBUTE = 'data-share-hidden-beam';
 
-/** The id of the module that hides the visible beam of the stage in the build of the tool. */
 const HIDE_BEAM_MODULE = 'virtual:share-hide-beam';
 
-/**
- * Gives the plugin of a build of the app with no visible beam of the stage (design 7.4). The scene
- * aims the beam from the rim light, which stands on the middle line behind the stage. From
- * {@link SHARE_CAMERA}, 1.5 m left of that line, the beam shows left of the middle. The card has no
- * beam, so that the logo stands out on a dark wall. The beam only scatters light to the camera, so
- * with no beam the players, the floor, and the room haze keep their light. The last import of
- * `apps/web/src/main.ts` hides each part of {@link STAGE_BEAM_PARTS} before each render of a scene,
- * and keeps the largest count in {@link HIDDEN_BEAM_ATTRIBUTE}.
- *
- * @param root The root of the tree to build.
- * @returns The plugin.
- */
 function hideBeamPlugin(root: string): Plugin {
   // Vite gives the real path of each module, and a temporary folder can sit under a link.
   const entry = join(webRoot(realpathSync(root)), 'src', 'main.ts');
@@ -128,18 +101,8 @@ function hideBeamPlugin(root: string): Plugin {
   };
 }
 
-/** The style that hides each element of the page but the canvas of the stage. */
 const HIDE_UI = 'body > :not(#stage), body > :not(#stage) * { visibility: hidden !important; }';
 
-/**
- * Renders the stage of the default demo during play from {@link SHARE_CAMERA}, with no UI.
- *
- * @param site The site of the build with the camera plugin and {@link hideBeamPlugin}.
- * @param size The size of the card.
- * @returns The PNG image, at the scale of the card.
- * @throws Error when the frame hid no part of the stage beam, for example after a rename of a part
- *   in `packages/render/src/beam.ts`.
- */
 async function renderStage(site: Site, size: CardSize, camera: CameraPose): Promise<Buffer> {
   const aim = encodeURIComponent(JSON.stringify(camera));
   const page = await openShot(
@@ -177,15 +140,6 @@ async function renderStage(site: Site, size: CardSize, camera: CameraPose): Prom
   }
 }
 
-/**
- * Scales a card down to the size of {@link SHARE_IMAGE} in a canvas, and encodes it as JPEG at
- * the highest quality that keeps the file at most {@link MAX_SHARE_BYTES}.
- *
- * @param browser The browser.
- * @param card The PNG image of the card.
- * @returns The JPEG file.
- * @throws Error when the file at the lowest quality is still too large.
- */
 async function encodeShare(browser: Browser, card: Buffer): Promise<Buffer> {
   const page = await browser.newPage();
   try {
@@ -230,17 +184,8 @@ async function encodeShare(browser: Browser, card: Buffer): Promise<Buffer> {
   }
 }
 
-/** The usage text of the tool. */
 const USAGE = 'Usage: pnpm share-image [--out <file>] [--camera <JSON>]';
 
-/**
- * Reads the camera of a trial from the option `--camera`: a JSON object with the fields
- * `position`, `target`, and `fov` of a `CameraPose`.
- *
- * @param text The JSON text.
- * @returns The camera of {@link SHARE_CAMERA} with the given fields.
- * @throws Error if the text is no such object.
- */
 function trialCamera(text: string): CameraPose {
   const value: unknown = JSON.parse(text);
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- the JSON text of `--camera` is an I/O boundary.
@@ -251,9 +196,6 @@ function trialCamera(text: string): CameraPose {
   return { ...SHARE_CAMERA, position, target, fov };
 }
 
-/**
- * Writes the share image: `pnpm share-image [--out <file>] [--camera <JSON>]`.
- */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const out = optionValue(args, '--out');

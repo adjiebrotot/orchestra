@@ -13,10 +13,8 @@ import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
 import type { RoleSweep } from '@pawchestra/core/pose/test-sweep.ts';
 import { playSample } from '@pawchestra/core/pose/test-sweep-roles.ts';
 
-/** The most corners that `--where` writes for each obstacle, the deepest first. */
 const WHERE_CORNERS = 12;
 
-/** The next joint of each arm bone, for the place of a corner along its bone. */
 const NEXT_JOINT: Partial<Record<BoneName, BoneName>> = {
   upperArmL: 'forearmL',
   upperArmR: 'forearmR',
@@ -26,24 +24,13 @@ const NEXT_JOINT: Partial<Record<BoneName, BoneName>> = {
   handR: 'fingersR',
 };
 
-/** The frame of the strings of a bowed instrument in its bind pose, in the model axes. */
 interface StringFrame {
-  /** The contact point of the bow. */
   readonly contact: Vector3;
-  /** The unit direction along the strings, from the bridge to the nut. */
   readonly axis: Vector3;
-  /** The unit normal of the top plate. */
   readonly top: Vector3;
-  /** The unit direction across the strings: `top × axis`, the bass side. */
   readonly across: Vector3;
 }
 
-/**
- * Writes a point as text.
- *
- * @param v The point.
- * @returns The text, such as `[0.120, -0.050, 0.003]`.
- */
 function pointText(v: Vector3): string {
   return `[${v
     .toArray()
@@ -51,13 +38,6 @@ function pointText(v: Vector3): string {
     .join(', ')}]`;
 }
 
-/**
- * Writes a point in the frame of the strings.
- *
- * @param v The point in the bind axes of the instrument.
- * @param frame The frame of the strings, or `null` for an instrument with no strings.
- * @returns The text, such as ` strings [0.21, -0.15, 0.14]`, or empty with no frame.
- */
 function stringsText(v: Vector3, frame: StringFrame | null): string {
   if (!frame) {
     return '';
@@ -67,31 +47,15 @@ function stringsText(v: Vector3, frame: StringFrame | null): string {
   return ` strings [${values.map((x) => x.toFixed(2)).join(', ')}]`;
 }
 
-/**
- * Gives the posed place of the bind point of a bone.
- *
- * @param posed The posed skeleton.
- * @param bone The bone.
- * @returns The posed joint.
- */
 function jointOf(posed: PosedSkeleton, bone: BoneName): Vector3 {
   const bind = posed.model.skeleton.positions[boneIndex(bone)] ?? [0, 0, 0];
   return new Vector3(...posedPoint(posed, bone, bind));
 }
 
 /**
- * Gives the corners of one bone and its joints at one play sample (`pnpm pose-depth --where`): the
- * first player of the role in the demo, each joint of the arm of the bone, and each corner of the
- * bone in each obstacle of the role, the deepest first. Each place is in the axes of the
- * instrument in its bind pose (the model axes of the `instrument` bone), and for a bowed
- * instrument also along the strings from the contact point, toward the top plate, and across
- * (`top × axis`).
- *
- * @param role The role.
- * @param where The bone, the demo, and the song time.
- * @param demos The demo of the request, with the role, or none.
- * @returns The lines of the text.
- * @throws Error if the demo has no player of the role.
+ * Each place is in the axes of the instrument in its bind pose (the model axes of the `instrument`
+ * bone), and for a bowed instrument also along the strings from the contact point, toward the top
+ * plate, and across (`top × axis`).
  */
 export function whereLines(
   role: RoleSweep,

@@ -23,12 +23,6 @@ import {
 import type { DemoResult } from './pose-depth.ts';
 import { ROOT, formatVersion, refRoleKeys } from '@pawchestra/site/ref-tree.ts';
 
-/**
- * Gives the bytes of a demo with its patches, as the sweep reads it.
- *
- * @param id The name of the file with no `.mid`.
- * @returns The bytes.
- */
 async function demoBytes(id: string): Promise<Uint8Array> {
   const demo = (await patchedDemos()).find((d) => d.file === `${id}.mid`);
   if (!demo) {
@@ -62,14 +56,7 @@ describe('parseOptions', () => {
   });
 });
 
-/**
- * Makes the result of one player with one pair in one set.
- *
- * @param species The species.
- * @param headHeight The head height H of its body, in meters.
- * @param depths The depth of each pair of the set `play`, in meters, by the name of the part.
- * @returns The result.
- */
+/** `depths` is the depth of each pair of the set `play`, in meters, by the name of the part. */
 function resultOf(
   species: 'rabbit' | 'fox-red',
   headHeight: number,

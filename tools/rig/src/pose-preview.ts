@@ -3,22 +3,21 @@
  * preview in Blender (`tools/rig/blender/body_preview.py`, design 4.4, "Hand rig"). Each moment
  * gives the turn and the head of each bone of the skin, the arm segments and the helpers too
  * (`poseBodyBones()`), and the weight of each morph target, in the axes and the units of the
- * `.blend`. A moment of `ROLE_VIEWS` of `tools/rig/src/close-views/roles.ts` (`--moments`) poses the gallery
- * page of that moment, with the test notes of the role. A demo time (`--times`) poses the seat of
- * the first player of the role in the demo of `--demo`, or in the first demo with the role. With
- * no `--times`, the file holds each moment of the role. With `--times` and no `--moments`, it
- * holds only the demo times, and `--moments all` adds each moment.
+ * `.blend`. A moment of `ROLE_VIEWS` of `tools/rig/src/close-views/roles.ts` (`--moments`) poses
+ * the gallery page of that moment, with the test notes of the role. A demo time (`--times`) poses
+ * the seat of the first player of the role in the demo of `--demo`, or in the first demo with the
+ * role. With no `--times`, the file holds each moment of the role. With `--times` and no
+ * `--moments`, it holds only the demo times, and `--moments all` adds each moment.
  *
  * A standing stance of the body (`standingBody()`) puts the stance matrices before the pose, and
- * sets the leg shapes to 1. The app skins such a body
- * twice, so the preview of that moment differs from the app at the joints of the legs. `--skin`
- * also writes, for `body_preview.py --check`, the place of each vertex of the app in the bind of
- * the GLB file, its posed place in the app (`skinBodyMesh()` on the packed mesh), and its posed
- * place from the data of the GLB file with the same pose (the exact preview).
+ * sets the leg shapes to 1. The app skins such a body twice, so the preview of that moment differs
+ * from the app at the joints of the legs. `--skin` also writes, for `body_preview.py --check`, the
+ * place of each vertex of the app in the bind of the GLB file, its posed place in the app
+ * (`skinBodyMesh()` on the packed mesh), and its posed place from the data of the GLB file with the
+ * same pose (the exact preview).
  *
- * `--glb <file>` takes the body of another GLB file, such as an export of
- * `refresh_preview()` (`tools/rig/src/glb-swap.ts`). `--from <file>` is the GLB file of the module in such
- * a run.
+ * `--glb <file>` takes the body of another GLB file, such as an export of `refresh_preview()`
+ * (`tools/rig/src/glb-swap.ts`). `--from <file>` is the GLB file of the module in such a run.
  *
  * Usage: pnpm pose-preview <role> [--moments <name,...>] [--times <s,...>] [--demo <id>]
  *   [--wall <s>] [--set <changes>]... [--skin] [--glb <file>] [--out <file>]
@@ -88,11 +87,9 @@ import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
 import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
 import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 
-/** The text of the usage. */
 const USAGE =
   'Usage: pnpm pose-preview <role> [--moments <name,...>] [--times <s,...>] [--demo <id>] [--wall <s>] [--set <changes>]... [--skin] [--glb <file>] [--out <file>]';
 
-/** The options that take a value. */
 const VALUE_OPTIONS: ReadonlySet<string> = new Set([
   '--moments',
   '--times',
@@ -103,157 +100,91 @@ const VALUE_OPTIONS: ReadonlySet<string> = new Set([
   '--out',
 ]);
 
-/** The version of the JSON format. */
 const PREVIEW_FORMAT = 1;
 
-/** The wall time of a gallery moment with no `--wall`, in seconds. */
 const GALLERY_WALL = 10;
 
-/**
- * The wall time of a demo time before the song time and the count-in, in seconds: the lift of the
- * instruments ends long before, as in the play samples of `pnpm fold-probe`.
- */
 const DEMO_WALL = 10;
 
-/** The largest gap of a module head from its fit to the head of the GLB file, in meters. */
 const FIT_LIMIT = 1e-5;
 
-/** The largest gap of a posed bone matrix from a rigid move, after the move into the `.blend`. */
 const RIGID_LIMIT = 1e-4;
 
-/**
- * The largest gap of a vertex of the packed mesh of the app from its place in the GLB file, in
- * meters: half of the step of a packed coordinate on each axis (`PACKED_STEP`), with a margin.
- */
 const PACKED_LIMIT = 2.5e-4;
 
-/** The decimals of the numbers of the file: 1e-7 units is less than 1e-6 m. */
 const DECIMALS = 7;
 
-/**
- * The turn from the axes of the app model to the axes of the `.blend`: the app animal faces -z
- * with its left side at -x (`toModelAxes()` of `tools/rig/src/body-module.ts`), and the Blender animal
- * faces -y with its left side at +x and z up.
- */
 const MODEL_TO_BLEND = new Matrix3().set(-1, 0, 0, 0, 0, 1, 0, 1, 0);
 
-/** The command line. */
 interface Options {
-  /** The role, such as `violist` or `violinist@wolf`. */
   readonly role: string;
-  /** The names of the moments of `--moments`, or `null` for each moment (`--moments all`). */
   readonly moments: readonly string[] | null;
-  /** The song times of `--times`, in seconds. */
   readonly times: readonly number[];
-  /** The demo of `--demo`, with no `.mid`, or `null` for the first demo with the role. */
   readonly demo: string | null;
-  /** The wall time of the gallery moments, in seconds. */
   readonly wall: number;
-  /** The hold changes of `--set`, joined with `;`, or `null`. */
   readonly holds: string | null;
-  /** True to write the skins for the check. */
   readonly skin: boolean;
-  /** The GLB file of `--from`, or `null` for the source of the module. */
   readonly from: string | null;
-  /** The output file. */
   readonly out: string;
 }
 
-/** The turn and the head of one bone in one moment, in the axes and the units of the `.blend`. */
 interface PreviewBone {
-  /** The world turn of the bone from the bind pose after the world turn of its parent: w, x, y, z. */
   readonly turn: readonly [number, number, number, number];
-  /** The posed head of the bone. */
   readonly head: Vec3;
 }
 
-/** The stance of the body in a moment: the bind of the export, or a stance of `bodyRig()`. */
 type Stance = 'bind' | 'standing';
 
-/** The stance of a model and its matrices of the bones, or `null` for the bind of the export. */
 interface StanceMatrices {
   readonly stance: Stance;
   readonly matrices: Float32Array | null;
 }
 
-/** The mesh of the app from the data of the GLB file, and its bind in the `.blend`. */
 interface FileMesh {
-  /** The mesh in the model axes, with the vertices in the order of the module. */
   readonly mesh: BodyMesh;
-  /** X, y, z of each vertex in the bind pose of the GLB file, in the `.blend`. */
   readonly bind: number[];
 }
 
-/** One moment of the file. */
 interface PreviewMoment {
-  /** The name: the moment of `ROLE_VIEWS`, or the demo time, such as `163.50s`. */
   readonly name: string;
-  /** `gallery`, or the demo of the time. */
   readonly source: string;
-  /** The song time, in seconds. */
   readonly time: number;
-  /** The wall time, in seconds. */
   readonly wall: number;
   readonly stance: Stance;
-  /** Each bone of the GLB file, by name. */
   readonly bones: Readonly<Record<string, PreviewBone>>;
-  /** The weight of each morph target, by name. A morph target that is not here has the weight 0. */
   readonly targets: Readonly<Record<string, number>>;
 }
 
-/** The skins of `--skin`, x, y, z of each vertex of the app mesh in the units of the `.blend`. */
 interface PreviewSkin {
-  /** The place of each vertex in the bind pose of the GLB file. */
   readonly bind: readonly number[];
-  /** The posed places in the app, for each moment by name. */
   readonly app: Readonly<Record<string, readonly number[]>>;
-  /** The posed places from the data of the GLB file with the pose of the preview. */
   readonly exact: Readonly<Record<string, readonly number[]>>;
 }
 
-/** The JSON file of the preview. */
 interface PosePreview {
   readonly version: number;
   readonly role: string;
   readonly species: SpeciesId;
-  /** The folder of the animal in `assets/models/`. */
   readonly animal: string;
-  /** The GLB file of the module, as an absolute path. */
   readonly glb: string;
-  /** The SHA-256 of the GLB file. */
   readonly sha256: string;
-  /** The meters for each unit of the `.blend`. */
   readonly scale: number;
-  /** The bones of the GLB file, each after its parent. */
   readonly bones: readonly BodyBone[];
-  /** The parent of each bone, or `null` for the root. */
   readonly parents: Readonly<Record<string, string | null>>;
-  /**
-   * The unit direction from the chest of the player to the key light of the stage, in its seat of
-   * the first demo with the role (or `--demo`).
-   */
   readonly light: Vec3;
-  /** The hold changes of `--set`, or `null`. */
   readonly holds: string | null;
   readonly moments: readonly PreviewMoment[];
   readonly skin?: PreviewSkin;
 }
 
-/** The move from the axes and the meters of the app model into the axes and the units of the `.blend`. */
 interface BlendFrame {
-  /** The meters for each unit. */
   readonly scale: number;
-  /** The move of a point: x of the `.blend` = this matrix × x of the model. */
   readonly toBlend: Matrix4;
-  /** The inverse move. */
   readonly toModel: Matrix4;
-  /** The bones of the GLB file, each after its parent. */
   readonly bones: readonly BodyBone[];
-  /** The head of each bone in the bind pose of the GLB file, in the `.blend`. */
   readonly heads: ReadonlyMap<BodyBone, Vector3>;
 }
 
-/** A pose of the player in one moment, with its model. */
 interface Posed {
   readonly name: string;
   readonly source: string;
@@ -263,13 +194,6 @@ interface Posed {
   readonly pose: AnimalPose;
 }
 
-/**
- * Reads the command line.
- *
- * @param args The arguments after the script.
- * @returns The options.
- * @throws Error for a missing role or a value that is not valid.
- */
 function optionsOf(args: readonly string[]): Options {
   const value = (name: string): string | null => {
     const at = args.indexOf(name);
@@ -313,29 +237,10 @@ function optionsOf(args: readonly string[]): Options {
   };
 }
 
-/**
- * Gives the turn of a model of the gallery around y (`facingOf()` of
- * `apps/web/src/gallery/main.ts`): the pianist faces +x, and each other model faces the camera.
- *
- * @param item The item.
- * @returns The turn, in radians.
- */
 function galleryFacing(item: GalleryItem): number {
   return item.instrument === 'piano' ? -Math.PI / 2 : Math.PI;
 }
 
-/**
- * Poses the gallery page of each moment of a role as `apps/web/src/gallery/main.ts` does: the
- * models of the query `only`, each player in its own seat, the plan of the test notes, and the
- * transport of the query (`rest`, `lift`, `lower`, or the play). The subject is the first model of
- * the page.
- *
- * @param views The close view of the role.
- * @param names The moments, or `null` for each moment of the role.
- * @param wall The wall time, in seconds.
- * @returns The pose of the subject in each moment.
- * @throws Error for a moment that the role does not have.
- */
 function galleryPoses(views: RoleViews, names: readonly string[] | null, wall: number): Posed[] {
   const known = views.moments.map((moment) => moment.name);
   const unknown = (names ?? []).filter((name) => !known.includes(name));
@@ -404,18 +309,6 @@ function galleryPoses(views: RoleViews, names: readonly string[] | null, wall: n
   return posed;
 }
 
-/**
- * Poses the subject of a gallery page as `galleryPose()` of `apps/web/src/gallery/main.ts` does:
- * with no move, the transport of the query poses the plan of all animals. With the query `lift` or
- * `lower`, the subject alone has the transport at the share of its own move (`aloneOf()`).
- *
- * @param plan The plan of the page.
- * @param k The index of the subject in the players, or -1 for the conductor.
- * @param time The song time of the slider, in seconds.
- * @param wall The wall time, in seconds.
- * @param search The query of the page.
- * @returns The pose, or `null` when the plan has no such animal.
- */
 function subjectPose(
   plan: PosePlan,
   k: number,
@@ -452,25 +345,13 @@ function subjectPose(
   return poseAt(alone, time, wall, at, [], createScenePose(alone)).conductor;
 }
 
-/** The seat of the first player of a role in a demo. */
 interface RoleSeat {
-  /** The demo, with no `.mid`. */
   readonly id: string;
   readonly scene: TestScene;
-  /** The index of the player in the layout, or `null` for the conductor. */
   readonly index: number | null;
   readonly model: PlayerModel;
 }
 
-/**
- * Finds the seat of the first player of a role in a demo, as `pnpm fold-probe` finds it: the
- * scene of the cast of the score, with the recast of a recast role.
- *
- * @param name The role.
- * @param demo The demo, with no `.mid`, or `null` for the first demo with the role.
- * @returns The seat.
- * @throws Error for an unknown role, or with no demo with the role.
- */
 async function roleSeat(name: string, demo: string | null): Promise<RoleSeat> {
   const role = findRole(name);
   if (!role) {
@@ -490,15 +371,6 @@ async function roleSeat(name: string, demo: string | null): Promise<RoleSeat> {
   throw new Error(`No demo${demo === null ? '' : ` ${demo}`} has a player of the role ${name}.`);
 }
 
-/**
- * Poses the first player of a role at song times of a demo, as `pnpm fold-probe` poses its play
- * samples: the play since long before, and each seat audible.
- *
- * @param seat The seat of the player.
- * @param times The song times, in seconds.
- * @returns The pose in each time.
- * @throws Error if the plan gives no pose of the player.
- */
 function demoPoses(seat: RoleSeat, times: readonly number[]): Posed[] {
   const { scene, index, model, id } = seat;
   const audible = allAudible(scene.score);
@@ -515,13 +387,6 @@ function demoPoses(seat: RoleSeat, times: readonly number[]): Posed[] {
   });
 }
 
-/**
- * Gives the direction from the chest of a player to the key light of the stage (design 4.5,
- * `keyLightPlace()`), in the axes of the `.blend`.
- *
- * @param seat The seat of the player.
- * @returns The unit direction.
- */
 function keyLight(seat: RoleSeat): Vec3 {
   const { layout } = seat.scene;
   const place = seat.index === null ? layout.conductor : layout.players[seat.index];
@@ -538,16 +403,6 @@ function keyLight(seat: RoleSeat): Vec3 {
   return [fixed(toLight.x), fixed(toLight.y), fixed(toLight.z)];
 }
 
-/**
- * Finds the move from the app model into the `.blend`: the scale and the offset of the export
- * (`sceneFrame()` of `tools/rig/src/body-module.ts`), fitted to the heads of the module and of the GLB
- * file by least squares.
- *
- * @param body The body of the module.
- * @param glb The GLB file of the module.
- * @returns The frame.
- * @throws Error if the module does not fit the file: the module comes from another export.
- */
 function blendFrame(body: Body, glb: Glb): BlendFrame {
   const binds = readSkeleton(glb).binds;
   const bones = BODY_BONES.filter((bone) => binds.has(bone));
@@ -600,23 +455,10 @@ function blendFrame(body: Body, glb: Glb): BlendFrame {
   return { scale, toBlend, toModel: toBlend.clone().invert(), bones, heads };
 }
 
-/**
- * Gives the move from the axes of the body (the GLB file) into the axes of the `.blend`.
- *
- * @returns The matrix: (x, y, z) goes to (x, -z, y).
- */
 function fileToBlend(): Matrix4 {
   return new Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
 }
 
-/**
- * Gives the stance matrices of the rig of a model (`standingBody()`), or `null` for a rig in the
- * bind of the export.
- *
- * @param model The model.
- * @param bound The body of the module.
- * @returns The stance and its matrices.
- */
 function stanceOf(model: PlayerModel, bound: Body): StanceMatrices {
   if (model.bodyRig.body === bound) {
     return { stance: 'bind', matrices: null };
@@ -624,14 +466,6 @@ function stanceOf(model: PlayerModel, bound: Body): StanceMatrices {
   return { stance: 'standing', matrices: standingBody(bound, unpackBodyMesh(bound.mesh)).stance };
 }
 
-/**
- * Gives the matrices that move each bone from the bind pose of the GLB file to a pose: the
- * stance, then the pose of the app.
- *
- * @param body The pose of the app.
- * @param stance The stance matrices, or `null`.
- * @returns 16 numbers for each bone of `BODY_BONES`.
- */
 function exportMatrices(bodyPose: BodyPose, stance: Float32Array | null): Float32Array {
   const out = bodyPose.matrices.slice(0, BODY_BONES.length * 16);
   if (!stance) {
@@ -648,25 +482,10 @@ function exportMatrices(bodyPose: BodyPose, stance: Float32Array | null): Float3
   return out;
 }
 
-/**
- * Rounds a number for the file.
- *
- * @param value The number.
- * @returns The rounded number.
- */
 function fixed(value: number): number {
   return Number(value.toFixed(DECIMALS)) + 0;
 }
 
-/**
- * Gives the bones of one moment in the `.blend`: the turn of each bone after the turn of its
- * parent, and its posed head.
- *
- * @param frame The frame of the `.blend`.
- * @param matrices The matrices of the bones from the bind pose of the GLB file, in the model axes.
- * @returns The bones by name.
- * @throws Error if a matrix in the `.blend` is not a rigid move.
- */
 function previewBones(frame: BlendFrame, matrices: Float32Array): PreviewMoment['bones'] {
   const turns = new Map<BodyBone, Quaternion>();
   const out: Record<string, PreviewBone> = {};
@@ -702,15 +521,6 @@ function previewBones(frame: BlendFrame, matrices: Float32Array): PreviewMoment[
   return out;
 }
 
-/**
- * Gives the weight of each morph target of the GLB file in one moment: the corrective weights of
- * the app, and 1 for the leg shapes of a standing stance or the sit shapes of a seated stance.
- *
- * @param body The pose of the app.
- * @param raises The morph target of each shape of a raised arm or of a bent wrist, in order.
- * @param stance The stance.
- * @returns The weights by name.
- */
 function targetWeights(
   bodyPose: BodyPose,
   raises: readonly string[],
@@ -726,13 +536,6 @@ function targetWeights(
   return out;
 }
 
-/**
- * Writes the points of a list of x, y, z into the `.blend`.
- *
- * @param frame The frame of the `.blend`.
- * @param points The points in the model axes.
- * @returns The points in the `.blend`.
- */
 function blendPoints(frame: BlendFrame, points: ArrayLike<number>): number[] {
   const p = new Vector3();
   const out: number[] = [];
@@ -743,18 +546,6 @@ function blendPoints(frame: BlendFrame, points: ArrayLike<number>): number[] {
   return out;
 }
 
-/**
- * Makes the mesh of the app from the data of the GLB file, with no packing: the welded vertices
- * in the order of the module (`glbBody()` of `tools/rig/src/body-module.ts`), their places in the GLB
- * file, their weights, and the moves of the kept morph targets, in the model axes.
- *
- * @param glb The GLB file.
- * @param kept The kept morph targets, in the order of the module.
- * @param frame The frame of the `.blend`.
- * @param app The packed mesh of the module, for the check of the order.
- * @returns The mesh, and the place of each vertex in the bind pose of the GLB file, in the `.blend`.
- * @throws Error if a vertex of the GLB file is not at the place of the vertex of the module.
- */
 function fileMesh(glb: Glb, kept: readonly string[], frame: BlendFrame, app: BodyMesh): FileMesh {
   const welded = weldMesh(glb, kept);
   // The export drops the faces of the old eyes, as `glbBody()` does.
@@ -803,13 +594,6 @@ function fileMesh(glb: Glb, kept: readonly string[], frame: BlendFrame, app: Bod
   return { mesh: { ...app, positions, joints, weights, correctives }, bind };
 }
 
-/**
- * Makes the file of the preview.
- *
- * @param options The options.
- * @returns The file.
- * @throws Error for a role with no close view or no body.
- */
 async function preview(options: Options): Promise<PosePreview> {
   const cast = castRoleOf(options.role);
   if (!cast) {
@@ -902,7 +686,6 @@ async function preview(options: Options): Promise<PosePreview> {
   return exact ? { ...out, skin: { bind: exact.bind, app: appSkins, exact: exactSkins } } : out;
 }
 
-/** Runs the command. */
 async function main(): Promise<void> {
   const { glb, rest } = takeGlb(process.argv.slice(2));
   if (glb !== null) {

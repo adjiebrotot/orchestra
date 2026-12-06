@@ -20,26 +20,14 @@ import {
 import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
 import { windReach } from './hold-reach.ts';
 
-/** The winds with a size rule. */
 type SizedWind = 'trumpet' | 'clarinet' | 'flute';
 
-/** The winds with a size rule, in the order of the report. */
 const SIZED_WINDS = ['trumpet', 'clarinet', 'flute'] as const satisfies SizedWind[];
 
-/**
- * Tells if an instrument has the size rule of the winds.
- *
- * @param instrument The instrument.
- * @returns True for one of {@link SIZED_WINDS}.
- */
 export function isSizedWind(instrument: string): instrument is SizedWind {
   return SIZED_WINDS.some((wind) => wind === instrument);
 }
 
-/**
- * The share of the real length of a trumpet, a clarinet, or a flute that the app shows, as for the
- * violin (`BRASS`, `WOODWINDS`).
- */
 const APP_SHARE = 0.85;
 
 /**
@@ -57,14 +45,12 @@ const REAL_WIND_SIZES = {
 } as const satisfies Readonly<Record<SizedWind, { smallest: number; largest: number }>>;
 
 /**
- * The largest distance from the shoulder joint to the grip of a palm in the playing pose, as a
- * share of the arm: the share of the monkey at its first accepted trumpet of 0.65. The monkey now
- * plays the trumpet of the app at a share of 0.96, with its spine turned back and its head upright
- * (`MONKEY_TRUMPET` of `packages/core/src/pose/winds.ts`).
+ * The share of the monkey at its first accepted trumpet of 0.65. The monkey now plays the trumpet
+ * of the app at a share of 0.96, with its spine turned back and its head upright (`MONKEY_TRUMPET`
+ * of `packages/core/src/pose/winds.ts`).
  */
 const WIND_REACH_SHARE = 0.95;
 
-/** The step of the search of the scale, from the largest real size down. */
 const STEP = 0.01;
 
 /**
@@ -74,40 +60,18 @@ const STEP = 0.01;
  */
 type WindSizeSource = 'rule' | 'largest' | 'smallest' | 'nearest';
 
-/** The size of a wind for a body. */
 interface WindRule {
-  /** The scale, as a factor of the instrument of the app, within {@link REAL_WIND_SIZES}. */
   readonly scale: number;
-  /** The source of the scale. */
   readonly source: WindSizeSource;
-  /** The larger share of the two palms with the scale: the distance to the grip over the arm. */
   readonly share: number;
 }
 
-/**
- * Gives the larger share of the two palms of a species with a wind at a scale: the distance from
- * the shoulder joint to the grip in the playing pose over the arm. The scale of the species
- * changes in memory for the measure.
- *
- * @param species The species.
- * @param instrument The wind.
- * @param scale The scale of the wind.
- * @returns The share.
- */
 function shareAt(species: SpeciesId, instrument: SizedWind, scale: number): number {
   Reflect.set(SPECIES[species], SCALE_PARAMS[instrument], scale);
   const reach = windReach(species, instrument, 'chair');
   return Math.max(reach.L.play / reach.L.arm, reach.R.play / reach.R.arm);
 }
 
-/**
- * Gives the size rule of a wind for a species, with the hold of now (`windHoldOf()`). The scale
- * of the species does not change.
- *
- * @param species The species.
- * @param instrument The wind.
- * @returns The size.
- */
 export function windRule(species: SpeciesId, instrument: SizedWind): WindRule {
   const params: SpeciesParams = SPECIES[species];
   const param = SCALE_PARAMS[instrument];
@@ -138,9 +102,6 @@ export function windRule(species: SpeciesId, instrument: SizedWind): WindRule {
   }
 }
 
-/**
- * Prints the size rule of a wind for each species, or for the species of the list.
- */
 function main(): void {
   const instrument = process.argv[2] ?? '';
   if (!isSizedWind(instrument)) {

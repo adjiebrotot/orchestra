@@ -1,13 +1,13 @@
 /**
  * The size rule of the instrument of a recast pair (design 4.4, "Cast matrix", and 4.6): a recast
  * species plays a violin or a viola of the size of the rule of a violin shop (`ruleSize()` of
- * `tools/rig/src/hold-reach.ts`), clamped to the real sizes ({@link REAL_LENGTHS}), and a cello of the size
- * of the cello rule (`celloRule()` of `tools/rig/src/cello-size.ts`). The cast matrix and the recast roles
- * `<role>@<species>` of `pnpm arm-check`, `pnpm pose-depth`, and `pnpm close-views` take this size,
- * so that a run of a recast role measures the pair of the matrix with no `<species>.violinScale=`
- * by hand. A trumpet, a clarinet, or a flute takes the size rule of the winds (`windRule()` of
- * `tools/rig/src/wind-size.ts`). A change of `--set` that names the scale of the species takes the place of
- * the rule.
+ * `tools/rig/src/hold-reach.ts`), clamped to the real sizes ({@link REAL_LENGTHS}), and a cello of
+ * the size of the cello rule (`celloRule()` of `tools/rig/src/cello-size.ts`). The cast matrix and
+ * the recast roles `<role>@<species>` of `pnpm arm-check`, `pnpm pose-depth`, and
+ * `pnpm close-views` take this size, so that a run of a recast role measures the pair of the matrix
+ * with no `<species>.violinScale=` by hand. A trumpet, a clarinet, or a flute takes the size rule
+ * of the winds (`windRule()` of `tools/rig/src/wind-size.ts`). A change of `--set` that names the
+ * scale of the species takes the place of the rule.
  */
 import { celloRule } from './cello-size.ts';
 import { REAL_VIOLINS, holdReach, ruleSize } from './hold-reach.ts';
@@ -22,9 +22,9 @@ import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.t
 /**
  * The real total lengths of each instrument under the chin, from the tail end to the scroll, in
  * meters. The violin: the smallest and the largest violin of the size chart of a violin teacher
- * (`REAL_VIOLINS` of `tools/rig/src/hold-reach.ts`). The viola: the body lengths of 10 to 16.5 inches of a
- * viola chart (`docs/reference/string-technique.md`, 1.10), times the 1.66 of the total length of
- * a full violin (0.59 m) to its body (0.356 m).
+ * (`REAL_VIOLINS` of `tools/rig/src/hold-reach.ts`). The viola: the body lengths of 10 to 16.5
+ * inches of a viola chart (`docs/reference/string-technique.md`, 1.10), times the 1.66 of the total
+ * length of a full violin (0.59 m) to its body (0.356 m).
  */
 const REAL_LENGTHS = {
   violin: REAL_VIOLINS,
@@ -32,11 +32,10 @@ const REAL_LENGTHS = {
 } as const;
 
 /**
- * The source of the instrument scale of a pair. `own`: the own role of the species, with the scale
- * of the app. `rule`: the rule of a violin shop or the cello rule. `smallest`, `largest`: the rule,
- * clamped to a real size. `nearest`: no real size of a wind passes its rule, and the scale is the
- * real size with the nearest grips. `none`: no rule fits the instrument or the arm, so the scale
- * is 1. `fixed`: the app has no scale of the instrument. `set`: a change of `--set` or `--variant`.
+ * `own`: the own role of the species, with the scale of the app. `nearest`: no real size of a wind
+ * passes its rule, and the scale is the real size with the nearest grips. `none`: no rule fits the
+ * instrument or the arm, so the scale is 1. `fixed`: the app has no scale of the instrument. `set`:
+ * a change of `--set` or `--variant`.
  */
 export type ScaleSource =
   | 'own'
@@ -48,23 +47,11 @@ export type ScaleSource =
   | 'fixed'
   | 'set';
 
-/** The instrument scale of a pair. */
 export interface PairScale {
-  /** The scale, as a factor of the instrument of the app. */
   readonly value: number;
-  /** The source of the scale. */
   readonly source: ScaleSource;
 }
 
-/**
- * Gives the scale of the size rule of an instrument for a species, with the holds of now. The
- * rules pose the hold of the species (`holdOf()`), so a change of the hold changes the size. The
- * scale of the species does not change.
- *
- * @param species The species.
- * @param instrument The instrument.
- * @returns The scale.
- */
 export function ruleScale(species: SpeciesId, instrument: InstrumentId): PairScale {
   if (!isScaledInstrument(instrument)) {
     return { value: 1, source: 'fixed' };
@@ -107,15 +94,6 @@ export function ruleScale(species: SpeciesId, instrument: InstrumentId): PairSca
   }
 }
 
-/**
- * Sets the instrument scale of a recast species in memory to the size rule ({@link ruleScale}),
- * and gives it. Run it after the species takes the hold of the pair, because the rules pose the
- * hold.
- *
- * @param species The species.
- * @param instrument The instrument.
- * @returns The scale.
- */
 export function setRecastScale(species: SpeciesId, instrument: InstrumentId): PairScale {
   const scale = ruleScale(species, instrument);
   if (isScaledInstrument(instrument)) {
@@ -124,16 +102,6 @@ export function setRecastScale(species: SpeciesId, instrument: InstrumentId): Pa
   return scale;
 }
 
-/**
- * Gives the hold changes of a run of recast roles: the changes, then the scale of the size rule of
- * each recast role with a scaled instrument, such as `wolf.violinScale=0.65`, with the changes
- * applied ({@link ruleScale}). A role whose scale the changes name keeps it. The holds of now do not
- * change.
- *
- * @param roles The names of the roles, such as `violinist@wolf`.
- * @param changes The hold changes of `--set`, or `''`.
- * @returns The changes with the scales of the rule.
- */
 export function recastChanges(roles: readonly string[], changes: string): string {
   const scales: string[] = [];
   const { undo } = setHolds(changes);
@@ -156,14 +124,6 @@ export function recastChanges(roles: readonly string[], changes: string): string
   return [changes, ...scales].filter((c) => c.trim() !== '').join(';');
 }
 
-/**
- * Sets the hold changes of a run of recast roles in memory: the changes and the scales of the size
- * rule ({@link recastChanges}).
- *
- * @param roles The names of the roles.
- * @param changes The hold changes of `--set`, or `''`.
- * @returns The changes, with a function that puts the old values back.
- */
 export function setRecastHolds(
   roles: readonly string[],
   changes: string,
@@ -171,11 +131,6 @@ export function setRecastHolds(
   return setHolds(recastChanges(roles, changes));
 }
 
-/**
- * Prints the hold changes of a run of recast roles ({@link recastChanges}):
- * `node tools/rig/src/recast-scale.ts <role>,... [<changes>]`. A tool whose imports come back to
- * `tools/rig/src/hold-reach.ts`, such as `pnpm pose-depth`, reads the changes from this child.
- */
 function main(): void {
   const roles = (process.argv[2] ?? '').split(',').filter((role) => role !== '');
   if (roles.length === 0) {

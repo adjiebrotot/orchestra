@@ -24,16 +24,11 @@ import type { Browser } from '@playwright/test';
 import { APP_NAME } from '@pawchestra/core/contract/page-title.ts';
 import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX } from '@pawchestra/web/ui/icons.ts';
 
-/** The one line of the share card under the logo, in Fraunces. */
 const SHARE_LINE = 'A web-based MIDI player with an animal orchestra.';
 
-/** The size of a card. */
 export interface CardSize {
-  /** The width in CSS pixels. */
   readonly width: number;
-  /** The height in CSS pixels. */
   readonly height: number;
-  /** The device pixels for each CSS pixel, the same as in the frame of the stage. */
   readonly scale: number;
 }
 
@@ -95,13 +90,6 @@ const CARD_STYLE = `
   }
 `;
 
-/**
- * Writes the HTML of the card.
- *
- * @param frame The URL of the frame of the stage.
- * @param font The URL of the font file of Fraunces.
- * @returns The HTML text.
- */
 function cardHtml(frame: string, font: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -132,16 +120,6 @@ function cardHtml(frame: string, font: string): string {
 </html>`;
 }
 
-/**
- * Draws the card over a frame of the stage.
- *
- * @param browser The browser.
- * @param root The root of the repository, which holds the font file.
- * @param frame The PNG image of the frame, at the size and the scale of the card.
- * @param size The size of the card.
- * @returns The PNG image of the card, at the scale of the card.
- * @throws Error when Chromium cannot load the font.
- */
 export async function composeCard(
   browser: Browser,
   root: string,

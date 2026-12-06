@@ -2,7 +2,8 @@
  * Measures the reach of the strikes of a percussion player (design 5.3): for each demo in which
  * the species plays the instrument, the distance of the piece of each hand from the point of each
  * of its strikes at the note start. The piece is the head of a mallet, or the inner face of a
- * cymbal. `pnpm hold-reach --instrument` gives the share of the strikes within `TARGET_REACH` of `tools/rig/src/pose-depth.ts` and the worst error.
+ * cymbal. `pnpm hold-reach --instrument` gives the share of the strikes within `TARGET_REACH` of
+ * `tools/rig/src/pose-depth.ts` and the worst error.
  */
 import { Vector3 } from 'three';
 
@@ -18,43 +19,24 @@ import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { TARGET_REACH } from './pose-depth.ts';
 
-/** The percussion instruments, in the order of `PERCUSSION_HOLDS`. */
 export const PERCUSSION_INSTRUMENTS: readonly PercussionInstrument[] = Object.keys(
   PERCUSSION_HOLDS,
 ).filter((id): id is PercussionInstrument => Object.hasOwn(PERCUSSION_HOLDS, id));
 
-/**
- * Tells if an instrument is a percussion instrument.
- *
- * @param instrument The instrument.
- * @returns True for a key of `PERCUSSION_HOLDS`.
- */
 export function isPercussion(instrument: string): instrument is PercussionInstrument {
   return Object.hasOwn(PERCUSSION_HOLDS, instrument);
 }
 
-/** The strikes of the players of one species on one percussion instrument over the demos. */
 interface StrikeReach {
-  /** The demos with a player of the species on the instrument. */
   readonly demos: readonly string[];
-  /** The number of strikes of both hands. */
   readonly strikes: number;
-  /** The number of strikes within `TARGET_REACH`. */
   readonly within: number;
-  /** The largest distance of a piece from its strike point, in meters, or 0 with no strike. */
   readonly worst: number;
 }
 
 /**
- * Measures each strike of each player of a species on a percussion instrument in the demos: the
- * distance of the piece of the hand from the strike point at the note start, in a play that
- * started at the count-in.
- *
- * @param species The species.
- * @param instrument The percussion instrument.
- * @param demos The demos. A demo whose score has no seat of a section with the instrument builds
- *   no scene, so that a run of the timpani takes about 6 s in place of 11 s.
- * @returns The strikes over the demos.
+ * A demo whose score has no seat of a section with the instrument builds no scene, so that a run of
+ * the timpani takes about 6 s in place of 11 s.
  */
 export function strikeReach(
   species: SpeciesId,
@@ -122,12 +104,6 @@ export function strikeReach(
   return { demos: found, strikes, within, worst };
 }
 
-/**
- * Writes the reach of the strikes in a short form, for a cell of a table.
- *
- * @param reach The strikes.
- * @returns The text, such as `strikes 98.2% within 5 mm, worst 7.1 mm`, or `no strike` with none.
- */
 function strikeCell(reach: StrikeReach): string {
   if (reach.strikes === 0) {
     return 'no strike';
@@ -136,15 +112,6 @@ function strikeCell(reach: StrikeReach): string {
   return `strikes ${share}% within ${TARGET_REACH * 1000} mm, worst ${(reach.worst * 1000).toFixed(1)} mm`;
 }
 
-/**
- * Writes the reach of the strikes of a species on a percussion instrument, as
- * `pnpm hold-reach --instrument` prints it.
- *
- * @param species The species.
- * @param instrument The percussion instrument.
- * @param reach The strikes.
- * @returns The lines.
- */
 export function strikeReachLines(
   species: SpeciesId,
   instrument: PercussionInstrument,

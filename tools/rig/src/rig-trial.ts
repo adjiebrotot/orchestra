@@ -19,12 +19,12 @@
  * 6. With `--pair <tag>`, write `pair-<tag>.png`: for each moment, the views of the other trial in
  *    a row, and the views of this trial in the row below. `--crop` crops each cell.
  *
- * The tool prints the time and the output paths of each stage, and writes the record of the trial
- * as `scratch/trials/<animal>/<tag>.json`. `--apply <tag>` runs the steps of a trial on the
- * `.blend` of the animal: each step of the chain of bases, in order, with the same arguments. It
- * refuses when the `.blend` or a step file changed after the trial. Then it exports the rig, and
- * keeps the result only when the GLB file is the same as the GLB file of the trial. Else it puts
- * the `.blend`, the GLB file, and the summary of before back, and stops with the exit code 1.
+ * The tool writes the record of the trial as `scratch/trials/<animal>/<tag>.json`. `--apply <tag>`
+ * runs the steps of a trial on the `.blend` of the animal: each step of the chain of bases, in
+ * order, with the same arguments. It refuses when the `.blend` or a step file changed after the
+ * trial. Then it exports the rig, and keeps the result only when the GLB file is the same as the
+ * GLB file of the trial. Else it puts the `.blend`, the GLB file, and the summary of before back,
+ * and stops with the exit code 1.
  *
  * Usage: pnpm rig-trial <animal> <role> <tag> <step.py|-> [--base <tag|ref|file.blend>]
  *   [--moments <list>] [--views <list>] [--scale <n>] [--elevation <deg>] [--probes fold,depth]
@@ -46,10 +46,8 @@ import { join, relative, resolve } from 'node:path';
 
 import { ROOT, sha256 } from '@pawchestra/site/ref-tree.ts';
 
-/** The headless Blender of the rig tools: the variable `BLENDER`, or `blender` on the path. */
 const BLENDER = process.env['BLENDER'] ?? 'blender';
 
-/** The options of the stages that take a value. */
 const VALUE_OPTIONS: ReadonlySet<string> = new Set([
   '--base',
   '--moments',
@@ -62,13 +60,10 @@ const VALUE_OPTIONS: ReadonlySet<string> = new Set([
   '--demo',
 ]);
 
-/** The probes of `--probes`. */
 type ProbeName = 'fold' | 'depth';
 
-/** The probe names of `--probes`. */
 const PROBES: readonly ProbeName[] = ['fold', 'depth'];
 
-/** The usage text. */
 const USAGE = [
   'Usage: pnpm rig-trial <animal> <role> <tag> <step.py|-> [--base <tag|ref|file.blend>]',
   '  [--moments <list>] [--views <list>] [--scale <n>] [--elevation <deg>] [--probes fold,depth]',
@@ -76,170 +71,82 @@ const USAGE = [
   '   or: pnpm rig-trial <animal> --apply <tag>',
 ].join('\n');
 
-/** The kind of the base of a trial. */
 type BaseKind = 'rig' | 'trial' | 'ref' | 'file';
 
-/** The base of a trial: the file that the trial copies before its step. */
 interface TrialBase {
-  /**
-   * `rig` for the `.blend` of the animal, `trial` for an earlier trial, `ref` for the `.blend` of a
-   * commit, and `file` for another file.
-   */
   readonly kind: BaseKind;
-  /** The tag of the trial, the commit, or the path of the file from the root. */
   readonly name: string;
-  /** The SHA-256 of the bytes that the trial copied. */
   readonly sha256: string;
 }
 
-/** The base of a trial with its bytes. */
 interface BaseFile {
-  /** The base. */
   readonly base: TrialBase;
-  /** The bytes of the base file. */
   readonly bytes: Buffer;
 }
 
-/** The close views of a folder, in the order of the moments and the views. */
 interface TrialCells {
-  /** The moments, in order. */
   readonly moments: readonly string[];
-  /** The views, in order. */
   readonly views: readonly string[];
-  /** The image file of each cell, by the key `<moment>|<view>`. */
   readonly files: ReadonlyMap<string, string>;
 }
 
-/** The record of a trial, in `scratch/trials/<animal>/<tag>.json`. */
 interface TrialRecord {
-  /** The animal of the hand rig, the name of its folder in `assets/models/`. */
   readonly animal: string;
-  /** The role of the close views and the probes. */
   readonly role: string;
-  /** The tag of the trial. */
   readonly tag: string;
-  /** The base of the trial. */
   readonly base: TrialBase;
-  /** The step file from the root, or `null` for no step. */
   readonly step: string | null;
-  /** The SHA-256 of the step file, or `null` for no step. */
   readonly stepSha256: string | null;
-  /** The arguments of the step. */
   readonly args: readonly string[];
-  /** The SHA-256 of the GLB file of the export. */
   readonly glbSha256: string;
 }
 
-/** The command line of a trial. */
 interface TrialArgs {
-  /** The animal. */
   readonly animal: string;
-  /** The role. */
   readonly role: string;
-  /** The tag. */
   readonly tag: string;
-  /** The step file as an absolute path, or `null` for `-`. */
   readonly step: string | null;
-  /** The arguments after `--`. */
   readonly stepArgs: readonly string[];
-  /** The value of each option of {@link VALUE_OPTIONS} that the command line gives. */
   readonly options: ReadonlyMap<string, string>;
-  /** The probes of `--probes`. */
   readonly probes: readonly ProbeName[];
-  /** True for `--full`. */
   readonly full: boolean;
 }
 
-/** The end of a child process of {@link runLogged}. */
 interface Ended {
-  /** The exit code, or `null` after a signal. */
   readonly code: number | null;
-  /** The time of the child, in seconds. */
   readonly seconds: number;
-  /** The output and the error output of the child. */
   readonly text: string;
 }
 
-/**
- * Gives the folder of the trials of an animal.
- *
- * @param animal The animal.
- * @returns The absolute path.
- */
 function trialDir(animal: string): string {
   return join(ROOT, 'scratch', 'trials', animal);
 }
 
-/**
- * Gives the folder of the hand rig of an animal: `assets/models/<animal>/tripo-hand/`.
- *
- * @param animal The animal.
- * @returns The path from the root.
- */
 function rigDir(animal: string): string {
   return join('assets', 'models', animal, 'tripo-hand');
 }
 
-/**
- * Gives the `.blend` of the hand rig of an animal.
- *
- * @param animal The animal.
- * @returns The absolute path.
- */
 function rigBlend(animal: string): string {
   return join(ROOT, rigDir(animal), `${animal}.blend`);
 }
 
-/**
- * Gives a path from the root, for the output.
- *
- * @param path The absolute path.
- * @returns The path from the root.
- */
 function shown(path: string): string {
   return relative(ROOT, path);
 }
 
-/**
- * Gives the SHA-256 of a file.
- *
- * @param path The file.
- * @returns The hash in hexadecimal.
- */
 function fileSha256(path: string): string {
   return sha256(readFileSync(path));
 }
 
-/**
- * Stops the tool with a message and the exit code 1.
- *
- * @param text The message.
- * @returns Never.
- */
 function stop(text: string): never {
   console.error(`rig-trial: ${text}`);
   process.exit(1);
 }
 
-/**
- * Prints the time of a stage.
- *
- * @param stage The name of the stage.
- * @param seconds The time, in seconds.
- * @param text The result, such as an output path.
- */
 function report(stage: string, seconds: number, text: string): void {
   console.log(`${stage.padEnd(7)} ${seconds.toFixed(1).padStart(6)} s  ${text}`);
 }
 
-/**
- * Runs a child process with its output into a log file.
- *
- * @param command The command.
- * @param args The arguments.
- * @param log The log file, or `null` for no log.
- * @returns The end of the child.
- */
 function runLogged(command: string, args: readonly string[], log: string | null): Promise<Ended> {
   const start = performance.now();
   return new Promise((done) => {
@@ -262,25 +169,10 @@ function runLogged(command: string, args: readonly string[], log: string | null)
   });
 }
 
-/**
- * Gives the lines of a text that start with one of the prefixes.
- *
- * @param text The text.
- * @param prefixes The prefixes.
- * @returns The lines.
- */
 function linesOf(text: string, prefixes: readonly string[]): string[] {
   return text.split('\n').filter((line) => prefixes.some((prefix) => line.startsWith(prefix)));
 }
 
-/**
- * Runs a script of `tools/rig/blender/` in headless Blender.
- *
- * @param script The file name of the script.
- * @param args The arguments after `--`.
- * @param log The log file.
- * @returns The end of Blender.
- */
 function blender(script: string, args: readonly string[], log: string): Promise<Ended> {
   const path = join(import.meta.dirname, '..', 'blender', script);
   return runLogged(
@@ -290,12 +182,7 @@ function blender(script: string, args: readonly string[], log: string): Promise<
   );
 }
 
-/**
- * Reads the command line of a trial.
- *
- * @param argv The arguments.
- * @returns The command line.
- */
+/** Reads the command line of a trial. */
 function trialArgs(argv: readonly string[]): TrialArgs {
   const split = argv.indexOf('--');
   const own = split >= 0 ? argv.slice(0, split) : [...argv];
@@ -356,12 +243,6 @@ function trialArgs(argv: readonly string[]): TrialArgs {
   };
 }
 
-/**
- * Gives the base of a trial and its bytes.
- *
- * @param args The command line.
- * @returns The base and its bytes.
- */
 function baseOf(args: TrialArgs): BaseFile {
   const name = args.options.get('--base');
   if (name === undefined) {
@@ -402,13 +283,6 @@ function baseOf(args: TrialArgs): BaseFile {
   }
 }
 
-/**
- * Reads the record of a trial.
- *
- * @param animal The animal.
- * @param tag The tag.
- * @returns The record.
- */
 function readRecord(animal: string, tag: string): TrialRecord {
   const path = join(trialDir(animal), `${tag}.json`);
   if (!existsSync(path)) {
@@ -418,12 +292,6 @@ function readRecord(animal: string, tag: string): TrialRecord {
   return JSON.parse(readFileSync(path, 'utf8')) as TrialRecord;
 }
 
-/**
- * Gives the first demo with a player of a role, in the order of `pnpm pose-depth`.
- *
- * @param role The role.
- * @returns The id of the demo.
- */
 async function firstDemo(role: string): Promise<string> {
   const { findSweep } = await import('./fold-probe.ts');
   const { roleDemos } = await import('./pose-depth.ts');
@@ -432,14 +300,6 @@ async function firstDemo(role: string): Promise<string> {
   return demo ? demo.id : stop(`The role ${role} has no sweep or no demo.`);
 }
 
-/**
- * Gives the arguments of a probe of the trial.
- *
- * @param probe The probe.
- * @param args The command line.
- * @param glb The GLB file.
- * @returns The command and its arguments.
- */
 async function probeCommand(probe: ProbeName, args: TrialArgs, glb: string): Promise<string[]> {
   const given = args.options.get('--demo')?.split(',') ?? [];
   if (probe === 'fold') {
@@ -453,13 +313,6 @@ async function probeCommand(probe: ProbeName, args: TrialArgs, glb: string): Pro
     .concat(args.full ? [] : ['--every', '4']);
 }
 
-/**
- * Gives the summary line of the log of a fold probe: the share of the samples with a fold in each
- * set.
- *
- * @param text The log.
- * @returns The line.
- */
 function foldSummary(text: string): string {
   const rows = new Map<string, string[]>();
   for (const line of text.split('\n')) {
@@ -477,14 +330,6 @@ function foldSummary(text: string): string {
   return `all ${all[4]} (${all[3]} of ${all[2]} samples), ${sets.join(', ')}`;
 }
 
-/**
- * Gives the summary line of the log of a clearance sweep: the rows over their limit of the players
- * of the species of the animal, and the deepest row.
- *
- * @param text The log.
- * @param animal The animal.
- * @returns The line.
- */
 function depthSummary(text: string, animal: string): string {
   let own = false;
   let rows = 0;
@@ -513,27 +358,10 @@ function depthSummary(text: string, animal: string): string {
   return `${over} of ${rows} rows over the limit, deepest ${deepest.depth.toFixed(1)} cm (${deepest.text})`;
 }
 
-/**
- * Gives the summary line of a probe log.
- *
- * @param probe The probe.
- * @param text The log.
- * @param animal The animal.
- * @returns The line.
- */
 function probeSummary(probe: ProbeName, text: string, animal: string): string {
   return probe === 'fold' ? foldSummary(text) : depthSummary(text, animal);
 }
 
-/**
- * Gives the cells of a folder of close views in the order of the moments and the views: the order
- * of `--moments` and `--views` when the command line gives them, else the order of the files.
- *
- * @param dir The folder.
- * @param role The role.
- * @param args The command line.
- * @returns The moments, the views, and the file of each moment and view.
- */
 function cellsOf(dir: string, role: string, args: TrialArgs): TrialCells {
   const pattern = new RegExp(`^${role.replace(/[-.]/g, '\\$&')}-(.+)-(az-?\\d+|[a-z]+)\\.png$`);
   const found = readdirSync(dir)
@@ -555,15 +383,6 @@ function cellsOf(dir: string, role: string, args: TrialArgs): TrialCells {
   return { moments, views, files };
 }
 
-/**
- * Writes the pair image of two trials: for each moment, the views of the other trial in a row,
- * and the views of this trial in the row below, each cell with its label. The cells keep their
- * pixels, so `--scale 2` with `--crop` gives a close crop.
- *
- * @param args The command line.
- * @param other The tag of the other trial.
- * @param out The image file.
- */
 async function writePair(args: TrialArgs, other: string, out: string): Promise<void> {
   const own = join(ROOT, 'reports', 'trials', args.animal, args.tag);
   const theirs = join(ROOT, 'reports', 'trials', args.animal, other);
@@ -664,11 +483,6 @@ async function writePair(args: TrialArgs, other: string, out: string): Promise<v
   }
 }
 
-/**
- * Runs a trial.
- *
- * @param args The command line.
- */
 async function runTrial(args: TrialArgs): Promise<void> {
   const dir = trialDir(args.animal);
   const blend = join(dir, `${args.tag}.blend`);
@@ -781,14 +595,6 @@ async function runTrial(args: TrialArgs): Promise<void> {
   );
 }
 
-/**
- * Gives the chain of a trial: the records from the first trial on the `.blend` of the animal to
- * the trial.
- *
- * @param animal The animal.
- * @param tag The tag of the last trial.
- * @returns The records, the first trial first.
- */
 function chainOf(animal: string, tag: string): TrialRecord[] {
   const chain: TrialRecord[] = [];
   let record = readRecord(animal, tag);
@@ -809,13 +615,6 @@ function chainOf(animal: string, tag: string): TrialRecord[] {
   }
 }
 
-/**
- * Runs the steps of the chain of a trial on the `.blend` of the animal, exports it, and keeps the
- * result only when the GLB file is the same as the GLB file of the trial.
- *
- * @param animal The animal.
- * @param tag The tag of the trial.
- */
 async function applyTrial(animal: string, tag: string): Promise<void> {
   const chain = chainOf(animal, tag);
   const blend = rigBlend(animal);
@@ -877,7 +676,6 @@ async function applyTrial(animal: string, tag: string): Promise<void> {
   }
 }
 
-/** Runs the command line. */
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const at = argv.indexOf('--apply');

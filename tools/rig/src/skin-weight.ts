@@ -4,14 +4,6 @@
  */
 import type { BodyMesh } from '@pawchestra/core/models/body-format.ts';
 
-/**
- * Gives the weight of a vertex on some bones.
- *
- * @param mesh The skin.
- * @param v The vertex.
- * @param bones The indices of the bones.
- * @returns The sum of the weights of the vertex on the bones.
- */
 export function weightOn(
   mesh: Pick<BodyMesh, 'joints' | 'weights'>,
   v: number,
