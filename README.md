@@ -149,7 +149,8 @@ produces the right pose.
 - `tools/`: Build scripts, probes, and image tools
   ([`docs/agents/commands.md`](docs/agents/commands.md)).
 
-The `midi/`, `score/`, `pose/`, `models/`, `shots/`, and `notation/` modules are pure. They take
+The modules of `packages/core` (`midi/`, `score/`, `seating/`, `pose/`, `models/`, `shots/`,
+`lens/`, `notation/`, and `contract/`) are pure. They take
 all inputs as arguments, read no clock, and touch no DOM, so they also run in Node. See
 Design 7.1 in [`docs/design/07-architecture.md`](docs/design/07-architecture.md) for details.
 
