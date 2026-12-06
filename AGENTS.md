@@ -17,9 +17,9 @@ Read only those sections of it: its other sections serve a person who sends a pu
   same commit.
 - **Reference images.** The images of `docs/reference/` win over the values of design 4.5 to 4.7.
   Design 1 gives the role of each image and the image that wins where they differ.
-- **Technique references.** The `*-technique.md` files and `hall-reference.md` of
-  `docs/reference/` give the real targets of the motion, the shots, and the hall, with sources. A
-  change of one of these updates the section "Use in the app" of its reference in the same commit.
+- **Technique references.** `docs/reference/` gives the real targets of the motion, the shots, and
+  the hall. A change of one of them updates the section "Use in the app" of its reference in the
+  same commit.
 - **UI.** `docs/prototype/ui.html`. Design 2.8 gives the tokens and the exact message texts.
   `docs/prototype/library.html` shows the screens of design 10 and 11.
 - **Assets.** The `README.md` files of `demos/` and of each folder of `assets/` give the sources,
@@ -29,10 +29,10 @@ Read only those sections of it: its other sections serve a person who sends a pu
 
 - **Pure core.** The package `@pawchestra/core` (`packages/core/src/`) and the block scheduler of
   the worklet (`packages/audio/src/block-scheduler.ts`) get all inputs as arguments, read no clock,
-  use only seeded randomness, and touch no DOM. They can use the math classes of `three/src/math/`,
-  and `notation/` can use `parseOnly()` and `setUpAudio()` of abcjs. They use no scene-graph object,
-  such as `Object3D`, `Mesh`, or a material. Their results stay plain: typed arrays, tuples, or
-  plain objects. `pnpm typecheck` refuses a DOM or Node global in the core (design 7.1).
+  use only seeded randomness, and touch no DOM. They use no scene-graph object, such as `Object3D`,
+  `Mesh`, or a material. Their results stay plain: typed arrays, tuples, or plain objects. Design
+  7.1 gives the two library exceptions, and `pnpm typecheck` refuses a DOM or Node global in the
+  core.
 - **Stateless poses.** `poseAt()` calculates each pose only from the score, the scene layout, the
   song time, the wall time, the transport, the audibility of the seats, and the seed. Thus seek,
   pause, speed, mute, and solo changes are always correct. `cameraAt()` calculates the camera only
