@@ -8,6 +8,11 @@
  * with no `<species>.violinScale=` by hand. A trumpet, a clarinet, or a flute takes the size rule
  * of the winds (`windRule()` of `tools/rig/src/wind-size.ts`). A change of `--set` that names the
  * scale of the species takes the place of the rule.
+ *
+ * Usage: node tools/rig/src/recast-scale.ts <role>@<species>,... [<changes>]
+ *
+ * The tool prints `<changes>` (a `--set` text) with the rule scale of each recast species that it
+ * does not name, for example `cat.violinScale=0.8123`.
  */
 import { celloRule } from './cello-size.ts';
 import { REAL_VIOLINS, holdReach, ruleSize } from './hold-reach.ts';
