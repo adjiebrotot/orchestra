@@ -26,15 +26,15 @@ const DIGIT_MOTION = {
   rest: -4 * MathUtils.DEG2RAD,
   /**
    * The bend of each claw in the rest pose, when the paw lies on the belly: up, so that the claw
-   * tips stay out of the round belly. With no bend, they go 0.9 cm into the belly, with -10° 0.4
-   * cm, and with -18° 0.5 cm (`pnpm pose-depth pianist`).
+   * tips stay out of the round belly. With no bend, they go into the belly, and with -10° less
+   * deep. With -18°, they go no less deep than with -10° (`pnpm pose-depth pianist`).
    */
   lap: -10 * MathUtils.DEG2RAD,
   /**
    * The weight of the playing pose at which the lap bend is gone. The paw leaves the belly early
-   * in the lift. With a lap bend over the whole lift, the claw tips went 1.7 cm into the front of
-   * the case in the lowering onto the keys, and with no lap bend 1.1 cm. With 0.25, they go 1.2 cm
-   * into the case and 0.4 cm into the belly (`pnpm pose-depth pianist`).
+   * in the lift. With a lap bend over the whole lift, the claw tips go deeper into the front of
+   * the case in the lowering onto the keys than with no lap bend. With 0.25, they go less deep
+   * into the case and only a little into the belly (`pnpm pose-depth pianist`).
    */
   lapFade: 0.25,
   /**
