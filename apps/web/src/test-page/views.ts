@@ -4,27 +4,18 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { CameraPose } from '@pawchestra/core/shots/types.ts';
 import { DEFAULT_TARGET, FIELD_OF_VIEW, orbitMinDistance } from '@pawchestra/core/shots/view.ts';
 
-/** The camera presets of the test page. */
 export type ViewName = 'front' | 'side' | 'back' | 'close';
 
-/** The direction of a preset around the stage center, and its distance rule. */
 interface ViewAngles {
-  /**
-   * The turn around the vertical line from the side that the animal faces, in degrees. For a
-   * player who faces the audience, 0 is the audience side (+z), and 90 is the side +x, at its left
-   * hand.
-   */
+  /** In degrees around the vertical line from the side that the animal faces. For a player who faces +z, 90 is +x. */
   readonly azimuth: number;
-  /** The angle above the stage top, in degrees, inside the orbit limits of 10° to 80°. */
+  /** In degrees above the stage top, inside the orbit limits of 10° to 80°. */
   readonly elevation: number;
-  /**
-   * True if the frame shows the whole animal, from the stage top to above its head. A close view
-   * comes as near as the near limit of Free mode lets it.
-   */
+  /** True to show the whole animal; false for a close view at the near limit of Free mode. */
   readonly whole: boolean;
 }
 
-/** The angles of each preset. The near limit of Free mode stops the close view (design 2.5). */
+/** The near limit of Free mode stops the close view (design 2.5). */
 const VIEWS = {
   front: { azimuth: 0, elevation: 12, whole: true },
   side: { azimuth: 90, elevation: 12, whole: true },
@@ -33,45 +24,30 @@ const VIEWS = {
 } as const satisfies Readonly<Record<ViewName, ViewAngles>>;
 
 /**
- * The largest distance of the target of a preset from the target of the default view, in meters.
- * Free mode moves a target that is 1 m or more from it back to the stage center after a shot
- * (design 2.5), so the preset target stays nearer.
+ * In meters. Free mode moves a target that is 1 m or more from the default target back to the
+ * stage center after a shot (design 2.5), so the preset target stays nearer.
  */
 const TARGET_REACH = 0.9;
 
-/** The space between a preset camera and the near limit of Free mode, in meters. */
+/** In meters. */
 const LIMIT_MARGIN = 0.1;
 
-/** The part of the height of the animal that a whole view adds above its head. */
 const HEAD_MARGIN = 0.1;
 
-/** The step of the search of the distance of a preset camera, in meters. */
+/** In meters. */
 const DISTANCE_STEP = 0.05;
 
-/** The animal of the test page, as the presets see it: a player or the conductor. */
 export interface ViewSubject {
-  /** The top of the animal above the stage top, in meters: the ears or the head. */
+  /** In meters above the stage top. */
   readonly top: number;
-  /**
-   * The turn of the side that the animal faces from the audience side, around the vertical line,
-   * in radians: 0 for a player, who faces the audience, and π for the conductor, who faces the
-   * orchestra. Thus the front view shows the face of each animal.
-   */
+  /** In radians around the vertical line from the audience side: 0 for a player, and π for the conductor. */
   readonly turn: number;
-  /** The stage side `S`, in meters. */
+  /** In meters. */
   readonly stageSide: number;
-  /** The top of the players for the near limit of Free mode, in meters (`playersTop()`). */
+  /** In meters (`playersTop()`). */
   readonly playersTop: number;
 }
 
-/**
- * Finds if a camera keeps the near limit of Free mode from a point (`orbitMinDistance()`).
- *
- * @param from The point: the orbit target, or the target of the default view.
- * @param camera The camera position.
- * @param subject The animal and its stage.
- * @returns True if the camera is outside the box of the stage and the players.
- */
 function keepsLimit(from: Vector3, camera: Vector3, subject: ViewSubject): boolean {
   const offset = camera.clone().sub(from);
   const limit = orbitMinDistance(
@@ -84,14 +60,8 @@ function keepsLimit(from: Vector3, camera: Vector3, subject: ViewSubject): boole
 }
 
 /**
- * Calculates the camera of a preset of the test page (design 7.1, "Test page"). The camera looks
- * at the animal at the stage center. A whole view shows the animal from the stage top to above
- * its head. No camera comes inside the near limit of Free mode. Thus Free mode keeps the camera after the
- * frame of the preset (`StageCamera.update()`), and the orbit controls turn around the animal.
- *
- * @param name The preset.
- * @param subject The animal and its stage.
- * @returns The camera, with the beam and the light of the stage.
+ * Calculates the camera of a preset outside the near limit of Free mode, so Free mode keeps the
+ * camera (`StageCamera.update()`, design 7.1).
  */
 export function viewCamera(name: ViewName, subject: ViewSubject): CameraPose {
   const view: ViewAngles = VIEWS[name];

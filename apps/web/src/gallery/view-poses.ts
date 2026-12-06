@@ -16,9 +16,8 @@ import { poseAt } from '@pawchestra/core/pose/pose-at.ts';
 import type { AnimalPose, Transport } from '@pawchestra/core/pose/types.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 
-/** The target of one hand of a static pose, in the axes of the model. */
+/** In the axes of the model. */
 interface HandTarget {
-  /** The place of the wrist: the `hand` bone. */
   readonly wrist: Vector3;
   /** The world rotation of the hand. */
   readonly hand: Quaternion;
@@ -29,7 +28,6 @@ interface HandTarget {
 /** The bones that `poseAt()` turns to look at the conductor or for the idle motion. */
 const LOOK_BONES: readonly BoneName[] = ['neck', 'head', 'earL', 'earR', 'tail1', 'tail2'];
 
-/** A transport that plays since long before the time of the pose. */
 export const PLAYING: Transport = {
   playing: true,
   changedAtWall: -100,
@@ -44,30 +42,15 @@ export const PLAYING: Transport = {
 /** The share of a note at which the views page takes the pose of a player. */
 const NOTE_SHARE = 0.4;
 
-/** The x axis of the model. */
 const X_AXIS = new Vector3(1, 0, 0);
 
-/** The z axis of the model. */
 const Z_AXIS = new Vector3(0, 0, 1);
 
-/**
- * Reads the bind position of a bone.
- *
- * @param model The player model.
- * @param name The bone.
- * @returns A new vector.
- */
 function bindPosition(model: PlayerModel, name: BoneName): Vector3 {
   return new Vector3(...(model.skeleton.positions[boneIndex(name)] ?? [0, 0, 0]));
 }
 
-/**
- * Makes a pose from world rotations of some bones. Each other bone keeps no turn of its own.
- *
- * @param model The player model.
- * @param world The world rotation of each posed bone.
- * @returns The pose, with one rotation for each bone relative to its parent.
- */
+/** Makes a pose from world rotations of some bones. Each other bone keeps no turn of its own. */
 function poseOfWorld(model: PlayerModel, world: ReadonlyMap<BoneName, Quaternion>): AnimalPose {
   const rotations = new Float32Array(BONE_NAMES.length * 4);
   const worldOf: Quaternion[] = [];
@@ -82,13 +65,7 @@ function poseOfWorld(model: PlayerModel, world: ReadonlyMap<BoneName, Quaternion
   return { rotations, rootOffset: [0, 0, 0], slideOffset: [0, 0, 0], blink: 0 };
 }
 
-/**
- * Calculates a static pose that puts each wrist on its target with the two-bone IK (design 4.7).
- *
- * @param model The player model.
- * @param hands The target of the left and of the right hand. `null` keeps the arm down.
- * @returns The pose.
- */
+/** Calculates a static pose with the two-bone IK (design 4.7). `null` keeps the arm down. */
 function armsPose(
   model: PlayerModel,
   hands: { readonly L: HandTarget | null; readonly R: HandTarget | null },
@@ -129,12 +106,8 @@ function armsPose(
 }
 
 /**
- * Calculates the pose of a wind player that holds the grips of its instrument with bent elbows
- * near the body. The views page uses it for a species that plays no wind instrument on the stage,
- * such as the rabbit and the red fox with the clarinet.
- *
- * @param model The player model.
- * @returns The pose, or `null` if the instrument has no grip for a palm.
+ * Calculates the pose of a wind player that holds the grips of its instrument, for a species that
+ * plays no wind instrument on the stage.
  */
 export function gripPose(model: PlayerModel): AnimalPose | null {
   const { grips } = model.instrument;
@@ -150,7 +123,6 @@ export function gripPose(model: PlayerModel): AnimalPose | null {
     if (!grip) {
       return null;
     }
-    // The palm turns to the instrument, and the elbow points down and a little out and back.
     const hand = new Quaternion().setFromAxisAngle(Z_AXIS, -out * 60 * MathUtils.DEG2RAD);
     const palmOffset = new Vector3(...palm)
       .sub(bindPosition(model, wristBone))
@@ -167,17 +139,9 @@ export function gripPose(model: PlayerModel): AnimalPose | null {
   });
 }
 
-/**
- * Calculates the pose of the conductor with the baton raised in the right hand and the left hand
- * low in front of the body.
- *
- * @param model The model of the conductor.
- * @returns The pose.
- */
 export function conductorPose(model: PlayerModel): AnimalPose {
   const h = model.body.headHeight;
   return armsPose(model, {
-    // The right wrist is beside the head, and the baton points up and a little out.
     R: {
       wrist: bindPosition(model, 'upperArmR').add(new Vector3(0.45 * h, 0.45 * h, -0.45 * h)),
       hand: new Quaternion()
@@ -193,13 +157,7 @@ export function conductorPose(model: PlayerModel): AnimalPose {
   });
 }
 
-/**
- * Copies a pose of `poseAt()` for a still view: the head looks to the front, and the eyes are
- * open.
- *
- * @param pose A pose of `poseAt()`. Its arrays can be scratch arrays of the pose buffer.
- * @returns A new pose.
- */
+/** Copies a pose of `poseAt()` for a still view: the head looks to the front, and the eyes are open. */
 export function stillPose(pose: AnimalPose): AnimalPose {
   const rotations = Float32Array.from(pose.rotations);
   for (const bone of LOOK_BONES) {
@@ -215,26 +173,15 @@ export function stillPose(pose: AnimalPose): AnimalPose {
     rotations,
     rootOffset: copy(pose.rootOffset),
     slideOffset: copy(pose.slideOffset),
-    // The bowed pose moves the instrument while the player plays (design 5.3).
     instrumentOffset: copy(pose.instrumentOffset ?? [0, 0, 0]),
-    // The violin and the viola keep the turn of the playing grip in the left paw (design 5.2).
     pawTurnL: pose.pawTurnL ?? null,
-    // A percussion paw keeps the turn of the hand that holds its piece (design 5.3).
     pawTurnR: pose.pawTurnR ?? null,
-    // The bow paw bends off the forearm by the bend of the hold (design 5.3).
     pawBendR: pose.pawBendR ?? 0,
     blink: 0,
   };
 }
 
-/**
- * Calculates the playing pose of each species and instrument of a score at a moment of play,
- * with `poseAt()` (design 5.1). The head looks to the front, and the idle motion rests.
- *
- * @param score The score of a demo.
- * @param layout The layout of the score.
- * @returns The pose of the first player of each species and instrument that plays a note.
- */
+/** Calculates the playing pose of the first player of each species and instrument that plays a note (design 5.1). */
 export function playingPoses(
   score: Score,
   layout: SceneLayout,

@@ -52,35 +52,24 @@ import { soloLayoutSteps } from './solo-layout.ts';
 import { viewCamera } from './views.ts';
 import type { ViewName, ViewSubject } from './views.ts';
 
-/**
- * The loop seeks back to 0 this much before the end of the phrase, in song seconds. The processor
- * pauses at the song length (design 6.5), so the seek comes first.
- */
+/** In song seconds. The processor pauses at the song length (design 6.5), so the seek comes first. */
 const LOOP_EARLY_SEC = 0.03;
 
 /**
- * The parts of the page over the canvas. The frame of the app stands above its bar (design 2.8).
- * The test page has no bar, and its panel floats over the canvas, so the frame moves down by half
- * the bar to the middle of the page.
+ * The frame of the app stands above its bar (design 2.8). The test page has no bar, so the frame
+ * moves down by half the bar to the middle of the page.
  */
 const PAGE_COVER: FrameCover = { right: 0, lift: -BAR_COVER / 2, strip: 0 };
 
-/**
- * The space above the head bone of a player that the stage scene gives to the near limit of Free
- * mode (`playersTop()` of `scene/stage-scene.ts`), in meters.
- */
+/** The space above the head bone for the near limit of Free mode (`playersTop()` of `scene/stage-scene.ts`), in meters. */
 const HEAD_ROOM = 0.5;
 
-/** The role with no hash or with a hash that names no role. */
 const DEFAULT_ROLE = 'rabbit-violin';
 
-/** The flag of rest mode after the role in the URL hash: `#rabbit-violin&rest`. */
 const REST_FLAG = 'rest';
 
-/** The speeds of the speed buttons. */
 const SPEEDS: ReadonlySet<number> = new Set([0.25, 0.5, 1]);
 
-/** A role with its score, its layout, its pose plan, and its 3D scene, ready to show. */
 interface Piece {
   readonly role: TestRole;
   readonly score: Score;
@@ -88,42 +77,20 @@ interface Piece {
   readonly plan: PosePlan;
   readonly poses: ScenePoseBuffer;
   readonly prepared: PreparedLayout;
-  /**
-   * The poses that the stage shows: all poses of the plan, or only the pose of the conductor when
-   * the stage hides the players of the phrase.
-   */
+  /** All poses of the plan, or only the conductor when the stage hides the players of the phrase. */
   readonly shown: ScenePose;
-  /**
-   * The flags of the poses that `poseAt()` calculates when the stage shows only the conductor: 0
-   * for each player, then the flag of the conductor. `null` when the stage shows all poses.
-   */
+  /** Flags for `poseAt()` when the stage shows only the conductor, or `null` when it shows all poses. */
   readonly hidden: Uint8Array | null;
-  /** The animal and its stage for the camera presets. */
   readonly subject: ViewSubject;
 }
 
-/** The audio of the page: the `Player` of the app, which loads after the first click. */
 interface Audio {
   readonly player: Player;
-  /** The piece whose samples are ready in the `Player`, or `null` during a load. */
   ready: Piece | null;
-  /**
-   * Tells if a load failed because a later load replaced it (design 6.8).
-   *
-   * @param error The error of the load.
-   * @returns True for a `LoadReplacedError`.
-   */
+  /** True for a `LoadReplacedError` (design 6.8). */
   readonly replaced: (error: Error) => boolean;
 }
 
-/**
- * Finds an element of the page.
- *
- * @param selector The CSS selector.
- * @param type The class of the element.
- * @returns The element.
- * @throws Error if the page has no such element.
- */
 function element<T extends Element>(selector: string, type: abstract new () => T): T {
   const found = document.querySelector(selector);
   if (!(found instanceof type)) {
@@ -132,14 +99,6 @@ function element<T extends Element>(selector: string, type: abstract new () => T
   return found;
 }
 
-/**
- * Builds the score of a test file with the score rules of the app, in steps.
- *
- * @param file The bytes of the test file.
- * @param role The role, for the error text.
- * @returns The steps, which return the score.
- * @throws Error if the score rules refuse the file.
- */
 function* scoreSteps(file: Uint8Array, role: TestRole): Steps<Score> {
   const result = yield* buildScoreSteps(file, 'one-per-part');
   if (!result.ok) {
@@ -148,16 +107,6 @@ function* scoreSteps(file: Uint8Array, role: TestRole): Steps<Score> {
   return result.score;
 }
 
-/**
- * Builds the score of the test phrase of a player role, its layout, its pose plan, and its 3D
- * scene, in steps (design 7.1, "Test page"). The score rules of the app read the phrase, so the
- * sound and the motion come from one `Score`.
- *
- * @param role The role.
- * @param stage The 3D scene of the page.
- * @returns The steps, which return the piece.
- * @throws Error if the score rules refuse the phrase, or if the layout has no player.
- */
 function* playerPieceSteps(role: PlayerRole, stage: StageScene): Steps<Piece> {
   const score = yield* scoreSteps(phraseFile(role.instrument), role);
   const models = new ModelCache();
@@ -185,12 +134,6 @@ function* playerPieceSteps(role: PlayerRole, stage: StageScene): Steps<Piece> {
   return { role, score, layout, plan, poses, prepared, shown: poses, hidden: null, subject };
 }
 
-/**
- * Moves each place of a layout so that the podium center is at the stage center.
- *
- * @param layout The layout of an orchestra.
- * @returns The moved layout.
- */
 function podiumAtCenter(layout: SceneLayout): SceneLayout {
   const [px, , pz] = layout.podium;
   const move = <T extends { readonly position: Vec3 }>(place: T): T => {
@@ -207,16 +150,8 @@ function podiumAtCenter(layout: SceneLayout): SceneLayout {
 }
 
 /**
- * Builds the piece of the conductor in steps (design 7.1, "Test page"): the score of the phrase of
- * the conductor (`conductorPhrase()`), the layout of the app with the podium at the stage center,
- * and the pose plan of all its animals. The stage shows only the podium and the conductor on the
- * smallest stage, so that the conductor is at the center of the views as a player is. The sound
- * plays all parts, and the cues turn to the places of the hidden players.
- *
- * @param role The role of the conductor.
- * @param stage The 3D scene of the page.
- * @returns The steps, which return the piece.
- * @throws Error if the score rules refuse the phrase, or if the layout has no conductor.
+ * Builds the piece of the conductor on the smallest stage, with the podium at the stage center
+ * (design 7.1). The sound plays all parts, and the cues turn to the places of the hidden players.
  */
 function* conductorPieceSteps(role: ConductorRole, stage: StageScene): Steps<Piece> {
   const score = yield* scoreSteps(partsFile(conductorPhrase()), role);
@@ -246,31 +181,12 @@ function* conductorPieceSteps(role: ConductorRole, stage: StageScene): Steps<Pie
   return { role, score, layout, plan, poses, prepared, shown, hidden, subject };
 }
 
-/**
- * Builds the piece of a role in steps (design 7.1, "Test page").
- *
- * @param role The role.
- * @param stage The 3D scene of the page.
- * @returns The steps, which return the piece.
- */
 function pieceSteps(role: TestRole, stage: StageScene): Steps<Piece> {
   return role.group === 'conductor'
     ? conductorPieceSteps(role, stage)
     : playerPieceSteps(role, stage);
 }
 
-/**
- * Poses the animals of a piece for one frame (design 5.1). When the stage shows only the
- * conductor, the frame poses only the conductor.
- *
- * @param piece The piece.
- * @param songTime The song time, in seconds.
- * @param wallTime The wall clock time, in seconds.
- * @param transport The play state of the pose.
- * @param audibility The audibility of each seat: silent in rest mode.
- * @param needed The flags of the stage: one for each shown player, then one for the conductor.
- * @returns The poses that the stage shows.
- */
 function posePiece(
   piece: Piece,
   songTime: number,
@@ -288,27 +204,12 @@ function posePiece(
   return piece.shown;
 }
 
-/**
- * Gives the audibility of each seat of a score in a mode, with no move: a silent seat holds the
- * rest pose from the first frame.
- *
- * @param score The score.
- * @param rest True for rest mode.
- * @returns One entry for each seat, or no entry in play mode.
- */
 function settledAudibility(score: Score, rest: boolean): (SeatAudibility | undefined)[] {
   return rest
     ? score.seats.map(() => changeAudibility(undefined, false, Number.NEGATIVE_INFINITY))
     : [];
 }
 
-/**
- * Gives the notes of the test phrase of a role as text: one line for each note, with the start
- * and the length in seconds, and the key. A line of the conductor also names the instrument.
- *
- * @param role The role.
- * @returns The text.
- */
 function notesText(role: TestRole): string {
   const text = (note: TestNote): string =>
     `${note.start.toFixed(3)} ${note.length.toFixed(3)} ${keyName(note.key)}`;
@@ -321,74 +222,45 @@ function notesText(role: TestRole): string {
 }
 
 /**
- * The test page (design 7.1, "Test page"): one animal of the cast plays the test phrase of its
- * role in a loop, on the stage of the app, with its sound after the first click.
+ * The test page (design 7.1): one animal plays the test phrase of its role in a loop, on the
+ * stage of the app, with its sound after the first click.
  */
 class TestPage {
   readonly #stage: StageScene;
   readonly #roles = testRoles();
   readonly #list = element('#role-list', HTMLDivElement);
   readonly #roleName = element('#role-name', HTMLParagraphElement);
-  /** The button of each role in the list, by the name of the role. */
   readonly #roleButtons = new Map<string, HTMLButtonElement>();
-  /** The pause button, which shows the action of its next click. */
   readonly #play = element('#play', HTMLButtonElement);
-  /** The text of the pause button: "Pause" or "Play". */
   readonly #playLabel = element('#play .label', HTMLSpanElement);
-  /** The switch of the sound: on while the page plays the sound. */
   readonly #sound = element('#sound', HTMLButtonElement);
-  /** The text of the sound switch: "Sound on" or "Sound off". */
   readonly #soundLabel = element('#sound .label', HTMLSpanElement);
   readonly #time = element('#time', HTMLInputElement);
   readonly #timeValue = element('#time-value', HTMLOutputElement);
   readonly #link = element('#link', HTMLAnchorElement);
   readonly #notes = element('#notes', HTMLPreElement);
   readonly #status = element('#status', HTMLParagraphElement);
-  /** The icon button that folds and unfolds the controls (`foldPanel()`). */
   readonly #panelToggle = element('#panel-toggle', HTMLButtonElement);
-  /** The switch of rest mode: on in rest mode, off in play mode. */
   readonly #mode = element('#mode', HTMLButtonElement);
-  /** The speed buttons, with the speed in `data-speed`. */
   readonly #speeds = [...document.querySelectorAll<HTMLButtonElement>('[data-speed]')];
-  /** The buttons of the camera presets, with the name of the preset in `data-view`. */
   readonly #views = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')];
-  /** The shown piece, or `null` before the first build. */
   #piece: Piece | null = null;
-  /** The role of the last pick, which a build makes into a piece. */
   #picked: TestRole | null = null;
-  /** The end of the last build, so that the builds run one after the other. */
   #lastBuild: Promise<unknown> = Promise.resolve();
-  /** The play state of the pose (design 5.2). A pause holds the pose and keeps it. */
   #state: PlayState = STOPPED;
-  /** True while the user has paused the loop. */
   #paused = false;
-  /** The song clock before the samples are ready, and after a failed load. */
   #silent = new SilentClock();
-  /** The audio, or `null` before the first click on the sound button. */
   #audio: Audio | null = null;
-  /** True from the first click on the sound button until the audio module has loaded. */
   #audioStarting = false;
   #muted = false;
-  /**
-   * True in rest mode: each player holds the rest pose of a long rest, and the page makes no
-   * sound. The conductor holds its rest pose of a pause.
-   */
   #rest = false;
-  /** The audibility of each seat of the shown piece: all seats silent in rest mode (design 5.5). */
   #audibility: (SeatAudibility | undefined)[] = [];
   #speed = 1;
   /** False from a loop seek until the song time is in the first half of the phrase again. */
   #loopArmed = true;
-  /** True while the user drags the time slider. */
   #dragging = false;
-  /** The camera of a preset for the next frame, or `null`. */
   #view: CameraPose | null = null;
 
-  /**
-   * Creates the page and its controls, and picks the role of the URL hash.
-   *
-   * @param stage The 3D scene of the page.
-   */
   constructor(stage: StageScene) {
     this.#stage = stage;
     this.#fillList();
@@ -441,11 +313,6 @@ class TestPage {
     this.#pickHash(location.hash);
   }
 
-  /**
-   * Does the action of a key of the page (design 7.1, `testKeyAction()`).
-   *
-   * @param event The key event.
-   */
   #pressKey(event: KeyboardEvent): void {
     const press = {
       key: event.key,
@@ -461,11 +328,6 @@ class TestPage {
     this.#doKeyAction(action);
   }
 
-  /**
-   * Does a key action with the same code as a click on its control.
-   *
-   * @param action The action.
-   */
   #doKeyAction(action: TestKeyAction): void {
     switch (action.kind) {
       case 'pause':
@@ -495,10 +357,6 @@ class TestPage {
     }
   }
 
-  /**
-   * Fills the list of the roles: one group for each species, which a click on its title folds
-   * and unfolds, with one button for each role. All groups start unfolded.
-   */
   #fillList(): void {
     for (const { title, roles } of rolesBySpecies(this.#roles)) {
       const group = document.createElement('details');
@@ -525,11 +383,6 @@ class TestPage {
     }
   }
 
-  /**
-   * Marks the button of the picked role in the list, and scrolls the list to it.
-   *
-   * @param role The picked role.
-   */
   #markPicked(role: TestRole): void {
     for (const [id, button] of this.#roleButtons) {
       if (id === role.id) {
@@ -542,33 +395,16 @@ class TestPage {
     this.#roleName.textContent = role.label;
   }
 
-  /**
-   * Picks the role and the mode of a URL hash, such as `#rabbit-violin&rest`.
-   *
-   * @param hash The hash, with or without the `#`.
-   */
   #pickHash(hash: string): void {
     const [id = '', ...flags] = hash.replace(/^#/u, '').split('&');
     this.#setRest(flags.includes(REST_FLAG));
     this.#pickId(id);
   }
 
-  /**
-   * Gives the URL hash of a role in the current mode.
-   *
-   * @param role The role.
-   * @returns The hash, with the `#`.
-   */
   #hashOf(role: TestRole): string {
     return `#${role.id}${this.#rest ? `&${REST_FLAG}` : ''}`;
   }
 
-  /**
-   * Writes the role and the mode into the URL hash and into the link, so that a reload or a shared
-   * link shows them again.
-   *
-   * @param role The role.
-   */
   #showLink(role: TestRole): void {
     const hash = this.#hashOf(role);
     history.replaceState(null, '', hash);
@@ -577,12 +413,8 @@ class TestPage {
   }
 
   /**
-   * Changes to rest mode or to play mode (design 7.1). Each seat becomes silent or sounds again,
-   * as a mute in the app does, so each player lowers or lifts its instrument (design 5.5). The
-   * conductor has no seat, so the pose of the conductor pauses or plays, as a pause in the app
-   * does (design 5.2).
-   *
-   * @param rest True for rest mode.
+   * Each seat becomes silent or sounds again (design 5.5). The conductor has no seat, so its pose
+   * pauses or plays (design 5.2).
    */
   #setRest(rest: boolean): void {
     this.#mode.setAttribute('aria-checked', String(rest));
@@ -611,17 +443,10 @@ class TestPage {
     }
   }
 
-  /** Sets the volume of the sound: none when muted or in rest mode. */
   #applyVolume(): void {
     this.#audio?.player.setVolume(volumeGain(DEFAULT_VOLUME, this.#muted || this.#rest));
   }
 
-  /**
-   * Picks the role of a name, or the default role for a name that names no role. The URL hash
-   * then names the role, so that a reload or a shared link shows it again.
-   *
-   * @param id The name, with or without the `#`.
-   */
   #pickId(id: string): void {
     const role =
       roleOfHash(this.#roles, id) ?? roleOfHash(this.#roles, DEFAULT_ROLE) ?? this.#roles[0];
@@ -642,12 +467,6 @@ class TestPage {
     });
   }
 
-  /**
-   * Picks the role before or after the picked role in the list. The list wraps around, so the
-   * role after the last role is the first role.
-   *
-   * @param step -1 for the role before, 1 for the role after.
-   */
   #stepRole(step: number): void {
     const count = this.#roles.length;
     const at = this.#picked ? this.#roles.indexOf(this.#picked) : 0;
@@ -658,11 +477,8 @@ class TestPage {
   }
 
   /**
-   * Builds the piece of a role in slices of the main thread (design 7.2), shows it, and starts its
-   * loop. Only the body of the species loads, with the body of the bear and of the species
-   * of the seat, because the layout of the app builds their models first (`layoutSceneSteps()`).
-   *
-   * @param role The role.
+   * Builds the piece of a role in slices of the main thread (design 7.2). The bear and the
+   * species of the seat load too, because `layoutSceneSteps()` builds their models first.
    */
   async #build(role: TestRole): Promise<void> {
     if (role !== this.#picked) {
@@ -691,12 +507,6 @@ class TestPage {
     this.#loadAudio(piece);
   }
 
-  /**
-   * Starts the loop of a new piece from the song start with the count-in and the lift of the app
-   * (design 5.2, 5.4), on the silent clock until the samples are ready.
-   *
-   * @param piece The new piece.
-   */
   #startLoop(piece: Piece): void {
     const silent = new SilentClock();
     silent.setRate(this.#speed);
@@ -718,18 +528,11 @@ class TestPage {
     }
   }
 
-  /**
-   * Gives the clock of the song time: the `Player` when the samples of the piece are ready, else
-   * the silent clock.
-   *
-   * @returns The clock.
-   */
   #clock(): SongClock {
     const audio = this.#audio;
     return audio && audio.ready === this.#piece ? audio.player : this.#silent;
   }
 
-  /** Pauses the loop, or plays it again. A pause holds the pose at its song time. */
   #togglePause(): void {
     this.#paused = !this.#paused;
     this.#play.toggleAttribute('data-paused', this.#paused);
@@ -742,22 +545,12 @@ class TestPage {
     }
   }
 
-  /**
-   * Moves the song time of the loop.
-   *
-   * @param songSec The new song time, in seconds.
-   */
   #seek(songSec: number): void {
     this.#clock().seek(songSec);
     this.#state = seekPlayState(this.#state, songSec);
     this.#loopArmed = true;
   }
 
-  /**
-   * Moves the song time of the loop by a step, inside the phrase.
-   *
-   * @param sec The step, in song seconds: negative to go back.
-   */
   #stepTime(sec: number): void {
     const piece = this.#piece;
     if (!piece) {
@@ -767,11 +560,6 @@ class TestPage {
     this.#seek(Math.min(Math.max(0, songSec), piece.score.durationSec));
   }
 
-  /**
-   * Changes the speed of the loop and of the sound.
-   *
-   * @param speed The song seconds for each wall clock second.
-   */
   #setSpeed(speed: number): void {
     if (!SPEEDS.has(speed)) {
       return;
@@ -784,7 +572,6 @@ class TestPage {
     this.#audio?.player.setRate(speed);
   }
 
-  /** Starts the sound on the first click, then turns the mute on or off. */
   #clickSound(): void {
     if (this.#audioStarting) {
       return;
@@ -806,17 +593,12 @@ class TestPage {
     this.#showSoundButton();
   }
 
-  /** Shows the state of the sound on its switch: on after the start of the sound, with no mute. */
   #showSoundButton(): void {
     const on = this.#audio !== null && !this.#muted;
     this.#sound.setAttribute('aria-checked', String(on));
     this.#soundLabel.textContent = on ? 'Sound on' : 'Sound off';
   }
 
-  /**
-   * Loads the audio module of the app (design 6.3), creates its `Player` in the click, and loads
-   * the samples of the shown piece.
-   */
   async #startAudio(): Promise<void> {
     // The test page does not warm the audio output, so the output promise is resolved.
     const { player, replaced } = await startPlayer(Promise.resolve(), 'hall', (error) => {
@@ -836,12 +618,6 @@ class TestPage {
     }
   }
 
-  /**
-   * Loads the samples of a piece into the `Player`. When they are ready, the `Player` takes the
-   * song time of the silent clock and plays on from it, so the motion does not jump.
-   *
-   * @param piece The piece.
-   */
   #loadAudio(piece: Piece): void {
     const audio = this.#audio;
     if (!audio) {
@@ -871,12 +647,6 @@ class TestPage {
       });
   }
 
-  /**
-   * Moves the camera to a preset in the next frame. The orbit controls then turn the camera
-   * around the player.
-   *
-   * @param name The name of the preset.
-   */
   #showView(name: string): void {
     const piece = this.#piece;
     if (!piece || !isViewName(name)) {
@@ -886,30 +656,16 @@ class TestPage {
     this.#markView(name);
   }
 
-  /**
-   * Marks the button of the camera preset that the stage shows.
-   *
-   * @param name The name of the preset, or `null` after a turn of the orbit controls.
-   */
   #markView(name: ViewName | null): void {
     for (const button of this.#views) {
       button.setAttribute('aria-pressed', String(button.dataset['view'] === name));
     }
   }
 
-  /**
-   * Shows a text in the status line.
-   *
-   * @param text The text, or an empty text for none.
-   */
   #showStatus(text: string): void {
     this.#status.textContent = text;
   }
 
-  /**
-   * Poses the player from the song time, loops the phrase, and renders the stage (design 5.1). A
-   * preset camera shows for one frame as the camera of a shot, and Free mode keeps it.
-   */
   frame(): void {
     const piece = this.#piece;
     if (!piece) {
@@ -945,12 +701,6 @@ class TestPage {
   }
 }
 
-/**
- * Finds if a text names a camera preset.
- *
- * @param text The text.
- * @returns True for a preset of {@link ViewName}.
- */
 function isViewName(text: string): text is ViewName {
   return text === 'front' || text === 'side' || text === 'back' || text === 'close';
 }
@@ -961,11 +711,6 @@ function isViewName(text: string): text is ViewName {
  */
 const NARROW_SCREEN = '(max-width: 600px)';
 
-/**
- * Lets the button at the top left of a narrow screen open and close the list of the roles as a
- * drawer. A pick of a role closes the drawer, so the animal shows. On a wide screen, the list
- * always shows at the left side, and the button does not show.
- */
 function roleDrawer(): void {
   const toggle = element('#roles-toggle', HTMLButtonElement);
   const drawer = element('#roles', HTMLElement);
@@ -986,12 +731,6 @@ function roleDrawer(): void {
   show(false);
 }
 
-/**
- * Lets the icon button at the top right of the panel fold and unfold the controls. The folded
- * panel keeps its head: the role name with the buttons of the role before and the role after,
- * and the icon button. On a narrow screen, such as a phone, the panel covers the animal, so it
- * starts folded.
- */
 function foldPanel(): void {
   const toggle = element('#panel-toggle', HTMLButtonElement);
   const body = element('#panel-body', HTMLDivElement);
@@ -1008,11 +747,6 @@ function foldPanel(): void {
   show(!window.matchMedia(NARROW_SCREEN).matches);
 }
 
-/**
- * Makes the 3D scene of the stage with the settings of the app, and runs the frames of the page.
- *
- * @param canvas The canvas of the stage.
- */
 function start(canvas: HTMLCanvasElement): void {
   const targetFormat = probeWebgl2(document.createElement('canvas'));
   if (targetFormat === null) {

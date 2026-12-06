@@ -8,19 +8,12 @@ import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 
-/** The species and the support that a role of the test page gives to the player of a score. */
 interface SoloCast {
   readonly species: SpeciesId;
   readonly support: Support;
 }
 
-/**
- * Gives the middle of the footprint boxes of the players of a layout on the stage top.
- *
- * @param layout The layout.
- * @param models The player models.
- * @returns The x and the z of the middle, in meters.
- */
+/** Gives the middle of the footprint boxes on the stage top, in meters. */
 function middleOf(layout: SceneLayout, models: ModelCache): readonly [x: number, z: number] {
   let x0 = Infinity;
   let z0 = Infinity;
@@ -40,17 +33,8 @@ function middleOf(layout: SceneLayout, models: ModelCache): readonly [x: number,
 }
 
 /**
- * Calculates the layout of a score with one player for the test page (design 7.1, "Test page"),
- * in steps. The layout of the app puts the player alone at the stage center (design 4.2). A role
- * with another species or another support then takes the place, as a recast role of the role
- * tools does (`recastScene()` of `pose/test-scene.ts`). The player moves by the change of the
- * middle of its footprint, so that it stays at the stage center.
- *
- * @param score The score of the test phrase, with one player.
- * @param role The species and the support of the role.
- * @param models The player models, which the pose plan and the scene share.
- * @returns The steps, which return the layout.
- * @throws Error if the score has not exactly one player.
+ * Calculates the layout of a one-player score for the test page (design 4.2, 7.1). A recast role
+ * moves by the change of the middle of its footprint, so that it stays at the stage center.
  */
 export function* soloLayoutSteps(
   score: Score,

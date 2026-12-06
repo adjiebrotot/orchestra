@@ -5,37 +5,27 @@ import { RHYTHM_CHANNEL } from '@pawchestra/core/score/drum-map.ts';
 import type { TestNote } from '../gallery/notes.ts';
 import { TEST_VELOCITY } from '../gallery/plan.ts';
 
-/** An instrument that a player of the test page plays: each instrument except the baton. */
 export type PlayedInstrument = Exclude<InstrumentId, 'baton'>;
 
-/**
- * The rest before the first note of each phrase, in seconds. The loop seeks from the end of the
- * phrase to 0, so this rest is also the rest between two repeats.
- */
+/** In seconds. The loop seeks from the end of the phrase to 0, so this rest is also between two repeats. */
 const LEAD_SEC = 0.5;
 
-/** The ticks of one second: 480 ticks for each quarter note at 120 BPM, a quarter of 0.5 s. */
+/** At 120 BPM (480 ticks for each quarter note of 0.5 s). */
 const TICKS_PER_SEC = 960;
 
-/** The ticks of one quarter note in the test file. */
 const TICKS_PER_QUARTER = 480;
 
-/** The tempo meta event of 120 BPM: 500,000 microseconds for each quarter note. */
+/** 500,000 microseconds for each quarter note (120 BPM). */
 const TEMPO_120 = [0xff, 0x51, 0x03, 0x07, 0xa1, 0x20] as const;
 
-/** The GM bass drum, snare drum, crash cymbal, and open triangle keys (design 3.6). */
+/** The GM drum keys (design 3.6). */
 const DRUM_KEYS = { bass: 36, snare: 38, crash: 49, triangle: 81 } as const;
 
-/** The MIDI source of an instrument: a GM program on channel 1, or a key of the rhythm channel. */
 type PhraseSource =
   | { readonly kind: 'program'; readonly program: number }
   | { readonly kind: 'drum'; readonly key: number };
 
-/**
- * The GM program or the drum key that the score rules give to the section of each instrument
- * (design 3.5, 3.6). The xylophone is the melodic program 13, which the percussion seat plays
- * on the xylophone (design 4.6).
- */
+/** The GM program or drum key of each instrument (design 3.5, 3.6, 4.6). */
 const SOURCES = {
   violin: { kind: 'program', program: 40 },
   viola: { kind: 'program', program: 41 },
@@ -71,7 +61,6 @@ const OPEN_STRINGS = {
   contrabass: [28, 33, 38, 43],
 } as const;
 
-/** The lowest key of the phrase of each wind instrument, a fifth above its lowest note or more. */
 const WIND_LOW = {
   flute: 67,
   oboe: 62,
@@ -83,38 +72,14 @@ const WIND_LOW = {
   tuba: 33,
 } as const;
 
-/**
- * Makes notes that follow each other at a fixed step.
- *
- * @param start The start of the first note, in seconds.
- * @param step The time from one note to the next, in seconds.
- * @param keys The keys of the notes.
- * @param length The length of each note, in seconds. The step by default.
- * @returns The notes.
- */
 function run(start: number, step: number, keys: readonly number[], length = step): TestNote[] {
   return keys.map((key, i) => ({ start: start + i * step, length, key }));
 }
 
-/**
- * Makes notes that start at the same time: a chord.
- *
- * @param start The start, in seconds.
- * @param length The length, in seconds.
- * @param keys The keys.
- * @returns The notes.
- */
 function chord(start: number, length: number, keys: readonly number[]): TestNote[] {
   return keys.map((key) => ({ start, length, key }));
 }
 
-/**
- * Makes the phrase of a bowed instrument: a long bow, string crossings over the four strings, a
- * rest, a fast scale on the third string, and a jump to a long high note.
- *
- * @param strings The keys of the open strings, from the lowest.
- * @returns The notes.
- */
 function bowedPhrase(strings: readonly [number, number, number, number]): TestNote[] {
   const [g, d, a, e] = strings;
   return [
@@ -127,13 +92,6 @@ function bowedPhrase(strings: readonly [number, number, number, number]): TestNo
   ];
 }
 
-/**
- * Makes the phrase of a wind instrument: a long note, a fast scale up, a rest for a breath, leaps
- * of an octave, and a long note in the high register.
- *
- * @param low The lowest key of the phrase.
- * @returns The notes.
- */
 function windPhrase(low: number): TestNote[] {
   return [
     ...chord(LEAD_SEC, 1.5, [low + 7]),
@@ -148,12 +106,6 @@ function windPhrase(low: number): TestNote[] {
   ];
 }
 
-/**
- * Makes the phrase of the harp: an arpeggio up over three octaves, a chord, a rest, a fast run
- * down, and a jump from the bass to a chord of both hands.
- *
- * @returns The notes.
- */
 function harpPhrase(): TestNote[] {
   return [
     ...run(LEAD_SEC, 0.25, [48, 52, 55, 60, 64, 67, 72, 76], 1),
@@ -165,12 +117,6 @@ function harpPhrase(): TestNote[] {
   ];
 }
 
-/**
- * Makes the phrase of the piano: a melody over a held bass, a fast scale over a chord, a rest, the
- * hands far apart, an arpeggio over four octaves, and a long chord.
- *
- * @returns The notes.
- */
 function pianoPhrase(): TestNote[] {
   return [
     ...chord(LEAD_SEC, 1.5, [48]),
@@ -184,13 +130,7 @@ function pianoPhrase(): TestNote[] {
   ];
 }
 
-/**
- * Makes the phrase of the timpani: strokes on two kettles, a faster pattern over all four
- * kettles, a rest, a measured roll at 8 strokes each second, and a last long stroke. The roll
- * stays below 12 strokes each second, because a faster roll sounds harsh.
- *
- * @returns The notes.
- */
+/** The roll stays below 12 strokes each second, because a faster roll sounds harsh. */
 function timpaniPhrase(): TestNote[] {
   return [
     ...run(LEAD_SEC, 0.5, [45, 40, 45, 40], 0.4),
@@ -200,13 +140,6 @@ function timpaniPhrase(): TestNote[] {
   ];
 }
 
-/**
- * Makes the phrase of one drum key: quarter notes, eighth notes, a rest, sixteenth notes at 8
- * strokes each second, and two last strokes with a rest between them.
- *
- * @param key The drum key.
- * @returns The notes.
- */
 function drumPhrase(key: number): TestNote[] {
   return [
     ...run(LEAD_SEC, 0.5, [key, key, key, key], 0.1),
@@ -217,12 +150,7 @@ function drumPhrase(key: number): TestNote[] {
   ];
 }
 
-/**
- * Makes the phrase of the cymbals: a long crash, two short crashes, a rest, three crashes in
- * quarter notes, and a long crash. A pair of cymbals needs time between two crashes.
- *
- * @returns The notes.
- */
+/** A pair of cymbals needs time between two crashes. */
 function cymbalPhrase(): TestNote[] {
   const key = DRUM_KEYS.crash;
   return [
@@ -233,12 +161,6 @@ function cymbalPhrase(): TestNote[] {
   ];
 }
 
-/**
- * Makes the phrase of the xylophone: a broken chord, a fast scale, a rest, leaps over three
- * octaves, and a last note.
- *
- * @returns The notes.
- */
 function xylophonePhrase(): TestNote[] {
   return [
     ...run(LEAD_SEC, 0.25, [72, 76, 79, 84, 79, 76, 72, 76]),
@@ -248,12 +170,6 @@ function xylophonePhrase(): TestNote[] {
   ];
 }
 
-/**
- * Makes the phrase of a singer: a long note, a slow step melody, a rest for a breath, a leap of an
- * octave, and a long last note.
- *
- * @returns The notes.
- */
 function choirPhrase(): TestNote[] {
   return [
     ...chord(LEAD_SEC, 2, [64]),
@@ -264,14 +180,7 @@ function choirPhrase(): TestNote[] {
   ];
 }
 
-/**
- * Gives the test phrase of an instrument (design 7.1, "Test page"). Each phrase shows the
- * technique of the role: long notes, fast notes, string crossings or changes of the register, and
- * rests. Each phrase starts after {@link LEAD_SEC} and lasts about 8 s at 120 BPM.
- *
- * @param instrument The instrument.
- * @returns The notes, in the gallery form of a test note list.
- */
+/** Gives the test phrase of an instrument, lasting about 8 s at 120 BPM (design 7.1). */
 export function phraseOf(instrument: PlayedInstrument): TestNote[] {
   switch (instrument) {
     case 'violin':
@@ -307,28 +216,17 @@ export function phraseOf(instrument: PlayedInstrument): TestNote[] {
   }
 }
 
-/** A note of a part of a test file, with its velocity. */
 export interface PartNote extends TestNote {
   /** The MIDI velocity, 1 to 127. {@link TEST_VELOCITY} when it is not given. */
   readonly velocity?: number;
 }
 
-/** One part of a test file: an instrument and its notes. */
 export interface PhrasePart {
   readonly instrument: PlayedInstrument;
   readonly notes: readonly PartNote[];
 }
 
-/**
- * Writes the Standard MIDI File of the parts of a test phrase (design 7.1, "Test page"): one track
- * at 120 BPM. Each melodic part gets its own channel with the GM program of its instrument, from
- * channel 1, and a drum part plays its key on the rhythm channel. The score rules of the app read
- * the file, so the sound and the motion come from one `Score`.
- *
- * @param parts The parts. At most 15 melodic parts.
- * @returns The bytes of the file.
- * @throws Error if the file has more than 15 melodic parts.
- */
+/** Writes a Standard MIDI File at 120 BPM, with at most 15 melodic parts (design 7.1). */
 export function partsFile(parts: readonly PhrasePart[]): Uint8Array<ArrayBuffer> {
   const tick = (sec: number): number => Math.round(sec * TICKS_PER_SEC);
   const programs: SmfEvent[] = [];
@@ -368,13 +266,6 @@ export function partsFile(parts: readonly PhrasePart[]): Uint8Array<ArrayBuffer>
   return writeSmf({ format: 0, ticksPerQuarter: TICKS_PER_QUARTER, tracks: [events] });
 }
 
-/**
- * Writes the Standard MIDI File of the test phrase of an instrument (design 7.1, "Test page"):
- * the one part of {@link partsFile}, on channel 1 or on the rhythm channel.
- *
- * @param instrument The instrument.
- * @returns The bytes of the file.
- */
 export function phraseFile(instrument: PlayedInstrument): Uint8Array<ArrayBuffer> {
   return partsFile([{ instrument, notes: phraseOf(instrument) }]);
 }

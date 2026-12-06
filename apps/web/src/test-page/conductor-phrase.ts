@@ -1,9 +1,9 @@
 import type { PartNote, PhrasePart } from './phrases.ts';
 
-/** The time of one beat at 120 BPM, in seconds. A bar of 4/4 has 4 beats: 2 s. */
+/** In seconds, at 120 BPM. */
 const BEAT = 0.5;
 
-/** The length of a staccato note, in seconds: less than a third of a beat. */
+/** In seconds. */
 const STACCATO = 0.15;
 
 /**
@@ -12,20 +12,9 @@ const STACCATO = 0.15;
  */
 const LEGATO = 0.95;
 
-/** The velocities of the dynamics of the phrase: piano, mezzo forte, forte, and the accent. */
 const VELOCITY = { p: 40, mf: 75, f: 108, accent: 127 } as const;
 
-/**
- * Makes notes that follow each other at a fixed step, with a velocity that goes in a straight
- * line from the first note to the last note.
- *
- * @param start The start of the first note, in seconds.
- * @param step The time from one note to the next, in seconds.
- * @param keys The keys of the notes.
- * @param velocities The velocity of the first note and of the last note.
- * @param length The length of each note, in seconds. The legato part of the step by default.
- * @returns The notes.
- */
+/** `start`, `step`, and `length` are in seconds. */
 function line(
   start: number,
   step: number,
@@ -43,27 +32,11 @@ function line(
   }));
 }
 
-/**
- * Makes the bars 5 and 6 of a part: staccato quarter notes in forte, with an accent on the first
- * note.
- *
- * @param keys The keys of the 8 notes.
- * @returns The notes.
- */
 function forteBars(keys: readonly number[]): PartNote[] {
   const [first, ...rest] = line(8, BEAT, keys, [VELOCITY.f, VELOCITY.f], STACCATO);
   return first ? [{ ...first, velocity: VELOCITY.accent }, ...rest] : [];
 }
 
-/**
- * Makes the bars 3 to 8 of a part: the crescendo from its entry, the forte, the diminuendo, and
- * the final chord.
- *
- * @param entry The start of the first note of the crescendo: 4 s, or later for a later entry.
- * @param keys The 7 legato quarter notes of the crescendo from 4 s, the 8 staccato quarter notes
- *   of the forte, the 4 legato quarter notes of the diminuendo, and the key of the final chord.
- * @returns The notes.
- */
 function partFrom(
   entry: number,
   keys: readonly [
@@ -83,22 +56,9 @@ function partFrom(
 }
 
 /**
- * Gives the test phrase of the conductor (design 7.1, "Test page"): 8 bars of 4/4 at 120 BPM for
- * six sections, so that the conductor shows each gesture that it reads from the score (design
- * 5.4). Six players make an orchestra with a conductor. A group of five or fewer has none (4.2).
- *
- * - Bars 1 and 2: the violin and the cello play legato in piano. The beat pattern is small and
- *   low, and the body leans in.
- * - Bars 3 and 4: the viola and the flute enter at 4 s, and the contrabass at 6 s. The left hand
- *   cues each entry. All parts play a crescendo in legato quarter notes, and the left hand
- *   rises. A general rest on the last beat gives the breath.
- * - Bars 5 and 6: all parts play forte in staccato quarter notes, with an accent on the first
- *   note. The horn enters there, and the baton cues the tutti.
- * - Bar 7: a diminuendo in legato quarter notes. The left hand comes down.
- * - Bar 8: the final chord of all parts, and the left hand cues the horn again. The baton holds
- *   the chord, and the conductor cuts it off.
- *
- * @returns The parts, one player for each part.
+ * Gives the test phrase of the conductor (design 5.4, 7.1): 8 bars of 4/4 at 120 BPM for six
+ * sections. Six players make an orchestra with a conductor. A group of five or fewer has none
+ * (design 4.2).
  */
 export function conductorPhrase(): PhrasePart[] {
   const piano = [VELOCITY.p, VELOCITY.p] as const;

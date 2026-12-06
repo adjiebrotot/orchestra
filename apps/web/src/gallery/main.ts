@@ -85,44 +85,33 @@ import { galleryPlan } from './plan.ts';
 import { applyProbe } from './probe.ts';
 import type { GalleryAnimal } from './plan.ts';
 
-/** The two pages of the gallery (design 7.1). */
 type GalleryPage = 'species' | 'instruments';
 
-/** The number of models in a row on each page. */
 const COLUMNS = { species: 8, instruments: 6 } as const satisfies Readonly<
   Record<GalleryPage, number>
 >;
 
-/** The smallest free space between two models, in meters. */
+/** In meters. */
 const GAP = 0.8;
 
-/**
- * The depth of floor in front of a row that its labels cover, in meters. With less depth, the
- * labels of two lines touch the heads of the next row.
- */
+/** In meters. With less depth, the labels of two lines touch the heads of the next row. */
 const LABEL_DEPTH = 0.5;
 
-/**
- * The angle of the camera above the floor with no query, for the rows of the models. The camera
- * looks at the models from the front.
- */
 const ELEVATION = GALLERY_ELEVATION_DEG * MathUtils.DEG2RAD;
 
 /**
- * Gives the turn of a model around y. Each model faces the camera, except the pianist. It faces
- * +x, as on the stage, so that the camera sees it beside the piano and the open lid.
+ * Each model faces the camera, except the pianist. It faces +x, as on the stage, so that the
+ * camera sees it beside the piano and the open lid.
  */
 function facingOf(item: GalleryItem): number {
   return item.instrument === 'piano' ? -Math.PI / 2 : Math.PI;
 }
 
-/** One model of the gallery in the scene. */
 interface GalleryModel {
   readonly item: GalleryItem;
   /** The model in its own axes: it faces -z, and the floor is at y = 0. */
   readonly object: Group;
   readonly bounds: Bounds;
-  /** The skinned mesh and the model of a player, or `null` for an instrument alone. */
   readonly player: { readonly mesh: SkinnedMesh; readonly model: PlayerModel } | null;
 }
 
@@ -134,13 +123,6 @@ function element<T extends HTMLElement>(selector: string, type: new () => T): T 
   return found;
 }
 
-/**
- * Builds a species with its instrument, on its seat, in the bind pose.
- *
- * @param item The species and the instrument.
- * @param materials The shared material.
- * @returns The model.
- */
 function buildSpeciesModel(
   item: GalleryItem,
   materials: readonly MeshStandardMaterial[],
@@ -162,14 +144,6 @@ function buildSpeciesModel(
   return { item, object, bounds, player: { mesh: player, model } };
 }
 
-/**
- * Builds an instrument alone. Its pieces keep the places that they have in the hands of the
- * player, and the instrument rests on the floor.
- *
- * @param item The instrument and the species that holds it.
- * @param materials The shared material.
- * @returns The model.
- */
 function buildInstrumentModel(
   item: GalleryItem,
   materials: readonly MeshStandardMaterial[],
@@ -222,7 +196,6 @@ for (const { player } of models) {
 const sizes = models.map(({ item, bounds }) => {
   const across = bounds.max[0] - bounds.min[0];
   const along = bounds.max[2] - bounds.min[2];
-  // A turn of 90° swaps the width and the depth of the box.
   const turned = Math.abs(Math.sin(facingOf(item))) > 0.5;
   return {
     width: turned ? along : across,
@@ -285,12 +258,9 @@ const lights = createLights(floorSide, 'high', null, { beam: false, backRows: fa
 scene.add(lights);
 
 /**
- * Gives the gallery the environment light of the stage (design 4.5, 7.1). The room environment of
- * the reflections comes first. Then a cube captures the lit floor in that room from the height of
- * `CAPTURE`, with no model, as the stage captures its hall and its lit floor with no player. The
- * diffuse light of the capture reaches each fold that the key light and the fill light miss: the
- * neck below the head, the arm roots, the haunch, and the inner sides of the legs. With no
- * environment, each such fold is a black band, which the app does not show.
+ * Captures the lit floor in the room environment, as the stage does (design 4.5, 7.1). With no
+ * environment, each fold that the key light and the fill light miss is a black band, which the
+ * app does not show.
  */
 function captureEnvironment(): void {
   const generator = new PMREMGenerator(renderer);
@@ -340,14 +310,6 @@ let move = galleryMove(search);
 let part = partView(search);
 let wall = galleryWall(search);
 
-/**
- * Gives a box of the first animal in the axes of the gallery, for a close view around the body
- * (design 7.1).
- *
- * @param partBounds The box of a part of the mesh in the axes of the model, such as
- *   {@link bodyBoundsOf}.
- * @returns The box, or `null` when the page shows no animal.
- */
 function firstBox(partBounds: (mesh: PlayerModel['mesh']) => Bounds): Bounds | null {
   const subject = models.find((model) => model.player);
   if (!subject?.player) {
@@ -384,10 +346,6 @@ const close = headBox
   : around;
 controls.target.set(close.x, close.target, close.z);
 
-/**
- * The corners of the box that the camera fit shows. A close view around the body shows the body
- * of the first animal. Each other view shows all models.
- */
 const corners = bodyBox
   ? [bodyBox.min[0], bodyBox.max[0]].flatMap((x) =>
       [bodyBox.min[1], bodyBox.max[1]].flatMap((y) =>
@@ -398,13 +356,7 @@ const corners = bodyBox
       [0, 2].flatMap((y) => [-1, 1].map((sz) => new Vector3(sx * extentX, y, sz * extentZ))),
     );
 
-/**
- * Places the camera at a distance from the vertical line through the camera target, in the
- * direction of the close view (its azimuth and its elevation).
- *
- * @param distance The distance from the point at `height` on the line, in meters.
- * @param height The height of that point, in meters.
- */
+/** `distance` and `height` are in meters. */
 function placeCamera(distance: number, height: number): void {
   const elevation = close.elevation * MathUtils.DEG2RAD;
   const azimuth = close.azimuth * MathUtils.DEG2RAD;
@@ -416,12 +368,6 @@ function placeCamera(distance: number, height: number): void {
   );
 }
 
-/**
- * Places the camera in front of the models, at the smallest distance that shows the box around
- * all of them with a margin. A close view divides that distance by its zoom. A close view around
- * a body fits the box of the body around the target. The query `distance` places the camera at
- * that distance from the target, with no fit.
- */
 function frameModels(): void {
   if (close.distance !== null) {
     placeCamera(close.distance, close.target);
@@ -457,21 +403,13 @@ function resize(): void {
   frameModels();
 }
 
-/** The animals of the gallery that play: the players, the conductor, and their meshes. */
 interface GalleryCast {
-  /** The players, each in its own seat, in the order of `ScenePose.players`. */
   readonly players: readonly GalleryAnimal[];
-  /** The bear with the baton, or `null` when the query `only` keeps no bear. */
   readonly conductor: GalleryAnimal | null;
   /** The meshes of the players, then of the conductor. */
   readonly meshes: readonly SkinnedMesh[];
 }
 
-/**
- * Gives the animals of the gallery at their places. Each player gets its own seat.
- *
- * @returns The cast, or `null` for the instruments page, which has no animal.
- */
 function galleryCast(): GalleryCast | null {
   const posed = models.flatMap(({ item, object, player }) =>
     player
@@ -512,37 +450,19 @@ function galleryCast(): GalleryCast | null {
   };
 }
 
-/** The plan of one animal alone, for a move of the query `lift` or `lower`. */
 interface AnimalAlone {
-  /** The plan of the gallery with only this animal. */
   readonly plan: PosePlan;
-  /** The seeded rest motion of the animal, which gives the times of its move. */
   readonly motion: RestMotion;
-  /** The poses that each frame writes. */
   readonly buffer: ScenePoseBuffer;
 }
 
-/** The pose plan of the test notes, with the poses that each frame writes. */
 interface GalleryPoses {
-  /** The plan of all animals. */
   readonly plan: PosePlan;
-  /** The poses of all animals that each frame writes. */
   readonly buffer: ScenePoseBuffer;
-  /**
-   * The plan of each animal alone: each player, then the conductor. Each animal of a move has a
-   * transport of its own, so that each animal shows the same share of its own move.
-   */
+  /** Each animal of a move has a transport of its own, so that each animal shows the same share of its own move. */
   readonly alone: readonly AnimalAlone[];
 }
 
-/**
- * Splits the plan of the gallery into one plan for each animal. Each part keeps the beats and
- * the note layer of its animal, so `poseAt()` gives the same pose of the animal for the same
- * transport.
- *
- * @param plan The plan of all animals.
- * @returns The plan of each player alone, then of the conductor alone.
- */
 function aloneOf(plan: PosePlan): AnimalAlone[] {
   const parts: Omit<AnimalAlone, 'buffer'>[] = plan.players.map((player) => ({
     plan: { ...plan, players: [player], conductor: null },
@@ -561,16 +481,6 @@ function aloneOf(plan: PosePlan): AnimalAlone[] {
   }));
 }
 
-/**
- * Calculates the poses of the gallery. With no move, one transport of the query poses all
- * animals. With the query `lift` or `lower`, each animal gets the transport that puts it at the
- * share of its own move ({@link moveTransport}).
- *
- * @param state The plan and the poses to write.
- * @param songTime The song time of the slider, in seconds.
- * @param wallTime The wall clock time, in seconds.
- * @returns The poses of the players and of the conductor.
- */
 function galleryPose(state: GalleryPoses, songTime: number, wallTime: number): ScenePose {
   if (!move) {
     return poseAt(state.plan, songTime, wallTime, transport, [], state.buffer);
@@ -586,40 +496,25 @@ function galleryPose(state: GalleryPoses, songTime: number, wallTime: number): S
   return { players, conductor };
 }
 
-/** The near plane of the camera with no part view, in meters. */
+/** In meters. */
 const CAMERA_NEAR = camera.near;
 
-/** The smallest near plane of the camera of a part view, in meters. */
+/** In meters. */
 const PART_NEAR = 0.005;
 
-/** The posed point of {@link framePart}, which it writes before it reads it. */
 const posedPartPoint = new Vector3();
 
-/**
- * The points of the bones of the part view in the bind pose ({@link partBones}), which
- * {@link readView} makes one time for each part view.
- */
 let partPoints = part ? subjectPartBones(part) : [];
 
-/**
- * Gives the points of the bones of a part view on the first animal, in the bind pose.
- *
- * @param view The part view.
- * @returns The points of each bone, or none when the page shows no animal.
- */
 function subjectPartBones(view: PartView): PartBone[] {
   const model = models.find((one) => one.player)?.player?.model;
   return model ? partBones(model.mesh, model.skeleton.positions, view.bones) : [];
 }
 
 /**
- * Aims the camera at a body part of the first animal in the pose of this frame (the query `part`,
- * design 7.1): the bone matrix of each bone of the part moves its points from their bind places
- * to their posed places. The canvas gets the attribute `data-part` for the image tools: the middle
- * and the radius of the ball of the part, then the posed head of each bone, in meters, in the
- * axes of the gallery.
- *
- * @param view The part view.
+ * Aims the camera at a body part of the first animal in the pose of this frame (design 7.1). The
+ * canvas gets `data-part` for the image tools: the middle and the radius of the ball of the part,
+ * then the posed head of each bone, in meters, in the axes of the gallery.
  */
 function framePart(view: PartView): void {
   const subject = models.find((model) => model.player);
@@ -657,10 +552,8 @@ function framePart(view: PartView): void {
 }
 
 /**
- * Reads the part view, the transport, the move, and the fixed wall clock time from the query of
- * the page again. A tool changes the query with `history.replaceState()` and sends a `popstate`
- * event, so that one load of the page shows each view and each moment of a role
- * (`pnpm close-views parts`).
+ * Reads the query of the page again. A tool changes the query with `history.replaceState()` and
+ * sends a `popstate` event (`pnpm close-views parts`).
  */
 function readView(): void {
   const next = new URLSearchParams(window.location.search);
@@ -680,27 +573,21 @@ function readView(): void {
 }
 
 const cast = galleryCast();
-/** The pose plan of the test notes, and the poses that each frame writes. */
 let poses: GalleryPoses | null = null;
 
-/** The bones of the instrument, which a clip hides, because a clip cannot hold an instrument. */
+/** A clip hides these bones, because a clip cannot hold an instrument. */
 const INSTRUMENT_BONES = ['instrument', 'slide', 'bow', 'malletL', 'malletR', 'baton'] as const;
 
-/** A clip on each animal of the gallery, and the poses that each frame writes (design 4.4). */
 interface GalleryClip {
-  /** The clip on each animal, in the order of the meshes of the cast. */
   readonly clips: readonly PlayerClip[];
-  /** The pose of each animal that each frame writes. */
   readonly poses: readonly WritablePose[];
 }
 
-/** The clip of the query `clip` after it loads, or `null`. */
 let clip: GalleryClip | null = null;
 
 /**
- * Loads the clip of the query `clip` from the local clip files (`clips/<file>.glb`, design 4.4,
- * 8.1), and retargets it onto each animal of the cast. The time slider then gives the clip time,
- * and the canvas gets the attribute `data-clip` (`ready` or `failed`) for the image tools.
+ * Loads the clip of the query `clip` (`clips/<file>.glb`, design 4.4, 8.1), and sets `data-clip`
+ * on the canvas for the image tools.
  */
 async function loadClip(): Promise<void> {
   const wanted = galleryClip(search);
@@ -727,7 +614,6 @@ async function loadClip(): Promise<void> {
   canvas.dataset['clip'] = 'ready';
 }
 
-/** Shows the time and the notes that sound at it, or only the time for a clip. */
 function updateTime(notes: readonly TestNote[]): void {
   const at = Number(time.value);
   timeValue.textContent = `${at.toFixed(2)} s`;
@@ -742,10 +628,6 @@ function updateTime(notes: readonly TestNote[]): void {
       : 'No note sounds.';
 }
 
-/**
- * Reads the test notes, and makes the pose plan in which each player plays them and the bear
- * conducts them (design 7.1).
- */
 function updateNotes(): void {
   const result = parseTestNotes(notesInput.value);
   if (!result.ok) {
@@ -775,11 +657,6 @@ updateNotes();
 
 const projected = new Vector3();
 
-/**
- * Poses the players at the time of the slider, with the idle motion of the wall clock time
- * (design 5.1) or of the fixed time of the query `wall`, at the move of the query `lift` or
- * `lower` when it has one, and renders the gallery.
- */
 function frame(): void {
   if (clip && cast) {
     for (const [i, mesh] of cast.meshes.entries()) {

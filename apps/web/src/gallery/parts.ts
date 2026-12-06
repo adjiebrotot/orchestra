@@ -4,55 +4,28 @@ import { BONE_NAMES, boneIndex } from '@pawchestra/core/models/rig.ts';
 import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
-/**
- * A part view of the gallery (the query `part`, design 7.1): the camera looks at the middle of a
- * body part of the first animal in its pose, and the frame holds the mesh on the bones of the
- * part with a margin. Thus a close view of an arm, a paw, the haunch, or an ankle needs no point
- * for a role or a moment, and the part fills the frame on each species.
- */
+/** A part view of the gallery (the query `part`, design 7.1). */
 export interface PartView {
-  /** The bones of the part, such as `handL` and `fingersL` for the left paw. */
   readonly bones: readonly BoneName[];
-  /** The margin around the part, as a share of the radius of its ball ({@link partFrame}). */
+  /** The margin around the part, as a share of the radius of its ball. */
   readonly margin: number;
-  /**
-   * The turn of the camera around the part, in degrees. 0 is the front of the animal, and a
-   * positive turn moves the camera to the right side of the animal.
-   */
+  /** In degrees. 0 is the front of the animal, and a positive turn moves the camera to the right side of the animal. */
   readonly azimuth: number;
-  /**
-   * The angle of the camera above the part, in degrees, from {@link MIN_PART_ELEVATION} to
-   * {@link MAX_PART_ELEVATION}. A negative angle looks at the part from below, as at a palm that
-   * faces down.
-   */
+  /** In degrees, from {@link MIN_PART_ELEVATION} to {@link MAX_PART_ELEVATION}. */
   readonly elevation: number;
-  /**
-   * True to cut away all that is nearer to the camera than the ball of the part (the query
-   * `cut`), such as the trunk between the camera and a paw in front of the chest. The near plane
-   * of the camera touches the ball.
-   */
+  /** True to put the near plane of the camera at the ball of the part. */
   readonly cut: boolean;
 }
 
-/** The lowest elevation of a part view, in degrees. */
+/** In degrees. */
 const MIN_PART_ELEVATION = -89;
 
-/** The highest elevation of a part view, in degrees. */
+/** In degrees. */
 const MAX_PART_ELEVATION = 89;
 
-/** The margin of a part view with no query `margin`. */
 const DEFAULT_PART_MARGIN = 0.25;
 
-/**
- * Reads a part view from the query of the gallery (design 7.1): `part=<bone,...>` with the bones
- * of the player, `margin` (0 or more, default {@link DEFAULT_PART_MARGIN}), `azimuth` (default
- * 0°, the front of the animal), `elevation` (default 20°), and `cut` (a flag). For example,
- * `?only=rabbit&part=upperArmL,forearmL&azimuth=-90` shows the left arm of the rabbit from its
- * outer side. A value that is not a number keeps its default.
- *
- * @param search The query of the page.
- * @returns The part view, or `null` with no query `part` or with a name that is no bone.
- */
+/** Reads a part view from the query of the gallery (design 7.1). */
 export function partView(search: URLSearchParams): PartView | null {
   const names = (search.get('part') ?? '')
     .split(',')
@@ -75,30 +48,19 @@ export function partView(search: URLSearchParams): PartView | null {
   };
 }
 
-/** The points of one bone of a part in the bind pose, which the pose matrix of the bone moves. */
+/** The points of one bone of a part in the bind pose, in the axes of the model. */
 export interface PartBone {
   /** The index of the bone in `BONE_NAMES`. */
   readonly bone: number;
-  /** The bind position of the bone: the joint at its start. */
   readonly head: Vec3;
-  /**
-   * The head, and the eight corners of the box around the corners of the mesh on the bone, or only
-   * the head for a bone with no such corner. All points are in the axes of the model.
-   */
+  /** The head and the eight corners of the box around the corners of the mesh on the bone, or only the head. */
   readonly corners: readonly Vec3[];
 }
 
 /**
- * Gives the points of each bone of a part in the bind pose: its head, and the corners of the box
- * around the corners of the mesh on it. A paw of the elephant is much wider than the distance
- * between its joints, so the box of the mesh gives the size of the part, and the joints do not.
- * A corner of the mesh counts when its main bone and its second bone are bones of the part. Thus
- * the skin of the chest that blends into an upper arm does not make the box of the arm wider.
- *
- * @param mesh The mesh of the player in its bind pose, with the bone of each corner.
- * @param heads The bind position of each bone, in the order of `BONE_NAMES`.
- * @param bones The bones of the part.
- * @returns The points of each bone, in the order of the bones.
+ * Gives the points of each bone of a part in the bind pose. A corner of the mesh counts when its
+ * main bone and its second bone are bones of the part, so the skin of the chest that blends into
+ * an upper arm does not make the box of the arm wider.
  */
 export function partBones(
   mesh: MeshData,
@@ -136,34 +98,19 @@ export function partBones(
   });
 }
 
-/**
- * Gives the eight corners of a box.
- *
- * @param box The box.
- * @returns The corners.
- */
 function boxCorners(box: Bounds): Vec3[] {
   return [box.min[0], box.max[0]].flatMap((x) =>
     [box.min[1], box.max[1]].flatMap((y) => [box.min[2], box.max[2]].map((z): Vec3 => [x, y, z])),
   );
 }
 
-/** The ball that a part view shows: the frame of the camera holds it from each direction. */
 interface PartFrame {
-  /** The middle of the part: the point that the camera looks at. */
   readonly center: Vec3;
-  /** The radius of the ball, in meters. */
+  /** In meters. */
   readonly radius: number;
 }
 
-/**
- * Gives the ball around the posed points of a part. Its middle is the middle of the box of the
- * points. Its radius reaches the farthest point, plus the margin as a share of that reach.
- *
- * @param points The posed points of the part. There is at least one.
- * @param margin The margin, as a share of the radius of the ball with no margin.
- * @returns The ball.
- */
+/** Gives the ball around the posed points of a part. `margin` is a share of the radius with no margin. */
 export function partFrame(points: readonly Vec3[], margin: number): PartFrame {
   const middle = ([0, 1, 2] as const).map((axis) => {
     const values = points.map((point) => point[axis]);
@@ -178,28 +125,18 @@ export function partFrame(points: readonly Vec3[], margin: number): PartFrame {
   return { center, radius: reach * (1 + margin) };
 }
 
-/** The camera of a part view. */
+/** In the axes of the gallery. */
 interface PartCamera {
-  /** The place of the camera, in the axes of the gallery. */
   readonly position: Vec3;
-  /** The point that the camera looks at. */
   readonly target: Vec3;
-  /** The distance from the camera to the target, in meters. */
+  /** In meters. */
   readonly distance: number;
 }
 
 /**
- * Places the camera of a part view at the distance from which the ball of the part fills the
- * shorter side of the frame, in the direction of the view. An animal faces -z in its own axes, so
- * the front of an animal with the turn `facing` is at the azimuth 180° minus the facing
- * (`aroundBody()` of `items.ts`).
- *
- * @param frame The ball of the part, in the axes of the gallery.
- * @param view The part view.
- * @param facing The turn of the animal around y, in radians.
- * @param fovDeg The vertical field of view of the camera, in degrees.
- * @param aspect The width of the frame divided by its height.
- * @returns The camera.
+ * Places the camera so that the ball of the part fills the shorter side of the frame. An animal
+ * faces -z in its own axes, so the front of an animal with the turn `facing` (in radians) is at
+ * the azimuth 180° minus the facing.
  */
 export function partCamera(
   frame: PartFrame,

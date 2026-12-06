@@ -25,7 +25,6 @@ describe('speciesItems', () => {
   it('shows each species with the instrument of its section (design 7.1)', () => {
     const items = speciesItems();
     const species = new Set(items.map((item) => item.species));
-    // Each species of a seat, and the bear of the conductor. A species with no seat does not show.
     const seated = new Set<SpeciesId>([
       ...Object.values(SECTION_SPECIES).flat(),
       CONDUCTOR.species,
@@ -72,7 +71,6 @@ describe('gridPlaces', () => {
       0.5,
       1,
     );
-    // Row 0 is 1 + 0.5 + 3 = 4.5 wide and 2 deep. Row 1 is 2 wide and 1 deep.
     expect(places).toEqual([
       [-1.75, -0.75],
       [0.75, -0.75],
@@ -91,7 +89,6 @@ describe('gridPlaces', () => {
       0.8,
       hide,
     );
-    // The model of 2 m in front hides 2 / tan 35° = 2.86 m of floor behind it.
     const free = (places[1]?.[1] ?? 0) - 0.5 - ((places[0]?.[1] ?? 0) + 0.5);
     expect(free).toBeCloseTo(2 * hide, 9);
   });
@@ -105,7 +102,6 @@ describe('gridPlaces', () => {
     const places = gridPlaces(sizes, 1, 0.8, hide, 0.4);
     const free = (places[1]?.[1] ?? 0) - 0.5 - ((places[0]?.[1] ?? 0) + 0.5);
     expect(free).toBeCloseTo(2 * hide + 0.4, 9);
-    // A short row in front hides less floor.
     const low = gridPlaces(sizes.toReversed(), 1, 0.8, hide, 0.4);
     expect((low[1]?.[1] ?? 0) - (low[0]?.[1] ?? 0) - 1).toBeCloseTo(0.5 * hide + 0.4, 9);
   });

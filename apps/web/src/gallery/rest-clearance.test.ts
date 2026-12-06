@@ -16,7 +16,6 @@ import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { NOT_STARTED, PLAYING } from '@pawchestra/core/pose/test-scene.ts';
 import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
 
-/** One animal of the test: a species with an instrument on its support. */
 interface Cast {
   readonly species: SpeciesId;
   readonly instrument: InstrumentId;
@@ -43,17 +42,10 @@ const CASTS: readonly Cast[] = Object.keys(SECTION_SPECIES)
     ),
   );
 
-/** The conductor, who stands on the podium. */
 const CONDUCTOR_CAST: Cast = { ...CONDUCTOR, support: 'stand', label: 'bear baton' };
 
-/** The wall times of the samples: the idle motion breathes and sways the body. */
 const WALL_TIMES = [10, 13.7, 21.1, 29.3];
 
-/**
- * The pieces of each bowed string in the rest pose that stay out of the torso: the violin and
- * the viola rest on the lap with the bow, and the cello and the contrabass keep only the bow on
- * the lap.
- */
 const BOWED_REST: Readonly<Partial<Record<InstrumentId, readonly ('instrument' | 'bow')[]>>> = {
   violin: ['instrument', 'bow'],
   viola: ['instrument', 'bow'],
@@ -61,20 +53,11 @@ const BOWED_REST: Readonly<Partial<Record<InstrumentId, readonly ('instrument' |
   contrabass: ['bow'],
 };
 
-/** The players of a test with their models, and the plan of the gallery with them. */
 interface CastPlan {
-  /** The players, with their models. */
   readonly players: readonly GalleryAnimal[];
-  /** The plan of the players and the conductor. */
   readonly plan: ReturnType<typeof galleryPlan>;
 }
 
-/**
- * Makes the plan of the gallery with some players and the conductor.
- *
- * @param casts The players.
- * @returns The players with their models, and the plan.
- */
 function castPlan(casts: readonly Cast[]): CastPlan {
   const players = casts.map((cast, seatIndex): GalleryAnimal => ({
     model: buildPlayer(cast.species, cast.instrument, 4, cast.support),

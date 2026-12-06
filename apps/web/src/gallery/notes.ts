@@ -1,19 +1,18 @@
 /** One note of the test note list of the gallery (design 7.1). */
 export interface TestNote {
-  /** The start, in seconds. */
+  /** In seconds. */
   readonly start: number;
-  /** The length, in seconds. */
+  /** In seconds. */
   readonly length: number;
   /** The MIDI key, 0 to 127. 60 is C4. */
   readonly key: number;
 }
 
-/** The result of {@link parseTestNotes}: the notes, or the first line that is not valid. */
+/** The first line is line 1. */
 type TestNotesResult =
   | { readonly ok: true; readonly notes: readonly TestNote[] }
   | { readonly ok: false; readonly line: number };
 
-/** The test note list of a new gallery page: a C major chord, one note at a time, then a G3. */
 export const DEFAULT_TEST_NOTES = [
   '0.0 0.5 C4',
   '0.5 0.5 E4',
@@ -22,7 +21,6 @@ export const DEFAULT_TEST_NOTES = [
   '3.0 1.0 G3',
 ].join('\n');
 
-/** The steps of the natural notes above C, and the shift of a sharp and a flat. */
 const NOTE_STEPS = new Map([
   ['C', 0],
   ['D', 2],
@@ -37,12 +35,7 @@ const NOTE_STEPS = new Map([
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
 
-/**
- * Reads a MIDI key from a number or a note name, such as `60`, `C4`, `F#3`, or `Bb2`.
- *
- * @param text The key. C4 is 60, and C-1 is 0.
- * @returns The key, or `null` if the text is not a key from 0 to 127.
- */
+/** Reads a MIDI key (0 to 127, where 60 is C4 and 0 is C-1) from a number or a note name. */
 export function parseKey(text: string): number | null {
   let key = Number.NaN;
   const match = /^([A-G])([#b]?)(-?\d+)$/.exec(text);
@@ -56,24 +49,12 @@ export function parseKey(text: string): number | null {
   return Number.isInteger(key) && key >= 0 && key <= 127 ? key : null;
 }
 
-/**
- * Gives the name of a MIDI key.
- *
- * @param key The key. 60 is C4.
- * @returns The name, for example `C4` or `F#3`.
- */
+/** Gives the name of a MIDI key, where 60 is C4. */
 export function keyName(key: number): string {
   return `${NOTE_NAMES[key % 12] ?? 'C'}${Math.floor(key / 12) - 1}`;
 }
 
-/**
- * Reads the test note list. Each line holds the start and the length in seconds, and the key:
- * `1.5 0.5 C5`. Empty lines are ignored.
- *
- * @param text The list.
- * @returns The notes in the order of the lines, or the number of the first line that is not
- *   valid (1 is the first line).
- */
+/** Each line holds the start and the length in seconds, and the key: `1.5 0.5 C5`. */
 export function parseTestNotes(text: string): TestNotesResult {
   const notes: TestNote[] = [];
   for (const [i, line] of text.split('\n').entries()) {
@@ -90,13 +71,6 @@ export function parseTestNotes(text: string): TestNotesResult {
   return { ok: true, notes };
 }
 
-/**
- * Finds the notes that sound at a time.
- *
- * @param notes The notes.
- * @param time The time, in seconds.
- * @returns The notes with `start <= time < start + length`.
- */
 export function notesAt(notes: readonly TestNote[], time: number): TestNote[] {
   return notes.filter((note) => note.start <= time && time < note.start + note.length);
 }

@@ -12,7 +12,6 @@ import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 import { conductorPose, playingPoses } from './view-poses.ts';
 
-/** Finds the posed place of the bind position of a bone, with the frames of the pose. */
 function posed(model: PlayerModel, pose: AnimalPose, bone: BoneName) {
   const frames = chainFrames(
     model.skeleton,

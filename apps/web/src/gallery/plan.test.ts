@@ -27,7 +27,6 @@ describe('testPlayerNotes', () => {
 describe('testBeats (design 7.1)', () => {
   it('gives 4/4 at 120 BPM until the end of the last note', () => {
     const beats = testBeats(NOTES);
-    // The last note ends at 4.0 s.
     expect(beats.map((b) => b.timeSec)).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
     expect(beats.map((b) => b.indexInBar)).toEqual([0, 1, 2, 3, 0, 1, 2, 3]);
     expect(testBeats([])).toEqual([]);
@@ -36,7 +35,6 @@ describe('testBeats (design 7.1)', () => {
 
 describe('galleryPlan (design 7.1)', () => {
   const models = new ModelCache();
-  /** Places an animal in its own seat. */
   const animal = (
     species: GalleryAnimal['place']['cast']['species'],
     instrument: GalleryAnimal['place']['cast']['instrument'],
@@ -66,7 +64,6 @@ describe('galleryPlan (design 7.1)', () => {
     expect(plan.players.map((p) => p.note.family)).toEqual(['bowed', 'woodwind']);
     expect(plan.conductor?.note.family).toBe('conductor');
     expect([...plan.beats]).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
-    // The players look straight ahead.
     for (const player of plan.players) {
       expect(player.lookYaw).toBeCloseTo(0, 9);
       expect(player.lookPitch).toBeCloseTo(0, 9);

@@ -38,34 +38,28 @@ import { VIEWS_PAGE_SIZE, VIEW_ELEVATION_DEG, VIEW_LIGHT, viewPageOf, viewTurn }
 import type { ViewGroup, ViewSide } from './views.ts';
 
 /**
- * The music stand of a wind player on the views page: its distance in front of the seat, and the
- * scale of its height. The desk is low, under the instrument, so that it does not hide the face,
- * and the front view shows it in front of the belly. At 0.45 of its height, the desk was at the
- * knees.
+ * The music stand of a wind player on the views page: its distance in meters, and the scale of
+ * its height. The desk is low so that it does not hide the face. At 0.45 of its height, the desk
+ * was at the knees.
  */
 const LOW_STAND = { distance: 0.7, height: 0.6 } as const;
 
 /**
- * The move of the podium to the left of the conductor on the views page, in meters. The podium
- * turns so that its stand is at the left side of the bear, where it hides no part of the bear. The
- * stage keeps the stand of design 4.5 in front of the bear.
+ * In meters. The podium turns so that its stand is at the left side of the bear, where it hides
+ * no part of the bear (design 4.5).
  */
 const PODIUM_SHIFT = 0.25;
 
-/** The podium of a view: its turn around y, its move to the left, and the conductor stand. */
 interface PodiumView {
-  /** The turn of the podium around y, in radians. */
+  /** The turn around y, in radians. */
   readonly turn: number;
-  /** The move of the podium to the left of the conductor, in meters. */
+  /** In meters. */
   readonly shift: number;
-  /** True for the conductor stand on the podium. */
   readonly stand: boolean;
 }
 
-/** The podium of the conductor in the rows of the page, with its stand at the left. */
 const ROW_PODIUM: PodiumView = { turn: Math.PI / 2, shift: PODIUM_SHIFT, stand: true };
 
-/** The page of the URL: its rows, and the demo of the playing poses. */
 const PAGE = viewPageOf(window.location.search);
 
 /** The views of each group, in the order of {@link ViewGroup.centers}. */
@@ -79,16 +73,6 @@ function element<T extends HTMLElement>(selector: string, type: new () => T): T 
   return found;
 }
 
-/**
- * Builds one view of a group: the player in its static pose, with its seat and its props.
- *
- * @param group The model and its props.
- * @param podium The podium under the player, or `null` for no podium.
- * @param model The player model.
- * @param pose The pose of the player, or `null` for the bind pose.
- * @param materials The shared material.
- * @returns The view in the axes of the model, in meters.
- */
 function buildView(
   group: Pick<ViewGroup, 'stand'>,
   podium: PodiumView | null,
@@ -147,16 +131,6 @@ for (const material of materials) {
   };
 }
 
-/**
- * Gives the pose of a player on the views page: the playing pose of the pose demo for a species
- * and an instrument that play in it, the raised baton for the conductor, and the grips of the
- * hands for a wind player that does not play in it.
- *
- * @param group The species and the instrument.
- * @param model The player model.
- * @param played The playing poses of the demo.
- * @returns The pose, or `null` for the bind pose.
- */
 function viewPose(
   group: ViewGroup,
   model: PlayerModel,
@@ -213,8 +187,6 @@ for (const row of PAGE.rows) {
   }
 }
 
-// The body light of the page: a warm key light from the left, above, and the front, a
-// soft warm fill light, and a rim light from behind. The stage keeps its own light.
 const key = new DirectionalLight(VIEW_LIGHT.keyColor, VIEW_LIGHT.key);
 key.position.set(pageWidth / 2 - 1100, -pageHeight / 2 + 1300, 1000);
 key.target.position.set(pageWidth / 2, -pageHeight / 2, 0);

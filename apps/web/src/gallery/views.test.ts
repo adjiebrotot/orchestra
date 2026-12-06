@@ -4,7 +4,6 @@ import { BEAR_VIEW_ROWS, VIEWS_PAGE_SIZE, VIEW_ROWS, viewPageOf, viewTurn } from
 
 /** Turns the forward direction of a model (-z) around y, as three.js does. */
 function forward(turn: number): [number, number] {
-  // A turn around y moves (x, z) to (x cos + z sin, -x sin + z cos).
   return [-Math.sin(turn), -Math.cos(turn)];
 }
 
@@ -59,11 +58,6 @@ describe('the page of the bear family (design 7.1)', () => {
   });
 });
 
-/**
- * Checks that each view and each label of some rows is on the page, in order from left to right.
- *
- * @param rows The rows of a page.
- */
 function expectOnPage(rows: typeof VIEW_ROWS): void {
   let previousFloor = 0;
   for (const row of rows) {
