@@ -135,7 +135,7 @@ end-to-end job have `if: false`. The tests stay in the tree for information:
 
 Many paused tests check the look, the fit, or the clearance of the bodies, and the bodies change
 often. Some of them fail now. Do not add a test that only repeats the current values. The switch
-`ALL_TESTS_PAUSED` of `vite.config.ts` and the `if: false` lines of `.github/workflows/ci.yml`
+`ALL_TESTS_PAUSED` of `vitest.config.ts` and the `if: false` lines of `.github/workflows/ci.yml`
 end the pause.
 
 ## Writing

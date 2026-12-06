@@ -1,5 +1,5 @@
 /**
- * Runs the paused tests of the project `paused` of `vite.config.ts` (design 9.3). With no
+ * Runs the paused tests of the project `paused` of `vitest.config.ts` (design 9.3). With no
  * `--base`, it runs Vitest with the output of Vitest, and exits with its exit code. With `--base <ref>`, it runs the paused tests on a temporary copy of a
  * commit, a branch, or a tag (`withRefTree()` of `tools/ref-tree.ts`) and on the working tree at
  * the same time, and prints only the tests that fail on the working tree alone. The copy goes away
@@ -43,6 +43,7 @@ export const PAUSED_PATHS: readonly string[] = [
   'apps',
   'pnpm-workspace.yaml',
   'vite.config.ts',
+  'vitest.config.ts',
 ];
 
 /** The arguments of `pnpm test:paused`. */
@@ -91,12 +92,14 @@ const BASE_CONFIG = 'paused-base.config.ts';
  * a link, so the default cache folder, `node_modules/.vite`, is the cache of the working tree.
  *
  * @param cacheDir The cache folder, in the copy.
- * @returns The text of the file, which goes next to `vite.config.ts` of the copy.
+ * @param configFile The config file of Vitest in the copy: `vitest.config.ts`, or
+ *   `vite.config.ts` in an older commit.
+ * @returns The text of the file, which goes next to the config file of the copy.
  */
-export function baseConfig(cacheDir: string): string {
+export function baseConfig(cacheDir: string, configFile = 'vite.config.ts'): string {
   return [
     "import { mergeConfig } from 'vitest/config';",
-    "import config from './vite.config.ts';",
+    `import config from './${configFile}';`,
     `export default mergeConfig(config, { cacheDir: ${JSON.stringify(cacheDir)} });`,
     '',
   ].join('\n');
@@ -258,7 +261,10 @@ async function compareBase(ref: string, paths: readonly string[]): Promise<numbe
     ref,
     async (dir) => {
       linkModules(dir);
-      writeFileSync(join(dir, BASE_CONFIG), baseConfig(join(dir, '.vite-cache')));
+      const configFile = existsSync(join(dir, 'vitest.config.ts'))
+        ? 'vitest.config.ts'
+        : 'vite.config.ts';
+      writeFileSync(join(dir, BASE_CONFIG), baseConfig(join(dir, '.vite-cache'), configFile));
       const files = { base: join(dir, 'base.json'), tree: join(dir, 'tree.json') };
       // Both runs start before the first await, so a stop ends both.
       const [baseEnd, treeEnd] = await runChildren([

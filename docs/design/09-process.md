@@ -29,7 +29,7 @@ GitHub Actions runs these checks:
   SwiftShader make the keyboard check fail, and the frame target needs the GPU of the development
   Mac, so both checks stay local.
 - While all tests are paused (9.3), the step `pnpm test:perf` and the job `playwright` have
-  `if: false`. To end the pause, set `ALL_TESTS_PAUSED` of `vite.config.ts` to false, add
+  `if: false`. To end the pause, set `ALL_TESTS_PAUSED` of `vitest.config.ts` to false, add
   `pnpm test` and `pnpm test:e2e` to `tools/round-checks.sh`, and remove each `if: false`. Then run
   `pnpm test`, `pnpm test:perf`, and `pnpm test:e2e` before the next merge.
 
@@ -51,7 +51,7 @@ bundle with no deploy. No deploy of that server exists.
 ## 9.3 Tests
 
 All tests are paused, because they took too long while the project changes fast. The switch
-`ALL_TESTS_PAUSED` of `vite.config.ts` puts each unit test file into the Vitest project `paused`,
+`ALL_TESTS_PAUSED` of `vitest.config.ts` puts each unit test file into the Vitest project `paused`,
 which `pnpm test`, CI, and the check scripts skip. No test is deleted. While the pause lasts, a
 change adds no test and runs no break test, unless the project owner asks, because a test that no
 check runs goes out of date. A change that needs a check runs one file with
