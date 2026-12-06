@@ -425,15 +425,14 @@ const BOWED_BASE = {
  * The shared chin hold of the violin and the viola. With the left elbow out and down, the upper
  * arm stands 45° out from the side. Straight down puts the elbow into the haunch. The instrument
  * moves forward and down so that the frog on the lowest string keeps the hand off the chin and the
- * fox muzzle. With a move of 0.08 H to the left, the bow arm goes 0.065 H into the chest.
+ * fox muzzle. With a move of 0.08 H to the left, the bow arm goes into the chest.
  *
  * The string planes are 17° apart (`docs/reference/string-technique.md`, section 2.2; the viola
  * takes the angle of the violin), the stick leans 30° (section 2.1), and the bow plays at 1/8 in
  * piano and 1/18 in forte, as two violinists of Askenfelt (section 2.4).
  *
  * At rest, a right elbow nearer to the side puts the arm into the haunch and the thigh. With no
- * `turnL`, the left wrist of the rabbit bent about 55° to the side (about 20° with 25°, and 28°
- * with a `tiltL` of 30°).
+ * `turnL`, the left wrist bent far to the side, and less with 25° or with a `tiltL` of 30°.
  */
 const CHIN_HOLD = {
   ...BOWED_BASE,
@@ -472,12 +471,12 @@ const CHIN_HOLD = {
 
 /**
  * The shared floor hold of the cello and the contrabass. With the right elbow back, `(0.5, 0, 1)`,
- * and the bow tip up and to the right in pizzicato, the bow arm goes up to 0.44 H into the torso.
+ * and the bow tip up and to the right in pizzicato, the bow arm goes into the torso.
  *
  * The string planes of the cello take the 17° of the violin (`docs/reference/string-technique.md`,
  * section 2.2; the contrabass takes 25°), the stick leans 20° on the cello and 10° on the
  * contrabass (section 2.1), and the sounding points follow six cellists (section 2.4). With a
- * `tiltL` of 45°, the left wrist of the dog bent 72° toward the palm (less than 10° with 5°).
+ * `tiltL` of 45°, the left wrist bent far toward the palm, and much less with 5°.
  */
 const FLOOR_HOLD = {
   ...BOWED_BASE,
@@ -1057,8 +1056,8 @@ export function holdOf(species: SpeciesId, instrument: BowedInstrument): BowedHo
 }
 
 /**
- * The standing soloist rest pose of the violin and the viola (design 5.2). With the scroll up,
- * the body hangs below the hand and goes 0.05 m (violin) to 0.12 m (viola) into the floor.
+ * The standing soloist rest pose of the violin and the viola (design 5.2). With the scroll up, the
+ * body hangs below the hand and goes into the floor.
  */
 const STANDING_REST = { axis: [0, 0.15, -1], top: [-1, 0, 0] } as const satisfies {
   readonly axis: Vec3;
@@ -1258,8 +1257,8 @@ function bowRangeOf(rig: RigPoints): BowReach {
   const frog = Math.max(free, rig.hold.frogHair);
   const end = rig.hairLength - free;
   // The places of the search: each step from the frog, and the end of the hair last, so that the
-  // search also tests the tip. With the steps alone, the hair of the cat ends 4.9 mm after the
-  // last step, and its bow stops there although the arm reaches the end.
+  // search also tests the tip. With the steps alone, the hair can end after the last step, and the
+  // bow then stops there although the arm reaches the end.
   const places: number[] = [];
   for (let bow = frog; bow < end - 1e-9; bow += BOW_STEP) {
     places.push(bow);
