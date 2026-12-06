@@ -4,12 +4,10 @@ import { clamp01, smoothstep } from '../math.ts';
 import type { Transport } from './types.ts';
 
 /**
- * The end of a concert for the conductor (design 5.4, `conductor-technique.md` 8). After the
- * cut-off of the last chord, the bear holds the release in the silence, lowers the arms, stands
- * still, turns on the podium to the audience with steps ({@link TURN_STEPS}), bows from the waist,
- * and turns back to the orchestra with steps. The times are wall seconds after the stop at the
- * song end, so the pose stays a function of the transport. The end card shows after the turn back
- * (`END_CARD` of `app/end-card.ts`), because the card stands over the podium.
+ * The end of a concert for the conductor (design 5.4, `conductor-technique.md` 8). The times are
+ * wall seconds after the stop at the song end, so the pose stays a function of the transport. The
+ * end card shows after the turn back (`END_CARD` of `app/end-card.ts`), because the card stands
+ * over the podium.
  *
  * ```text
  * wall s  0    0.4        1.4   1.7          3.4               5.3  5.7         7.4
@@ -17,28 +15,17 @@ import type { Transport } from './types.ts';
  * ```
  */
 export const END_BOW = {
-  /** The release pose stays in the silence after the cut-off. */
   silenceSec: 0.4,
-  /** The arms come down to the sides in this time. */
   lowerSec: 1,
-  /** The bear stands still with the arms down before the turn. */
   stillSec: 0.3,
-  /**
-   * The turn to the audience, and the turn back, each take this time: the weight shift and the
-   * steps of {@link TURN_STEPS}.
-   */
   turnSec: 1.7,
-  /** The upper body bends forward in this time. */
   downSec: 0.7,
-  /** The bow holds at its lowest point for this time. */
   holdSec: 0.4,
-  /** The upper body comes up in this time. */
   upSec: 0.8,
-  /** The bear faces the audience for this time after the bow, before it turns back. */
   faceSec: 0.4,
   /**
-   * The bend of the spine, in radians: a bow from the waist with a straight back. A conductor
-   * bows less deeply than a soloist, because the bow accepts the applause for the orchestra.
+   * The bend of the spine: a bow from the waist with a straight back. A conductor bows less deeply
+   * than a soloist, because the bow accepts the applause for the orchestra.
    */
   angle: 35 * MathUtils.DEG2RAD,
   /** The head bends this part of the bend more, so that the eyes look down. */
@@ -59,26 +46,23 @@ export const END_BOW = {
 } as const;
 
 /**
- * The steps of a turn on the podium (design 5.4, `conductor-technique.md` 8), as a person turns
- * on the spot: the head turns first, the weight moves over one foot, and the feet step in turn.
- * The foot on the side of the turn steps first. Each step turns one foot to at most
- * {@link TURN_STEPS.gap} past the other foot, so a half turn takes three steps and a small step
- * that closes the feet. A foot moves only while it is in the air. The planted foot keeps its
- * place and its turn, and the hips turn over it.
+ * The steps of a turn on the podium (design 5.4, `conductor-technique.md` 8). A foot moves only
+ * while it is in the air. The planted foot keeps its place and its turn, and the hips turn over
+ * it.
  */
 export const TURN_STEPS = {
   /**
-   * The first lift of a foot after the start of a full turn, in seconds. The weight moves over
-   * the other foot in this time.
+   * The first lift of a foot after the start of a full turn. The weight moves over the other foot
+   * in this time.
    */
   shiftSec: 0.3,
-  /** The first lift after a play during the bow, in seconds. */
+  /** The first lift after a play during the bow. */
   returnShiftSec: 0.1,
-  /** The time in the air of each step, in seconds. */
+  /** The time in the air of each step. */
   swingSec: 0.3,
-  /** The time from the lift of one step to the lift of the next step, in seconds. */
+  /** The time from the lift of one step to the lift of the next step. */
   pitchSec: 0.35,
-  /** The largest turn of one foot past the other foot, in radians. */
+  /** The largest turn of one foot past the other foot. */
   gap: 60 * MathUtils.DEG2RAD,
   /** The lift of a foot in a step, in head heights `H` of the body. */
   lift: 0.1,
@@ -87,34 +71,33 @@ export const TURN_STEPS = {
    * middle of the feet to that foot.
    */
   weight: 0.3,
-  /** The bend of the knees in the steps: the drop of the hips, in head heights `H`. */
+  /** The drop of the hips in the steps, in head heights `H`. */
   knees: 0.04,
   /** The share of the time in the air of a step in which the other foot carries the full weight. */
   carryShare: 0.2,
-  /** The weight comes back between the feet in this time after the last step, in seconds. */
+  /** The weight comes back between the feet in this time after the last step. */
   settleSec: 0.05,
-  /** The hips start to turn this time before the first lift, in seconds. */
+  /** The hips start to turn this time before the first lift. */
   hipsLeadSec: 0.12,
-  /** The head turns ahead of the hips by the turn of the hips this time later, in seconds. */
+  /** The head turns ahead of the hips by the turn of the hips this time later. */
   headLeadSec: 0.12,
-  /** The head moves from its turn at the start to its lead in this time, in seconds. */
+  /** The head moves from its turn at the start to its lead in this time. */
   headEaseSec: 0.3,
 } as const;
 
-/** The motion of the conductor at the song end at one time. */
+/** Angles are in radians; turns around +y are positive to the left. */
 export interface EndMotion {
   /** The share of the playing pose that the arms keep, from 1 (up) to 0 (down at the sides). */
   arms: number;
-  /** The turn of the hips around +y, in radians, positive to the left. */
+  /** The turn of the hips around +y. */
   turn: number;
-  /** The turn of the head ahead of the hips around +y, in radians. */
+  /** The turn of the head ahead of the hips around +y. */
   headLead: number;
-  /** The bend of the spine of the bow, in radians. */
+  /** The bend of the spine of the bow. */
   bend: number;
-  /** The turn of the left foot and of the right foot around +y, in radians. */
   footL: number;
   footR: number;
-  /** The lift of the left foot and of the right foot in a step, from 0 to 1. */
+  /** From 0 to 1. */
   stepL: number;
   stepR: number;
   /**
@@ -122,15 +105,10 @@ export interface EndMotion {
    * foot), as a share of {@link TURN_STEPS.weight}.
    */
   weight: number;
-  /** The share of the knee bend of the steps, from 0 to 1. */
+  /** From 0 to 1. */
   knees: number;
 }
 
-/**
- * Makes the motion of no song end: the arms up, no turn, no bend, and no step.
- *
- * @returns The motion.
- */
 export function createEndMotion(): EndMotion {
   return {
     arms: 1,
@@ -146,12 +124,6 @@ export function createEndMotion(): EndMotion {
   };
 }
 
-/**
- * Tells if a motion turns or moves the legs, so that the legs need the solve of a turn with steps.
- *
- * @param motion The motion.
- * @returns True if a foot or the hips turn, a foot lifts, or the hips move.
- */
 export function stepsLegs(motion: EndMotion): boolean {
   return (
     motion.turn !== 0 ||
@@ -164,13 +136,10 @@ export function stepsLegs(motion: EndMotion): boolean {
   );
 }
 
-/** The start of the turn to the audience, in wall seconds after the stop. */
 const TURN_START = END_BOW.silenceSec + END_BOW.lowerSec + END_BOW.stillSec;
 
-/** The start of the bow. */
 const BOW_START = TURN_START + END_BOW.turnSec;
 
-/** The start of the turn back to the orchestra. */
 const BACK_START = BOW_START + END_BOW.downSec + END_BOW.holdSec + END_BOW.upSec + END_BOW.faceSec;
 
 /** The end of the whole motion: after this time, the bear stands in the rest pose (design 5.2). */
@@ -182,46 +151,25 @@ const MAX_STEPS = 6;
 /** A turn smaller than this, in radians, needs no step. */
 const NO_TURN = 1e-6;
 
-/**
- * Gives a value that eases from `a` at the time `t0` to `b` at the time `t1`.
- *
- * @param a The value at `t0` and before.
- * @param b The value at `t1` and after.
- * @param t0 The start of the change.
- * @param t1 The end of the change.
- * @param t The time.
- * @returns The value.
- */
 function ease(a: number, b: number, t0: number, t1: number, t: number): number {
   return t1 <= t0 ? (t < t1 ? a : b) : a + (b - a) * smoothstep((t - t0) / (t1 - t0));
 }
 
-/** The plan of the steps of one turn that {@link planSteps} writes. */
 interface StepPlan {
-  /** The number of steps. */
   count: number;
-  /** The first foot that steps: 0 for the left foot, 1 for the right foot. */
+  /** 0 for the left foot, 1 for the right foot. */
   first: number;
-  /** The turn of the foot after each step, in radians. */
+  /** In radians. */
   readonly yaws: Float64Array;
 }
 
-/** The plan of the turn of the frame. Each call of {@link stepTurnAt} writes it first. */
+/** Each call of {@link stepTurnAt} writes it first. */
 const plan: StepPlan = { count: 0, first: 0, yaws: new Float64Array(MAX_STEPS) };
 
-/** The turn of the left and the right foot in a plan. Each call of {@link planSteps} writes it. */
+/** Each call of {@link planSteps} writes it. */
 const plannedFeet = new Float64Array(2);
 
-/**
- * Plans the steps of a turn from the feet of a motion to a target (design 5.4). A foot that is in
- * the air steps first. Else the foot that is farther from the target steps first, and of two feet
- * at the same turn, the foot on the side of the turn. The feet then step in turn. Each step turns
- * the foot to the target, or to {@link TURN_STEPS.gap} past the other foot.
- *
- * @param from The motion at the start of the turn.
- * @param target The turn of the feet at the end, in radians.
- * @param out The plan to write.
- */
+/** Plans the steps of a turn from `from` to `target`, in radians (design 5.4). */
 function planSteps(from: EndMotion, target: number, out: StepPlan): void {
   const feet = plannedFeet;
   feet[0] = from.footL;
@@ -254,18 +202,6 @@ function planSteps(from: EndMotion, target: number, out: StepPlan): void {
   }
 }
 
-/**
- * Calculates the turn of the hips of a turn with steps: a smooth turn from the start turn to the
- * target. It starts {@link TURN_STEPS.hipsLeadSec} before the first lift and ends with the last
- * step.
- *
- * @param start The turn of the hips at the start, in radians.
- * @param target The turn at the end, in radians.
- * @param shiftSec The first lift after the start, in seconds.
- * @param count The number of steps.
- * @param t The seconds after the start.
- * @returns The turn, in radians.
- */
 function hipsTurnAt(
   start: number,
   target: number,
@@ -280,23 +216,13 @@ function hipsTurnAt(
 }
 
 /**
- * Calculates a turn with steps on the podium (design 5.4): a pure function of the motion at the
- * start, the target, and the time. The weight moves over the foot that stays in each step
- * ({@link TURN_STEPS.carryShare}), each foot turns and moves on its circle around
- * the root only in the air, the hips turn smoothly, and the head turns ahead of the hips. The
- * knees bend in the steps.
+ * Calculates a turn with steps on the podium to `target`, in radians, at `t` seconds after the
+ * start (design 5.4). `from` must not be `out`.
  *
  * ```text
  * t   0      shift    +pitch    +2 pitch  +3 pitch
  *     |weight | L up   | R up    | L up    | R up (close) | settle
  * ```
- *
- * @param from The motion at the start. It must not be `out`.
- * @param target The turn of the feet and of the hips at the end, in radians.
- * @param shiftSec The first lift after the start, in seconds. A foot that is in the air at the
- *   start steps at once.
- * @param t The seconds after the start.
- * @param out The motion to write: the turns, the steps, the weight, and the knees.
  */
 function stepTurnAt(
   from: EndMotion,
@@ -353,7 +279,6 @@ function stepTurnAt(
     out.weight = ease(weight, 0, weightAt, last + s.settleSec, t);
   }
 
-  // The knees bend in the weight shift, and straighten in the last step.
   const bent = count > 0 ? 1 : 0;
   const knees = from.knees + (bent - from.knees) * smoothstep(t / shiftSec);
   out.knees = ease(knees, 0, last - s.swingSec, last + s.settleSec, t);
@@ -366,22 +291,10 @@ function stepTurnAt(
   out.headLead = ahead * eased + from.headLead * (1 - eased);
 }
 
-/**
- * Gives the largest arms factor for a turn of the body (`END_BOW.armsTurn`).
- *
- * @param share The share of the turn to the audience, from 0 (to the orchestra) to 1.
- * @returns The largest arms factor, from 0 to 1.
- */
 function armsLimit(share: number): number {
   return 1 - smoothstep(share / END_BOW.armsTurn);
 }
 
-/**
- * Writes the motion of no song end: the arms up, no turn, no bend, and no step.
- *
- * @param out The motion to write.
- * @returns `out`.
- */
 function noEndMotion(out: EndMotion): EndMotion {
   out.arms = 1;
   out.turn = 0;
@@ -396,13 +309,6 @@ function noEndMotion(out: EndMotion): EndMotion {
   return out;
 }
 
-/**
- * Copies a motion.
- *
- * @param from The motion to copy.
- * @param out The motion to write.
- * @returns `out`.
- */
 function copyEndMotion(from: EndMotion, out: EndMotion): EndMotion {
   out.arms = from.arms;
   out.turn = from.turn;
@@ -417,32 +323,19 @@ function copyEndMotion(from: EndMotion, out: EndMotion): EndMotion {
   return out;
 }
 
-/** The start of a turn of the frame. Each call writes it first. */
+/** Each call writes it first. */
 const turnFrom = createEndMotion();
 
-/**
- * Gives the share of the turn to the audience of a motion.
- *
- * @param motion The motion.
- * @param audienceTurn The turn to the audience, in radians.
- * @returns The share, from 0 (to the orchestra) to 1.
- */
 function turnShare(motion: EndMotion, audienceTurn: number): number {
   return audienceTurn === 0 ? 0 : Math.min(1, Math.abs(motion.turn / audienceTurn));
 }
 
 /**
- * Calculates the motion of the conductor at the song end (design 5.4): a pure function of the
- * wall seconds after the stop at the song end. The arms factor comes back to 1 in the turn back.
- * The transport lowers the arms of the conductor before that (`REST_TIMES.hold` and the lowering
- * of `CONDUCTOR_MOTION` end before {@link BACK_START}), so this change does not show, and a play
- * after the bow lifts the arms with the normal lift.
- *
- * @param elapsed The wall seconds after the stop at the song end.
- * @param audienceTurn The turn from the facing of the conductor to the audience, in radians,
- *   positive to the left (`ConductorLayer.audienceTurn`).
- * @param out The motion to write.
- * @returns `out`.
+ * Calculates the motion of the conductor at `elapsed` wall seconds after the stop at the song end
+ * (design 5.4). The arms factor comes back to 1 in the turn back. The transport lowers the arms of
+ * the conductor before that (`REST_TIMES.hold` and the lowering of `CONDUCTOR_MOTION` end before
+ * {@link BACK_START}), so this change does not show, and a play after the bow lifts the arms with
+ * the normal lift.
  */
 function endMotionAt(elapsed: number, audienceTurn: number, out: EndMotion): EndMotion {
   const b = END_BOW;
@@ -468,20 +361,10 @@ function endMotionAt(elapsed: number, audienceTurn: number, out: EndMotion): End
 }
 
 /**
- * Calculates the motion of the conductor at the song end from the transport (design 5.4). The
- * pause at the song end (`Transport.endedAtSong`) runs {@link endMotionAt}. A later play or pause
- * starts from the motion at its change, and steps back to no end motion in `END_BOW.returnSec`.
- * Thus a play during the bow turns the bear back to the orchestra with steps and no jump. The
- * result is a pure function of the transport chain and the wall time. The steps end before
- * `changeTransport()` cuts a transport from the chain, because a cut needs at least
- * `LIFT_FIT_SEC` after a play.
- *
- * @param transport The play state.
- * @param wallTime The wall clock time, in seconds.
- * @param audienceTurn The turn from the facing of the conductor to the audience, in radians,
- *   positive to the left (`ConductorLayer.audienceTurn`).
- * @param out The motion to write.
- * @returns `out`.
+ * Calculates the motion of the conductor at the song end from the transport at `wallTime` seconds
+ * (design 5.4). `audienceTurn` is the turn to the audience, in radians, positive to the left
+ * (`ConductorLayer.audienceTurn`). The steps end before `changeTransport()` cuts a transport from
+ * the chain, because a cut needs at least `LIFT_FIT_SEC` after a play.
  */
 export function transportEndMotion(
   transport: Transport,

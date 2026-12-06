@@ -12,7 +12,6 @@ import { noteLoudness } from './loudness.ts';
 import { ofConductor, sceneOf } from './test-scene.ts';
 import type { TestScene } from './test-scene.ts';
 
-/** The GM program of each section that the tests use. */
 const PROGRAMS = {
   violin: 40,
   viola: 41,
@@ -22,24 +21,14 @@ const PROGRAMS = {
   horn: 60,
 } as const satisfies Partial<Record<SectionId, number>>;
 
-/** One part of a test file: a section on its own channel, with notes as [start, end, velocity]. */
 interface Part {
   readonly section: keyof typeof PROGRAMS;
-  /** Ticks of 480 to a quarter note, and the velocity of each note. */
   readonly notes: readonly (readonly [start: number, end: number, velocity?: number])[];
 }
 
 /** A quarter note: 0.5 s at 120 BPM. A bar of 4/4 is 1920 ticks, 2 s. */
 const Q = 480;
 
-/**
- * Makes a test file of parts, one channel for each part.
- *
- * @param parts The parts.
- * @param bpm The quarter tempo.
- * @param signature The time signature.
- * @returns The file.
- */
 function fileOf(
   parts: readonly Part[],
   bpm = 120,
@@ -66,12 +55,6 @@ function held(section: Part['section'], end = 40 * Q): Part {
   return { section, notes: [[0, end]] };
 }
 
-/**
- * Gives the entries of a test file as "start section".
- *
- * @param file The file.
- * @returns The entries.
- */
 function entriesOf(file: SmfFile): string[] {
   const score = scoreOf(file);
   return findEntries(score.beats, score.notes, noteLoudness(score), () => true).map(
@@ -79,18 +62,11 @@ function entriesOf(file: SmfFile): string[] {
   );
 }
 
-/** The scene of a test file and the cues of its conductor. */
 interface SceneCues {
   readonly scene: TestScene;
   readonly track: CueTrack;
 }
 
-/**
- * Gives the cues of a test file with the real layout.
- *
- * @param file The file.
- * @returns The scene and its cues.
- */
 function cuesOf(file: SmfFile): SceneCues {
   const scene = sceneOf(file, 1, 'full');
   const note = ofConductor(scene.plan.conductor).note;
@@ -100,13 +76,6 @@ function cuesOf(file: SmfFile): SceneCues {
   return { scene, track: note.cues };
 }
 
-/**
- * Describes a cue as "landing kind sections".
- *
- * @param scene The scene of the cue.
- * @param cue The cue.
- * @returns The text.
- */
 function describeCue(scene: TestScene, cue: Cue): string {
   const sections = cue.seats.map((s) => scene.score.seats[s]?.section).join('+');
   return `${cue.landSec} ${cue.kind} ${sections}`;
@@ -217,7 +186,6 @@ describe('findCues (design 5.4)', () => {
     ]);
     const cue = cues.cues[1];
     expect(cue && describeCue(scene, cue)).toBe('4 hand violin+violin');
-    // The turn goes to the middle of the eight violins, at the left of the conductor.
     const { layout } = scene;
     const bear = scene.models.get(CONDUCTOR.species, CONDUCTOR.instrument);
     const eyes = bear.skeleton.positions[boneIndex('head')] ?? [0, 0, 0];
@@ -319,7 +287,6 @@ describe('findCues (design 5.4)', () => {
       '4 baton flute',
       '8.25 hand flute',
     ]);
-    // The arc into the beat of the baton cue is higher by the boost of a baton cue.
     const note = ofConductor(scene.plan.conductor).note;
     const arcs = note.family === 'conductor' ? note.baton.arcs : new Float64Array(0);
     expect(cues.cues[1]?.batonLift).toBeCloseTo(CUE_MOTION.batonBoost * (arcs[8] ?? 0), 12);
@@ -346,8 +313,6 @@ describe('findCues (design 5.4)', () => {
       '4 baton cello',
       '8.25 hand cello',
     ]);
-    // The left hand points no further right than the front of the upper body, and at least 25°
-    // to the left of the front of the bear.
     const hand = cues.cues[2];
     expect(hand?.handYaw).toBeCloseTo(Math.max(hand?.torsoYaw ?? 0, CUE_MOTION.handLeft), 12);
     expect(hand?.handYaw).toBeCloseTo(CUE_MOTION.handLeft, 12);

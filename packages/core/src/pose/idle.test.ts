@@ -9,7 +9,6 @@ function stateAt(seed: number, time: number): IdleState {
   return out;
 }
 
-/** Samples the idle state every 10 ms over a time span. */
 function samples(seed: number, from: number, to: number): IdleState[] {
   const out: IdleState[] = [];
   for (let t = from; t < to; t += 0.01) {
@@ -18,7 +17,6 @@ function samples(seed: number, from: number, to: number): IdleState[] {
   return out;
 }
 
-/** Counts the separate spans in which a value is above 0. */
 function spans(values: readonly number[]): number {
   let count = 0;
   for (let i = 0; i < values.length; i++) {
@@ -38,7 +36,6 @@ describe('idleAt (design 5.1)', () => {
     const blinks = samples(3, 0, 40).map((s) => s.blink);
     expect(spans(blinks)).toBe(10);
     expect(Math.max(...blinks)).toBeGreaterThan(0.85);
-    // The eyes close and open in steps, with no jump.
     expect(blinks.some((b) => b > 0.1 && b < 0.9)).toBe(true);
     // A blink takes 0.16 s: about 16 samples of 10 ms.
     expect(blinks.filter((b) => b > 0).length).toBeLessThanOrEqual(10 * 17);
@@ -56,7 +53,6 @@ describe('idleAt (design 5.1)', () => {
     expect(count).toBeGreaterThan(25);
     expect(count).toBeLessThan(65);
     expect(Math.max(...looks)).toBeCloseTo(1, 2);
-    // The weight changes by a small step in each 10 ms: no jump.
     for (let i = 1; i < looks.length; i++) {
       expect(Math.abs((looks[i] ?? 0) - (looks[i - 1] ?? 0))).toBeLessThan(0.05);
     }

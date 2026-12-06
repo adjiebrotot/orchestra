@@ -17,14 +17,6 @@ interface ControllerTrack {
   readonly values: number[];
 }
 
-/**
- * Finds the value of a controller at a time.
- *
- * @param track The changes of the controller.
- * @param time The song time, in seconds.
- * @param fallback The value before the first change.
- * @returns The value of the last change at or before the time.
- */
 function valueAt(track: ControllerTrack | undefined, time: number, fallback: number): number {
   if (!track) {
     return fallback;
@@ -42,13 +34,6 @@ function valueAt(track: ControllerTrack | undefined, time: number, fallback: num
   return low === 0 ? fallback : (track.values[low - 1] ?? fallback);
 }
 
-/**
- * Adds a change to the track of a channel.
- *
- * @param tracks The tracks, by synth channel.
- * @param event The control change.
- * @param value The new value.
- */
 function push(tracks: Map<number, ControllerTrack>, event: SynthEvent, value: number): void {
   let track = tracks.get(event.channel);
   if (!track) {
@@ -60,13 +45,8 @@ function push(tracks: Map<number, ControllerTrack>, event: SynthEvent, value: nu
 }
 
 /**
- * Calculates the loudness of one note: the velocity, multiplied by CC 7 (volume) and CC 11
- * (expression), each as a part of 127 (design 5.3).
- *
- * @param velocity The velocity of the note, 1 to 127.
- * @param volume The value of CC 7 at the note start. 100 by default, as in General MIDI.
- * @param expression The value of CC 11 at the note start. 127 by default.
- * @returns The loudness, from 0 to 1.
+ * Calculates the loudness of one note, from 0 to 1: the velocity, multiplied by CC 7 (volume) and
+ * CC 11 (expression), each as a part of 127 (design 5.3).
  */
 export function loudnessOf(
   velocity: number,
@@ -77,13 +57,8 @@ export function loudnessOf(
 }
 
 /**
- * Calculates the loudness of each player note: the velocity, multiplied by CC 7 (volume) and
- * CC 11 (expression), each as a part of 127 (design 5.3). The players take it stretched to the
- * dynamics of the score ({@link stretchLoudness}), and the conductor takes it raw. The
- * controllers have their values at the start of the note on the synth channel of the note.
- *
- * @param score The score.
- * @returns One value in [0, 1] for each entry of `score.notes`.
+ * Calculates the raw loudness of each entry of `score.notes`, from 0 to 1 (design 5.3). The
+ * players take it stretched ({@link stretchLoudness}), and the conductor takes it raw.
  */
 export function noteLoudness(score: Score): Float32Array {
   const volume = new Map<number, ControllerTrack>();
@@ -129,14 +104,8 @@ const LOUDNESS_RANGE = {
 } as const;
 
 /**
- * Stretches the loudness of the notes of a score to the range of its own dynamics (design 5.3):
- * the 5th percentile becomes 0 and the 95th percentile becomes 1, with the values outside
- * limited to [0, 1]. Thus the gestures follow the dynamics of each score from their smallest to
- * their largest size. A score with nearly one loudness ({@link LOUDNESS_RANGE.minSpread}) keeps
- * its raw values.
- *
- * @param loudness The raw loudness of each note ({@link noteLoudness}).
- * @returns The stretched loudness of each note, in the same order, or `loudness` itself.
+ * Stretches the loudness of the notes of a score to the range of its own dynamics (design 5.3),
+ * or returns `loudness` itself if the spread is below {@link LOUDNESS_RANGE.minSpread}.
  */
 export function stretchLoudness(loudness: Float32Array): Float32Array {
   const r = LOUDNESS_RANGE;
@@ -151,13 +120,8 @@ export function stretchLoudness(loudness: Float32Array): Float32Array {
 }
 
 /**
- * Calculates the size of a gesture: `(0.6 + 0.6 × loudness) × amplitude` (design 5.1, 5.3). A
- * soft note gives a small gesture, and a loud note a large one.
- *
- * @param loudness The loudness of the note or the passage, from 0 to 1: the stretched loudness
- *   of the score ({@link stretchLoudness}) for a player.
- * @param amplitude The seeded amplitude of the player, near 1.
- * @returns The gesture size, 1 for a loudness of 2/3 and an amplitude of 1.
+ * Calculates the size of a gesture (design 5.1, 5.3). `loudness` is from 0 to 1 (the stretched
+ * loudness of the score for a player), and `amplitude` is the seeded amplitude of the player.
  */
 export function gestureSize(loudness: number, amplitude: number): number {
   return (0.6 + 0.6 * clamp01(loudness)) * amplitude;

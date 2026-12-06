@@ -30,7 +30,6 @@ describe('lapPoint', () => {
       expect(point.x).toBeCloseTo(middle.x, 9);
       expect(point.z).toBeCloseTo(middle.z, 9);
       expect(point.y).toBeGreaterThan(middle.y + 0.2 * h);
-      // The point is on the surface of the thigh.
       const gap = signedDistance(posedPart(posed, [`thigh${side}`]), point);
       expect(Math.abs(gap) / h, side).toBeLessThan(1e-6);
     }

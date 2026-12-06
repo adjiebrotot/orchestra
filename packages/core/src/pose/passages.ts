@@ -55,15 +55,6 @@ const ACCENT_MOTION = {
   endSec: 0.9,
 } as const;
 
-/**
- * Gives the size of the accent of each chord of a player (`ACCENT_MOTION`): the loudness above
- * `soft`, times the rise of the loudness above the mean of the context, with at least `gapSec`
- * from one accent to the next.
- *
- * @param starts The start of each chord, sorted.
- * @param loudness The loudness of each chord.
- * @returns The size of the accent of each chord, from 0 to 1.
- */
 function accentSizes(starts: Float64Array, loudness: readonly number[]): Float32Array {
   const { soft, contextSec, rise, gapSec, least } = ACCENT_MOTION;
   const [riseFrom, riseTo] = rise;
@@ -107,14 +98,10 @@ export interface Passages {
   readonly accents: Float32Array;
 }
 
-/** The activity of a player at one time. */
 export interface Activity {
   /** 1 while the player plays, from 0 to 1 at the start and at the end of a passage. */
   weight: number;
-  /**
-   * The loudness of the passages, from 0 to 1: where two passages meet, the loudness of each,
-   * with its envelope as its weight.
-   */
+  /** From 0 to 1. */
   loudness: number;
   /**
    * How busy the player is, from 0 to 1: the weight times a ramp of the note rate
@@ -124,21 +111,13 @@ export interface Activity {
   busy: number;
 }
 
-/**
- * Makes an activity with no passage.
- *
- * @returns The activity.
- */
 export function createActivity(): Activity {
   return { weight: 0, loudness: 0, busy: 0 };
 }
 
 /**
- * Joins the notes of one player into passages.
- *
- * @param notes The notes of the player, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @returns The passages.
+ * Joins the notes of one player into passages. `notes` is sorted by start, and `loudness` is in
+ * the same order.
  */
 export function buildPassages(notes: readonly PlayerNote[], loudness: readonly number[]): Passages {
   const groups = groupChords(notes, loudness);
@@ -168,13 +147,6 @@ export function buildPassages(notes: readonly PlayerNote[], loudness: readonly n
   };
 }
 
-/**
- * Gives the weight of a passage from its start on: 1 until its end, then a fall to 0.
- *
- * @param time The song time.
- * @param end The end of the passage.
- * @returns The weight, from 0 to 1.
- */
 function passageFall(time: number, end: number): number {
   return time <= end ? 1 : smoothstep(1 - (time - end) / PASSAGE_MOTION.fadeSec);
 }
@@ -182,14 +154,6 @@ function passageFall(time: number, end: number): number {
 /** The mix of the passages of the last call of {@link activityAt}. Each call writes it first. */
 const mix = createSpanMix(1);
 
-/**
- * Gives the note rate of a player at a song time: the rate of the chord at or before the time,
- * in a straight line to the rate of the next chord.
- *
- * @param passages The passages of the player.
- * @param time The song time of the note layer.
- * @returns The rate, in notes each second, or 0 with no notes.
- */
 function rateAt(passages: Passages, time: number): number {
   const { onsets, rates } = passages;
   const i = lastAtOrBefore(onsets, time);
@@ -206,11 +170,6 @@ function rateAt(passages: Passages, time: number): number {
  * Gives the activity of a player at a song time (design 5.1). Where a passage fades out and the
  * next one rises, the loudness mixes the two passages by their envelopes ({@link spanMix}), so
  * that the size of the sway has no jump.
- *
- * @param passages The passages of the player.
- * @param time The song time of the note layer.
- * @param out The activity to write. A new activity by default.
- * @returns `out`, with the weight, the loudness, and how busy the player is.
  */
 export function activityAt(
   passages: Passages,
@@ -234,14 +193,10 @@ export function activityAt(
 }
 
 /**
- * Gives the accent of the chords of a player at a song time (design 5.1, 5.3): for each chord, its
- * size times a curve that rises from 0 at the chord start to 1 at `ACCENT_MOTION.peakSec` and
- * falls back to 0 at `endSec`, and the largest of these values. The largest value has no jump.
- * Most chords have no accent ({@link accentSizes}).
- *
- * @param passages The passages of the player.
- * @param time The song time of the note layer.
- * @returns The accent, from 0 to 1.
+ * Gives the accent of the chords of a player at a song time, from 0 to 1 (design 5.1, 5.3): for
+ * each chord, its size times a curve that rises from 0 at the chord start to 1 at
+ * `ACCENT_MOTION.peakSec` and falls back to 0 at `endSec`, and the largest of these values. The
+ * largest value has no jump.
  */
 export function accentAt(passages: Passages, time: number): number {
   const { onsets, accents } = passages;

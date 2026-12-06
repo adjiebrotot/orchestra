@@ -34,16 +34,12 @@ export interface NoteGroup extends Span {
   readonly loudness: number;
   /** The index of the first note of the group in the notes of the player. */
   readonly first: number;
-  /** The number of notes of the group. */
   readonly count: number;
 }
 
 /**
- * Groups the notes of one player that start together (design 5.3, as a chord of 3.8).
- *
- * @param notes The notes of the player, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`. A missing value is 0.
- * @returns The groups, sorted by start. Each note is in one group.
+ * Groups the notes of one player that start together (design 5.3, as a chord of 3.8). `notes` is
+ * sorted by start, and `loudness` is in the same order.
  */
 export function groupChords(
   notes: readonly PlayerNote[],
@@ -76,20 +72,15 @@ export function groupChords(
   return groups;
 }
 
-/** Spans that rests shorter than a gap join into one span. */
 interface JoinedSpan extends Span {
-  /** The index of the first joined span in the input, and the number of joined spans. */
+  /** The index of the first joined span in the input. */
   readonly first: number;
   readonly count: number;
 }
 
 /**
- * Joins spans with rests shorter than a gap: the notes of a passage or of a phrase (design 5.1,
- * 5.3). A rest of at least the gap starts a new span.
- *
- * @param spans The spans, sorted by start.
- * @param gapSec The shortest rest between two joined spans.
- * @returns The joined spans, sorted by start. Each one ends at the latest end of its spans.
+ * Joins sorted spans with rests shorter than `gapSec` (design 5.1, 5.3). A rest of at least
+ * `gapSec` starts a new span.
  */
 export function joinSpans(spans: readonly Span[], gapSec: number): JoinedSpan[] {
   const out: JoinedSpan[] = [];
@@ -104,18 +95,9 @@ export function joinSpans(spans: readonly Span[], gapSec: number): JoinedSpan[] 
   return out;
 }
 
-/**
- * The weight of a span from its start on. A function that does not read the start can omit the
- * last parameter.
- *
- * @param time The song time, at or after the start.
- * @param end The end of the span.
- * @param start The start of the span.
- * @returns The weight, from 0 to 1.
- */
+/** The weight of a span, from 0 to 1, at a song time at or after `start`. */
 type SpanFall = (time: number, end: number, start: number) => number;
 
-/** The span with the largest envelope at one time, and the envelope. */
 interface SpanWeight {
   /** The index of the span, or -1 before the rise of the first span. */
   readonly index: number;
@@ -123,17 +105,6 @@ interface SpanWeight {
   readonly weight: number;
 }
 
-/**
- * Gives the envelope of one span at a time.
- *
- * @param starts The starts of the spans.
- * @param ends The ends of the spans.
- * @param i The index of the span.
- * @param time The song time.
- * @param riseSec The time of the rise before the start.
- * @param fall The weight from the start on.
- * @returns The envelope, or 0 for an index with no span.
- */
 function envelopeOf(
   starts: Float64Array,
   ends: Float64Array,
@@ -151,17 +122,9 @@ function envelopeOf(
 }
 
 /**
- * Gives the envelope of sorted spans at a time: the sway of a passage, or the breath of a phrase
- * (design 5.1, 5.3). Each span rises in `riseSec` before its start, then follows `fall`. The
- * envelope is the larger of the current span and the span before it, so a span that fades out
- * gives way to the rise of the next span with no jump.
- *
- * @param starts The starts of the spans, sorted.
- * @param ends The ends of the spans.
- * @param time The song time.
- * @param riseSec The time of the rise before the start of a span.
- * @param fall The weight of a span from its start on.
- * @returns The span with the larger envelope, and the envelope.
+ * Gives the envelope of sorted spans at a song time (design 5.1, 5.3). Each span rises in `riseSec`
+ * before its start, then follows `fall`. The envelope is the larger of the current span and the
+ * span before it, so a span that fades out gives way to the rise of the next span with no jump.
  */
 export function spanEnvelope(
   starts: Float64Array,
@@ -176,7 +139,6 @@ export function spanEnvelope(
   return current >= previous ? { index: i, weight: current } : { index: i - 1, weight: previous };
 }
 
-/** The envelope of sorted spans at one time, and the values of the spans mixed by it. */
 interface SpanMix {
   /** The envelope, from 0 to 1: the largest envelope of the spans. */
   weight: number;
@@ -187,30 +149,17 @@ interface SpanMix {
   readonly values: Float64Array;
 }
 
-/**
- * Makes a mix of spans with no envelope, for {@link spanMix}.
- *
- * @param count The number of lists of values.
- * @returns The mix.
- */
+/** Makes a mix for {@link spanMix}, with one place for each of `count` lists of values. */
 export function createSpanMix(count: number): SpanMix {
   return { weight: 0, values: new Float64Array(count) };
 }
 
 /**
- * Gives the envelope of sorted spans at a time, as {@link spanEnvelope} does, and mixes the
+ * Gives the envelope of sorted spans at a song time, as {@link spanEnvelope} does, and mixes the
  * values of the spans by their envelopes (design 5.1): `(w0 v0 + w1 v1) / (w0 + w1)`. Where a
  * span fades out and the next span rises, the value thus goes from the one to the other with no
  * jump. The spans must end in the order of their starts, and `fall` must not rise after the end
  * of a span, so that the search back stops at the first span with no envelope.
- *
- * @param starts The starts of the spans, sorted.
- * @param ends The ends of the spans, sorted.
- * @param time The song time.
- * @param riseSec The time of the rise before the start of a span.
- * @param fall The weight of a span from its start on.
- * @param values The lists of values to mix, each with one value for each span.
- * @param out The mix to write, with one place for each list of `values`.
  */
 export function spanMix(
   starts: Float64Array,

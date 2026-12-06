@@ -11,20 +11,10 @@ import type { ArmRig } from './ik.ts';
 export interface LapPlace {
   /** The part of the way from the hip to the knee. */
   readonly along: number;
-  /** The move from the top of the thigh, in head heights. */
+  /** In head heights. */
   readonly offset: Vec3;
 }
 
-/**
- * Finds the height of the top of a leg above a point: the highest crossing of the vertical line
- * through the point with a triangle of the thigh or the knee. For a body, the triangles of
- * the hips and the belly count too.
- *
- * @param model The player model.
- * @param side The side of the leg.
- * @param point The point. Its height does not count.
- * @returns The height, or the height of the point if the line misses the leg.
- */
 function legTop(model: PlayerModel, side: 'L' | 'R', point: Vector3): number {
   // The knee is a ball on the shin bone. The skin of a body blends the thighs into the
   // hips and the belly, so its lap is the top of the hips, the spine, and the legs (design 4.4).
@@ -42,7 +32,6 @@ function legTop(model: PlayerModel, side: 'L' | 'R', point: Vector3): number {
     if (!onLeg(v)) {
       continue;
     }
-    // The barycentric weights of the point in the triangle, seen from above.
     const [ax, az, bx, bz, cx, cz] = [
       corner(v, 0),
       corner(v, 2),
@@ -65,15 +54,7 @@ function legTop(model: PlayerModel, side: 'L' | 'R', point: Vector3): number {
   return top;
 }
 
-/**
- * Finds a place on the top of a thigh of a seated player: a point of the way from the hip to the
- * knee, on the top of the leg, then a move in head heights.
- *
- * @param model The player model.
- * @param side The side of the thigh.
- * @param lap The place.
- * @returns The point, in the model axes.
- */
+/** Finds a place on the top of a thigh, in the model axes. */
 export function lapPoint(model: PlayerModel, side: 'L' | 'R', lap: LapPlace): Vec3 {
   const h = model.body.headHeight;
   const hip = new Vector3(...(model.skeleton.positions[boneIndex(`thigh${side}`)] ?? [0, 0, 0]));
@@ -103,13 +84,7 @@ interface LapHandPlace {
 
 /**
  * Finds the `hand` bone of a paw that rests on a thigh: the middle of the palm is at the lap place
- * ({@link lapPoint}), the palm faces the side of the rest hand, and the fingers point in the plane
- * of the palm.
- *
- * @param model The player model.
- * @param arm The arm of the paw. The paw rests on the thigh of the same side.
- * @param rest The place of the palm, the side of the palm, and the direction of the fingers.
- * @returns The place and the world rotation of the `hand` bone.
+ * ({@link lapPoint}).
  */
 export function lapHand(model: PlayerModel, arm: ArmRig, rest: LapHand): LapHandPlace {
   // The bind palm faces the body: +x on the left and -x on the right. The fingers point down.

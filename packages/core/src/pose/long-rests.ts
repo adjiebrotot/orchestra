@@ -5,7 +5,6 @@ import type { MotionFamily } from './family.ts';
 import { easeMove } from './rest.ts';
 import type { RestMotion } from './rest.ts';
 
-/** The rules of the long rests ({@link LONG_REST}). */
 interface LongRestRules {
   /**
    * A rest of at least this length, in song seconds, lowers the instruments of a family. A family
@@ -37,22 +36,13 @@ export const LONG_REST: LongRestRules = {
 };
 
 /**
- * Finds the long rests of one player (design 5.2): each gap of at least `minSec` from the end of
- * all earlier notes to the next note. The time before the first note and after the last note count
- * as rests. The lowering starts after {@link LONG_REST.holdSec} and the seeded delay of the
- * lowering of the player, so that a seat lowers in a ripple. The lift starts so that the principal
- * of a seat lifts first and each lift ends at least one beat before the entry.
+ * Finds the long rests of one player (design 5.2). `notes` and `beats` are sorted, and an `endSec`
+ * of `Infinity` gives no rest at the end.
  *
- * @param notes The notes of the player, sorted by start.
- * @param beats The times of the conducted beats, sorted.
- * @param endSec The song end. A rest after the last note that ends there lowers the instrument
- *   for good. `Infinity` gives no rest at the end.
- * @param minSec The shortest rest that lowers the instrument, in song seconds.
- * @param motion The seeded rest motion of the player (design 5.2).
- * @returns Four times for each rest: the start and the end of the lowering, and the start and the
- *   end of the lift. A rest at the song start has a lowering at `-Infinity`, and a rest at the song
- *   end a lift at `Infinity`. A player with no notes has no rests, so that a pose sheet with no
- *   notes keeps the playing pose.
+ * Returns four times for each rest: the start and the end of the lowering, and the start and the
+ * end of the lift. A rest at the song start has a lowering at `-Infinity`, and a rest at the song
+ * end a lift at `Infinity`. A player with no notes has no rests, so that a pose sheet with no
+ * notes keeps the playing pose.
  */
 export function findLongRests(
   notes: readonly PlayerNote[],
@@ -98,14 +88,7 @@ export function findLongRests(
 
 /**
  * Gives the height of the instruments of a player from its long rests at a song time (design
- * 5.2): 0 in the rest pose of a long rest, and 1 in a passage. The moves ease with the seeded skew
- * of the lift and of the lowering of the player. The height is a function of the song time only,
- * so a seek gives the same pose.
- *
- * @param rests The long rests of the player ({@link findLongRests}).
- * @param motion The seeded rest motion of the player.
- * @param time The song time of the note layer of the player.
- * @returns The height, from 0 to 1.
+ * 5.2): 0 in the rest pose of a long rest, and 1 in a passage.
  */
 export function longRestHeight(rests: Float64Array, motion: RestMotion, time: number): number {
   for (let k = 0; k + 3 < rests.length; k += 4) {

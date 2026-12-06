@@ -7,16 +7,12 @@ import type { PlayerNote } from '../score/types.ts';
 import { noteLoudness } from './loudness.ts';
 import { groupChords, joinSpans, spanEnvelope } from './note-groups.ts';
 
-/** The notes of one player, with their loudness. */
 interface PlayerNotes {
   readonly notes: readonly PlayerNote[];
   readonly loudness: readonly number[];
 }
 
-/**
- * Builds the notes and the loudness of one violin player. At 125 BPM and 480 ticks for each
- * quarter note, one tick is 1 ms.
- */
+/** At 125 BPM and 480 ticks for each quarter note, one tick is 1 ms. */
 function notesOf(...events: (readonly SmfEvent[])[]): PlayerNotes {
   const score = scoreOf(
     { tracks: [track([tempo(0, 125), programChange(0, 0, 40)], ...events)] },

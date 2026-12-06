@@ -24,13 +24,11 @@ const QUARTET = sceneOf(stringQuartetFile());
 const DUO = sceneOf(violinPianoDuoFile());
 const SOLO = sceneOf(pianoSoloFile());
 
-/** Gives the instrument and the seat of the leader of a scene, or `null`. */
 function leaderName(scene: TestScene): string | null {
   const place = scene.plan.leader === null ? null : scene.layout.players[scene.plan.leader];
   return place ? `${place.cast.instrument} ${place.cast.seatIndex}` : null;
 }
 
-/** Gives the model of a player of a scene. */
 function modelOf(scene: TestScene, index: number) {
   const place = scene.layout.players[index];
   if (!place) {
@@ -40,7 +38,6 @@ function modelOf(scene: TestScene, index: number) {
   return { place, model: scene.models.get(species, instrument, kettles, support) };
 }
 
-/** A transport that played from the song start at the wall time 0. */
 const FROM_START: Transport = {
   playing: true,
   changedAtWall: 0,
@@ -53,14 +50,8 @@ const FROM_START: Transport = {
 };
 
 /**
- * Gives the turn of a bone of the leader from its turn with no nod: the pose of the same plan with
- * no leader.
- *
- * @param scene The scene.
- * @param bone The bone.
- * @param songTime The song time. The wall time runs from the play at the start of the count-in.
- * @param transport The transport.
- * @returns The angle of the turn, in radians, with the sign of a turn around x.
+ * Gives the turn of a bone of the leader from its turn with no nod, in radians, with the sign of a
+ * turn around x.
  */
 function nodTurn(
   scene: TestScene,
@@ -142,7 +133,6 @@ describe('a chamber group in the pose (design 4.2, 5.4)', () => {
     expect(nodTurn(QUARTET, 'spine', -count.beatSec / 2)).toBeGreaterThan(0.6 * LEADER_NOD.breath);
     // A violinist holds the violin under the chin, so its head does not nod.
     expect(nodTurn(QUARTET, 'head', 0)).toBeCloseTo(0, 9);
-    // No nod in the ready pause before the preparatory beat, and none after the settle.
     expect(nodTurn(QUARTET, 'spine', -count.beatSec - 0.3)).toBeCloseTo(0, 9);
     expect(nodTurn(QUARTET, 'spine', LEADER_NOD.settleSec + 0.1)).toBeCloseTo(0, 9);
   });

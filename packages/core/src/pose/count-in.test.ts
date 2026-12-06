@@ -14,7 +14,6 @@ import {
   readyAt,
 } from './count-in.ts';
 
-/** Gives the times of the conducted beats of a test file, as `PosePlan.beats` holds them. */
 function beatsOf(file: SmfFile): Float64Array {
   return Float64Array.from(scoreOf(file).beats, (beat) => beat.timeSec);
 }
@@ -27,7 +26,6 @@ const IN_ONE: SmfFile = {
   tracks: [[tempo(0, 192), timeSignature(0, 2, 4)], track([], note(0, 0, 60, 8 * 960))],
 };
 
-/** Two bars of 4/4 at 120 BPM, then two bars at 60 BPM. */
 const SLOWER: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4), tempo(2 * 1920, 60)],
@@ -61,7 +59,6 @@ describe('countInAt (design 5.2, 5.4)', () => {
 
   it('limits the preparatory beat to 0.9 s, as a slow beat in two (audit 2, N11)', () => {
     expect(COUNT_IN.maxBeatSec).toBe(0.9);
-    // From the song start at 60 BPM, the count-in is 1.2 s + 0.9 s.
     const slow = beatsOf({
       tracks: [[tempo(0, 60), timeSignature(0, 4, 4)], track([], note(0, 0, 60, 4 * 1920))],
     });
@@ -91,7 +88,6 @@ describe('noteLayerTime (design 5.2)', () => {
     expect(noteLayerTime(count, 0.8)).toBe(1.2);
     expect(noteLayerTime(count, 1.19)).toBe(1.2);
     expect(noteLayerTime(count, 1.25)).toBe(1.25);
-    // Outside the count-in, for example after a seek, the song time runs.
     expect(inCountIn(count, 0.6)).toBe(false);
     expect(noteLayerTime(count, 0.6)).toBe(0.6);
   });

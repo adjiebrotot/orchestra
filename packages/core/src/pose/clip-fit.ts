@@ -14,15 +14,13 @@ import { armRig, solveTwoBone } from './ik.ts';
 
 /**
  * The angles of the line from the shoulder to the wrist of a source arm from straight down, in
- * radians, over which the hanging arm rule of a clip fades out (design 4.4). Up to `full`, the
- * arm moves from the rest arm of the body. From `none` on, it takes the plain retarget. Reason:
- * the arms of the walk of the test clips swing to 23° from straight down, so a walk stays in the
- * full rule with a margin. A clap reaches forward at 79° or more, and a T-pose holds 90°, so these
- * keep the plain retarget.
+ * radians, over which the hanging arm rule fades out (design 4.4). The arms of the walk of the
+ * test clips swing to 23° from straight down, so a walk stays in the full rule with a margin. A
+ * clap reaches forward at 79° or more, and a T-pose holds 90°, so these keep the plain retarget.
  */
 const HANG_FADE = { full: 30 * MathUtils.DEG2RAD, none: 60 * MathUtils.DEG2RAD } as const;
 
-/** The rest arm of one side of a body: the world turns of its bones from the bind pose. */
+/** The world turns of the bones of one arm from the bind pose. */
 export interface RestArm {
   readonly upper: Quat;
   readonly forearm: Quat;
@@ -30,21 +28,15 @@ export interface RestArm {
 }
 
 /**
- * The angles of the arm of {@link restArm}: a straight arm with no forward swing. Thus the rule
- * takes only the side angle of the rest arm (5.2), and the source gives the swing and the elbow
- * bend. Reason: the forward swing and the elbow bend of the concert rest arm, added to the bend of
- * the source, held the forearms straight forward.
+ * The rule takes only the side angle of the rest arm (design 5.2), and the source gives the swing
+ * and the elbow bend. The forward swing and the elbow bend of the concert rest arm, added to the
+ * bend of the source, held the forearms straight forward.
  */
 const SIDE_HANG = { forward: 0, bend: 0 } as const;
 
 /**
- * Gives the side arm of a standing body: the arm of `hangingArm()` with no forward swing and no
- * elbow bend (`SIDE_HANG`), out to the side by the smallest angle at which it clears the torso and
- * the legs (design 5.2).
- *
- * @param model The player model.
- * @param side The side of the body.
- * @returns The world turns of the upper arm, the forearm, and the hand.
+ * Gives the side arm of a standing body, out to the side by the smallest angle at which it clears
+ * the torso and the legs (design 5.2).
  */
 export function restArm(model: PlayerModel, side: 'L' | 'R'): RestArm {
   const arm = armRig(model, side);
@@ -67,18 +59,13 @@ export function restArm(model: PlayerModel, side: 'L' | 'R'): RestArm {
   return { upper: toQuat(upperTurn), forearm: toQuat(lowerTurn), hand: hang.hand };
 }
 
-/** The unit down direction. */
 const DOWN = new Vector3(0, -1, 0);
 
 const reach = new Vector3();
 
 /**
- * Gives the share of the hanging arm rule for a source arm: 1 for an arm that hangs, 0 for an arm
- * that rises past {@link HANG_FADE}, with a smooth step between.
- *
- * @param shoulder The source shoulder joint, in the model axes.
- * @param wrist The source wrist, in the model axes.
- * @returns The share, from 0 to 1.
+ * Gives the share of the hanging arm rule, from 0 to 1, for a source shoulder and wrist in the
+ * model axes.
  */
 export function hangShare(shoulder: Vector3, wrist: Vector3): number {
   const angle = reach.subVectors(wrist, shoulder).angleTo(DOWN);
@@ -87,41 +74,25 @@ export function hangShare(shoulder: Vector3, wrist: Vector3): number {
 
 /**
  * The distances of a source wrist from the middle plane of the chest, in head heights of the
- * source, over which the meeting paw rule of a clip fades out (design 4.4). Up to `full`, the
- * wrist of the player keeps the distance of the source wrist in `H`, so the paws of a clap meet.
- * From `none` on, the arm keeps its plain turns. Reason: the wrists of the closed clap of the test
- * clip lie 0.17 H from the middle, its open clap 1.2 H, and a hanging arm 0.9 H or more.
+ * source, over which the meeting paw rule fades out (design 4.4). The wrists of the closed clap of
+ * the test clip lie 0.17 H from the middle, its open clap 1.2 H, and a hanging arm 0.9 H or more.
  */
 const MEET_FADE = { full: 0.4, none: 0.8 } as const;
 
-/**
- * Gives the share of the meeting paw rule for a source wrist: 1 near the middle plane of the
- * chest, 0 past {@link MEET_FADE}, with a smooth step between.
- *
- * @param distance The distance of the source wrist from the middle plane, in head heights.
- * @returns The share, from 0 to 1.
- */
+/** Gives the share of the meeting paw rule, from 0 to 1. `distance` is in head heights. */
 export function meetShare(distance: number): number {
   return 1 - MathUtils.smoothstep(Math.abs(distance), MEET_FADE.full, MEET_FADE.none);
 }
 
 /**
  * The distances of a source wrist in front of the chest, in head heights of the source, over which
- * the clearance rule starts to lift an arm in place of a free turn (design 4.4). Reason: the
- * wrists of the clap of the test clip lie about 2 H in front of the chest, open or closed, and a
- * hanging or walking arm 0.7 H or less. A lift about the side axis of the chest keeps the
- * distance of the wrist from the middle plane, so the paws of a clap meet in front of the body,
- * above a round belly.
+ * the clearance rule starts to lift an arm in place of a free turn (design 4.4). The wrists of the
+ * clap of the test clip lie about 2 H in front of the chest, open or closed, and a hanging or
+ * walking arm 0.7 H or less.
  */
 const FRONT_FADE = { none: 1, full: 1.5 } as const;
 
-/**
- * Gives the share of the lift of the clearance rule for a source wrist: 0 near the chest, 1 past
- * {@link FRONT_FADE}, with a smooth step between.
- *
- * @param distance The distance of the source wrist in front of the chest, in head heights.
- * @returns The share, from 0 to 1.
- */
+/** Gives the share of the lift of the clearance rule, from 0 to 1. `distance` is in head heights. */
 export function frontShare(distance: number): number {
   return MathUtils.smoothstep(distance, FRONT_FADE.none, FRONT_FADE.full);
 }
@@ -141,42 +112,31 @@ const ARM_POINTS = 32;
  */
 const CLEAR_GAP = 0.005;
 
-/** The largest number of turns of one arm in one frame. */
 const CLEAR_STEPS = 12;
 
-/** The largest turn of one step, in radians. */
 const CLEAR_TURN = 20 * MathUtils.DEG2RAD;
 
 /**
- * The largest lift of the arms of a clap above a round belly, in radians ({@link liftArms}). A
- * clap of the test clip reaches forward at 79° from straight down, so the paws stay below the top
- * of the head. Past it, the arms turn out to the side, and the paws part.
+ * The largest lift of the arms of a clap above a round belly ({@link liftArms}). A clap of the
+ * test clip reaches forward at 79° from straight down, so the paws stay below the top of the head.
+ * Past it, the arms turn out to the side, and the paws part.
  */
 const LIFT_LIMIT = 60 * MathUtils.DEG2RAD;
 
-/** A test point of an arm: a corner of an arm bone in the bind pose. */
+/** A corner of an arm bone in the bind pose. */
 interface ArmPoint {
   readonly bone: number;
   readonly point: Vec3;
 }
 
-/** The body parts and the arm points of the clearance rule of a clip, one time for each body. */
 export interface ClipBody {
   readonly parts: readonly BodyPart[];
   readonly armL: readonly ArmPoint[];
   readonly armR: readonly ArmPoint[];
-  /** The head height `H`, in meters. */
+  /** In meters. */
   readonly headHeight: number;
 }
 
-/**
- * Picks the test points of one arm: the corners of the upper arm past {@link ROOT_SHARE} of its
- * length, of the forearm, of the hand, and of the fingers, at most {@link ARM_POINTS} of each bone.
- *
- * @param model The player model.
- * @param side The side.
- * @returns The points.
- */
 function armPoints(model: PlayerModel, side: 'L' | 'R'): ArmPoint[] {
   const shoulder = model.skeleton.positions[boneIndex(`upperArm${side}`)] ?? [0, 0, 0];
   const elbow = model.skeleton.positions[boneIndex(`forearm${side}`)] ?? [0, 0, 0];
@@ -208,12 +168,7 @@ function armPoints(model: PlayerModel, side: 'L' | 'R'): ArmPoint[] {
   return out;
 }
 
-/**
- * Makes the body of the clearance rule of a clip (design 4.4), one time for each body.
- *
- * @param model The player model.
- * @returns The body parts and the arm points.
- */
+/** Makes the body of the clearance rule of a clip (design 4.4), one time for each body. */
 export function clipBody(model: PlayerModel): ClipBody {
   const h = model.body.headHeight;
   return {
@@ -224,11 +179,9 @@ export function clipBody(model: PlayerModel): ClipBody {
   };
 }
 
-/** The deepest point of an arm in the body. */
 interface Contact {
-  /** The depth, in meters. Negative when the arm is clear. */
+  /** In meters. Negative when the arm is clear. */
   depth: number;
-  /** The posed point of the arm. */
   readonly point: Vector3;
   /** The unit direction out of the body, in the model axes. */
   readonly normal: Vector3;
@@ -240,14 +193,8 @@ const center = new Vector3();
 const inverse = new Quaternion();
 
 /**
- * Gives the depth of a posed point in one body part, and the direction out of the part.
- *
- * @param part The part.
- * @param frame The posed frame of its bone.
- * @param bind The bind position of its bone.
- * @param point The posed point.
- * @param normal The vector to write with the direction out, in the model axes.
- * @returns The depth, in meters, or `-Infinity` when the point is above or below the part.
+ * Gives the depth of a posed point in one body part, in meters, or `-Infinity` when the point is
+ * above or below the part. Writes `normal` with the direction out of the part, in the model axes.
  */
 function partDepth(
   part: BodyPart,
@@ -268,16 +215,6 @@ function partDepth(
 
 const normal = new Vector3();
 
-/**
- * Finds the deepest point of an arm in the body.
- *
- * @param body The body.
- * @param points The points of the arm.
- * @param skeleton The skeleton.
- * @param frames The posed frames.
- * @param out The contact to write.
- * @returns `out`.
- */
 function deepest(
   body: ClipBody,
   points: readonly ArmPoint[],
@@ -313,15 +250,13 @@ function deepest(
   return out;
 }
 
-/** The rule of the meeting paws of each side. */
 export interface PawMeets {
   readonly L: PawMeet;
   readonly R: PawMeet;
 }
 
-/** The share and the wanted distance of a paw from the middle plane of the chest, for one side. */
 interface PawMeet {
-  /** The share of the rule, from {@link meetShare}. */
+  /** The share from {@link meetShare}. */
   share: number;
   /** The wanted signed distance of the wrist from the middle plane, in meters, along +x of the chest. */
   distance: number;
@@ -340,16 +275,10 @@ const from = new Vector3();
 const to = new Vector3();
 
 /**
- * Moves each wrist of a pose to its wanted distance from the middle plane of the chest, by the
- * share of the meeting paw rule (design 4.4): the two-bone solution with the elbow on the side of
- * its pose, blended with the pose by the share. Each arm bone turns by the smallest swing, so the
- * roll of the arm stays, and the hand keeps its world turn. Thus two paws that touch in the source
- * touch on a body with wider shoulders or shorter arms.
- *
- * @param skeleton The skeleton.
- * @param rotations The rotations of the pose, relative to the parents. The tool writes the arms.
- * @param frames The frames to write, one for each bone.
- * @param meet The rule of each side.
+ * Moves each wrist of a pose to its wanted distance from the middle plane of the chest by the
+ * meeting paw rule (design 4.4). Each arm bone turns by the smallest swing, so the roll of the arm
+ * stays, and the hand keeps its world turn. Writes the arm rotations in `rotations`, relative to
+ * the parents.
  */
 export function meetPaws(
   skeleton: Skeleton,
@@ -435,15 +364,7 @@ const turn = new Quaternion();
 const world = new Quaternion();
 const gradient = new Vector3();
 
-/**
- * Turns the upper arm of one side about the shoulder joint, in the model axes.
- *
- * @param skeleton The skeleton.
- * @param rotations The rotations of the pose, relative to the parents.
- * @param frames The posed frames of the pose.
- * @param upper The index of the upper arm.
- * @param by The turn.
- */
+/** Turns the upper arm of one side about the shoulder joint, in the model axes. */
 function turnUpper(
   skeleton: Skeleton,
   rotations: Float32Array,
@@ -464,18 +385,9 @@ function turnUpper(
 }
 
 /**
- * Lifts the arms of a pose that reach in front of the chest ({@link frontShare}) out of the body
- * (design 4.4): both arms turn by the same angle about the side axis of the chest, at most
- * {@link LIFT_LIMIT}, until both are clear. A turn about the side axis keeps the distance of each
- * wrist from the middle plane, and the same angle keeps the paws at one height, so the paws of a
- * clap meet above a round belly.
- *
- * @param body The body.
- * @param skeleton The skeleton.
- * @param rotations The rotations of the pose, relative to the parents. The tool writes the upper
- *   arms.
- * @param frames The frames to write, one for each bone.
- * @param sides The sides that reach in front of the chest.
+ * Lifts the arms of a pose that reach in front of the chest out of the body (design 4.4). A turn
+ * about the side axis of the chest keeps the distance of each wrist from the middle plane, and the
+ * same angle keeps the paws at one height, so the paws of a clap meet above a round belly.
  */
 function liftArms(
   body: ClipBody,
@@ -516,20 +428,9 @@ function liftArms(
 }
 
 /**
- * Turns each arm of a pose out of the body (design 4.4). First the arms that reach in front of
- * the chest lift ({@link liftArms}). Then, while a point of an arm still lies in a part of the
- * body, its upper arm turns about the shoulder joint by the smallest turn that moves that point
- * out by its depth and {@link CLEAR_GAP}, at most {@link CLEAR_STEPS} times. The forearm and the
- * paw keep their turns from the upper arm, so the motion of a clip keeps its form: a wave still
- * waves beside the head.
- *
- * @param body The body.
- * @param skeleton The skeleton.
- * @param rotations The rotations of the pose, relative to the parents. The tool writes the upper
- *   arms.
- * @param frames The frames to write, one for each bone.
- * @param front The share of the lift of each side ({@link frontShare}).
- * @returns The largest depth of an arm that remains, in meters.
+ * Turns each arm of a pose out of the body (design 4.4). The forearm and the paw keep their turns
+ * from the upper arm, so the motion of a clip keeps its form: a wave still waves beside the head.
+ * Returns the largest depth of an arm that remains, in meters.
  */
 export function clearArms(
   body: ClipBody,
@@ -571,12 +472,6 @@ export function clearArms(
   return remains;
 }
 
-/**
- * Makes the frames for {@link clearArms}.
- *
- * @param skeleton The skeleton.
- * @returns One frame for each bone.
- */
 export function clearFrames(skeleton: Skeleton): Frame[] {
   return skeleton.parents.map(() => createFrame());
 }

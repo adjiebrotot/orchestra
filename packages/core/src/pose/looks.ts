@@ -40,9 +40,6 @@ const LOOK_OVERSHOOT = {
 /**
  * Eases a turn of the head past its end (design 5.1): 0 at the start, about 1.1 at 0.68 of the
  * time, and 1 at the end. The turn starts and ends with no speed.
- *
- * @param x The linear progress. Below 0 it gives 0, and above 1 it gives 1.
- * @returns The eased progress.
  */
 export function overshoot(x: number): number {
   const o = LOOK_OVERSHOOT;
@@ -52,17 +49,13 @@ export function overshoot(x: number): number {
 
 /** The blink at the start of a look (design 5.1). A real blink closes fast and opens slower. */
 export const LOOK_BLINK = {
-  /** The time from open eyes to closed eyes: 2 frames at 60 fps. */
   closeSec: 2 / 60,
-  /** The time from closed eyes to open eyes: 4.5 frames at 60 fps. */
   openSec: 4.5 / 60,
 } as const;
 
 /**
- * Gives the closure of the eyes in a blink at the start of a look (design 5.1).
- *
- * @param dt The time since the start of the look, in seconds.
- * @returns 0 for open eyes, 1 for closed eyes.
+ * Gives the closure of the eyes in a blink at the start of a look (design 5.1): 0 for open eyes,
+ * 1 for closed eyes, with `dt` in seconds.
  */
 export function lookBlink(dt: number): number {
   const b = LOOK_BLINK;
@@ -72,24 +65,15 @@ export function lookBlink(dt: number): number {
   return dt < b.closeSec ? dt / b.closeSec : 1 - (dt - b.closeSec) / b.openSec;
 }
 
-/** The planned look of a player at one song time. */
 export interface PlannedLook {
   /** The weight of the look, from about -0.1 to about 1.1 with the pass over the end. */
   weight: number;
-  /** The closure of the eyes in the blink at the start of the look. */
   blink: number;
 }
 
 /**
- * Plans the looks of one player (design 5.1): a look before each entry after a rest of at least
- * {@link LOOK_PLAN.restSec}, and the extra looks of the score, such as the cues of the conductor
- * and the final chord. Looks that overlap or nearly touch join into one.
- *
- * @param notes The notes of the player, sorted by start.
- * @param beats The times of the conducted beats, sorted.
- * @param extra The other looks, two song times each: the head comes onto the target at the first
- *   and leaves it at the second.
- * @returns Two song times for each look, sorted: the head is on the target between them.
+ * Plans the looks of one player (design 5.1). `notes` and `beats` are sorted. Returns two song
+ * times for each look, sorted: the head is on the target between them, as in `extra`.
  */
 export function planLooks(
   notes: readonly PlayerNote[],
@@ -120,21 +104,11 @@ export function planLooks(
   return Float64Array.from(joined);
 }
 
-/**
- * Gives the planned look of a player at a song time (design 5.1). The head turns to the target in
- * {@link LOOK_PLAN.turnSec} before the look, and back after it, each time a little past its end
- * ({@link overshoot}). A blink starts
- * with the turn to the target.
- *
- * @param looks The looks of the player ({@link planLooks}).
- * @param time The song time of the note layer of the player.
- * @param out The state to write.
- */
+/** Gives the planned look of a player at a song time (design 5.1). */
 export function plannedLookAt(looks: Float64Array, time: number, out: PlannedLook): void {
   const turn = LOOK_PLAN.turnSec;
   out.weight = 0;
   out.blink = 0;
-  // The look with the last start at or before the end of its turn back.
   const starts = looks.length;
   if (starts === 0) {
     return;

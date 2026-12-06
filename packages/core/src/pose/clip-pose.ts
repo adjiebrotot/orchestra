@@ -5,15 +5,10 @@ import { BIND_ROTATIONS } from './frames.ts';
 import type { WritablePose } from './pose-at.ts';
 import type { PlayerClip } from './retarget.ts';
 
-/** The two frames of a blend. Each call writes them before it reads them. */
+/** Each call writes them before it reads them. */
 const frameA = new Quaternion();
 const frameB = new Quaternion();
 
-/**
- * Makes a pose for {@link clipPoseAt} to write.
- *
- * @returns A pose in the bind pose.
- */
 export function createClipPose(): WritablePose {
   return {
     rotations: BIND_ROTATIONS.slice(),
@@ -32,28 +27,12 @@ export function createClipPose(): WritablePose {
   };
 }
 
-/**
- * Gives the duration of a clip.
- *
- * @param clip The clip.
- * @returns The time of its last frame, in seconds.
- */
+/** In seconds. */
 export function clipDuration(clip: PlayerClip): number {
   return (clip.frames - 1) / clip.rate;
 }
 
-/**
- * Calculates the pose of a player at a time of a clip (design 4.4, 5.1): a spherical blend of the
- * rotations and a linear blend of the root offset of the two frames around the time. The pose
- * depends only on the clip and the time, so a seek or a pause needs no state. A time before the
- * start or after the end gives the first or the last frame. The eyes stay open, and the
- * instrument and the slide stay at their bind places.
- *
- * @param clip The clip on the player.
- * @param time The time in the clip, in seconds.
- * @param out The pose to write, from {@link createClipPose}.
- * @returns `out`.
- */
+/** Calculates the pose of a player at `time`, in seconds, of a clip (design 4.4, 5.1). */
 export function clipPoseAt(clip: PlayerClip, time: number, out: WritablePose): WritablePose {
   const at = Math.min(Math.max(time * clip.rate, 0), clip.frames - 1);
   const a = Math.floor(at);

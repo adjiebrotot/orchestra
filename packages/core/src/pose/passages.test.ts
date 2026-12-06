@@ -7,7 +7,7 @@ import { noteLoudness } from './loudness.ts';
 import { PASSAGE_MOTION, activityAt, buildPassages } from './passages.ts';
 import type { Passages } from './passages.ts';
 
-/** Builds the passages of a one-channel flute file at 120 BPM (a quarter is 0.5 s). */
+/** At 120 BPM, a quarter is 0.5 s. */
 function passagesOf(...events: (readonly SmfEvent[])[]): Passages {
   const score = scoreOf({ tracks: [track([tempo(0, 120), programChange(0, 0, 73)], ...events)] });
   return buildPassages(score.notes, [...noteLoudness(score)]);

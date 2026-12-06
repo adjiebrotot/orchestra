@@ -39,7 +39,6 @@ describe('noteLoudness (design 5.3)', () => {
     const loudness = noteLoudness(score);
     const pitches = score.notes.map((n) => n.pitch);
     expect(pitches).toEqual([60, 62, 64, 65]);
-    // Before any control change, CC 7 is 100 and CC 11 is 127.
     expect(loudness[0]).toBeCloseTo((100 / 127) * (100 / 127), 6);
     expect(loudness[1]).toBeCloseTo((100 / 127) * (64 / 127), 6);
     expect(loudness[2]).toBeCloseTo((64 / 127) * (32 / 127), 6);
