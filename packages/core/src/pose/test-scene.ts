@@ -51,7 +51,7 @@ export function sceneOf(
  * own. The places of the layout stay, and the sweeps find the seats of a role by the species of
  * the seat ({@link seatSpecies}).
  */
-export function recastScene(scene: TestScene, recast: Recast, seed = 1): TestScene {
+function recastScene(scene: TestScene, recast: Recast, seed = 1): TestScene {
   const changed = (index: number): boolean => {
     const cast = scene.layout.players[index]?.cast;
     return (

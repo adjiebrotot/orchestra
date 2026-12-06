@@ -101,7 +101,7 @@ export interface MalletSet {
 export type DampRule = ChestDamp | PalmDamp | EdgeDamp | FingersDamp;
 
 /** The damp of the hand cymbals against the chest. */
-export interface ChestDamp {
+interface ChestDamp {
   readonly kind: 'chest';
   readonly restSec: number;
   /** The longest contact, in seconds. */
@@ -113,7 +113,7 @@ export interface ChestDamp {
 }
 
 /** The damp of the suspended cymbal: the paw that did not strike grips the near rim. */
-export interface EdgeDamp {
+interface EdgeDamp {
   readonly kind: 'edge';
   readonly restSec: number;
   /** The longest contact, in seconds. */
@@ -143,7 +143,7 @@ export interface EdgeDamp {
  * (`docs/reference/percussion-technique.md` 4). The muffle and the lean do not follow the lift, so
  * a pause in a muffle keeps the paw on the head.
  */
-export interface FingersDamp {
+interface FingersDamp {
   readonly kind: 'fingers';
   readonly restSec: number;
   /** The longest contact, in seconds. */
@@ -175,7 +175,7 @@ export interface FingersDamp {
 }
 
 /** The damp of the free paw on the far head of the bass drum. */
-export interface PalmDamp {
+interface PalmDamp {
   readonly kind: 'palm';
   readonly restSec: number;
   /** The longest contact, in seconds. */

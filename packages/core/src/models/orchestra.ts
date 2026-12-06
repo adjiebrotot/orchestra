@@ -5,7 +5,7 @@ import type { Orchestra, Part } from '../seating/types.ts';
 const HARPSICHORD_PROGRAM = 6;
 
 /** Design 4.2. */
-export function isContinuo(seat: Seat): boolean {
+function isContinuo(seat: Seat): boolean {
   return (
     seat.section === 'piano' &&
     seat.programs.length > 0 &&

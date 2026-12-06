@@ -31,7 +31,7 @@ export interface ShotSize {
  * around it. A fit to the subject alone put one animal across most of the frame height, and the
  * shot looked cramped.
  */
-export const GROUP_DISTANCE = 6;
+const GROUP_DISTANCE = 6;
 
 /**
  * The shot sizes of the close shots (design 5.6, `docs/reference/camera-technique.md`). The frame

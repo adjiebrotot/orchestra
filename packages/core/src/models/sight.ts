@@ -465,7 +465,7 @@ export function hidersOf(
 }
 
 /** Audience camera positions as multiples of the stage side from the podium center (design 4.5). */
-export const AUDIENCE = {
+const AUDIENCE = {
   cameras: [
     [0, 0.36, 1.3],
     [0, 0.6, 1.25],

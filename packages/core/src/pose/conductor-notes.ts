@@ -91,7 +91,7 @@ const LOOP_PEAK = (1 / 9) * (16 / 81);
  * The size of the beat by the tempo and by the density of the notes (design 5.4,
  * `conductor-technique.md`, section 1).
  */
-export const BATON_SIZE = {
+const BATON_SIZE = {
   /** A conducted beat of this length or longer keeps its full size, in seconds. */
   slowBeatSec: 0.75,
   /**

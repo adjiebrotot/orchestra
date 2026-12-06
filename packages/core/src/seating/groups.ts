@@ -9,7 +9,7 @@ export const DESK_GROUPS = ['first-violin', 'second-violin', 'viola', 'cello'] a
  * The rows behind the desk rows of the strings, from the front and from left to right (design 4.5,
  * American seating).
  */
-export const BACK_ROWS: readonly (readonly SeatGroup[])[] = [
+const BACK_ROWS: readonly (readonly SeatGroup[])[] = [
   ['piano', 'continuo', 'harp', 'flute', 'oboe'],
   ['horn', 'clarinet', 'bassoon', 'trumpet'],
   ['percussion', 'contrabass', 'timpani', 'trombone', 'tuba'],

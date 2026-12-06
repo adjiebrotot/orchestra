@@ -174,7 +174,7 @@ export function limitRate(
  * Keeps the mirror of the beat to short bursts in place (design 5.4, `conductor-technique.md`,
  * section 2). Run {@link limitRate} after it, so that each burst rises and falls over time.
  */
-export function mirrorBursts(beats: Float64Array, weights: Float32Array): Float32Array {
+function mirrorBursts(beats: Float64Array, weights: Float32Array): Float32Array {
   const r = LEFT_HAND_RULES;
   let start: number | null = null;
   let restUntil = -Infinity;

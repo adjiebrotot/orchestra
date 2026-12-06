@@ -169,13 +169,13 @@ export function lampFootprint(
 }
 
 /** In stage sides (design 5.6); keeps the shot planner clear of the lamp cones. */
-export const BEAM_HEIGHT_IN_SIDES = 1.2;
+const BEAM_HEIGHT_IN_SIDES = 1.2;
 
 /** In stage sides (design 4.5). */
-export const BEAM_RADIUS_IN_SIDES = 0.75;
+const BEAM_RADIUS_IN_SIDES = 0.75;
 
 /** In stage sides. */
-export const BEAM_TOP_RADIUS_IN_SIDES = 0.02;
+const BEAM_TOP_RADIUS_IN_SIDES = 0.02;
 
 /**
  * Tells whether `point` (in stage axes) lies inside the shot-planner beam cone (design 5.6).

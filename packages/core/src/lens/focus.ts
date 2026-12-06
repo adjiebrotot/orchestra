@@ -69,7 +69,7 @@ export interface Focus {
  * and behind. The depths and the ramps (more than 0) are in meters; the blurs are parts of the
  * image height.
  */
-export interface FocusBand {
+interface FocusBand {
   readonly near: number;
   readonly far: number;
   readonly nearRamp: number;
@@ -97,7 +97,7 @@ function mixBand(from: FocusBand, to: FocusBand, w: number): FocusBand {
  * The share of {@link HOLD_LENS}, from 0 to 1 (design 4.5). `distance` and `stageSide` are in
  * meters.
  */
-export function holdShare(distance: number, stageSide: number): number {
+function holdShare(distance: number, stageSide: number): number {
   const [open, closed] = LENS.closing;
   return smoothstep((distance / stageSide - open) / (closed - open));
 }
@@ -283,7 +283,7 @@ export interface FocusSpot {
  * range counts each player, also out of the frame, so that it changes smoothly when the camera
  * moves.
  */
-export function playerDepths(
+function playerDepths(
   position: Vec3,
   target: Vec3,
   spots: readonly FocusSpot[],

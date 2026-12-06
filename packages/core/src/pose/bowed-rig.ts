@@ -516,7 +516,7 @@ const FLOOR_HOLD = {
  * moves the scroll toward the 45° of a real player (`docs/reference/string-technique.md`, section
  * 1.10), `tiltDeg` tilts the scroll up, and `levelDeg` turns the top plate toward up.
  */
-export function violinTurn(yawDeg: number, tiltDeg: number, levelDeg = 0): Quat {
+function violinTurn(yawDeg: number, tiltDeg: number, levelDeg = 0): Quat {
   const yaw = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yawDeg * MathUtils.DEG2RAD);
   const axis = new Vector3(-1, 0, 0)
     .applyAxisAngle(new Vector3(0, 1, 0), (yawDeg - 20) * MathUtils.DEG2RAD)

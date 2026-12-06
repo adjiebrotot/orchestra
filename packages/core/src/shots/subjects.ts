@@ -311,12 +311,12 @@ const SOLO_FACE_TURN = (55 * Math.PI) / 180;
  * `facing` is in radians around y (0 faces -z). Returns the azimuth of the front, in radians from
  * +z to +x.
  */
-export function frontOf(facing: number): number {
+function frontOf(facing: number): number {
   return azimuthOf(-Math.sin(facing), -Math.cos(facing));
 }
 
 /** Moves a point from the model axes to its place on the stage. */
-export function onStage(point: Vec3, place: Pick<PlayerPlace, 'position' | 'facing'>): Vec3 {
+function onStage(point: Vec3, place: Pick<PlayerPlace, 'position' | 'facing'>): Vec3 {
   const cos = Math.cos(place.facing);
   const sin = Math.sin(place.facing);
   return [

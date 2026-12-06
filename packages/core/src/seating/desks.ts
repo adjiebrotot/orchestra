@@ -1,7 +1,7 @@
 import { ROW_GEOMETRY } from './geometry.ts';
 
 /** Two string players share one stand. */
-export const DESK_SIZE = 2;
+const DESK_SIZE = 2;
 
 export interface DeskPlayer {
   readonly partIndex: number;
@@ -9,7 +9,7 @@ export interface DeskPlayer {
 }
 
 /** Splits the players of a string section (in part, then player order) into desks. */
-export function desksOf<T extends DeskPlayer>(players: readonly T[]): T[][] {
+function desksOf<T extends DeskPlayer>(players: readonly T[]): T[][] {
   const desks: T[][] = [];
   for (const player of players) {
     const last = desks.at(-1);
@@ -27,7 +27,7 @@ export function desksOf<T extends DeskPlayer>(players: readonly T[]): T[][] {
 }
 
 /** The number of desks that fit in one side of desk row `row` (from 0 at the front). */
-export function desksInRow(row: number): number {
+function desksInRow(row: number): number {
   const { firstRowRadius, rowStep, halfSpan, seatArc } = ROW_GEOMETRY;
   const players = (halfSpan * (firstRowRadius + row * rowStep)) / seatArc;
   return Math.max(1, Math.floor(players / DESK_SIZE));

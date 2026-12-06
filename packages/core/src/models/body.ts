@@ -290,7 +290,7 @@ export interface BodyRenderMesh {
 }
 
 /** The color map of a body as the GPU draws it (design 4.5). */
-export interface PlayerTexture {
+interface PlayerTexture {
   /** The path to the web copy of the image, relative to the repository (`BodyTexture.file`). */
   readonly file: string;
   /**

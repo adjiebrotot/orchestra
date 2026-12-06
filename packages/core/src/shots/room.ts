@@ -170,7 +170,7 @@ export function roomReach(room: ShotRoom, origin: Vec3, direction: Vec3, slack =
  * The part of the reach of a ray in which a zoom out of the free camera slows down before the wall
  * (design 2.5).
  */
-export const ZOOM_STOP_SHARE = 0.1;
+const ZOOM_STOP_SHARE = 0.1;
 
 /**
  * Gives the distance after a zoom out from `from` toward `to` (more than `from`), in meters,
