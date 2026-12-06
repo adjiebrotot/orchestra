@@ -2,7 +2,8 @@
  * Renders the frozen shots of the stage and compares the pixels of two trees (design 9.7):
  * `pnpm frozen [--base <ref>] [--shots <list>] [--out <dir>] [--tree <dir>] [--canvas-only]
  * [--port <p>]`. A frozen shot holds the song time and the wall time, so that two runs of one tree
- * give the same pixels. The shots `town` and `island` show the other venues. A cut of the frame
+ * give the same pixels. The shots `wood-hall`, `town`, and `island` show the other venues. A base
+ * before `f0a69eddd` has no wood hall: leave out its shot with `--shots`. A cut of the frame
  * time that must keep the look runs `pnpm frozen --base main` (`docs/agents/commands.md`).
  * `--tree` renders another folder in place of the working tree. `--canvas-only` hides the parts
  * of the page over the canvas before each shot, so that a refactor check against the base of a
@@ -44,6 +45,7 @@ const FROZEN_SHOTS = {
   conductor: { demo: 'boulanger-matin', seek: 73, free: false },
   'perf-wide': { demo: 'perf-60', seek: 5, free: false },
   'perf-section': { demo: 'perf-60', seek: 36, free: false },
+  'wood-hall': { demo: 'boulanger-matin', seek: 30, free: true, scene: 'wood-hall' },
   town: { demo: 'boulanger-matin', seek: 30, free: true, scene: 'christmas-town' },
   island: { demo: 'boulanger-matin', seek: 30, free: true, scene: 'sunny-island' },
 } as const;
@@ -55,6 +57,7 @@ export const SHOT_NAMES: readonly FrozenShot[] = [
   'conductor',
   'perf-wide',
   'perf-section',
+  'wood-hall',
   'town',
   'island',
 ];
