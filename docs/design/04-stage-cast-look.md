@@ -1418,19 +1418,26 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     of the camera room, and each part of the hall stands at a larger scale. The hall unit is the
     stage side, with a least value for a small stage (`woodHallUnit()`).
   - **Shells** (`ShellSpec`, `WOOD_SHELLS`, `shellSurface()` of `wood-hall-shells.ts`). A shell is
-    a smooth surface from ten plain values: its span, its foot, its top edge, and its lean, bow,
-    arch, rake, and curl. The curl moves the middle of a shell into the room and each end behind
-    the next shell, so the shells overlap as petals. Two different lean values twist a shell. Four
-    layers stand from the stage up: the fronts of the terraces, the tall sails, the crowns, and the
-    petals of the ceiling. `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid
-    with smooth normals. Each shell has a back and a thin edge (`WoodHallFaces.addShell()`).
+    a thin smooth surface from plain values: its span, its foot, its top edge, and its lean, bow,
+    arch, rake, curl, tip, and anchor. The bow curves a shell across its height, and the curl
+    curves it along its length, so its light is a gradient. Two different lean values twist it.
+    The tip is the part of its height that a shell keeps at each end. A tip below 1 gives the
+    outline of a petal with two points. Four layers stand from the stage up: the fronts of the
+    terraces, the tall petals, the crowns, and the petals of the ceiling.
+    - A terrace front is a low hull. Its rim rises from a low end to a high end, and the high end
+      leads its foot, so it is a point. Each second front stands behind its neighbors.
+    - The tall petals stand in two rows. The back row stands behind the terraces, with slots
+      between its petals. A smaller petal of the front row hangs in front of each slot. The pale
+      plaster wall shows in the slots and between the points.
+    - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
+      Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`).
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Rows of wood seats rise behind each terrace front, at different
     heights around the stage. The terraces behind the stage hold no player. The stalls stand on the
     dark floor of the audience, in arcs around the front of the stage, with a center aisle.
   - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). Groups of tin pipes stand
-    high behind the stage on a ledge, between the sails. The shells hide a part of the organ from
-    most views.
+    high behind the stage on a ledge, in front of a plaster wall. Two small petals hang in front of
+    the pipes and hide a part of them.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side, and curved steps go down to the floor along its edge. The
     boards follow the plank rules of `models/stage.ts`, with a maple tint
@@ -1438,8 +1445,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
     of the lit stage, which falls with the distance, and a light from below near the floor. A
-    hidden lamp washes the foot of each sail, so a curve reads as a gradient. The hall has no
-    visible lamp.
+    hidden lamp washes the foot of each tall petal. Hidden lamps also light the plaster, most at
+    the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as pale plaster with the soft shade of the
+    shells on it. The hall has no visible lamp.
   - **Baked shade** (`gridShares()`, `lightShare()` of `wood-hall-shade.ts`). At build time, each
     point of a shell gets the share of a few lights above the stage that the other shells do not
     stop. A blur over the grid makes the edge of each shade soft. A terrace does not count its own
