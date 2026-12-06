@@ -46,6 +46,15 @@ overrides:
   spessasynth_core: 'catalog:'
   stb-vorbis: 0.0.6
 
+# The supply-chain settings. pnpm checks each new resolution and the lockfile against them. They
+# are the defaults of pnpm 12, written here so that a change shows in a review.
+# - A version must be at least one day old (1,440 minutes).
+minimumReleaseAge: 1440
+# - An install stops at a build script that allowBuilds does not name.
+strictDepBuilds: true
+# - A dependency of a dependency cannot come from git or from a tarball URL.
+blockExoticSubdeps: true
+
 # The build scripts that pnpm can run. esbuild (from drizzle-kit and the dev tools) works with the
 # binary of its platform package, so its install script stays off, as with pnpm 10.
 allowBuilds:
