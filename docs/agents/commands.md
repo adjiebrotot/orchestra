@@ -1,9 +1,8 @@
 # Commands
 
-This module of `AGENTS.md` lists the commands and the steps of CI. Use Node 24 or later, and the
-pnpm of the `packageManager` field of `package.json`.
-
-A row gives the main options. The head comment or the `USAGE` text of
+This module of `AGENTS.md` lists the commands and the steps of CI. The core commands of
+`CONTRIBUTING.md`, such as `pnpm typecheck` and `pnpm format`, are not here. A row gives the main
+options. The head comment or the `USAGE` text of
 `tools/<package>/src/<name>.ts` gives each option of `pnpm <name>`, unless the row names another
 file.
 
@@ -34,7 +33,7 @@ file.
 |---|---|
 | `pnpm install` | Installs the dependencies. `prepare` sets the git hooks of `tools/git-hooks/`. |
 | `pnpm prepare-site` | Writes the SF3 presets into `apps/web/public/sf/` and the changed demos into `apps/web/public/demos/` (design 8.3). `dev`, `build`, `smoke`, `frame`, and `frozen` run it first. |
-| `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (design 10.11) on the port of `BETTER_AUTH_URL` with `--strictPort`. No `.env` is needed. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
+| `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (design 10.11) on the port of `BETTER_AUTH_URL` with `--strictPort`. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
 | `pnpm dev:static` | Starts only the Vite dev server, with no account control. |
 | `pnpm --filter @pawchestra/server <script>` | `dev` (the server alone), `db:generate` (`drizzle-kit generate` after a change of `db/schema.ts`), `db:migrate` (on `DATABASE_URL`, or on PGlite), and `admin` (the admin commands of `src/admin.ts`). `PAWCHESTRA_DB_DIR=memory` gives a database in memory. |
 | `pnpm build` | Builds the site into `dist/` with the license file (design 7.3) and the gzipped presets and demos (design 7.2). A second pass (`--mode side-pages`) adds the test page. `PAWCHESTRA_ANALYTICS=1` adds Vercel Web Analytics (design 2.7). |
@@ -44,8 +43,6 @@ file.
 | `pnpm serve-output [--port <n>]` | Serves `.vercel/output/` with its routes and the function, and prints the link of a public piece. |
 | `pnpm load-probe [--phone] [--base <ref>]` | Measures the load of the default demo after `pnpm build`. |
 | `pnpm lighthouse [--quick]` | Audits the page with the pinned Lighthouse after `pnpm build`. |
-| `pnpm typecheck`, `pnpm lint` | Runs `tsc` with no output files (the root, then each package of `packages/`, `apps/`, and `tools/`), or `oxlint --type-aware .` with the plugins of `tools/oxlint-plugin/`. |
-| `pnpm format`, `pnpm format:check` | Formats the source paths with oxfmt, or checks their format. |
 
 ## Sign-in from the console
 
@@ -141,8 +138,6 @@ These tools have no root script. The head comment of each tool, or the README of
 | `tools/site/musescore/` | Makes the demo files from the scores (`tools/site/musescore/README.md`, `demos/README.md`). |
 
 ## Tests and scripts
-
-All tests are paused ([`workflow.md`](workflow.md), "Tests").
 
 | Command | Action |
 |---|---|
