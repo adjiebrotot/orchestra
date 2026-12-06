@@ -1,23 +1,12 @@
 import type { Vec3 } from './tuples.ts';
 
-// Simple solids as corner lists: 9 numbers (three x, y, z corners) for each triangle, with the
-// corners counterclockwise when seen from outside. The facet counts follow design 4.5.
+// Simple solids as flat corner lists: 9 numbers per triangle, counterclockwise from outside (design 4.5).
 
-/** One point of a lathe profile: the radius and the height. */
 export type ProfilePoint = readonly [radius: number, y: number];
 
-/** One point of an outline in the x-z plane. */
 export type OutlinePoint = readonly [x: number, z: number];
 
-/**
- * Makes a flat quad of two triangles.
- *
- * @param a The first corner.
- * @param b The second corner.
- * @param c The third corner.
- * @param d The fourth corner. The corners go counterclockwise when seen from the front.
- * @returns 2 triangles.
- */
+/** Corners go counterclockwise when seen from the front. */
 export function quad(a: Vec3, b: Vec3, c: Vec3, d: Vec3): number[] {
   return [...a, ...b, ...c, ...a, ...c, ...d];
 }
@@ -26,20 +15,12 @@ function pushQuad(out: number[], a: Vec3, b: Vec3, c: Vec3, d: Vec3): void {
   out.push(...quad(a, b, c, d));
 }
 
-/**
- * Makes a box with its center at the origin.
- *
- * @param width The size on x.
- * @param height The size on y.
- * @param depth The size on z.
- * @returns 12 triangles.
- */
 export function box(width: number, height: number, depth: number): number[] {
   const x = width / 2;
   const y = height / 2;
   const z = depth / 2;
   const out: number[] = [];
-  // +x, -x, +y, -y, +z, -z
+  // Face order (+x, -x, +y, -y, +z, -z) is relied on by callers that slice out faces.
   pushQuad(out, [x, -y, z], [x, -y, -z], [x, y, -z], [x, y, z]);
   pushQuad(out, [-x, -y, -z], [-x, -y, z], [-x, y, z], [-x, y, -z]);
   pushQuad(out, [-x, y, z], [x, y, z], [x, y, -z], [-x, y, -z]);
@@ -50,13 +31,7 @@ export function box(width: number, height: number, depth: number): number[] {
 }
 
 /**
- * Makes a solid of revolution around the y axis. A ring with a radius of 0 closes the solid at
- * its height. An end ring with a radius larger than 0 gets a flat cap.
- *
- * @param profile The profile from the bottom to the top.
- * @param segments The number of faces around the axis.
- * @returns 2 triangles for each segment of each profile step, less the triangles at a radius of
- *   0, plus `segments` triangles for each cap.
+ * Revolves `profile` (from bottom to top) around the y axis, capping any end ring with radius > 0.
  */
 export function lathe(profile: readonly ProfilePoint[], segments: number): number[] {
   // A half-segment turn puts a face at the front (-z) and at the sides.
@@ -94,31 +69,14 @@ export function lathe(profile: readonly ProfilePoint[], segments: number): numbe
   return out;
 }
 
-/**
- * Makes a solid of revolution around the y axis with no flat caps at its end rings: a band, such
- * as a hoop, whose ends meet other parts. Bands that share their end rings make one closed solid,
- * each in its own color.
- *
- * @param profile The profile ({@link lathe}).
- * @param segments The number of faces around the axis.
- * @returns 2 triangles for each segment of each profile step, less the triangles at a radius of
- *   0.
- */
+/** Like {@link lathe} with no end caps, so bands that share end rings form one closed solid. */
 export function latheBand(profile: readonly ProfilePoint[], segments: number): number[] {
   const corners = lathe(profile, segments);
   const caps = [profile[0], profile.at(-1)].filter((p) => (p?.[0] ?? 0) > 0).length;
   return corners.slice(0, corners.length - caps * segments * 9);
 }
 
-/**
- * Makes a closed cylinder or cone on the y axis, from y = 0 to y = `height`.
- *
- * @param bottomRadius The radius at y = 0.
- * @param topRadius The radius at the top. 0 gives a cone.
- * @param height The length on y.
- * @param segments The number of side faces.
- * @returns `4 × segments` triangles, or `2 × segments` for a cone.
- */
+/** Closed cylinder or cone along y from 0 to `height`. */
 export function cylinder(
   bottomRadius: number,
   topRadius: number,
@@ -134,16 +92,7 @@ export function cylinder(
   );
 }
 
-/**
- * Makes a ball on the y axis with its center at the origin: a lathe of rings from the bottom
- * point to the top point. A scale on its axes makes a smooth oval, such as a cheek or an eye, with
- * fewer triangles than an icosphere of the same smoothness.
- *
- * @param radius The radius.
- * @param segments The number of faces around the axis.
- * @param rings The number of steps from the bottom point to the top point. At least 2.
- * @returns `segments × (2 × rings - 2)` triangles.
- */
+/** Centered sphere on the y axis; `rings` must be at least 2. */
 export function ball(radius: number, segments: number, rings: number): number[] {
   const profile: ProfilePoint[] = [];
   for (let k = 0; k <= rings; k++) {
@@ -203,27 +152,13 @@ function onSphere(p: Corner, radius: number): Corner {
   return [p[0] * n, p[1] * n, p[2] * n];
 }
 
-/**
- * Makes an icosahedron with its center at the origin and its corners on a sphere.
- *
- * @param radius The radius of the sphere.
- * @returns 20 triangles.
- */
 export function icosphere(radius: number): number[] {
   return ICOSAHEDRON_FACES.flatMap((face) =>
     face.flatMap((i) => onSphere(ICOSAHEDRON_CORNERS[i] ?? [0, 0, 0], radius)),
   );
 }
 
-/**
- * Makes a prism from an outline in the x-z plane, from y = `bottom` to y = `top`. The caps are
- * fans from the origin, so the outline must be star-shaped around the origin.
- *
- * @param outline The outline, counterclockwise when seen from +y.
- * @param bottom The height of the bottom face.
- * @param top The height of the top face.
- * @returns `4 × outline.length` triangles.
- */
+/** `outline` must be counterclockwise when seen from +y and star-shaped around the origin. */
 export function prism(outline: readonly OutlinePoint[], bottom: number, top: number): number[] {
   const out: number[] = [];
   for (let i = 0; i < outline.length; i++) {
@@ -236,19 +171,11 @@ export function prism(outline: readonly OutlinePoint[], bottom: number, top: num
   return out;
 }
 
-/** One level of a {@link plate}: a scale of the outline at a height. */
 export type PlateLevel = readonly [scale: number, y: number];
 
 /**
- * Makes a plate from an outline in the x-z plane: the outline at each level, scaled around the
- * origin, from the bottom level to the top level. Smaller outlines at the bottom and at the top
- * round the edges and arch the faces, as the body of a violin. The caps are fans from the
- * origin, so the outline must be star-shaped around the origin.
- *
- * @param outline The outline, counterclockwise when seen from +y.
- * @param levels The levels from the bottom to the top. At least 2.
- * @returns `2 × outline.length` triangles for each step between two levels, plus
- *   `outline.length` triangles for each cap.
+ * Extrudes `outline` (counterclockwise from +y, star-shaped around the origin) through `levels`
+ * from bottom to top (at least 2).
  */
 export function plate(outline: readonly OutlinePoint[], levels: readonly PlateLevel[]): number[] {
   const out: number[] = [];
@@ -280,17 +207,8 @@ export function plate(outline: readonly OutlinePoint[], levels: readonly PlateLe
 }
 
 /**
- * Makes a closed solid through rings of corners, such as a neck or a fingerboard whose section
- * changes along its length. Corner i of each ring joins corner i of the next ring. Each end ring
- * gets a fan cap from the mean of its corners.
- *
- * @param rings The rings from the first end to the last end. Each ring has the same number of
- *   corners, counterclockwise when seen from the side of the last end, and its section is
- *   star-shaped around the mean of its corners.
- * @param caps Whether the end rings get caps. A part with hidden ends, such as a string, needs
- *   none.
- * @returns 2 triangles for each corner of each step between two rings, plus one triangle for
- *   each corner of each cap.
+ * Lofts through `rings` of equal corner count, counterclockwise seen from the last ring. If
+ * `caps` is true, the end rings must be star-shaped around the mean of their corners.
  */
 export function sweep(rings: readonly (readonly Vec3[])[], caps = true): number[] {
   const out: number[] = [];

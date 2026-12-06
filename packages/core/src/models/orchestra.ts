@@ -1,16 +1,10 @@
 import type { Score, Seat } from '../score/types.ts';
 import type { Orchestra, Part } from '../seating/index.ts';
 
-/** The program of the harpsichord (General MIDI 7, counted from 0). */
+/** General MIDI 7, counted from 0. */
 const HARPSICHORD_PROGRAM = 6;
 
-/**
- * Finds if a seat is the harpsichord of the continuo: a keyboard seat with only the harpsichord
- * program (design 4.2).
- *
- * @param seat The seat.
- * @returns True for the harpsichord of the continuo.
- */
+/** Design 4.2. */
 export function isContinuo(seat: Seat): boolean {
   return (
     seat.section === 'piano' &&
@@ -19,15 +13,7 @@ export function isContinuo(seat: Seat): boolean {
   );
 }
 
-/**
- * Gives the parts of a score as the seating plan needs them (design 4.2, seating plan). Each seat
- * with players is one part, in the order of the seats. The soloist of the score (design 3.8) and
- * the seat of the vocal soloists get the role `soloist`. A harpsichord of the continuo that is not
- * the soloist gets the role `continuo`.
- *
- * @param score The score, or its seats and its soloists.
- * @returns The orchestra. Its parts are in the order of `castScore()`.
- */
+/** Builds the seating-plan orchestra in the order of `castScore()` (design 3.8, 4.2). */
 export function orchestraOf(score: Pick<Score, 'seats' | 'soloist' | 'vocalSoloists'>): Orchestra {
   const parts: Part[] = [];
   score.seats.forEach((seat, seatIndex) => {

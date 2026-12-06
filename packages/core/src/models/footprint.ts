@@ -5,37 +5,24 @@ import type { PlayerModel } from './player.ts';
 import { buildMusicStand, buildSupport } from './props.ts';
 import { boneIndex } from './rig.ts';
 
-/**
- * The space that one item takes on the stage: a list of boxes in the axes of the item. For a
- * player, the item faces -z, and the origin is the floor under the center of its seat.
- */
+/** Local-axis boxes of an item on the stage; for a player, it faces -z from the floor under the seat. */
 export interface Footprint {
   readonly boxes: readonly Bounds[];
-  /** The box around all boxes. */
   readonly bounds: Bounds;
 }
 
-/** A box of a footprint at its place on the stage: turned around y and moved. */
+/** A footprint box placed on the stage, rotated around y by `(cos, sin)`. */
 export interface PlacedBox {
-  /** The center of the box on the stage top, as x and z. */
   readonly x: number;
   readonly z: number;
-  /** The unit axes of the box in the plane of the stage top: its x axis, then its z axis. */
   readonly cos: number;
   readonly sin: number;
-  /** Half the size of the box along its x axis and along its z axis. */
   readonly halfX: number;
   readonly halfZ: number;
   readonly minY: number;
   readonly maxY: number;
 }
 
-/**
- * Calculates the box around a list of boxes.
- *
- * @param boxes The boxes. There is at least one.
- * @returns The box around them.
- */
 export function boundsAround(boxes: readonly Bounds[]): Bounds {
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
@@ -51,12 +38,6 @@ export function boundsAround(boxes: readonly Bounds[]): Bounds {
   };
 }
 
-/**
- * Gives the box around a list of corners.
- *
- * @param corners 3 numbers for each corner. There is at least one corner.
- * @returns The low corner and the high corner.
- */
 export function cornerBounds(corners: ArrayLike<number>): Bounds {
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
@@ -72,13 +53,6 @@ export function cornerBounds(corners: ArrayLike<number>): Bounds {
   };
 }
 
-/**
- * Calculates one box for each group of the triangles of a corner list.
- *
- * @param p The corner list, 9 numbers for each triangle, such as the positions of a mesh.
- * @param groupOf Gives the group of a triangle.
- * @returns One box for each group that has triangles.
- */
 function groupBoxes(p: ArrayLike<number>, groupOf: (triangle: number) => number): Bounds[] {
   const boxes = new Map<number, { min: number[]; max: number[] }>();
   for (let t = 0; t < p.length / 9; t++) {
@@ -100,38 +74,24 @@ function groupBoxes(p: ArrayLike<number>, groupOf: (triangle: number) => number)
   }));
 }
 
-/**
- * Makes a footprint from its boxes.
- *
- * @param boxes The boxes. There is at least one.
- * @returns The footprint.
- */
 export function footprintOf(boxes: readonly Bounds[]): Footprint {
   return { boxes, bounds: boundsAround(boxes) };
 }
 
-/** The height of one band of the boxes of a player footprint, in meters. */
+/** In meters. */
 const BAND_HEIGHT = 0.2;
 
-/** The footprint of each player model, so that each model calculates its footprint one time. */
 const playerFootprints = new WeakMap<PlayerModel, Footprint>();
 
 /**
- * Calculates the footprint of a player in its bind pose: one box for the parts of each bone in
- * each band of 0.2 m of height, and one box for its seat (`buildSupport()`). A piece with its own
- * footprint corners (`InstrumentPiece.footprint`) counts them in place of its parts. A body with
- * no chair (`SeatHeights.noChair`) has no box of a seat. The function keeps the result of each
- * model.
- *
- * @param player The player model, for example from a `ModelCache`.
- * @returns The footprint in the axes of the player model.
+ * Cached bind-pose footprint of a player in player axes: one box per bone per 0.2 m height band
+ * plus the support, using `InstrumentPiece.footprint` where present.
  */
 export function playerFootprint(player: PlayerModel): Footprint {
   const known = playerFootprints.get(player);
   if (known) {
     return known;
   }
-  // The triangles of the mesh, each with its bone.
   const replaced = new Set(
     player.pieces.flatMap(({ piece }) => (piece.footprint ? [boneIndex(piece.bone)] : [])),
   );
@@ -149,15 +109,13 @@ export function playerFootprint(player: PlayerModel): Footprint {
     if (!piece.footprint) {
       continue;
     }
-    // The mesh keeps 32-bit positions, so the corners get the same rounding.
+    // Match the Float32 rounding of `mesh.positions`.
     const placed = placeCorners(piece.footprint, at).map((c) => Math.fround(c));
     positions.push(...placed);
     for (let t = 0; t < placed.length / 9; t++) {
       bones.push(boneIndex(piece.bone));
     }
   }
-  // One box for the parts of each bone in each band of heights, so that a tilted instrument,
-  // such as the cello, gets a tight footprint.
   const boxes = groupBoxes(positions, (t) => {
     const y =
       ((positions[t * 9 + 1] ?? 0) + (positions[t * 9 + 4] ?? 0) + (positions[t * 9 + 7] ?? 0)) / 3;
@@ -172,23 +130,15 @@ export function playerFootprint(player: PlayerModel): Footprint {
   return footprint;
 }
 
-/** The footprint of the music stand of each desk height. */
 const standFootprints = new Map<number, Footprint>();
 
-/**
- * Gives the footprint of a music stand: one box for each leg of the tripod, the post, and the desk
- * with its sheet. The reader is at +z.
- *
- * @param deskHeight The height of the middle of the desk above the floor, in meters.
- * @returns The footprint.
- */
+/** Cached music-stand footprint for a desk height in meters; the reader is at +z. */
 export function standFootprint(deskHeight: number): Footprint {
   const known = standFootprints.get(deskHeight);
   if (known) {
     return known;
   }
-  // `buildMusicStand()` adds three legs, the post, and the desk as boxes of 12 triangles, then
-  // the sheet.
+  // `buildMusicStand()` emits three legs, the post, and the desk as 12-triangle boxes, then the sheet.
   const parts = 4;
   const footprint = footprintOf(
     groupBoxes(buildMusicStand(deskHeight).positions, (t) => Math.min(Math.floor(t / 12), parts)),
@@ -197,14 +147,7 @@ export function standFootprint(deskHeight: number): Footprint {
   return footprint;
 }
 
-/**
- * Places the boxes of a footprint on the stage.
- *
- * @param footprint The footprint.
- * @param position The place of the origin of the item.
- * @param facing The turn of the item around y, in radians. 0 faces -z.
- * @returns The boxes on the stage.
- */
+/** Places a footprint at `position`, turned around y by `facing` in radians (0 faces -z). */
 export function placeFootprint(footprint: Footprint, position: Vec3, facing: number): PlacedBox[] {
   const cos = Math.cos(facing);
   const sin = Math.sin(facing);
@@ -212,7 +155,6 @@ export function placeFootprint(footprint: Footprint, position: Vec3, facing: num
     const cx = (box.min[0] + box.max[0]) / 2;
     const cz = (box.min[2] + box.max[2]) / 2;
     return {
-      // A turn of `facing` around y moves (x, z) to (x cos + z sin, -x sin + z cos).
       x: position[0] + cx * cos + cz * sin,
       z: position[2] - cx * sin + cz * cos,
       cos,
@@ -225,12 +167,6 @@ export function placeFootprint(footprint: Footprint, position: Vec3, facing: num
   });
 }
 
-/**
- * Lists the four corners of a placed box in the plane of the stage.
- *
- * @param b The box.
- * @returns The x and the z of each corner.
- */
 export function boxCorners(b: PlacedBox): (readonly [x: number, z: number])[] {
   return ([-1, 1] as const).flatMap((sx) =>
     ([-1, 1] as const).map(
@@ -243,15 +179,7 @@ export function boxCorners(b: PlacedBox): (readonly [x: number, z: number])[] {
   );
 }
 
-/**
- * Calculates half the length of the projection of a placed box on an axis of the plane. The axis
- * (1, 0) gives the half extent of the box along x of the stage, and (0, 1) along z.
- *
- * @param box The box.
- * @param nx The x part of the unit axis.
- * @param nz The z part of the unit axis.
- * @returns The half length, in meters.
- */
+/** Half extent of `box` projected onto the unit horizontal axis `(nx, nz)`, in meters. */
 export function reachOn(box: PlacedBox, nx: number, nz: number): number {
   return (
     box.halfX * Math.abs(box.cos * nx - box.sin * nz) +
@@ -259,18 +187,6 @@ export function reachOn(box: PlacedBox, nx: number, nz: number): number {
   );
 }
 
-/**
- * Finds if an axis of the plane separates two placed boxes by a gap.
- *
- * @param a A box.
- * @param b Another box.
- * @param dx The x distance from the center of `a` to the center of `b`.
- * @param dz The z distance from the center of `a` to the center of `b`.
- * @param nx The x part of the unit axis.
- * @param nz The z part of the unit axis.
- * @param gap The smallest free distance, in meters.
- * @returns True if the projections of the boxes on the axis are at least the gap apart.
- */
 function axisSeparates(
   a: PlacedBox,
   b: PlacedBox,
@@ -283,23 +199,14 @@ function axisSeparates(
   return Math.abs(dx * nx + dz * nz) >= reachOn(a, nx, nz) + reachOn(b, nx, nz) + gap;
 }
 
-/**
- * Finds if two placed boxes come closer than a gap in the plane of the stage, and share heights.
- *
- * @param a A box.
- * @param b Another box.
- * @param gap The smallest free distance in the plane, in meters.
- * @returns True if the boxes overlap, or if they are closer than the gap.
- */
+/** True when `a` and `b` overlap in y and come closer than `gap` (in meters) in x-z. */
 export function boxesTouch(a: PlacedBox, b: PlacedBox, gap: number): boolean {
   if (a.minY >= b.maxY - 1e-9 || b.minY >= a.maxY - 1e-9) {
     return false;
   }
   const dx = b.x - a.x;
   const dz = b.z - a.z;
-  // The axes of a box: (cos, -sin) and (sin, cos). Two rectangles are apart when one of the four
-  // axes separates them (the separating axis theorem). The layout calls this function millions
-  // of times, so it makes no array of the axes.
+  // Unrolled separating-axis test: called millions of times during layout, so allocate no array.
   return !(
     axisSeparates(a, b, dx, dz, a.cos, -a.sin, gap) ||
     axisSeparates(a, b, dx, dz, a.sin, a.cos, gap) ||
@@ -308,47 +215,25 @@ export function boxesTouch(a: PlacedBox, b: PlacedBox, gap: number): boolean {
   );
 }
 
-/** An item on the stage for the overlap check: its placed boxes, and a circle around them. */
 export interface Obstacle {
-  /** What the item is, for the messages of the tests. */
   readonly label: string;
-  /** The placed boxes of the item. */
   readonly boxes: readonly PlacedBox[];
-  /** The center of the circle around the boxes in the plane of the stage top, as x and z. */
   readonly x: number;
   readonly z: number;
-  /** The radius of the circle around the boxes. */
   readonly radius: number;
-  /**
-   * The box around all boxes in the stage axes, grown by {@link BOUND_MARGIN}, for an item with
-   * more than {@link BOUND_BOXES} boxes, or `null`. A sight line that misses it misses each box.
-   */
+  /** Stage-axis box grown by {@link BOUND_MARGIN} when `boxes.length > BOUND_BOXES`, or `null`. */
   readonly bound: Bounds | null;
 }
 
-/**
- * The largest number of boxes of an obstacle with no {@link Obstacle.bound}. A sight line tests
- * so few boxes in about the time of one bound test.
- */
 const BOUND_BOXES = 4;
 
-/**
- * The margin of {@link Obstacle.bound}, in meters. It is much larger than the rounding errors of
- * the box tests, so a sight line that misses the bound misses each box.
- */
+/** In meters; larger than box-test rounding errors so missing the bound guarantees missing every box. */
 const BOUND_MARGIN = 1e-6;
 
-/**
- * Calculates the box around placed boxes in the stage axes, grown by {@link BOUND_MARGIN}.
- *
- * @param boxes The boxes. There is at least one.
- * @returns The box.
- */
 function placedBound(boxes: readonly PlacedBox[]): Bounds {
   const min: [number, number, number] = [Infinity, Infinity, Infinity];
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
   for (const b of boxes) {
-    // A box axis turns to the stage axes by the turn of `placeFootprint()`.
     const cos = Math.abs(b.cos);
     const sin = Math.abs(b.sin);
     const rx = b.halfX * cos + b.halfZ * sin;
@@ -366,13 +251,6 @@ function placedBound(boxes: readonly PlacedBox[]): Bounds {
   };
 }
 
-/**
- * Makes an obstacle from placed boxes.
- *
- * @param label What the item is.
- * @param boxes The boxes. There is at least one.
- * @returns The obstacle.
- */
 export function obstacleOf(label: string, boxes: readonly PlacedBox[]): Obstacle {
   let minX = Infinity;
   let maxX = -Infinity;
@@ -391,31 +269,15 @@ export function obstacleOf(label: string, boxes: readonly PlacedBox[]): Obstacle
   return { label, boxes, x, z, radius, bound };
 }
 
-/**
- * The margin of the broad phase of {@link obstaclesTouch}, in meters. It is much larger than the
- * rounding errors, so the broad phase skips only the pairs that {@link boxesTouch} also finds
- * apart.
- */
+/** In meters; larger than rounding errors so the broad phase matches {@link boxesTouch}. */
 const BROAD_MARGIN = 1e-9;
 
-/**
- * The projections of a list of boxes on the two axes of a box: 4 numbers for each box, the low
- * end and the high end of its span on the first axis, then on the second axis. A box that the
- * broad phase must not skip has an infinite span on each axis.
- */
+/** Packed `[uMin, uMax, vMin, vMax]` per box along the two axes of a reference box. */
 type Projections = Float64Array;
 
 /**
- * Projects boxes on the two axes of a box, from a point.
- *
- * @param boxes The boxes.
- * @param axes The box that gives the axes.
- * @param x The x of the point.
- * @param z The z of the point.
- * @param pad The distance that each span grows on each side, in meters.
- * @param own True for the boxes of the obstacle of `axes`. A box with other axes then gets an
- *   infinite span, because the two axes are not axes of its separating axis test.
- * @returns The projections.
+ * Projects `boxes` onto the axes of `axes`. If `own` is true, any box with different axes gets an
+ * infinite span so the broad phase does not skip it.
  */
 function project(
   boxes: readonly PlacedBox[],
@@ -436,7 +298,6 @@ function project(
     }
     const dx = box.x - x;
     const dz = box.z - z;
-    // The axes of `axes`: (cos, -sin) and (sin, cos), as in `boxesTouch()`.
     const u = dx * axes.cos - dz * axes.sin;
     const v = dx * axes.sin + dz * axes.cos;
     const ru = reachOn(box, axes.cos, -axes.sin) + pad;
@@ -449,15 +310,6 @@ function project(
   return out;
 }
 
-/**
- * Finds if two spans of projections overlap on both axes.
- *
- * @param p The projections of one list.
- * @param i The index of a box in `p`.
- * @param q The projections of another list.
- * @param j The index of a box in `q`.
- * @returns False if an axis separates the two spans.
- */
 function spansOverlap(p: Projections, i: number, q: Projections, j: number): boolean {
   return (
     (p[i * 4] ?? 0) < (q[j * 4 + 1] ?? 0) &&
@@ -467,19 +319,7 @@ function spansOverlap(p: Projections, i: number, q: Projections, j: number): boo
   );
 }
 
-/**
- * Finds if two obstacles come closer than a gap. A player has 30 to 50 boxes, so a near pair of
- * players has more than 1,000 pairs of boxes. A broad phase skips most pairs before the full test:
- * the heights, then the projections on the two axes of the first box of `a`. These axes are axes
- * of the separating axis test of each box of `a` with the same axes. The broad phase skips a pair
- * only when such an axis separates it by more than {@link BROAD_MARGIN}, so the result does not
- * change.
- *
- * @param a An obstacle.
- * @param b Another obstacle.
- * @param gap The smallest free distance, in meters.
- * @returns True if a box of one comes closer than the gap to a box of the other.
- */
+/** True when any box of `a` comes closer than `gap` (in meters) to any box of `b`. */
 export function obstaclesTouch(a: Obstacle, b: Obstacle, gap: number): boolean {
   if (Math.hypot(a.x - b.x, a.z - b.z) >= a.radius + b.radius + gap) {
     return false;
@@ -491,7 +331,6 @@ export function obstaclesTouch(a: Obstacle, b: Obstacle, gap: number): boolean {
   const own = project(a.boxes, axes, a.x, a.z, gap + BROAD_MARGIN, true);
   const other = project(b.boxes, axes, a.x, a.z, 0, false);
 
-  // The boxes of `b` that come into the spans of all boxes of `a`.
   const all = new Float64Array([Infinity, -Infinity, Infinity, -Infinity]);
   for (let i = 0; i < a.boxes.length; i++) {
     all[0] = Math.min(all[0] ?? 0, own[i * 4] ?? 0);

@@ -2,40 +2,21 @@ import { FINISHES, FINISH_ORDER } from './mesh.ts';
 import type { MeshData } from './mesh.ts';
 import { boneIndex } from './rig.ts';
 
-/**
- * The step of the weld grid, in meters. Two corners at the same point of this grid share one
- * vertex. The models place their corners with float math, so the two corners of a seam can
- * differ by a few micrometers.
- */
+/** In meters. Absorbs float differences of a few micrometers across seams. */
 const WELD_STEP = 1e-4;
 
-/**
- * The welded vertices of a mesh: the corners at one point. The corners of two bones can share a
- * vertex, for example on the seam of the torso between `spine` and `chest`. Each corner still
- * follows its own bones (design 4.4).
- */
+/** Corners welded by position, even across seams between bones (design 4.4). */
 interface Welds {
-  /**
-   * The start of the corner list of each vertex in {@link Welds.corners}, with one more entry
-   * at the end. The corners of vertex `v` are `corners[start[v]]` to `corners[start[v + 1] - 1]`.
-   */
+  /** Offsets into `corners`: vertex `v` owns `start[v]` to `start[v + 1] - 1`. */
   readonly start: Uint32Array;
-  /** The corners, in the order of their vertices. */
   readonly corners: Uint32Array;
 }
 
-/**
- * Welds the corners of a mesh by their position.
- *
- * @param mesh The mesh data.
- * @returns The welded vertices.
- */
 export function weldCorners(mesh: MeshData): Welds {
   const cornerCount = mesh.bones.length;
   const vertexOf = new Uint32Array(cornerCount);
   const p = mesh.positions;
-  // An open hash table of the grid points, with at least two slots for each corner. Each slot
-  // holds a vertex index plus 1, or 0 when it is free.
+  // Open hash table: each slot holds vertex index + 1, or 0 when free.
   let size = 1;
   while (size < cornerCount * 2) {
     size *= 2;
@@ -86,22 +67,15 @@ export function weldCorners(mesh: MeshData): Welds {
   return { start, corners };
 }
 
-/** The face values of a mesh. */
 interface FaceData {
-  /** The unit normal of each triangle: x, y, z. A triangle with no area has 0, 0, 0. */
+  /** Unit normal per triangle, or (0, 0, 0) for zero area. */
   readonly normals: Float32Array;
-  /** The angle of each corner in its triangle, in radians. */
+  /** Corner angle in radians. */
   readonly angles: Float32Array;
-  /** The area of each triangle, in square meters. */
+  /** In square meters. */
   readonly areas: Float32Array;
 }
 
-/**
- * Calculates the unit normal of each triangle and the angle of each corner.
- *
- * @param mesh The mesh data.
- * @returns The normals, the angles, and the areas.
- */
 function faceData(mesh: MeshData): FaceData {
   const p = mesh.positions;
   const triangleCount = mesh.finishes.length;
@@ -129,7 +103,6 @@ function faceData(mesh: MeshData): FaceData {
       normals[t * 3 + 1] = ny / length;
       normals[t * 3 + 2] = nz / length;
     }
-    // The angle at corner k, between the edges to the two other corners.
     for (let k = 0; k < 3; k++) {
       const o = i + k * 3;
       const b = i + ((k + 1) % 3) * 3;
@@ -150,22 +123,12 @@ function faceData(mesh: MeshData): FaceData {
   return { normals, angles, areas };
 }
 
-/** The cosine of the crease angle of each finish, in the order of {@link FINISH_ORDER}. */
+/** In the order of {@link FINISH_ORDER}. */
 const CREASE_COSINES = FINISH_ORDER.map((finish) =>
   Math.cos((FINISHES[finish].crease * Math.PI) / 180),
 );
 
-/**
- * Calculates the crease normal of each corner of a mesh (design 4.5, materials). A corner gets
- * the mean of the normals of the faces at its welded vertex that turn from its own face by less
- * than the crease angle of its finish. Each face counts with the angle of its corner at the
- * vertex. Thus a curved part looks smooth, and a box keeps its hard edges.
- *
- * @param mesh The mesh data.
- * @param welds The welded vertices of the mesh.
- * @param data The face data of the mesh.
- * @returns The unit normal of each corner: x, y, z, in the order of the corners.
- */
+/** Angle-weighted crease normals per corner (design 4.5, materials). */
 function creaseNormals(mesh: MeshData, welds: Welds, data: FaceData): Float32Array {
   const { normals: faces, angles } = data;
   const out = new Float32Array(mesh.bones.length * 3);
@@ -189,8 +152,6 @@ function creaseNormals(mesh: MeshData, welds: Welds, data: FaceData): Float32Arr
         const fx = faces[face * 3] ?? 0;
         const fy = faces[face * 3 + 1] ?? 0;
         const fz = faces[face * 3 + 2] ?? 0;
-        // A crease of 0 has the cosine 1, so only the own face (and a face of the same
-        // direction) counts.
         if (other === corner || ox * fx + oy * fy + oz * fz >= finishCrease - 1e-6) {
           const weight = angles[other] ?? 0;
           sx += fx * weight;
@@ -200,7 +161,6 @@ function creaseNormals(mesh: MeshData, welds: Welds, data: FaceData): Float32Arr
       }
       let length = Math.sqrt(sx * sx + sy * sy + sz * sz);
       if (length === 0) {
-        // A face with no area: it takes its own normal, or up.
         [sx, sy, sz] = ox !== 0 || oy !== 0 || oz !== 0 ? [ox, oy, oz] : [0, 1, 0];
         length = 1;
       }
@@ -212,23 +172,17 @@ function creaseNormals(mesh: MeshData, welds: Welds, data: FaceData): Float32Arr
   return out;
 }
 
-/**
- * The values of the baked occlusion (design 4.5, materials). The occlusion darkens the folds of
- * a model: the neck under the head, the joints, and the parts that touch.
- */
+/** Design 4.5, materials. */
 export const OCCLUSION = {
-  /** The largest distance from a vertex to the middle of an occluding triangle, in meters. */
+  /** In meters. */
   radius: 0.12,
-  /** The factor of the occlusion sum. */
   strength: 4.5,
-  /** The darkest value: the light that a vertex keeps in the deepest fold. */
   floor: 0.4,
 } as const;
 
 /**
- * The bones that move far from the body in a pose: the arms and the pieces in the hands. A raised
- * arm leaves the side of the torso, so an occlusion between the arm and the torso of the bind
- * pose would stay as a dark stripe.
+ * Bones that move far from the torso in a pose, so bind-pose occlusion against the torso would
+ * leave a dark stripe when raised.
  */
 const FREE_BONES: ReadonlySet<number> = new Set(
   (
@@ -252,16 +206,7 @@ const FREE_BONES: ReadonlySet<number> = new Set(
   ).map((name) => boneIndex(name)),
 );
 
-/**
- * Tells which bones can shade each other. A bone shades itself, its parent, and its children.
- * The other bones of the body stay near each other in each pose, so they all shade each other:
- * the head shades the chest, and the thighs shade the hips. A free bone (an arm or a piece in a
- * hand) shades only its parent and its children.
- *
- * @param parents The parent of each bone, or -1 for the root. An empty list gives one bone.
- * @param boneCount The number of bones.
- * @returns A table of `boneCount × boneCount` flags.
- */
+/** Non-free bones shade each other; free bones shade only themselves, their parent, and their children. */
 function relatedBones(parents: readonly number[], boneCount: number): Uint8Array {
   const related = new Uint8Array(boneCount * boneCount);
   for (let a = 0; a < boneCount; a++) {
@@ -277,20 +222,8 @@ function relatedBones(parents: readonly number[], boneCount: number): Uint8Array
 }
 
 /**
- * Bakes an ambient occlusion for each corner of a mesh (design 4.5, materials). Each triangle
- * near a vertex counts as a disc that faces its normal. A disc in front of the vertex that turns
- * its front to the vertex hides a part of the sky of the vertex. The sum of these parts gives
- * the occlusion. A convex part does not shade itself, because each of its own triangles is
- * behind the plane of its vertices. The bake reads only the main bones (design 4.7): a disc
- * takes the main bone of the first corner of its triangle, and a vertex the main bone of its
- * first corner.
- *
- * @param mesh The mesh data.
- * @param normals The unit normal of each corner.
- * @param parents The parent of each bone, or -1 for the root.
- * @param welds The welded vertices of the mesh.
- * @param data The face data of the mesh.
- * @returns The light that each corner keeps, from {@link OCCLUSION.floor} to 1.
+ * Bakes per-corner ambient occlusion from {@link OCCLUSION.floor} to 1, using only main bones
+ * (design 4.5, 4.7).
  */
 function bakeOcclusion(
   mesh: MeshData,
@@ -308,8 +241,6 @@ function bakeOcclusion(
   }
   const related = relatedBones(parents, boneCount);
 
-  // The grid of the triangle middles. A cell is half a radius wide, so the triangles within the
-  // radius of a vertex are in the 5 × 5 × 5 cells around it.
   const radius = OCCLUSION.radius;
   const cellSize = radius / 2;
   const middles = new Float32Array(triangleCount * 3);
@@ -342,9 +273,7 @@ function bakeOcclusion(
   const ny = Math.floor((maxY - minY) / cellSize) + 1;
   const nz = Math.floor((maxZ - minZ) / cellSize) + 1;
   const cellCount = nx * ny * nz;
-  // The triangles of one cell, one main bone, and one main direction of the normal merge into
-  // one disc: the sum of the areas, at the middle and with the normal of the mean of the
-  // triangles, each weighted by its area. Thus a vertex tests about a fourth of the discs.
+  // Merge triangles per cell, bone, and dominant normal axis into one disc so each vertex tests about a fourth as many.
   const discOf = new Map<number, number>();
   const sums: number[] = [];
   for (let t = 0; t < triangleCount; t++) {
@@ -388,8 +317,7 @@ function bakeOcclusion(
   for (let c = 0; c < cellCount; c++) {
     cellStart[c + 1] = (cellStart[c + 1] ?? 0) + (cellStart[c] ?? 0);
   }
-  // The discs in the order of their cells, 8 values for each: the middle, the unit normal, the
-  // area, and the bone.
+  // Packed 8 floats per disc: center (3), unit normal (3), area, bone.
   const fill = cellStart.slice(0, cellCount);
   const discs = new Float32Array(discCount * 8);
   for (let d = 0; d < discCount; d++) {
@@ -421,7 +349,7 @@ function bakeOcclusion(
     const px = p[corner * 3] ?? 0;
     const py = p[corner * 3 + 1] ?? 0;
     const pz = p[corner * 3 + 2] ?? 0;
-    // The mean normal of the corners: at a hard edge, the vertex sees the sky of both faces.
+    // The mean normal of the corners lets a vertex at a hard edge see the sky of both faces.
     let rx = 0;
     let ry = 0;
     let rz = 0;
@@ -457,8 +385,7 @@ function bakeOcclusion(
           if (d2 > r2 || d2 === 0) {
             continue;
           }
-          // The vertex sees the disc in front of its plane, and the disc turns its front to the
-          // vertex. The limit of 1e-3 keeps the neighbors of a flat or a convex surface out.
+          // The limit of 1e-3 keeps the neighbors of a flat or a convex surface out.
           const front = rx * dx + ry * dy + rz * dz;
           const back = -(
             (discs[k + 3] ?? 0) * dx +
@@ -472,7 +399,6 @@ function bakeOcclusion(
             continue;
           }
           const area = discs[k + 6] ?? 0;
-          // The cosines are front / d and back / d.
           sum += (area * front * back) / (d2 * (Math.PI * d2 + area));
         }
       }
@@ -485,27 +411,15 @@ function bakeOcclusion(
   return out;
 }
 
-/** The shading of a mesh: the values that the geometry adds to the mesh data. */
 interface MeshShading {
-  /** The unit crease normal of each corner: x, y, z, in the order of the corners. */
   readonly normals: Float32Array;
-  /**
-   * The light that each corner keeps after the baked occlusion, from {@link OCCLUSION.floor} to
-   * 1, or `null` for a mesh with no occlusion.
-   */
+  /** Baked occlusion per corner, from {@link OCCLUSION.floor} to 1, or `null` when skipped. */
   readonly light: Float32Array | null;
 }
 
 /**
- * Calculates the shading of a mesh (design 4.5, materials): the crease normals, and for a player
- * the baked occlusion. The work runs one time for each model, before the first frame of a scene.
- *
- * @param mesh The mesh data.
- * @param parents The parent of each bone of a player, or -1 for the root, for the occlusion. A
- *   bone shades its parent and its children, and the bones of the body shade each other. An arm
- *   and a piece in a hand move far in a pose, so they do not shade the body. `null` gives no
- *   occlusion.
- * @returns The normals and the light.
+ * Calculates the crease normals and, when `parents` is given, the baked occlusion (design 4.5,
+ * materials).
  */
 export function shadeMesh(mesh: MeshData, parents: readonly number[] | null): MeshShading {
   const welds = weldCorners(mesh);
