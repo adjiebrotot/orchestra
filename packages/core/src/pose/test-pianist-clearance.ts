@@ -15,7 +15,6 @@ import type { SweepSample } from './test-sweep.ts';
 /** The smallest gap from the trunk, the head, and the legs to the case of the piano, in meters. */
 const PIANIST_GAP = 0.01;
 
-/** The trunk, the head, and the legs, which must not come near the case. */
 const BODY = [
   'hips',
   'spine',
@@ -31,16 +30,9 @@ const BODY = [
   'footR',
 ] as const satisfies readonly BoneName[];
 
-/** The paws with their claws, which must not touch the bench. */
 const PAWS = ['handL', 'fingersL', 'handR', 'fingersR'] as const satisfies readonly BoneName[];
 
-/**
- * Gives the triangles of the bench of a pianist in its model axes.
- *
- * @param model The model of the pianist.
- * @returns The bench.
- * @throws Error if the pianist has no seat.
- */
+/** Gives the triangles of the bench of a pianist in its model axes. */
 function benchOf(model: PlayerModel): PosedPart {
   const mesh = buildSupport(model.support, model.seat);
   if (!mesh) {
@@ -58,22 +50,13 @@ function benchOf(model: PlayerModel): PosedPart {
   return { triangles, box };
 }
 
-/** The worst sample of one measure, with its label. */
 interface Worst {
-  /** The value, in meters. */
+  /** In meters. */
   readonly value: number;
-  /** The song time and the wall time of the sample. */
   readonly label: string;
 }
 
-/**
- * Gives the checks of the pianist beside the sweep (design 5.3): the paws stay off the bench,
- * and the trunk, the head, and the legs keep {@link PIANIST_GAP} from the case of the piano.
- *
- * @param model The model of the pianist.
- * @param set The name of the set of samples.
- * @returns The checks.
- */
+/** Gives the checks of the pianist beside the sweep (design 5.3). */
 function pianistChecks(model: PlayerModel, set: string): RoleChecks {
   const benchPart = benchOf(model);
   let toBench: Worst = { value: PIANIST_GAP, label: 'none' };
@@ -111,12 +94,8 @@ function pianistChecks(model: PlayerModel, set: string): RoleChecks {
 export const PIANIST_CLEARANCE_SHARDS = 2;
 
 /**
- * Registers the tests of the clearance of the pianist in the demos of one shard (design 4.4,
- * 5.3): the sweep of {@link PIANIST_SWEEP} in a full play, the lift of the paws, and the rest
- * pose, with the checks of the bench and the case. The shard takes its demos from the patched
- * demos with a piano seat.
- *
- * @param shard The shard, from 1 to {@link PIANIST_CLEARANCE_SHARDS}.
+ * Registers the tests of the clearance of the pianist in one shard, from 1 to
+ * {@link PIANIST_CLEARANCE_SHARDS} (design 4.4, 5.3).
  */
 export function describePianistClearanceShard(shard: number): void {
   describeRoleClearance(PIANIST_SWEEP, shard, PIANIST_CLEARANCE_SHARDS, (_, player, set) =>

@@ -13,38 +13,29 @@ import type { Recast, TestScene } from './test-scene.ts';
 import { posedCorner } from './test-skin.ts';
 import type { AnimalPose, Transport } from './types.ts';
 
-/** One sample of a sweep: a song time, a wall time, and a transport. */
 export type SweepSample = readonly [song: number, wall: number, transport: Transport];
 
-/** A named set of samples, such as a full play or the lift of the arms. */
 export interface SampleSet {
-  /** The name, such as `play`. An accepted depth names it. */
   readonly name: string;
-  /** The samples, in the order of the sweep. */
   readonly samples: Iterable<SweepSample>;
 }
 
-/** A moving part of a player: the triangles of some bones. */
 export interface SweepPart {
-  /** The name in the reports, such as `forearms`. */
   readonly name: string;
-  /** The bones. Each point belongs to the main bone of its corner (design 4.4). */
+  /** Each point belongs to the main bone of its corner (design 4.4). */
   readonly bones: readonly BoneName[];
   /** The names of the obstacles that the sweep measures the part in, or each obstacle with none. */
   readonly into?: readonly string[];
   /**
    * The largest depth of the part in each obstacle, in meters, in place of the contact depth of
-   * the role ({@link depthLimit}): a real player presses a held instrument on the body, such as
-   * the chin rest of a violin under the jaw. None keeps the contact depth.
+   * the role ({@link depthLimit}): a real player presses a held instrument on the body. None keeps
+   * the contact depth.
    */
   readonly limit?: number;
 }
 
-/** A part that the moving parts must not enter: a closed surface of the body or the instrument. */
 export interface SweepObstacle {
-  /** The name in the reports, such as `body`. */
   readonly name: string;
-  /** Gives the closed surface in a pose. */
   readonly surface: (posed: PosedSkeleton) => ClosedSurface;
 }
 
@@ -53,93 +44,57 @@ export interface SweepObstacle {
  * of contact: a depth that the look accepts, with a margin over the measure.
  */
 export interface AcceptedDepth {
-  /** The moving part. */
   readonly part: string;
-  /** The part that it enters. */
   readonly into: string;
-  /** The set of samples. */
   readonly samples: string;
-  /** The largest depth, in meters. */
+  /** In meters. */
   readonly depth: number;
-  /** Why the depth is accepted. */
   readonly reason: string;
 }
 
-/**
- * A place where a hand, or the part that it holds, must be at a time: the palm on the keys of a
- * note, or the bow hair on the strings.
- */
+/** A place where a hand, or the part that it holds, must be at a time. */
 export interface NoteTarget {
-  /** The hand. */
   readonly side: 'L' | 'R';
-  /** The sample where the hand is at its target. */
   readonly sample: SweepSample;
-  /**
-   * Gives the distance of the hand, or of the part that it holds, from its target in a posed
-   * skeleton of the sample.
-   */
+  /** In meters. */
   readonly error: (posed: PosedSkeleton) => number;
 }
 
-/** One player of a role in a scene. */
 export interface SweepPlayer {
-  /** The name in the reports, such as `pianist 3`. */
   readonly name: string;
-  /** The player model, with its mesh. */
   readonly model: PlayerModel;
-  /** Gives the pose of the player at a sample. */
   readonly poseAt: (sample: SweepSample) => AnimalPose;
-  /** Gives the note targets of the hands. A role with no note targets gives none. */
   readonly targets: () => readonly NoteTarget[];
 }
 
-/**
- * A role of a player for the sweep, such as the conductor or the pianist. A new role gives its
- * parts, its obstacles with the shells of its instrument, and its limits.
- */
 export interface RoleSweep {
-  /** The name of the role, such as `pianist`. */
   readonly role: string;
-  /** The moving parts: the paws, the claws, the forearms, the upper arms, and a baton. */
   readonly parts: readonly SweepPart[];
-  /** The parts that the moving parts must not enter. */
   readonly obstacles: readonly SweepObstacle[];
-  /** The largest depth of a moving part in an obstacle, in meters: a paw presses the fur. */
+  /** The largest depth of a moving part in an obstacle, in meters. */
   readonly contact: number;
-  /** The depths that a decision accepts past {@link contact}. */
   readonly accepted: readonly AcceptedDepth[];
-  /**
-   * The largest distance from a hand, or from the part that it holds, to its note target, in
-   * meters.
-   */
+  /** In meters. */
   readonly targetError: number;
-  /** Tells if a score has the role. */
   readonly hasRole: (score: Score) => boolean;
-  /** Finds the players of the role in a scene. */
   readonly players: (scene: TestScene) => readonly SweepPlayer[];
-  /** Gives the sets of samples of a scene. */
   readonly sampleSets: (scene: TestScene) => readonly SampleSet[];
   /**
-   * The recast of the seats of a recast role (`recastSweep()` of `pose/test-sweep-roles.ts`): the
-   * scene of each demo takes it (`recastScene()` of `pose/test-scene.ts`). None for a role of the
-   * cast of the app.
+   * The recast of the seats of a recast role (`recastSweep()`). None for a role of the cast of the
+   * app.
    */
   readonly recast?: Recast;
 }
 
-/** The deepest point of a moving part in an obstacle over a set of samples. */
 export interface PairDepth {
-  /** The name of the moving part. */
   readonly part: string;
-  /** The name of the obstacle. */
   readonly into: string;
   /** The depth, in meters: 0 when no point entered. */
   readonly depth: number;
-  /** The song time of the sample of the deepest point, in seconds. */
+  /** In seconds. */
   readonly song: number;
-  /** The wall time of the sample of the deepest point, in seconds. */
+  /** In seconds. */
   readonly wall: number;
-  /** The bone of the deepest point, or `null` when no point entered. */
   readonly bone: BoneName | null;
   /**
    * The place of the deepest point along its bone: 0 at the joint of the bone, 1 at the joint of
@@ -169,33 +124,21 @@ export interface PairDepth {
  */
 type PairGoal = (pair: Pick<PairDepth, 'part' | 'into'>) => number;
 
-/** The largest distance from a hand, or from the part that it holds, to its note target. */
 export interface TargetError {
-  /** The hand. */
   readonly side: 'L' | 'R';
-  /** The distance, in meters. */
+  /** In meters. */
   readonly error: number;
-  /** The song time of the sample, in seconds. */
+  /** In seconds. */
   readonly song: number;
 }
 
-/** The points of a moving part: one corner for each place in the bind pose. */
 interface PartPoints {
-  /** The corners in the mesh data. */
   readonly corners: readonly number[];
 }
 
-/** The points of the parts of each mesh, by the list of their bones. */
 const PART_POINTS = new WeakMap<PlayerModel['mesh'], Map<string, PartPoints>>();
 
-/**
- * Gives the corners whose main bone is one of some bones, with one corner for each place in the
- * bind pose: the corners of a vertex share a place.
- *
- * @param mesh The mesh.
- * @param bones The bones.
- * @returns The points.
- */
+/** Gives one corner for each place in the bind pose: the corners of a vertex share a place. */
 function partPoints(mesh: PlayerModel['mesh'], bones: readonly BoneName[]): PartPoints {
   let parts = PART_POINTS.get(mesh);
   if (!parts) {
@@ -222,10 +165,6 @@ function partPoints(mesh: PlayerModel['mesh'], bones: readonly BoneName[]): Part
   return found;
 }
 
-/**
- * The region of the body of each bone of a body obstacle, for the place of a clip. A cap of an
- * open loop of the body, such as the cut to an upper arm, is the `arm root`.
- */
 const BODY_REGIONS: Readonly<Partial<Record<BoneName, string>>> = {
   hips: 'belly',
   spine: 'belly',
@@ -256,13 +195,8 @@ const BODY_REGIONS: Readonly<Partial<Record<BoneName, string>>> = {
 const END_PIN_FROM = 0.005;
 
 /**
- * Gives the part of a bowed string at a posed point, from its place along the instrument in the
- * violin axes (`VIOLIN`): the end pin below the tail end, the body, the neck up to the nut, and the
- * scroll after the nut. The fingerboard target of the model gives the axes in the pose.
- *
- * @param posed The posed skeleton.
- * @param point The posed point.
- * @returns The part, or `null` for an instrument with no fingerboard.
+ * Gives the part of a bowed string at `point`, in the violin axes (`VIOLIN`), or `null` for an
+ * instrument with no fingerboard.
  */
 export function bowedPlace(posed: PosedSkeleton, point: Vector3): string | null {
   const board = posed.model.instrument.targets.find((target) => target.kind === 'fingerboard');
@@ -287,26 +221,11 @@ export function bowedPlace(posed: PosedSkeleton, point: Vector3): string | null 
   return x <= VIOLIN.nut ? 'neck' : 'scroll';
 }
 
-/** The places of the deepest point of a pair ({@link PairDepth}), as {@link clipPlaces} fills them. */
 interface ClipPlaces {
-  /** The part of a bowed string at the deepest point of the instrument. */
   partPlace?: string;
-  /** The region of the obstacle at its nearest point to the deepest point. */
   intoPlace?: string;
 }
 
-/**
- * Gives the places of the deepest point of a moving part in an obstacle: the part of a bowed
- * string for a point of the instrument, and the region of the obstacle at its nearest point, a
- * region of a body obstacle or a part of the bowed string of the player.
- *
- * @param posed The posed skeleton.
- * @param obstacle The name of the obstacle.
- * @param surface The surface of the obstacle.
- * @param point The deepest point.
- * @param bone The main bone of the deepest point.
- * @returns The places.
- */
 function clipPlaces(
   posed: PosedSkeleton,
   obstacle: string,
@@ -335,14 +254,6 @@ function clipPlaces(
   return places;
 }
 
-/**
- * Gives the place of a posed point along the main bone of its corner.
- *
- * @param posed The posed skeleton.
- * @param bone The index of the bone.
- * @param point The posed point.
- * @returns 0 at the joint of the bone, 1 at the joint of its first child, `NaN` with no child.
- */
 function alongBone(posed: PosedSkeleton, bone: number, point: Vector3): number {
   const child = posed.model.skeleton.parents.indexOf(bone);
   const from = posed.frames[bone]?.position;
@@ -354,10 +265,7 @@ function alongBone(posed: PosedSkeleton, bone: number, point: Vector3): number {
   return new Vector3().subVectors(point, from).dot(axis) / axis.lengthSq();
 }
 
-/**
- * Gets each posed sample of a sweep, with the closed surface of each obstacle by its name, for
- * the other checks of a role.
- */
+/** Gets each posed sample of a sweep, with the closed surface of each obstacle by its name. */
 export type SweepVisit = (
   posed: PosedSkeleton,
   sample: SweepSample,
@@ -365,17 +273,8 @@ export type SweepVisit = (
 ) => void;
 
 /**
- * Sweeps one player of a role over a set of samples: in each sample, it poses the skin of the GPU
- * (`posedCorner()`), and measures the depth of each point of each moving part in each obstacle of
- * the part (`closedDepth()`). It gives the deepest point of each pair. With a goal, each pair also
- * gives its samples and the samples with a depth over the goal.
- *
- * @param role The role.
- * @param player The player.
- * @param samples The samples.
- * @param visit Gets each posed sample with the surfaces of the obstacles.
- * @param goal Gives the goal of each pair, or none for no count.
- * @returns The deepest point of each pair of a moving part and an obstacle.
+ * Sweeps one player over `samples` and gives the deepest point of each moving part in each
+ * obstacle. With `goal`, each pair also gives its sample counts.
  */
 export function sweepDepths(
   role: RoleSweep,
@@ -459,13 +358,6 @@ export function sweepDepths(
   return counted;
 }
 
-/**
- * Measures the distance from each hand of a player, or from the part that it holds, to its note
- * targets, with the pose of the skeleton.
- *
- * @param player The player.
- * @returns The largest error of each hand with a note target.
- */
 export function targetErrors(player: SweepPlayer): TargetError[] {
   const worst = new Map<'L' | 'R', TargetError>();
   for (const { side, sample, error: errorOf } of player.targets()) {
@@ -477,22 +369,16 @@ export function targetErrors(player: SweepPlayer): TargetError[] {
   return [...worst.values()];
 }
 
-/** The largest depth of a pair of parts in a set of samples. */
 interface DepthLimit {
-  /** The depth, in meters. */
+  /** In meters. */
   readonly depth: number;
   /** The accepted depth that sets the limit, or `null` for the limit of the part or the contact. */
   readonly accepted: AcceptedDepth | null;
 }
 
 /**
- * Gives the largest depth of a pair of parts in a set of samples: the accepted depth of the pair,
- * the limit of the part ({@link SweepPart.limit}), or the contact depth of the role.
- *
- * @param role The role.
- * @param pair The pair.
- * @param samples The name of the set of samples.
- * @returns The limit, with the accepted depth that sets it, if any.
+ * Gives the largest depth of a pair in `samples`: the accepted depth of the pair, the limit of the
+ * part ({@link SweepPart.limit}), or the contact depth of the role.
  */
 export function depthLimit(
   role: RoleSweep,
@@ -509,12 +395,6 @@ export function depthLimit(
   return { depth: part?.limit ?? role.contact, accepted: null };
 }
 
-/**
- * Writes a pair depth as one line of text.
- *
- * @param pair The pair.
- * @returns The text, such as `forearms in body: 5.9 cm at song 12.25 s (forearmL 0.62)`.
- */
 export function pairText(pair: PairDepth): string {
   const along = Number.isNaN(pair.along) ? '' : ` ${pair.along.toFixed(2)}`;
   const place = pair.bone ? ` (${pair.bone}${along})` : '';
@@ -523,57 +403,40 @@ export function pairText(pair: PairDepth): string {
   return `${pair.part} in ${pair.into}: ${(pair.depth * 100).toFixed(1)} cm at song ${pair.song.toFixed(2)} s, wall ${pair.wall.toFixed(2)} s${place}${from}${into}`;
 }
 
-/** The name of the obstacle of the body of the player in each role. */
 export const BODY_OBSTACLE = 'body';
 
-/** The head and the face of a player, for the gap to an obstacle. */
 export const HEAD_PART: SweepPart = { name: 'head', bones: HEAD_BONES };
 
-/** Each paw with its claws, for the gap to the body. */
 export const PAW_PARTS: readonly SweepPart[] = [
   { name: 'paw L', bones: ['handL', 'fingersL'] },
   { name: 'paw R', bones: ['handR', 'fingersR'] },
 ];
 
-/** A part and an obstacle whose smallest gap a sweep measures. */
 export interface GapPair {
-  /** The part. */
   readonly part: SweepPart;
-  /** The name of the obstacle. */
   readonly into: string;
 }
 
-/** The smallest gap from a part to an obstacle over a set of samples. */
 export interface PairGap {
-  /** The name of the part. */
   readonly part: string;
-  /** The name of the obstacle. */
   readonly into: string;
   /** The gap, in meters: 0 when the parts touch, and infinite with no sample. */
   readonly gap: number;
-  /** The song time of the first sample with the smallest gap, in seconds. */
+  /** In seconds. */
   readonly song: number;
-  /** The wall time of the first sample with the smallest gap, in seconds. */
+  /** In seconds. */
   readonly wall: number;
-  /** The bone of the nearest point of the part, or `null` with no sample. */
   readonly bone: BoneName | null;
 }
 
-/** The smallest gaps of some pairs over the samples of a sweep. */
 interface GapSweep {
-  /** Measures the gaps of one posed sample. Give it to {@link sweepDepths}. */
   readonly visit: SweepVisit;
-  /** Gives the smallest gap of each pair over the samples so far. */
   readonly gaps: () => PairGap[];
 }
 
 /**
- * Gives the pairs of the gaps of a role: the head to each obstacle that is not the body, such as
- * the case of a piano, and each paw to the body. The head is a part of the body, so it has no gap
- * to it.
- *
- * @param role The role.
- * @returns The pairs.
+ * Pairs the head with each obstacle that is not the body, and each paw with the body. The head is
+ * a part of the body, so it has no gap to it.
  */
 export function gapPairs(role: Pick<RoleSweep, 'obstacles'>): GapPair[] {
   const names = role.obstacles.map((obstacle) => obstacle.name);
@@ -586,7 +449,6 @@ export function gapPairs(role: Pick<RoleSweep, 'obstacles'>): GapPair[] {
   return [...head, ...paws];
 }
 
-/** The triangles of a part of a mesh, for a gap. */
 interface PartTriangles {
   /** The first corner of each triangle, in the order of the mesh. */
   readonly firsts: readonly number[];
@@ -594,17 +456,8 @@ interface PartTriangles {
   readonly probes: readonly number[];
 }
 
-/** The triangles of the parts of each mesh, by the list of their bones. */
 const PART_TRIANGLES = new WeakMap<PlayerModel['mesh'], Map<string, PartTriangles>>();
 
-/**
- * Gives the triangles whose main bone is one of some bones, and one triangle of each piece of
- * them. The triangles that share a corner place in the bind pose are in one piece.
- *
- * @param mesh The mesh.
- * @param bones The bones.
- * @returns The triangles.
- */
 function partTriangles(mesh: PlayerModel['mesh'], bones: readonly BoneName[]): PartTriangles {
   let parts = PART_TRIANGLES.get(mesh);
   if (!parts) {
@@ -625,7 +478,6 @@ function partTriangles(mesh: PlayerModel['mesh'], bones: readonly BoneName[]): P
     }
   }
 
-  // Each triangle starts as its own piece. A shared corner place joins two pieces.
   const parent = firsts.map((_, i) => i);
   const rootOf = (i: number): number => {
     let r = i;
@@ -655,14 +507,8 @@ function partTriangles(mesh: PlayerModel['mesh'], bones: readonly BoneName[]): P
 }
 
 /**
- * Starts the sweep of the smallest gaps of some pairs: in each sample, it poses the triangles of
- * each part with the skin of the GPU (`posedCorner()`), and measures the gap to the closed
- * surface of the obstacle (`surfaceGap()`), with one corner of each piece of the part for the test
- * of a part inside the obstacle. A gap of 0 is a touch. The smallest gap so far is the
- * limit of the next sample, so that a far sample costs little.
- *
- * @param pairs The pairs.
- * @returns The sweep.
+ * Sweeps the smallest gaps of `pairs`. The smallest gap so far is the limit of the next sample, so
+ * that a far sample costs little.
  */
 export function gapSweep(pairs: readonly GapPair[]): GapSweep {
   const smallest = pairs.map(({ part, into }): PairGap => ({
@@ -701,12 +547,6 @@ export function gapSweep(pairs: readonly GapPair[]): GapSweep {
   return { visit, gaps: () => [...smallest] };
 }
 
-/**
- * Writes a pair gap as one line of text.
- *
- * @param pair The pair.
- * @returns The text, such as `head to case: 3.2 cm at song 12.25 s, wall 22.50 s (head)`.
- */
 export function gapText(pair: PairGap): string {
   if (!pair.bone) {
     return `${pair.part} to ${pair.into}: no sample`;

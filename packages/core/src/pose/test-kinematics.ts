@@ -15,32 +15,17 @@ import { PLAYING, allAudible } from './test-scene.ts';
 import type { ScenePlayer, TestScene } from './test-scene.ts';
 import type { AnimalPose, Transport } from './types.ts';
 
-/** A posed skeleton: the frame of each bone. Only tests use it. */
 export interface PosedSkeleton {
   readonly model: PlayerModel;
   readonly frames: readonly Frame[];
-  /** The pose of the frames. A body reads it for its own skin (`test-skin.ts`). */
+  /** A body reads it for its own skin (`test-skin.ts`). */
   readonly pose: AnimalPose;
 }
 
-/**
- * Makes frames for {@link chainFrames}.
- *
- * @param count The number of frames.
- * @returns The frames, each with no rotation at the origin.
- */
 export function createFrames(count: number): Frame[] {
   return Array.from({ length: count }, createFrame);
 }
 
-/**
- * Calculates the frames of all bones of a posed player, with the move of the trombone slide.
- * Only tests use this function, so it does not enter the first download.
- *
- * @param model The player model.
- * @param pose The pose.
- * @returns The posed skeleton.
- */
 export function poseSkeleton(model: PlayerModel, pose: AnimalPose): PosedSkeleton {
   const frames = chainFrames(
     model.skeleton,
@@ -79,10 +64,6 @@ export function poseSkeleton(model: PlayerModel, pose: AnimalPose): PosedSkeleto
 /**
  * Tells if a pose shows a corner of the mesh of a player: each corner but the corners of a hidden
  * copy of a switched piece (`PieceCopies`, `AnimalPose.held`), as the scene draws it.
- *
- * @param posed The posed skeleton.
- * @param corner The index of the corner in the mesh.
- * @returns False for a corner of a hidden copy.
  */
 export function cornerShown(posed: PosedSkeleton, corner: number): boolean {
   const { copies } = posed.model;
@@ -98,15 +79,7 @@ export function cornerShown(posed: PosedSkeleton, corner: number): boolean {
   return true;
 }
 
-/**
- * Moves a bind point of a bone to its posed place.
- *
- * @param posed The posed skeleton.
- * @param bone The bone that the point follows.
- * @param point The bind point, in the model axes.
- * @returns The posed point.
- * @throws Error if the bone has no frame.
- */
+/** Moves a bind point of a bone, in the model axes, to its posed place. */
 export function posedPoint(posed: PosedSkeleton, bone: BoneName, point: Vec3): Vec3 {
   const i = boneIndex(bone);
   const frame = posed.frames[i];
@@ -116,13 +89,6 @@ export function posedPoint(posed: PosedSkeleton, bone: BoneName, point: Vec3): V
   return toVec3(posePoint(frame, posed.model.skeleton.positions[i] ?? [0, 0, 0], point));
 }
 
-/**
- * Moves a point of an instrument piece to its posed place.
- *
- * @param posed The posed skeleton.
- * @param point The point on its piece.
- * @returns The posed point.
- */
 export function posedPiecePoint(posed: PosedSkeleton, point: PiecePoint): Vec3 {
   return posedPoint(posed, point.bone, placePoint(posed.model.pieces, point));
 }
@@ -130,7 +96,6 @@ export function posedPiecePoint(posed: PosedSkeleton, point: PiecePoint): Vec3 {
 /** The step of the samples of the pose timing tests: 0.5 ms (design 9.7). */
 export const SAMPLE_STEP = 0.0005;
 
-/** A measure of one posed player at one song time. */
 export interface PoseSample {
   readonly time: number;
   readonly value: Vec3;
@@ -140,14 +105,6 @@ export interface PoseSample {
  * Samples a measure of one player every {@link SAMPLE_STEP} of song time, while it plays at the
  * wall time 10 s. `poseAt()` reads the seat from the player plan, so a plan with only this player
  * gives the same pose, and each sample poses one player.
- *
- * @param plan The plan of the score.
- * @param index The index of the player in the plan.
- * @param from The first song time.
- * @param to The last song time.
- * @param measure Gives the measure of a pose.
- * @returns The samples, sorted by time.
- * @throws Error if the plan has no player at the index.
  */
 export function sampleAround(
   plan: PosePlan,
@@ -176,11 +133,6 @@ export function sampleAround(
 /**
  * Finds the first sample at which a motion starts or stops: the first sample after which the
  * motion has the given state, while it did not have that state before the sample.
- *
- * @param samples The samples, sorted by time.
- * @param moves Tells whether the measure moves from one sample to the next.
- * @param starts `true` to find a start of the motion, `false` to find a stop.
- * @returns The time of the sample, or `null` if the motion does not change in the samples.
  */
 export function firstChange(
   samples: readonly PoseSample[],
@@ -200,7 +152,6 @@ export function firstChange(
   return null;
 }
 
-/** The angles of a hanging arm of a posed player. */
 interface ArmHang {
   /** The angle of the upper arm out to the side of the body, from the vertical, in radians. */
   readonly out: number;
@@ -208,15 +159,6 @@ interface ArmHang {
   readonly bend: number;
 }
 
-/**
- * Measures how an arm of a posed player hangs: the swing of the upper arm out to the side, and
- * the bend of the elbow.
- *
- * @param posed The posed skeleton.
- * @param side The side of the arm.
- * @returns The angles.
- * @throws Error if a bone of the arm has no frame.
- */
 export function armHang(posed: PosedSkeleton, side: 'L' | 'R'): ArmHang {
   const at = (bone: BoneName): Vector3 => {
     const frame = posed.frames[boneIndex(bone)];
@@ -236,29 +178,12 @@ export function armHang(posed: PosedSkeleton, side: 'L' | 'R'): ArmHang {
   };
 }
 
-/**
- * Gives the angle of the turn of a bone from the bind pose.
- *
- * @param rotations The rotations of a pose.
- * @param bone The bone index.
- * @returns The angle, in radians, from 0 to π.
- */
+/** Gives the angle of the turn of a bone from the bind pose, in radians, from 0 to π. */
 export function turnOf(rotations: Float32Array, bone: number): number {
   const { w } = boneRotation(rotations, bone);
   return 2 * Math.acos(Math.min(1, Math.abs(w)));
 }
 
-/**
- * Poses a scene and gives the posed skeleton of one player. All seats sound.
- *
- * @param scene The scene.
- * @param player The player.
- * @param songTime The song time.
- * @param wall The wall clock time.
- * @param transport The play state.
- * @returns The posed skeleton.
- * @throws Error if the scene has no pose for the player.
- */
 export function posedAt(
   scene: TestScene,
   player: ScenePlayer,
@@ -275,7 +200,6 @@ export function posedAt(
   return poseSkeleton(player.model, pose);
 }
 
-/** The bones of the arms, as pairs of a bone and its child. */
 const ARM_BONES = [
   ['upperArmL', 'forearmL'],
   ['forearmL', 'handL'],
@@ -284,12 +208,8 @@ const ARM_BONES = [
 ] as const satisfies readonly (readonly [BoneName, BoneName])[];
 
 /**
- * Gives the change of length of each bone of the arms from the bind pose. The IK must keep each
- * length (design 4.7).
- *
- * @param posed The posed skeleton.
- * @returns The absolute change of the upper arm and the forearm of the left and the right arm,
- *   in meters.
+ * Gives the absolute change of length of each bone of the arms from the bind pose, in meters. The
+ * IK must keep each length (design 4.7).
  */
 export function armLengthErrors(posed: PosedSkeleton): number[] {
   const bind = posed.model.skeleton.positions;
@@ -300,17 +220,7 @@ export function armLengthErrors(posed: PosedSkeleton): number[] {
   );
 }
 
-/**
- * Gives the turn of the instrument bone of one player at the song time 1 s.
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @param wall The wall clock time.
- * @param transport The play state.
- * @param mutedAtWall The wall time at which the seat of the player went silent, or `null` for a
- *   seat that sounds.
- * @returns The angle, in radians.
- */
+/** Gives the turn of the instrument bone of one player at the song time 1 s, in radians. */
 export function instrumentTurn(
   scene: TestScene,
   index: number,

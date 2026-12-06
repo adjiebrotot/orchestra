@@ -14,36 +14,21 @@ import type { Transport } from './types.ts';
 
 let cached: Promise<TestScene> | null = null;
 
-/**
- * Builds the scene of the default demo (design 8.2) one time for all the cases of a test file.
- *
- * @returns The scene.
- * @throws Error if the default demo is missing.
- */
+/** Builds the scene of the default demo (design 8.2) one time for all the cases of a test file. */
 function defaultDemoScene(): Promise<TestScene> {
   cached ??= demoSceneOf('boulanger-matin.mid');
   return cached;
 }
 
-/** The times of the samples of one check. */
 interface Samples {
-  /** The song times. */
   readonly songTimes: readonly number[];
-  /** Gives the wall time of a song time. */
   readonly wallOf: (songTime: number) => number;
-  /** The transport. */
   readonly transport: Transport;
 }
 
 /**
- * Gives the times of a check of the playing pose: song times every `step` seconds from `start` to
- * the end of the song, with the wall clock 10 s to 40 s after the play, so that the idle motion
- * varies.
- *
- * @param scene The scene.
- * @param step The step of the samples, in seconds.
- * @param start The first song time.
- * @returns The samples.
+ * Gives song times every `step` seconds from `start` to the end of the song, with the wall clock
+ * 10 s to 40 s after the play, so that the idle motion varies.
  */
 function playSamples(scene: TestScene, step: number, start = 0): Samples {
   const songTimes: number[] = [];
@@ -54,11 +39,9 @@ function playSamples(scene: TestScene, step: number, start = 0): Samples {
 }
 
 /**
- * Gives the times of a check of the lift at the start of the song: the wall clock from 0 to
- * 2.5 s. {@link armFaults} poses each of them at the song time 0.
- *
- * @param step The step of the samples, in seconds.
- * @returns The samples. Each song time is the wall time of its sample.
+ * Gives the wall times of a check of the lift, every `step` seconds from 0 to 2.5 s. Each entry
+ * of `songTimes` is the wall time of its sample, and {@link armFaults} poses it at the song
+ * time 0.
  */
 function liftSamples(step: number): Samples {
   const walls: number[] = [];
@@ -71,17 +54,8 @@ function liftSamples(step: number): Samples {
 
 /**
  * Lists the arm parts of the players of one instrument that go into the body deeper than
- * {@link ARM_CONTACT_DEPTH}: the forearm, the hand, or the lower half of the upper arm in the
- * torso, the head, or the thighs (design 5.2). A contact is permitted.
- *
- * @param scene The scene.
- * @param plan The plan of the scene.
- * @param models The models of the plan.
- * @param instrument The instrument.
- * @param samples The times of the samples.
- * @param lift `true` to pose the song time 0 at each wall time of the samples.
- * @returns One line for each player and arm part, with its deepest sample. Empty if all keep
- *   their gaps.
+ * {@link ARM_CONTACT_DEPTH} (design 5.2). When `lift` is `true`, each sample poses the song time
+ * 0 at its wall time.
  */
 function armFaults(
   scene: TestScene,
@@ -132,13 +106,11 @@ function armFaults(
  * Registers the test of the arms of some instruments of the default demo in the playing pose
  * (design 5.2, 5.3). Each test file of the play clearance calls it for one family of
  * instruments, so that Vitest runs the families in separate workers.
- *
- * @param instruments The instruments whose arms the test checks.
  */
 export function describePlayClearance(instruments: readonly InstrumentId[]): void {
   describe('the arms in the playing pose (design 5.2, 5.3)', () => {
-    // The samples: each half second of the default demo, and the lift every 0.1 s. With the
-    // elbows of the winds down, the arms go up to 0.3 H into the thighs and 0.2 H into the belly.
+    // With the elbows of the winds down, the arms go up to 0.3 H into the thighs and 0.2 H into
+    // the belly.
     it.each(instruments)('keeps the arms of the %s out of the body', async (instrument) => {
       const scene = await defaultDemoScene();
 

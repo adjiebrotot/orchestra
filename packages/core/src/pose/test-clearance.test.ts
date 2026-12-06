@@ -5,12 +5,8 @@ import { Triangle, Vector3 } from 'three';
 import { boxTriangles, closeSurface, closedDepth, surfaceGap } from './test-clearance.ts';
 
 /**
- * Builds a sphere of triangles whose faces point out, with welded corners. With `cut`, the rows
- * above the cut are missing, so the sphere is open at the top.
- *
- * @param radius The radius, in meters.
- * @param cut The number of rows to leave out at the top.
- * @returns The triangles.
+ * Builds a sphere of triangles whose faces point out, with welded corners. `radius` is in meters,
+ * and `cut` is the number of rows left out at the top.
  */
 function sphere(radius: number, cut = 0): Triangle[] {
   const rows = 24;
@@ -68,14 +64,11 @@ describe('closedDepth', () => {
   });
 
   it('closes an open shell with a cap, so that a point near the cut has its depth to the cap', () => {
-    // The top four rows are missing: the cut is a circle with a radius of 0.05 m, 0.087 m above
-    // the middle.
     const surface = closeSurface(sphere(0.1, 4), 1);
     const top = 0.1 * Math.cos(Math.PI / 6);
     const { depth } = closedDepth([new Vector3(0, top - 0.01, 0)], surface);
     expect(depth).toBeCloseTo(0.01, 6);
 
-    // Above the cap, the point is outside.
     expect(closedDepth([new Vector3(0, top + 0.005, 0)], surface).depth).toBe(0);
   });
 

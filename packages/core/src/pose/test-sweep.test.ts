@@ -32,7 +32,6 @@ describe('gapSweep', () => {
     });
     const { min, max } = posedPart(posed, HEAD_BONES).box;
 
-    // A lid over the whole head, at a height over the top of the head.
     const lid = (over: number): ReadonlyMap<string, ClosedSurface> => {
       const low: Vec3 = [min.x - 0.1, max.y + over, min.z - 0.1];
       const high: Vec3 = [max.x + 0.1, max.y + over + 0.1, max.z + 0.1];
@@ -49,7 +48,6 @@ describe('gapSweep', () => {
     expect(HEAD_BONES).toContain(gap?.bone);
     expect(gap && gapText(gap)).toMatch(/^head to lid: 2\.0 cm at song 2\.00 s, wall 12\.00 s/);
 
-    // A lid that cuts the head touches it.
     sweep.visit(posed, [4, 14, PLAYING], lid(-0.03));
     expect(sweep.gaps()[0]?.gap).toBe(0);
   });

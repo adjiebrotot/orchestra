@@ -14,12 +14,8 @@ import { VIOLINIST_SWEEP } from './test-sweep-roles.ts';
 export const VIOLINIST_CLEARANCE_SHARDS = 3;
 
 /**
- * Registers the tests of the clearance of the violinist in the demos of one shard (design 4.4,
- * 5.3): the sweep of {@link VIOLINIST_SWEEP} in a full play, the lift of the violin, the rest pose,
- * and the lowering after the song end, with the bow hair on the strings in each stroke. The shard
- * takes its demos from the patched demos with a violin seat.
- *
- * @param shard The shard, from 1 to {@link VIOLINIST_CLEARANCE_SHARDS}.
+ * Registers the tests of the clearance of the violinist in one shard, from 1 to
+ * {@link VIOLINIST_CLEARANCE_SHARDS} (design 4.4, 5.3).
  */
 export function describeViolinistClearanceShard(shard: number): void {
   describeRoleClearance(VIOLINIST_SWEEP, shard, VIOLINIST_CLEARANCE_SHARDS);
@@ -48,9 +44,8 @@ const SOLO_VIOLIN: SmfFile = {
 };
 
 /**
- * Registers the tests of the clearance of a standing violinist (design 4.4, 5.2): the sweep of
- * {@link VIOLINIST_SWEEP} for the standing rabbit of a solo violin, built with the real `midi/`
- * and `score/` modules. The standing rabbit has the limits of the seated rabbits.
+ * Registers the tests of the clearance of a standing violinist (design 4.4, 5.2). The standing
+ * rabbit has the limits of the seated rabbits.
  */
 export function describeStandingViolinistClearance(): void {
   describe('the clearance of the standing violinist (design 9.3)', () => {

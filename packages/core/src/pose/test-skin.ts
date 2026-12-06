@@ -14,22 +14,17 @@ import type { Vec3 } from '../models/tuples.ts';
 import { posePoint } from './frames.ts';
 import type { PosedSkeleton } from './test-kinematics.ts';
 
-/** The place of a corner on its main bone. Each call writes it before it reads it. */
+/** Each call writes it before it reads it. */
 const onMain = new Vector3();
 
-/** The place of a corner on its second bone. Each call writes it before it reads it. */
+/** Each call writes it before it reads it. */
 const onBlend = new Vector3();
 
-/** The posed corners of each posed skeleton of a body, made on the first read. */
 const bodyCorners = new WeakMap<PosedSkeleton, Float32Array>();
 
 /**
- * Poses all corners of the mesh of a player with a body as the GPU does (design 4.4): the
- * body with the skin of the body, and the instrument on the bones of the player.
- *
- * @param posed The posed skeleton.
- * @param rig The rig of the body of its model.
- * @returns x, y, z of each corner of the mesh data, in the model axes.
+ * Poses all corners of the mesh of a player with a body as the GPU does (design 4.4): x, y, z of
+ * each corner of the mesh data, in the model axes.
  */
 function posedBodyCorners(posed: PosedSkeleton, rig: BodyRig): Float32Array {
   const known = bodyCorners.get(posed);
@@ -78,16 +73,10 @@ function posedBodyCorners(posed: PosedSkeleton, rig: BodyRig): Float32Array {
 }
 
 /**
- * Moves a corner of the mesh of a posed player to its posed place with its two bones, as the
- * GPU skin does (design 4.4, 4.7): `(1 - w) × M(bone) p + w × M(blendBone) p`. The frames hold no
- * scale, so the helper ignores the blink of the eyes. A body takes the skin of the body
- * of up to four bones (`skinBodyMesh()`), with the blink. Only tests use this function, so it
- * does not enter the first download.
- *
- * @param posed The posed skeleton. Its model gives the mesh.
- * @param corner The index of the corner in the mesh data.
- * @returns The posed corner, in the model axes.
- * @throws Error if a bone of the corner has no frame.
+ * Moves a corner of the mesh of a posed player to its posed place in the model axes, as the GPU
+ * skin does (design 4.4, 4.7): `(1 - w) × M(bone) p + w × M(blendBone) p`. The frames hold no
+ * scale, so the helper ignores the blink of the eyes. A body takes the skin of the body of up to
+ * four bones (`skinBodyMesh()`), with the blink.
  */
 export function posedCorner(posed: PosedSkeleton, corner: number): Vec3 {
   const { mesh, skeleton, bodyRig } = posed.model;

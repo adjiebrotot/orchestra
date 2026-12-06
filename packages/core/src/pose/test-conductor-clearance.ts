@@ -21,8 +21,6 @@ const GAP = 0.02;
  * Gives the conductor stand in the model axes of the bear: the triangles of the podium mesh above
  * the podium top, which are the post, the desk, and the open score. The bear stands on the podium
  * top at the podium center, and faces the orchestra with no turn (design 4.5).
- *
- * @returns The stand.
  */
 function standOf(): PosedPart {
   const place = conductorOn([0, 0, 0]);
@@ -44,11 +42,9 @@ function standOf(): PosedPart {
   return { triangles, box };
 }
 
-/** The nearest sample of a gap, up to {@link GAP}. */
 interface Nearest {
-  /** The gap, in meters. */
+  /** In meters. */
   readonly gap: number;
-  /** The song time and the wall time of the sample. */
   readonly label: string;
 }
 
@@ -56,9 +52,9 @@ interface Nearest {
 const LEFT_HAND = ['forearmL', 'handL', 'fingersL'] as const satisfies readonly BoneName[];
 
 /**
- * The parts that the left hand must not come near when the arms lift and lower: the head and the
- * right forearm, hand, and baton. The hanging arm of the rest pose (5.2) touches the side of the
- * round body, and the sweep measures its depth in the body.
+ * The parts that the left hand must not come near when the arms lift and lower. The hanging arm
+ * of the rest pose (5.2) touches the side of the round body, and the sweep measures its depth in
+ * the body.
  */
 const MOVING_AVOID = [
   'head',
@@ -72,13 +68,7 @@ const MOVING_AVOID = [
 
 /**
  * Gives the posed triangles of some groups of bones in one pass over the mesh. Each triangle
- * belongs to the bone of its first corner (design 4.4), as in `posedPart()` of
- * `test-clearance.ts`, and each corner takes the skin of the GPU (`posedCorner()`): two bones of
- * the player, or the skin of the body for a body.
- *
- * @param posed The posed skeleton.
- * @param groups The groups of bones.
- * @returns One part for each group.
+ * belongs to the bone of its first corner (design 4.4).
  */
 function posedParts(posed: PosedSkeleton, groups: readonly (readonly BoneName[])[]): PosedPart[] {
   const sets = groups.map((bones) => new Set(bones.map(boneIndex)));
@@ -104,14 +94,8 @@ function posedParts(posed: PosedSkeleton, groups: readonly (readonly BoneName[])
 }
 
 /**
- * Gives the checks of the conductor beside the sweep (design 4.5, 5.4): in each set, the bear
- * keeps {@link GAP} from its stand. When the arms lift and lower, the left hand also keeps
- * {@link GAP} from the head and from the right forearm, hand, and baton. The check of the left
+ * Gives the checks of the conductor beside the sweep (design 4.5, 5.4). The check of the left
  * hand against the head in a play stays out, because a rigged bear fails it.
- *
- * @param stand The stand.
- * @param set The name of the set of samples.
- * @returns The checks.
  */
 function conductorChecks(stand: PosedPart, set: string): RoleChecks {
   const moving = set === 'arms';
@@ -153,12 +137,8 @@ function conductorChecks(stand: PosedPart, set: string): RoleChecks {
 export const CONDUCTOR_CLEARANCE_SHARDS = 6;
 
 /**
- * Registers the tests of the clearance of the conductor in the demos of one shard (design 4.5,
- * 5.4): the sweep of {@link CONDUCTOR_SWEEP} in a full play and in the lift, the bow, and the
- * lowering of the arms, with the checks of the stand and the left hand. A demo with no conductor
- * has no test.
- *
- * @param shard The shard, from 1 to {@link CONDUCTOR_CLEARANCE_SHARDS}.
+ * Registers the tests of the clearance of the conductor in one shard, from 1 to
+ * {@link CONDUCTOR_CLEARANCE_SHARDS} (design 4.5, 5.4).
  */
 export function describeConductorClearanceShard(shard: number): void {
   let stand: PosedPart | null = null;

@@ -39,9 +39,9 @@ import type {
 import type { Transport } from './types.ts';
 
 /**
- * The trunk, the head, the tail, the legs, and the shoulders of an animal. Their triangles are one
- * surface with an open loop at each cut to an upper arm. The triangles of the shoulder bones join
- * the two cuts across the back, so with no shoulders, the two cuts are one loop.
+ * The triangles of these bones are one surface with an open loop at each cut to an upper arm. The
+ * triangles of the shoulder bones join the two cuts across the back, so with no shoulders, the two
+ * cuts are one loop.
  */
 const SWEEP_BODY_BONES = [
   'hips',
@@ -137,13 +137,8 @@ const TRIPO_BODY_LOOPS: ReadonlyMap<string, number> = new Map([
 ]);
 
 /**
- * Gives the open loops of {@link SWEEP_BODY_BONES} of the body of a player. The name of the body
- * is the key of `BODIES` with the same GLB file. A standing body is a new object with the GLB file
- * of its seated body, so the file finds it.
- *
- * @param posed The posed skeleton.
- * @param loops The open loops of the body when it is no Tripo hand rig.
- * @returns The loops of {@link TRIPO_BODY_LOOPS} for a Tripo hand rig, else `loops`.
+ * A standing body is a new object with the GLB file of its seated body, so the file finds its key
+ * in `BODIES`. Gives the loops of {@link TRIPO_BODY_LOOPS}, or `loops` when none is listed.
  */
 function bodyLoops(posed: PosedSkeleton, loops: number): number {
   const { source } = posed.model.bodyRig.body;
@@ -151,7 +146,6 @@ function bodyLoops(posed: PosedSkeleton, loops: number): number {
   return (name === undefined ? undefined : TRIPO_BODY_LOOPS.get(name)) ?? loops;
 }
 
-/** The parts of the two arms that move in the sweep of a role. */
 const ARM_PARTS: readonly SweepPart[] = [
   { name: 'paws', bones: ['handL', 'handR'] },
   { name: 'claws', bones: ['fingersL', 'fingersR'] },
@@ -166,12 +160,9 @@ const ARM_PARTS: readonly SweepPart[] = [
 const INSTRUMENT_CONTACT = 0.02;
 
 /**
- * The instrument that a player holds against its body, with the slide of a trombone: the closed
- * shells of the plates, the ribs, the neck, and the fingerboard of a bowed instrument, or the tube
- * and the keys of a wind instrument. The sweep measures its depth in the body only, with the limit
- * {@link INSTRUMENT_CONTACT}, because a real player touches the instrument with the body: the chin
- * rest of a violin under the jaw, the back of a cello or a contrabass on the chest, and the lip
- * plate of a flute on the chin.
+ * The sweep measures a held instrument in the body only, with {@link INSTRUMENT_CONTACT}, because
+ * a real player touches the instrument with the body: the chin rest of a violin under the jaw, the
+ * back of a cello or a contrabass on the chest, and the lip plate of a flute on the chin.
  */
 export const INSTRUMENT_PART: SweepPart = {
   name: 'instrument',
@@ -186,33 +177,22 @@ export const INSTRUMENT_PART: SweepPart = {
  */
 const CONTACT = 0.015;
 
-/** The step of the song time between two samples of a full play, in seconds. */
+/** In seconds. */
 const PLAY_STEP = 0.25;
 
-/** The steps of the wall time between two samples of a lowering, in seconds. */
+/** In seconds. */
 const LOWER_STEP = { hold: 0.5, move: 0.1 } as const;
 
-/** The transport of a stop at the wall time 10 s, after a play. */
 const STOPPED: Transport = { ...PLAYING, playing: false, changedAtWall: 10, before: PLAYING };
 
 /**
- * Gives the sample of a song time in a play that started at the wall time 10 s, with the
- * count-in first: the wall time of the song time 0 is 10 s plus the count-in.
- *
- * @param scene The scene.
- * @param song The song time, in seconds.
- * @returns The sample.
+ * Gives the sample of a song time, in seconds, in a play that started at the wall time 10 s, with
+ * the count-in first.
  */
 export function playSample(scene: TestScene, song: number): SweepSample {
   return [song, 10 + song + countInAt(scene.plan.beats, 0).lengthSec, PLAYING];
 }
 
-/**
- * Gives the samples of a full play of a scene: the count-in and each song time to the end.
- *
- * @param scene The scene.
- * @yields The samples.
- */
 function* playSamples(scene: TestScene): Generator<SweepSample> {
   const start = -countInAt(scene.plan.beats, 0).lengthSec;
   for (let song = start; song <= scene.score.durationSec; song += PLAY_STEP) {
@@ -220,28 +200,15 @@ function* playSamples(scene: TestScene): Generator<SweepSample> {
   }
 }
 
-/**
- * Gives the closed surface of the body of an animal: {@link SWEEP_BODY_BONES} with a cap on each
- * cut, or on each open loop of a Tripo hand rig ({@link TRIPO_BODY_LOOPS}).
- *
- * @param posed The posed skeleton.
- * @returns The surface.
- */
 function bodySurface(posed: PosedSkeleton): ClosedSurface {
   return closedPart(posed, SWEEP_BODY_BONES, bodyLoops(posed, BODY_LOOPS));
 }
 
-/** The seat of each player model, found one time for each model. */
 const SEATS = new WeakMap<PlayerModel, ClosedSurface>();
 
 /**
- * Gives the seat of a player as an obstacle: the closed boxes of its chair, stool, or bench
- * (`buildSupport()` of `models/props.ts`), in the axes of the player model. The seat stands on the
- * floor and does not move, so the seat of one pose serves all poses. A player with no seat gets an
- * empty surface.
- *
- * @param posed The posed skeleton.
- * @returns The seat.
+ * Gives the seat of a player in the axes of the player model. The seat stands on the floor and
+ * does not move, so the seat of one pose serves all poses.
  */
 function seatSurface(posed: PosedSkeleton): ClosedSurface {
   const known = SEATS.get(posed.model);
@@ -260,10 +227,7 @@ function seatSurface(posed: PosedSkeleton): ClosedSurface {
   return seat;
 }
 
-/**
- * The parts of the legs, the haunch, and the tail of a seated player, which the sweep measures in
- * its seat only: a seat that fits the legs must not cut the knees, the shins, or the feet.
- */
+/** A seat that fits the legs must not cut the knees, the shins, or the feet. */
 const SEATED_PARTS: readonly SweepPart[] = [
   {
     name: 'legs',
@@ -280,19 +244,13 @@ const SEATED_PARTS: readonly SweepPart[] = [
  */
 const HARP_STRING_RATIO = 0.05;
 
-/** The frame of the harp of each player model, found one time for each model. */
 const HARP_FRAMES = new WeakMap<PlayerModel, ClosedSurface>();
 
 /**
- * Gives the frame of the harp of a harp player: the closed shells of the base, the column, the
- * crown, the neck, and the soundbox. The strings are thin prisms with open ends that a palm
- * plucks, so the frame leaves out each open shell, and each shell with a small ratio of its area
- * to its size ({@link HARP_STRING_RATIO}), such as a pedal, as the case of the piano leaves out
- * the keys. The harp stands on the floor and does not move,
- * so the frame of one pose serves all poses.
- *
- * @param posed The posed skeleton.
- * @returns The frame.
+ * The strings are thin prisms with open ends that a palm plucks, so the frame leaves out each open
+ * shell and each shell with a small ratio of its area to its size ({@link HARP_STRING_RATIO}),
+ * such as a pedal. The harp stands on the floor and does not move, so the frame of one pose serves
+ * all poses.
  */
 function harpFrame(posed: PosedSkeleton): ClosedSurface {
   const known = HARP_FRAMES.get(posed.model);
@@ -313,15 +271,7 @@ function harpFrame(posed: PosedSkeleton): ClosedSurface {
   return frame;
 }
 
-/**
- * Gives the note targets of the palms of a harp player: each palm rests on the string of its note
- * just before the note start (design 5.3), in a play that started at the count-in.
- *
- * @param scene The scene.
- * @param index The index of the harp player.
- * @param model The model of the harp player.
- * @returns The targets.
- */
+/** Each palm rests on the string of its note just before the note start (design 5.3). */
 function harpistTargets(scene: TestScene, index: number, model: PlayerModel): NoteTarget[] {
   const plan = scene.plan.players[index];
   if (plan?.note.family !== 'harp') {
@@ -343,13 +293,8 @@ function harpistTargets(scene: TestScene, index: number, model: PlayerModel): No
 }
 
 /**
- * Tells if a point of the piano in its own axes is on the keyboard: the keys and the key bed under
- * them. A claw may press a key down, and the key bed is under the keys. The white keys run 0.15 m
- * back from the front edge of the keys, the black keys stand on them, and the key bed is 0.08 m
- * under their top.
- *
- * @param p The point, in the piano axes.
- * @returns True for a point of the keyboard.
+ * Tells if `p`, in the piano axes, is on the keys or the key bed under them: a claw may press a
+ * key down, and the key bed is 0.08 m under the top of the keys.
  */
 function onKeyboard(p: Vector3): boolean {
   return (
@@ -360,10 +305,8 @@ function onKeyboard(p: Vector3): boolean {
   );
 }
 
-/** The case of the piano of each pianist model, found one time. */
 const CASES = new WeakMap<PlayerModel, PianoCase>();
 
-/** The case of the piano of a pianist. */
 interface PianoCase {
   /** The closed shells, each with its own box, for a fast gap. */
   readonly shells: readonly PosedPart[];
@@ -372,14 +315,9 @@ interface PianoCase {
 }
 
 /**
- * Gives the case of the piano of a pianist: the closed shells of the piano that hold a triangle
- * off the keyboard, such as the fallboard, the cheek blocks, the key bed, the desk, and the rim.
  * The strings are flat strips with an open edge under the lid, so the case leaves out each shell
  * with an open loop. The piano stands on the floor and does not move, so the case of one pose
  * serves all poses.
- *
- * @param posed The posed skeleton.
- * @returns The case.
  */
 export function pianoCase(posed: PosedSkeleton): PianoCase {
   const known = CASES.get(posed.model);
@@ -409,15 +347,7 @@ export function pianoCase(posed: PosedSkeleton): PianoCase {
   return found;
 }
 
-/**
- * Gives the note targets of the palms of a pianist: each palm is on its keys 0.02 s after the
- * note start (design 5.3), in a play that started at the count-in.
- *
- * @param scene The scene.
- * @param index The index of the pianist.
- * @param model The model of the pianist.
- * @returns The targets.
- */
+/** Each palm is on its keys 0.02 s after the note start (design 5.3). */
 function pianistTargets(scene: TestScene, index: number, model: PlayerModel): NoteTarget[] {
   const plan = scene.plan.players[index];
   if (plan?.note.family !== 'keyboard') {
@@ -438,11 +368,7 @@ function pianistTargets(scene: TestScene, index: number, model: PlayerModel): No
   });
 }
 
-/**
- * The sweep of the pianist (design 5.3): the arms against the body and the case of the piano, in
- * a full play, in the lift of the paws from the lap to the keys at the play start, in the rest
- * pose before the first play, and in the lowering of the paws after a stop.
- */
+/** The sweep of the pianist (design 5.3). */
 export const PIANIST_SWEEP: RoleSweep = {
   role: 'pianist',
   parts: ARM_PARTS,
@@ -469,8 +395,6 @@ export const PIANIST_SWEEP: RoleSweep = {
       reason:
         'The skin of the upper arm of the round polar bear runs inside the side of its belly to the elbow.',
     })),
-    // The paws rest in the lap, and the round belly covers the thighs. The forearms lie on the
-    // belly, and the upper arms hang by its sides.
     ...(['rest', 'lift'] as const).flatMap((samples) =>
       (['forearms', 'upper arms'] as const).map((part) => ({
         part,
@@ -525,14 +449,8 @@ export const PIANIST_SWEEP: RoleSweep = {
 };
 
 /**
- * Gives the samples of the lowering of the paws of a pianist or a harp player after a stop (design
- * 5.2): at the outermost note of each paw, where a paw lowers past the end of the case or of the
- * strings, and at the song end. Each stop has samples through the hold of the transport and the
- * longest lowering.
- *
- * @param scene The scene.
- * @param family The family of the player: the keyboard or the harp.
- * @returns The samples.
+ * Gives the lowering samples after a stop (design 5.2): at the outermost note of each paw, where a
+ * paw lowers past the end of the case or of the strings, and at the song end.
  */
 function lowerSamples(scene: TestScene, family: 'keyboard' | 'harp' = 'keyboard'): SweepSample[] {
   const plan = scene.plan.players.find((p) => p.note.family === family);
@@ -563,14 +481,7 @@ function lowerSamples(scene: TestScene, family: 'keyboard' | 'harp' = 'keyboard'
   return samples;
 }
 
-/**
- * The sweep of the harp player (design 5.3): the arms against the body, the frame of the harp, and
- * the stool, and the legs, the haunch, and the tail against the stool ({@link SEATED_PARTS}), in a
- * full play, in the lift of the hands from the rest to the strings at the play start, in the
- * rest pose before the first play, and in the lowering of the hands after a stop. The deer of
- * each demo with a harp plays it, on its stool. Each palm rests on the string of its note just
- * before the note start.
- */
+/** The sweep of the harp player (design 5.3). */
 const HARPIST_SWEEP: RoleSweep = {
   role: 'harpist',
   parts: [...ARM_PARTS, ...SEATED_PARTS],
@@ -648,11 +559,7 @@ const HARPIST_SWEEP: RoleSweep = {
   },
 };
 
-/**
- * The sweep of the conductor (design 5.4): the arms and the baton against the body, in a full
- * play, in the lift of the arms at the play start and the bow and the lowering after the song
- * end (`arms`), and in the rest pose before the play (`rest`, which `pnpm body-shape` reads).
- */
+/** The sweep of the conductor (design 5.4). `pnpm body-shape` reads the `rest` sample set. */
 export const CONDUCTOR_SWEEP: RoleSweep = {
   role: 'conductor',
   parts: [...ARM_PARTS, { name: 'baton', bones: ['baton'] }],
@@ -732,14 +639,6 @@ export const CONDUCTOR_SWEEP: RoleSweep = {
   },
 };
 
-/**
- * Gives the closed shells of the piece of the `instrument` bone of a player in a pose: for a
- * violin, the body, the neck, the fingerboard, the scroll, and the chin rest, with the bow as a
- * piece of its own. For a flute, the tube, the lip plate, the head cap, and the keys.
- *
- * @param posed The posed skeleton.
- * @returns The shells as one closed surface.
- */
 function instrumentSurface(posed: PosedSkeleton): ClosedSurface {
   const part = posedPart(posed, ['instrument']);
   const shells = (part.closed?.() ?? [part]).filter((shell) => openLoops(shell.triangles) === 0);
@@ -750,15 +649,10 @@ function instrumentSurface(posed: PosedSkeleton): ClosedSurface {
 }
 
 /**
- * Gives the distance of the bow hair from the strings: the distance of the line of the hair from
- * the middle line of the strings, less half the width of the four strings at the bridge. The hair
- * crosses the strings at the string of the note, so it touches one of the four strings. The sounding point moves the
- * bow along the strings with the loudness (design 5.3), so the measure takes the line of the
- * strings, through the bow contact point of the model along the fingerboard.
- *
- * @param posed The posed skeleton.
- * @param halfWidth Half the width of the four strings at the bridge, in meters.
- * @returns The distance, in meters: 0 when the hair touches the strings.
+ * Gives the distance of the bow hair from the strings, in meters: 0 when the hair touches one of
+ * the four strings. The sounding point moves the bow along the strings with the loudness (design
+ * 5.3), so the measure takes the line of the strings through the bow contact point along the
+ * fingerboard, less `halfWidth`, half the width of the four strings at the bridge.
  */
 function hairOffStrings(posed: PosedSkeleton, halfWidth: number): number {
   const { targets } = posed.model.instrument;
@@ -784,18 +678,9 @@ function hairOffStrings(posed: PosedSkeleton, halfWidth: number): number {
   return Math.max(0, distance - halfWidth);
 }
 
-/** A bowed string of a bowed role of the sweep. */
 type SweptBowed = 'violin' | 'viola' | 'cello' | 'contrabass';
 
-/**
- * Gives the note targets of the bow of a violinist, a violist, a cellist, or a bassist: the bow hair is on
- * the strings in the middle of each bowed stroke (design 5.3), in a play that started at the
- * count-in.
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns The targets.
- */
+/** The bow hair is on the strings in the middle of each bowed stroke (design 5.3). */
 function bowedTargets(scene: TestScene, index: number): NoteTarget[] {
   const plan = scene.plan.players[index];
   const cast = scene.layout.players[index]?.cast;
@@ -826,16 +711,9 @@ function bowedTargets(scene: TestScene, index: number): NoteTarget[] {
 }
 
 /**
- * Tells if a player of a scene is in the sweep of a bowed role: the first player of each species of
- * the role with the instrument of the role on the support of the section, and each soloist of these
- * species, which stands where the section sits. The violin seats alternate the rabbit and the red
- * fox (`models/cast.ts`), so a demo shows many violinists of each species with one model.
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @param instrument The instrument of the role.
- * @param species The species of the role.
- * @returns True for a player of the sweep.
+ * Takes the first player of each species on the section support, and each soloist, which stands
+ * where the section sits. The violin seats alternate the rabbit and the red fox
+ * (`models/cast.ts`), so a demo has many violinists of each species with one model.
  */
 function sweptBowed(
   scene: TestScene,
@@ -848,7 +726,7 @@ function sweptBowed(
   if (!cast || !seat || !species.has(seat) || cast.instrument !== instrument) {
     return false;
   }
-  // A soloist stands where the section sits. The contrabass player stands in each seat.
+  // The contrabass player stands in each seat.
   const support = INSTRUMENT_SUPPORTS[instrument];
   if (cast.support !== support) {
     return true;
@@ -862,19 +740,14 @@ function sweptBowed(
   return first === index;
 }
 
-/** The species of the violinists with a body of a mesh. */
 const VIOLINISTS: ReadonlySet<SpeciesId> = new Set(['rabbit', 'fox-red']);
 
-/** The species of the violists with a body of a mesh. */
 const VIOLISTS: ReadonlySet<SpeciesId> = new Set(['cat']);
 
-/** The species of the cellists with a body of a mesh. */
 const CELLISTS: ReadonlySet<SpeciesId> = new Set(['dog']);
 
-/** The species of the bassists with a body of a mesh. */
 const BASSISTS: ReadonlySet<SpeciesId> = new Set(['hippo']);
 
-/** The name of the players of each bowed role in the sweep. */
 const BOWED_LABELS = {
   violin: 'violinist',
   viola: 'violist',
@@ -882,14 +755,6 @@ const BOWED_LABELS = {
   contrabass: 'bassist',
 } as const;
 
-/**
- * Gives the swept players of a bowed role in a scene ({@link sweptBowed}).
- *
- * @param scene The scene.
- * @param instrument The instrument of the role.
- * @param species The species of the role.
- * @returns The players.
- */
 function bowedPlayers(
   scene: TestScene,
   instrument: SweptBowed,
@@ -920,13 +785,7 @@ function bowedPlayers(
   });
 }
 
-/**
- * The sweep of the violinist (design 5.3): the arms and the bow against the body and the violin,
- * and the violin in the body ({@link INSTRUMENT_PART}), in a full play, in the lift of the violin
- * at the play start, in the rest pose before the first play, and in the lowering after the song
- * end. The first seated rabbit and the first seated red fox of each demo, and each standing
- * soloist of these species, play it.
- */
+/** The sweep of the violinist (design 5.3). */
 export const VIOLINIST_SWEEP: RoleSweep = {
   role: 'violinist',
   parts: [...ARM_PARTS, { name: 'bow', bones: ['bow'] }, INSTRUMENT_PART],
@@ -960,16 +819,7 @@ export const VIOLINIST_SWEEP: RoleSweep = {
   },
 };
 
-/**
- * Gives the note targets of the palms of a woodwind player: each palm is on the grip of its rig,
- * with the move of the hold around the tube, at the start of each phrase (design 5.3), in a play
- * that started at the count-in.
- *
- * @param scene The scene.
- * @param index The index of the flutist.
- * @param model The model of the flutist.
- * @returns The targets.
- */
+/** Each palm is on the grip of its rig at the start of each phrase (design 5.3). */
 function flutistTargets(scene: TestScene, index: number, model: PlayerModel): NoteTarget[] {
   const plan = scene.plan.players[index];
   if (plan?.note.family !== 'woodwind') {
@@ -992,12 +842,8 @@ function flutistTargets(scene: TestScene, index: number, model: PlayerModel): No
 }
 
 /**
- * Tells if a player of a scene is in the sweep of the flutist: the first seated tan fox with a
- * flute, and each tan fox soloist, which stands (design 4.2).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
+ * Takes the first seated tan fox with a flute, and each tan fox soloist, which stands (design
+ * 4.2).
  */
 function sweptFlutist(scene: TestScene, index: number): boolean {
   const { cast } = scene.layout.players[index] ?? {};
@@ -1016,14 +862,7 @@ function sweptFlutist(scene: TestScene, index: number): boolean {
   return first === index;
 }
 
-/**
- * The sweep of the flutist (design 5.3): the arms against the body and the flute, and the flute in
- * the body ({@link INSTRUMENT_PART}), in a full play, in the lift of the flute at the play start,
- * in the rest pose before the first play, and in the lowering after the song end, with the palms
- * on their grips. The first seated tan fox of each demo with flutes, and each standing tan fox
- * soloist, play it. `pnpm pose-depth flutist --gaps` also gives the gap from the head, with its
- * long muzzle, to the flute.
- */
+/** The sweep of the flutist (design 5.3). */
 export const FLUTIST_SWEEP: RoleSweep = {
   role: 'flutist',
   parts: [...ARM_PARTS, INSTRUMENT_PART],
@@ -1063,15 +902,8 @@ export const FLUTIST_SWEEP: RoleSweep = {
 };
 
 /**
- * Gives the note targets of the palms of a trombonist: the left palm is on its grip at the start
- * of each phrase, and the right palm is on the grip of the slide just after the start of each
- * note, when the slide has reached the position of the note (design 5.3), in a play that started
- * at the count-in.
- *
- * @param scene The scene.
- * @param index The index of the trombonist.
- * @param model The model of the trombonist.
- * @returns The targets.
+ * The left palm is on its grip at the start of each phrase, and the right palm is on its grip just
+ * after the start of each note, when the slide has reached the position of the note (design 5.3).
  */
 function trombonistTargets(scene: TestScene, index: number, model: PlayerModel): NoteTarget[] {
   const plan = scene.plan.players[index];
@@ -1102,12 +934,7 @@ function trombonistTargets(scene: TestScene, index: number, model: PlayerModel):
 }
 
 /**
- * Tells if a player of a scene is in the sweep of the trombonist: the first seated panda with a
- * trombone, and each panda soloist, which stands (design 4.2).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
+ * Takes the first seated panda with a trombone, and each panda soloist, which stands (design 4.2).
  */
 function sweptTrombonist(scene: TestScene, index: number): boolean {
   const { cast } = scene.layout.players[index] ?? {};
@@ -1126,13 +953,7 @@ function sweptTrombonist(scene: TestScene, index: number): boolean {
   return first === index;
 }
 
-/**
- * The sweep of the trombonist (design 5.3): the arms against the body and the trombone, and the
- * trombone with its slide in the body ({@link INSTRUMENT_PART}), in a full play, in the lift at the
- * play start, in the rest pose before the first play, and in the lowering after the song end, with
- * the left palm on its grip and the right palm on the slide. The first seated panda of each demo
- * with trombones, and each standing panda soloist, play it.
- */
+/** The sweep of the trombonist (design 5.3). */
 const TROMBONIST_SWEEP: RoleSweep = {
   role: 'trombonist',
   parts: [...ARM_PARTS, INSTRUMENT_PART],
@@ -1171,10 +992,7 @@ const TROMBONIST_SWEEP: RoleSweep = {
   sampleSets: (scene) => VIOLINIST_SWEEP.sampleSets(scene),
 };
 
-/**
- * The sweep of the violist (design 5.3): the sweep of the violinist with the viola. The first
- * seated cat of each demo, and each standing cat soloist, play it.
- */
+/** The sweep of the violist (design 5.3). */
 const VIOLIST_SWEEP: RoleSweep = {
   ...VIOLINIST_SWEEP,
   role: 'violist',
@@ -1186,10 +1004,7 @@ const VIOLIST_SWEEP: RoleSweep = {
   players: (scene) => bowedPlayers(scene, 'viola', VIOLISTS),
 };
 
-/**
- * The sweep of the cellist (design 5.3): the sweep of the violinist with the cello. The first
- * seated dog of each demo plays it. A cellist does not stand as a soloist (4.2).
- */
+/** The sweep of the cellist (design 5.3). A cellist does not stand as a soloist (4.2). */
 const CELLIST_SWEEP: RoleSweep = {
   ...VIOLINIST_SWEEP,
   role: 'cellist',
@@ -1201,10 +1016,7 @@ const CELLIST_SWEEP: RoleSweep = {
   players: (scene) => bowedPlayers(scene, 'cello', CELLISTS),
 };
 
-/**
- * The sweep of the bassist (design 5.3): the sweep of the violinist with the contrabass. The first
- * hippo of each demo plays it, standing, as each contrabass player stands.
- */
+/** The sweep of the bassist (design 5.3). */
 const BASSIST_SWEEP: RoleSweep = {
   ...VIOLINIST_SWEEP,
   role: 'bassist',
@@ -1216,18 +1028,11 @@ const BASSIST_SWEEP: RoleSweep = {
   players: (scene) => bowedPlayers(scene, 'contrabass', BASSISTS),
 };
 
-/** The species of the timpanists with a body of a mesh. */
 const TIMPANISTS: ReadonlySet<SpeciesId> = new Set(['elephant']);
 
 /**
- * Gives the note targets of the hands of a percussion player: the head of each mallet, stick, or
- * beater, or the plane of the rim of each cymbal, is on its strike point at the start of each
- * of its strikes (design 5.3), in a play that started at the count-in.
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @param model The model of the player.
- * @returns The targets.
+ * The head of each mallet, stick, or beater, or the plane of the rim of each cymbal, is on its
+ * strike point at the start of each strike (design 5.3).
  */
 function strikeTargets(scene: TestScene, index: number, model: PlayerModel): NoteTarget[] {
   const plan = scene.plan.players[index];
@@ -1260,12 +1065,7 @@ function strikeTargets(scene: TestScene, index: number, model: PlayerModel): Not
   });
 }
 
-/**
- * The sweep of the timpanist (design 5.3): the arms, the mallets, and the head with the trunk,
- * the tusks, and the ears against the body and the kettles, in a full play, in the lift at the
- * play start, in the rest pose before the first play, and in the lowering after the song end. The
- * elephant of each demo with timpani plays it, standing, as each timpani player stands.
- */
+/** The sweep of the timpanist (design 5.3). */
 const TIMPANIST_SWEEP: RoleSweep = {
   role: 'timpanist',
   parts: [
@@ -1316,21 +1116,9 @@ const TIMPANIST_SWEEP: RoleSweep = {
   sampleSets: (scene) => VIOLINIST_SWEEP.sampleSets(scene),
 };
 
-/** The species of the percussion players with a body of a mesh. */
 const PERCUSSIONISTS: ReadonlySet<SpeciesId> = new Set(['badger']);
 
-/**
- * Builds the sweep of a role of the percussion section (design 5.3): the arms, the held pieces
- * (the sticks, the beater, the mallets, the cymbals, or the triangle), and the head against the
- * body and the instrument on the floor, in a full play, in the lift at the play start, in the
- * rest pose before the first play, and in the lowering after the song end. The badger of each
- * demo or tool score with the instrument plays it, standing, as each percussion player stands.
- *
- * @param role The name of the role.
- * @param instrument The instrument of the role.
- * @param accepted The depths that a decision accepts past the contact depth.
- * @returns The sweep.
- */
+/** Builds the sweep of a role of the percussion section (design 5.3). */
 function percussionSweep(
   role: string,
   instrument: InstrumentId,
@@ -1385,11 +1173,6 @@ function percussionSweep(
   };
 }
 
-/**
- * The depth of the upper arms of the badger mesh in its body that the sweep accepts in each sample
- * set: the upper arm of the mesh lies on the side of the body below the shoulder, so the arm
- * touches the side in each pose, also at rest.
- */
 const BADGER_UPPER_ARMS: readonly AcceptedDepth[] = ['play', 'lift', 'rest', 'lower'].map(
   (samples) => ({
     part: 'upper arms',
@@ -1401,69 +1184,47 @@ const BADGER_UPPER_ARMS: readonly AcceptedDepth[] = ['play', 'lift', 'rest', 'lo
   }),
 );
 
-/** The sweep of the badger with the bass drum and its beater in the right paw. */
 const BASS_DRUMMER_SWEEP: RoleSweep = percussionSweep(
   'bass-drummer',
   'bass-drum',
   BADGER_UPPER_ARMS,
 );
 
-/** The sweep of the badger with the snare drum and a stick in each paw. */
 const SNARE_DRUMMER_SWEEP: RoleSweep = percussionSweep(
   'snare-drummer',
   'snare-drum',
   BADGER_UPPER_ARMS,
 );
 
-/**
- * The sweep of the badger with the suspended cymbal on its stand and a yarn mallet in each paw.
- */
 const CYMBALIST_SWEEP: RoleSweep = percussionSweep('cymbalist', 'cymbals', BADGER_UPPER_ARMS);
 
-/**
- * The sweep of the badger with the small percussion: the triangle in the left paw, its beater in
- * the right paw, and the tambourine on its stand.
- */
 const PERCUSSIONIST_SWEEP: RoleSweep = percussionSweep(
   'percussionist',
   'small-percussion',
   BADGER_UPPER_ARMS,
 );
 
-/**
- * The sweep of the badger with the xylophone and a mallet in each paw. The short arms of the
- * badger mesh do not reach the outer bars of the xylophone of the app.
- */
+/** The short arms of the badger mesh do not reach the outer bars of the xylophone of the app. */
 const XYLOPHONIST_SWEEP: RoleSweep = percussionSweep('xylophonist', 'xylophone', BADGER_UPPER_ARMS);
 
 /**
- * The bowed roles whose species can stand as the soloist of the violin and piano duo
- * ({@link soloistScene}): the instrument of each role and its species. No demo has a standing
- * violin soloist, so the sweep of a demo never poses one.
+ * The bowed roles for {@link soloistScene}: no demo has a standing violin soloist, so the sweep of
+ * a demo never poses one.
  */
 export const SOLOIST_ROLES = {
   violinist: { instrument: 'violin', species: VIOLINISTS },
   violist: { instrument: 'viola', species: VIOLISTS },
 } as const;
 
-/** A bowed role of {@link SOLOIST_ROLES}. */
 export type SoloistRole = keyof typeof SOLOIST_ROLES;
 
 /** The name of the violin and piano duo in the chamber test files of the shot tests. */
 export const SOLOIST_FILE = 'violin-piano';
 
 /**
- * Builds the scene of the violin and piano duo of the chamber test files (design 4.2, the recital
- * form, `chamberShotScenes()` of `shots/test-shots.ts`), with a species of a bowed role as the
- * standing soloist in the place of the violinist, with the instrument of the role. The place keeps
- * the footprint of the rabbit. The players of the role in the scene (`RoleSweep.players`) then
- * hold the soloist.
- *
- * @param role The bowed role.
- * @param species The species of the soloist: a species of the role.
- * @param seed The seed of the pose.
- * @returns The scene.
- * @throws Error if the species is not a species of the role, or the duo has no violinist.
+ * Builds the recital duo scene (design 4.2, `chamberShotScenes()` of `shots/test-shots.ts`), with
+ * `species` as the standing soloist in the place of the violinist. The place keeps the footprint of
+ * the rabbit.
  */
 export function soloistScene(role: SoloistRole, species: SpeciesId, seed = 1): TestScene {
   const { instrument, species: allowed } = SOLOIST_ROLES[role];
@@ -1498,15 +1259,9 @@ export const TEST_BODY_OBSTACLES: Readonly<Partial<Record<SpeciesId, SweepObstac
 };
 
 /**
- * Gives the sweep of a recast role (`recastScene()` of `pose/test-scene.ts`): the sweep of the
- * role, with the body of the new species as the obstacle `body`, and with only the players of
- * that species. The body comes from the sweep of the own role of the species, or from
- * {@link TEST_BODY_OBSTACLES}, because the open loops of each mesh differ.
- *
- * @param sweep The sweep of the role, such as the violinist.
- * @param recast The recast of the seats of the role, such as the wolf in the seats of the rabbit.
- * @param body The obstacle of the body of the new species (`homeBody()` of `tools/rig/src/fold-probe.ts`).
- * @returns The sweep, with the name `<role>@<species>` and the recast.
+ * Gives the sweep of a recast role (`recastScene()` of `pose/test-scene.ts`). `body` comes from
+ * the own role of the species or {@link TEST_BODY_OBSTACLES}, because the open loops of each mesh
+ * differ.
  */
 export function recastSweep(sweep: RoleSweep, recast: Recast, body: SweepObstacle): RoleSweep {
   const { species } = recast;
@@ -1530,14 +1285,7 @@ export function recastSweep(sweep: RoleSweep, recast: Recast, body: SweepObstacl
   };
 }
 
-/**
- * Tells if a player of a scene is in the sweep of the oboist: the first seated mouse with an oboe,
- * and each mouse soloist, which stands (design 4.2).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
- */
+/** Takes the first seated mouse with an oboe, and each mouse soloist, which stands (design 4.2). */
 function sweptOboist(scene: TestScene, index: number): boolean {
   const { cast } = scene.layout.players[index] ?? {};
   if (seatSpecies(scene, index) !== 'mouse' || cast?.instrument !== 'oboe') {
@@ -1555,11 +1303,7 @@ function sweptOboist(scene: TestScene, index: number): boolean {
   return first === index;
 }
 
-/**
- * The sweep of the oboist (design 5.3): the sweep of the flutist with the oboe and the mouse. The
- * first seated mouse of each demo with oboes, and each standing mouse soloist, play it, with the
- * palms on their grips at the start of each phrase.
- */
+/** The sweep of the oboist (design 5.3). */
 const OBOIST_SWEEP: RoleSweep = {
   ...FLUTIST_SWEEP,
   role: 'oboist',
@@ -1595,12 +1339,8 @@ const OBOIST_SWEEP: RoleSweep = {
 };
 
 /**
- * Tells if a player of a scene is in the sweep of the bassoonist: the first seated beaver with a
- * bassoon, and each beaver soloist, which stands (design 4.2).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
+ * Takes the first seated beaver with a bassoon, and each beaver soloist, which stands (design
+ * 4.2).
  */
 function sweptBassoonist(scene: TestScene, index: number): boolean {
   const { cast } = scene.layout.players[index] ?? {};
@@ -1619,11 +1359,7 @@ function sweptBassoonist(scene: TestScene, index: number): boolean {
   return first === index;
 }
 
-/**
- * The sweep of the bassoonist (design 5.3): the sweep of the flutist with the bassoon and the
- * beaver. The first seated beaver of each demo with bassoons, and each standing beaver soloist,
- * play it, with the palms on their grips at the start of each phrase.
- */
+/** The sweep of the bassoonist (design 5.3). */
 const BASSOONIST_SWEEP: RoleSweep = {
   ...FLUTIST_SWEEP,
   role: 'bassoonist',
@@ -1666,14 +1402,7 @@ const BASSOONIST_SWEEP: RoleSweep = {
     }),
 };
 
-/**
- * Tells if a player of a scene is in the sweep of the hornist: the first seated pig with a horn,
- * and each pig soloist, which stands (design 4.2).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
- */
+/** Takes the first seated pig with a horn, and each pig soloist, which stands (design 4.2). */
 function sweptHornist(scene: TestScene, index: number): boolean {
   const { cast } = scene.layout.players[index] ?? {};
   if (seatSpecies(scene, index) !== 'pig' || cast?.instrument !== 'horn') {
@@ -1690,10 +1419,8 @@ function sweptHornist(scene: TestScene, index: number): boolean {
 }
 
 /**
- * The sweep of the hornist (design 5.3): the sweep of the trombonist with the horn and the pig.
- * The first seated pig of each demo with horns, and each standing pig soloist, play it. The left
- * palm is on its grip at the valves at the start of each phrase, and the right palm on its grip in
- * the bell at the start of each note ({@link trombonistTargets}: the horn has no slide).
+ * The sweep of the hornist (design 5.3). It uses {@link trombonistTargets}, and the horn has no
+ * slide.
  */
 const HORNIST_SWEEP: RoleSweep = {
   ...TROMBONIST_SWEEP,
@@ -1730,12 +1457,7 @@ const HORNIST_SWEEP: RoleSweep = {
 };
 
 /**
- * Tells if a player of a scene is in the sweep of the clarinetist: the first seated wolf with a
- * clarinet, and each wolf soloist, which stands (design 4.2).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
+ * Takes the first seated wolf with a clarinet, and each wolf soloist, which stands (design 4.2).
  */
 function sweptClarinetist(scene: TestScene, index: number): boolean {
   const { cast } = scene.layout.players[index] ?? {};
@@ -1754,11 +1476,7 @@ function sweptClarinetist(scene: TestScene, index: number): boolean {
   return first === index;
 }
 
-/**
- * The sweep of the clarinetist (design 5.3): the sweep of the flutist with the clarinet and the
- * wolf. The first seated wolf of each demo with clarinets, and each standing wolf soloist, play it,
- * with the palms on their grips at the start of each phrase.
- */
+/** The sweep of the clarinetist (design 5.3). */
 const CLARINETIST_SWEEP: RoleSweep = {
   ...FLUTIST_SWEEP,
   role: 'clarinetist',
@@ -1794,12 +1512,8 @@ const CLARINETIST_SWEEP: RoleSweep = {
 };
 
 /**
- * Tells if a player of a scene is in the sweep of the trumpeter: the first monkey with a trumpet
- * that has no stand support, and each monkey soloist, which stands (design 4.2).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
+ * Takes the first monkey with a trumpet that has no stand support, and each monkey soloist, which
+ * stands (design 4.2).
  */
 function sweptTrumpeter(scene: TestScene, index: number): boolean {
   const { cast } = scene.layout.players[index] ?? {};
@@ -1819,10 +1533,8 @@ function sweptTrumpeter(scene: TestScene, index: number): boolean {
 }
 
 /**
- * The sweep of the trumpeter (design 5.3): the sweep of the trombonist with the trumpet and the
- * monkey. The first monkey of each demo with trumpets, and each standing monkey soloist, play it.
- * The left palm is on its grip at the start of each phrase, and the right palm on its grip at the
- * valves at the start of each note ({@link trombonistTargets}: the trumpet has no slide).
+ * The sweep of the trumpeter (design 5.3). It uses {@link trombonistTargets}, and the trumpet has
+ * no slide.
  */
 const TRUMPETER_SWEEP: RoleSweep = {
   ...TROMBONIST_SWEEP,
@@ -1858,14 +1570,7 @@ const TRUMPETER_SWEEP: RoleSweep = {
     }),
 };
 
-/**
- * Tells if a player of a scene is in the sweep of the tubist: the first rhino with a tuba. Each
- * rhino stands to play the tuba (design 4.6).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
- */
+/** Takes the first rhino with a tuba. Each rhino stands to play the tuba (design 4.6). */
 function sweptTubist(scene: TestScene, index: number): boolean {
   const first = scene.layout.players.findIndex(
     (p, i) => seatSpecies(scene, i) === 'rhino' && p.cast.instrument === 'tuba',
@@ -1874,10 +1579,8 @@ function sweptTubist(scene: TestScene, index: number): boolean {
 }
 
 /**
- * The sweep of the tubist (design 5.3): the sweep of the trombonist with the tuba and the rhino.
- * The first rhino of each demo with a tuba plays it. The left palm is on its grip at the start of
- * each phrase, and the right palm on its grip at the valves at the start of each note
- * ({@link trombonistTargets}: the tuba has no slide).
+ * The sweep of the tubist (design 5.3). It uses {@link trombonistTargets}, and the tuba has no
+ * slide.
  */
 const TUBIST_SWEEP: RoleSweep = {
   ...TROMBONIST_SWEEP,
@@ -1921,15 +1624,7 @@ const TUBIST_SWEEP: RoleSweep = {
     }),
 };
 
-/**
- * Gives the note targets of the flippers of a singer: each palm is on its grip of the folder at the
- * start of each sung note (design 5.3), in a play that started at the count-in.
- *
- * @param scene The scene.
- * @param index The index of the singer.
- * @param model The model of the singer.
- * @returns The targets.
- */
+/** Each palm is on its grip of the folder at the start of each sung note (design 5.3). */
 function singerTargets(scene: TestScene, index: number, model: PlayerModel): NoteTarget[] {
   const plan = scene.plan.players[index];
   if (plan?.note.family !== 'choir') {
@@ -1953,14 +1648,7 @@ function singerTargets(scene: TestScene, index: number, model: PlayerModel): Not
   });
 }
 
-/**
- * Tells if a player of a scene is in the sweep of the singer: the first penguin of the choir with
- * a folder (design 4.2).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns True for a player of the sweep.
- */
+/** Takes the first penguin of the choir with a folder (design 4.2). */
 function sweptSinger(scene: TestScene, index: number): boolean {
   const first = scene.layout.players.findIndex(
     (p, i) => seatSpecies(scene, i) === 'penguin' && p.cast.instrument === 'choir-folder',
@@ -1968,14 +1656,7 @@ function sweptSinger(scene: TestScene, index: number): boolean {
   return first === index;
 }
 
-/**
- * The sweep of the singer (design 5.3): the flippers against the body and the folder, and the
- * folder in the body ({@link INSTRUMENT_PART}), in a full play, in the lift at the play start, in
- * the rest pose before the first play, and in the lowering after the song end. The folder stays
- * in the flippers in each set. The first penguin of each demo with a choir sings it, with each palm
- * on its grip at the start of each note ({@link singerTargets}). The body takes a cap on each open
- * loop of the Tripo penguin ({@link TRIPO_BODY_LOOPS}).
- */
+/** The sweep of the singer (design 5.3). The folder stays in the flippers in each set. */
 const SINGER_SWEEP: RoleSweep = {
   role: 'singer',
   parts: [...ARM_PARTS, INSTRUMENT_PART],
@@ -2014,7 +1695,6 @@ const SINGER_SWEEP: RoleSweep = {
   sampleSets: (scene) => VIOLINIST_SWEEP.sampleSets(scene),
 };
 
-/** The sweep of each role, by its name. */
 export const SWEEP_ROLES = {
   conductor: CONDUCTOR_SWEEP,
   pianist: PIANIST_SWEEP,

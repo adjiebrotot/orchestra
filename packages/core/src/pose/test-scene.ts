@@ -12,12 +12,10 @@ import { preparePoses } from './plan.ts';
 import type { PosePlan } from './plan.ts';
 import type { SeatAudibility, Transport } from './types.ts';
 
-/** The score, the layout, and the pose plan of a test file. */
 export interface TestScene {
   readonly score: Score;
   readonly layout: SceneLayout;
   readonly plan: PosePlan;
-  /** The player models that the layout and the plan share. */
   readonly models: ModelCache;
   /**
    * The species of the seat of each player before a recast ({@link recastScene}), or none when
@@ -31,23 +29,12 @@ export interface TestScene {
  * such as the wolf in the seats of the rabbit violinists (`violinist@wolf`).
  */
 export interface Recast {
-  /** The instrument of the role, which the new species plays. */
   readonly instrument: InstrumentId;
   /** The species of the role. The recast takes them out of the seats with the instrument. */
   readonly from: readonly SpeciesId[];
-  /** The species that plays in the seats. */
   readonly species: SpeciesId;
 }
 
-/**
- * Builds the score, the layout, and the pose plan of a test file with the real modules. Only
- * tests use this function, so it does not enter the first download.
- *
- * @param file The file as events, or its bytes.
- * @param seed The seed of the pose.
- * @param sectionSize The value of the setting "Section size".
- * @returns The scene.
- */
 export function sceneOf(
   file: SmfFile | Uint8Array,
   seed = 1,
@@ -61,14 +48,8 @@ export function sceneOf(
 
 /**
  * Puts another species into the seats of a role, as a test of a body in a role that is not its
- * own: each player with the instrument of the recast and a species of the role gets the new
- * species. The places of the layout stay, and the plan is made again for the new cast. The
- * sweeps find the seats of a role by the species of the seat ({@link seatSpecies}).
- *
- * @param scene The scene with the cast of the score.
- * @param recast The recast.
- * @param seed The seed of the pose.
- * @returns The scene, or the same scene when no seat changes.
+ * own. The places of the layout stay, and the sweeps find the seats of a role by the species of
+ * the seat ({@link seatSpecies}).
  */
 export function recastScene(scene: TestScene, recast: Recast, seed = 1): TestScene {
   const changed = (index: number): boolean => {
@@ -95,14 +76,6 @@ export function recastScene(scene: TestScene, recast: Recast, seed = 1): TestSce
   };
 }
 
-/**
- * Builds the scene of a test file as {@link sceneOf} does, with a recast ({@link recastScene}).
- * The role tools build the scene of each demo with it.
- *
- * @param file The bytes of the file.
- * @param recast The recast, or `undefined` for the cast of the score.
- * @returns The scene.
- */
 export function recastSceneOf(file: Uint8Array, recast: Recast | undefined): TestScene {
   const scene = sceneOf(file);
   return recast ? recastScene(scene, recast) : scene;
@@ -111,23 +84,12 @@ export function recastSceneOf(file: Uint8Array, recast: Recast | undefined): Tes
 /**
  * Gives the species of the seat of a player: the species of its cast, or the species of the seat
  * before a recast ({@link recastScene}).
- *
- * @param scene The scene.
- * @param index The index of the player.
- * @returns The species, or `undefined` when the scene has no such player.
  */
 export function seatSpecies(scene: TestScene, index: number): SpeciesId | undefined {
   return scene.seats?.[index] ?? scene.layout.players[index]?.cast.species;
 }
 
-/**
- * Builds the scene of a demo (design 8.2) after the changes of `demos/patches.json`, as
- * {@link sceneOf} does.
- *
- * @param file The name of the demo, for example `boulanger-matin.mid`.
- * @returns The scene.
- * @throws Error if the demo is missing.
- */
+/** Builds the scene of a demo (design 8.2) after the changes of `demos/patches.json`. */
 export async function demoSceneOf(file: string): Promise<TestScene> {
   return sceneOf((await patchedDemo(file)).bytes);
 }
@@ -136,9 +98,6 @@ export async function demoSceneOf(file: string): Promise<TestScene> {
  * Builds the scene of a test file as {@link sceneOf} does, and puts the conductor on the podium
  * center also for a chamber group, which has no conductor (design 4.2). The tests of the beats of
  * the baton use it: the baton follows the beats of the score, not the places of the players.
- *
- * @param file The file as events, or its bytes.
- * @returns The scene, with a conductor.
  */
 export function conductedSceneOf(file: SmfFile | Uint8Array): TestScene {
   const score = scoreOf(file);
@@ -148,13 +107,6 @@ export function conductedSceneOf(file: SmfFile | Uint8Array): TestScene {
   return { score, layout, plan: preparePoses(score, layout, 1, models), models };
 }
 
-/**
- * Gives a value of the conductor of a test scene, such as its plan or its pose.
- *
- * @param value The value, or `null` for a chamber group with no conductor (design 4.2).
- * @returns The value.
- * @throws {Error} If the scene has no conductor.
- */
 export function ofConductor<T>(value: T | null): T {
   if (value === null) {
     throw new Error('The test scene has no conductor.');
@@ -162,7 +114,6 @@ export function ofConductor<T>(value: T | null): T {
   return value;
 }
 
-/** A transport that started to play at the wall time 0 and still plays. */
 export const PLAYING: Transport = {
   playing: true,
   changedAtWall: 0,
@@ -174,7 +125,6 @@ export const PLAYING: Transport = {
   leadSec: Number.POSITIVE_INFINITY,
 };
 
-/** The transport before the first play. */
 export const NOT_STARTED: Transport = {
   playing: false,
   changedAtWall: null,
@@ -186,17 +136,10 @@ export const NOT_STARTED: Transport = {
   leadSec: Number.POSITIVE_INFINITY,
 };
 
-/**
- * Makes the audibility of all seats of a score, with no change.
- *
- * @param score The score.
- * @returns One entry for each seat: all seats sound.
- */
 export function allAudible(score: Score): SeatAudibility[] {
   return score.seats.map(() => ({ audible: true, changedAtWall: 0, before: null }));
 }
 
-/** One player of a test scene, with its model. */
 export interface ScenePlayer<I extends InstrumentId = InstrumentId> {
   /** The index of the player in the layout and in the plan. */
   readonly index: number;
@@ -204,14 +147,6 @@ export interface ScenePlayer<I extends InstrumentId = InstrumentId> {
   readonly model: PlayerModel;
 }
 
-/**
- * Finds the first player of each instrument in a scene, with its model.
- *
- * @param scene The scene.
- * @param instruments The instruments.
- * @returns One player for each instrument, in the order of `instruments`.
- * @throws Error if the scene has no player of an instrument.
- */
 export function firstPlayers<I extends InstrumentId>(
   scene: TestScene,
   instruments: readonly I[],

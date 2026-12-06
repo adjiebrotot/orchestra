@@ -14,23 +14,16 @@ import { posedCorner } from './test-skin.ts';
  */
 export const ARM_CONTACT_DEPTH = 0.02;
 
-/**
- * The groups of body parts that the arms keep clear of (design 5.2). The trunk is the torso, the
- * neck, and the head on the spine, the chest, the neck, and the head bones, with the closed parts
- * of the face.
- */
+/** The groups of body parts that the arms keep clear of (design 5.2). */
 const BODY_GROUPS = {
   trunk: ['spine', 'chest', 'neck', ...HEAD_BONES],
   legs: ['thighL', 'thighR', 'shinL', 'shinR'],
 } as const satisfies Readonly<Record<string, readonly BoneName[]>>;
 
-/** A group of body parts that the arms keep clear of. */
 type BodyGroup = keyof typeof BODY_GROUPS;
 
-/** The parts of one arm, from the shoulder to the fingers (design 4.5). */
 type ArmPart = 'upperArm' | 'forearm' | 'hand';
 
-/** The bones of each arm part of each side. */
 const ARM_BONES = {
   L: { upperArm: ['upperArmL'], forearm: ['forearmL'], hand: ['handL', 'fingersL'] },
   R: { upperArm: ['upperArmR'], forearm: ['forearmR'], hand: ['handR', 'fingersR'] },
@@ -48,13 +41,11 @@ const SHOULDER_SHARE = 0.5;
  * two corners.
  */
 interface ArmPoint {
-  /** The index of the first corner. */
   readonly from: number;
   /** The index of the second corner, equal to `from` for a corner. */
   readonly to: number;
 }
 
-/** The points of the surface of the arm parts of one side, for each part. */
 type ArmPoints = Readonly<Record<ArmPart, readonly ArmPoint[]>>;
 
 /** One closed shell of the mesh: the triangles that share their corners, in the bind pose. */
@@ -63,25 +54,13 @@ interface Shell {
   readonly corners: readonly number[];
 }
 
-/** The closed shells of the body groups and the surface points of the arms of one model. */
 export interface ClearanceRig {
-  /** The player model. */
   readonly model: PlayerModel;
-  /** The closed shells of each body group. */
   readonly shells: Readonly<Record<BodyGroup, readonly Shell[]>>;
-  /** The surface points of the left arm. */
   readonly armL: ArmPoints;
-  /** The surface points of the right arm. */
   readonly armR: ArmPoints;
 }
 
-/**
- * Reads a corner of the mesh.
- *
- * @param model The player model.
- * @param corner The index of the corner.
- * @returns The bind place of the corner.
- */
 function cornerOf(model: PlayerModel, corner: number): Vector3 {
   const { positions } = model.mesh;
   return new Vector3(
@@ -92,13 +71,9 @@ function cornerOf(model: PlayerModel, corner: number): Vector3 {
 }
 
 /**
- * Splits the triangles of some bones into closed shells: the triangles that share a corner are in
- * the same shell. A bone can carry several closed parts that overlap, such as the knee ball and
- * the shin, and the parity of the crossings of a ray is correct only in one closed part.
- *
- * @param model The player model.
- * @param bones The bones.
- * @returns The shells.
+ * Splits the triangles of some bones into closed shells. A bone can carry several closed parts
+ * that overlap, such as the knee ball and the shin, and the parity of the crossings of a ray is
+ * correct only in one closed part.
  */
 function shellsOf(model: PlayerModel, bones: readonly BoneName[]): Shell[] {
   const wanted = new Set(bones.map(boneIndex));
@@ -110,7 +85,6 @@ function shellsOf(model: PlayerModel, bones: readonly BoneName[]): Shell[] {
     }
   }
 
-  // Each triangle starts as its own shell. A corner place joins the shells of its triangles.
   const parent = triangles.map((_, i) => i);
   const root = (i: number): number => {
     let r = i;
@@ -143,15 +117,6 @@ function shellsOf(model: PlayerModel, bones: readonly BoneName[]): Shell[] {
   return [...shells.values()].map((corners) => ({ corners }));
 }
 
-/**
- * Gives the points of the surface of the arm parts of one side: the corners and the middles of
- * the edges of each triangle, each place one time. The upper arm leaves out its first
- * {@link SHOULDER_SHARE}.
- *
- * @param model The player model.
- * @param side The side of the body.
- * @returns The points of each part.
- */
 function armPointsOf(model: PlayerModel, side: 'L' | 'R'): ArmPoints {
   const { positions } = model.skeleton;
   const shoulder = new Vector3(...(positions[boneIndex(`upperArm${side}`)] ?? [0, 0, 0]));
@@ -194,12 +159,6 @@ function armPointsOf(model: PlayerModel, side: 'L' | 'R'): ArmPoints {
   return { upperArm: pointsOf('upperArm'), forearm: pointsOf('forearm'), hand: pointsOf('hand') };
 }
 
-/**
- * Finds the closed shells of the body groups and the surface points of the arms of a model.
- *
- * @param model The player model.
- * @returns The rig of the clearance measure.
- */
 export function clearanceRig(model: PlayerModel): ClearanceRig {
   return {
     model,
@@ -212,28 +171,17 @@ export function clearanceRig(model: PlayerModel): ClearanceRig {
   };
 }
 
-/** A closed shell at its posed place. */
 interface PosedShell {
-  /** The posed triangles. */
   readonly triangles: readonly Triangle[];
-  /** The box of each triangle, in the order of {@link PosedShell.triangles}. */
   readonly boxes: readonly Box3[];
   /**
    * The boxes of the triangles as one array, six values for each triangle: the smallest x, y,
    * and z, then the largest. A loop over it is faster than a loop over the objects.
    */
   readonly bounds: Float64Array;
-  /** The box of the whole shell. */
   readonly box: Box3;
 }
 
-/**
- * Moves the triangles of a shell to their posed places.
- *
- * @param posed The posed skeleton.
- * @param shell The shell.
- * @returns The posed triangles, their boxes, and the box of the shell.
- */
 function posedShell(posed: PosedSkeleton, shell: Shell): PosedShell {
   // Each corner follows its own two bones, as the skin of the GPU does: the welded trunk joins
   // the spine, the chest, the neck, and the head.
@@ -257,11 +205,8 @@ function posedShell(posed: PosedSkeleton, shell: Shell): PosedShell {
 
 /** The smallest gap between one arm part and one body group, in head heights. */
 interface ArmGap {
-  /** The side of the arm. */
   readonly side: 'L' | 'R';
-  /** The part of the arm. */
   readonly part: ArmPart;
-  /** The group of body parts. */
   readonly group: BodyGroup;
   /** The gap: negative if the arm part goes into the group, by that depth. */
   readonly gap: number;
@@ -279,15 +224,9 @@ const hit = new Vector3();
 const nearestPoint = new Vector3();
 
 /**
- * Gives the signed distance from a point to the surface of a closed posed shell, as
- * `signedDistance()` of `test-clearance.ts` does: negative inside the shell. A triangle whose box
- * is farther than the nearest triangle so far, or that the ray misses, needs no exact test.
- *
- * @param shell The posed shell.
- * @param point The point.
- * @param limit The largest distance of interest outside the shell, in meters.
- * @returns The distance, in meters, or `limit` for a point outside the shell and at least `limit`
- *   from it.
+ * Gives the signed distance from a point to the surface of a closed posed shell, in meters:
+ * negative inside the shell, or `limit` for a point outside the shell and at least `limit` from
+ * it.
  */
 function shellDistance(shell: PosedShell, point: Vector3, limit: number): number {
   const { triangles, boxes, bounds } = shell;
@@ -329,13 +268,8 @@ function shellDistance(shell: PosedShell, point: Vector3, limit: number): number
 const near = new Box3();
 
 /**
- * Measures the smallest gap between each arm part and each body group of a posed player, from the
- * signed distance of the posed parts. A gap of `limit` or more counts as `limit`.
- *
- * @param rig The rig of the clearance measure of the model.
- * @param posed The posed skeleton of the model.
- * @param limit The largest gap of interest, in head heights.
- * @returns One gap for each side, arm part, and body group.
+ * Measures the smallest gap between each arm part and each body group of a posed player, in head
+ * heights. A gap of `limit` or more counts as `limit`.
  */
 export function armGaps(rig: ClearanceRig, posed: PosedSkeleton, limit: number): ArmGap[] {
   const h = rig.model.body.headHeight;
@@ -345,7 +279,6 @@ export function armGaps(rig: ClearanceRig, posed: PosedSkeleton, limit: number):
   ] as const;
   const parts = ['upperArm', 'forearm', 'hand'] as const;
 
-  // Each surface point of an arm is the middle of its two posed corners.
   const points = sides.map(([, arm]) =>
     parts.map((part) =>
       arm[part].map(({ from, to }) =>
