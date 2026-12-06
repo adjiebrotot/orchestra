@@ -159,9 +159,10 @@ export const NO_CLEAR: FrameClear = { factor: 1, x: 0, y: 0 };
 const MIN_CLEAR_FACTOR = 0.2;
 
 /**
- * Calculates the scale of the frame that keeps `stage` clear of the load ring `ring` on the first
- * screen, in CSS pixels (design 2.2, 2.8). On a short and wide screen the ring stands to the right
- * of the stage, and in a low view of the hall the top of the stage stands below the clearance line.
+ * Calculates the scale of the frame that keeps `stage` clear of the play button `ring` on the first
+ * screen, in CSS pixels (design 2.2, 2.8). On a short and wide screen the button stands to the
+ * right of the stage, and in a low view of the hall the top of the stage stands below the clearance
+ * line.
  */
 export function clearFirstScreen(stage: ScreenBox, ring: ScreenBox): FrameClear {
   const middle = (stage.left + stage.right) / 2;
