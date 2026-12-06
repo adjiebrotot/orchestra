@@ -79,19 +79,14 @@ Read only those sections of it: its other sections serve a person who sends a pu
 
 ## Modules
 
-- [`workflow.md`](docs/agents/workflow.md): the docs rules, commits, worktrees, merges, probes,
-  and report images. Read it in each round.
-- [`writing.md`](docs/agents/writing.md): Simplified Technical English, the prose checks, the
-  length limits, and the comments. Read it before you write prose or a comment.
-- [`code.md`](docs/agents/code.md): the compiler options, the lint rules, and the code style.
-  Read it before you write TypeScript.
-- [`commands.md`](docs/agents/commands.md): each command with its options. Read it before you
-  run a tool that you do not know.
-- [`rigging.md`](docs/agents/rigging.md): the bodies, the rig routes, the arm gate, and the traps.
-  Read it before work on a body, a rig, a hold, or a seat.
-- [`rig-rounds.md`](docs/agents/rig-rounds.md): the brief of a rigging round, the docs
-  checklist, and the images of a mesh. Read it before you brief or start a rigging round.
-- [`perf-work.md`](docs/agents/perf-work.md): the measure lock and the traps of a speed or load
-  round. Read it before work on the frame time or the load time.
-- [`look-work.md`](docs/agents/look-work.md): the look rounds and the steps of a new venue. Read
-  it before work on the light, the colors, the grade, or a venue.
+The first paragraph of each module says what it holds. Read each module at this time:
+
+- [`workflow.md`](docs/agents/workflow.md): in each round.
+- [`writing.md`](docs/agents/writing.md): before you write prose or a comment.
+- [`code.md`](docs/agents/code.md): before you write TypeScript.
+- [`commands.md`](docs/agents/commands.md): before you run a tool that you do not know.
+- [`rigging.md`](docs/agents/rigging.md): before work on a body, a rig, a hold, or a seat.
+- [`rig-rounds.md`](docs/agents/rig-rounds.md): before you brief or start a rigging round.
+- [`perf-work.md`](docs/agents/perf-work.md): before work on the frame time or the load time.
+- [`look-work.md`](docs/agents/look-work.md): before work on the light, the colors, the grade, or
+  a venue.
