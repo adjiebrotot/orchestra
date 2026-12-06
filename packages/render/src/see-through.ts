@@ -16,7 +16,10 @@ const SEE = {
    * far from it, because a near object fills more of the image.
    */
   opacity: [0.1, 0.3],
-  /** The distances from the camera to the bounds of an object between which the opacity rises, in meters. */
+  /**
+   * The distances from the camera to the bounds of an object between which the opacity rises, in
+   * meters.
+   */
   reach: [3, 12],
   /** The time constant of the fade, in seconds. It reaches 95 % of its way in about 0.25 s. */
   easeSec: 0.085,

@@ -1103,7 +1103,9 @@ function addOpenHull(
   addCap(list, inner, local(0, 0.18, 0), mix(color, [0, 0, 0], 0.5));
 }
 
-/** `at` is the middle of the hull on the sand, and `turn` is the direction of the bow in radians. */
+/**
+ * `at` is the middle of the hull on the sand, and `turn` is the direction of the bow in radians.
+ */
 export function addCanoe(list: IslandFaces, at: Vec3, turn: number): void {
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);
@@ -1137,7 +1139,9 @@ export function addCanoe(list: IslandFaces, at: Vec3, turn: number): void {
   );
 }
 
-/** `at` is the middle of the hull on the water, and `turn` is the direction of the bow in radians. */
+/**
+ * `at` is the middle of the hull on the water, and `turn` is the direction of the bow in radians.
+ */
 export function addDinghy(list: IslandFaces, at: Vec3, turn: number): void {
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);
@@ -1286,7 +1290,9 @@ interface DeckSteps {
   readonly count: number;
 }
 
-/** `from` is the middle of the top step at the edge of the deck (x, z). The steps go down toward +z. */
+/**
+ * `from` is the middle of the top step at the edge of the deck (x, z). The steps go down toward +z.
+ */
 export function addDeckSteps(
   list: IslandFaces,
   from: readonly [number, number],
@@ -1423,7 +1429,10 @@ export function addCrab(list: IslandFaces, at: Vec3, turn: number): void {
   }
 }
 
-/** `at` is the foot of the pole, `turn` is the direction of the lean in radians, and `colors` are in linear values. */
+/**
+ * `at` is the foot of the pole, `turn` is the direction of the lean in radians, and `colors` are in
+ * linear values.
+ */
 export function addParasol(
   list: IslandFaces,
   at: Vec3,
@@ -1459,7 +1468,9 @@ export function addParasol(
   }
 }
 
-/** `turn` is the direction of the head on the ground, in radians, and `towel` is in linear values. */
+/**
+ * `turn` is the direction of the head on the ground, in radians, and `towel` is in linear values.
+ */
 export function addLounger(list: IslandFaces, at: Vec3, turn: number, towel: Rgb): void {
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);

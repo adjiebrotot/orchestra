@@ -14,9 +14,15 @@ export const ISLAND_LAND = {
   waterDrop: 0.42,
   /** The distance from the back edge of the stage to the shore, as a part of `u`. */
   back: 0.62,
-  /** The distance from the side edges of the stage to the shore at the stage middle, as a part of `u`. */
+  /**
+   * The distance from the side edges of the stage to the shore at the stage middle, as a part of
+   * `u`.
+   */
   side: 1.0,
-  /** The distance from the stage middle to the middle of the island, toward the front, as a part of `u`. */
+  /**
+   * The distance from the stage middle to the middle of the island, toward the front, as a part of
+   * `u`.
+   */
   middle: 1.55,
   /**
    * The rocky point of the lighthouse at the back left: its distance past the left edge and past

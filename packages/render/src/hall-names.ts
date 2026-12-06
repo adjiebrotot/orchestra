@@ -32,7 +32,9 @@ const COMPOSERS = [
   'BRUCKNER',
 ] as const;
 
-/** Drawn into a canvas at run time with the fonts of the platform, so the download does not grow. */
+/**
+ * Drawn into a canvas at run time with the fonts of the platform, so the download does not grow.
+ */
 const NAME_ATLAS = {
   /** The width and the height of a cell, in pixels. Their ratio is the ratio of a tablet. */
   cell: [512, 64],

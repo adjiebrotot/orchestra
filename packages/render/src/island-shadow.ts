@@ -70,7 +70,9 @@ function fill(
   }
 }
 
-/** Marks the edges of a triangle, so that a face that stands upright leaves a line on the ground. */
+/**
+ * Marks the edges of a triangle, so that a face that stands upright leaves a line on the ground.
+ */
 function trace(
   plane: Uint8Array,
   size: number,

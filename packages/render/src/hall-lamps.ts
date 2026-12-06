@@ -80,7 +80,9 @@ const SCONCE = {
     [0.46, 0.18],
     [0.56, 0.5],
   ],
-  /** The brightness of the outside of the glass at each ring, as a part of the color of the lamp. */
+  /**
+   * The brightness of the outside of the glass at each ring, as a part of the color of the lamp.
+   */
   glass: [0.9, 0.75, 0.6, 0.5, 0.42],
   /** The brightness of the inside of the glass, which the bulb lights directly. */
   inside: 1.1,

@@ -59,7 +59,10 @@ describe('tilingNoise', () => {
   });
 });
 
-/** Gives the point of a beam at a distance along its axis, and a horizontal step to the side, in meters. */
+/**
+ * Gives the point of a beam at a distance along its axis, and a horizontal step to the side, in
+ * meters.
+ */
 function onBeam(side: number, along: number, across = 0): [number, number, number] {
   const { apex, axis } = lampBeam(side, 0);
   const flat = Math.hypot(axis[0], axis[2]);

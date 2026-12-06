@@ -42,7 +42,10 @@ const TIMBER = {
   roughness: { dry: 0.9, damp: 0.62, snow: 0.96 },
   /** Weathered wood has no sheen. */
   gloss: 0.22,
-  /** The baked light of the skirt, as a part of its base color; the key light does not reach the skirt. */
+  /**
+   * The baked light of the skirt, as a part of its base color; the key light does not reach the
+   * skirt.
+   */
   sideGlow: 1,
 } as const;
 

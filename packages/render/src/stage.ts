@@ -39,8 +39,9 @@ export const STAGE_FINISH = {
   specular: 0.35,
   /**
    * The largest change of the roughness from one plank to the next. Each plank has its own tone in
-   * its vertex colors (`plankColor()` of `packages/core/src/models/stage.ts`), but the gloss of the key light was the
-   * same on each plank, and it hid the tones. A gloss of its own shows each plank.
+   * its vertex colors (`plankColor()` of `packages/core/src/models/stage.ts`), but the gloss of the
+   * key light was the same on each plank, and it hid the tones. A gloss of its own shows each
+   * plank.
    */
   plankRoughness: 0.2,
   /** The largest change of the direct gloss from one plank to the next, as a factor. */
@@ -396,11 +397,10 @@ type SurfaceUniforms = Record<string, { value: number | Vector3 | Vector4 | Text
  * The surface of a stage (design 4.5, materials): the finish of its material and the GLSL that it
  * adds to the standard shader. Each part of the GLSL can read `vStagePosition` and `vStageNormal`
  * (the place and the normal in the world), `uHalfSide` and `uCornerCut` (the outline), and
- * `stageBake` (the bake of the props). After the lights, it can read `stageKeyShare` (the share
- * of the key light that reaches the point). The stage material adds the pool of the stage lights, the
- * rim lights, the bake, and the shadows to each surface. One surface draws all of the stage
- * mesh, so it tells its parts apart by their place, as the walnut surface tells a plank from the
- * skirt.
+ * `stageBake` (the bake of the props). After the lights, it can read `stageKeyShare` (the share of
+ * the key light that reaches the point). The stage material adds the pool of the stage lights, the
+ * rim lights, the bake, and the shadows to each surface. One surface draws all of the stage mesh,
+ * so it tells its parts apart by their place, as the walnut surface tells a plank from the skirt.
  */
 export interface StageSurface {
   /** The name of the surface, for the key of its shader program. */

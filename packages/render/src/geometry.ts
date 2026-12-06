@@ -79,7 +79,10 @@ const STRING_FADE = {
   from: 0.002,
   /** The size of a pixel at which the fade ends: a treble string is one pixel wide. */
   to: 0.004,
-  /** The part of the color of the string that stays at the end of the fade, because the plate shows between the strings. */
+  /**
+   * The part of the color of the string that stays at the end of the fade, because the plate shows
+   * between the strings.
+   */
   keep: 0.3,
 } as const;
 

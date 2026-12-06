@@ -12,7 +12,8 @@ import { smoothstep } from '@pawchestra/core/math.ts';
 
 /**
  * The key light (design 4.5): the only light that casts shadows on the stage. It stands far in
- * front of the stage, high over the audience and to the left (`KEY_PLACE` of `packages/core/src/models/beam.ts`).
+ * front of the stage, high over the audience and to the left (`KEY_PLACE` of
+ * `packages/core/src/models/beam.ts`).
  */
 export const KEY_LIGHT = {
   /** In sRGB. In `mockup.png`, the white rabbits show a hue of about 20. */
@@ -182,7 +183,10 @@ function shadowNormalBias(
   return texel * (radius + SHADOW_BIAS_TEXELS);
 }
 
-/** A weak spotlight with no shadow on the face of the conductor from the orchestra side (design 4.5). */
+/**
+ * A weak spotlight with no shadow on the face of the conductor from the orchestra side (design
+ * 4.5).
+ */
 export const CONDUCTOR_LIGHT = {
   /** In meters above the podium top: the face of the bear. */
   aimHeight: 1.2,
@@ -234,7 +238,9 @@ export const LIGHT_NAMES = {
   rim: RIM_NAME,
 } as const;
 
-/** Sets the shadow map size and the blur radius of the key light for a quality tier (design 2.6). */
+/**
+ * Sets the shadow map size and the blur radius of the key light for a quality tier (design 2.6).
+ */
 function setKeyTier(spot: SpotLight, tier: QualityTier): void {
   const settings = TIER_SETTINGS[tier];
   const shadow = spot.shadow;
@@ -412,7 +418,10 @@ export function setLightsTier(lights: Group, tier: QualityTier): void {
   }
 }
 
-/** Creates a spotlight with no shadow that gives `illuminance` in lux at `target`. `color` is in sRGB. */
+/**
+ * Creates a spotlight with no shadow that gives `illuminance` in lux at `target`. `color` is in
+ * sRGB.
+ */
 function spotlight(color: string, position: Vec3, target: Vec3, illuminance: number): SpotLight {
   const light = new SpotLight(color);
   light.position.set(...position);
@@ -484,7 +493,9 @@ export interface StageLightPalette {
   readonly fillIntensity: number;
 }
 
-/** Creates a right cross light and its left mirror, with `stageSide` in meters and `color` in sRGB. */
+/**
+ * Creates a right cross light and its left mirror, with `stageSide` in meters and `color` in sRGB.
+ */
 function crossPair(
   stageSide: number,
   pair: CrossPair,
@@ -508,7 +519,10 @@ function crossPair(
   });
 }
 
-/** Gives the position of the key light in meters (`KEY_PLACE` of `packages/core/src/models/beam.ts`). */
+/**
+ * Gives the position of the key light in meters (`KEY_PLACE` of
+ * `packages/core/src/models/beam.ts`).
+ */
 export function keyLightPosition(stageSide: number): Vec3 {
   return keyLightPlace(stageSide);
 }
@@ -547,7 +561,10 @@ interface LightOptions {
   readonly beamPalette?: BeamPalette;
 }
 
-/** Creates the stage lights, targets, and visible beams scaled to `stageSide` in meters (design 4.5). */
+/**
+ * Creates the stage lights, targets, and visible beams scaled to `stageSide` in meters (design
+ * 4.5).
+ */
 export function createLights(
   stageSide: number,
   tier: QualityTier,

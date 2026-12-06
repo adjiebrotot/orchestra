@@ -203,7 +203,10 @@ export function targetFormatOf(renderer: WebGLRenderer): TargetFormat {
   return 'none';
 }
 
-/** Calculates the width and the height in pixels of each bloom level, halving down to at least 1 pixel. */
+/**
+ * Calculates the width and the height in pixels of each bloom level, halving down to at least 1
+ * pixel.
+ */
 export function bloomSizes(width: number, height: number, levels: number): [number, number][] {
   const sizes: [number, number][] = [];
   let w = width;
@@ -269,7 +272,10 @@ function focusUniforms() {
   };
 }
 
-/** Sets the sample clamp uniform to the middles of the first and the last written pixels (`SOURCE_CLAMP`). */
+/**
+ * Sets the sample clamp uniform to the middles of the first and the last written pixels
+ * (`SOURCE_CLAMP`).
+ */
 function setClamp(material: ShaderMaterial, name: string, source: WebGLRenderTarget): void {
   const clamp = material.uniforms[name]?.value;
   if (!(clamp instanceof Vector4)) {
@@ -484,7 +490,10 @@ export class PostPipeline {
     }
   }
 
-  /** Renders a frame with the post effects to the canvas. `timeSec` is in seconds for {@link grainSeed}. */
+  /**
+   * Renders a frame with the post effects to the canvas. `timeSec` is in seconds for {@link
+   * grainSeed}.
+   */
   render(
     scene: Scene,
     camera: PerspectiveCamera,

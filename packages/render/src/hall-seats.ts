@@ -19,7 +19,10 @@ export const SEATS = {
   aisle: 3,
   /** The half width of the middle block, in seats. */
   middle: 5,
-  /** The most seats of a part of a block of the stalls: a part has its own first row at the curved stage edge. */
+  /**
+   * The most seats of a part of a block of the stalls: a part has its own first row at the curved
+   * stage edge.
+   */
   part: 6,
   wallAisle: 0.6,
   stalls: { frontGap: 1.6, endGap: 2.4, pitch: 1.05 },

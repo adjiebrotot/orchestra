@@ -21,11 +21,17 @@ export const GRAIN = {
   ],
   /** The tiles in each meter of the fine size and of the broad size of the grain. */
   tiles: [0.27, 0.105],
-  /** The largest slope of the grain at the fine size and at the broad size, as a height for each meter. */
+  /**
+   * The largest slope of the grain at the fine size and at the broad size, as a height for each
+   * meter.
+   */
   slope: [0.12, 0.14],
   /** The change of the tone of the snow with the height of the grain, from the mean. */
   tone: 0.18,
-  /** The factor of the shade of the grain on a face that is not the ground: it is the factor of the slope of the ground snow (`GROUND.form`). */
+  /**
+   * The factor of the shade of the grain on a face that is not the ground: it is the factor of the
+   * slope of the ground snow (`GROUND.form`).
+   */
   form: 3,
   /** The distances in meters at which the grain starts to fade and at which it is gone. */
   fade: [10, 32],

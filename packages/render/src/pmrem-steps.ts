@@ -66,7 +66,9 @@ interface SceneSource {
   readonly sigma: number;
 }
 
-/** Renders the scene into the source cube from the origin, as `fromScene()` of three.js r187 does. */
+/**
+ * Renders the scene into the source cube from the origin, as `fromScene()` of three.js r187 does.
+ */
 function captureScene(renderer: WebGLRenderer, scene: Scene, cube: WebGLCubeRenderTarget): void {
   const { autoClear, autoClearColor, autoClearDepth, autoClearStencil } = renderer;
   const background = scene.background;

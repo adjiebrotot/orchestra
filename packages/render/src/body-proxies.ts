@@ -45,7 +45,8 @@ export function bodyProxyMesh(boxes: readonly PlacedBox[]): Mesh | null {
       const [sx, sy, sz] = CORNERS[index] ?? [0, 0, 0];
       const x = sx * box.halfX;
       const z = sz * box.halfZ;
-      // The box turns in the plane of the stage top: its x axis is (cos, -sin), its z axis (sin, cos).
+      // The box turns in the plane of the stage top: its x axis is (cos, -sin), its z axis (sin,
+      // cos).
       return [
         box.x + x * box.cos + z * box.sin,
         box.minY + sy * (box.maxY - box.minY),

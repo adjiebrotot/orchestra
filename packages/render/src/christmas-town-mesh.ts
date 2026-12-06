@@ -22,7 +22,10 @@ export const MOON = {
   light: [0.058, 0.064, 0.105],
 } as const satisfies { direction: Vec3; light: Rgb };
 
-/** Each vertex holds its kind in the attribute `surface`, and the shader draws its pattern in world space. */
+/**
+ * Each vertex holds its kind in the attribute `surface`, and the shader draws its pattern in world
+ * space.
+ */
 export const SURFACES = {
   plain: 0,
   plaster: 1,
@@ -92,7 +95,9 @@ function lightsNear(bake: Bake, p: Vec3): readonly BakeLight[] {
   return lights;
 }
 
-/** Gives the baked light at `p` with unit normal `n`, as a factor of each channel of the base color. */
+/**
+ * Gives the baked light at `p` with unit normal `n`, as a factor of each channel of the base color.
+ */
 export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
   const sky = SKY_LIGHT;
   // A wall gets half of the light of the sky, as the open sky lights it from one side.
@@ -143,7 +148,10 @@ export class Triangles {
     this.surfaces.push(this.surface, this.surface, this.surface);
   }
 
-  /** Adds one triangle with the baked light of its middle and its normal. `base` is in linear values. */
+  /**
+   * Adds one triangle with the baked light of its middle and its normal. `base` is in linear
+   * values.
+   */
   lit(bake: Bake, a: Vec3, b: Vec3, c: Vec3, base: Rgb): void {
     const n = normalOf(a, b, c);
     const mid: Vec3 = [
@@ -194,7 +202,10 @@ export class Triangles {
     this.surfaces.push(this.surface, this.surface, this.surface);
   }
 
-  /** Makes the geometry with no index, and with the attribute `surface` when a triangle is not plain. */
+  /**
+   * Makes the geometry with no index, and with the attribute `surface` when a triangle is not
+   * plain.
+   */
   geometry(): BufferGeometry {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3));

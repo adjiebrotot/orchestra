@@ -195,7 +195,9 @@ function addStrip(list: IslandFaces, strip: Strip): void {
   list.cast = cast;
 }
 
-/** `color` is in linear values. `splits` is 1 (32 faces) for a crown and 2 (128 faces) on the sand. */
+/**
+ * `color` is in linear values. `splits` is 1 (32 faces) for a crown and 2 (128 faces) on the sand.
+ */
 export function addCoconut(list: IslandFaces, c: Vec3, color: Rgb, splits = 1): void {
   const size: Vec3 = [0.12, 0.14, 0.12];
   addBoulder(list, c, size, color, mulberry32(7), 0, c[1] - size[1], splits);
@@ -212,7 +214,8 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
     const t = i / segments;
     const c = trunkAt(palm, t);
     const flare = 1 + 0.5 * Math.max(0, 1 - t * 6) ** 2 + 0.12 * Math.max(0, t - 0.85) * 6;
-    // The radius is 2% less than that of a trunk of six sides, so that the mean width stays the same.
+    // The radius is 2% less than that of a trunk of six sides, so that the mean width stays the
+    // same.
     const r = (0.2 - 0.075 * t) * (h / 9) ** 0.5 * flare * 0.98;
     rings.push(ring(i === 0 ? [c[0], c[1] - 0.3, c[2]] : c, r, sides, turn));
   }
@@ -487,7 +490,10 @@ function facePoints(at: Vec3, face: Vec3): (x: number, y: number, z: number) => 
   ];
 }
 
-/** `size` is the radius in meters, `color` is in linear values, `face` is a unit direction, and `turn` is in radians. */
+/**
+ * `size` is the radius in meters, `color` is in linear values, `face` is a unit direction, and
+ * `turn` is in radians.
+ */
 function addHibiscusFlower(
   list: IslandFaces,
   at: Vec3,

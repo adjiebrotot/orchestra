@@ -97,13 +97,22 @@ interface OrderLines {
 }
 
 export interface OrderUniforms {
-  /** The base line, the top of the capitals, the top of the entablature, and the foot of the attic cornice, above the floor. */
+  /**
+   * The base line, the top of the capitals, the top of the entablature, and the foot of the attic
+   * cornice, above the floor.
+   */
   readonly uOrder: { value: Vector4 };
-  /** The foot above the floor and the height of the frieze, and the height of the belt of a slat wall. */
+  /**
+   * The foot above the floor and the height of the frieze, and the height of the belt of a slat
+   * wall.
+   */
   readonly uBands: { value: Vector3 };
   /** The inner x, the z of the wall behind the stage, the depth, and the bay of the slat walls. */
   readonly uSplay: { value: Vector4 };
-  /** The number of bays of a side wall with no window: the canopy of the boxes covers the foot of a window. */
+  /**
+   * The number of bays of a side wall with no window: the canopy of the boxes covers the foot of a
+   * window.
+   */
   readonly uPlain: { value: number };
 }
 
@@ -229,7 +238,9 @@ export function addBands(
   return y;
 }
 
-/** Adds the entablature and its modillions along a wall. The bays start at the origin of `frame`. */
+/**
+ * Adds the entablature and its modillions along a wall. The bays start at the origin of `frame`.
+ */
 function addEntablature(
   list: TriangleList,
   frame: WallFrame,

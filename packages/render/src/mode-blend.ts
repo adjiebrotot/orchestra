@@ -101,7 +101,9 @@ function earlyCurve(x: number): number {
   return 1 - (1 - x) ** MODE_BLEND.power;
 }
 
-/** Gives the camera position of a crane move at weight `w` for a fixed live camera, with the swell. */
+/**
+ * Gives the camera position of a crane move at weight `w` for a fixed live camera, with the swell.
+ */
 function craneAt(from: OrbitView, to: OrbitView, inward: boolean, swell: number, w: number): Vec3 {
   const a = sphereOf(from);
   const b = sphereOf(to);

@@ -12,7 +12,10 @@ export interface HallMesh {
   readonly kinds: Float32Array;
   /** From 0 at the foot to 1 at the top. */
   readonly locals: Float32Array;
-  /** The x and z of the center of the quad or the lamp. The cutaway keeps or drops each part as a whole. */
+  /**
+   * The x and z of the center of the quad or the lamp. The cutaway keeps or drops each part as a
+   * whole.
+   */
   readonly anchors: Float32Array;
 }
 

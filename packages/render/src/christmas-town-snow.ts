@@ -9,7 +9,10 @@ import type { FloorPoint, Paving } from './christmas-town-streets.ts';
  */
 
 export const SNOW = {
-  /** The wander of the edge of the snow: two layers of noise, each with its cells in each meter and its reach. */
+  /**
+   * The wander of the edge of the snow: two layers of noise, each with its cells in each meter and
+   * its reach.
+   */
   wander: [
     [0.2, 1.0],
     [0.6, 0.3],
@@ -91,7 +94,10 @@ function snowEdge(paving: Paving, x: number, z: number): number {
   );
 }
 
-/** Gives the distance from the side of the nearest trodden path: below 0 on a path, and infinite with no path. */
+/**
+ * Gives the distance from the side of the nearest trodden path: below 0 on a path, and infinite
+ * with no path.
+ */
 function troddenDistance(paths: readonly Trodden[], x: number, z: number): number {
   let distance = Infinity;
   for (const path of paths) {

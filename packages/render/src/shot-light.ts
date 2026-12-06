@@ -79,7 +79,10 @@ function writeLamp(uniforms: ShotUniforms, i: 0 | 1, place: ShotLamp, illuminanc
     .toArray(uniforms.uShotColor.value, i * 3);
 }
 
-/** Sets the shot lamps for a frame from `rig`, with `light` and `spot` weights from 0 to 1 (design 4.5, 5.6). */
+/**
+ * Sets the shot lamps for a frame from `rig`, with `light` and `spot` weights from 0 to 1 (design
+ * 4.5, 5.6).
+ */
 export function setShotLight(
   uniforms: ShotUniforms,
   rig: ShotRig,
@@ -107,7 +110,9 @@ if (uShotOn > 0.5) {
 }
 `;
 
-/** Adds the shot lamps to a standard material shader in `onBeforeCompile`, after `addLightPool()`. */
+/**
+ * Adds the shot lamps to a standard material shader in `onBeforeCompile`, after `addLightPool()`.
+ */
 export function addShotLight(
   shader: WebGLProgramParametersWithUniforms,
   uniforms: ShotUniforms,

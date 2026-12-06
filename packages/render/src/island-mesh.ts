@@ -13,8 +13,8 @@ import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, normalOf } from './venue-mesh.ts';
 
 /**
  * The sun stands high at the front left of the stage, near the key light (`KEY_PLACE` of
- * `packages/core/src/models/beam.ts`), so that the baked shadows of the island fall in the direction of the shadows
- * of the players.
+ * `packages/core/src/models/beam.ts`), so that the baked shadows of the island fall in the
+ * direction of the shadows of the players.
  */
 export const SUN = {
   /** From the front of the stage axis toward the right side, in radians. */
@@ -74,7 +74,10 @@ function sunShare(bake: IslandBake, p: Vec3): number {
   return share;
 }
 
-/** `bake` is `null` for no shadow, and `n` is a unit normal. Returns a factor for each channel of the base color. */
+/**
+ * `bake` is `null` for no shadow, and `n` is a unit normal. Returns a factor for each channel of
+ * the base color.
+ */
 export function islandLightAt(bake: IslandBake | null, p: Vec3, n: Vec3): Rgb {
   const facing = n[0] * SUN_DIRECTION[0] + n[1] * SUN_DIRECTION[1] + n[2] * SUN_DIRECTION[2];
   const share = bake && facing > 0 ? sunShare(bake, p) : 1;
@@ -101,13 +104,18 @@ export const ISLAND_SURFACES = {
   plain: 0,
   thatch: 1,
   bamboo: 2,
-  /** Its `uv` holds the place across the strip, from -1 to 1, and along it, from 0 to 1 ({@link frondCover}). */
+  /**
+   * Its `uv` holds the place across the strip, from -1 to 1, and along it, from 0 to 1 ({@link
+   * frondCover}).
+   */
   frond: 3,
   /** Uses the `uv` of a frond ({@link bladeCover}). */
   blade: 4,
   /** Uses the `uv` of a frond ({@link bananaCover}). */
   banana: 5,
-  /** Its `uv` holds the place around the trunk, in turns, and the height above the foot, in meters. */
+  /**
+   * Its `uv` holds the place around the trunk, in turns, and the height above the foot, in meters.
+   */
   trunk: 6,
   /**
    * Its `uv` holds the place along the planks from their middle, in meters, and the place across

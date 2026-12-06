@@ -246,7 +246,10 @@ export function snowLedge(
   }
 }
 
-/** A band of the outline of a gable: from the height `v0` to `v1`, the half width goes from `w0` to `w1`. */
+/**
+ * A band of the outline of a gable: from the height `v0` to `v1`, the half width goes from `w0` to
+ * `w1`.
+ */
 export type Band = readonly [number, number, number, number];
 
 /**
@@ -315,7 +318,9 @@ function spanAt(points: readonly FacadePoint[], v: number): [number, number] {
   return [nearest[0], nearest[0]];
 }
 
-/** Adds a face inside a convex outline whose `points` go in order around it, at the distance `d`. */
+/**
+ * Adds a face inside a convex outline whose `points` go in order around it, at the distance `d`.
+ */
 export function polygonPanel(
   list: Triangles,
   bake: Bake,

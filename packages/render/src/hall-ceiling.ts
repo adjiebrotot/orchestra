@@ -300,7 +300,9 @@ export function chandelierBottom(room: HallRoom): number {
 }
 
 export interface CeilingUniforms {
-  /** The depth of a beam under the plane of the ceiling, and the height of that plane, in meters. */
+  /**
+   * The depth of a beam under the plane of the ceiling, and the height of that plane, in meters.
+   */
   readonly uBeam: { value: Vector2 };
 }
 

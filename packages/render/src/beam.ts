@@ -151,7 +151,9 @@ export function hazeCone(beam: LampBeam): HazeCone {
   return { tip, near, far: near + beam.length + HAZE_BELOW };
 }
 
-/** Tells if a point in the stage axes is inside the haze cone, from the lens down to the stage top. */
+/**
+ * Tells if a point in the stage axes is inside the haze cone, from the lens down to the stage top.
+ */
 export function insideHaze(beam: LampBeam, point: Vec3): boolean {
   if (point[1] < 0) {
     return false;
@@ -441,7 +443,9 @@ void main() {
 }
 `;
 
-/** How the haze of a beam grows from its lamp (design 4.5): the values of {@link BEAM_LOOK}.ceiling. */
+/**
+ * How the haze of a beam grows from its lamp (design 4.5): the values of {@link BEAM_LOOK}.ceiling.
+ */
 interface BeamGrowth {
   readonly width: number;
   readonly cap: number;
@@ -536,7 +540,9 @@ function noiseTexture(): Data3DTexture {
   return texture;
 }
 
-/** Creates the dust motes of a beam (design 4.5). `stageSide` is in meters, and `color` is in sRGB. */
+/**
+ * Creates the dust motes of a beam (design 4.5). `stageSide` is in meters, and `color` is in sRGB.
+ */
 function createMotes(stageSide: number, count: number, color: string): Points {
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < seeds.length; i++) {
@@ -708,7 +714,10 @@ export class BeamDepth {
     this.#target.setSize(width, height);
   }
 
-  /** Limits the depth pass to the letterbox of Cinematic mode, or `null` for the full canvas (design 2.5). */
+  /**
+   * Limits the depth pass to the letterbox of Cinematic mode, or `null` for the full canvas (design
+   * 2.5).
+   */
   crop(rect: UvRect | null): void {
     cropTarget(this.#target, rect);
   }

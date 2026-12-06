@@ -11,13 +11,18 @@ import { glslFloat } from './christmas-town-snow.ts';
  * strongest lights for the relief of the snow and the streaks on the damp stones.
  */
 export const LAMP_LOOK = {
-  /** The light of the lamps at a point below which the relief still takes its light from the moon and the stage. */
+  /**
+   * The light of the lamps at a point below which the relief still takes its light from the moon
+   * and the stage.
+   */
   share: 0.06,
   /** The factor of the streaks of the lamps on damp stones. */
   gloss: 0.7,
   /** A low power gives a wide, soft streak, so that the cobbles do not sparkle. */
   power: 14,
-  /** The tilt of the normal of the stones and of the snow, as a factor of the slope of the height. */
+  /**
+   * The tilt of the normal of the stones and of the snow, as a factor of the slope of the height.
+   */
   tilt: 1,
   /** In linear values. */
   sheen: [0.055, 0.088, 0.15],

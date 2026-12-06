@@ -112,7 +112,9 @@ const ISLAND = {
   pier: { out: 1.55, along: 1.4 },
 } as const;
 
-/** The first corner of the detail of the high tier in the near parts ({@link setSunnyIslandTier}). */
+/**
+ * The first corner of the detail of the high tier in the near parts ({@link setSunnyIslandTier}).
+ */
 const DETAIL_STARTS = new WeakMap<BufferGeometry, number>();
 
 /**

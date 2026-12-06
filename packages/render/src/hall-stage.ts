@@ -56,7 +56,10 @@ interface FloorLine {
   readonly slope: number;
 }
 
-/** Gives the line of a slat wall on the floor plan. `side` is -1 for the left wall, 1 for the right wall. */
+/**
+ * Gives the line of a slat wall on the floor plan. `side` is -1 for the left wall, 1 for the right
+ * wall.
+ */
 function slatLine(room: HallRoom, side: number): FloorLine {
   const inner = SPLAY.inner * room.unit;
   const slope = (side * splayDepth(room)) / (room.x1 - inner);
@@ -106,7 +109,9 @@ function addTopRect(builder: MeshBuilder, box: StageBox, color: Rgb, room: HallR
   }
 }
 
-/** Adds the boards of the stage top using the plank rules of `packages/core/src/models/stage.ts`. */
+/**
+ * Adds the boards of the stage top using the plank rules of `packages/core/src/models/stage.ts`.
+ */
 function addBoards(builder: MeshBuilder, room: HallRoom): void {
   const left = room.x0;
   const right = room.x1;

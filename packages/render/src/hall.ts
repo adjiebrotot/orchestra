@@ -140,7 +140,10 @@ export const HALL_COLORS = {
 export const HALL_WOOD = {
   /** In linear values. It pulls the walnut of the stage toward red brown for the hall only. */
   stageTint: [1, 0.88, 0.8],
-  /** In linear values. It makes the dark skirt of the choir risers read as red brown wood steps for the hall only. */
+  /**
+   * In linear values. It makes the dark skirt of the choir risers read as red brown wood steps for
+   * the hall only.
+   */
   stepTone: [2.6, 2.2, 1.9],
   slatTone: 0.22,
   /** The share of red against yellow from one slat to the next. */
@@ -151,13 +154,18 @@ export const HALL_WOOD = {
   slatReach: 0.13,
   /** As a factor of the color of the wood: from the floor, from the ceiling, and a base. */
   slatWash: { floor: 0.7, top: 0.42, base: 0.13 },
-  /** The height over which the wash falls to 1/e, from the floor and from the ceiling, in hall units. */
+  /**
+   * The height over which the wash falls to 1/e, from the floor and from the ceiling, in hall
+   * units.
+   */
   slatWashReach: [0.5, 0.25],
   /** As a factor of the wash. */
   slatBand: 0.7,
 } as const;
 
-/** The soft dark in the corners of the hall shell (design 4.5, hall), with no sample of the depth. */
+/**
+ * The soft dark in the corners of the hall shell (design 4.5, hall), with no sample of the depth.
+ */
 export const HALL_AO = {
   corner: 0.5,
   /** In hall units. */
@@ -196,7 +204,10 @@ export const HALL_LIGHT = {
   glow: 1.1,
   glowReach: 0.45,
   top: 0.6,
-  /** In hall units: the light of the stage falls by the factor e at this distance, in addition to `glowReach`. */
+  /**
+   * In hall units: the light of the stage falls by the factor e at this distance, in addition to
+   * `glowReach`.
+   */
   fall: 1.2,
   /** In linear values. It lights the tops of the pipes while the case below stays darker. */
   organWash: [1.5, 0.9, 0.3],
@@ -396,7 +407,10 @@ export const HALL_FLOOR = {
   house: [1.2, 0.25],
   /** The distance from the stage edge where the spill halves, in stage sides. */
   reach: 0.12,
-  /** The Blinn-Phong exponent of the rim light reflection (`RIM_LIGHT` of `lights.ts`, `mockup.png`). */
+  /**
+   * The Blinn-Phong exponent of the rim light reflection (`RIM_LIGHT` of `lights.ts`,
+   * `mockup.png`).
+   */
   shine: 60,
   /** As a part of the color of the rim light. */
   gloss: 0.015,
@@ -556,7 +570,10 @@ function hallGeometry(mesh: HallMesh, bays: Float32Array): BufferGeometry {
   return geometry;
 }
 
-/** Gives the low corner and the high corner of the room for the room haze, in meters (`stageSide` in meters). */
+/**
+ * Gives the low corner and the high corner of the room for the room haze, in meters (`stageSide` in
+ * meters).
+ */
 export function hallShell(stageSide: number): readonly [Vec3, Vec3] {
   const room = hallRoom(stageSide);
   return [

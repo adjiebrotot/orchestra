@@ -7,7 +7,9 @@ import { MOON, lightAt, roundNormal, softNormal } from './christmas-town-mesh.ts
 import { mix, normalOf } from './venue-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
-/** The forest of the Christmas town (design 4.5, venues): the pines on the hills around the town. */
+/**
+ * The forest of the Christmas town (design 4.5, venues): the pines on the hills around the town.
+ */
 
 type PineKind = 'spruce' | 'fir' | 'young';
 
@@ -65,7 +67,9 @@ export const FOREST = {
   lean: 0.05,
   /** The least distance of a pine from the flat ground. */
   start: 1.2,
-  /** The least distance of a pine from the middle of a far cottage or from a point of the church. */
+  /**
+   * The least distance of a pine from the middle of a far cottage or from a point of the church.
+   */
   clear: 8,
   /** The radius of the footprint of a pine for the cutaway of the square. */
   reach: 3,

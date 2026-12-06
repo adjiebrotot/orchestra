@@ -437,7 +437,9 @@ const frameOffsets: WritableBoneOffsets = { ...NO_OFFSETS };
 /** The bones of a mesh whose skeleton reads the pose: none of them gets a copy of the pose. */
 const NO_BONES: readonly Bone[] = [];
 
-/** Copies a pose to the bones and corrective shapes of a player mesh with a body (design 4.4, 5.1). */
+/**
+ * Copies a pose to the bones and corrective shapes of a player mesh with a body (design 4.4, 5.1).
+ */
 function applyBodyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
   const player = bodyPlayers.get(mesh);
   if (!player) {
@@ -479,10 +481,10 @@ function applyBodyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
 }
 
 /**
- * Lets the skeleton read its bone matrices directly from the pose ({@link FrameSkeleton.readLocals})
- * and removes the bone group from the mesh, so world matrix updates do not visit the bones. The
- * mesh uses the detached bind mode with the identity bind matrix, and its bones keep the bind
- * pose, so {@link hideBone} does not apply to it.
+ * Lets the skeleton read its bone matrices directly from the pose ({@link
+ * FrameSkeleton.readLocals}) and removes the bone group from the mesh, so world matrix updates do
+ * not visit the bones. The mesh uses the detached bind mode with the identity bind matrix, and its
+ * bones keep the bind pose, so {@link hideBone} does not apply to it.
  */
 function readPoseLocals(mesh: SkinnedMesh): void {
   const player = bodyPlayers.get(mesh);
@@ -575,7 +577,10 @@ export function hideBone(mesh: SkinnedMesh, name: BoneName): void {
   bone.matrixWorldNeedsUpdate = true;
 }
 
-/** Copies a pose to the bones, keys, pedals, switched pieces, and harp strings of a player mesh (design 5.1). */
+/**
+ * Copies a pose to the bones, keys, pedals, switched pieces, and harp strings of a player mesh
+ * (design 5.1).
+ */
 export function applyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
   applyKeys(mesh, pose.keys);
   applyPedals(mesh, pose.pedals);

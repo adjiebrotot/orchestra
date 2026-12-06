@@ -18,7 +18,9 @@ const ISLAND_SKY = {
     { count: 8, elevation: [0.16, 0.4], size: [0.045, 0.08], towers: 2 },
     { count: 16, elevation: [0.1, 0.32], size: [0.018, 0.034], towers: 2 },
   ],
-  /** `turn` is from the back of the stage axis toward the left, in radians. The rest are in meters. */
+  /**
+   * `turn` is from the back of the stage axis toward the left, in radians. The rest are in meters.
+   */
   volcano: { turn: 0.02, distance: 640, radius: 185, height: 37 },
   hills: { turn: 0.17, distance: 700, radius: 120, height: 24 },
   islet: { turn: -0.36, distance: 720, radius: 80, height: 12 },

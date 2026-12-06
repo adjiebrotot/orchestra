@@ -152,7 +152,10 @@ export interface RoofLook {
   readonly carved: boolean;
   /** True for crossed boards over the first end of the ridge, as on old Nordic gables. */
   readonly crossed: boolean;
-  /** For each end of the ridge, true for an end in the open: an end inside a larger roof gets no snow edge. */
+  /**
+   * For each end of the ridge, true for an end in the open: an end inside a larger roof gets no
+   * snow edge.
+   */
   readonly ends: readonly [boolean, boolean];
   readonly icicles: boolean;
   /** True for a string of warm bulbs under the first verge. */
@@ -639,7 +642,9 @@ function roofFanColor(
 }
 
 export interface ChimneyPlan {
-  /** A stack through the roof near the ridge, or a stack of stone at the outside of a gable wall. */
+  /**
+   * A stack through the roof near the ridge, or a stack of stone at the outside of a gable wall.
+   */
   readonly kind: 'ridge' | 'end';
   readonly x: number;
   readonly s: number;

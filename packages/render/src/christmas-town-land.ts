@@ -147,7 +147,9 @@ function ringRadii(radius: number, half: number): number[] {
   return radii;
 }
 
-/** Returns the distance from the nearest edge of the flat parts in meters, or below 0 outside them. */
+/**
+ * Returns the distance from the nearest edge of the flat parts in meters, or below 0 outside them.
+ */
 function flatDepth(land: Land, x: number, z: number): number {
   let depth = -Infinity;
   for (const [x0, x1, z0, z1] of land.flats) {
@@ -369,7 +371,9 @@ export const FAR_COTTAGES = {
   ],
   /** The least distance of a far cottage from the flat ground. */
   start: 5,
-  /** The width, the depth, and the height of the walls of a far cottage, and the rise of its roof. */
+  /**
+   * The width, the depth, and the height of the walls of a far cottage, and the rise of its roof.
+   */
   size: [5.2, 4.2, 2.3, 2.6],
   /** The paints of the walls, in linear values: Falu red, ochre, and dark brown. */
   paints: [
@@ -421,7 +425,10 @@ export function placeFarCottages(land: Land, unit: number): FarCottage[] {
   return cottages;
 }
 
-/** `u` goes along the front from its middle, `y` goes up from its foot, and `d` goes out toward the stage. */
+/**
+ * `u` goes along the front from its middle, `y` goes up from its foot, and `d` goes out toward the
+ * stage.
+ */
 function onCottage(cottage: FarCottage, u: number, y: number, d: number): Vec3 {
   const [ox, oz] = cottage.out;
   return [cottage.at[0] + oz * u + ox * d, cottage.at[1] + y, cottage.at[2] - ox * u + oz * d];

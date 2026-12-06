@@ -91,7 +91,9 @@ export const BOXES = {
   ] satisfies readonly EntablatureBand[],
   /** The height of the canopy over the highest level, above its floor. */
   canopy: 0.26,
-  /** The height of the lamp on a pilaster above the floor of its level, and its radius in meters. */
+  /**
+   * The height of the lamp on a pilaster above the floor of its level, and its radius in meters.
+   */
   lamp: { height: 0.11, radius: 0.1 },
   /** The distance of the back wall of a box from the wall. */
   curtain: 0.004,

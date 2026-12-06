@@ -109,7 +109,9 @@ function normalFileOf(file: string): string {
   return file.replace(/-color\.webp$/, '-normal.webp');
 }
 
-/** `file` is relative to the repository. A normal map holds directions, so it has no color space. */
+/**
+ * `file` is relative to the repository. A normal map holds directions, so it has no color space.
+ */
 function bodyMapOf(file: string, kind: BodyMapKind): BodyMap {
   let map = maps.get(file);
   if (!map) {

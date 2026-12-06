@@ -663,7 +663,9 @@ export function houseLights(houses: readonly House[]): BakeLight[] {
 /** An opening in a timber frame: its left, its right, its foot, and its top. */
 type Opening = readonly [number, number, number, number];
 
-/** `band` is the foot and the top of the frame, and `door` is the left and the right of the door. */
+/**
+ * `band` is the foot and the top of the frame, and `door` is the left and the right of the door.
+ */
 function addFraming(
   list: Triangles,
   bake: Bake,
