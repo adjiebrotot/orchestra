@@ -6,8 +6,10 @@ import { join } from 'node:path';
 
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
+import { webRoot } from './dev-server.ts';
+
 async function main(): Promise<void> {
-  const out = join(import.meta.dirname, '..', 'public', 'demos');
+  const out = join(webRoot(join(import.meta.dirname, '..')), 'public', 'demos');
   const demos = await patchedDemos();
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });

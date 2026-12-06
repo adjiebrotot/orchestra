@@ -14,6 +14,7 @@ import {
   REPOSITORY_URL,
 } from '@pawchestra/core/contract/page-title.ts';
 import { chromiumArgs } from './chromium-args.ts';
+import { webRoot } from './dev-server.ts';
 
 /** The accessible name of the link to GitHub, as `src/ui/title.ts` writes it (design 2.8). */
 const REPOSITORY_NAME = `${REPOSITORY_TEXT}: ${REPOSITORY_LABEL}`;
@@ -1464,7 +1465,11 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  const server = await preview({ root, preview: { port: 4181, strictPort: false, open: false } });
+  const server = await preview({
+    root: webRoot(root),
+    build: { outDir: join(root, 'dist') },
+    preview: { port: 4181, strictPort: false, open: false },
+  });
   const base = server.resolvedUrls?.local[0] ?? 'http://localhost:4181/';
   const browser = await chromium.launch({ args: chromiumArgs(process.platform) });
   try {

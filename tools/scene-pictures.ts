@@ -19,6 +19,9 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from '@playwright/test';
 
+import { devServerPath } from './dev-server.ts';
+import { ROOT } from './ref-tree.ts';
+
 /** The size of the page in CSS pixels, which the crops of {@link VENUES} use. */
 const PAGE = { width: 1440, height: 900 } as const;
 
@@ -83,34 +86,36 @@ try {
   const page = await browser.newPage({ viewport: PAGE, deviceScaleFactor: SCREEN_SCALE });
   await page.goto(values.base);
   await page.waitForTimeout(4000);
-  await page.evaluate(async () => {
-    // The page imports the module from the dev server, so it gets the class of the app.
-    const path = '/packages/render/src/stage-scene.ts';
-    const module = await import(/* @vite-ignore */ path);
-    const proto = module.StageScene.prototype;
-    const show = proto.show;
-    proto.show = function (prepared: {
-      view: {
-        stageGroup: { visible: boolean };
-        props: { visible: boolean };
-        players: { parent: { visible: boolean } | null }[];
-        effects: { visible: boolean }[];
-      };
-    }) {
-      const { view } = prepared;
-      view.stageGroup.visible = false;
-      view.props.visible = false;
-      for (const player of view.players) {
-        if (player.parent) {
-          player.parent.visible = false;
+  await page.evaluate(
+    async (path) => {
+      // The page imports the module from the dev server, so it gets the class of the app.
+      const module = await import(/* @vite-ignore */ path);
+      const proto = module.StageScene.prototype;
+      const show = proto.show;
+      proto.show = function (prepared: {
+        view: {
+          stageGroup: { visible: boolean };
+          props: { visible: boolean };
+          players: { parent: { visible: boolean } | null }[];
+          effects: { visible: boolean }[];
+        };
+      }) {
+        const { view } = prepared;
+        view.stageGroup.visible = false;
+        view.props.visible = false;
+        for (const player of view.players) {
+          if (player.parent) {
+            player.parent.visible = false;
+          }
         }
-      }
-      for (const effect of view.effects) {
-        effect.visible = false;
-      }
-      return show.call(this, prepared);
-    };
-  });
+        for (const effect of view.effects) {
+          effect.visible = false;
+        }
+        return show.call(this, prepared);
+      };
+    },
+    devServerPath(ROOT, 'packages/render/src/stage-scene.ts'),
+  );
   if (!(await page.$('.drawer:not([hidden])'))) {
     await page.click('.drawer-button');
   }

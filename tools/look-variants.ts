@@ -48,6 +48,7 @@ import { demoLayout } from './demo-layout.ts';
 import { defaultSummary, lookRegions, lookSummary, readLookFrames } from './look-lab.ts';
 import type { LookFrame, SummaryRow } from './look-lab.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
+import { webRoot } from './dev-server.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 import { stopChildren, trackChild } from './stop-cleanup.ts';
 
@@ -214,7 +215,7 @@ async function startServer(
   const vite = join(ROOT, 'node_modules/vite/bin/vite.js');
   const child = trackChild(
     spawn(process.execPath, [vite, '--host', HOST, '--port', String(port), '--strictPort'], {
-      cwd: ROOT,
+      cwd: webRoot(ROOT),
       stdio: ['ignore', fd, fd],
     }),
   );

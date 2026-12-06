@@ -19,6 +19,7 @@ import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { FIRST_PLAY } from '../src/app/dev-hook.ts';
 import { MODEL_CONTEXT_STUB } from './agent-stub.ts';
 import { chromiumArgs } from './chromium-args.ts';
+import { webRoot } from './dev-server.ts';
 import { optionValue } from './ref-tree.ts';
 
 /** The budgets of Chrome for a tool (design 12.2). */
@@ -478,7 +479,7 @@ async function checkPlayer(browser: Browser, url: string, out: string): Promise<
     String(field(after, 'state.piece.title')),
   );
 
-  const demoFile = readFileSync(join(ROOT, 'public', 'demos', 'mozart-k525.mid'));
+  const demoFile = readFileSync(join(webRoot(ROOT), 'public', 'demos', 'mozart-k525.mid'));
   const base64 = await callTool(page, 'play_midi', {
     base64: demoFile.toString('base64'),
     fileName: 'k525.mid',

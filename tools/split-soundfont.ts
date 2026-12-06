@@ -8,6 +8,8 @@ import { presetFilePath, presetTarget, splitPreset } from '@pawchestra/audio/pre
 import { SOUNDFONT_PATH, loadSoundBank } from '@pawchestra/audio/test-soundfont.ts';
 import type { ScorePreset } from '@pawchestra/core/score/types.ts';
 
+import { webRoot } from './dev-server.ts';
+
 /**
  * Calculates the site path of the file of a preset with a hash of its bytes in the name, such as
  * `sf/0/40.3f2a9c1b7e.sf3`. A new SoundFont thus gives new names, and a host can keep each preset
@@ -45,7 +47,7 @@ export function sortIndex(entries: readonly PresetFileEntry[]): PresetFileEntry[
 
 async function main(): Promise<void> {
   const root = join(import.meta.dirname, '..');
-  const site = join(root, 'public');
+  const site = join(webRoot(root), 'public');
   const source = await loadSoundBank(SOUNDFONT_PATH);
   await rm(join(site, 'sf'), { recursive: true, force: true });
   const entries: PresetFileEntry[] = [];

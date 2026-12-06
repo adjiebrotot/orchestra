@@ -13,6 +13,8 @@ import { join } from 'node:path';
 
 import { DEFAULT_PORT, DEFAULT_SITE_URL, DEV_HOST } from '@pawchestra/server/env.ts';
 
+import { webRoot } from './dev-server.ts';
+
 /** The root of the repository. */
 const ROOT = join(import.meta.dirname, '..');
 
@@ -32,10 +34,15 @@ function vitePort(site: string): string {
  *
  * @param args The arguments of Node.
  * @param env The environment of the process.
+ * @param cwd The folder of the process.
  * @returns The process.
  */
-function startNode(args: readonly string[], env: NodeJS.ProcessEnv): ChildProcess {
-  return spawn(process.execPath, args, { cwd: ROOT, env, stdio: 'inherit' });
+function startNode(
+  args: readonly string[],
+  env: NodeJS.ProcessEnv,
+  cwd: string = ROOT,
+): ChildProcess {
+  return spawn(process.execPath, args, { cwd, env, stdio: 'inherit' });
 }
 
 function main(): void {
@@ -50,13 +57,14 @@ function main(): void {
   const server = startNode([join('apps', 'server', 'src', 'dev.ts')], process.env);
   const vite = startNode(
     [
-      join('node_modules', 'vite', 'bin', 'vite.js'),
+      join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'),
       '--port',
       vitePort(site),
       '--strictPort',
       ...process.argv.slice(2),
     ],
     { ...process.env, PAWCHESTRA_API: api },
+    webRoot(ROOT),
   );
   const children = [server, vite];
 

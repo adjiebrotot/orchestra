@@ -28,6 +28,7 @@ import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { SHARE_IMAGE } from '@pawchestra/core/contract/page-title.ts';
 import type { CameraPose } from '@pawchestra/core/shots/types.ts';
 import { aimPlugin, startVariantSite } from './close-views/site.ts';
+import { webRoot } from './dev-server.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 import { openShot } from './screenshots.ts';
 import type { Site } from './screenshots.ts';
@@ -95,7 +96,7 @@ const HIDE_BEAM_MODULE = 'virtual:share-hide-beam';
  */
 function hideBeamPlugin(root: string): Plugin {
   // Vite gives the real path of each module, and a temporary folder can sit under a link.
-  const entry = join(realpathSync(root), 'src', 'main.ts');
+  const entry = join(webRoot(realpathSync(root)), 'src', 'main.ts');
   const resolved = `\0${HIDE_BEAM_MODULE}`;
   const code = [
     "import { Scene } from 'three';",
@@ -264,7 +265,7 @@ async function main(): Promise<void> {
   }
   const camera = cameraText === null ? SHARE_CAMERA : trialCamera(cameraText);
 
-  const file = resolve(out ?? join(ROOT, 'public', SHARE_IMAGE.path));
+  const file = resolve(out ?? join(webRoot(ROOT), 'public', SHARE_IMAGE.path));
   const size: CardSize = {
     width: SHARE_IMAGE.width,
     height: SHARE_IMAGE.height,

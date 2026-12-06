@@ -28,7 +28,7 @@ import type { InlineConfig } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
-import { devServerConfig } from './dev-server.ts';
+import { devServerConfig, webRoot } from './dev-server.ts';
 import { ROOT, linkModules, optionValue, runChild, shortHash, withRefTree } from './ref-tree.ts';
 
 /**
@@ -199,7 +199,7 @@ async function renderShots(
   await mkdir(out, { recursive: true });
   const config: InlineConfig = {
     ...devServerConfig(root, options.port),
-    configFile: join(root, 'vite.config.ts'),
+    configFile: join(webRoot(root), 'vite.config.ts'),
   };
   if (options.cacheDir) {
     config.cacheDir = options.cacheDir;

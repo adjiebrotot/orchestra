@@ -14,6 +14,7 @@ import type { ShotKind, ShotPlan } from '@pawchestra/core/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
 import { startCinematic } from './cinematic-mode.ts';
 import { chromiumArgs } from './chromium-args.ts';
+import { webRoot } from './dev-server.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
 /** One screenshot of the review of a step (design 9.8). */
@@ -609,8 +610,8 @@ export interface Site {
  */
 export async function startSite(root: string, port = 4179, outDir = 'dist'): Promise<Site> {
   const server = await preview({
-    root,
-    build: { outDir },
+    root: webRoot(root),
+    build: { outDir: resolve(root, outDir) },
     preview: { port, strictPort: false, open: false },
   });
   const base = server.resolvedUrls?.local[0] ?? `http://localhost:${port}/`;

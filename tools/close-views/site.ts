@@ -14,6 +14,7 @@ import type { Plugin } from 'vite';
 import { bodyUvsPath } from '../body-module.ts';
 import { glbModule, speciesAnimal } from '../glb-swap.ts';
 import { setHolds } from '../hold-sets.ts';
+import { webRoot } from '../dev-server.ts';
 import { ROOT, withRefBuild } from '../ref-tree.ts';
 import { startSite } from '../screenshots.ts';
 import type { Site } from '../screenshots.ts';
@@ -56,10 +57,10 @@ export const HOLDS_QUERY = 'holds';
 const HOLDS_MODULE = 'virtual:close-views-holds';
 
 /** The entry module of the gallery page, which the close views of a role render. */
-export const GALLERY_ENTRY = join(ROOT, 'src', 'gallery', 'main.ts');
+export const GALLERY_ENTRY = join(webRoot(ROOT), 'src', 'gallery', 'main.ts');
 
 /** The entry module of the app page, which the play frames render. */
-export const APP_ENTRY = join(ROOT, 'src', 'main.ts');
+export const APP_ENTRY = join(webRoot(ROOT), 'src', 'main.ts');
 
 /**
  * Checks the variant of `--glb` and `--set` of the close views of a role, and makes it: the
@@ -173,7 +174,7 @@ export async function startVariantSite(plugins: readonly Plugin[]): Promise<Site
   const remove = (): Promise<void> => rm(dir, { recursive: true, force: true });
   try {
     await viteBuild({
-      root: ROOT,
+      root: webRoot(ROOT),
       logLevel: 'warn',
       build: { outDir: dir, emptyOutDir: true },
       plugins: [...plugins],
@@ -220,14 +221,14 @@ export function withRefSite<T>(
       const outDir = join(dir, plugins.length > 0 ? 'dist-tool' : 'dist');
       if (plugins.length > 0) {
         await viteBuild({
-          root: dir,
+          root: webRoot(dir),
           logLevel: 'warn',
           build: { outDir, emptyOutDir: true },
           plugins: playPlugins(dir, plugins),
         });
       }
       const server = await preview({
-        root: dir,
+        root: webRoot(dir),
         build: { outDir },
         preview: { port: SERVER_PORT, strictPort: false, open: false },
       });
@@ -303,7 +304,7 @@ const RECAST_ANCHOR = 'const layout = yield* layoutSceneSteps(score, models);';
  *   commit of `--base` is too old for `--recast`.
  */
 function recastPlugin(root: string): Plugin {
-  const plan = join(realpathSync(root), 'src', 'app', 'scene-plan.ts');
+  const plan = join(webRoot(realpathSync(root)), 'src', 'app', 'scene-plan.ts');
   const recast = [
     'function closeViewsRecast(layout) {',
     `  const text = new URLSearchParams(globalThis.location?.search ?? '').get(${JSON.stringify(RECAST_QUERY)});`,
@@ -377,7 +378,7 @@ const FREEZE_ANCHORS = {
  * @throws Error in the build, when the app of the tree has no anchor of {@link FREEZE_ANCHORS}.
  */
 function freezePlugin(root: string): Plugin {
-  const app = join(realpathSync(root), 'src', 'app', 'app.ts');
+  const app = join(webRoot(realpathSync(root)), 'src', 'app', 'app.ts');
   const freeze = `globalThis.${FREEZE_KEY}`;
   return {
     name: 'pawchestra:close-views-freeze',
@@ -425,7 +426,7 @@ const AIM_MODULE = 'virtual:close-views-aim';
 export function aimPlugin(root: string): Plugin {
   // Vite gives the real path of each module, and a temporary folder can sit under a link.
   const top = realpathSync(root);
-  const entry = join(top, 'src', 'main.ts');
+  const entry = join(webRoot(top), 'src', 'main.ts');
   // The tree of an older commit has the scene code in src/scene/.
   const camera = [
     join(top, 'packages', 'render', 'src', 'camera.ts'),
