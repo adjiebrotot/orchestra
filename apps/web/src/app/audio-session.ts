@@ -1,23 +1,17 @@
 import type { MixName } from '@pawchestra/audio/output-chain.ts';
 import type { WorkletPlayer } from '@pawchestra/audio/player.ts';
 
-/** The audio session of Safari (the Audio Session API): its type sets how the page plays sound. */
 interface AudioSessionLike {
   type: string;
 }
 
-/** The part of `navigator` that {@link playWithSilentSwitch} uses. A test can give a fake. */
 interface AudioSessionHost {
   readonly audioSession?: AudioSessionLike;
 }
 
 /**
- * Sets the audio session of the page to `playback`, when the browser has the API (design 2.4).
- * On iOS, the silent switch mutes Web Audio, but a page with a `playback` session plays with the
- * switch on, as a music app does. Call it before the page makes its `AudioContext`.
- *
- * @param host The navigator of the page.
- * @returns True if the browser has the API.
+ * Sets the Safari audio session to `playback` so iOS plays with the silent switch on (design 2.4).
+ * Call it before the page makes its `AudioContext`.
  */
 export function playWithSilentSwitch(host: AudioSessionHost): boolean {
   if (!host.audioSession) {
@@ -27,22 +21,14 @@ export function playWithSilentSwitch(host: AudioSessionHost): boolean {
   return true;
 }
 
-/** The part of `navigator` that {@link warmAudioOutput} uses. A test can give a fake. */
 interface MediaDevicesHost {
-  /** The media devices. A page that is not a secure context has none. */
   readonly mediaDevices?: Pick<MediaDevices, 'enumerateDevices'>;
 }
 
 /**
- * Starts the audio output service of the browser before the page makes its `AudioContext`
- * (design 6.3, 7.2). In Chrome, the first `AudioContext` of a browser waits on the main thread
- * until the audio service starts: about 145 ms on the development Mac. The list of the media
- * devices starts the service with no wait on the main thread, and the next `AudioContext` then
- * takes about 1 ms. The list needs no permission, and the app does not read it.
- *
- * @param host The navigator of the page.
- * @returns A promise that resolves when the list arrives, or at once with no API. It never
- *   rejects.
+ * Starts the audio output service before creating `AudioContext` (design 6.3, 7.2). In Chrome,
+ * the first `AudioContext` blocked the main thread for about 145 ms; calling `enumerateDevices()`
+ * first starts the service off the main thread so the next `AudioContext` takes about 1 ms.
  */
 export async function warmAudioOutput(host: MediaDevicesHost): Promise<void> {
   if (!host.mediaDevices) {
@@ -51,27 +37,13 @@ export async function warmAudioOutput(host: MediaDevicesHost): Promise<void> {
   await host.mediaDevices.enumerateDevices().catch(() => undefined);
 }
 
-/** A started player, with the test of a replaced load. */
 interface StartedPlayer {
-  /** The player of the page. */
   readonly player: WorkletPlayer;
-  /**
-   * Tells if a load failed because a later load replaced it (design 6.8). The page ignores such
-   * a failure.
-   */
+  /** True when a later load replaced this load (design 6.8). */
   readonly replaced: (error: Error) => boolean;
 }
 
-/**
- * Loads the audio module after the first frame of the scene (design 6.3, 7.2), waits for the
- * audio output service, sets the session for the silent switch of iOS (design 2.4), and creates
- * the player.
- *
- * @param output The warm-up of the audio output ({@link warmAudioOutput}).
- * @param mix The mix of the page.
- * @param onError Gets a failure during play.
- * @returns The player and the test of a replaced load.
- */
+/** Loads the audio module after the first frame and creates the player (design 2.4, 6.3, 7.2). */
 export async function startPlayer(
   output: Promise<void>,
   mix: MixName,
@@ -88,7 +60,7 @@ export async function startPlayer(
 
 declare global {
   interface Navigator {
-    /** The audio session of Safari 16.4 and later. The DOM types of TypeScript do not have it. */
+    /** Safari 16.4 and later; not in the DOM types of TypeScript. */
     readonly audioSession?: AudioSessionLike;
   }
 }

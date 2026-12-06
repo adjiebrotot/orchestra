@@ -6,17 +6,10 @@ import { FILE_ERROR_TEXTS, dragHasFiles, readScoreFile } from './file-rules.ts';
 import { fileTitle } from '@pawchestra/core/contract/file-title.ts';
 import type { FileSource } from './file-rules.ts';
 
-/** A file of one track with one violin note and a sequence name. */
 const VIOLIN: SmfFile = {
   tracks: [[trackName('Spring'), programChange(0, 0, 40), ...note(0, 0, 76)]],
 };
 
-/**
- * Gives a fake file that holds bytes.
- *
- * @param bytes The bytes of the file.
- * @returns The file.
- */
 function fileOf(bytes: Uint8Array<ArrayBuffer>): FileSource {
   return new Blob([bytes]);
 }

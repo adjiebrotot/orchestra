@@ -6,10 +6,7 @@ import type { Body } from '@pawchestra/core/models/body-format.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 
-/**
- * The load of the module of each body (design 7.2), by the value of `SpeciesParams.body`.
- * Each module is a chunk of its own, so the first download holds no body.
- */
+/** Each body is a chunk of its own, so the first download holds no body (design 7.2). */
 const BODY_LOADS = {
   badger: async () => (await import('@pawchestra/core/models/bodies/badger.ts')).BODY_BADGER,
   bear: async () => (await import('@pawchestra/core/models/bodies/bear.ts')).BODY_BEAR,
@@ -34,15 +31,9 @@ const BODY_LOADS = {
   wolf: async () => (await import('@pawchestra/core/models/bodies/wolf.ts')).BODY_WOLF,
 } as const satisfies Readonly<Record<BodyName, () => Promise<Body>>>;
 
-/** The names of all bodies. */
 const ALL_BODIES: readonly BodyName[] = Object.keys(BODY_LOADS).filter(isBodyName);
 
-/**
- * Loads the modules of bodies that are not loaded, so that a player can have them (design
- * 7.2). Each module loads one time. In Node, all bodies are loaded already.
- *
- * @param names The bodies. All bodies when it is not given, for the gallery.
- */
+/** Loads each missing body module one time (design 7.2). */
 export async function loadBodies(names: readonly BodyName[] = ALL_BODIES): Promise<void> {
   const loads = names
     .filter((name) => !hasBody(name))
@@ -52,13 +43,6 @@ export async function loadBodies(names: readonly BodyName[] = ALL_BODIES): Promi
   await Promise.all(loads);
 }
 
-/**
- * Gives the bodies that a score casts (design 4.3): the body of the conductor, and the body
- * of the species of each seat with players.
- *
- * @param score The score.
- * @returns Each body one time.
- */
 export function castBodies(score: Score): BodyName[] {
   const names = new Set<BodyName>([SPECIES[CONDUCTOR.species].body]);
   for (const seat of score.seats) {
@@ -69,14 +53,7 @@ export function castBodies(score: Score): BodyName[] {
   return [...names];
 }
 
-/**
- * Loads the bodies that a score casts and that are not loaded, as one step of a build
- * (design 7.2). The step yields the promise of the load, and `runSliced()` waits for it. With all
- * bodies loaded, as in Node, the step yields nothing.
- *
- * @param score The score.
- * @returns The steps.
- */
+/** Loads the missing bodies of a score as one build step (design 7.2). */
 export function* castBodiesSteps(score: Score): Steps<void> {
   const missing = castBodies(score).filter((name) => !hasBody(name));
   if (missing.length > 0) {

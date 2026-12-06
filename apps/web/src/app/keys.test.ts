@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { keyAction, keySeekPoint } from './keys.ts';
 import type { FocusKind, KeyPress } from './keys.ts';
 
-/** Gives a key press with no repeat and no modifier. */
 function press(key: string, more: Partial<KeyPress> = {}): KeyPress {
   return { key, repeat: false, modified: false, ...more };
 }

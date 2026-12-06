@@ -10,42 +10,25 @@ export const FILE_ERROR_TEXTS = {
   'no-notes': 'This MIDI file has no notes.',
 } as const satisfies Readonly<Record<FileError, string>>;
 
-/** The text of the drop overlay (design 2.8). */
 export const DROP_TEXT = 'Drop the MIDI file to play it.';
 
-/**
- * The file types of the file dialog: the extensions and the media types of a Standard MIDI File.
- * The dialog offers these files first. A file of another type still goes through the file rules.
- */
 export const MIDI_FILE_TYPES = '.mid,.midi,audio/midi,audio/x-midi';
 
-/** The part of a `File` that {@link readScoreFile} reads. A test can give a fake file. */
 export interface FileSource {
-  /** The size of the file, in bytes. */
+  /** In bytes. */
   readonly size: number;
   arrayBuffer(): Promise<ArrayBuffer>;
 }
 
-/** The result of a file read: the score and the bytes, or the reason to refuse the file. */
 type FileReadResult =
   | {
       readonly ok: true;
       readonly score: Score;
-      /** The bytes of the file. A change of the section size builds the score again from them. */
       readonly bytes: Uint8Array;
     }
   | { readonly ok: false; readonly error: FileError };
 
-/**
- * Reads a file that the user selected or dropped, and builds its score (design 2.1, 3.3). A file
- * of more than 4 MB gets its refusal before the read, so that the page does not read a large
- * file into the memory.
- *
- * @param file The file.
- * @param sectionSize The value of the setting "Section size".
- * @returns The score and the bytes, or the reason to refuse the file. A file that the page
- *   cannot read is `not-midi`.
- */
+/** Checks the size before reading the file into memory (design 2.1, 3.3). */
 export async function readScoreFile(
   file: FileSource,
   sectionSize: SectionSize,
@@ -64,13 +47,6 @@ export async function readScoreFile(
   return result.ok ? { ok: true, score: result.score, bytes } : result;
 }
 
-/**
- * Tells if a drag carries files. The drop overlay shows only for files, so that a drag of a text
- * or a link does not show it.
- *
- * @param types The `DataTransfer.types` of the drag.
- * @returns True if the drag carries one or more files.
- */
 export function dragHasFiles(types: readonly string[]): boolean {
   return types.includes('Files');
 }

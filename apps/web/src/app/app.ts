@@ -72,122 +72,57 @@ import { SystemMedia } from './system-media.ts';
 import { songTimeValue, wholeSeconds } from './time-text.ts';
 import { titleCardLevel } from './title-card.ts';
 
-/**
- * The longest wait of a change of the venue for a frame of the stage, in milliseconds (design
- * 2.8). Without a frame, the stage fades in place of the postcard.
- */
+/** In milliseconds (design 2.8). Without a frame, the stage fades in place of the postcard. */
 const FRAME_COPY_WAIT_MS = 100;
 
-/**
- * The load flow of the page and its frame (design 2.2, 2.4, 6.5): it shows a piece on the stage,
- * plays it with the poses in sync, and connects the UI to the parts of the page. `Playback` holds
- * the audio and the transport, `Strips` the note lights and the sheet music, `LibraryBridge` the
- * library panel, `SceneBuilds` the builds of the 3D scene, and `FramePace` the frame rate.
- */
+/** Connects the stage, playback, strips, library, and UI (design 2.2, 2.4, 6.5). */
 export class App {
-  /** The canvas of the stage. */
   readonly #canvas: HTMLCanvasElement;
-  /** The 3D scene on the canvas. */
   readonly #scene: StageScene;
-  /** The UI over the canvas. */
   readonly #ui: Ui;
-  /** The piece on the stage, or `null` before the first piece. */
   #piece: Piece | null = null;
-  /** The audio and the transport of the page. */
   readonly #playback: Playback;
   /**
    * The song time of `Player.now()` in the last frame. `frame()` reads it here, because the
    * freeze plugin of `tools/rig/src/close-views/site.ts` changes that line of this file.
    */
   #songTime = 0;
-  /** The levels of the meter of the demo list in the last frame (design 2.8). */
   readonly #meterLevels = new Float32Array(METER_BARS);
-  /** The levels of the rings of the seat list in the last frame, one for each seat (design 2.8). */
   #seatLevels = new Float32Array(0);
-  /** The number of the last selection. A later selection replaces an earlier one. */
   #request = 0;
-  /** The number of the last change of the section size. A later change replaces its build. */
   #rebuilds = 0;
-  /** The builds of the 3D scene, one after the other (design 7.2). */
   readonly #builds: SceneBuilds;
-  /**
-   * The wait of a change of the venue for a copy of the next frame of the stage, or `null` with
-   * no wait (design 2.8). The frame gives the copy right after its render.
-   */
   #frameCopy: {
-    /** The copy, or `null` when no frame comes in time. */
     readonly copy: Promise<HTMLCanvasElement | null>;
-    /** Resolves the wait one time, and ends it. */
     readonly give: (frame: HTMLCanvasElement | null) => void;
   } | null = null;
-  /** The demo whose file did not load, for "Try again", or `null` (design 2.2, 2.8). */
   #failedFile: StageFile | null = null;
-  /**
-   * True after a click on play before the first piece shows: the piece then starts when its
-   * samples are ready (design 2.2).
-   */
   #playWhenShown = false;
-  /** True after the first play of the session (design 2.8, the first screen). */
   #sessionPlayed = false;
-  /** The value of the setting "Scene" (design 2.8, 4.5). */
   #venue: SceneId = DEFAULT_SCENE;
-  /** The value of the setting "Section size" (design 2.8, 3.8). */
   #sectionSize: SectionSize = 'auto';
-  /** The value of the setting "Quality" (design 2.6). */
   #quality: QualitySetting = 'auto';
-  /** The value of the setting "Frame rate" (design 2.6). */
   #frameRate: FrameRateSetting = 'auto';
-  /** The value of the setting "Wireframe" (design 2.8). */
   #wireframe: WireframeSetting = 'off';
-  /** The name of each seat of the current piece, for the lanes of the note lights (2.8). */
   #seatNames: readonly string[] = [];
-  /** The note lights and the sheet music (design 2.8, 11.6). */
   readonly #strips: Strips;
-  /** The connection to the chunk `library` (design 10.10). */
   readonly #library: LibraryBridge;
-  /** The cap of the frame rate, its counter, and the automatic tier (design 2.6). */
   readonly #pace: FramePace;
-  /** The wall time of the last pointer motion or tap, in seconds. */
+  /** In wall seconds. */
   #activeAt = 0;
-  /** The message at the bottom center, or `null` (design 2.8). */
   #message: Message | null = null;
-  /** Cinematic or Free (design 2.5). The page starts in Free mode. */
   #cameraMode: CameraMode = 'free';
-  /**
-   * True if the next play changes the camera to Cinematic mode: after "Watch as a film", or with
-   * `film=1` in the URL hash (design 2.2). A change of the mode by the user clears it.
-   */
   #filmAtPlay = false;
-  /**
-   * The last file of the user in the session, for its row in the demo list (design 2.8), or
-   * `null`. It stays in memory only, so the page stores no file (2.7).
-   */
+  /** Stays in memory only, so the page stores no file (design 2.7, 2.8). */
   #ownFile: File | null = null;
-  /**
-   * The state of the countdown of the end card (design 2.8): `idle` before the song end,
-   * `running` at the end, `stopped` after a tap or a key, and `done` after it started the next
-   * demo.
-   */
   #countdown: 'idle' | 'running' | 'stopped' | 'done' = 'idle';
-  /** True after the first drag or pinch of the view in the session: the drag hint goes (2.8). */
   #dragged = false;
-  /** The page of the top nav that covers the stage, or `stage` (design 2.3). */
   #page: AppPage = 'stage';
-  /** The title of the document for the stage: the title of its piece (design 7.4). */
   #stageTitle = document.title;
-  /** The camera of the shot of the last frame, which `cameraAt()` writes. */
   readonly #shotCamera = createCameraPose();
-  /** The phone layout of design 2.8, which moves the frame above the sheet. */
   readonly #phone = window.matchMedia(PHONE_LAYOUT_QUERY);
-  /** The Media Session and the screen Wake Lock (design 2.4). */
   readonly #media: SystemMedia;
 
-  /**
-   * Creates the UI over the canvas and connects its controls.
-   *
-   * @param canvas The canvas of the stage.
-   * @param scene The 3D scene on the canvas.
-   */
   constructor(canvas: HTMLCanvasElement, scene: StageScene) {
     this.#canvas = canvas;
     this.#scene = scene;
@@ -425,17 +360,7 @@ export class App {
     this.#applySettings();
   }
 
-  /**
-   * Does the action of a key of the page (design 2.4). Space plays and pauses, the left and the
-   * right arrows seek 5 s, Home goes to the start, the up and the down arrows change the volume, C
-   * toggles the cinematic camera, M the mute button, and F the full screen. Escape closes the
-   * drawer, and the drawer button gets the focus that the drawer held. A key action shows the bar,
-   * as a pointer motion does, and Tab shows the hidden UI of Cinematic mode (design 2.3). While a
-   * dialog is open, such as the credits, no key of the page acts, and Escape closes only the
-   * dialog (design 2.8, 10.2).
-   *
-   * @param event The key event.
-   */
+  /** Handles page keyboard shortcuts (design 2.3, 2.4, 2.8). */
   #pressKey(event: KeyboardEvent): void {
     const modified = event.ctrlKey || event.altKey || event.metaKey;
     if (event.key === 'Tab') {
@@ -475,10 +400,6 @@ export class App {
     }
   }
 
-  /**
-   * Shows the settings, and gives the renderer the tier of the quality setting and the wireframe
-   * setting (design 2.6, 2.8).
-   */
   #applySettings(): void {
     const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#pace.autoTier);
     this.#ui.settings.show({
@@ -494,16 +415,7 @@ export class App {
     this.#scene.setWireframe(this.#wireframe === 'on');
   }
 
-  /**
-   * Replaces the bytes of the piece of a library on the stage, and keeps its link, its title, and
-   * its owner (design 11.7).
-   *
-   * @param bytes The MIDI bytes.
-   * @param text The score text of the bytes, or `null`.
-   * @param startSec The song time of the start, in seconds.
-   * @param play True if the piece plays from the start when its samples are ready.
-   * @returns True if the bytes show.
-   */
+  /** Replaces the bytes of a library piece on the stage (design 11.7). `startSec` is in seconds. */
   async #replaceBytes(
     bytes: Uint8Array,
     text: string | null,
@@ -532,32 +444,15 @@ export class App {
     return piece !== null;
   }
 
-  /**
-   * Loads the chunk `library` with no message after a failure (design 2.3, 10.10), so that the top
-   * nav shows "Sign in" or the account button: `LibraryBridge.preload()`.
-   */
   preloadLibrary(): void {
     this.#library.preload();
   }
 
-  /**
-   * Shows the page "Create" for the hash `#library`, and also shows the message of a failed
-   * sign-in for `#sign-in-error` (design 10.2, 10.7): `LibraryBridge.showHashPanel()`.
-   *
-   * @param hash The hash of the address.
-   * @returns True for one of the two hashes.
-   */
   showHashPanel(hash: string): boolean {
     return this.#library.showHashPanel(hash);
   }
 
-  /**
-   * Selects the venue around the stage (design 2.8, 4.5). Before the first piece shows, it stores
-   * the venue for the initial build. With a shown piece, it rebuilds only the 3D scene while the
-   * music, the song time, and the mute and solo flags stay intact.
-   *
-   * @param venue The new venue.
-   */
+  /** Selects the venue and rebuilds only the 3D scene, so the music stays intact (design 2.8, 4.5). */
   setScene(venue: SceneId): void {
     if (venue === this.#venue) {
       return;
@@ -589,13 +484,6 @@ export class App {
       .catch(reportError);
   }
 
-  /**
-   * Waits for a copy of the next frame of the stage, for the front of the postcard (design 2.8).
-   * Two waits at the same time get the same copy. A frame that does not come in
-   * {@link FRAME_COPY_WAIT_MS}, for example during a build or on a page, gives `null`.
-   *
-   * @returns A promise that resolves with the copy, or with `null`.
-   */
   #copyNextFrame(): Promise<HTMLCanvasElement | null> {
     if (this.#frameCopy) {
       return this.#frameCopy.copy;
@@ -621,12 +509,8 @@ export class App {
   }
 
   /**
-   * Builds the score of the current piece again with a new section size (design 3.8). The
-   * players, the layout, and the poses change. The sound, the seats, the song time, the play
-   * state, and the mute and solo flags stay, because the section size changes only the player
-   * counts. The `Player` thus keeps its score, and the music does not stop.
-   *
-   * @param size The new section size.
+   * Rebuilds only the players, layout, and poses for a new section size (design 3.8). The `Player`
+   * keeps its score, so the music does not stop.
    */
   #setSectionSize(size: SectionSize): void {
     if (size === this.#sectionSize) {
@@ -650,14 +534,6 @@ export class App {
       .catch(reportError);
   }
 
-  /**
-   * Builds the score, the plans, and the scene of the current piece again with a section size
-   * (design 3.8).
-   *
-   * @param piece The current piece.
-   * @param size The section size.
-   * @param live Tells if the build is still needed: a later selection or change replaces it.
-   */
   async #rebuildScene(piece: Piece, size: SectionSize, live: () => boolean): Promise<void> {
     const venue = this.#venue;
     const built = await this.#builds.build(
@@ -691,14 +567,7 @@ export class App {
     this.#changeCamera('new-piece');
   }
 
-  /**
-   * Does the action of a click on the stage in Free mode (design 2.3). A click on a player toggles
-   * the solo of its seat and shows the seat for 2 s. A click on the floor or the empty space clears
-   * each solo. A click on the conductor does nothing. In Cinematic mode a tap only shows the hidden
-   * UI, so a click there does nothing.
-   *
-   * @param point The point of the click on the canvas, in CSS pixels.
-   */
+  /** Handles a click on the stage in Free mode, with `point` in CSS pixels (design 2.3). */
   #clickStage(point: PointerPoint): void {
     const piece = this.#piece;
     if (!piece || this.#cameraMode !== 'free') {
@@ -731,14 +600,7 @@ export class App {
     }
   }
 
-  /**
-   * Changes the camera mode after an event (design 2.5). Each change to Cinematic mode closes the
-   * drawer, so that the film starts with no panel (design 2.3). A change back to Free mode does
-   * not open it again, so that a drag does not make a panel jump into view. The toggle blends
-   * the camera into the new mode, as a crane move. Each other event changes the camera at once.
-   *
-   * @param event The event.
-   */
+  /** Changes the camera mode (design 2.3, 2.5). A change back to Free does not reopen the drawer. */
   #changeCamera(event: CameraEvent): void {
     if (event !== 'new-piece') {
       this.#filmAtPlay = false;
@@ -757,12 +619,7 @@ export class App {
     }
   }
 
-  /**
-   * Writes the address of the current piece (design 2.2, 10.3): the hash of a demo, or the path
-   * `/m/<id>` of a piece of a library, with `film=1` in Cinematic mode, so that a copied link
-   * opens the same piece in the same mode. A file of the user has no hash, because a link cannot
-   * open it. The address adds no entry to the history.
-   */
+  /** Updates the address bar with no new history entry (design 2.2, 10.3). */
   #writeLink(): void {
     // A page of the top nav has its own address (design 2.3).
     const link = this.#page === 'stage' ? this.#link() : null;
@@ -772,11 +629,6 @@ export class App {
     }
   }
 
-  /**
-   * Gives the address of the current piece (design 2.2, 10.3), from `pieceLink()`.
-   *
-   * @returns The path, the query, and the hash, or `null` before the first piece.
-   */
   #link(): string | null {
     const piece = this.#piece;
     if (!piece) {
@@ -788,20 +640,11 @@ export class App {
     return pieceLink(shown, film, pathname, search, import.meta.env.BASE_URL, this.#venue);
   }
 
-  /** The page of the top nav that covers the stage, or `stage` (design 2.3). */
   get page(): AppPage {
     return this.#page;
   }
 
-  /**
-   * Shows a page of the top nav over the stage, or the stage (design 2.3). The first show of a
-   * page loads the chunk `library`, and a show of "Discover" loads its list. The title of the
-   * document follows the page. A move from a control of the app adds an entry to the history. A
-   * move in the history adds none, and it keeps the address.
-   *
-   * @param page The page.
-   * @param push True for a move from a control of the app.
-   */
+  /** Shows a top-nav page over the stage, or returns to the stage (design 2.3). */
   showPage(page: AppPage, push: boolean): void {
     const from = this.#page;
     if (!ACCOUNTS || page === from) {
@@ -829,13 +672,7 @@ export class App {
     });
   }
 
-  /**
-   * Shows the page of the address after a move in the history (design 2.3).
-   *
-   * @param path The path of the address, `location.pathname`.
-   * @returns True if the move needs nothing more: the path names a page, or the address names the
-   *   piece on the stage. False if the caller opens the piece of the address.
-   */
+  /** Returns true when `path` is handled without opening a new piece (design 2.3). */
   followPath(path: string): boolean {
     const page = pageOfPath(path, import.meta.env.BASE_URL, ACCOUNTS);
     this.showPage(page, false);
@@ -846,37 +683,23 @@ export class App {
     return this.#link() === `${pathname}${search}${hash}`;
   }
 
-  /** Cinematic or Free (design 2.5). */
   get cameraMode(): CameraMode {
     return this.#cameraMode;
   }
 
-  /** The song time of `Player.now()` in the last frame: 0 until the samples are ready. */
   get songTime(): number {
     return this.#songTime;
   }
 
-  /** The pose plan of the current piece, or `null` before the first piece. */
   get plan(): PosePlan | null {
     return this.#piece?.plan ?? null;
   }
 
-  /** The poses of the last frame, or `null` before the first piece. */
   get poses(): ScenePoseBuffer | null {
     return this.#piece?.poses ?? null;
   }
 
-  /**
-   * Shows a file on the stage in the rest pose, and loads its samples. The scene of the old piece
-   * frees its GPU resources, and the page keeps its renderer. The old piece stops (design 2.2).
-   * A selection of the current piece only plays it. A file that does not load keeps the current
-   * piece, and the message of 2.8 offers "Try again" (`#failFile()`).
-   *
-   * @param file The demo, or `perf-60.mid`.
-   * @param playWhenReady True if the piece starts when its samples are ready: a selection of the
-   *   user. The first screen waits for a click.
-   * @returns True if the file shows. False if it did not load, or a later selection replaced it.
-   */
+  /** Shows a demo or `perf-60.mid` on the stage and loads its samples (design 2.2). */
   async select(file: StageFile, playWhenReady: boolean): Promise<boolean> {
     const current = this.#piece;
     if (current?.file === file) {
@@ -951,11 +774,8 @@ export class App {
   }
 
   /**
-   * Selects a demo for the user: a row of the demo list, or "Try again" after its file did not
-   * load. The piece starts when its samples are ready (design 2.2). The URL hash names the demo
-   * only after its file loads, so that a reload does not open a demo that did not show.
-   *
-   * @param file The demo, or `perf-60.mid`.
+   * The URL hash names the demo only after its file loads, so that a reload does not open a demo
+   * that did not show (design 2.2).
    */
   #selectDemo(file: StageFile): void {
     // A selection is a clear wish to listen (design 2.2).
@@ -970,17 +790,12 @@ export class App {
       .catch(reportError);
   }
 
-  /** Stops the countdown of the end card at a tap or a key, so that the next demo waits (2.8). */
   #stopCountdown(): void {
     if (this.#countdown === 'running') {
       this.#countdown = 'stopped';
     }
   }
 
-  /**
-   * Starts the demo after the current demo (design 2.8): "Next" of the end card, or the end of its
-   * countdown. A file of the user has no next demo.
-   */
   #playNextDemo(): void {
     const file = this.#piece?.file;
     if (file === undefined || file === null || !isDemoId(file)) {
@@ -990,13 +805,6 @@ export class App {
     this.#selectDemo(nextDemo(file));
   }
 
-  /**
-   * Shows the end card of a frame and runs its countdown (design 2.8).
-   *
-   * @param piece The current piece.
-   * @param ended True while the piece stands at its end after a play.
-   * @param wallTime The wall time of the frame, in seconds.
-   */
   #followEnd(piece: Piece, ended: boolean, wallTime: number): void {
     const endedAt = this.#playback.state.transport.changedAtWall ?? wallTime;
     const view = endCardView({
@@ -1017,10 +825,6 @@ export class App {
     }
   }
 
-  /**
-   * Selects the last file of the user again: a click on its row in the demo list (design 2.8). A
-   * click on the row of the file that shows only plays it, as a click on the current demo does.
-   */
   #selectOwnFile(): void {
     const file = this.#ownFile;
     if (!file) {
@@ -1038,32 +842,13 @@ export class App {
     this.#openFile(file).catch(reportError);
   }
 
-  /**
-   * Records a demo file that did not load, and shows the message with "Try again" (design 2.8).
-   * The current piece stays. Before the first piece, the title names the demo (`select()`), and
-   * the play buttons load the file again.
-   *
-   * @param file The demo, or `perf-60.mid`.
-   * @param error The error of the fetch.
-   */
   #failFile(file: StageFile, error: Error): void {
     console.error(error);
     this.#failedFile = file;
     this.#message = failureMessage('file', performance.now() / 1000);
   }
 
-  /**
-   * Shows a file that the user selected or dropped, and plays it when its samples are ready
-   * (design 2.1, 2.2). A file that the rules of 3.3 refuse keeps the current piece, and the page
-   * shows the message of 2.8. It also keeps a demo that still loads. A selection while the page
-   * reads the file replaces the file.
-   *
-   * @param file The file.
-   * @param playWhenReady True if the piece starts when its samples are ready. An agent can give
-   *   false (design 12.4).
-   * @param givenText The score text of the bytes from an agent, for the sheet music, or `null`.
-   * @returns `null` when the file shows, else the reason of the file rules, or `replaced`.
-   */
+  /** Shows a selected or dropped file (design 2.1, 2.2, 3.3, 12.4). */
   async #openFile(
     file: File,
     playWhenReady = true,
@@ -1104,14 +889,8 @@ export class App {
   }
 
   /**
-   * Shows a piece of a library, and plays it when its samples are ready (design 10.2, 10.3). The
-   * title shows the composer and the public name of the owner, and the address bar the link of
-   * the piece. A piece whose bytes play already, such as a file of the user that "Save to the
-   * library" uploaded, only takes the new title and link.
-   *
-   * @param source The piece and its bytes.
-   * @param playWhenReady True if the piece starts when its samples are ready.
-   * @returns True if the piece shows. False if a later selection replaced it.
+   * Shows a piece of a library (design 10.2, 10.3). A piece whose bytes play already only takes
+   * the new title and link.
    */
   async openPiece(source: LibraryPiece, playWhenReady: boolean): Promise<boolean> {
     if (!ACCOUNTS) {
@@ -1154,24 +933,10 @@ export class App {
     return piece !== null;
   }
 
-  /**
-   * Opens the link `/m/<id>` of a piece of a library (design 10.3): `LibraryBridge.openLink()`.
-   *
-   * @param id The id of the path.
-   */
   async openLink(id: string): Promise<void> {
     await this.#library.openLink(id);
   }
 
-  /**
-   * Builds and shows a piece from its bytes: a file of the user or a piece of a library. The stage
-   * fades out during the build, and a later selection replaces it.
-   *
-   * @param source The bytes, the score when the page built it already, and the texts.
-   * @param playWhenReady True if the piece starts when its samples are ready.
-   * @param beforeShow Runs with the new score before the piece shows, or `undefined`.
-   * @returns The piece, or `null` if a later selection replaced it.
-   */
   async #showBytes(
     source: BytesSource,
     playWhenReady: boolean,
@@ -1230,12 +995,6 @@ export class App {
     return piece;
   }
 
-  /**
-   * Rebuilds the venue of a new piece when the setting "Scene" changed during its build (design
-   * 4.5).
-   *
-   * @param built The venue of the completed build.
-   */
   #followScene(built: SceneId): void {
     if (built === this.#venue) {
       return;
@@ -1245,13 +1004,6 @@ export class App {
     this.setScene(target);
   }
 
-  /**
-   * Builds the scene of a new piece again when the setting "Section size" changed during its
-   * build (design 3.8). The build used the size of its start.
-   *
-   * @param piece The new piece.
-   * @param built The section size of its build.
-   */
   #followSectionSize(piece: Piece, built: SectionSize): void {
     if (piece.file === PERF_60 || built === this.#sectionSize) {
       return;
@@ -1261,14 +1013,6 @@ export class App {
     this.#setSectionSize(size);
   }
 
-  /**
-   * Replaces the current piece with a new one: it stops the old piece, shows the new scene and
-   * title, and loads the samples of the new score (design 2.2).
-   *
-   * @param piece The new piece.
-   * @param prepared The 3D scene of its layout.
-   * @param venue The venue built into `prepared`.
-   */
   #showPiece(piece: Piece, prepared: PreparedLayout, venue: SceneId): void {
     this.#playback.stop();
     // A message of the old piece does not hold for the new one.
@@ -1295,12 +1039,6 @@ export class App {
     this.#canvas.dataset['scene'] = venue;
   }
 
-  /**
-   * Marks the row of a piece in the demo list: a demo, or the row of the file of the user. A piece
-   * of a library has its row in the library panel (design 10.2).
-   *
-   * @param piece The current piece.
-   */
   #showListRow(piece: Piece): void {
     const { file } = piece;
     if (file !== null) {
@@ -1312,12 +1050,6 @@ export class App {
     this.#library.showCurrent(piece.libraryId);
   }
 
-  /**
-   * Shows the title of a piece at the top left and in the title of the page (design 2.8).
-   *
-   * @param lines The title lines.
-   * @param page The title of the page, from `pageTitle()`.
-   */
   #showTitle(lines: TitleLines, page: string): void {
     this.#ui.title.show(lines.title, lines.composer);
     this.#ui.titleCard.setPiece(lines.title, lines.composer);
@@ -1328,25 +1060,12 @@ export class App {
     }
   }
 
-  /**
-   * Shows the seat rows of a piece, with the players of its scene (design 2.8).
-   *
-   * @param piece The piece.
-   */
   #showSeats(piece: Piece): void {
     const rows = pieceSeatRows(piece);
     this.#seatNames = rows.map((row) => row.name);
     this.#ui.seatList.show(rows);
   }
 
-  /**
-   * Toggles the mute or the solo button of a seat (design 6.6). The seats that change get the new
-   * value in the `Player` and in the poses. While the samples load, the `Player` gets the silent
-   * seats when they are ready (`Playback.load()`).
-   *
-   * @param seatIndex The seat.
-   * @param flag The button.
-   */
   #toggleSeat(seatIndex: number, flag: SeatFlag): void {
     const piece = this.#piece;
     if (piece) {
@@ -1354,13 +1073,6 @@ export class App {
     }
   }
 
-  /**
-   * Gives the seats of the current piece new mute and solo flags (design 6.6): a click on a
-   * toggle, or a click on the stage away from the animals, which clears each solo flag. The seats
-   * that change get the new value in the `Player` and in the poses.
-   *
-   * @param flags The new flags of each seat. A missing entry has no flag.
-   */
   #setSeatFlags(flags: readonly SeatFlags[]): void {
     const piece = this.#piece;
     if (!piece) {
@@ -1375,33 +1087,15 @@ export class App {
     this.#playback.sendSeats(piece, changed);
   }
 
-  /**
-   * Shows a message with no button to the user, for example the refusal of a file (design 2.8,
-   * 3.3). It replaces the message that shows.
-   *
-   * @param text The message text of design 2.8.
-   */
   #showMessage(text: string): void {
     this.#message = textMessage(text, performance.now() / 1000);
   }
 
-  /**
-   * Tells if a frame of the browser draws under the setting "Frame rate" (design 2.6), and keeps
-   * the times of the drawn frames for the counter of the settings.
-   *
-   * @param nowMs The time of the frame of the browser, in milliseconds.
-   * @returns True if the frame draws.
-   */
   frameDue(nowMs: number): boolean {
     return this.#pace.due(nowMs, this.#frameRate);
   }
 
-  /**
-   * Poses the players from the song time of the `Player`, updates the UI, and renders the scene
-   * (design 5.1). Until the samples of the piece are ready, the song time is 0 and the players
-   * keep the rest pose. In Cinematic mode, the camera of the shot of the song time shows (5.6).
-   * The scene poses only the players in the view of the camera or whose shadow falls into it (9.7).
-   */
+  /** Poses the visible players, updates the UI, and renders one frame (design 5.1, 5.6, 9.7). */
   frame(): void {
     const wallTime = performance.now() / 1000;
     const piece = this.#piece;
@@ -1468,10 +1162,7 @@ export class App {
     }
   }
 
-  /**
-   * Writes the frame of the camera on the canvas into the attribute `data-frame` of the canvas:
-   * its middle and its scale. The end-to-end tests read it on the built site (design 9.3).
-   */
+  /** Writes `data-frame` on the canvas for the end-to-end tests on the built site (design 9.3). */
   #showFrame(): void {
     const frame = this.#scene.frame;
     if (!frame) {
@@ -1483,13 +1174,6 @@ export class App {
     }
   }
 
-  /**
-   * Measures the frame for the automatic tier, and drops the tier of the renderer when the frames
-   * are slow (design 2.6). It measures only while the music plays, the tab is visible, no
-   * build of a scene runs, and the quality setting is "Auto".
-   *
-   * @param wallTime The wall time of the frame, in seconds.
-   */
   #followTier(wallTime: number): void {
     const measuring =
       this.#quality === 'auto' &&
@@ -1501,11 +1185,6 @@ export class App {
     }
   }
 
-  /**
-   * Shows the state of the frame in the UI.
-   *
-   * @param wallTime The wall time of the frame, in seconds.
-   */
   #updateUi(wallTime: number): void {
     const piece = this.#piece;
     const ui = this.#ui;
@@ -1618,11 +1297,6 @@ export class App {
     }
   }
 
-  /**
-   * Does the action of a click on play (design 2.4). Before the first piece, a click loads the
-   * demo file again after it did not load. Else it waits for the first piece, and a second click
-   * cancels the wait (design 2.2).
-   */
   #clickPlay(): void {
     const piece = this.#piece;
     if (!piece) {
@@ -1655,9 +1329,8 @@ export class App {
   }
 
   /**
-   * Starts the piece in Cinematic mode: "Watch as a film" of the first screen (design 2.2, 2.8).
-   * The camera changes at the play, so that a piece that waits for its samples keeps the first
-   * screen in Free mode until then. A piece that already waits keeps its wait.
+   * The camera changes at play so that a piece waiting for samples keeps the first screen in Free
+   * mode until then (design 2.2, 2.8).
    */
   #watchFilm(): void {
     this.#filmAtPlay = true;
@@ -1674,22 +1347,11 @@ export class App {
     }
   }
 
-  /**
-   * Sets the start mode of the next play from the URL hash (design 2.2): `film=1` starts the piece
-   * in Cinematic mode at its first play.
-   *
-   * @param film True for `film=1`.
-   */
   setFilmAtPlay(film: boolean): void {
     this.#filmAtPlay = film;
   }
 
-  /**
-   * Gives the agent tools of WebMCP the parts of the app that they use (design 12.6). Each method
-   * calls the function that a control of the UI calls, so the UI shows each change of an agent.
-   *
-   * @returns The controls.
-   */
+  /** Gives the agent tools the facade of the app (design 12.6). */
   agentControls(): AgentControls {
     return {
       tools: agentTools(),
@@ -1763,11 +1425,6 @@ export class App {
     };
   }
 
-  /**
-   * Gives the state of the stage for the agent tools, with plain values (design 12.3).
-   *
-   * @returns The state.
-   */
   #agentState(): StageState {
     const piece = this.#piece;
     return {
@@ -1792,19 +1449,12 @@ export class App {
     };
   }
 
-  /**
-   * Starts the audio again after a failure: the play buttons and "Try again" of the message
-   * (design 2.8). The message of the failure closes.
-   *
-   * @param failed The piece whose audio failed.
-   */
   #retry(failed: Piece): void {
     this.#message = null;
     this.#playback.retry(failed);
   }
 }
 
-/** Enters or leaves the full screen of the page. */
 function toggleFullScreen(): void {
   const change = document.fullscreenElement
     ? document.exitFullscreen()

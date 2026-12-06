@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { BAR_HIDE_SEC, SPEEDS, barShows, speedText, volumeGain } from './bar-rules.ts';
 import type { BarActivity } from './bar-rules.ts';
 
-/** The bar during play, 1 s after the last pointer motion. */
 const ACTIVE: BarActivity = {
   playing: true,
   idleSec: 1,
