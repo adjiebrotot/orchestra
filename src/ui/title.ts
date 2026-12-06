@@ -1,4 +1,9 @@
-import { APP_NAME, REPOSITORY_LABEL, REPOSITORY_TEXT, REPOSITORY_URL } from '../app/page-title.ts';
+import {
+  APP_NAME,
+  REPOSITORY_LABEL,
+  REPOSITORY_TEXT,
+  REPOSITORY_URL,
+} from '@pawchestra/core/contract/page-title.ts';
 import { createElement, setText } from './dom.ts';
 import { createIcon, createWordmark } from './icons.ts';
 

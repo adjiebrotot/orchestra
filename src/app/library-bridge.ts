@@ -15,7 +15,7 @@ import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, readScoreFile } from './file-rules.t
 import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
 import { failureMessage, textMessage } from './messages.ts';
 import type { Message } from './messages.ts';
-import { REPOSITORY_URL, pageTitle } from './page-title.ts';
+import { REPOSITORY_URL, pageTitle } from '@pawchestra/core/contract/page-title.ts';
 import { LIBRARY_HASH, SIGN_IN_ERROR_HASH } from './piece-link.ts';
 import type { Piece } from './piece.ts';
 import { sheetTools } from './strips.ts';

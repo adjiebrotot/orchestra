@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { APP_NAME } from '../app/page-title.ts';
+import { APP_NAME } from '@pawchestra/core/contract/page-title.ts';
 import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX } from './icons.ts';
 
 const INDEX_HTML = readFileSync(join(import.meta.dirname, '..', '..', 'index.html'), 'utf8');

@@ -32,7 +32,7 @@ import { failureMessage, followMessage, textMessage } from './messages.ts';
 import type { Message } from './messages.ts';
 import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
 import { mixOfQuery } from './mix-query.ts';
-import { pageTitle } from './page-title.ts';
+import { pageTitle } from '@pawchestra/core/contract/page-title.ts';
 import {
   fetchStageFile,
   pieceSeatRows,

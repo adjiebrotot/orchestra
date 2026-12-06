@@ -1,4 +1,4 @@
-import { APP_NAME } from './page-title.ts';
+import { APP_NAME } from '@pawchestra/core/contract/page-title.ts';
 
 /**
  * A view of the app (design 2.3): the stage, or a full-width page of the top nav. Only a build with

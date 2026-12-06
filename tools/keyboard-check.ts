@@ -8,7 +8,11 @@ import { preview } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { DEFAULT_DEMO, DEMOS } from '@pawchestra/core/contract/demos.ts';
 import { FILE_FAILURE_TEXT } from '../src/app/messages.ts';
-import { REPOSITORY_LABEL, REPOSITORY_TEXT, REPOSITORY_URL } from '../src/app/page-title.ts';
+import {
+  REPOSITORY_LABEL,
+  REPOSITORY_TEXT,
+  REPOSITORY_URL,
+} from '@pawchestra/core/contract/page-title.ts';
 import { chromiumArgs } from './chromium-args.ts';
 
 /** The accessible name of the link to GitHub, as `src/ui/title.ts` writes it (design 2.8). */

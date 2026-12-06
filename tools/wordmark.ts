@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { APP_NAME } from '../src/app/page-title.ts';
+import { APP_NAME } from '@pawchestra/core/contract/page-title.ts';
 import { ROOT } from './ref-tree.ts';
 
 /** The font file of the wordmark, with no change (`assets/fraunces/README.md`). */

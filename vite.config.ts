@@ -12,7 +12,7 @@ import {
   SITE_DESCRIPTION,
   SITE_TITLE,
   SITE_URL,
-} from './src/app/page-title.ts';
+} from '@pawchestra/core/contract/page-title.ts';
 import { unwatchedPaths } from './tools/dev-server.ts';
 import { gzipSiteAudio } from './tools/gzip-site.ts';
 import { licenseDocument, licenseEntries } from './tools/licenses.ts';

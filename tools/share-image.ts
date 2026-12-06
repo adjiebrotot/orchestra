@@ -25,7 +25,7 @@ import type { Plugin } from 'vite';
 
 import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
-import { SHARE_IMAGE } from '../src/app/page-title.ts';
+import { SHARE_IMAGE } from '@pawchestra/core/contract/page-title.ts';
 import type { CameraPose } from '../src/shots/types.ts';
 import { aimPlugin, startVariantSite } from './close-views/site.ts';
 import { ROOT, optionValue } from './ref-tree.ts';

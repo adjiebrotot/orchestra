@@ -405,7 +405,7 @@ The server answers `GET /m/<id>` with the HTML of the start page and new share t
   request, so the page has the values of `INDEX_VALUES` and a change of `index.html` shows at
   once. `fileTemplate()` reads a built file one time, for the function (10.11).
 - **Tags of a public piece.** `og:title` and the title are the page title of 10.3, from
-  `pageTitle()` of `app/page-title.ts` with the title lines of a demo. `og:url` and the canonical
+  `pageTitle()` of `contract/page-title.ts` with the title lines of a demo. `og:url` and the canonical
   link are the link, on the origin of `BETTER_AUTH_URL`. The description is "{composer}. Shared by
   {public name}. An orchestra of animals plays this music in your browser.", with no sentence
   for a missing value. `og:image` is the share image of the piece with its time as the query `v`,
@@ -977,7 +977,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   the player cannot import one.
 - **Shared code.** The server imports these parts of `src/` with relative paths: `midi/`,
   `score/`, `notation/` (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), and
-  `pageTitle()` and `SHARE_IMAGE` of `app/page-title.ts` (10.4). It also imports `escapeHtml()`
+  `pageTitle()` and `SHARE_IMAGE` of `contract/page-title.ts` (10.4). It also imports `escapeHtml()`
   of `tools/site-pages.ts`. Each one is pure or holds only types and constants, so one function
   gives each text on both sides. A workspace package for them would move the pure core out of
   `src/` (7.1).

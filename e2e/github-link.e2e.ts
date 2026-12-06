@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { REPOSITORY_LABEL, REPOSITORY_URL } from '../src/app/page-title.ts';
+import { REPOSITORY_LABEL, REPOSITORY_URL } from '@pawchestra/core/contract/page-title.ts';
 
 test.describe('the link to GitHub after the logo (design 2.8)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });

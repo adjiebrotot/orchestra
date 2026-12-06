@@ -1,4 +1,4 @@
-import { APP_NAME, pageTitle, SHARE_IMAGE } from '../../../../src/app/page-title.ts';
+import { APP_NAME, pageTitle, SHARE_IMAGE } from '@pawchestra/core/contract/page-title.ts';
 import { PIECE_ID_PATTERN, SHARE_IMAGE_SIZE } from '@pawchestra/core/contract/api.ts';
 import { escapeHtml } from '../../../../tools/site-pages.ts';
 

@@ -3,7 +3,7 @@ import type { AppPage } from '../app/pages.ts';
 import type { SeatFlag } from '../app/seat-flags.ts';
 import { ACCOUNTS } from '../app/accounts.ts';
 import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.ts';
-import { REPOSITORY_LABEL } from '../app/page-title.ts';
+import { REPOSITORY_LABEL } from '@pawchestra/core/contract/page-title.ts';
 import { DRAG_HINT_TEXT, TURN_HINT_TEXT } from '../app/camera-mode.ts';
 import { PHONE_LAYOUT_QUERY } from '../app/phone-layout.ts';
 import { SHARE_TEXT, shareLink, shareStatusText } from '../app/share-link.ts';

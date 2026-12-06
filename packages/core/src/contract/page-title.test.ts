@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { DEMOS } from '@pawchestra/core/contract/demos.ts';
-import { fileTitle } from '@pawchestra/core/contract/file-title.ts';
+import { DEMOS } from './demos.ts';
+import { fileTitle } from './file-title.ts';
 import { pageTitle } from './page-title.ts';
 
 describe('pageTitle (design 2.8, audit 2026-10-05-ux-design, CP1)', () => {
