@@ -54,7 +54,7 @@ const MEDIUM_TIER = {
   maxPixelRatio: 1.5,
   bloomLevels: 5,
   blurSamples: 16,
-  lensFringe: true,
+  lensFringe: false,
   motes: 70,
   beamSamples: 3,
   contactSamples: 6,
@@ -66,7 +66,9 @@ const MEDIUM_TIER = {
 /**
  * The values of each tier (design 2.6). The low tier keeps the final pass of the post effects
  * (the tone mapping, the color grade, the vignette, and the grain), because it costs one sample
- * for each pixel. It drops the bloom, the lens fringe, the depth of field, and the dust motes.
+ * for each pixel. It drops the bloom, the depth of field, and the dust motes. No tier has the lens
+ * fringe: its shift of the red and the blue softened the edges in the whole frame, as the boxes
+ * of the hall and the hut of the island, and the user wants a crisp image.
  * The high tier has the surface pass of the contact shade and the floor gloss at half size. The
  * medium tier has only a cheap contact shade, at a quarter size with fewer samples, so that a
  * phone does not look flat. The floor gloss traces a ray for each floor pixel, so it stays on the
@@ -90,7 +92,7 @@ export const TIER_SETTINGS = {
     maxPixelRatio: 1.5,
     bloomLevels: 6,
     blurSamples: 32,
-    lensFringe: true,
+    lensFringe: false,
     motes: 140,
     beamSamples: 4,
     contactSamples: 10,

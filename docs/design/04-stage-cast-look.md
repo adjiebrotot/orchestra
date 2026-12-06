@@ -2705,9 +2705,10 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   their values. The other venues have a floor of 0 and keep their frames.
 - **Lens fringe** (`LENS_FRINGE`). The final pass moves the red of the scene a little outward and
   the blue a little inward, with the square of the distance from the middle of the frame, as the
-  lateral color of a real film lens. The middle of the frame stays sharp, so the faces do not
-  change. The low tier skips it,
-  because it costs two more samples of the scene for each pixel.
+  lateral color of a real film lens. No tier turns it on (`lensFringe` of `TIER_SETTINGS`),
+  because the shifted samples softened the edges of the whole frame, as the boxes of the hall and
+  the hut of the island, and the user wants a crisp image. It costs two more samples of the scene
+  for each pixel.
 - **Contact shade** (`CONTACT_SHADE` of `scene/surface.ts`). A pass at half size reads the depth
   of the beam pass and finds the soft dark where two surfaces meet: under the feet, the chairs,
   and the stands, and in the crease between an arm and the trunk. The final pass multiplies the

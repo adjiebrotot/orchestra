@@ -281,10 +281,10 @@ page starts in Free mode (`app/camera-mode.ts`).
 ## 2.6 Quality tiers and browser support
 
 The tiers are High, Medium, and Low (`TIER_SETTINGS` of `scene/quality.ts`). The low tier has no
-bloom, no lens fringe, no depth of field, and no dust motes. Only the high tier has the floor
-gloss and the full contact shade at half size (4.5), because they read the depth many times for
-each pixel. The medium tier has a cheap contact shade at a quarter size, so a phone does not look
-flat. The low tier has neither. The medium and the low tiers load the color maps and the normal
+bloom, no depth of field, and no dust motes. No tier has the lens fringe (4.5). Only the high
+tier has the floor gloss and the full contact shade at half size (4.5), because they read the
+depth many times for each pixel. The medium tier has a cheap contact shade at a quarter size, so
+a phone does not look flat. The low tier has neither. The medium and the low tiers load the color maps and the normal
 maps of the bodies at half size (`bodyMapScale`), because the maps of a large cast at full size
 took about four times the GPU memory, and a phone browser can lose the WebGL context. A map keeps
 the size of its load when the tier drops later. No tier has side light shadows, because they cost GPU time in each frame and changed only small shadows on the players. Each tier
