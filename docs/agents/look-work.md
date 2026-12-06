@@ -1,7 +1,7 @@
 # Look work
 
 This module of `AGENTS.md` gives the tools of a round of the light, the colors, or the grade, and
-their traps. The head comment of each tool file gives its options.
+their traps. The head comment or the `USAGE` text of each tool file gives its options.
 
 ## The loop of a round
 

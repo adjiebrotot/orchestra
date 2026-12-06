@@ -3,9 +3,9 @@
 This module of `AGENTS.md` lists the commands and the steps of CI. Use Node 24 or later, and the
 pnpm of the `packageManager` field of `package.json`.
 
-A row gives the main options. The head comment of `tools/<package>/src/<name>.ts` gives each
-option of `pnpm <name>`, unless the row names another file. The packages are `site`, `measure`,
-and `rig` (design 10.12).
+A row gives the main options. The head comment or the `USAGE` text of
+`tools/<package>/src/<name>.ts` gives each option of `pnpm <name>`, unless the row names another
+file. The packages are `site`, `measure`, and `rig` (design 10.12).
 
 ## Shared options
 
