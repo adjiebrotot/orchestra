@@ -73,7 +73,10 @@ export async function revisionCount(db: Db, pieceId: string): Promise<number> {
   return rows[0]?.revisions ?? 0;
 }
 
-/** The class id of the advisory lock of the library limits of one user (design 10.8). */
+/**
+ * The class id of the advisory lock of the library limits of one user (design 10.8). The number has
+ * no meaning. It only differs from `USAGE_LOCK` of `routes/ai.ts`.
+ */
 const LIBRARY_LOCK = 4_177_012;
 
 export type LibraryLimit = 'pieces' | 'userBytes';

@@ -134,6 +134,7 @@ function spellClass(
   }
   if (key.minor) {
     const tonicLetter = LETTERS.findIndex((_, letter) => scaleClass(letter) === key.tonic);
+    // The raised seventh and sixth degrees of the harmonic and the melodic minor scales.
     for (const degree of [6, 5]) {
       const letter = (tonicLetter + degree) % 7;
       if ((scaleClass(letter) + 1) % 12 === pc) {
