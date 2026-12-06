@@ -224,7 +224,7 @@ export const TABLE_PLACES = {
 export const TRIANGLE = {
   /**
    * At 1, the claw tips stood off the beater and never grasped it. With {@link PAW_TILT}, the paw
-   * turn jumped up to 38° in 0.01 s.
+   * turn jumped.
    */
   // SAFETY: the literal widens to a number, so that a hold tool can set it in memory.
   malletTilt: 0.6 as number,
