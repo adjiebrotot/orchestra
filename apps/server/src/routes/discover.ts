@@ -94,6 +94,7 @@ export function discoverRoutes(db: Db): Hono<AppEnv> {
         return body.answer;
       }
 
+      // A report of an own piece stores nothing (design 10.6).
       if (readable.ownerId !== user.id) {
         const { reason } = body.value;
         await db

@@ -46,6 +46,7 @@ export const BAR_COVER = 2 * VIEW_OFFSET_Y;
  */
 export const DRAWER_COVER = 352;
 
+/** `share` is a share of the height, and `below` is in CSS pixels. */
 const SHEET_LIFT = { share: 0.3, below: 20 } as const;
 
 /**
