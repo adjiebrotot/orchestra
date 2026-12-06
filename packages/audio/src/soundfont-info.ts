@@ -7,17 +7,13 @@ export const SOUNDFONT_HEADROOM_DB = 6.5;
 
 /** One source of the SoundFont, for the credits panel (design 2.8). */
 interface SoundFontCredit {
-  /** The name of the source, such as "GeneralUser GS 2.0.3". */
   readonly name: string;
-  /** The people or the company that made it. */
   readonly author: string;
-  /** The short license name. */
   readonly license: string;
-  /** The web page of the source. The credits panel links the name to it. */
   readonly url: string;
 }
 
-/** The sources of the SoundFont, in the order of the credits panel (design 2.8, 6.2). */
+/** In the order of the credits panel (design 2.8, 6.2). */
 export const SOUNDFONT_CREDITS: readonly SoundFontCredit[] = [
   {
     name: 'GeneralUser GS 2.0.3',

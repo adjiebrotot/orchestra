@@ -1,6 +1,5 @@
 import type { EngineBank } from './engine.ts';
 
-/** A request from the main thread to the decode Worker. */
 export interface DecodeRequest {
   readonly type: 'decode';
   /** An id that the replies of this request repeat. */
@@ -9,7 +8,6 @@ export interface DecodeRequest {
   readonly urls: readonly string[];
 }
 
-/** A reply of the decode Worker. */
 export type DecodeReply =
   | {
       readonly type: 'progress';
@@ -23,8 +21,8 @@ export type DecodeReply =
       readonly type: 'decoded';
       readonly id: number;
       /**
-       * The banks in the order of the request URLs. The id of a bank is the URL of its SF3 file.
-       * The Worker transfers the buffers.
+       * In the order of the request URLs. The id of a bank is the URL of its SF3 file. The Worker
+       * transfers the buffers.
        */
       readonly banks: readonly EngineBank[];
     }

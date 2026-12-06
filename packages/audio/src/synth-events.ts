@@ -1,9 +1,8 @@
 import type { SynthEvent } from '@pawchestra/core/score/types.ts';
 
 /**
- * The synth events of a score as typed arrays, one array for each field of `SynthEvent`
- * (design 3.2, 6.4). Index `i` of each array belongs to event `i`. The main thread transfers the
- * buffers to the worklet with no copy.
+ * The synth events of a score as typed arrays, transferred to the worklet with no copy
+ * (design 3.2, 6.4).
  */
 export interface SynthEventTable {
   /** Song seconds, in ascending order. */
@@ -18,13 +17,6 @@ export interface SynthEventTable {
   readonly seatIndex: Int16Array<ArrayBuffer>;
 }
 
-/**
- * Copies synth events into a table of typed arrays.
- *
- * @param events The events, sorted by `timeSec`.
- * @returns The table.
- * @throws Error if the events are not sorted by time.
- */
 export function packSynthEvents(events: readonly SynthEvent[]): SynthEventTable {
   const count = events.length;
   const table: SynthEventTable = {
@@ -51,12 +43,7 @@ export function packSynthEvents(events: readonly SynthEvent[]): SynthEventTable 
   return table;
 }
 
-/**
- * Lists the buffers of a table, for the transfer list of `postMessage`.
- *
- * @param table The table.
- * @returns The six buffers.
- */
+/** Lists the buffers for the transfer list of `postMessage`. */
 export function tableBuffers(table: SynthEventTable): ArrayBuffer[] {
   return [
     table.timeSec.buffer,
@@ -69,11 +56,8 @@ export function tableBuffers(table: SynthEventTable): ArrayBuffer[] {
 }
 
 /**
- * Calculates the number of synth channels that a table needs: 16 for each port, up to the port
- * of the highest channel (design 3.4, 6.4).
- *
- * @param table The table.
- * @returns A multiple of 16, at least 16.
+ * Calculates the synth channel count: 16 for each port, up to the port of the highest channel
+ * (design 3.4, 6.4).
  */
 export function synthChannelCount(table: SynthEventTable): number {
   const highest = table.channel.reduce((max, channel) => Math.max(max, channel), 0);

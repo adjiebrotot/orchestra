@@ -7,22 +7,14 @@ import type { EngineBank } from './engine.ts';
 import { packSynthEvents } from './synth-events.ts';
 import { OfflineHarness, TEST_SAMPLE_RATE, testBanks } from './test-banks.ts';
 
-/** The ticks of a quarter note in the test files. At the default 120 BPM, one tick is 25 µs. */
+/** At the default 120 BPM, one tick is 25 µs. */
 const TICKS_PER_QUARTER = 20_000;
 
-/** The length of one tick in seconds. */
 const TICK_SEC = 0.5 / TICKS_PER_QUARTER;
 
-/**
- * The ticks of the test notes: the downbeat, then notes from 50 ms. The step of 534 ticks
- * (13.35 ms) puts each note at a new block offset.
- */
+/** The downbeat, then notes from 50 ms. The step of 534 ticks (13.35 ms) puts each note at a new block offset. */
 const NOTE_TICKS = [0, ...Array.from({ length: 24 }, (...[, i]) => 2_000 + i * 534)];
 
-/**
- * The setup of one render: the playback rate, the song time of a seek before play, and the
- * count-in of the play (design 6.5).
- */
 interface RenderCase {
   readonly rate: number;
   readonly seekSec: number;
@@ -30,12 +22,9 @@ interface RenderCase {
 }
 
 /**
- * Renders one note alone on a new engine, and finds the first block with sound. The engine
- * starts in silence, so the output before the note is exactly 0. The first sample of a voice can
- * also be exactly 0, so the function gives the start of the block and ignores the frame in it.
- *
- * @returns The start of the first block with sound minus the frame at which the note is due, in
- *   context frames.
+ * Renders one note alone, and gives the start of the first block with sound minus the frame at
+ * which the note is due, in context frames. The first sample of a voice can be 0, so the function
+ * ignores the frame in the block.
  */
 function onsetError(banks: readonly EngineBank[], noteTick: number, setup: RenderCase): number {
   const score = scoreOf({
@@ -44,7 +33,6 @@ function onsetError(banks: readonly EngineBank[], noteTick: number, setup: Rende
       [
         programChange(0, 0, 0),
         noteOn(noteTick, 0, 60),
-        // 0.5 s after the note on.
         noteOff(noteTick + TICKS_PER_QUARTER, 0, 60),
       ],
     ],
@@ -86,8 +74,6 @@ describe('block timing of the offline render (design 9.7, "Clock")', () => {
     ['after a seek and a count-in', { rate: 1, seekSec: 0.03, countInSec: 0.4 }],
   ];
 
-  // Each case renders the audio of each note with the synth. A case takes 0.2 s to 0.6 s on an
-  // idle Mac, so a high load can pass the default limit of 5 s.
   for (const [name, setup] of cases) {
     it(`renders each note on up to one block early and never late ${name}`, () => {
       const errors = NOTE_TICKS.filter((tick) => tick * TICK_SEC >= setup.seekSec).map((tick) =>

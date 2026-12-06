@@ -19,8 +19,8 @@ import { packSynthEvents } from './synth-events.ts';
 const BLOCK_SEC = 128 / 48_000;
 
 /**
- * Makes one synth event. As in a `Score`, a note on and a note off have the seat of their note,
- * and each other event has the seat -1 (design 3.2).
+ * As in a `Score`, a note on and a note off have the seat of their note, and each other event has
+ * the seat -1 (design 3.2).
  */
 function event(
   timeSec: number,
@@ -40,10 +40,8 @@ const on = (timeSec: number, channel: number, key: number, velocity = 100, seat 
 const off = (timeSec: number, channel: number, key: number, seat = 0): SynthEvent =>
   event(timeSec, 0x80, channel, key, 0, seat);
 
-/** The flags of a score with no silent seat. */
 const NONE_SILENT = new Uint8Array(0);
 
-/** The flags of a score with a silent seat 1. */
 const SEAT_1_SILENT = Uint8Array.from([0, 1]);
 
 const program = (timeSec: number, channel: number, value: number): SynthEvent =>
@@ -194,15 +192,15 @@ describe('planBlock', () => {
 describe('chaseEvents', () => {
   it('keeps the programs and the ordered controllers, and the last value of the others', () => {
     const table = packSynthEvents([
-      control(0, 0, 0, 8), // 0: bank select, ordered
-      program(0, 0, 48), // 1
-      control(0, 0, 7, 50), // 2: replaced by 6
-      on(0.5, 0, 60), // 3: a note, which a chase leaves out
-      event(0.6, 0xe0, 0, 0, 80), // 4: pitch bend
-      program(1, 0, 40), // 5
-      control(1, 0, 7, 90), // 6
-      control(1, 1, 7, 30), // 7: another channel
-      off(2, 0, 60), // 8
+      control(0, 0, 0, 8), // bank select, ordered
+      program(0, 0, 48),
+      control(0, 0, 7, 50), // replaced by index 6
+      on(0.5, 0, 60),
+      event(0.6, 0xe0, 0, 0, 80), // pitch bend
+      program(1, 0, 40),
+      control(1, 0, 7, 90),
+      control(1, 1, 7, 30),
+      off(2, 0, 60),
     ]);
     expect([...chaseEvents(table, table.timeSec.length)]).toEqual([0, 1, 4, 5, 6, 7]);
   });
@@ -281,13 +279,13 @@ describe('restartNotes', () => {
 describe('notePairs', () => {
   it('pairs the note ends of each key first in, first out', () => {
     const table = packSynthEvents([
-      on(0, 0, 60), // 0
-      on(0.5, 0, 60), // 1
-      on(0.5, 0, 64), // 2
-      off(1, 0, 60), // 3: ends 0
-      on(1.5, 0, 60, 0), // 4: velocity 0 ends 1
-      off(2, 0, 64), // 5: ends 2
-      off(3, 0, 60), // 6: no open note
+      on(0, 0, 60),
+      on(0.5, 0, 60),
+      on(0.5, 0, 64),
+      off(1, 0, 60),
+      on(1.5, 0, 60, 0),
+      off(2, 0, 64),
+      off(3, 0, 60),
     ]);
     expect([...notePairs(table, 16)]).toEqual([-1, -1, -1, 0, 1, 2, -1]);
   });
@@ -347,7 +345,6 @@ describe('channelSeats', () => {
 });
 
 describe('audibilityPlan', () => {
-  /** Plans with all held notes sounding, and seat 1 silent. */
   function planMute(table: ReturnType<typeof packSynthEvents>, cursor: number) {
     const sounding = new Uint8Array(table.timeSec.length);
     for (const index of heldNotes(table, cursor)) {

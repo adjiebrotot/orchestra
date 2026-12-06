@@ -23,9 +23,7 @@ async function fetchPcm(url: string, onBytes: (bytes: number) => void): Promise<
 
 /**
  * Fetches and converts the presets of a request, and transfers the PCM buffers with no copy. The
- * Worker keeps no buffer: the synth keeps each bank for the session (design 6.3). The progress
- * replies count the files that are ready and the bytes that arrived. A failure gives a `failed`
- * reply.
+ * Worker keeps no buffer: the synth keeps each bank for the session (design 6.3).
  */
 async function decode(request: DecodeRequest): Promise<void> {
   let done = 0;
