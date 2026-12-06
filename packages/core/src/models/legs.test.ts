@@ -8,7 +8,6 @@ import type { PlayerModel } from './player.ts';
 import { boneIndex } from './rig.ts';
 import type { BoneName } from './rig.ts';
 
-/** One player of each species with the first instrument of its section, on its support. */
 const CAST: readonly { readonly label: string; readonly model: PlayerModel }[] = Object.keys(
   SECTION_SPECIES,
 )
@@ -20,13 +19,6 @@ const CAST: readonly { readonly label: string; readonly model: PlayerModel }[] =
     }),
   );
 
-/**
- * Gives the highest point of the mesh on some bones.
- *
- * @param mesh The mesh.
- * @param bones The bones.
- * @returns The height, in meters.
- */
 function topOf(mesh: MeshData, bones: readonly BoneName[]): number {
   const set = new Set(bones.map((bone) => boneIndex(bone)));
   let top = -Infinity;

@@ -51,7 +51,7 @@ import {
   stageCamera,
 } from './test-silhouettes.ts';
 
-/** The chamber test files, and the sextet, which keeps the conductor (design 4.2). */
+/** The chamber test files, plus the sextet which keeps the conductor (design 4.2). */
 const CHAMBER_FILES: readonly (readonly [name: string, file: SmfFile])[] = [
   ['piano solo', pianoSoloFile()],
   ['violin and piano', violinPianoDuoFile()],
@@ -60,16 +60,9 @@ const CHAMBER_FILES: readonly (readonly [name: string, file: SmfFile])[] = [
   ['string sextet', stringSextetFile()],
 ];
 
-/**
- * One model cache for all layouts of this file. A model of a kind of player is always the same, so
- * the tests build each kind once. A new cache for each layout takes most of the time of the file.
- */
+/** Shared across all layouts in this file because building a fresh cache per layout dominates runtime. */
 const MODELS = new ModelCache();
 
-/**
- * The layouts of the demos and of the choir test file with the three section sizes, of
- * `perf-60.mid` (9.5), and of the chamber test files (design 4.2).
- */
 const LAYOUTS: readonly { name: string; score: Score; layout: SceneLayout }[] = await (async () => {
   const sizes: readonly SectionSize[] = ['auto', 'one-per-part', 'full'];
   const inputs = [
@@ -87,22 +80,14 @@ const LAYOUTS: readonly { name: string; score: Score; layout: SceneLayout }[] = 
   return cases.map((c) => ({ ...c, layout: layoutScene(c.score, MODELS) }));
 })();
 
-/** The layouts with a conductor: all layouts except the chamber groups (design 4.2). */
 const ORCHESTRAS = LAYOUTS.filter((c) => c.layout.conductor);
 
-/** Gives the place of a player relative to the podium center: the radius and the angle. */
 function polar(layout: SceneLayout, place: PlayerPlace) {
   const dx = place.position[0] - layout.podium[0];
   const dz = place.position[2] - layout.podium[2];
   return { radius: Math.hypot(dx, dz), angle: Math.atan2(dx, -dz) };
 }
 
-/**
- * Groups the seats of the instrumental rows by their radius, with the angle of each seat. The
- * soloist (design 3.8), such as the pianist, and the singers are not in a row.
- *
- * @returns The angles of each row, from the front.
- */
 function rowsOf(layout: SceneLayout): Map<number, number[]> {
   const soloist = LAYOUTS.find((c) => c.layout === layout)?.score.soloist;
   const rows = new Map<number, number[]>();
@@ -117,12 +102,6 @@ function rowsOf(layout: SceneLayout): Map<number, number[]> {
   return new Map([...rows].toSorted((a, b) => a[0] - b[0]));
 }
 
-/**
- * Makes a test piano concerto: the strings and a piano of a program, 16 s.
- *
- * @param program The program of the piano.
- * @returns The file.
- */
 function pianoConcerto(program: number): SmfFile {
   const part = (channel: number, prog: number, key: number) =>
     track(
@@ -144,7 +123,6 @@ function pianoConcerto(program: number): SmfFile {
   };
 }
 
-/** Finds the layout of a case. */
 function layoutOf(name: string): SceneLayout {
   const found = LAYOUTS.find((c) => c.name === name);
   if (!found) {
@@ -153,7 +131,6 @@ function layoutOf(name: string): SceneLayout {
   return found.layout;
 }
 
-/** Gives the players of a section in a layout, from the cast instrument. */
 function playersWith(layout: SceneLayout, instrument: string): PlayerPlace[] {
   return layout.players.filter((p) => p.cast.instrument === instrument);
 }
@@ -172,7 +149,6 @@ describe('layoutScene', () => {
 
   it('takes the player models from the cache of the score (audit 2026-10-05, finding 8)', () => {
     const asked = new Set<string>();
-    /** A cache that records each kind of player that the layout asks for. */
     class RecordingCache extends ModelCache {
       override get(...args: Parameters<ModelCache['get']>) {
         const [species, instrument, kettles = 4] = args;
@@ -200,8 +176,6 @@ describe('layoutScene', () => {
   });
 
   it('keeps all chairs, players, instruments, stands, and risers apart (design 4.5)', () => {
-    // The footprints of two neighbor players do not touch, so a wide body gets more arc than the
-    // seat arc of 0.95 m.
     for (const { name, layout } of LAYOUTS) {
       const obstacles = layoutObstacles(layout, MODELS);
       const touching: string[] = [];
@@ -256,7 +230,6 @@ describe('layoutScene', () => {
   });
 
   it('lets the spread of a row keep 0.3 m from the corner cuts (design 4.5)', () => {
-    // A stage of 10 m with the podium center 1 m behind the front edge. A box of 0.2 m.
     const stage = { side: 10, front: 1 };
     const box = (x: number, z: number): PlacedBox => ({
       x,
@@ -271,13 +244,12 @@ describe('layoutScene', () => {
     expect(boxOnStage(box(0, 0.5), stage)).toBe(true);
     expect(boxOnStage(box(4.5, -4), stage)).toBe(true);
     expect(boxOnStage(box(0, 0.65), stage)).toBe(false);
-    // 0.3 m from the front edge and from the right edge, but in the cut of the front right corner.
+    // Inside the front-right corner cut even though 0.3 m from both side edges.
     expect(boxOnStage(box(4.5, 0.5), stage)).toBe(false);
     expect(boxOnStage(box(-4.5, -8.5), stage)).toBe(false);
   });
 
   it('keeps each footprint 0.3 m from the corner cuts of the stage (design 4.5)', () => {
-    // The stage outline of orchestra-latest.png has cut corners. A cut must not cut into a seat.
     const far: string[] = [];
     for (const { name, layout } of LAYOUTS) {
       for (const obstacle of layoutObstacles(layout, MODELS)) {
@@ -375,9 +347,6 @@ describe('layoutScene', () => {
   });
 
   it('moves the back desks behind the first desks of their seats (design 4.5)', () => {
-    // In the Beethoven 9 demo, the back desks of the cellos and the violas sit behind their first
-    // desks, as in the wedges of a professional orchestra. In the removed Beethoven 5 demo, the
-    // spread alone put the cello at 30°, behind the violas.
     const layout = layoutOf('beethoven-9.mid auto');
     const angle = (p: PlayerPlace): number => (polar(layout, p).angle * 180) / Math.PI;
     for (const instrument of ['cello', 'viola'] as const) {
@@ -429,10 +398,7 @@ describe('layoutScene', () => {
             })
             .map((p) => p.cast.instrument);
           expect(pair, name).toHaveLength(2);
-          // Two contrabasses with their shared stand need 2.17 m of arc before the spread, two
-          // cellos 1.67 m, and a contrabass beside the timpani (1.82 m wide) 1.84 m. The case
-          // and the bench of a keyboard lie along its row and need 2.9 m beside the harp. The
-          // spread keeps an arc that is already longer than 1.6 m.
+          // Wide pairs already exceed `maxArc` before the spread, and the spread keeps them.
           const wide = new Set(['contrabass', 'cello', 'timpani']);
           if (pair.every((instrument) => wide.has(instrument)) || pair.includes('piano')) {
             return;
@@ -474,8 +440,6 @@ describe('layoutScene', () => {
   });
 
   it('seats a keyboard of the orchestra at the left of the harp, along its row (audit 2, N1)', () => {
-    // The celesta of Boulanger and the harpsichord of Bach play color and continuo. At the front
-    // left, their cases cover the first violins.
     for (const name of ['boulanger-matin.mid auto', 'bach-bwv1048.mid auto']) {
       const layout = layoutOf(name);
       const [pianist, ...others] = playersWith(layout, 'piano');
@@ -490,11 +454,9 @@ describe('layoutScene', () => {
       expect(radius, name).toBeGreaterThan(
         Math.max(...strings.map((p) => polar(layout, p).radius)),
       );
-      // The pianist faces along the arc toward the middle: a quarter turn from the podium.
       const turn = pianist.facing - (Math.PI - angle);
       expect(Math.cos(turn), name).toBeCloseTo(0, 9);
       expect(Math.sin(turn), name).toBeCloseTo(1, 9);
-      // No player of its row sits to its left.
       const row = layout.players.filter(
         (p) => Math.abs(polar(layout, p).radius - radius) < 1e-6 && p !== pianist,
       );
@@ -505,14 +467,9 @@ describe('layoutScene', () => {
   });
 
   it('hides no first desk of the violins behind the soloist or a keyboard (audit 2, N1)', () => {
-    // A box beside the lines of sight passed the clearance test of the shots. The black case of
-    // the celesta covered 49% to 53% of the first violin of Boulanger in three wide views, and
-    // the K. 315 flute 17% of the second violin of the first desk in the default view. The case
-    // of a piano soloist stands in front of the first violins, as in a piano concerto.
+    // Checks non-piano soloists and orchestral keyboards; a concerto piano case sits in front of the violins.
     const found: string[] = [];
     for (const { name, score, layout } of LAYOUTS) {
-      // The first violin seat of the orchestra. The concertino has a solo violin and the
-      // violins of a string ensemble.
       const first = score.seats.findIndex((s, i) => s.section === 'violin' && i !== score.soloist);
       const front = layout.players.flatMap((p, i) =>
         (p.cast.instrument === 'piano') !== (p.cast.seatIndex === score.soloist) ? [i] : [],
@@ -520,11 +477,6 @@ describe('layoutScene', () => {
       const desk = layout.players.flatMap((p, i) =>
         p.cast.seatIndex === first && p.cast.player < 2 ? [i] : [],
       );
-      // The default view of the first screen, with each section size: the whole player, then
-      // its head, arms, and instrument. The three other wide views, with the section size of
-      // the app: the head, arms, and instrument. In the frontal view, the solo rabbit of the
-      // concertino hides 20% of the fox behind it, but 6% of its head, arms, and violin. With
-      // "One per part", the smaller rows put that fox right behind the soloist (42%).
       for (const [v, view] of WIDE_VIEWS.entries()) {
         if (v > 0 && !name.endsWith(' auto')) {
           continue;
@@ -778,17 +730,12 @@ describe('layoutScene', () => {
   });
 });
 
-/** The lowest and the highest x and z of the items of a layout. */
 interface Extent {
   readonly x: readonly [number, number];
   readonly z: readonly [number, number];
 }
 
 describe('the layout of a chamber group (design 4.2, 4.5)', () => {
-  /**
-   * The box around a group, in the stage axes: each footprint box plus 0.3 m, and each seat plus
-   * 0.5 m for the chair and 0.3 m (design 4.5, stage origin).
-   */
   const extent = (layout: SceneLayout): Extent => {
     const seats = layout.players.map((p): PlacedBox => ({
       x: p.position[0],

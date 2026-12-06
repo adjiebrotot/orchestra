@@ -22,7 +22,6 @@ import type { Vec3 } from './tuples.ts';
 import { placePoint } from './instruments/hold.ts';
 import { INSTRUMENT_SCALE, VIOLIN } from './instruments/strings.ts';
 
-/** Measures the extent of the vertices of one bone along a unit direction. */
 function extentAlong(
   positions: Float32Array,
   bones: Uint8Array,
@@ -219,13 +218,7 @@ describe('buildPlayer with each instrument', () => {
 });
 
 describe('the chair back', () => {
-  /**
-   * Finds how far the body reaches behind the front of the chair back, at sample points.
-   *
-   * @param mesh The mesh of the player.
-   * @param seatHeight The height of the seat of its chair, in meters.
-   * @returns The largest reach, in meters. It is negative when the body is clear of the back.
-   */
+  /** Returns the largest reach behind the chair back in meters, or negative when clear. */
   function backOverlap(mesh: MeshData, seatHeight: number): number {
     const skip = new Set(
       (['tail1', 'tail2', 'instrument', 'bow'] as const).map((bone) => boneIndex(bone)),

@@ -36,13 +36,8 @@ const skeleton = makeSkeleton(
   'chest',
 );
 
-/** The world rotation of each bone of the player in a pose of world rotations. */
 type WorldTurns = ReadonlyMap<BoneName, Quaternion>;
 
-/**
- * Makes the local rotations of a pose from the world rotations of some bones. Each other bone
- * keeps the rotation of its parent.
- */
 function localPose(world: WorldTurns): Float32Array {
   const rotations = new Float32Array(BONE_NAMES.length * 4);
   const worlds: Quaternion[] = [];
@@ -59,27 +54,22 @@ function localPose(world: WorldTurns): Float32Array {
   return rotations;
 }
 
-/** Poses the bones of the bear with the local rotations of the player. */
 function pose(rotations: Float32Array, eyeScale = 1) {
   return poseBodyBones(rig, skeleton, rotations, NO_OFFSETS, eyeScale, createBodyPose());
 }
 
-/** Gives the matrix of a body bone. */
 function matrixOf(out: ReturnType<typeof pose>, bone: BodyBone): Matrix4 {
   return new Matrix4().fromArray(out.matrices, BODY_BONES.indexOf(bone) * 16);
 }
 
-/** Gives the rotation of a body bone. */
 function turnOf(out: ReturnType<typeof pose>, bone: BodyBone): Quaternion {
   return new Quaternion().setFromRotationMatrix(matrixOf(out, bone));
 }
 
-/** Moves the bind head of a body bone with the matrix of a bone. */
 function moved(out: ReturnType<typeof pose>, bone: BodyBone, head: RequiredBodyBone): Vector3 {
   return new Vector3(...BODY_BEAR.heads[head]).applyMatrix4(matrixOf(out, bone));
 }
 
-/** A raised right arm of a conductor: the elbow down and out, the wrist up and forward. */
 function raisedArm(handTwist = 0): WorldTurns {
   const shoulder = new Vector3(...positions.upperArmR);
   const elbow = new Vector3(...positions.forearmR);
@@ -212,7 +202,6 @@ describe('raiseWeight (design 4.4)', () => {
     fade: [(10 * Math.PI) / 180, (20 * Math.PI) / 180],
   };
   const axis = new Vector3(0.3, 1, -0.2).normalize();
-  /** Gives the turn at an angle in degrees from the turn of the shape. */
   const away = (degrees: number): Quat => {
     const q = new Quaternion().setFromAxisAngle(axis, (degrees * Math.PI) / 180).multiply(turn);
     return [q.x, q.y, q.z, q.w];
@@ -241,8 +230,6 @@ describe('raiseWeight (design 4.4)', () => {
 });
 
 describe('poseBodyBones with the shape of a raised arm (design 4.4)', () => {
-  // The bear with a shape of the raised right arm of a conductor: the turn of its upper arm from
-  // the bind pose of the body in the pose of raisedArm().
   const raisedPose = pose(localPose(raisedArm()));
   const upper = turnOf(raisedPose, 'upper_arm_R');
   const raise: BodyRaise = {
@@ -348,8 +335,6 @@ describe('bodyRig for a seated body that also stands (design 4.4)', () => {
   };
 
   it('puts the soles on the floor when it stands, and the seated feet at most on the floor', () => {
-    // The seat of the rabbit is higher than its legs (`seat` of `ANIMALS`), so its seated feet hang
-    // above the floor, under the seat. No part goes into the floor.
     const seat = BODY_RABBIT.seatHeight ?? 0;
     expect(lowest(seated.mesh.positions)).toBeGreaterThan(-0.005);
     expect(lowest(seated.mesh.positions)).toBeLessThan(seat);
@@ -363,8 +348,7 @@ describe('bodyRig for a seated body that also stands (design 4.4)', () => {
       const hip = new Vector3(...standing.positions[`thigh${side}`]);
       const knee = new Vector3(...standing.positions[`shin${side}`]);
       const ankle = new Vector3(...standing.positions[`foot${side}`]);
-      // The thigh and the shin point down within 25° of the vertical, as the legs of the mesh: its
-      // shin slants 20° back from the knee to the ankle (tools/rig/mesh-rigs/rabbit.json at cbc8db5e4).
+      // The shin slants 20° back from the knee to the ankle (`tools/mesh-rigs/rabbit.json`).
       for (const [from, to] of [
         [hip, knee],
         [knee, ankle],
@@ -373,9 +357,6 @@ describe('bodyRig for a seated body that also stands (design 4.4)', () => {
         expect(down.y, side).toBeLessThan(-Math.cos((25 * Math.PI) / 180));
       }
     }
-    // The trunk keeps its form: the shoulders stand as high above the hip joints as on the seat.
-    // The seat of the rabbit is higher than its legs, so the seated shoulders can be higher than
-    // the standing shoulders.
     expect(standing.positions.upperArmL[1] - standing.positions.thighL[1]).toBeCloseTo(
       seated.positions.upperArmL[1] - seated.positions.thighL[1],
       6,
@@ -383,9 +364,7 @@ describe('bodyRig for a seated body that also stands (design 4.4)', () => {
   });
 
   it('turns no face of the legs over against the mean turn of its corners', () => {
-    // The fold test of the body and of `pnpm fold-probe`: the seated normal of a face turns by
-    // the mean of the turns of its corners. A face at the groin follows the thigh, the shin, and
-    // the hips, so the turn of one bone does not give its standing normal.
+    // Matches `pnpm fold-probe`: groin faces span multiple bones, so we use the mean corner turn.
     const turns = new Map(
       BODY_LEG_BONES.map((bone) => [
         BODY_BONES.indexOf(bone),
@@ -445,8 +424,6 @@ describe('bodyRig for a body with the shape of a raised arm (design 4.4)', () =>
   });
 
   it('stands with the leg shapes and with no part of the shape of the raised arm', () => {
-    // The trunk moves only by the lift of the standing body, so each vertex of the raised arm
-    // shape keeps its seated place plus the lift.
     const lift = new Vector3(...standing.body.headCenter).sub(
       new Vector3(...seated.body.headCenter),
     );

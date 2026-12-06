@@ -7,21 +7,13 @@ import type { BodyMesh } from './body-format.ts';
 import { bodyNormals } from './body-normals.ts';
 import { BODY_RABBIT } from './bodies/rabbit.ts';
 
-/**
- * Makes two triangles that share the edge from (0, 0, 0) to (1, 0, 0): one on the floor, facing
- * up, and one that turns up from the far side of the edge by a fold angle.
- *
- * @param fold The angle between the normals of the two faces, in degrees.
- * @param finishes The finish of each face.
- * @returns The mesh.
- */
+/** Two triangles sharing an edge with `fold` degrees between their face normals. */
 function hinge(
   fold: number,
   finishes: readonly [Finish, Finish] = ['matte', 'matte'],
 ): Pick<BodyMesh, 'positions' | 'corners' | 'finishes'> {
   const turn = (fold * Math.PI) / 180;
   return {
-    // The vertices: the two ends of the edge, a point on the floor, and a point of the fold.
     positions: Float32Array.from([
       0,
       0,
@@ -41,24 +33,11 @@ function hinge(
   };
 }
 
-/**
- * Gives the normal of a corner.
- *
- * @param normals The normals of the corners.
- * @param c The corner.
- * @returns The normal.
- */
 function normalOf(normals: Float32Array, c: number): [number, number, number] {
   return [normals[c * 3] ?? 0, normals[c * 3 + 1] ?? 0, normals[c * 3 + 2] ?? 0];
 }
 
-/**
- * Gives the angle between two unit vectors, in degrees.
- *
- * @param a The first vector.
- * @param b The second vector.
- * @returns The angle.
- */
+/** In degrees. */
 function angle(a: readonly number[], b: readonly number[]): number {
   const dot = (a[0] ?? 0) * (b[0] ?? 0) + (a[1] ?? 0) * (b[1] ?? 0) + (a[2] ?? 0) * (b[2] ?? 0);
   return (Math.acos(Math.min(1, Math.max(-1, dot))) * 180) / Math.PI;

@@ -9,16 +9,9 @@ import { buildSceneProps } from './props.ts';
 import { shadeMesh } from './shading.ts';
 import { perf60File } from './test-perf-60.ts';
 
-/**
- * The most time of the shading of the models of `perf-60.mid`, as a multiple of the time of the
- * reference work of {@link timeRatio}: 2 times the ratio of 17.5 on the development Mac (about
- * 45 ms, with the crease normals and the baked occlusion). Thus a change that is 3
- * times slower fails, and a loaded or a slower machine passes, because its reference work is
- * slower too.
- */
+/** Twice the baseline ratio of 17.5 (about 45 ms on the development Mac) for `perf-60.mid` shading. */
 const LIMIT = 35;
 
-/** The rounds of the measurement. */
 const ROUNDS = 7;
 
 describe('the time of the shading (design 4.5, 9.7)', () => {

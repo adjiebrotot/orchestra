@@ -30,12 +30,10 @@ interface Bounds {
   max: [number, number, number];
 }
 
-/** Compares the color of a vertex with a color, at the 32-bit precision of the mesh data. */
 function sameColor(mesh: MeshData, vertex: number, color: Rgb): boolean {
   return color.every((c, i) => mesh.colors[vertex * 3 + i] === Math.fround(c));
 }
 
-/** Finds the bounds of the vertices of the given colors. */
 function boundsOf(mesh: MeshData, ...colors: Rgb[]): Bounds {
   const min: [number, number, number] = [Infinity, Infinity, Infinity];
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
@@ -52,10 +50,6 @@ function boundsOf(mesh: MeshData, ...colors: Rgb[]): Bounds {
   return { min, max };
 }
 
-/**
- * Finds the largest `|x - x0| + |z - z0|` of the vertices of the given colors: the reach toward
- * the corner cuts of an outline around (x0, z0).
- */
 function diagonalReach(
   mesh: MeshData,
   center: readonly [number, number],
@@ -72,12 +66,6 @@ function diagonalReach(
   return reach;
 }
 
-/**
- * Gives the area of the planks inside the lip: the inner octagon of the stage outline.
- *
- * @param side The stage side.
- * @returns The area, in square meters.
- */
 function plankArea(side: number): number {
   const [corner] = stageOutline(side, STAGE_LIP.width);
   const half = side / 2 - STAGE_LIP.width;
@@ -85,7 +73,6 @@ function plankArea(side: number): number {
   return 4 * half * half - 2 * cut * cut;
 }
 
-/** Sums the area of the up-facing triangles at y = 0 inside the stage square. */
 function topArea(mesh: MeshData, side: number): number {
   const corners = [...mesh.positions];
   let area = 0;
@@ -103,7 +90,6 @@ function topArea(mesh: MeshData, side: number): number {
   return area;
 }
 
-/** Gives the podium center of a layout with no piano: 1.0 m behind the front edge (design 4.5). */
 function frontPodium(side: number): Vec3 {
   return [0, 0, side / 2 - 1.0];
 }
@@ -134,7 +120,6 @@ describe('plankColor', () => {
   });
 });
 
-/** An up-facing triangle at y = 0: its x and z ranges, and its first vertex. */
 interface TopTriangle {
   minX: number;
   maxX: number;
@@ -143,7 +128,6 @@ interface TopTriangle {
   vertex: number;
 }
 
-/** Lists the up-facing triangles at y = 0. */
 function topTriangles(mesh: MeshData): TopTriangle[] {
   const corners = [...mesh.positions];
   const list: TopTriangle[] = [];

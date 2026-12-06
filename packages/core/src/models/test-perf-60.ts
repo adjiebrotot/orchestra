@@ -1,11 +1,7 @@
 import { chord, port, programChange, track } from '../midi/smf.ts';
 import type { SmfFile } from '../midi/smf.ts';
 
-/**
- * The seats of `perf-60.mid` (design 9.5): the program, or -1 for the rhythm channel, and the
- * keys of one chord. Each chord has as many notes as the seat has players with the section size
- * "One per part": 60 players in all.
- */
+/** Program (-1 for rhythm) and chord keys for the 60-player `perf-60.mid` benchmark (design 9.5). */
 const PERF_60_SEATS: readonly (readonly [program: number, keys: readonly number[]])[] = [
   [40, [67, 69, 71, 72, 74, 76]],
   [40, [60, 62, 64, 65, 67, 69]],
@@ -27,16 +23,7 @@ const PERF_60_SEATS: readonly (readonly [program: number, keys: readonly number[
   [52, [55, 59, 62, 64, 67, 71, 74]],
 ];
 
-/**
- * Builds the seats of `perf-60.mid` as a test file: one track for each seat. Each second of the
- * file starts one chord on each seat, and each chord sounds for half a second, at the default
- * tempo of 120 BPM. Port 0 holds 15 melodic channels and the rhythm channel. Port 1 holds the
- * last two seats. The tests use two chords, and `tools/site/src/write-perf-60.ts` writes 60 chords: 60 s
- * of notes (design 9.5).
- *
- * @param chords The number of chords of each seat.
- * @returns The test file.
- */
+/** Builds `perf-60.mid` across ports 0 and 1, one chord per second (`tools/site/src/write-perf-60.ts`, design 9.5). */
 export function perf60File(chords = 2): SmfFile {
   const ticks = Array.from({ length: chords }, (_, i) => i * 960);
   let next = 0;

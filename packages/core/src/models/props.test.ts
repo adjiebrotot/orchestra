@@ -20,7 +20,6 @@ import { SCENE_COLORS } from './colors.ts';
 import type { PlayerPlace, SceneLayout } from './layout.ts';
 import { SPECIES } from './species.ts';
 
-/** The seat height of the chairs of the tests, in meters. */
 const SEAT = 0.35;
 
 function heights(mesh: MeshData): number[] {
@@ -76,13 +75,6 @@ describe('buildMusicStand', () => {
   });
 });
 
-/**
- * Gives the heights of the vertices of one color.
- *
- * @param mesh The mesh.
- * @param color The linear color.
- * @returns The heights.
- */
 function heightsOf(mesh: MeshData, color: readonly number[]): number[] {
   const ys: number[] = [];
   for (let v = 0; v < mesh.positions.length / 3; v++) {
@@ -192,7 +184,6 @@ describe('buildRisers', () => {
 });
 
 describe('buildSceneProps', () => {
-  /** Makes the place of a player for a test layout. */
   function player(
     position: Vec3,
     facing: number,

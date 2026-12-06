@@ -7,12 +7,10 @@ import { buildPlayer } from './player.ts';
 import { boneIndex } from './rig.ts';
 import { shadeMesh, weldCorners } from './shading.ts';
 
-/** Reads the normal of one corner. */
 function normalAt(normals: Float32Array, corner: number): [number, number, number] {
   return [normals[corner * 3] ?? 0, normals[corner * 3 + 1] ?? 0, normals[corner * 3 + 2] ?? 0];
 }
 
-/** Gives the corners of a mesh whose position is near a point. */
 function cornersAt(mesh: MeshData, point: readonly [number, number, number]): number[] {
   const found: number[] = [];
   for (let c = 0; c < mesh.bones.length; c++) {
@@ -28,24 +26,13 @@ function cornersAt(mesh: MeshData, point: readonly [number, number, number]): nu
   return found;
 }
 
-/**
- * A corner on the top rim of `cylinder(1, 1, 1, 16)`. The lathe turns its rings by half a side,
- * so its corners are at 11.25° plus a multiple of 22.5° from +z toward +x.
- */
+/** A corner on the top rim of `cylinder(1, 1, 1, 16)`, offset by half a side from +z. */
 const RIM = [Math.sin(Math.PI / 16), 1, Math.cos(Math.PI / 16)] as const;
 
-/** Splits the faces of the cylinder at the corner {@link RIM}. */
 function atSeam([x, , z]: readonly [number, number, number]): boolean {
   return Math.atan2(x, z) < Math.PI / 16;
 }
 
-/**
- * Splits the triangles of a corner list by the place of their centroids.
- *
- * @param corners The corner list, 9 numbers for each triangle.
- * @param match The test of a centroid.
- * @returns The matching triangles, then the other triangles.
- */
 function splitByCentroid(
   corners: readonly number[],
   match: (centroid: [number, number, number]) => boolean,
@@ -160,7 +147,6 @@ describe('shadeMesh normals', () => {
   });
 });
 
-/** A floor of 0.02 m quads from x = -0.3 to 0.3, with its vertices on the y = 0 plane. */
 function floorCorners(): number[] {
   const out: number[] = [];
   for (let i = 0; i < 30; i++) {
@@ -170,17 +156,8 @@ function floorCorners(): number[] {
   return out;
 }
 
-/** The parents of the bones of a player. */
 const PARENTS = buildPlayer('rabbit', 'violin').skeleton.parents;
 
-/**
- * Builds a floor on one bone with a wall on another bone, and gives the light of the floor
- * vertex next to the wall and of the floor vertex at the far end.
- *
- * @param floorBone The bone of the floor.
- * @param wallBone The bone of the wall.
- * @param wallSkin The skin of each corner of the wall. Default: the wall is rigid on `wallBone`.
- */
 function floorLight(floorBone: number, wallBone: number, wallSkin?: CornerSkin) {
   const builder = new MeshBuilder();
   builder.add(floorCorners(), { color: [1, 1, 1], bone: floorBone });

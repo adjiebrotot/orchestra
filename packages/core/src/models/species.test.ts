@@ -11,15 +11,8 @@ import { bodyRigOf } from './body.ts';
 import { builtBody } from './test-body.ts';
 import type { BuiltBody } from './test-body.ts';
 
-/** The seat height of the bodies of these tests, in meters. */
 const SEAT = 0.35;
 
-/**
- * Builds the body of a species on a seat of {@link SEAT}.
- *
- * @param params The species parameters.
- * @returns The mesh and the bones.
- */
 function build(params: SpeciesParams): BuiltBody {
   return builtBody(params, seated(SEAT));
 }
@@ -34,13 +27,10 @@ describe('buildBiped for each species', () => {
     const species: SpeciesParams = SPECIES[id];
     const { mesh, body } = build(species);
     const { headHeight: h } = species;
-    // A body keeps the mesh, the skin, and the colors of its GLB file (design 4.4).
     const bodyRig = species.body ? bodyRigOf(species.body, false) : null;
 
     describe(id, () => {
       it('stays within its body budget (design 4.5)', () => {
-        // A body keeps the faces of its GLB file. The first download and the frame time
-        // stay the limits (design 4.5).
         expect(mesh.positions.length / 9).toBeLessThanOrEqual(
           bodyRig ? bodyBudget(species.body).triangles : 2600,
         );

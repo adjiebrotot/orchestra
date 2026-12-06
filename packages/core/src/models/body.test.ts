@@ -15,20 +15,8 @@ import { bodyNormals } from './body-normals.ts';
 import { NO_OFFSETS, createBodyPose, poseBodyBones } from './body-rig.ts';
 import type { BodyRig } from './body-rig.ts';
 
-/** The eye bones of the player. */
 const EYE_BONES: ReadonlySet<number> = new Set([boneIndex('eyeL'), boneIndex('eyeR')]);
 
-/**
- * Gives the place of a corner of the render mesh of a body in the bind pose of the player,
- * with the skin of the GPU and a blink.
- *
- * @param rig The body rig.
- * @param body The bones of the body (`buildBody()`).
- * @param render The render mesh.
- * @param c The corner.
- * @param eyeScale The scale of the eyes on y: 1 is open.
- * @returns The place.
- */
 function blinked(
   rig: BodyRig,
   body: BodyBones,
@@ -157,14 +145,6 @@ describe('buildBody with another palette (design 4.4, 4.5)', () => {
   const tan = build('tan');
   const matte = FINISH_ORDER.indexOf('matte');
 
-  /**
-   * Gives the mean color of the faces of a mesh whose red color is near a color: the faces of one
-   * class of the colors of the red fox.
-   *
-   * @param mesh The mesh.
-   * @param near The linear color of the class.
-   * @returns The mean linear color.
-   */
   const meanNear = (mesh: MeshData, near: readonly number[]): number[] => {
     const sum = [0, 0, 0];
     let count = 0;
