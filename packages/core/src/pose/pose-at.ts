@@ -607,9 +607,8 @@ const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
 /**
  * The nod of the neck and the head down into a full accent ({@link ACCENT_LEANS}) of each
  * instrument that answers an accent with the head only, with the trunk still. Reason: a lean of
- * the spine (1.5°: folds p95 43 against 40) or of the chest only (1.5°: 41 against 40) folded the
- * bow arm of the bassist past the base, and the arms hang from the chest, so a nod leaves them as
- * they are.
+ * the spine or of the chest only (1.5° each) folded the bow arm of the bassist past the base, and
+ * the arms hang from the chest, so a nod leaves them as they are.
  */
 const ACCENT_NODS: Partial<Readonly<Record<InstrumentId, number>>> = {
   contrabass: ACCENT_LEAN,
@@ -643,9 +642,9 @@ function bodyScale(player: PlayerPlan): number {
 /**
  * The instruments whose players keep the base angles of the breath and the sway (design 5.1). A
  * floor instrument does not lean with the body, and a larger sway put the right upper arm of the
- * harpist 0.1 cm deeper into the neck of the harp, in 4% of the samples of the play. These players
- * also take no seeded slouch: with it, the upper arm of the harpist went into the neck of the harp
- * in the lift and in the rest.
+ * harpist deeper into the neck of the harp in a part of the play. These players also take no
+ * seeded slouch: with it, the upper arm of the harpist went into the neck of the harp in the lift
+ * and in the rest.
  */
 const BASE_BODY_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set<InstrumentId>([
   'cello',
