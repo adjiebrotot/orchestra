@@ -741,19 +741,7 @@ function addDeckLanterns(list: IslandFaces, plan: IslandPlan): void {
   }
 }
 
-export function setSunnyIslandFrame(island: Group, timeSec: number): void {
+/** Sets the palm shadow sway time on the island deck (design 4.5). */
+export function setSunnyIslandTime(timeSec: number): void {
   DECK_SHADOW.uIslandTime.value = timeSec;
-  for (const child of island.children) {
-    if (!(child instanceof Mesh)) {
-      continue;
-    }
-    const material = child.material;
-    if (!(material instanceof ShaderMaterial)) {
-      continue;
-    }
-    const uniforms = material.uniforms;
-    if (uniforms['uTime']) {
-      uniforms['uTime'].value = timeSec;
-    }
-  }
 }

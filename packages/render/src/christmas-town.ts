@@ -2090,26 +2090,6 @@ function lanternGlows(posts: readonly Lantern[]): Bulb[] {
   }));
 }
 
-/** `pixels` is the height of the drawing buffer, and `timeSec` is the effect time, in seconds. */
-export function setChristmasTownFrame(town: Group, pixels: number, timeSec: number): void {
-  for (const child of town.children) {
-    if (!(child instanceof Mesh || child instanceof Points)) {
-      continue;
-    }
-    const material = child.material;
-    if (!(material instanceof ShaderMaterial)) {
-      continue;
-    }
-    const uniforms = material.uniforms;
-    if (uniforms['uTime']) {
-      uniforms['uTime'].value = timeSec;
-    }
-    if (uniforms['uPixels']) {
-      uniforms['uPixels'].value = pixels;
-    }
-  }
-}
-
 export function setChristmasTownTier(town: Group, tier: QualityTier): void {
   for (const child of town.children) {
     if (child instanceof Points && child.name === 'snowfall') {

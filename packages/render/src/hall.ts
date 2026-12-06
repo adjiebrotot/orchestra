@@ -3,7 +3,6 @@ import {
   BufferGeometry,
   Group,
   Mesh,
-  Points,
   ShaderMaterial,
   Vector2,
   Vector3,
@@ -543,22 +542,6 @@ function shellMaterial(
   material.allowOverride = false;
   material.alphaToCoverage = true;
   return material;
-}
-
-/** Sets the drawing buffer height `pixels` for the size of the lamp glows (design 4.5, hall). */
-export function setHallCamera(hall: Group, pixels: number): void {
-  for (const child of hall.children) {
-    if (
-      (child instanceof Mesh || child instanceof Points) &&
-      child.material instanceof ShaderMaterial
-    ) {
-      const uniforms = child.material.uniforms;
-      const height = uniforms['uPixels'];
-      if (height) {
-        height.value = pixels;
-      }
-    }
-  }
 }
 
 function hallGeometry(mesh: HallMesh, bays: Float32Array): BufferGeometry {

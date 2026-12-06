@@ -1,4 +1,5 @@
-import { MathUtils } from 'three';
+import { MathUtils, Mesh, Points, ShaderMaterial } from 'three';
+import type { Group } from 'three';
 
 import { rowLamps } from '@pawchestra/core/models/beam.ts';
 import type { LampSet } from '@pawchestra/core/models/beam.ts';
@@ -272,6 +273,27 @@ export function lampsOf(scene: SceneId, stageSide: number): LampSet {
 /** `stageSide` is in meters (design 5.6). Returns `null` for a venue with no walls. */
 export function cameraRoomOf(scene: SceneId, stageSide: number): ShotRoom | null {
   return scene === 'hall' ? hallCameraRoom(stageSide) : null;
+}
+
+/**
+ * Sets `uTime` and `uPixels` on each shader material of a venue group, when it has them. `pixels`
+ * is the drawing buffer height in pixels, and `timeSec` is the effect time in seconds.
+ */
+export function setVenueFrame(venue: Group, pixels: number, timeSec: number): void {
+  for (const child of venue.children) {
+    if (
+      (child instanceof Mesh || child instanceof Points) &&
+      child.material instanceof ShaderMaterial
+    ) {
+      const uniforms = child.material.uniforms;
+      if (uniforms['uTime']) {
+        uniforms['uTime'].value = timeSec;
+      }
+      if (uniforms['uPixels']) {
+        uniforms['uPixels'].value = pixels;
+      }
+    }
+  }
 }
 
 /**

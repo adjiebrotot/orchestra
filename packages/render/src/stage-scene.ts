@@ -63,12 +63,12 @@ import {
 } from '@pawchestra/core/lens/focus.ts';
 import type { Focus, FocusSpot, FocusView } from '@pawchestra/core/lens/focus.ts';
 import { createMaterials } from './geometry.ts';
-import { createHallSteps, hallShell, setHallCamera } from './hall.ts';
+import { createHallSteps, hallShell } from './hall.ts';
 import { hallStage } from './hall-stage.ts';
 import { updateSeeThrough } from './see-through.ts';
 import type * as TownModule from './christmas-town.ts';
 import type * as IslandModule from './island.ts';
-import { DEFAULT_SCENE, cameraRoomOf, lampsOf, venueLookOf } from './venue.ts';
+import { DEFAULT_SCENE, cameraRoomOf, lampsOf, setVenueFrame, venueLookOf } from './venue.ts';
 import type { SceneId, VenueLook } from './venue.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
 import { setBodyMapScale } from './body-texture.ts';
@@ -946,12 +946,9 @@ export class StageScene {
     if (spots) {
       updateSeeThrough(hall, camera.toArray(seeCamera), spots, performance.now() / 1000);
     }
-    if (venue === 'christmas-town') {
-      this.#town?.setChristmasTownFrame(hall, pixels, timeSec);
-    } else if (venue === 'sunny-island') {
-      this.#island?.setSunnyIslandFrame(hall, timeSec);
-    } else {
-      setHallCamera(hall, pixels);
+    setVenueFrame(hall, pixels, timeSec);
+    if (venue === 'sunny-island') {
+      this.#island?.setSunnyIslandTime(timeSec);
     }
   }
 

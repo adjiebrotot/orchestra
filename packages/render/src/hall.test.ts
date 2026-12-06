@@ -3,15 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { AdditiveBlending, Mesh, Points, ShaderMaterial } from 'three';
 
-import {
-  HALL,
-  HALL_FLOOR,
-  buildHall,
-  createHall,
-  hallBay,
-  hallUnit,
-  setHallCamera,
-} from './hall.ts';
+import { HALL, HALL_FLOOR, buildHall, createHall, hallBay, hallUnit } from './hall.ts';
+import { setVenueFrame } from './venue.ts';
 import { HALL_KIND } from './hall-shader.ts';
 import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
 import { rimLightPlace } from '@pawchestra/core/models/beam.ts';
@@ -120,7 +113,7 @@ describe('buildHall (design 4.5, hall)', () => {
 
   it('gives the glows the size of the drawing buffer', () => {
     const group = createHall(side);
-    setHallCamera(group, 1800);
+    setVenueFrame(group, 1800, 0);
     const glows = group.children.find((child) => child instanceof Points);
     if (!(glows instanceof Points) || !(glows.material instanceof ShaderMaterial)) {
       throw new Error('The hall has no lamp glows.');
