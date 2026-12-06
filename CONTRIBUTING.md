@@ -126,7 +126,8 @@ MIDI file ──> midi/ ──> score/ ──> Score ──┬──> worklet, S
 - **Frame time.** Run `pnpm frame` only for a change whose goal is speed, or on request, and give
   its table in the pull request. CI has no GPU, so this check is local (design 9.7).
 - **Licenses.** Before you add a MIDI file, a SoundFont, or a dependency, check the rules of
-  design 8.1 and 7.3. Add each new dependency to the third-party license file.
+  design 8.1 and 7.3. Add each new dependency to `BUNDLED_PACKAGES` or `SERVER_PACKAGES` of
+  `tools/site/src/licenses.ts`.
 
 ## Tests
 

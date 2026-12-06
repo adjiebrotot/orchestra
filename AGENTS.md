@@ -46,7 +46,8 @@ This file holds the rules of each round, and the modules in `docs/agents/` hold 
   the size by more than 5 KB states the reason in its commit message. Raise the limit only with
   the approval of the user.
 - **Licenses.** Before you add a MIDI file, a score, a SoundFont, or a dependency, check design 8.1
-  and 7.3. Add each new dependency to the third-party license file.
+  and 7.3. Add each new dependency to `BUNDLED_PACKAGES` or `SERVER_PACKAGES` of
+  `tools/site/src/licenses.ts`, which writes the third-party license file.
 - **Privacy.** Send no email address or name of the user to an outside service, in a header, a
   User-Agent, a URL, or a payload. When an API asks for contact data, send a neutral value such as
   `pawchestra-build/1.0`.
