@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { patchedDemos } from '../test-demos.ts';
 import { buildScore } from '../score/score.ts';
 import { demoHash, demoRowLabel, fileFromHash } from './demos.ts';
-import { DEFAULT_DEMO, DEMOS, DEMO_IDS, demoUrl, isDemoId } from '../contract/demos.ts';
+import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '../contract/demos.ts';
+import { demoUrl, isDemoId } from './demos.ts';
 import { wholeSeconds } from './time-text.ts';
 
 describe('fileFromHash (design 2.2)', () => {

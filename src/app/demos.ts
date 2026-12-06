@@ -1,8 +1,11 @@
 import { DEFAULT_SCENE, isSceneId } from '../scene/venue.ts';
 import type { SceneId } from '../scene/venue.ts';
-import { DEFAULT_DEMO, DEMOS, PERF_60, isDemoId } from '../contract/demos.ts';
+import { DEFAULT_DEMO, DEMOS, DEMO_IDS, PERF_60 } from '../contract/demos.ts';
 import type { DemoId, StageFile } from '../contract/demos.ts';
 import { spokenTime } from './time-text.ts';
+
+/** The demo of the featured card of the page "Discover" (design 2.3). */
+export const FEATURED_DEMO: DemoId = 'boulanger-matin';
 
 /**
  * Gives the `aria-label` of the row of a demo in the demo list (design 2.8): the title, the
@@ -16,6 +19,27 @@ import { spokenTime } from './time-text.ts';
 export function demoRowLabel(id: DemoId): string {
   const demo = DEMOS[id];
   return `${demo.title}, ${demo.composer}, ${spokenTime(demo.lengthSec)}`;
+}
+
+/**
+ * Finds if a text is the hash id of a demo.
+ *
+ * @param value The text.
+ * @returns True for one of {@link DEMO_IDS}.
+ */
+export function isDemoId(value: string): value is DemoId {
+  return DEMO_IDS.some((id) => id === value);
+}
+
+/**
+ * Gives the URL of the file of a demo in the site (design 8.3).
+ *
+ * @param id The demo.
+ * @param base The base URL of the site, with a slash at the end.
+ * @returns The URL of `demos/<id>.mid`.
+ */
+export function demoUrl(id: DemoId, base: string): string {
+  return `${base}demos/${id}.mid`;
 }
 
 /**

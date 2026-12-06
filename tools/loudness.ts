@@ -52,7 +52,8 @@ import { chromium } from '@playwright/test';
 import type { Browser } from '@playwright/test';
 import { audioToWav } from 'spessasynth_core';
 
-import { DEMO_IDS, isDemoId } from '../src/contract/demos.ts';
+import { DEMO_IDS } from '../src/contract/demos.ts';
+import { isDemoId } from '../src/app/demos.ts';
 import type { DemoId } from '../src/contract/demos.ts';
 import { DEFAULT_MIX, isMixName } from '../src/app/mix-query.ts';
 import { TARGET_LOUDNESS, pieceGainDb } from '../src/audio/demo-loudness.ts';

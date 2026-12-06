@@ -32,9 +32,6 @@ export type DemoId = (typeof DEMO_IDS)[number];
  */
 export const DEFAULT_DEMO: DemoId = DEMO_IDS[0];
 
-/** The demo of the featured card of the page "Discover" (design 2.3). */
-export const FEATURED_DEMO: DemoId = 'boulanger-matin';
-
 /** A link of the credits dialog (design 2.8). */
 export interface CreditLink {
   /** The text of the link. */
@@ -181,27 +178,6 @@ export const DEMOS = {
     lengthSec: 148,
   },
 } as const satisfies Readonly<Record<DemoId, DemoInfo>>;
-
-/**
- * Finds if a text is the hash id of a demo.
- *
- * @param value The text.
- * @returns True for one of {@link DEMO_IDS}.
- */
-export function isDemoId(value: string): value is DemoId {
-  return DEMO_IDS.some((id) => id === value);
-}
-
-/**
- * Gives the URL of the file of a demo in the site (design 8.3).
- *
- * @param id The demo.
- * @param base The base URL of the site, with a slash at the end.
- * @returns The URL of `demos/<id>.mid`.
- */
-export function demoUrl(id: DemoId, base: string): string {
-  return `${base}demos/${id}.mid`;
-}
 
 /**
  * The id of `perf-60.mid`, the file of the frame target (design 9.5, 9.7). Only the dev server
