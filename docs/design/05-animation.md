@@ -439,16 +439,12 @@ The rest of each family follows these rules:
 - **Loudness.** The size of a gesture comes from the velocity, CC 7, and CC 11 at the note start
   (`pose/loudness.ts`), from `Score.synthEvents`, so the sound and the gestures use the same
   events. The players take the loudness stretched to the dynamics of the score
-  (`stretchLoudness()`): the percentile `LOUDNESS_RANGE.low` of the notes becomes 0, and the
-  percentile `high` becomes 1. A gesture is `0.6 + 0.6 × loudness` times the seeded amplitude
-  (`gestureSize()`), so its largest size stays 1.2. Reason: the raw loudness of most demos stays
-  between about 0.2 and 0.7, so the dynamics changed a gesture by less than the seeded amplitude
-  of a player. A score with nearly one loudness (`LOUDNESS_RANGE.minSpread`) keeps the raw values.
-  The sounding point of the first bowed note starts from at least `BOW_MOTION.firstLoudness`, also
-  in the wait before the note. Reason: a soft first note has a stretched loudness near 0, and
-  its sounding point folded the right arm of the violist more in the count-in and the lift.
-  The conductor takes the raw loudness, because it measures its levels against the loud beats of
-  the song (5.4).
+  (`stretchLoudness()`, `LOUDNESS_RANGE`), because the raw loudness of most demos changes a
+  gesture by less than the seeded amplitude of a player. A gesture is a fixed share plus a share
+  of the loudness, times the seeded amplitude (`gestureSize()`). A score with nearly one loudness
+  (`LOUDNESS_RANGE.minSpread`) keeps the raw values. The sounding point of the first bowed note
+  starts from at least `BOW_MOTION.firstLoudness`, also in the wait before the note. The conductor
+  takes the raw loudness, because it measures its levels against the loud beats of the song (5.4).
 - **Chords.** Notes of a player that start within `CHORD_SEC` form one stroke, strike, or chord
   (3.8).
 - **Units.** A hold value that follows the body is in head heights `H` (4.3): a palm offset, a
@@ -458,97 +454,67 @@ The rest of each family follows these rules:
   measured girth (`girthFit`) are in meters. The rig of a hold gives each value in meters for the
   pose. Reason: a body size change then keeps the hold with no edit.
 - **Arms in the body.** A turn of the elbow about the line from the shoulder joint to the wrist
-  (a swivel) keeps the paw on its target, but it cannot clear an arm that the cast matrix puts
-  into the body. Reason: at the deepest moment, the arm is straight because the paw target of
-  the lift or the lowering is out of reach, or the clip is at the root of the upper arm. Both
-  points lie on the line of the swivel, so it does not move them. A shared hold lifts the
-  shoulder bones of a round body, and keeps a free paw bent in the moves ("Free round arms in a
-  shared hold", "Bent arms in the moves"). A clip at the root of the upper arm of a bent arm comes
-  from the arm root of the mesh, so the rig fixes it. A larger elbow turn or shoulder turn clears
-  only a small part of the depth, and it moves the grip line of the arm gate past its limit.
-- **Free round arms.** A rebuilt arm that the mesh joined to the trunk (the panda, the pig, the dog,
-  the beaver, the badger) is a round tube with its full inner half width. With the
-  bone pose of a thinner arm, the inner side of the upper arm goes into the trunk. So the hold of such a body keeps the elbows away from the sides, as a brass player
-  does (winds 1.8). A violinist keeps the left elbow under the instrument and the bow arm free of
-  the body (strings 1.8, 2.3), and a cellist starts a stroke open at the shoulder (strings 2.2). At
-  rest, the arms of such a body hang out until they clear the body (`restArms`). Each elbow turns
-  out about the line from the shoulder joint to the grip, and the shoulder turns
-  forward when the arm reaches forward. A grip nearer to the shoulder bends the elbow, so each
-  degree of the turn moves the upper arm further from the trunk. When the forearm and not the upper
-  arm lies on the trunk, a nearer grip pushes the forearm in. A grip away from the shoulder frees
-  the forearm, but moves the paw off its keys, so the pig keeps the left grip of the play at
-  rest. The right hoof of the pig lies in the bell of the horn near its axis,
-  and points more along the bell than the line from its shoulder (`aimAcross` below 0), with its
-  back to the axis (`faceTube`). Reason: the hoof is long and thick, so off the axis it went
-  through the wall of the bell, and with the palm to the axis it twisted 166° on its forearm. The grip turn of the arm gate counts from the posed forearm, so the turn
-  of the elbow adds to it (`ACCEPTED_GRIPS`). A large forward turn of the shoulder folds the
-  shoulder. Reason: on a bent arm, the swivel moves the arm root off the trunk, and each paw keeps
-  its grip.
+  (a swivel) keeps the paw on its target, but it cannot clear an arm that is straight or a clip at
+  the root of the upper arm, because both points lie on the line of the swivel. A shared hold lifts
+  the shoulder bones of a round body, and keeps a free paw bent in the moves ("Lifted shoulders in
+  a shared hold", "Bent arms in the moves"). A clip at the root of the upper arm of a bent arm comes
+  from the arm root of the mesh, so the rig fixes it.
+- **Free round arms.** A round arm with its full inner half width goes into the trunk with the
+  bone pose of a thinner arm. So the hold of such a body (the panda, the pig, the dog, the beaver,
+  the badger) keeps the elbows away from the sides, as a brass player does (winds 1.8). A violinist
+  keeps the left elbow under the instrument and the bow arm free of the body (strings 1.8, 2.3), and
+  a cellist starts a stroke open at the shoulder (strings 2.2). At rest, the arms of such a body
+  hang out until they clear the body (`restArms`). Each elbow turns out about the line from the
+  shoulder joint to the grip, and the shoulder turns forward when the arm reaches forward. A large
+  forward turn of the shoulder folds the shoulder. The grip turn of the arm gate counts from the
+  posed forearm, so the turn of the elbow adds to it (`ACCEPTED_GRIPS`). The right hoof of the pig
+  lies in the bell of the horn near its axis, with its back to the axis (`aimAcross`, `faceTube`),
+  so that the long hoof stays out of the wall of the bell.
 - **Free round arms in a shared hold.** An own hold sets the elbows for its body. A shared hold
   (the flute, the clarinet, the trumpet, the violin, the cello) takes the rule from the body
   (`roundArms`): the out swing that an arm needs is the smallest swing of the hanging upper arm
   out to the side at which the upper arm and the elbow clear the trunk of the bind pose
   (`armOut()`). The hold keeps the swing of its accepted player (`ROUND_ARMS_FIT`), and a body that
   needs more turns each elbow of the play, the moves, and the rest out by `TURN_PER_SWING` times
-  the difference (`elbowOutTurn()`), toward the side around the forward axis (`turnPoleOut()`). A
-  thin body keeps the elbows of the hold. The paws keep their grips: in the 2x crops of the dog
-  and the rabbit flutists and the hippo clarinetist, each paw stays on its keys with and without
-  the turn, and the world pose of the palms changes much less than the elbows. So the arm gate
-  counts a paw that faces its tube in such a hold from the instrument (the palm turn,
-  `ACCEPTED_PALMS`, design 4.4). The percussion holds have no
-  rule, because the badger plays them as its own holds. Reason: the sweep measures the inner half
-  width of each arm against the trunk, so a body needs no value of its own.
-- **Lifted shoulders in a shared hold.** The elbow turn cannot clear a clip at the root of the upper
-  arm, where the round arm root goes into the trunk or into the shoulder of the mesh. So a hold with
-  the rule also lifts each shoulder bone of a body with a large swing, up and out around the forward
-  axis, in each pose (`shoulderLift()`): `LIFT_PER_SWING` times the swing above the larger of
-  `LIFT_FROM` and the swing of the accepted player, up to `MAX_LIFT`. The shoulder joint goes up,
-  and the paws keep their grips, so the upper arm turns less against the shoulder. A free hanging
-  arm keeps its direction from the lifted joint. Reason: the arm root turns against the shoulder by
-  the swing from the hanging bind, so a body with a small swing keeps its shoulders, and a lift from
-  the fit of the hold alone turned the paw of a thinner body past its accepted grip. A real player
-  keeps the shoulders down, and the clavicle rises only a little when the arm rises (winds 1.8), so
-  the lift stays in that range and does not read as a shrug. Thus it clears only a part of the deep
-  root clips, as on the pig.
+  the difference (`elbowOutTurn()`, `turnPoleOut()`). A thin body keeps the elbows of the hold. The
+  paws keep their grips, so the arm gate counts a paw that faces its tube in such a hold from the
+  instrument (`ACCEPTED_PALMS`, 4.4). The percussion holds have no rule, because the badger plays
+  them as its own holds. The body needs no value of its own, because the sweep measures the inner
+  half width of each arm against the trunk.
+- **Lifted shoulders in a shared hold.** A hold with the rule also lifts each shoulder bone of a
+  body with a large swing, up and out around the forward axis, in each pose (`shoulderLift()`):
+  `LIFT_PER_SWING` times the swing above the larger of `LIFT_FROM` and the swing of the accepted
+  player, up to `MAX_LIFT`. The shoulder joint goes up, and the paws keep their grips, so the upper
+  arm turns less against the shoulder. A free hanging arm keeps its direction from the lifted joint.
+  A real player keeps the shoulders down, and the clavicle rises only a little when the arm rises
+  (winds 1.8), so the lift stays in that range and does not read as a shrug.
 - **Bent arms in the moves.** In the lift and the lowering of a shared wind hold with the rule,
   the wrist of the free hanging paw stays within `BENT_REACH` of the length of the arm from the
-  shoulder joint (`keepBent()`). The limit fades to the whole length at the rest and at the play,
-  so the paw keeps its places there. Reason: the straight line from the hanging wrist to the grip
-  went out of reach of a short arm, as on the dog, and a straight arm puts the round root of the
-  upper arm into the chest. A bent elbow follows its pole, so the elbow turn of the rule holds the
-  upper arm off the trunk. A real player keeps the upper arm away from the torso (winds 1.8). A paw
-  that holds the instrument or the bow keeps its path in a shared hold: a limit would move it off
-  the instrument, and on the bow arm of the cat it cleared no clip. A hold of short arms can keep
-  each elbow bent with a soft limit (5.2, "Bent elbows in the moves").
+  shoulder joint (`keepBent()`). The limit fades to the whole length at the rest and at the play.
+  Reason: a straight arm puts the round root of the upper arm into the chest, and a bent elbow
+  follows its pole, so the elbow turn holds the upper arm off the trunk (winds 1.8). A paw that holds
+  the instrument or the bow keeps its path, because a limit would move it off the instrument. A hold
+  of short arms can keep each elbow bent with a soft limit (5.2, "Bent elbows in the moves").
 - **Far mouth in a shared hold.** A long snout or a big head puts the mouth far in front of the
-  shoulder joints, so the paws of a heavy body miss the valves of the trumpet, also at the smallest
-  size. The shared trumpet hold takes the rule of the far mouth (`WindHold.farMouth`): the mouth
-  share of a body is the mean distance from the bind shoulder joints to the mouth, as a share of the
-  arm (`mouthShare()`). A body with a larger share than `FAR_MOUTH_FIT` bows the head in the play by
-  `BOW_PER_SHARE` times the difference, up to `MAX_BOW` (`headBow()`). The neck and the head share
-  the bow as they share a look, the mouthpiece follows the mouth, and the trumpet turns down with
-  the head (`bowedPlay()`). Reason: a real player brings the instrument to the mouth, the neck
-  flexion follows the downward angle of the instrument, and the trumpet keeps its angle to the face
-  (winds 1.4, 2.1). A forward lean of the chest does not help, because the head and the instrument
-  move with the chest. The shared flute has no rule, because a bow puts the left grip of a slim body
-  past the accepted grip. The bow does not clear the snout clips of the trumpet, and the heaviest
-  bodies still miss the valves at `MAX_BOW`. The own trumpet hold of the monkey
-  (`MONKEY_TRUMPET`) takes the rule with an own fit: the big head of the Tripo monkey puts its mouth
-  farther than its arm from the shoulders, and with the head up, the straight arms stop short of the
-  valves. It plays a smaller trumpet (`trumpetScale`, 4.6), its spine turns a little back in the
-  play (`WindHold.lean`), and the trumpet turns a little further down on the face (`play`), so the
-  head stays near the vertical and the trumpet points "slightly down", as the trumpet of a real
-  player (winds 2.1). Reason: the arms reach the valves of the trumpet of the app only with the
-  trumpet far below the level, and its bell then went behind the music stand. The head stays over
-  the chest and the hips. The right paw lies on the valves below the
-  mouth (`gripShiftR`), and the right forearm stays below the chin. Reason: a real player keeps
-  the right hand on the valves below the face (winds 2.1), and the front view is the default
-  view. With the paw nearer to the mouthpiece, the paw and the forearm covered the mouth. The right fingers curl less in the play than at rest
-  (`MONKEY_TRUMPET.playCurl`). Reason: the right paw carries the trumpet at rest, and the full curl
-  folded the knuckle crease of the right paw on the valves, with the short knuckle rows of the
-  monkey body before (`assets/models/monkey/README.md`). The left fingers keep the full curl in
-  the play, because a smaller curl lets the casings go. With the head bowed 14° to 16° from the vertical,
-  the head center stood 6 cm to 8 cm in front of the soles, and the body read as if it fell forward.
+  shoulder joints, so the paws of a heavy body miss the valves of the trumpet. The shared trumpet
+  hold takes the rule of the far mouth (`WindHold.farMouth`): the mouth share of a body is the mean
+  distance from the bind shoulder joints to the mouth, as a share of the arm (`mouthShare()`). A
+  body with a larger share than `FAR_MOUTH_FIT` bows the head in the play by `BOW_PER_SHARE` times
+  the difference, up to `MAX_BOW` (`headBow()`). The neck and the head share the bow, the
+  mouthpiece follows the mouth, and the trumpet turns down with the head (`bowedPlay()`), as the
+  neck flexion of a real player follows the angle of the instrument (winds 1.4, 2.1). A lean of the
+  chest does not help, because the head and the instrument move with the chest. The shared flute
+  has no rule, because a bow puts the left grip of a slim body past the accepted grip.
+- **Trumpet of the monkey.** The own hold of the monkey (`MONKEY_TRUMPET`) takes the rule with an
+  own fit, because its big head puts its mouth farther than its arm from the shoulders. It plays a
+  smaller trumpet (`trumpetScale`, 4.6), its spine turns a little back in the play
+  (`WindHold.lean`), and the trumpet turns a little down on the face (`play`). Thus the head stays
+  near the vertical over the chest and the hips, and the trumpet points "slightly down", as the
+  trumpet of a real player (winds 2.1). A larger bow of the head makes the body read as if it falls
+  forward. The right paw lies on the valves below the mouth (`gripShiftR`), so that the paw and the
+  forearm do not cover the mouth in the front view (winds 2.1). The right fingers curl less in the
+  play than at rest (`MONKEY_TRUMPET.playCurl`), so that the knuckle crease does not fold, and the
+  left fingers keep the full curl, so that the casings stay in the paw.
 - Version 1 has no extra effects, for example no music-note particles.
 
 **Bowed strings** (`pose/fingering.ts`, `pose/strokes.ts`, `pose/bowed.ts`, strings 3):
