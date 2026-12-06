@@ -821,7 +821,7 @@ before it. A failure of this load shows no message, and the first use loads the 
   and the page stores no flag.
 - Each chunk imports its own CSS file, so the inline CSS of `index.html` (7.2) does not grow.
 - A lazy chunk that imports a module of the first download can make a common chunk
-  (`docs/agents/workflow.md`). Check the chunks after each new `import()`.
+  (`docs/agents/perf-work.md`). Check the chunks after each new `import()`.
 - The app loads the chunk `editor` (`LibraryHost.loadEditor()`), so the chunk `library` has no
   `import()`. An `import()` in a lazy chunk needs the preload helper of Vite, which then leaves
   the entry chunk as a common chunk of the first download.

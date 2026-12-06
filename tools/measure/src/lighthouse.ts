@@ -1,4 +1,4 @@
-// Audits the page with Lighthouse (design 9.7, docs/agents/workflow.md, "Performance rounds"). Run
+// Audits the page with Lighthouse (design 9.7, docs/agents/perf-work.md). Run
 // it after `pnpm build`:
 //
 //   pnpm lighthouse [--url <url>] [--preset mobile|desktop] [--desktop] [--runs <n>] [--quick]

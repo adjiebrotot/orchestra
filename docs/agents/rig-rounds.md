@@ -75,7 +75,7 @@ brief asks for them (`AGENTS.md`, "Checks").
   (`pnpm arm-check <role> --glb <file> --base <start>`). Two parallel rounds run each sweep
   through `tools/measure/measure-lock.sh`.
 - Make the images with one `pnpm close-views batch`, from the four sides of
-  [`workflow.md`](workflow.md), at a note and at rest. Run `pnpm close-views audit` before the
+  "Images of a mesh" below, at a note and at rest. Run `pnpm close-views audit` before the
   report.
 - After the commit of the body, run `pnpm test:paused packages/core/src/shots/` and
   `pnpm body-probe --base <start>`, and give the line of `pnpm size --base <start>`.
@@ -123,3 +123,24 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
 
 The code lists are `ANIMALS`, `BODIES`, `SPECIES`, `SWEEP_ROLES`, `ROLE_VIEWS`,
 `FOLD_ROLES`, and the hold tables of step 3 of "Steps of a new body" of [`rigging.md`](rigging.md).
+
+## Images of a mesh
+
+An image set runs on request (`AGENTS.md`, "Checks"). Each image set that checks a mesh, a hold,
+or a clip shows the front, the back, the left side, and the right side (azimuth 0, 180, -90, and
+90). This rule applies to a lineup, a crop set, and the crop pairs of a report. Add other views
+only after these four. A clip, a fold, or a dark line that shows only from one direction is a
+fail.
+
+Render each moment of the role (`--moments` with each name of `ROLE_VIEWS`) at `--elevation 20`
+and `--elevation 40`, and add az150 and az-150. The stage camera looks from behind and above, so a
+defect can show only from there. A measure that says that no view shows a defect is no proof. Show
+the images.
+
+`pnpm close-views parts` is the set that checks the arms, the paws, the seat, and the ankles. It
+frames each part of each role in its pose, with the thing that the paw holds, the seat, or the
+floor. Open the cells of a part before you report its fault or its fix.
+
+When a change has a side effect on the look that you cannot explain, render one pair of the base
+and the change with only the suspected cause removed. Report the side effect as an open problem
+with the images.

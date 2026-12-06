@@ -3,7 +3,7 @@
 #   tools/measure/measure-lock.sh run --owner <name> [--gate <load>] [--max <s>] -- <cmd> [<arg>...]
 #   tools/measure/measure-lock.sh status
 #
-# The fair lock of the timed measures (docs/agents/workflow.md, "Performance rounds"). Two agents
+# The fair lock of the timed measures (docs/agents/perf-work.md). Two agents
 # that measure on one machine at the same time disturb each other, so each timed measure (a trace,
 # a load probe, pnpm frame, a timed probe) runs through this script.
 #

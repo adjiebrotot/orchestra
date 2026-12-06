@@ -81,7 +81,7 @@ This file holds the rules of each round, and the modules in `docs/agents/` hold 
 ## Modules
 
 - [`workflow.md`](docs/agents/workflow.md): the docs rules, commits, worktrees, merges, probes,
-  and images. Read it in each round.
+  and report images. Read it in each round.
 - [`writing.md`](docs/agents/writing.md): Simplified Technical English, the prose checks, the
   length limits, and the comments. Read it before you write prose or a comment.
 - [`code.md`](docs/agents/code.md): the compiler options, the lint rules, and the code style.
@@ -90,7 +90,9 @@ This file holds the rules of each round, and the modules in `docs/agents/` hold 
   run a tool that you do not know.
 - [`rigging.md`](docs/agents/rigging.md): the bodies, the rig routes, the arm gate, and the traps.
   Read it before work on a body, a rig, a hold, or a seat.
-- [`rig-rounds.md`](docs/agents/rig-rounds.md): the brief of a rigging round and the docs
-  checklist. Read it before you brief or start a rigging round.
+- [`rig-rounds.md`](docs/agents/rig-rounds.md): the brief of a rigging round, the docs
+  checklist, and the images of a mesh. Read it before you brief or start a rigging round.
+- [`perf-work.md`](docs/agents/perf-work.md): the measure lock and the traps of a speed or load
+  round. Read it before work on the frame time or the load time.
 - [`look-work.md`](docs/agents/look-work.md): the look rounds. Read it before work on the light,
   the colors, or the grade.

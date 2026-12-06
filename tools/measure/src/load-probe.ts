@@ -1,5 +1,4 @@
-// Measures the load of the default demo (design 9.7, docs/agents/workflow.md, "Performance
-// rounds"). Run it after `pnpm build`:
+// Measures the load of the default demo (design 9.7, docs/agents/perf-work.md). Run it after `pnpm build`:
 //
 //   pnpm load-probe [--phone] [--repeat] [--base <ref>] [--profile] [--runs <n>] [--port <p>]
 //     [--out <file.json>]
@@ -538,7 +537,7 @@ async function measureMain(args: readonly string[], options: ProbeOptions): Prom
 
 /**
  * Measures the load of the default demo: `pnpm load-probe` after `pnpm build` (design 9.7,
- * `docs/agents/workflow.md`). With `--base <ref>`, it builds the commit in a temporary folder and
+ * `docs/agents/perf-work.md`). With `--base <ref>`, it builds the commit in a temporary folder and
  * measures it first. Each timed measure runs through `tools/measure/measure-lock.sh`.
  */
 async function main(): Promise<void> {

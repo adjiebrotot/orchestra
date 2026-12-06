@@ -22,7 +22,7 @@ import type { CommitRender, TreeSite } from './site.ts';
  * of the check of the face of a mesh from the front and at 60° (`docs/agents/rigging.md`, "Head and
  * colors"). `above35` looks down 35° from the front, as the default view of the stage looks down at
  * the players that face it. `back150` and `back-150` look from behind and 30° to each side, as the
- * camera of the stage looks at the players from behind and above (`docs/agents/workflow.md`,
+ * camera of the stage looks at the players from behind and above (`docs/agents/rig-rounds.md`,
  * "Images of a mesh").
  */
 export const SPECIES_VIEWS: readonly CloseViewAngle[] = [

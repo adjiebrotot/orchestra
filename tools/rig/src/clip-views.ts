@@ -57,7 +57,7 @@ const USAGE =
 /** The distance of the camera from an aimed paw, in head heights. */
 const AIM_DISTANCE = 1.6;
 
-/** The four views of a mesh check (`docs/agents/workflow.md`): azimuths in degrees. */
+/** The four views of a mesh check (`docs/agents/rig-rounds.md`, "Images of a mesh"): azimuths in degrees. */
 const VIEWS = [
   { name: 'front', azimuth: 0 },
   { name: 'back', azimuth: 180 },
