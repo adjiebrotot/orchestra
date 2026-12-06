@@ -21,7 +21,7 @@ set -euo pipefail
 
 preview_alias=pawchestra-preview.vercel.app
 
-root="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$(dirname "$0")/../.." && pwd)"
 target=(--prod)
 accounts=0
 for arg in "$@"; do
