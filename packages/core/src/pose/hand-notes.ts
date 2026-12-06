@@ -35,11 +35,10 @@ export const HAND_MOTION = {
   /**
    * The mean speed of the palm of a piano hand in a leap, in meters per second
    * (`docs/reference/piano-technique.md` section 9.3). With no early start, the right forearm
-   * turned faster than 1,000° per second in 384 frames of `bach-bwv1050` at 120 frames per second,
-   * against 55 at 1.5 meters per second. At 0.75 meters per second, snaps over 15° in one frame of
-   * `boulanger-matin` went from 0 to 2. The length counts the change of `HandTrack.hovers`:
-   * without it, a paw coming down from over the other paw snapped the left forearm 25° in one
-   * frame at 30 frames per second.
+   * turned too fast in many more frames of `bach-bwv1050` than at 1.5 meters per second. At 0.75
+   * meters per second, `boulanger-matin` showed snaps in one frame. The length counts the change
+   * of `HandTrack.hovers`: without it, a paw coming down from over the other paw snapped the left
+   * forearm in one frame at 30 frames per second.
    */
   leapSpeed: 1.5,
   /**
@@ -59,7 +58,7 @@ export const HAND_MOTION = {
    * The distance that a piano hand draws back toward the player at full `over` height when it
    * makes way for one note and returns, in meters. With no draw back, the paws touched when
    * passing at the same height in `bach-bwv1050`. A draw back toward the fallboard put them into
-   * each other, and drawing back every yield added 3 frames over 1,000° per second.
+   * each other, and drawing back every yield added frames in which an arm turned too fast.
    */
   overBack: 0.03,
   /**
@@ -99,8 +98,8 @@ export const HAND_MOTION = {
   /**
    * The mean speed of the palm of a harp hand in a move to a new group, in meters per second
    * (`docs/reference/harp-technique.md` section 7.8). With 0.15 s for each move, the right
-   * forearm turned 34° in one frame at 30 frames per second, and 32 frames of `boulanger-matin`
-   * turned an arm more than 15°, against 14 at this speed.
+   * forearm jumped in one frame at 30 frames per second, and an arm turned too fast in more frames
+   * of `boulanger-matin` than at this speed.
    */
   placeSpeed: 0.5,
   /** The time that the flat palm stays on the strings in a damp, in seconds. */
@@ -695,8 +694,8 @@ function harpPlacing(
     const group = groups[i] ?? 0;
     const startsGroup = i === 0 || groups[i - 1] !== group;
     const end = note.start - (rolls[i] ?? 0) - (rests[i] ?? 0);
-    // A move that starts at the damp end skips the release of the damp: the forearm turned up to
-    // 40° and the fingers closed fully in 1/240 s.
+    // A move that starts at the damp end skips the release of the damp: the forearm turned and the
+    // fingers closed fully in a jump.
     const before = i > 0 ? (notes[i - 1]?.start ?? 0) + (pluckTimes[i - 1] ?? 0) : -Infinity;
     const dampFrom = i > 0 ? (damps[2 * i - 2] ?? 0) : 0;
     const dampTo = i > 0 ? (damps[2 * i - 1] ?? 0) : 0;
