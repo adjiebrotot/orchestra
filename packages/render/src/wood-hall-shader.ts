@@ -1,0 +1,109 @@
+import { WOOD_GRAIN_GLSL } from './stage.ts';
+import { WOOD_KIND } from './wood-hall-mesh.ts';
+
+/** The shader of the wood hall (design 4.5, wood hall). The mesh takes no scene light. */
+export const WOOD_HALL_VERTEX = /* glsl */ `
+attribute float kind;
+attribute float share;
+varying vec3 vColor;
+varying vec3 vWorld;
+varying vec3 vNormal;
+varying vec2 vUv;
+varying float vKind;
+varying float vShare;
+void main() {
+  vColor = color;
+  vKind = kind;
+  vShare = share;
+  vUv = uv;
+  vNormal = normal;
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorld = world.xyz;
+  gl_Position = projectionMatrix * viewMatrix * world;
+}
+`;
+
+export const WOOD_HALL_FRAGMENT = /* glsl */ `
+uniform float uUnit;
+// The place of the light of the stage, in meters.
+uniform vec3 uStage;
+uniform vec3 uGlow;
+// The reach of the glow in hall units, its wrap around a face, the strength of the light from
+// below, and the height in hall units at which that light falls to 1/e.
+uniform vec4 uLight;
+uniform vec3 uSky;
+uniform vec3 uAmbient;
+// The strength and the exponent of the sheen of the wood, and the strength of its rim.
+uniform vec3 uSheen;
+// The strength of the veneer bands of a shell, and of the fine grain near the camera.
+uniform vec2 uGrain;
+// The color of the wash of a tall shell, and its reach in hall units.
+uniform vec4 uWash;
+// The part of the light at the floor, and the height of this shade in meters.
+uniform vec2 uContact;
+// The foot and the top of the mouth of a pipe above its foot, in meters.
+uniform vec2 uMouth;
+varying vec3 vColor;
+varying vec3 vWorld;
+varying vec3 vNormal;
+varying vec2 vUv;
+varying float vKind;
+varying float vShare;
+
+${WOOD_GRAIN_GLSL}
+// The veneer of a shell, from 0 to 1: broad bands along the shell with clear edges, and fine
+// lines that show only near the camera.
+float veneer(vec2 uv) {
+  float broad = woodNoise(vec2(uv.x * 0.14, uv.y * 3.2));
+  float band = woodNoise(vec2(uv.x * 0.3 + broad * 1.5, uv.y * 8.5));
+  float fine = woodOctave(vec2(uv.x * 1.1, uv.y * 48.0));
+  return smoothstep(0.2, 0.8, broad) * 0.45 + smoothstep(0.25, 0.75, band) * 0.4 + fine * 0.15;
+}
+
+void main() {
+  int kind = int(vKind + 0.5);
+  vec3 n = normalize(vNormal);
+  vec3 view = normalize(cameraPosition - vWorld);
+  vec3 toStage = uStage - vWorld;
+  float away = length(toStage);
+  vec3 l = toStage / away;
+  float reach = uLight.x * uUnit;
+  float fall = 1.0 / (1.0 + away * away / (reach * reach));
+  float facing = clamp((dot(n, l) + uLight.y) / (1.0 + uLight.y), 0.0, 1.0);
+  float key = facing * fall * vShare;
+  // The lit stage and the floor light each face that turns down, most near the floor.
+  float below = (0.5 - 0.5 * n.y) * exp(-max(vWorld.y, 0.0) / (uLight.w * uUnit));
+  vec3 light = uGlow * (key + uLight.z * below * fall * (0.4 + 0.6 * vShare));
+  light += uSky * (0.5 + 0.5 * n.y) * smoothstep(0.0, 1.2 * uUnit, vWorld.y);
+  light += uAmbient;
+
+  vec3 albedo = vColor;
+  vec3 gloss = vec3(0.0);
+  if (kind == ${WOOD_KIND.shell} || kind == ${WOOD_KIND.sail}) {
+    if (kind == ${WOOD_KIND.sail}) {
+      light += uWash.rgb * exp(-vUv.y / (uWash.w * uUnit));
+    }
+    // A shell is darker at the floor, where it meets the stage.
+    light *= mix(uContact.x, 1.0, smoothstep(-0.4, uContact.y, vWorld.y));
+    albedo *= mix(1.0 - uGrain.x, 1.0 + 0.4 * uGrain.x, veneer(vUv));
+    albedo *= 1.0 + uGrain.y * woodGrain(vec3(vUv.x, 0.0, vUv.y));
+    vec3 h = normalize(l + view);
+    float lobe = pow(max(dot(n, h), 0.0), uSheen.y);
+    float rim = pow(1.0 - max(dot(n, view), 0.0), 4.0);
+    gloss = uGlow * (uSheen.x * lobe * fall * vShare) + albedo * light * (uSheen.z * rim);
+  } else if (kind == ${WOOD_KIND.seat}) {
+    // A seat is darker at its foot, where the next row hides the light.
+    albedo *= mix(0.4, 1.0, smoothstep(0.0, 0.75, vUv.y));
+  } else if (kind == ${WOOD_KIND.pipe}) {
+    // Polished tin: dark at the two edges of a pipe, with a streak of the light of the stage.
+    float across = max(dot(n, view), 0.0);
+    float streak = pow(max(dot(reflect(-view, n), l), 0.0), 14.0);
+    albedo *= 0.3 + 0.7 * across * across;
+    gloss = uGlow * (1.4 * streak * fall * vShare);
+    float mouth = step(abs(vUv.x), 0.5) * step(uMouth.x, vUv.y) * step(vUv.y, uMouth.y);
+    albedo *= 1.0 - 0.85 * mouth;
+  }
+  gl_FragColor = vec4(albedo * light + gloss, 1.0);
+  #include <colorspace_fragment>
+}
+`;
