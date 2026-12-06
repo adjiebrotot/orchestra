@@ -19,8 +19,8 @@ type PlanePoint = readonly [y: number, z: number];
 export const HARP = {
   base: { z: [-0.42, 0.08], y: 0.04, width: 0.26, height: 0.08 },
   /**
-   * With the crown at 1.3, the neck lay 2.8 cm below the muzzle of the Tripo fawn. At 1.25, the
-   * gap is 4.8 cm (`pnpm pose-depth harpist --gaps`).
+   * With the crown at 1.3, the gap from the neck to the muzzle of the Tripo fawn is smaller than
+   * at 1.25 (`pnpm pose-depth harpist --gaps`).
    */
   column: [
     [0.08, -0.38],
@@ -51,30 +51,30 @@ export const HARP = {
 /**
  * The place of the harp at the deer player (design 4.6, `docs/reference/harp-technique.md` 2, 7.7).
  * With this place, no arm goes through the strings, each note target lies within 5 mm, and the
- * chest goes 1.5 cm into the neck in 2% of the samples (`boulanger-matin`). Probes change it as
+ * chest goes into the neck only in a few samples (`boulanger-matin`). Probes change it as
  * `harpPlace`.
  */
 export const HARP_PLACE = {
   /**
-   * In head heights, to the right of the floor point. At -0.2 H, the chest goes 2.2 cm into the
-   * soundbox, and at -0.3 H, 1.7 cm. At 0.22 H, the treble strings pass through the right shoulder.
+   * In head heights, to the right of the floor point. At -0.2 H, the chest goes into the soundbox,
+   * and at -0.3 H, less deep. At 0.22 H, the treble strings pass through the right shoulder.
    */
   side: -0.25,
   /** In meters at the scale 1. */
   lift: 0,
   /**
-   * In meters at the scale 1. At 0.25 m, the chest goes 2.2 cm into the soundbox and the paws miss
-   * targets by up to 1.4 cm.
+   * In meters at the scale 1. At 0.25 m, the chest goes into the soundbox and the paws miss
+   * targets.
    */
   front: 0.23,
   /**
-   * The soundbox already leans 33° toward the player. At 3° on the 0.85 harp, the left paw went
-   * 7.2 cm into the body and the right thigh 1.8 cm into the soundbox.
+   * The soundbox already leans 33° toward the player. At 3° on the 0.85 harp, the left paw goes
+   * into the body and the right thigh into the soundbox.
    */
   tilt: 0,
   /**
-   * Around the vertical, so the column goes to the front left. At 43°, the chest goes 1.5 cm into
-   * the neck in 29% of the samples. At 49°, it goes 1.6 cm into the soundbox in 85%.
+   * Around the vertical, so the column goes to the front left. At 43°, the chest goes into the
+   * neck more often. At 49°, it goes into the soundbox in most samples.
    */
   turn: 46 * MathUtils.DEG2RAD,
 };
@@ -85,8 +85,7 @@ const SOUNDBOX = {
   board: 0.019,
   /**
    * The half width at the bottom and at the top. With 0.05 and depth 0.059 at the top, the chest
-   * of the Tripo fawn went 1.4 cm into the soundbox in 91% of the play. With this top, it stays
-   * out.
+   * goes into the soundbox in most of the play. With this top, it stays out.
    */
   width: [0.14, 0.03],
   /** Above 1, the box narrows fast near the base and slowly near the top. */
@@ -110,8 +109,8 @@ const SOUNDBOX = {
 const NECK = {
   /**
    * At the column and at the top of the soundbox. With height 0.065 and half thickness 0.024 at
-   * the soundbox, the right upper arm of the Tripo fawn went 1.8 cm into the neck in 93% of the
-   * play. With this end, it goes more than 1.0 cm in 0.2%.
+   * the soundbox, the right upper arm goes into the neck in most of the play. With this end, it
+   * goes deep into the neck only in rare samples.
    */
   height: [0.1, 0.04],
   /** The half thickness on x, at the column and at the soundbox. */
@@ -186,7 +185,7 @@ export const HARP_PEDALS = {
   notch: { flat: 0.006, natural: -0.012, sharp: -0.03 },
   /**
    * The share of the length of a pedal where the hoof presses it. At 0.75 on the 0.975 harp, the
-   * right hoof went 3.0 cm into the base in pedal moves. At 1, it went 2.6 cm.
+   * right hoof goes deeper into the base in pedal moves than at 1.
    */
   foot: 1,
   /** The width and the thickness of a pedal. */
