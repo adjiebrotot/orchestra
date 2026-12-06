@@ -3,9 +3,10 @@
 // Writes .vercel/output/ in the Build Output API of Vercel, version 3 (design 10.11): static/ holds
 // dist/, functions/api.func/ holds one bundle of apps/server/src/vercel.ts with dist/index.html
 // as the template of a link page, and config.json holds the routes of vercel.json and three routes
-// that send /api/, /m/, and the flag discovery of the Vercel Toolbar to the function. Vite bundles the function with each package of the
-// server, and leaves out PGlite, which only the local server opens. The tool deploys nothing:
-// tools/site/deploy-vercel.sh --accounts deploys the folder, and tools/site/src/serve-output.ts serves it here.
+// that send /api/, /m/, and the flag discovery of the Vercel Toolbar to the function. Vite bundles
+// the function with each package of the server, and leaves out PGlite, which only the local server
+// opens. The tool deploys nothing: tools/site/deploy-vercel.sh --accounts deploys the folder, and
+// tools/site/src/serve-output.ts serves it here.
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -15,38 +16,28 @@ import { DISCOVERY_PATH } from '@pawchestra/server/flags.ts';
 import { TEMPLATE_FILE } from '@pawchestra/server/page/template.ts';
 import { AI_LIMITS } from '@pawchestra/core/contract/api.ts';
 
-/** The root of the repository. */
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 
-/** The built site of `pnpm build`. */
 const DIST = join(ROOT, 'dist');
 
-/** The folder of the Build Output API. Git ignores `.vercel/`. */
+/** Git ignores `.vercel/`. */
 export const OUTPUT_DIR = join(ROOT, '.vercel', 'output');
 
-/** The path of the function in the site. */
 export const FUNCTION_PATH = '/api';
 
-/** The folder of the function in the output. */
 export const FUNCTION_DIR = join(OUTPUT_DIR, 'functions', `${FUNCTION_PATH.slice(1)}.func`);
 
-/** The file of the bundle of the function. */
 export const FUNCTION_FILE = 'index.mjs';
 
-/** The entry of the function. */
 const ENTRY = join(ROOT, 'apps', 'server', 'src', 'vercel.ts');
 
 /**
- * The longest run of the function, in seconds: the limit of each plan of Vercel with fluid
- * compute. An AI task ends at `AI_LIMITS.taskSeconds`, below this value, so its stream ends with
- * an event (design 10.11).
+ * The limit of each plan of Vercel with fluid compute, in seconds. An AI task ends at
+ * `AI_LIMITS.taskSeconds`, below this value, so its stream ends with an event (design 10.11).
  */
 const MAX_DURATION_SEC = 300;
 
-/**
- * The modules that the bundle leaves out: PGlite and its Drizzle driver, which only the local
- * server loads (`openDatabase()`), and the native driver that `pg` loads only on request.
- */
+/** PGlite and its Drizzle driver only the local server loads (`openDatabase()`). The native driver of `pg` loads only on request. */
 const EXTERNAL = [
   '@electric-sql/pglite',
   'drizzle-orm/pglite',
@@ -54,40 +45,25 @@ const EXTERNAL = [
   'pg-native',
 ];
 
-/** One route of the Build Output API. */
 interface OutputRoute {
-  /** The pattern of the path. */
   readonly src?: string;
-  /** The new path. */
   readonly dest?: string;
-  /** A phase, such as `filesystem`. */
   readonly handle?: string;
 }
 
-/**
- * The routes that send the requests of the server to the function: the API, the pages of the
- * links, and the flag discovery of the Vercel Toolbar (design 10.11).
- */
 const FUNCTION_ROUTES: readonly OutputRoute[] = [
   { src: '^/api/(.*)$', dest: FUNCTION_PATH },
   { src: '^/m/(.*)$', dest: FUNCTION_PATH },
   { src: `^${DISCOVERY_PATH.replaceAll('.', '\\.')}$`, dest: FUNCTION_PATH },
 ];
 
-/**
- * Gives the routes of the output: the routes of `vercel.json`, with the routes of the function
- * before the phase `filesystem`, so that no file and no Markdown route of the site takes `/m/`.
- *
- * @param routes The routes of `vercel.json`.
- * @returns The routes of `config.json`.
- */
+/** The routes of the function go before the phase `filesystem`, so that no file and no Markdown route of the site takes `/m/`. */
 function outputRoutes(routes: readonly OutputRoute[]): OutputRoute[] {
   const phase = routes.findIndex((route) => route.handle === 'filesystem');
   const at = phase < 0 ? routes.length : phase;
   return [...routes.slice(0, at), ...FUNCTION_ROUTES, ...routes.slice(at)];
 }
 
-/** Bundles the function with Vite into one ES module file, with no config file of the site. */
 async function bundleFunction(): Promise<void> {
   await build({
     configFile: false,

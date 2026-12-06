@@ -1,14 +1,8 @@
-/** A sample library in a Git repository, at a fixed commit. */
 interface SourceRepo {
-  /** The name for the credits and the README. */
   readonly name: string;
-  /** The GitHub repository, as `owner/name`. */
   readonly repository: string;
-  /** The commit of the branch with the SFZ files. */
   readonly commit: string;
-  /** The SPDX id of the license. */
   readonly license: string;
-  /** The web page of the library. */
   readonly home: string;
 }
 
@@ -30,7 +24,6 @@ export const SOURCES = {
   },
 } as const satisfies Readonly<Record<string, SourceRepo>>;
 
-/** The id of a sample library that the SoundFont build reads. */
 export type SourceId = keyof typeof SOURCES;
 
 /** The base SoundFont. Each preset that no recipe makes comes from it. */
@@ -41,58 +34,39 @@ export const BASE_SOUNDFONT = {
   bytes: 8_423_728,
 } as const;
 
-/** The cut of a sustained sound: the attack and one loop (`tools/site/src/sample-cut.ts`). */
 interface SustainCut {
   readonly mode: 'sustain';
   readonly loopSec: number;
   readonly crossfadeSec: number;
-  /** The level below the steady level at which the sample starts, in dB. */
   readonly startDb: number;
 }
 
-/** The cut of a decaying sound (`tools/site/src/sample-cut.ts`). */
 interface DecayCut {
   readonly mode: 'decay';
-  /** The level below the peak at which the sample ends, in dB. */
   readonly floorDb: number;
-  /** The longest sample in seconds, at key 24 and at key 96. Other keys interpolate. */
+  /** At key 24 and at key 96. Other keys interpolate. */
   readonly maxSec: readonly [number, number];
-  /** The length of the tail loop in seconds, or 0 for a fade at the longest length. */
   readonly tailLoopSec: number;
 }
 
-/** A drum kit key that plays the regions of another key of the source. */
 interface KeyMapping {
-  /** The key of the kit. */
   readonly key: number;
-  /** The key of the source regions. */
   readonly from: number;
 }
 
-/** One SFZ instrument in a preset. */
 export interface PartRecipe {
   readonly source: SourceId;
-  /** The path of the SFZ file in the repository. */
   readonly sfz: string;
-  /**
-   * The velocities that select the layers to keep. For each key, the layer whose velocity range
-   * holds a velocity is kept. The kept layers then share the full range 0 to 127.
-   */
+  /** The kept layers share the full range 0 to 127. */
   readonly velocities: readonly number[];
-  /** The keys of the preset that this part plays. The regions are clipped to this range. */
   readonly window: readonly [number, number];
-  /** The semitones by which the lowest and the highest region reach beyond the source range. */
   readonly extend: readonly [number, number];
   readonly cut: SustainCut | DecayCut;
-  /** The release time in seconds, in place of the release of the SFZ file. */
   readonly releaseSec?: number;
-  /** The attack time in seconds, in place of the attack of the SFZ file. */
   readonly attackSec?: number;
-  /** For a drum kit: the keys to make. Undefined for a melodic part. */
   readonly keys?: readonly KeyMapping[];
 }
 
-/** One preset of the new SoundFont. */
 export interface PresetRecipe {
   readonly name: string;
   /** 0 for a melodic preset, 128 for a drum kit. */

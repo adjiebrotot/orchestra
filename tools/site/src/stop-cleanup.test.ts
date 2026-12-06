@@ -8,12 +8,6 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { stopChildren, trackChild } from './stop-cleanup.ts';
 
-/**
- * Tells if a process runs.
- *
- * @param pid The id of the process.
- * @returns True if the process exists.
- */
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -23,12 +17,6 @@ function alive(pid: number): boolean {
   }
 }
 
-/**
- * Gives the first line of the output of a child process.
- *
- * @param child The child process, with its output in a pipe.
- * @returns A promise of the line.
- */
 function firstLine(child: ChildProcess): Promise<string> {
   return new Promise((done) => {
     let text = '';
@@ -42,12 +30,6 @@ function firstLine(child: ChildProcess): Promise<string> {
   });
 }
 
-/**
- * Gives the exit code of a child process at its close.
- *
- * @param child The child process.
- * @returns A promise of the exit code.
- */
 function closed(child: ChildProcess): Promise<number | null> {
   return new Promise((done) => child.once('close', (code) => done(code)));
 }

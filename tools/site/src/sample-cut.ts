@@ -1,69 +1,45 @@
-/** Loop points in sample frames. The end is the first frame after the loop. */
 interface LoopPoints {
   readonly start: number;
   readonly end: number;
 }
 
-/** A sample after the cut, ready for the encoder. */
 export interface CutSample {
-  /** The mono samples. */
   readonly data: Float32Array;
-  /** The loop, or undefined for a sample that plays one time. */
   readonly loop: LoopPoints | undefined;
-  /**
-   * The volume envelope of a decaying sample with a tail loop: the hold time until the tail starts,
-   * and the decay rate after it. Undefined for a sample that keeps its level.
-   */
+  /** The hold time until the tail starts, and the decay rate after it. */
   readonly tail: TailEnvelope | undefined;
 }
 
-/** The volume envelope that continues the natural decay of a sound after its tail loop starts. */
 interface TailEnvelope {
-  /** The time from the note start to the start of the decay, in seconds. */
+  /** In seconds. */
   readonly holdSec: number;
-  /** The decay rate in dB for each second. */
   readonly decayDbPerSec: number;
 }
 
-/** The settings of a cut that loops a sustained sound. */
 interface SustainCutOptions {
-  /** The length of the loop in seconds. */
   readonly loopSec: number;
-  /** The length of the crossfade at the loop end in seconds. */
   readonly crossfadeSec: number;
-  /** The level below the steady level at which the sample starts, in dB, such as -15. */
+  /** In dB, such as -15. */
   readonly startDb: number;
 }
 
-/** The settings of a cut of a decaying sound, such as a piano note or a drum hit. */
 interface DecayCutOptions {
-  /** The level below the peak at which the sound ends, in dB, such as -50. */
+  /** In dB, such as -50. */
   readonly floorDb: number;
-  /** The longest sample in seconds. */
   readonly maxSec: number;
   /**
-   * The length of a tail loop in seconds. With a tail loop, a sound that is longer than `maxSec`
-   * loops its last part, and the volume envelope continues its decay. With 0, such a sound fades
-   * out at `maxSec`.
+   * With a tail loop, a sound that is longer than `maxSec` loops its last part, and the volume
+   * envelope continues its decay. With 0, such a sound fades out at `maxSec`.
    */
   readonly tailLoopSec: number;
 }
 
-/** The length of one window of the level envelope, in seconds. */
 const ENVELOPE_SEC = 0.01;
 
-/** The slowest decay of a tail loop, in dB for each second. */
 const MIN_DECAY_DB_PER_SEC = 2;
 
-/** The number of frames after the loop end that repeat the loop start, for the interpolation. */
 const LOOP_GUARD_FRAMES = 8;
 
-/**
- * Mixes the channels of a sound to one channel.
- *
- * @param channels The samples of each channel, all of the same length.
- * @returns The mean of the channels.
- */
 export function mixToMono(channels: readonly Float32Array[]): Float32Array {
   const first = channels[0];
   if (!first) {
@@ -78,12 +54,7 @@ export function mixToMono(channels: readonly Float32Array[]): Float32Array {
   return mono;
 }
 
-/**
- * Removes the DC offset with a first-order high-pass filter at about 3 Hz.
- *
- * @param data The samples. The function changes them in place.
- * @param sampleRate The sample rate in Hz.
- */
+/** A first-order high-pass filter at about 3 Hz. The function changes the samples in place. */
 export function removeDc(data: Float32Array, sampleRate: number): void {
   const pole = 1 - (2 * Math.PI * 3) / sampleRate;
   let previousIn = 0;
@@ -97,13 +68,6 @@ export function removeDc(data: Float32Array, sampleRate: number): void {
   }
 }
 
-/**
- * Calculates the RMS level of each window of {@link ENVELOPE_SEC}.
- *
- * @param data The samples.
- * @param sampleRate The sample rate in Hz.
- * @returns The RMS of each full or partial window.
- */
 export function levelEnvelope(data: Float32Array, sampleRate: number): Float32Array {
   const hop = Math.max(1, Math.round(ENVELOPE_SEC * sampleRate));
   const envelope = new Float32Array(Math.ceil(data.length / hop));
@@ -127,28 +91,18 @@ function median(values: Float32Array): number {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 }
 
-/**
- * Finds the onset of a sound: the first window within `thresholdDb` of the loudest window, less a
- * pre-roll of 2 ms.
- *
- * @param data The samples.
- * @param sampleRate The sample rate in Hz.
- * @param thresholdDb The level below the peak window, such as -45.
- * @returns The frame of the onset.
- */
+/** The onset is the first window within `thresholdDb` of the loudest window, less a pre-roll of 2 ms. */
 export function onsetFrame(data: Float32Array, sampleRate: number, thresholdDb: number): number {
   const envelope = levelEnvelope(data, sampleRate);
   const limit = Math.max(...envelope) * 10 ** (thresholdDb / 20);
   const window = envelope.findIndex((value) => value >= limit);
   const hop = Math.round(ENVELOPE_SEC * sampleRate);
-  // The level of the first window that reaches the limit can come from its last frames.
   const frameInWindow = data
     .subarray(window * hop, (window + 1) * hop)
     .findIndex((value) => Math.abs(value) >= limit);
   return Math.max(0, window * hop + Math.max(0, frameInWindow) - Math.round(0.002 * sampleRate));
 }
 
-/** Normalized cross-correlation of two windows of the same length. */
 function correlation(data: Float32Array, a: number, b: number, length: number): number {
   let ab = 0;
   let aa = 0;
@@ -163,11 +117,7 @@ function correlation(data: Float32Array, a: number, b: number, length: number): 
   return aa > 0 && bb > 0 ? ab / Math.sqrt(aa * bb) : 0;
 }
 
-/**
- * Blends the frames before the loop end with the frames before the loop start, so that the
- * jump from the loop end to the loop start has no click. The gains keep the power of the blend
- * for any correlation of the two parts.
- */
+/** The gains keep the power of the blend for any correlation of the two parts. */
 function crossfade(data: Float32Array, loop: LoopPoints, length: number): void {
   const fadeStart = loop.end - length;
   const sourceStart = loop.start - length;
@@ -182,10 +132,6 @@ function crossfade(data: Float32Array, loop: LoopPoints, length: number): void {
   }
 }
 
-/**
- * Moves a loop end by up to one period, to the place where the waveform before it best matches
- * the waveform before the loop start.
- */
 function alignLoopEnd(data: Float32Array, start: number, end: number, period: number): number {
   const window = Math.max(Math.round(2 * period), 64);
   const range = Math.max(1, Math.round(period));
@@ -204,7 +150,6 @@ function alignLoopEnd(data: Float32Array, start: number, end: number, period: nu
   return best;
 }
 
-/** Returns the samples up to the loop end, plus a guard that repeats the loop start. */
 function withGuard(data: Float32Array, loop: LoopPoints): Float32Array {
   const out = new Float32Array(loop.end + LOOP_GUARD_FRAMES);
   out.set(data.subarray(0, loop.end));
@@ -214,7 +159,6 @@ function withGuard(data: Float32Array, loop: LoopPoints): Float32Array {
   return out;
 }
 
-/** Smooths an envelope with a centered mean of the power over `width` windows. */
 function smoothEnvelope(envelope: Float32Array, width: number): Float32Array {
   const out = new Float32Array(envelope.length);
   const half = Math.floor(width / 2);
@@ -231,20 +175,13 @@ function smoothEnvelope(envelope: Float32Array, width: number): Float32Array {
 }
 
 /**
- * Cuts a sustained sound, such as a bowed or a blown note, to its attack and one loop.
- *
  * The steady level is the median of a 100 ms envelope. The sample starts where this envelope
  * first reaches `startDb` below the steady level, so that a slow swell does not delay the note.
  * The loop starts after the attack, when the level is within 4 dB of the steady level, and it
  * ends before the release, the first point 12 dB below the steady level. The end of the loop
  * moves by up to one period to match the waveform at the loop start, and a crossfade hides the
- * jump.
+ * jump. The function does not change `data`.
  *
- * @param data The samples from the onset. The function does not change them.
- * @param sampleRate The sample rate in Hz.
- * @param pitchHz The fundamental frequency of the note.
- * @param options The loop and crossfade lengths, and the start level.
- * @returns The cut sample with its loop.
  * @throws Error if the sound is too short for a loop of 0.2 s.
  */
 export function cutSustain(
@@ -287,7 +224,6 @@ export function cutSustain(
   return { data: withGuard(copy, loop), loop, tail: undefined };
 }
 
-/** Fits a line to the level in dB of the windows of a range, and returns its slope in dB/s. */
 function decaySlope(envelope: Float32Array, from: number, to: number): number {
   let n = 0;
   let sx = 0;
@@ -308,17 +244,11 @@ function decaySlope(envelope: Float32Array, from: number, to: number): number {
 }
 
 /**
- * Cuts a decaying sound, such as a piano note, a harp string, or a drum hit. A sound that reaches
- * `floorDb` below its peak before `maxSec` ends there, with a short fade. A longer sound either
- * fades out at `maxSec`, or, with a tail loop, loops its last part at a flat level while the
- * volume envelope continues the decay. The decay rate comes from a line fit to the level of the
- * second half of the kept sound, and it is at least {@link MIN_DECAY_DB_PER_SEC}.
- *
- * @param data The samples from the onset. The function does not change them.
- * @param sampleRate The sample rate in Hz.
- * @param pitchHz The fundamental frequency, or 0 for a sound with no clear pitch.
- * @param options The floor, the longest length, and the tail loop length.
- * @returns The cut sample.
+ * A sound that reaches `floorDb` below its peak before `maxSec` ends there, with a short fade. A
+ * longer sound either fades out at `maxSec`, or, with a tail loop, loops its last part at a flat
+ * level while the volume envelope continues the decay. The decay rate comes from a line fit to
+ * the level of the second half of the kept sound, and it is at least
+ * {@link MIN_DECAY_DB_PER_SEC}. The function does not change `data`.
  */
 export function cutDecay(
   data: Float32Array,
@@ -346,13 +276,11 @@ export function cutDecay(
     }
     return { data: out, loop: undefined, tail: undefined };
   }
-  // The tail: measure the decay, flatten the level from the start of the crossfade source, and
-  // loop the end.
   const loopLength = Math.round(options.tailLoopSec * sampleRate);
   const fade = Math.round(loopLength / 2);
   const flatStart = maxFrame - loopLength - fade;
   // The fit covers the second half of the kept sound, so that the beats of a piano string do not
-  // hide the decay. A decay of at least 2 dB/s ends each note in less than 50 s.
+  // hide the decay.
   const fitted = decaySlope(envelope, Math.round(maxFrame / 2 / hop), Math.round(maxFrame / hop));
   const slope = Math.min(-MIN_DECAY_DB_PER_SEC, fitted);
   const copy = data.slice(0, maxFrame);
@@ -370,26 +298,12 @@ export function cutDecay(
   };
 }
 
-/** A pitch estimate. */
 interface PitchEstimate {
-  /** The deviation from the expected pitch in cents. */
   readonly cents: number;
-  /** The normalized autocorrelation at the found period, from -1 to 1. */
   readonly confidence: number;
 }
 
-/**
- * Estimates the pitch of a window of a sound near an expected frequency, with the normalized
- * autocorrelation over periods within 100 cents of the expected period, and a parabolic
- * refinement of the best period.
- *
- * @param data The samples.
- * @param sampleRate The sample rate in Hz.
- * @param expectedHz The expected fundamental frequency.
- * @param from The first frame of the window.
- * @param to The end of the window. The window must leave one period after it.
- * @returns The deviation and the confidence.
- */
+/** `to` is the end of the window, which must leave one period after it. */
 export function estimatePitch(
   data: Float32Array,
   sampleRate: number,

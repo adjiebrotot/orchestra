@@ -15,28 +15,13 @@ import { DEFAULT_PORT, DEFAULT_SITE_URL, DEV_HOST } from '@pawchestra/server/env
 
 import { webRoot } from './dev-server.ts';
 
-/** The root of the repository. */
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 
-/**
- * Gives the port of the Vite dev server: the port of the origin of the site.
- *
- * @param site The origin of the site.
- * @returns The port.
- */
 function vitePort(site: string): string {
   const url = new URL(site);
   return url.port || (url.protocol === 'https:' ? '443' : '80');
 }
 
-/**
- * Starts a Node script with the output of this process.
- *
- * @param args The arguments of Node.
- * @param env The environment of the process.
- * @param cwd The folder of the process.
- * @returns The process.
- */
 function startNode(
   args: readonly string[],
   env: NodeJS.ProcessEnv,

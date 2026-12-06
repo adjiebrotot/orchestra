@@ -1,21 +1,15 @@
-/** The audio of a WAV file, as float samples from -1 to 1. */
+/** Float samples from -1 to 1. */
 interface WavAudio {
-  /** The sample rate in Hz. */
   readonly sampleRate: number;
-  /** One array for each channel, all of the same length. */
   readonly channels: readonly Float32Array[];
 }
 
-/** The WAVE format tag of integer PCM. */
 const FORMAT_PCM = 1;
 
-/** The WAVE format tag of IEEE float samples. */
 const FORMAT_FLOAT = 3;
 
-/** The WAVE format tag of WAVE_FORMAT_EXTENSIBLE. The sub-format holds the real tag. */
 const FORMAT_EXTENSIBLE = 0xfffe;
 
-/** The fields of a `fmt ` chunk that the decoder reads. */
 interface WavFormat {
   readonly tag: number;
   readonly channels: number;
@@ -35,7 +29,6 @@ function fourCC(view: DataView, offset: number): string {
 function readFormat(view: DataView, offset: number, size: number): WavFormat {
   const tag = view.getUint16(offset, true);
   return {
-    // The first two bytes of the sub-format GUID are the format tag.
     tag: tag === FORMAT_EXTENSIBLE && size >= 26 ? view.getUint16(offset + 24, true) : tag,
     channels: view.getUint16(offset + 2, true),
     sampleRate: view.getUint32(offset + 4, true),
@@ -67,14 +60,7 @@ function readSample(view: DataView, offset: number, format: WavFormat): number {
   }
 }
 
-/**
- * Decodes a RIFF WAVE file with integer PCM (8, 16, 24, or 32 bits) or 32-bit float samples.
- * The decoder skips all chunks other than `fmt ` and `data`.
- *
- * @param bytes The bytes of the file.
- * @returns The sample rate and the samples of each channel.
- * @throws Error if the file is not a WAVE file, or if its format is not supported.
- */
+/** The decoder skips all chunks other than `fmt ` and `data`. */
 export function decodeWav(bytes: Uint8Array): WavAudio {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (bytes.byteLength < 12 || fourCC(view, 0) !== 'RIFF' || fourCC(view, 8) !== 'WAVE') {
@@ -106,7 +92,6 @@ export function decodeWav(bytes: Uint8Array): WavAudio {
       }
       return { sampleRate: format.sampleRate, channels };
     }
-    // A chunk with an odd size has one pad byte.
     offset = body + size + (size % 2);
   }
   throw new Error('The WAVE file has no data chunk.');

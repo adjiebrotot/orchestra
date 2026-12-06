@@ -38,106 +38,74 @@ import { presetTarget, splitPreset } from '@pawchestra/audio/preset-split.ts';
 import { decodeWav } from './wav.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 
-/** The path of the checksums of all source files. */
 export const LOCK_PATH = join(import.meta.dirname, 'soundfont-lock.json');
 
-/** The quality of the Ogg Vorbis encoder, from 0 to 10 (libvorbis `-q`). */
+/** From 0 to 10 (libvorbis `-q`). */
 const VORBIS_QUALITY = 5;
 
 /** The date in the INFO chunk, so that two builds write the same bytes. */
 const CREATION_DATE = new Date('2026-10-05T00:00:00Z');
 
-/** The velocity of the notes of the level calibration. */
 const CALIBRATION_VELOCITY = 100;
 
-/** The sample rate of the level calibration. */
 const CALIBRATION_RATE = 48_000;
 
 /** The level step between two velocity layers of one key, in dB. */
 const LAYER_STEP_DB = 4;
 
-/** The full scale of the volume envelope of spessasynth_core, in dB. */
+/** In dB. */
 const ENVELOPE_RANGE_DB = 96;
 
 /** spessasynth_core multiplies the initial attenuation by 0.4, as the EMU synths did. */
 const ATTENUATION_FACTOR = 0.4;
 
-/** The checksum and the size of one source file. */
 export interface LockEntry {
   readonly sha256: string;
   readonly bytes: number;
 }
 
-/** The checksums of the source files, by `<source>/<path in the repository>`. */
 export type SourceLock = Readonly<Record<string, LockEntry>>;
 
-/** One zone of a new instrument, before the encode. */
 interface ZonePlan {
   readonly region: SfzRegion;
-  /** The key range of the zone. */
   readonly keys: readonly [number, number];
-  /** The velocity range of the zone. */
   readonly velocities: readonly [number, number];
-  /** The root key of the zone when it differs from the root of the region (a mapped drum key). */
+  /** Set when it differs from the root of the region (a mapped drum key). */
   readonly rootKey: number | undefined;
 }
 
-/** A sample after the cut, with the region that it comes from. */
 interface PreparedSample {
   readonly name: string;
   readonly region: SfzRegion;
   readonly sampleRate: number;
   readonly cut: CutSample;
-  /** The pitch change that tunes the sample, in cents. */
   readonly tuneCents: number;
 }
 
-/**
- * Converts a time to SF2 timecents.
- *
- * @param seconds The time in seconds.
- * @returns The timecents, at least -12000 (1 ms).
- */
+/** The result is at least -12000 (1 ms). */
 export function timecents(seconds: number): number {
   return seconds <= 0.001 ? -12_000 : Math.round(1200 * Math.log2(seconds));
 }
 
-/**
- * Converts an attenuation in dB to the value of the SF2 initial attenuation generator of
- * spessasynth_core, which multiplies the value by 0.4.
- *
- * @param db The attenuation in dB, 0 or more.
- * @returns The generator value in centibels before the factor, at most 1440.
- */
+/** The generator value is in centibels before the factor, at most 1440. */
 export function attenuationGenerator(db: number): number {
   return Math.min(1440, Math.max(0, Math.round((db * 10) / ATTENUATION_FACTOR)));
 }
 
 /**
- * Writes the sentence of the INFO comment that gives the headroom (design 6.2). The engine reads
- * the same value from `SOUNDFONT_HEADROOM_DB` of `packages/audio/src/soundfont-info.ts`, and a test
- * compares the two.
- *
- * @param db The headroom in dB.
- * @returns The sentence, such as "Headroom: 6.5 dB below GeneralUser GS 2.0.3."
+ * The engine reads the same value from `SOUNDFONT_HEADROOM_DB` of
+ * `packages/audio/src/soundfont-info.ts`, and a test compares the two (design 6.2).
  */
 export function headroomComment(db: number): string {
   return `Headroom: ${db.toFixed(1)} dB below ${BASE_SOUNDFONT.name}.`;
 }
 
-/**
- * Interpolates the longest sample length of a decay cut at a key.
- *
- * @param maxSec The lengths at key 24 and at key 96.
- * @param key The root key of the sample.
- * @returns The length in seconds. Keys outside 24 to 96 take the nearest end value.
- */
+/** Keys outside 24 to 96 take the nearest end value. */
 export function maxSecAt(maxSec: readonly [number, number], key: number): number {
   const t = clamp01((key - 24) / 72);
   return maxSec[0] + t * (maxSec[1] - maxSec[0]);
 }
 
-/** True for a region that plays at the note-on of the first round robin with no pedal. */
 function isMainRegion(region: SfzRegion): boolean {
   return (
     region.trigger === 'attack' &&
@@ -147,14 +115,6 @@ function isMainRegion(region: SfzRegion): boolean {
   );
 }
 
-/**
- * Plans the zones of one part: the main regions, one layer for each velocity of the recipe, the
- * key window, the key extension at both ends, and the drum key mapping.
- *
- * @param regions The regions of the SFZ file.
- * @param part The part recipe.
- * @returns The zones, ordered by key, then by velocity.
- */
 export function planZones(regions: readonly SfzRegion[], part: PartRecipe): ZonePlan[] {
   const main = regions.filter(isMainRegion);
   if (part.keys) {
@@ -197,10 +157,6 @@ export function planZones(regions: readonly SfzRegion[], part: PartRecipe): Zone
     .toSorted((a, b) => a.keys[0] - b.keys[0] || a.velocities[0] - b.velocities[0]);
 }
 
-/**
- * Keeps one region of a key group for each velocity, and gives the kept regions contiguous
- * velocity ranges from 0 to 127.
- */
 function layerZones(group: readonly SfzRegion[], velocities: readonly number[]): ZonePlan[] {
   const chosen: SfzRegion[] = [];
   for (const velocity of velocities) {
@@ -227,12 +183,6 @@ function layerZones(group: readonly SfzRegion[], velocities: readonly number[]):
   }));
 }
 
-/**
- * Finds the key ranges that no zone covers.
- *
- * @param covered The key ranges of the zones.
- * @returns The gaps between 0 and 127, in order.
- */
 export function uncoveredRanges(
   covered: readonly (readonly [number, number])[],
 ): [number, number][] {
@@ -277,14 +227,11 @@ async function download(url: string): Promise<Uint8Array<ArrayBuffer>> {
   }
 }
 
-/** Reads and writes the source files in a cache folder, and checks each one with the lock. */
 class SourceFiles {
   readonly #cache: string;
   readonly #lock: Map<string, LockEntry>;
-  /** The exact path of each lock key, by its key in lower case. */
   readonly #exact = new Map<string, string>();
   readonly #updateLock: boolean;
-  /** The files of each repository, from the GitHub tree API. Only the lock update reads it. */
   readonly #trees = new Map<SourceId, Promise<Map<string, string>>>();
 
   constructor(cache: string, lock: SourceLock, updateLock: boolean) {
@@ -296,10 +243,8 @@ class SourceFiles {
     this.#updateLock = updateLock;
   }
 
-  /** The lock keys of the files that this build read. */
   readonly #used = new Set<string>();
 
-  /** The lock with the entries that this build used, sorted by key. */
   get usedLock(): SourceLock {
     return Object.fromEntries([...this.#used].toSorted().map((key) => [key, this.#entry(key)]));
   }
@@ -333,10 +278,7 @@ class SourceFiles {
     return tree;
   }
 
-  /**
-   * Finds the lock key of a file. The SFZ files were made on Windows, so the case of a path can
-   * differ from the repository.
-   */
+  /** The SFZ files were made on Windows, so the case of a path can differ from the repository. */
   async #key(source: SourceId, path: string): Promise<string> {
     const wanted = `${source}/${path}`;
     const known = this.#exact.get(wanted.toLowerCase());
@@ -353,14 +295,7 @@ class SourceFiles {
     return `${source}/${exact}`;
   }
 
-  /**
-   * Reads a source file from the cache, or downloads it, and checks its checksum.
-   *
-   * @param source The library.
-   * @param path The path in the repository, in any case.
-   * @returns The bytes.
-   * @throws Error if the checksum differs from the lock.
-   */
+  /** The path in the repository can have any case. */
   async read(source: SourceId, path: string): Promise<Uint8Array> {
     const key = await this.#key(source, path);
     const exactPath = key.slice(source.length + 1);
@@ -390,12 +325,6 @@ class SourceFiles {
     return bytes;
   }
 
-  /**
-   * Reads the base SoundFont from the cache, or downloads it, and checks its checksum.
-   *
-   * @returns The bytes.
-   * @throws Error if the checksum differs from {@link BASE_SOUNDFONT}.
-   */
   async base(): Promise<Uint8Array> {
     const file = join(this.#cache, 'GeneralUserGS.sf3');
     let bytes = existsSync(file) ? new Uint8Array(await readFile(file)) : undefined;
@@ -415,13 +344,8 @@ function pitchHz(region: SfzRegion): number {
   return 440 * 2 ** ((region.pitchKeycenter - 69 + region.tune / 100) / 12);
 }
 
-/** The largest pitch correction that the build trusts, in cents. */
 const MAX_TUNE_CENTS = 60;
 
-/**
- * Finds the pitch change that tunes a looped sample to its root key, from the pitch of its loop.
- * A sample with no loop, or with an unclear pitch, keeps the tune of its SFZ region.
- */
 function tuneOf(cut: CutSample, sampleRate: number, region: SfzRegion): number {
   if (!cut.loop || cut.tail) {
     return region.tune;
@@ -435,7 +359,6 @@ function tuneOf(cut: CutSample, sampleRate: number, region: SfzRegion): number {
   return -Math.round(estimate.cents);
 }
 
-/** Decodes, trims, and cuts the sample of one region. */
 function prepareSample(
   bytes: Uint8Array,
   region: SfzRegion,
@@ -465,7 +388,6 @@ function prepareSample(
 
 async function encodeVorbis(data: Float32Array, sampleRate: number): Promise<Uint8Array> {
   const encoder = await createOggEncoder();
-  // A fixed serial number makes the output the same on each build.
   encoder.configure({ channels: 1, sampleRate, vbrQuality: VORBIS_QUALITY, oggSerialNo: 1 });
   const body = encoder.encode([data]).slice();
   const end = encoder.finalize().slice();
@@ -475,14 +397,6 @@ async function encodeVorbis(data: Float32Array, sampleRate: number): Promise<Uin
   return out;
 }
 
-/**
- * Measures the loudness of a cut sample in dB: the RMS of the loop of a sustained sound, or of
- * the first 0.4 s of a decaying sound.
- *
- * @param cut The cut sample.
- * @param sampleRate The sample rate in Hz.
- * @returns The RMS level in dB.
- */
 export function sampleLoudness(cut: CutSample, sampleRate: number): number {
   const [from, to] =
     cut.loop && !cut.tail
@@ -496,10 +410,9 @@ export function sampleLoudness(cut: CutSample, sampleRate: number): number {
 }
 
 /**
- * Sets the level of each sample of one part. All samples of a layer get the same loudness, and
- * each softer layer is {@link LAYER_STEP_DB} quieter than the layer above it. The SFZ volumes of
- * the sources do not keep the layers in order, so the build does not use them. Then the part
- * scales so that its loudest peak is 0.95.
+ * All samples of a layer get the same loudness, and each softer layer is {@link LAYER_STEP_DB}
+ * quieter than the layer above it. The SFZ volumes of the sources do not keep the layers in
+ * order, so the build does not use them. Then the part scales so that its loudest peak is 0.95.
  */
 function levelPart(
   samples: readonly PreparedSample[],
@@ -510,8 +423,7 @@ function levelPart(
     const target = -LAYER_STEP_DB * (ranks.get(sample.region) ?? 0);
     scale(sample.cut.data, 10 ** ((target - sampleLoudness(sample.cut, sample.sampleRate)) / 20));
   }
-  // The keys of a drum kit are different instruments, and each one gets its own calibration. So
-  // the samples of each source key scale to full level, which leaves the most headroom.
+  // The keys of a drum kit are different instruments, and each one gets its own calibration.
   const groups = new Map<number, PreparedSample[]>();
   for (const sample of samples) {
     const id = drumKit ? sample.region.lokey : 0;
@@ -533,12 +445,7 @@ function scale(data: Float32Array, gain: number): void {
   }
 }
 
-/**
- * Counts, for each region, the kept layers above it at its keys: 0 for the loudest layer.
- *
- * @param plans The zones of one part.
- * @returns The rank of each region.
- */
+/** Counts the kept layers above a region at its keys: 0 for the loudest layer. */
 export function layerRanks(plans: readonly ZonePlan[]): Map<SfzRegion, number> {
   const ranks = new Map<SfzRegion, number>();
   for (const plan of plans) {
@@ -553,7 +460,6 @@ export function layerRanks(plans: readonly ZonePlan[]): Map<SfzRegion, number> {
   return ranks;
 }
 
-/** Sets the coarse and the fine tune of a zone to a pitch change in cents. */
 function setTune(zone: BasicZone, cents: number): void {
   const coarse = Math.trunc(cents / 100);
   zone.setGenerator(GeneratorTypes.coarseTune, coarse === 0 ? null : coarse);
@@ -593,29 +499,22 @@ function setZoneGenerators(
   }
 }
 
-/** Zones that share one level calibration, with the keys of the calibration notes. */
 interface LevelGroup {
   readonly keys: readonly number[];
   readonly zones: readonly BasicZone[];
 }
 
-/** The zones of one part in the new preset, for the level calibration. */
 interface BuiltPart {
   readonly part: PartRecipe;
-  /** One group for a melodic part, one group for each key of a drum kit part. */
   readonly groups: readonly LevelGroup[];
 }
 
-/** The time window of a level measure, in seconds after the note-on. */
 type LevelWindow = readonly [number, number];
 
-/** The level window of a sustained part: after the attack. */
 const SUSTAIN_WINDOW: LevelWindow = [0.3, 1.5];
 
-/** The level window of a decaying part: the attack and the start of the decay. */
 const DECAY_WINDOW: LevelWindow = [0.02, 0.8];
 
-/** The level in dB of one note of a preset bank, in a time window after the note-on. */
 function noteLevel(
   pcmBank: ArrayBuffer,
   drum: boolean,
@@ -650,20 +549,16 @@ function noteLevel(
   return 10 * Math.log10(Math.max(sum / count, 1e-20));
 }
 
-/** Writes one preset of a bank as a PCM SF2 file, as the decode Worker does. */
 async function presetPcm(bank: BasicSoundBank, preset: BasicPreset): Promise<ArrayBuffer> {
   return sf3ToPcmSf2(splitPreset(bank, preset));
 }
 
-/** One preset that the build made. */
 interface BuiltPreset {
   readonly preset: BasicPreset;
   readonly parts: readonly BuiltPart[];
-  /** The zones of the base preset for the keys that the parts do not cover. */
   readonly fallback: readonly BasicPresetZone[];
 }
 
-/** Picks up to six keys, spread over a sorted list. */
 function spreadKeys(keys: readonly number[]): number[] {
   const sorted = [...new Set(keys)].toSorted((a, b) => a - b);
   if (sorted.length <= 6) {
@@ -675,16 +570,15 @@ function spreadKeys(keys: readonly number[]): number[] {
   );
 }
 
-/** An encoded sample in the output bank, with the cut that made it. */
 interface StoredSample {
   readonly sample: BasicSample;
   readonly prepared: PreparedSample;
 }
 
 /**
- * Makes and keeps the encoded samples of each SFZ file and cut. Presets that use the same SFZ
- * file with the same layers and cut share the samples, so the SoundFont holds one copy. For
- * example, the ensemble strings (48, 49) use the samples of the section presets (40 to 43).
+ * Presets that use the same SFZ file with the same layers and cut share the samples, so the
+ * SoundFont holds one copy. For example, the ensemble strings (48, 49) use the samples of the
+ * section presets (40 to 43).
  */
 class SampleStore {
   readonly #out: BasicSoundBank;
@@ -699,12 +593,7 @@ class SampleStore {
     this.#log = log;
   }
 
-  /**
-   * Parses an SFZ file one time.
-   *
-   * @param part The part that names the file.
-   * @returns The regions. The same objects come back for each part with the same file.
-   */
+  /** The same objects come back for each part with the same file. */
   regions(part: PartRecipe): Promise<SfzRegion[]> {
     const id = `${part.source}/${part.sfz}`;
     let regions = this.#regions.get(id);
@@ -718,11 +607,8 @@ class SampleStore {
   }
 
   /**
-   * Gives the samples of a part. The first part with a file and a cut makes the samples of all
-   * keys of the file, so that a part with a smaller key window can share them.
-   *
-   * @param part The part.
-   * @returns The sample of each kept region.
+   * The first part with a file and a cut makes the samples of all keys of the file, so that a part
+   * with a smaller key window can share them.
    */
   samples(part: PartRecipe): Promise<Map<SfzRegion, StoredSample>> {
     const id = JSON.stringify([part.source, part.sfz, part.velocities, part.cut, part.keys ?? []]);
@@ -768,7 +654,6 @@ class SampleStore {
   }
 }
 
-/** Builds one preset into the output bank, and returns its parts for the calibration. */
 async function buildPreset(
   out: BasicSoundBank,
   recipe: PresetRecipe,
@@ -817,7 +702,6 @@ async function buildPreset(
   return { preset, parts, fallback };
 }
 
-/** Adds the zones of the base preset for the keys that the new parts do not cover. */
 function addFallbackZones(
   out: BasicSoundBank,
   preset: BasicPreset,
@@ -839,7 +723,6 @@ function addFallbackZones(
       if (min > max) {
         continue;
       }
-      // The new preset has no global zone, so the copy takes the global generators first.
       const copy = preset.createZone(zone.instrument);
       copy.copyFrom(base.globalZone);
       for (const generator of zone.generators) {
@@ -855,12 +738,7 @@ function addFallbackZones(
   return added;
 }
 
-/**
- * Measures the level of each part against the base preset at the same keys, at velocity 100.
- *
- * @returns The level difference of each level group in dB (new minus base), in the order of the
- *   parts and their groups, or undefined for a preset that the base does not have.
- */
+/** The result is undefined for a preset that the base does not have. */
 async function measureParts(
   out: BasicSoundBank,
   reference: BasicSoundBank,
@@ -893,10 +771,6 @@ async function measureParts(
   });
 }
 
-/**
- * Adds an attenuation to each zone of a preset. A zone with no attenuation of its own takes the
- * value of the global zone first, because a zone value replaces the global value.
- */
 function addPresetAttenuation(preset: BasicPreset, zones: readonly BasicZone[], db: number): void {
   const global = preset.globalZone.getGenerator(GeneratorTypes.initialAttenuation, 0);
   for (const zone of zones) {
@@ -905,7 +779,6 @@ function addPresetAttenuation(preset: BasicPreset, zones: readonly BasicZone[], 
   }
 }
 
-/** Reads all source files of the recipes, eight at a time, so that the downloads overlap. */
 async function prefetch(files: SourceFiles): Promise<void> {
   const paths = new Map<string, readonly [SourceId, string]>();
   for (const recipe of PRESET_RECIPES) {
@@ -928,7 +801,6 @@ async function prefetch(files: SourceFiles): Promise<void> {
   await Promise.all(Array.from({ length: 8 }, worker));
 }
 
-/** Adds the presets of {@link PRESET_ALIASES}: new programs with the zones of a built preset. */
 function addAliases(out: BasicSoundBank, built: ReadonlyMap<number, BasicPreset>): void {
   for (const alias of PRESET_ALIASES) {
     const source = built.get(alias.of);
@@ -952,12 +824,10 @@ function addAliases(out: BasicSoundBank, built: ReadonlyMap<number, BasicPreset>
   }
 }
 
-/** The command line options of the build. */
 interface BuildOptions {
   readonly cache: string;
   readonly out: string;
   readonly updateLock: boolean;
-  /** Stop after the downloads. */
   readonly fetchOnly: boolean;
 }
 
@@ -997,8 +867,7 @@ async function build(options: BuildOptions): Promise<void> {
       melodic.set(recipe.program, built.preset);
     }
   }
-  // The quietest new part sets the headroom: each other preset gets this much attenuation, so
-  // that the new parts can match the levels of the base with no gain above 0 dB.
+  // The quietest new part sets the headroom: each other preset gets this much attenuation.
   const headroom =
     Math.ceil(2 * Math.max(0, ...levels.flatMap((item) => item.differences.map((d) => -d)))) / 2;
   log(`Headroom: ${headroom.toFixed(1)} dB below the base SoundFont.`);

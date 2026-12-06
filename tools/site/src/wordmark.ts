@@ -2,11 +2,10 @@
 // SVG path with relative integer commands. Run it with `node tools/site/src/wordmark.ts [--write]`.
 //
 // HarfBuzz (`hb-view`) shapes the name at the instance of `INSTANCE`, with kerning, in font units.
-// The tool moves each glyph to its place, scales the em of 2000 units to 200 units, and rounds
-// each point to an integer, so a point moves by at most 0.25% of the em. The left side of the view
-// box is the left side of the ink. The top and the bottom of the view box come from `BOX_LETTERS`,
-// the top of the "h" and the bottom of the "p" and the "y". Thus each name gets the same vertical
-// box, and the CSS of the logo does not change when the name changes.
+// The tool scales the em of 2000 units to 200 units, and rounds each point to an integer, so a
+// point moves by at most 0.25% of the em. The top and the bottom of the view box come from
+// `BOX_LETTERS`, so that each name gets the same vertical box, and the CSS of the logo does not
+// change when the name changes.
 //
 // Without `--write`, the tool prints the view box and the path. With `--write`, it also writes
 // them into `apps/web/src/ui/icons.ts` and into the load state of `index.html`.
@@ -19,45 +18,26 @@ import { parseArgs } from 'node:util';
 import { APP_NAME } from '@pawchestra/core/contract/page-title.ts';
 import { ROOT } from './ref-tree.ts';
 
-/** The font file of the wordmark, with no change (`assets/fraunces/README.md`). */
 const FONT = join(ROOT, 'assets', 'fraunces', 'fraunces.ttf');
 
-/** The instance of the variable font. */
 const INSTANCE = 'wght=600,SOFT=100,WONK=1,opsz=72';
 
-/** The letters that give the top and the bottom of the view box. */
+/** The top of the "h" and the bottom of the "p" and the "y" give the view box. */
 const BOX_LETTERS = 'hpy';
 
-/** Font units for each unit of the path: an em of 2000 units becomes 200 units. */
 const UNIT = 10;
 
-/** One command of a glyph outline in font units, with the origin of the glyph at its place. */
 interface Command {
-  /** The command of `hb-view`: move, line, cubic curve, or close. */
   readonly kind: 'M' | 'L' | 'C' | 'Z';
-  /** The points of the command, `[x, y]`, with y down and the baseline at 0. */
   readonly points: readonly (readonly [number, number])[];
 }
 
-/** The number of values that each command of `hb-view` takes. */
 const VALUE_COUNTS = { M: 2, L: 2, C: 6, Z: 0 } as const;
 
-/**
- * Tells if a token is a command of `hb-view`.
- *
- * @param token The token.
- * @returns True for a command.
- */
 function isCommand(token: string): token is Command['kind'] {
   return token in VALUE_COUNTS;
 }
 
-/**
- * Shapes a text with HarfBuzz and reads its outline.
- *
- * @param text The text.
- * @returns The commands of all glyphs, at their places on the line.
- */
 function outline(text: string): Command[] {
   const folder = mkdtempSync(join(tmpdir(), 'wordmark-'));
   const file = join(folder, 'raw.svg');
@@ -104,32 +84,17 @@ function outline(text: string): Command[] {
   }
 }
 
-/**
- * Gives the extent of the points of an outline along one axis.
- *
- * @param commands The outline.
- * @param axis 0 for x, 1 for y.
- * @returns The smallest and the largest value.
- */
+/** `axis` is 0 for x, 1 for y. */
 function extent(commands: readonly Command[], axis: 0 | 1): [number, number] {
   const values = commands.flatMap((command) => command.points.map((point) => point[axis]));
   return [Math.min(...values), Math.max(...values)];
 }
 
-/** The wordmark of a name: the view box and the path of its SVG. */
 interface Wordmark {
-  /** The view box of the SVG, as `0 0 <width> <height>`. */
   readonly viewBox: string;
-  /** The path data of all glyphs. */
   readonly path: string;
 }
 
-/**
- * Makes the wordmark of a name.
- *
- * @param name The name.
- * @returns The view box and the path.
- */
 function wordmark(name: string): Wordmark {
   const commands = outline(name);
   const [left, right] = extent(commands, 0);
@@ -140,7 +105,6 @@ function wordmark(name: string): Wordmark {
   let current: readonly [number, number] = [0, 0];
   let start = current;
   for (const command of commands) {
-    // A close command puts the current point back at the start of the subpath.
     if (command.kind === 'Z') {
       path += 'z';
       last = 'z';
@@ -174,11 +138,6 @@ function wordmark(name: string): Wordmark {
   return { viewBox: `0 0 ${width} ${height}`, path };
 }
 
-/**
- * Writes the wordmark into the module of the icons and into the load state of the page.
- *
- * @param mark The view box and the path.
- */
 function write(mark: Wordmark): void {
   const icons = join(ROOT, 'apps', 'web', 'src', 'ui', 'icons.ts');
   writeFileSync(

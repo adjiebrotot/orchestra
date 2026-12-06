@@ -13,93 +13,68 @@ import {
 import { MAX_FILE_BYTES } from '@pawchestra/core/midi/parse.ts';
 import { GUIDE_TOPICS, SCORE_GUIDE } from '@pawchestra/core/notation/guide.ts';
 
-/**
- * One block of a site page. A text can hold links in the Markdown form `[text](target)`. A target
- * that starts with `/` is a path of the site, and each other target is a full URL.
- */
+/** A text can hold links in the Markdown form `[text](target)`. A target that starts with `/` is a path of the site. */
 type Block =
   | {
-      /** A heading below the title of the page. */
       readonly kind: 'heading';
-      /** The text of the heading. */
       readonly text: string;
     }
   | {
-      /** A paragraph. */
       readonly kind: 'paragraph';
-      /** The text of the paragraph, with links. */
       readonly text: string;
     }
   | {
-      /** A list with bullets. */
       readonly kind: 'list';
-      /** The text of each item, with links. */
       readonly items: readonly string[];
     }
   | {
-      /** A list of steps, in order. */
       readonly kind: 'steps';
-      /** The text of each step, with links. */
       readonly items: readonly string[];
     }
   | {
-      /** A heading of a part of a section, below a heading. */
       readonly kind: 'subheading';
-      /** The text of the heading. */
       readonly text: string;
     }
   | {
-      /** A block of code or of plain text, with no links. */
       readonly kind: 'code';
-      /** The text, which the page shows as it is. */
+      /** The page shows the text as it is. */
       readonly text: string;
     };
 
-/** One page of the site with a Markdown copy and an HTML copy (design 7.4). */
 interface SitePage {
-  /** The path of the page from the root of the site, with no extension, such as `about`. */
+  /** With no extension, such as `about`. */
   readonly path: string;
-  /** The title of the page: its `h1`, and the start of its HTML title. */
   readonly title: string;
-  /** The text of the meta description, at most 155 characters. */
+  /** At most 155 characters. */
   readonly description: string;
-  /** The content below the title. */
   readonly blocks: readonly Block[];
 }
 
-/** The link of a text, in the Markdown form `[text](target)`. */
 const LINK = /\[([^\]]+)\]\(([^)]+)\)/gu;
 
-/** The URL of the issue list of the repository, where a visitor sends a message (design 7.4). */
+/** Where a visitor sends a message (design 7.4). */
 const ISSUES_URL = `${REPOSITORY_URL}/issues`;
 
-/** The composers of the demos, in alphabetical order of the family name. */
 const COMPOSERS = 'Bach, Beethoven, Boulanger, Brahms, Mendelssohn, and Mozart';
 
-/** The list of the demos, each one with a link that opens it (design 2.2). */
 const DEMO_LIST: Block = {
   kind: 'list',
   items: DEMO_IDS.map((id) => `[${DEMOS[id].title}, ${DEMOS[id].composer}](/#demo=${id})`),
 };
 
-/** The tools of the page for an agent (design 12.4). The page `/agents` gives their inputs. */
+/** The page `/agents` gives their inputs. */
 const AGENT_TOOLS: readonly ToolSpec[] = toolSpecs({
   demoIds: DEMO_IDS,
   speeds: SPEEDS,
   maxFileBytes: MAX_FILE_BYTES,
 });
 
-/** The list of the agent tools, one line for each (design 12.7). */
 const AGENT_TOOL_LIST: Block = {
   kind: 'list',
   items: AGENT_TOOLS.map((tool) => `${tool.name}: ${tool.description}`),
 };
 
-/**
- * The start page in Markdown, for an agent that accepts `text/markdown`, and `llms.txt` (design
- * 7.4). The sections "When to use" and "When to use a different tool" tell an agent when the app
- * helps a person.
- */
+/** For an agent that accepts `text/markdown`, and `llms.txt` (design 7.4). */
 const HOME: SitePage = {
   path: '',
   title: APP_NAME,
@@ -161,7 +136,6 @@ const HOME: SitePage = {
   ],
 };
 
-/** The page "About" (design 7.4). */
 const ABOUT: SitePage = {
   path: 'about',
   title: 'About',
@@ -226,9 +200,7 @@ const ABOUT: SitePage = {
   ],
 };
 
-/**
- * The page "Contact" (design 7.4). It gives no email address, so the site holds no personal data.
- */
+/** It gives no email address, so the site holds no personal data (design 7.4). */
 const CONTACT: SitePage = {
   path: 'contact',
   title: 'Contact',
@@ -261,7 +233,7 @@ const CONTACT: SitePage = {
   ],
 };
 
-/** The page "Privacy" (design 2.7, 7.4). Each statement follows design 2.7. */
+/** Each statement follows design 2.7. */
 const PRIVACY: SitePage = {
   path: 'privacy',
   title: 'Privacy',
@@ -334,13 +306,6 @@ const PRIVACY: SitePage = {
   ],
 };
 
-/**
- * Gives the lines of the input of a tool: the name, the type, the values, and the description of
- * each property.
- *
- * @param tool The tool.
- * @returns The lines, or one line for a tool with no input.
- */
 function inputLines(tool: ToolSpec): string[] {
   const { properties, required } = tool.inputSchema;
   const lines = Object.entries(properties).map(([name, property]) => {
@@ -352,12 +317,6 @@ function inputLines(tool: ToolSpec): string[] {
   return lines.length > 0 ? lines : ['No input.'];
 }
 
-/**
- * Gives the blocks of one group of tools for the page `/agents`.
- *
- * @param group The group.
- * @returns A part with a heading, the description, and the input of each tool.
- */
 function toolBlocks(group: ToolSpec['group']): Block[] {
   return AGENT_TOOLS.filter((tool) => tool.group === group).flatMap((tool): Block[] => [
     { kind: 'subheading', text: tool.name },
@@ -366,16 +325,12 @@ function toolBlocks(group: ToolSpec['group']): Block[] {
   ]);
 }
 
-/** The form of the result of each tool (design 12.3). */
 const RESULT_FORM = `{ "ok": true, "hint"?: "One sentence when you must act", ...data }
 { "ok": false, "error": { "code": "invalid" | "score" | "file" | "fetch" | "no-piece" | "not-ready"
   | "no-score" | "busy" | "declined" | "rate" | "signed-out" | "not-found" | "limit" | "too-large"
   | "server", "message": "One sentence with the next step", "problems"?: [{ "line", "column",
   "message" }], "fileError"?: "...", "retryAfterSec"?: 60 } }`;
 
-/**
- * The page "Agent tools" (design 12.7), written from the specs of the tools and the score guide.
- */
 const AGENTS: SitePage = {
   path: 'agents',
   title: 'Agent tools',
@@ -415,16 +370,9 @@ const AGENTS: SitePage = {
   ],
 };
 
-/**
- * The pages "About", "Contact", "Privacy", and "Agent tools", each one in HTML and in Markdown
- * (design 7.4, 12.7).
- */
 const TRUST_PAGES: readonly SitePage[] = [ABOUT, CONTACT, PRIVACY, AGENTS];
 
-/**
- * The Markdown body of a missing page, for an agent that accepts `text/markdown` (design 7.4). It
- * names the pages that guide an agent back.
- */
+/** The Markdown body of a missing page (design 7.4). It names the pages that guide an agent back. */
 const NOT_FOUND: SitePage = {
   path: '404',
   title: 'Page not found',
@@ -437,23 +385,11 @@ const NOT_FOUND: SitePage = {
   ],
 };
 
-/**
- * Gives the URL of a link target.
- *
- * @param target A path of the site that starts with `/`, or a full URL.
- * @param root The URL or the base path that a path of the site starts from, with a final `/`.
- * @returns The full URL, or the path from the root.
- */
+/** `root` ends with `/`. */
 function linkUrl(target: string, root: string): string {
   return target.startsWith('/') ? `${root}${target.slice(1)}` : target;
 }
 
-/**
- * Writes the links of a text as full Markdown links.
- *
- * @param text A text with links in the form `[text](target)`.
- * @returns The Markdown text, where each link names a full URL on the main host.
- */
 function markdownText(text: string): string {
   return text.replaceAll(
     LINK,
@@ -461,14 +397,7 @@ function markdownText(text: string): string {
   );
 }
 
-/**
- * Writes a text as HTML, with each link as an `a` element. A link to a different site sends no
- * referrer (design 2.7).
- *
- * @param text A text with links in the form `[text](target)`.
- * @param base The base path of the site.
- * @returns The HTML text.
- */
+/** A link to a different site sends no referrer (design 2.7). */
 function htmlText(text: string, base: string): string {
   let html = '';
   let start = 0;
@@ -482,13 +411,6 @@ function htmlText(text: string, base: string): string {
   return html + escapeHtml(text.slice(start));
 }
 
-/**
- * Writes a page in Markdown, in the form of `llms.txt`: the title, the description as a quote, and
- * the blocks.
- *
- * @param page The page.
- * @returns The Markdown text.
- */
 function pageMarkdown(page: SitePage): string {
   const parts = [`# ${page.title}`, `> ${page.description}`];
   for (const block of page.blocks) {
@@ -510,10 +432,7 @@ function pageMarkdown(page: SitePage): string {
   return `${parts.join('\n\n')}\n`;
 }
 
-/**
- * The style sheet of the HTML pages, with the colors of the UI (`apps/web/src/ui/ui.css`, design
- * 2.8).
- */
+/** The colors of the UI (`apps/web/src/ui/ui.css`, design 2.8). */
 const PAGE_STYLE = `
 :root { color-scheme: dark; background: #0b0908; color: #efe8dc;
   font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
@@ -528,7 +447,6 @@ pre { overflow-x: auto; padding: 12px; border-radius: 8px; background: rgba(255,
 footer { margin-top: 48px; border-top: 1px solid rgba(255, 240, 220, 0.1); padding-top: 16px; color: #b5aa99; }
 `.trim();
 
-/** The links of the header of each HTML page. */
 const NAV_LINKS: readonly string[] = [
   `[${APP_NAME}](/)`,
   '[About](/about)',
@@ -537,14 +455,6 @@ const NAV_LINKS: readonly string[] = [
   '[Contact](/contact)',
 ];
 
-/**
- * Writes a page in HTML: a static page with all of its text in the HTML, the same links in the
- * header and the footer as the other pages, and a link to its Markdown copy.
- *
- * @param page The page.
- * @param base The base path of the site.
- * @returns The HTML text.
- */
 function pageHtml(page: SitePage, base: string): string {
   const body: string[] = [];
   for (const block of page.blocks) {
@@ -598,15 +508,7 @@ ${body.join('\n')}
 `;
 }
 
-/**
- * Gives the files of the site pages for the build (design 7.4, 12.7): the Markdown copy of the
- * start page as `index.md` and as `llms.txt`, the pages "About", "Contact", "Privacy", and "Agent
- * tools" in HTML and in Markdown, and `404.md`, the Markdown body of a missing page. `vercel.json` sends a Markdown file
- * for a request that accepts `text/markdown`.
- *
- * @param base The base path of the site, with a final `/`.
- * @returns The text of each file by its path in `dist/`.
- */
+/** `vercel.json` sends a Markdown file for a request that accepts `text/markdown` (design 7.4, 12.7). */
 export function sitePages(base: string): ReadonlyMap<string, string> {
   const home = pageMarkdown(HOME);
   const files = new Map([

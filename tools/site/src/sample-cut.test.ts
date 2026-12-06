@@ -12,7 +12,6 @@ import {
 
 const RATE = 44_100;
 
-/** A sine tone with a level curve, at the test rate. */
 function tone(seconds: number, hz: number, level: (t: number) => number): Float32Array {
   return Float32Array.from({ length: Math.round(seconds * RATE) }, (_, i) => {
     const t = i / RATE;
@@ -62,7 +61,6 @@ describe('levelEnvelope', () => {
 });
 
 describe('cutSustain', () => {
-  // A tone that rises over 0.2 s, holds for 3 s, and ends in 0.3 s.
   const source = tone(3.5, 220, (t) => Math.min(t / 0.2, 1, Math.max(0, (3.5 - t) / 0.3)) * 0.5);
   const cut = cutSustain(source, RATE, 220, { loopSec: 1, crossfadeSec: 0.2, startDb: -12 });
   const loop = cut.loop ?? { start: 0, end: 0 };
@@ -130,7 +128,6 @@ describe('cutSustain', () => {
 });
 
 describe('cutDecay', () => {
-  /** A tone that decays by 10 dB for each second. */
   const decaying = tone(8, 440, (t) => 0.8 * 10 ** (-t / 2));
 
   it('ends a sound at the floor, with a fade and no loop', () => {

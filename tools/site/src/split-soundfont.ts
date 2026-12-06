@@ -10,27 +10,12 @@ import type { ScorePreset } from '@pawchestra/core/score/types.ts';
 
 import { webRoot } from './dev-server.ts';
 
-/**
- * Calculates the site path of the file of a preset with a hash of its bytes in the name, such as
- * `sf/0/40.3f2a9c1b7e.sf3`. A new SoundFont thus gives new names, and a host can keep each preset
- * file in the cache with no new check (design 6.2).
- *
- * @param target The bank and program of the preset.
- * @param data The bytes of the file.
- * @returns The path.
- */
+/** A new SoundFont thus gives new names, and a host can keep each preset file in the cache with no new check (design 6.2). */
 function hashedPresetFilePath(target: ScorePreset, data: ArrayBuffer): string {
   const hash = createHash('sha256').update(new Uint8Array(data)).digest('hex').slice(0, 10);
   return presetFilePath(target).replace(/\.sf3$/u, `.${hash}.sf3`);
 }
 
-/**
- * Sorts the index entries by bank, then by program.
- *
- * @param entries The entries in any order.
- * @returns A new sorted array.
- * @throws Error if two entries have the same bank and program.
- */
 export function sortIndex(entries: readonly PresetFileEntry[]): PresetFileEntry[] {
   const sorted = entries.toSorted((a, b) => a.bank - b.bank || a.program - b.program);
   for (let i = 1; i < sorted.length; i++) {

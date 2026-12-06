@@ -67,7 +67,6 @@ describe('withRefTree', () => {
       const text = await withRefTree(
         'HEAD',
         async (dir) => {
-          // The folder holds only the extracted paths while the function runs.
           expect(readdirSync(parent)).toHaveLength(1);
           expect(existsSync(join(dir, 'src'))).toBe(false);
           return readFileSync(join(dir, 'package.json'), 'utf8');
@@ -119,7 +118,6 @@ describe('withProbeTree', () => {
           expect(existsSync(join(dir, 'demos', 'patches.json'))).toBe(true);
           expect(existsSync(join(dir, 'tools', 'site', 'src', 'patch-demos.ts'))).toBe(true);
           expect(existsSync(join(dir, 'tools', 'rig', 'src', 'pose-depth.ts'))).toBe(true);
-          // Only the tree of the commit has the tests and the rig configs of tools/.
           expect(existsSync(join(dir, 'tools', 'site', 'src', 'ref-tree.test.ts'))).toBe(true);
           expect(
             existsSync(join(dir, 'tools', 'rig', 'mesh-rigs', 'simple', 'wolf-tripo.json')),
@@ -193,7 +191,6 @@ describe('withRefBuild', () => {
     const bin = join(parent, 'bin');
     const path = process.env['PATH'];
     try {
-      // A pnpm that builds nothing, so the test reads only the tree of the build.
       mkdirSync(bin);
       writeFileSync(join(bin, 'pnpm'), '#!/bin/sh\nexit 0\n');
       chmodSync(join(bin, 'pnpm'), 0o755);
@@ -204,7 +201,6 @@ describe('withRefBuild', () => {
         (dir) =>
           Promise.resolve({
             items: readFileSync(join(dir, items), 'utf8'),
-            // tools/site/link-modules.sh makes a folder of links, with a link for .pnpm.
             linked: lstatSync(join(dir, 'node_modules', '.pnpm')).isSymbolicLink(),
           }),
         parent,
@@ -214,7 +210,6 @@ describe('withRefBuild', () => {
       expect(seen.linked).toBe(true);
       expect(await readdir(parent)).toEqual(['bin']);
 
-      // The overlay refuses a tree that has node_modules already.
       await withRefTree(
         'HEAD',
         (dir) => {
@@ -246,7 +241,6 @@ describe('probeBeside', () => {
         { base: args, tree: [...args, '--set', 'piano.lean=16deg'] },
         { parent, prefix: 'probe-beside-' },
       );
-      // The tree of the test is the commit, so both sides give the same base.
       // SAFETY: rowsJson() of pnpm pose-depth wrote the text.
       const base = JSON.parse(texts.base) as { rows: { variant: string }[] };
       // SAFETY: rowsJson() of pnpm pose-depth wrote the text.
@@ -394,25 +388,14 @@ describe('optionValue', () => {
   });
 });
 
-/** A child process of a test that holds a tree of a commit, and its end. */
 interface Holder {
-  /** The child process, which leads a process group of its own, as a tool in a terminal. */
+  /** The child leads a process group of its own, as a tool in a terminal. */
   readonly child: ChildProcess;
-  /** The exit code of the child, or `null` when a signal stopped it. */
   readonly closed: Promise<number | null>;
-  /** The output of the child so far. */
   readonly output: () => string;
 }
 
-/**
- * Starts a Node child that runs a script with `withRefTree()`, `runChild()`, `runChildren()`, and
- * `refRoleKeys()` of this module.
- *
- * @param script The body of the script. It reads the parent folder from `REF_TREE_PARENT`.
- * @param parent The folder that holds the temporary folder.
- * @param path The value of `PATH`.
- * @returns The child.
- */
+/** The script reads the parent folder from `REF_TREE_PARENT`. */
 function hold(script: string, parent: string, path = process.env['PATH'] ?? ''): Holder {
   const module = JSON.stringify(join(import.meta.dirname, 'ref-tree.ts'));
   const code = `import { refRoleKeys, runChild, runChildren, withRefTree } from ${module};\n${script}`;
@@ -435,11 +418,6 @@ function hold(script: string, parent: string, path = process.env['PATH'] ?? ''):
   return { child, closed, output: () => output };
 }
 
-/**
- * Waits until a condition holds, for at most 10 s.
- *
- * @param condition The condition.
- */
 async function waitFor(condition: () => boolean): Promise<void> {
   for (let i = 0; i < 200 && !condition(); i++) {
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -447,12 +425,6 @@ async function waitFor(condition: () => boolean): Promise<void> {
   expect(condition()).toBe(true);
 }
 
-/**
- * Tells if a process with a text in its command line runs.
- *
- * @param text The text.
- * @returns True if such a process runs.
- */
 function runs(text: string): boolean {
   return spawnSync('pgrep', ['-f', text]).status === 0;
 }
@@ -462,8 +434,6 @@ describe('withRefTree after Ctrl-C', () => {
     const parent = await mkdtemp(join(tmpdir(), 'ref-tree-stop-'));
     const marker = `ref-tree-wait-${process.pid}-${Date.now()}`;
     try {
-      // The child waits in the folder, as the build of a commit does. After TERM, it takes 300 ms
-      // to end, as a build that writes a file.
       const wait = `process.on("SIGTERM", () => setTimeout(() => process.exit(0), 300)); setTimeout(() => {}, 20000) // ${marker}`;
       const holder = hold(
         [
@@ -479,8 +449,6 @@ describe('withRefTree after Ctrl-C', () => {
       const dir = holder.output().trim();
       expect(existsSync(dir)).toBe(true);
 
-      // Ctrl-C sends INT to each process of the group of the terminal. Then pnpm sends a second
-      // INT to its child, the tool, during the stop.
       process.kill(-(holder.child.pid ?? 0), 'SIGINT');
       await new Promise((resolve) => setTimeout(resolve, 100));
       process.kill(holder.child.pid ?? 0, 'SIGINT');

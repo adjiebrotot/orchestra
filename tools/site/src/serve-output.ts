@@ -4,11 +4,9 @@
 // the function with no deploy (design 10.11). The bundle refuses each dev flag, so the tool gives
 // it a PGlite database in memory with the migrations and one public piece of the default demo
 // (seedPiece()), behind the PostgreSQL socket of @electric-sql/pglite-socket. That socket serves
-// one connection, so the function gets PAWCHESTRA_DB_POOL=1. The tool also gives the function a
-// random session secret and key secret, and BETTER_AUTH_URL of the local port. It applies the
-// routes of config.json as Vercel does for the cases of this site: the headers, the conditions on
-// a header, the phase filesystem, and the destinations, with /api and /m/ to the function. It
-// prints the link of the piece. Ctrl+C stops the server and the database.
+// one connection, so the function gets PAWCHESTRA_DB_POOL=1. The tool applies the routes of
+// config.json as Vercel does for the cases of this site. It prints the link of the piece. Ctrl+C
+// stops the server and the database.
 import { randomBytes } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -24,13 +22,10 @@ import { openSocketDatabase } from '@pawchestra/server/db/socket.ts';
 import { DEV_HOST } from '@pawchestra/server/env.ts';
 import { FUNCTION_DIR, FUNCTION_FILE, FUNCTION_PATH, OUTPUT_DIR } from './vercel-output.ts';
 
-/** The default port of the server. */
 const DEFAULT_PORT = 4190;
 
-/** The folder of the static files of the output. */
 const STATIC_DIR = join(OUTPUT_DIR, 'static');
 
-/** The content type of each file extension of the site. */
 const CONTENT_TYPES: ReadonlyMap<string, string> = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'],
@@ -50,53 +45,28 @@ const CONTENT_TYPES: ReadonlyMap<string, string> = new Map([
   ['.xml', 'application/xml'],
 ]);
 
-/** A condition of a route on a request header. */
 interface RouteCondition {
-  /** The kind of the condition. This site uses only `header`. */
   readonly type: string;
-  /** The name of the header. */
   readonly key: string;
-  /** The pattern of the value. */
   readonly value?: string;
 }
 
-/** One route of `config.json`. */
 interface Route {
-  /** The pattern of the path. */
   readonly src?: string;
-  /** The new path, with `$1` for the first group. */
   readonly dest?: string;
-  /** A phase, such as `filesystem`. */
   readonly handle?: string;
-  /** The headers of the answer. */
   readonly headers?: Readonly<Record<string, string>>;
-  /** The status of the answer. */
   readonly status?: number;
-  /** True to apply the next routes too. */
   readonly continue?: boolean;
-  /** The conditions on the request. */
   readonly has?: readonly RouteCondition[];
 }
 
-/** The handler of the function: the Node listener of the Hono app. */
 type Listener = (request: IncomingMessage, response: ServerResponse) => void;
 
-/**
- * Makes a pattern of Vercel match the whole text.
- *
- * @param pattern The pattern.
- * @returns The regular expression.
- */
 function whole(pattern: string): RegExp {
   return new RegExp(`^(?:${pattern.replace(/^\^/u, '').replace(/\$$/u, '')})$`, 'u');
 }
 
-/**
- * Gives the static file of a path, or `null`. A path of a folder gives its `index.html`.
- *
- * @param path The path of the request.
- * @returns The file, or `null` when no file has the path.
- */
 async function staticFile(path: string): Promise<string | null> {
   const relative = normalize(decodeURIComponent(path)).replace(/^[/\\]+/u, '');
   const file = join(STATIC_DIR, relative);
@@ -114,14 +84,6 @@ async function staticFile(path: string): Promise<string | null> {
   }
 }
 
-/**
- * Sends a static file with the headers of the routes.
- *
- * @param response The answer.
- * @param file The file.
- * @param headers The headers of the routes.
- * @param status The status of the routes, or 200.
- */
 async function sendFile(
   response: ServerResponse,
   file: string,
@@ -134,14 +96,6 @@ async function sendFile(
   response.end(body);
 }
 
-/**
- * Answers one request with the routes of the output.
- *
- * @param routes The routes of `config.json`.
- * @param listener The function.
- * @param request The request.
- * @param response The answer.
- */
 async function route(
   routes: readonly Route[],
   listener: Listener,
@@ -178,7 +132,6 @@ async function route(
         (_, group: string) => match[Number(group)] ?? '',
       );
       if (dest === FUNCTION_PATH) {
-        // The function gets the URL of the request, as on Vercel.
         listener(request, response);
         return;
       }
@@ -198,13 +151,7 @@ async function route(
   response.end('Not found\n');
 }
 
-/**
- * Reads the bytes of a demo file of the output. The build gzips the demo files in place, so the
- * tool removes the gzip layer when the file has one.
- *
- * @param file The path of the file.
- * @returns The MIDI bytes.
- */
+/** The build gzips the demo files in place, so the tool removes the gzip layer when the file has one. */
 async function demoBytes(file: string): Promise<Uint8Array> {
   const bytes = await readFile(file);
   const gzipped = bytes[0] === 0x1f && bytes[1] === 0x8b;
