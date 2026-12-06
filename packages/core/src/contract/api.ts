@@ -370,6 +370,26 @@ export const PIECE_ID_LENGTH = 12;
 
 export const PIECE_ID_PATTERN = /^[0-9a-hjkmnp-tv-z]{12}$/u;
 
+/** The URL prefix of a shared piece link (design 10.3). */
+export const PIECE_PATH = '/m/';
+
+/** Builds the path `/m/<id>` for a shared piece (design 10.3). */
+export function piecePath(id: string): string {
+  return `${PIECE_PATH}${id}`;
+}
+
+/** Builds the second title line "{composer} · Shared by {name}" of a piece (design 10.2, 10.4). */
+export function sharedLine(composer: string, sharedBy: string | null): string {
+  const shared = sharedBy ? `Shared by ${sharedBy}` : '';
+  return composer && shared ? `${composer} · ${shared}` : composer || shared;
+}
+
+/** Allowed character length bounds for a user AI API key (design 11.8). */
+export const AI_KEY_LENGTH = { min: 8, max: 500 } as const;
+
+/** Printable ASCII characters with no whitespace for a user AI API key (design 11.8). */
+export const AI_KEY_PATTERN = /^[\x21-\x7e]+$/u;
+
 /**
  * The event on `document` at each change of the session (design 12.6). Its `detail` is a
  * {@link SessionChange}.

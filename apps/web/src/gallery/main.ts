@@ -79,7 +79,7 @@ import {
 import type { GalleryItem } from './items.ts';
 import { DEFAULT_TEST_NOTES, keyName, notesAt, parseTestNotes } from './notes.ts';
 import type { TestNote } from './notes.ts';
-import { partBones, partCamera, partFrame, partView } from './parts.ts';
+import { boxCorners, partBones, partCamera, partFrame, partView } from './parts.ts';
 import type { PartBone, PartView } from './parts.ts';
 import { galleryPlan } from './plan.ts';
 import { applyProbe } from './probe.ts';
@@ -319,14 +319,10 @@ function firstBox(partBounds: (mesh: PlayerModel['mesh']) => Bounds): Bounds | n
   const local = partBounds(subject.player.model.mesh);
   const min = new Vector3(Infinity, Infinity, Infinity);
   const max = new Vector3(-Infinity, -Infinity, -Infinity);
-  for (const x of [local.min[0], local.max[0]]) {
-    for (const y of [local.min[1], local.max[1]]) {
-      for (const z of [local.min[2], local.max[2]]) {
-        const corner = subject.object.localToWorld(new Vector3(x, y, z));
-        min.min(corner);
-        max.max(corner);
-      }
-    }
+  for (const point of boxCorners(local)) {
+    const corner = subject.object.localToWorld(new Vector3(...point));
+    min.min(corner);
+    max.max(corner);
   }
   return { min: min.toArray(), max: max.toArray() };
 }
@@ -346,15 +342,9 @@ const close = headBox
   : around;
 controls.target.set(close.x, close.target, close.z);
 
-const corners = bodyBox
-  ? [bodyBox.min[0], bodyBox.max[0]].flatMap((x) =>
-      [bodyBox.min[1], bodyBox.max[1]].flatMap((y) =>
-        [bodyBox.min[2], bodyBox.max[2]].map((z) => new Vector3(x, y, z)),
-      ),
-    )
-  : [-1, 1].flatMap((sx) =>
-      [0, 2].flatMap((y) => [-1, 1].map((sz) => new Vector3(sx * extentX, y, sz * extentZ))),
-    );
+const corners = boxCorners(
+  bodyBox ?? { min: [-extentX, 0, -extentZ], max: [extentX, 2, extentZ] },
+).map((point) => new Vector3(...point));
 
 /** `distance` and `height` are in meters. */
 function placeCamera(distance: number, height: number): void {

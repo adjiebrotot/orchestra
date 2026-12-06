@@ -1,6 +1,12 @@
 import { createButton, createElement, setAttribute, setText } from '../../ui/dom.ts';
 import type { ModalDialog } from '../../ui/modal-dialog.ts';
-import { AI_BAR_COUNTS, AI_LIMITS, AI_PROVIDERS } from '@pawchestra/core/contract/api.ts';
+import {
+  AI_BAR_COUNTS,
+  AI_KEY_LENGTH,
+  AI_KEY_PATTERN,
+  AI_LIMITS,
+  AI_PROVIDERS,
+} from '@pawchestra/core/contract/api.ts';
 import type {
   AiBarCount,
   AiEvent,
@@ -25,9 +31,6 @@ import {
 } from './texts.ts';
 
 const DEFAULT_BARS: AiBarCount = 16;
-
-/** 8 to 500 printable ASCII characters with no space (design 11.8). */
-const KEY_PATTERN = /^[\x21-\x7e]{8,500}$/u;
 
 /** Returns the first stored key provider; the server uses the other key when this one is missing (design 11.8). */
 export function userProvider(state: AiState): AiProvider | null {
@@ -451,7 +454,11 @@ export class KeysDialog {
       row?.input.focus();
       return;
     }
-    if (!KEY_PATTERN.test(key)) {
+    if (
+      key.length < AI_KEY_LENGTH.min ||
+      key.length > AI_KEY_LENGTH.max ||
+      !AI_KEY_PATTERN.test(key)
+    ) {
       setText(this.#status, EDITOR_TEXTS.badKey);
       return;
     }

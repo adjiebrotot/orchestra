@@ -1,10 +1,9 @@
+import { PIECE_PATH, piecePath } from '@pawchestra/core/contract/api.ts';
 import { DEFAULT_SCENE } from '@pawchestra/render/venue.ts';
 import type { SceneId } from '@pawchestra/render/venue.ts';
 import { demoHash, fileFromHash } from './demos.ts';
 import { isDemoId } from './demos.ts';
 import type { StageFile } from '@pawchestra/core/contract/demos.ts';
-
-const PIECE_PATH = '/m/';
 
 export const LIBRARY_HASH = '#library';
 
@@ -45,7 +44,7 @@ export function pieceLink(
   }
   if ('piece' in shown) {
     const hash = extra.length > 0 ? `#${extra.join('&')}` : '';
-    return `${PIECE_PATH}${shown.piece}${search}${hash}`;
+    return `${piecePath(shown.piece)}${search}${hash}`;
   }
   const { file } = shown;
   const start = path.startsWith(PIECE_PATH) ? base : path;
@@ -56,10 +55,4 @@ export function pieceLink(
         ? `#scene=${scene}`
         : '';
   return `${start}${search}${hash}`;
-}
-
-/** Matches `sharedLine()` of the server (design 10.2, 10.4). */
-export function sharedLine(composer: string, sharedBy: string | null): string {
-  const shared = sharedBy ? `Shared by ${sharedBy}` : '';
-  return composer && shared ? `${composer} · ${shared}` : composer || shared;
 }

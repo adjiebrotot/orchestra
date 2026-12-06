@@ -1,5 +1,6 @@
 import type { Bounds } from '@pawchestra/core/models/bounds.ts';
 import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from '@pawchestra/core/models/cast.ts';
+import { boundsAround, cornerBounds } from '@pawchestra/core/models/footprint.ts';
 import type { MeshData } from '@pawchestra/core/models/mesh.ts';
 import { INSTRUMENT_SUPPORTS } from '@pawchestra/core/models/player.ts';
 import type { Support } from '@pawchestra/core/models/props.ts';
@@ -343,18 +344,5 @@ export function gridPlaces(
 }
 
 export function boundsOf(meshes: readonly MeshData[]): Bounds {
-  const min = [Infinity, Infinity, Infinity];
-  const max = [-Infinity, -Infinity, -Infinity];
-  for (const { positions } of meshes) {
-    for (let i = 0; i < positions.length; i++) {
-      const axis = i % 3;
-      const value = positions[i] ?? 0;
-      min[axis] = Math.min(min[axis] ?? Infinity, value);
-      max[axis] = Math.max(max[axis] ?? -Infinity, value);
-    }
-  }
-  return {
-    min: [min[0] ?? 0, min[1] ?? 0, min[2] ?? 0],
-    max: [max[0] ?? 0, max[1] ?? 0, max[2] ?? 0],
-  };
+  return boundsAround(meshes.map((mesh) => cornerBounds(mesh.positions)));
 }

@@ -1,6 +1,6 @@
 import { createButton, createElement, setText } from '../ui/dom.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';
-import { LIMITS, REPORT_REASONS } from '@pawchestra/core/contract/api.ts';
+import { LIMITS, REPORT_REASONS, piecePath } from '@pawchestra/core/contract/api.ts';
 import type {
   AuthProvider,
   DevUser,
@@ -394,7 +394,7 @@ export class ShareDialog {
     this.#name.value = publicName ?? '';
     setText(this.#linkStatus, '');
     setText(this.#listedStatus, '');
-    this.#link.value = new URL(`/m/${piece.id}`, window.location.href).href;
+    this.#link.value = new URL(piecePath(piece.id), window.location.href).href;
     this.#showPiece(piece);
     this.#showImage(piece);
     this.#dialog.show(opener);

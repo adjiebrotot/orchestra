@@ -98,7 +98,8 @@ export function partBones(
   });
 }
 
-function boxCorners(box: Bounds): Vec3[] {
+/** Returns the eight corner points of a 3D bounding box. */
+export function boxCorners(box: Bounds): Vec3[] {
   return [box.min[0], box.max[0]].flatMap((x) =>
     [box.min[1], box.max[1]].flatMap((y) => [box.min[2], box.max[2]].map((z): Vec3 => [x, y, z])),
   );

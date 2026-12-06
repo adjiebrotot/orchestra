@@ -20,6 +20,7 @@ import type { AgentControls, OpenFailure, StageState } from './agent-controls.ts
 import { DEFAULT_VOLUME, uiShown } from './bar-rules.ts';
 import { nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
+import { sharedLine } from '@pawchestra/core/contract/api.ts';
 import { DEMOS, PERF_60 } from '@pawchestra/core/contract/demos.ts';
 import { isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
@@ -47,7 +48,7 @@ import { LibraryBridge } from './library-bridge.ts';
 import { listenToStage, stageRay } from './stage-pointer.ts';
 import { SceneBuilds } from './scene-builds.ts';
 import { FramePace } from './frame-pace.ts';
-import { pieceLink, sharedLine } from './piece-link.ts';
+import { pieceLink } from './piece-link.ts';
 import {
   atSongEnd,
   firstScreenView,

@@ -1,3 +1,4 @@
+import { piecePath } from '@pawchestra/core/contract/api.ts';
 import type { AgentControls, Strip } from '../app/agent-controls.ts';
 import type { CameraMode } from '../app/camera-mode.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
@@ -100,7 +101,7 @@ export class AgentContext {
     const { file, libraryId, title, durationSec, bytes } = piece;
     let link: string | null = null;
     if (libraryId !== null) {
-      link = new URL(`/m/${libraryId}`, location.href).href;
+      link = new URL(piecePath(libraryId), location.href).href;
     } else if (file !== null) {
       link = new URL(`${import.meta.env.BASE_URL}#demo=${file}`, location.href).href;
     }

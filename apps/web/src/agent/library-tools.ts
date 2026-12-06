@@ -1,18 +1,18 @@
-import { PIECE_EVENT, PIECE_ID_PATTERN } from '@pawchestra/core/contract/api.ts';
+import { PIECE_EVENT, PIECE_ID_PATTERN, piecePath } from '@pawchestra/core/contract/api.ts';
 import type {
   PieceDetail,
   PieceSummary,
   PieceUpdate,
-  ScoreAnswer,
   ScoreSave,
 } from '@pawchestra/core/contract/api.ts';
 import {
   ApiFailure,
   base64Text,
   getPiece,
+  getScore,
   listPieces,
   pieceMidi,
-  request,
+  saveRevision,
   updatePiece,
   uploadPiece,
 } from '../library/client.ts';
@@ -43,7 +43,7 @@ function agentPiece(piece: PieceSummary): AgentPiece {
     visibility: piece.visibility,
     kind: piece.kind,
     durationSec: Math.round(piece.durationSec * 10) / 10,
-    link: new URL(`/m/${piece.id}`, location.href).href,
+    link: new URL(piecePath(piece.id), location.href).href,
   };
 }
 
@@ -151,12 +151,7 @@ export function libraryTools(
         const [detail, bytes] = loaded.value;
         let text: string | null = null;
         if (detail.kind === 'score') {
-          const answer = await attempt(
-            request(`/pieces/${id}/score`).then(async (r) => {
-              // SAFETY: the route answers with the body of `ScoreAnswer` (design 10.6).
-              return (await r.json()) as ScoreAnswer;
-            }),
-          );
+          const answer = await attempt(getScore(id));
           if ('value' in answer && answer.value.text !== null) {
             text = answer.value.text;
             context.texts.set(bytes, text);
@@ -228,16 +223,7 @@ export function libraryTools(
         if (text !== undefined) {
           // The head gets the kind `score`, so the score text stays with the music (design 11.7).
           const save: ScoreSave = { parent: detail.revision, text, origin: 'manual', note: '' };
-          const saved = await attempt(
-            request(`/pieces/${detail.id}/revisions`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(save),
-            }).then(async (answer) => {
-              // SAFETY: the route answers with the body of `PieceDetail` (design 10.6).
-              return (await answer.json()) as PieceDetail;
-            }),
-          );
+          const saved = await attempt(saveRevision(detail.id, save));
           if (!('value' in saved)) {
             return saved;
           }

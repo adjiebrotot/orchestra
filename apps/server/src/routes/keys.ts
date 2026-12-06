@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 
 import type { AiKeyList, AiProvider } from '@pawchestra/core/contract/api.ts';
-import { AI_PROVIDERS } from '@pawchestra/core/contract/api.ts';
+import { AI_KEY_LENGTH, AI_KEY_PATTERN, AI_PROVIDERS } from '@pawchestra/core/contract/api.ts';
 import { keyInfos, removeKey, storeKey } from '../ai/key-store.ts';
 import type { AppEnv } from '../app-env.ts';
 import { readBody } from '../body.ts';
@@ -13,12 +13,7 @@ import { rateAnswer } from './pieces.ts';
 
 /** A key of either service has printable ASCII characters and no space. */
 const KEY_SAVE = z.strictObject({
-  key: z
-    .string()
-    .trim()
-    .min(8)
-    .max(500)
-    .regex(/^[\x21-\x7e]+$/u),
+  key: z.string().trim().min(AI_KEY_LENGTH.min).max(AI_KEY_LENGTH.max).regex(AI_KEY_PATTERN),
 });
 
 function pathProvider(text: string): AiProvider | null {

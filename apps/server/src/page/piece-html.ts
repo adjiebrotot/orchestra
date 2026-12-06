@@ -1,5 +1,10 @@
 import { APP_NAME, pageTitle, SHARE_IMAGE } from '@pawchestra/core/contract/page-title.ts';
-import { PIECE_ID_PATTERN, SHARE_IMAGE_SIZE } from '@pawchestra/core/contract/api.ts';
+import {
+  PIECE_ID_PATTERN,
+  SHARE_IMAGE_SIZE,
+  piecePath,
+  sharedLine,
+} from '@pawchestra/core/contract/api.ts';
 import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 
 /** The facts of a public piece that its page shows (design 10.4). */
@@ -53,15 +58,6 @@ function sentence(text: string): string {
   return /[.!?]$/u.test(text) ? text : `${text}.`;
 }
 
-/** Gives the second title line of a piece (design 10.2). */
-function sharedLine(piece: SharedPiece): string {
-  const parts = [piece.composer];
-  if (piece.publicName) {
-    parts.push(`Shared by ${piece.publicName}`);
-  }
-  return parts.filter(Boolean).join(' · ');
-}
-
 /** Gives the description of a piece (design 10.4). */
 function pieceDescription(piece: SharedPiece): string {
   const sentences: string[] = [];
@@ -78,7 +74,7 @@ function pieceDescription(piece: SharedPiece): string {
 /** Makes the texts of search and share of a public piece (design 7.4, 10.4). */
 function shareBlock(piece: SharedPiece, siteUrl: string): string {
   const title = pageTitle({ title: piece.title, composer: piece.composer }, true);
-  const link = `${siteUrl}/m/${piece.id}`;
+  const link = `${siteUrl}${piecePath(piece.id)}`;
   const image = piece.shareImageAt
     ? {
         url: `${siteUrl}/api/pieces/${piece.id}/share.jpg?v=${piece.shareImageAt.getTime()}`,
@@ -120,7 +116,7 @@ export function pieceHtml(template: string, piece: SharedPiece | null, siteUrl: 
   if (!PIECE_ID_PATTERN.test(piece.id)) {
     throw new Error('The id of the piece does not match the id pattern.');
   }
-  const lines = `      <h2>${escapeHtml(piece.title)}</h2>\n      <p>${escapeHtml(sharedLine(piece))}</p>`;
+  const lines = `      <h2>${escapeHtml(piece.title)}</h2>\n      <p>${escapeHtml(sharedLine(piece.composer, piece.publicName))}</p>`;
   const html = replaceBlock(template, SHARE_MARKS, shareBlock(piece, siteUrl));
   return replaceBlock(html, TITLE_MARKS, lines);
 }

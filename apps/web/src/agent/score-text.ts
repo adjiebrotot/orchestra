@@ -1,10 +1,8 @@
 import type { AgentTools } from '../app/agent-controls.ts';
 import type { Problem } from '@pawchestra/core/contract/api.ts';
 import { normalizeScore, scoreLines, sliceBars } from '@pawchestra/core/notation/bars.ts';
-import { readScore } from '@pawchestra/core/notation/engine.ts';
 import { transcribeSteps } from '@pawchestra/core/notation/from-midi.ts';
-import { SCORE_LIMITS, readHeader } from '@pawchestra/core/notation/profile.ts';
-import { scoreMidi } from '@pawchestra/core/notation/to-midi.ts';
+import { checkScoreWith } from '@pawchestra/core/notation/score-check.ts';
 import type { ScoreSystem } from '@pawchestra/core/notation/types.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 
@@ -24,22 +22,10 @@ export type TextCheck =
  * the page shows the bytes, so that this chunk imports no module of the first download.
  */
 function checkUpToBytes(text: string): TextCheck {
-  if (text.length > SCORE_LIMITS.chars) {
-    const message = `The score text has ${text.length} characters. The limit is ${SCORE_LIMITS.chars}.`;
-    return { ok: false, problems: [{ line: 1, column: 1, code: 'size', message }] };
-  }
-  const header = readHeader(text);
-  const lines = scoreLines(text);
-  const profile = [...header.problems, ...lines.problems];
-  if (profile.length > 0) {
-    return { ok: false, problems: profile };
-  }
-  const read = readScore(text);
-  if (!read.tune) {
-    return { ok: false, problems: read.problems };
-  }
-  const { bytes } = scoreMidi(read.tune);
-  return { ok: true, text, title: read.tune.header.title, bytes };
+  const checked = checkScoreWith(text, () => null);
+  return checked.ok
+    ? { ok: true, text, title: checked.tune.header.title, bytes: checked.midi.bytes }
+    : { ok: false, problems: checked.problems };
 }
 
 /**

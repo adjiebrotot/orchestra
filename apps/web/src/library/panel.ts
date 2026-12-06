@@ -1,5 +1,5 @@
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
-import { LIMITS, PIECE_EVENT, SESSION_EVENT } from '@pawchestra/core/contract/api.ts';
+import { LIMITS, PIECE_EVENT, SESSION_EVENT, piecePath } from '@pawchestra/core/contract/api.ts';
 import type {
   AuthProvider,
   DevUser,
@@ -101,7 +101,7 @@ function stateText(piece: PieceSummary): string {
 }
 
 function pieceUrl(id: string): string {
-  return new URL(`/m/${id}`, window.location.href).href;
+  return new URL(piecePath(id), window.location.href).href;
 }
 
 function libraryPiece(

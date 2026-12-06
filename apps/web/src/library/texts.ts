@@ -216,8 +216,3 @@ export function changedText(time: string, now: Date): string {
   }
   return days < 7 ? `${days} days ago` : ROW_DATE.format(changed);
 }
-
-export function sharedText(composer: string, sharedBy: string | null): string {
-  const shared = sharedBy ? `Shared by ${sharedBy}` : '';
-  return composer && shared ? `${composer} · ${shared}` : composer || shared;
-}

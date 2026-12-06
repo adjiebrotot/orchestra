@@ -1,5 +1,5 @@
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
-import { DISCOVER } from '@pawchestra/core/contract/api.ts';
+import { DISCOVER, sharedLine } from '@pawchestra/core/contract/api.ts';
 import type { DiscoverPiece } from '@pawchestra/core/contract/api.ts';
 import { listDiscover } from './client.ts';
 import { textButton } from './dialogs.ts';
@@ -7,7 +7,7 @@ import type { LibraryHost } from './host.ts';
 import { libraryIcon } from './icons.ts';
 import { Menu } from './menu.ts';
 import { StatusLine } from './status-line.ts';
-import { DISCOVER_TEXTS, LIBRARY_TEXTS, moreText, noMatchText, sharedText } from './texts.ts';
+import { DISCOVER_TEXTS, LIBRARY_TEXTS, moreText, noMatchText } from './texts.ts';
 
 /** In milliseconds. */
 const SEARCH_DELAY_MS = 250;
@@ -229,7 +229,7 @@ export class DiscoverPanel {
   #createRow(piece: DiscoverPiece): HTMLLIElement {
     const { tools } = this.#host;
     const item = createElement('li', 'library-row');
-    const line = sharedText(piece.composer, piece.sharedBy);
+    const line = sharedLine(piece.composer, piece.sharedBy);
     const spoken = tools.spokenTime(piece.durationSec);
     const label = line ? `${piece.title}, ${line}, ${spoken}` : `${piece.title}, ${spoken}`;
     const row = createButton('demo', label);
