@@ -219,8 +219,8 @@ const SPECIES_ENTRIES = {
   },
   /**
    * Matches the 1/10 body share scaled to the beagle `H` (`node tools/rig/src/cello-size.ts dog`).
-   * With `BOW_GRIP`, the tips stayed 5.2 cm from the stick. A grip through the middle of the paw
-   * needed a 105° curl that folded the knuckles (`DOG_HOLD.curlR` of `pose/bowed-rig.ts`).
+   * With `BOW_GRIP`, the tips stayed off the stick. A grip through the middle of the paw needed a
+   * 105° curl that folded the knuckles (`DOG_HOLD.curlR` of `pose/bowed-rig.ts`).
    */
   dog: {
     body: 'dog',
@@ -229,8 +229,8 @@ const SPECIES_ENTRIES = {
     hangingEars: true,
   },
   /**
-   * At 0.75, the arms reach the valves of a level trumpet with 4.6 cm (left) and 1.7 cm (right) to
-   * spare (`MONKEY_TRUMPET` of `pose/winds.ts`).
+   * At 0.75, the two arms reach the valves of a level trumpet, the right arm with less to spare
+   * (`MONKEY_TRUMPET` of `pose/winds.ts`).
    */
   monkey: {
     body: 'monkey',
