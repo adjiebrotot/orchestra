@@ -43,12 +43,12 @@
  * With `--base <ref>`, the commit runs beside the working tree, each role in a child process
  * (`probeBeside()` of `tools/site/src/ref-tree.ts`), with the gate of the working tree in place of
  * its own ({@link GATE_SCRIPTS}), so that both trees have the same measures. The JSON of the commit
- * goes into the cache by tree. Each value then has a verdict ({@link verdictOf}): `FAIL` when it is
- * over its limit and the base is not, or when it is worse than the base by more than its margin and
- * past {@link NEAR_LIMIT} of its limit; `WORSE` when it is worse than the base by more than its
- * margin and inside that share; `OPEN` when it is over its limit and not worse than the base (a
- * known open item); else `PASS`. With no `--base`, each value over its limit fails. The exit code
- * is 1 when a value fails.
+ * goes into the cache by tree. Each value then has a verdict ({@link verdictOf}). It is `FAIL` when
+ * it is over its limit and the base is not, or when it is worse than the base by more than its
+ * margin and past {@link NEAR_LIMIT} of its limit. It is `WORSE` when it is worse than the base by
+ * more than its margin and inside that share. It is `OPEN` when it is over its limit and not worse
+ * than the base (a known open item). Else it is `PASS`. With no `--base`, each value over its limit
+ * fails. The exit code is 1 when a value fails.
  *
  * A body whose bind differs from the bind of the base ({@link bindKey}) is a rebind. Each value of
  * {@link BIND_MEASURES} of a rebind counts from another zero than its base, so it takes only its
