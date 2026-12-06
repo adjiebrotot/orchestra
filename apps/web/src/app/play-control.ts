@@ -65,7 +65,10 @@ export const INSTRUMENTS_TEXT = 'Loading instruments';
 
 export const WAIT_TEXT = 'The music starts after the load.';
 
-/** Share of the load ring that turns until the bytes pass it, so the ring does not jump back (design 2.8). */
+/**
+ * Share of the load ring that turns until the bytes pass it, so the ring does not jump back (design
+ * 2.8).
+ */
 export const PENDING_SHARE = 0.15;
 
 /** In seconds (design 2.8). */
@@ -90,7 +93,9 @@ export function loadText(progress: LoadProgress | null, pieceShown: boolean, loa
   return `${count} (${megabytes(progress.bytes)} of ${megabytes(progress.totalBytes)} MB)`;
 }
 
-/** Gives the state of the first screen in one frame, with `loadSec` in seconds (design 2.2, 2.8). */
+/**
+ * Gives the state of the first screen in one frame, with `loadSec` in seconds (design 2.2, 2.8).
+ */
 export function firstScreenView(
   status: PieceStatus,
   progress: LoadProgress | null,

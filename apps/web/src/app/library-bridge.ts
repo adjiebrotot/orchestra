@@ -88,7 +88,9 @@ export class LibraryBridge {
     this.withPanel(() => undefined);
   }
 
-  /** Preloads `library` quietly so the top nav shows "Sign in" or the account (design 2.3, 10.10). */
+  /**
+   * Preloads `library` quietly so the top nav shows "Sign in" or the account (design 2.3, 10.10).
+   */
   preload(): void {
     if (ACCOUNTS && !this.#load) {
       this.#loadPanel(true).catch(() => undefined);
@@ -109,7 +111,9 @@ export class LibraryBridge {
     });
   }
 
-  /** Reuses the bytes and score when the file is already playing, to avoid rebuilding (design 10.2). */
+  /**
+   * Reuses the bytes and score when the file is already playing, to avoid rebuilding (design 10.2).
+   */
   saveFile(file: File, button: HTMLButtonElement): void {
     const piece = this.#stage.current;
     const playing = piece?.file === null && piece.libraryId === null ? piece : null;
@@ -161,7 +165,9 @@ export class LibraryBridge {
     }
   }
 
-  /** Shows "Create" for `#library` and `#sign-in-error`, then clears the hash (design 10.2, 10.7). */
+  /**
+   * Shows "Create" for `#library` and `#sign-in-error`, then clears the hash (design 10.2, 10.7).
+   */
   showHashPanel(hash: string): boolean {
     if (hash !== LIBRARY_HASH && hash !== SIGN_IN_ERROR_HASH) {
       return false;
@@ -206,7 +212,9 @@ export class LibraryBridge {
     return load;
   }
 
-  /** Gives the panel the first-download helpers so the chunk imports none of them (design 10.10). */
+  /**
+   * Gives the panel the first-download helpers so the chunk imports none of them (design 10.10).
+   */
   #host(): LibraryHost {
     const ui = this.#ui;
     const stage = this.#stage;

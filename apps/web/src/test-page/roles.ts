@@ -26,7 +26,10 @@ interface RoleFacts {
   readonly label: string;
   readonly part: string;
   readonly species: SpeciesId;
-  /** The species of the role and of the seats of the phrase, because the layout builds the models of the seats first. */
+  /**
+   * The species of the role and of the seats of the phrase, because the layout builds the models of
+   * the seats first.
+   */
   readonly bodies: readonly SpeciesId[];
 }
 
@@ -160,7 +163,10 @@ export function roleOfHash(roles: readonly TestRole[], hash: string): TestRole |
   return roles.find((role) => role.id === id) ?? null;
 }
 
-/** Groups the roles by species in the order of the first role of each species, so the bear of the conductor comes first (design 7.1). */
+/**
+ * Groups the roles by species in the order of the first role of each species, so the bear of the
+ * conductor comes first (design 7.1).
+ */
 export function rolesBySpecies(roles: readonly TestRole[]): SpeciesRoles[] {
   const groups = new Map<SpeciesId, TestRole[]>();
   for (const role of roles) {

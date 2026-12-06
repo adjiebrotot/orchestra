@@ -7,7 +7,10 @@ import { DEFAULT_TARGET, FIELD_OF_VIEW, orbitMinDistance } from '@pawchestra/cor
 export type ViewName = 'front' | 'side' | 'back' | 'close';
 
 interface ViewAngles {
-  /** In degrees around the vertical line from the side that the animal faces. For a player who faces +z, 90 is +x. */
+  /**
+   * In degrees around the vertical line from the side that the animal faces. For a player who faces
+   * +z, 90 is +x.
+   */
   readonly azimuth: number;
   /** In degrees above the stage top, inside the orbit limits of 10° to 80°. */
   readonly elevation: number;
@@ -40,7 +43,10 @@ const DISTANCE_STEP = 0.05;
 export interface ViewSubject {
   /** In meters above the stage top. */
   readonly top: number;
-  /** In radians around the vertical line from the audience side: 0 for a player, and π for the conductor. */
+  /**
+   * In radians around the vertical line from the audience side: 0 for a player, and π for the
+   * conductor.
+   */
   readonly turn: number;
   /** In meters. */
   readonly stageSide: number;

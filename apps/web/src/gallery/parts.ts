@@ -9,7 +9,10 @@ export interface PartView {
   readonly bones: readonly BoneName[];
   /** The margin around the part, as a share of the radius of its ball. */
   readonly margin: number;
-  /** In degrees. 0 is the front of the animal, and a positive turn moves the camera to the right side of the animal. */
+  /**
+   * In degrees. 0 is the front of the animal, and a positive turn moves the camera to the right
+   * side of the animal.
+   */
   readonly azimuth: number;
   /** In degrees, from {@link MIN_PART_ELEVATION} to {@link MAX_PART_ELEVATION}. */
   readonly elevation: number;
@@ -53,7 +56,10 @@ export interface PartBone {
   /** The index of the bone in `BONE_NAMES`. */
   readonly bone: number;
   readonly head: Vec3;
-  /** The head and the eight corners of the box around the corners of the mesh on the bone, or only the head. */
+  /**
+   * The head and the eight corners of the box around the corners of the mesh on the bone, or only
+   * the head.
+   */
   readonly corners: readonly Vec3[];
 }
 
@@ -111,7 +117,10 @@ interface PartFrame {
   readonly radius: number;
 }
 
-/** Gives the ball around the posed points of a part. `margin` is a share of the radius with no margin. */
+/**
+ * Gives the ball around the posed points of a part. `margin` is a share of the radius with no
+ * margin.
+ */
 export function partFrame(points: readonly Vec3[], margin: number): PartFrame {
   const middle = ([0, 1, 2] as const).map((axis) => {
     const values = points.map((point) => point[axis]);

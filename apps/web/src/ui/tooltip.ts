@@ -84,7 +84,9 @@ export class Tooltips {
     this.element.hidden = true;
   }
 
-  /** Moves an open tooltip to `x` in CSS pixels, or to the control middle when `null` (design 2.8). */
+  /**
+   * Moves an open tooltip to `x` in CSS pixels, or to the control middle when `null` (design 2.8).
+   */
   follow(control: HTMLElement, x: number | null): void {
     this.#anchorX = x;
     if (this.#control === control && !this.element.hidden) {

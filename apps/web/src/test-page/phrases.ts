@@ -7,7 +7,10 @@ import { TEST_VELOCITY } from '../gallery/plan.ts';
 
 export type PlayedInstrument = Exclude<InstrumentId, 'baton'>;
 
-/** In seconds. The loop seeks from the end of the phrase to 0, so this rest is also between two repeats. */
+/**
+ * In seconds. The loop seeks from the end of the phrase to 0, so this rest is also between two
+ * repeats.
+ */
 const LEAD_SEC = 0.5;
 
 /** At 120 BPM (480 ticks for each quarter note of 0.5 s). */

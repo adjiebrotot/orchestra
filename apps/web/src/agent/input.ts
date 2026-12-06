@@ -107,7 +107,10 @@ function checkValue(
   return null;
 }
 
-/** Checks the input of a tool against its schema, because the browser does not check it (design 12.2, 12.4). */
+/**
+ * Checks the input of a tool against its schema, because the browser does not check it (design
+ * 12.2, 12.4).
+ */
 export function checkInput(schema: InputSchema, input: JsonValue): InputCheck {
   if (!isObject(input)) {
     return { ok: false, message: 'The input must be a JSON object.' };

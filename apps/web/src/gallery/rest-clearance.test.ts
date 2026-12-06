@@ -23,7 +23,9 @@ interface Cast {
   readonly label: string;
 }
 
-/** Each species with each instrument of its section (design 4.3, 4.6), and the soloists who stand. */
+/**
+ * Each species with each instrument of its section (design 4.3, 4.6), and the soloists who stand.
+ */
 const CASTS: readonly Cast[] = Object.keys(SECTION_SPECIES)
   .filter((section): section is PlayingSection => section in SECTION_SPECIES)
   .flatMap((section) =>

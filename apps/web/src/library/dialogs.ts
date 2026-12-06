@@ -32,7 +32,9 @@ function field(label: HTMLElement, ...parts: HTMLElement[]): HTMLElement {
   return box;
 }
 
-/** Keeps the keys of a text field from the page, so that Escape closes only the dialog (design 2.4). */
+/**
+ * Keeps the keys of a text field from the page, so that Escape closes only the dialog (design 2.4).
+ */
 function keepKeys(input: HTMLElement): void {
   input.addEventListener('keydown', (event) => {
     event.stopPropagation();

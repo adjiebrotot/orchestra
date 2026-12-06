@@ -423,7 +423,10 @@ export class LibraryPanel {
     this.showCurrent(this.#current);
   }
 
-  /** Checks the size before a sign-in so that nobody signs in for a file above the limit (design 10.2). */
+  /**
+   * Checks the size before a sign-in so that nobody signs in for a file above the limit (design
+   * 10.2).
+   */
   saveFile(file: File, checked: CheckedFile | null, opener: HTMLElement): void {
     if (file.size > LIMITS.uploadBytes) {
       this.#host.showSaveError(LIBRARY_TEXTS.uploadTooLarge);

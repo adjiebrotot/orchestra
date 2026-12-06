@@ -1,7 +1,9 @@
 import type { AiEvent, EditRequest, GenerateRequest } from '@pawchestra/core/contract/api.ts';
 import { ApiFailure, postJson } from '../client.ts';
 
-/** Sends an AI request and reads its event stream, returning the last event or `null` (design 11.8). */
+/**
+ * Sends an AI request and reads its event stream, returning the last event or `null` (design 11.8).
+ */
 export async function runAiRequest(
   path: '/ai/generate' | '/ai/edit',
   body: GenerateRequest | EditRequest,

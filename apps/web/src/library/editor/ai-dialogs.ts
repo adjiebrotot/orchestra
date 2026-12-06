@@ -32,7 +32,10 @@ import {
 
 const DEFAULT_BARS: AiBarCount = 16;
 
-/** Returns the first stored key provider; the server uses the other key when this one is missing (design 11.8). */
+/**
+ * Returns the first stored key provider; the server uses the other key when this one is missing
+ * (design 11.8).
+ */
 export function userProvider(state: AiState): AiProvider | null {
   return state.keys[0]?.provider ?? null;
 }

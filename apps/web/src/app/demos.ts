@@ -24,7 +24,9 @@ export function demoUrl(id: DemoId, base: string): string {
   return `${base}demos/${id}.mid`;
 }
 
-/** Selects the file of `#demo=<id>` (design 2.2, 9.5). `#demo=perf-60` works only on the dev server. */
+/**
+ * Selects the file of `#demo=<id>` (design 2.2, 9.5). `#demo=perf-60` works only on the dev server.
+ */
 export function fileFromHash(hash: string, devServer: boolean): StageFile {
   const value = new URLSearchParams(hash.replace(/^#/u, '')).get('demo') ?? '';
   if (devServer && value === PERF_60) {

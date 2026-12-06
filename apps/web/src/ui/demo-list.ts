@@ -9,14 +9,20 @@ import { createButton, createElement, setAttribute } from './dom.ts';
 /** The height of a bar of the meter at the level 0, as a share of its full height. */
 const METER_FLOOR = 0.15;
 
-/** The heights of the bars of a still meter, as shares of the full height (`ui.css` with reduced motion). */
+/**
+ * The heights of the bars of a still meter, as shares of the full height (`ui.css` with reduced
+ * motion).
+ */
 const STILL_LEVELS = [0.35, 0.55, 0.8, 0.6, 0.95, 0.7, 0.5, 0.65, 0.4] as const;
 
 const OWN_FILE_TEXT = 'Your file';
 
 const SAVE_FILE_TEXT = 'Save to the library';
 
-/** Shown in a build with the server so the user knows a file that only plays stays local (design 10.2). */
+/**
+ * Shown in a build with the server so the user knows a file that only plays stays local (design
+ * 10.2).
+ */
 const OWN_FILE_NOTE = 'This file stays on your device.';
 
 const OWN_FILE_PARTS = '.own-file-note, .save-file, .own-file-error';
@@ -30,7 +36,10 @@ export class DemoList {
   readonly #onSelectFile: () => void;
   readonly #onSaveFile: ((button: HTMLButtonElement) => void) | null;
   #fileRow: HTMLButtonElement | null = null;
-  /** The level meter of the current row, which a library row takes when this list has none (design 2.8, 10.2). */
+  /**
+   * The level meter of the current row, which a library row takes when this list has none (design
+   * 2.8, 10.2).
+   */
   readonly meter: HTMLElement;
   readonly #bars: HTMLElement[] = [];
   readonly #shown = new Float32Array(METER_BARS).fill(-1);

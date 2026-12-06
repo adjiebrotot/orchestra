@@ -32,7 +32,10 @@ const KEY_ACTIONS: ReadonlyMap<string, TestKeyAction> = new Map<string, TestKeyA
   [']', { kind: 'role', step: 1 }],
 ]);
 
-/** Gives the action of a key of the test page (design 7.1). Only the arrows repeat, so that a held key does not toggle many times. */
+/**
+ * Gives the action of a key of the test page (design 7.1). Only the arrows repeat, so that a held
+ * key does not toggle many times.
+ */
 export function testKeyAction(press: TestKeyPress, focus: FocusKind): TestKeyAction | null {
   if (press.modified || focus === 'text' || focus === 'dialog') {
     return null;

@@ -1,7 +1,9 @@
 import { hashUnit } from '@pawchestra/core/pose/random.ts';
 import type { PlayerNote, Seat, SectionId } from '@pawchestra/core/score/types.ts';
 
-/** One color for each family of the orchestra, in the order of {@link SECTION_TONES} (design 2.8). */
+/**
+ * One color for each family of the orchestra, in the order of {@link SECTION_TONES} (design 2.8).
+ */
 export const TONE_COLORS = [
   '#ffc861',
   '#62d6b4',
@@ -152,7 +154,10 @@ export interface RollView {
   readonly speed: number;
 }
 
-/** Gives the play line and speed in CSS pixels (design 2.8). Time `t` is at `headX + (t - songSec) * speed`. */
+/**
+ * Gives the play line and speed in CSS pixels (design 2.8). Time `t` is at
+ * `headX + (t - songSec) * speed`.
+ */
 export function rollView(left: number, width: number, songSec: number, still: boolean): RollView {
   const lanes = width - left;
   const speed = Math.min(ROLL_SPEED_MAX, Math.max(ROLL_SPEED_MIN, lanes / ROLL_SEC));

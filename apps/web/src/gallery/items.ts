@@ -33,7 +33,10 @@ interface ItemSize {
   readonly height: number;
 }
 
-/** Lists each species with each instrument of its section (design 4.3, 4.6, 7.1), then the bear with the baton. */
+/**
+ * Lists each species with each instrument of its section (design 4.3, 4.6, 7.1), then the bear with
+ * the baton.
+ */
 export function speciesItems(): GalleryItem[] {
   const items = PLAYING_SECTIONS.flatMap((section) =>
     SECTION_SPECIES[section].flatMap((species) =>
@@ -97,11 +100,16 @@ interface CloseView {
   readonly zoom: number;
   /** The height of the point that the camera looks at, in meters. */
   readonly target: number;
-  /** In degrees. A positive turn moves the camera to the right side of the animals, which face it. */
+  /**
+   * In degrees. A positive turn moves the camera to the right side of the animals, which face it.
+   */
   readonly azimuth: number;
   /** In degrees, from 0 to 89. */
   readonly elevation: number;
-  /** In meters. The pianist sits at one end of its piano, so its close view moves the line to the pianist. */
+  /**
+   * In meters. The pianist sits at one end of its piano, so its close view moves the line to the
+   * pianist.
+   */
   readonly x: number;
   /** In meters. */
   readonly z: number;
@@ -146,7 +154,10 @@ export function bodyBoundsOf(mesh: MeshData): Bounds {
   return boundsOn(mesh, (bone) => bone < FIRST_INSTRUMENT_BONE, 'the body');
 }
 
-/** Gives the box around the head bone, with no ear and no eye, in the axes of the model (design 7.1). */
+/**
+ * Gives the box around the head bone, with no ear and no eye, in the axes of the model (design
+ * 7.1).
+ */
 export function headBoundsOf(mesh: MeshData): Bounds {
   return boundsOn(mesh, (bone) => bone === HEAD_BONE, 'the head');
 }
@@ -231,7 +242,10 @@ export function galleryTransport(search: URLSearchParams): Transport {
   return search.has('rest') ? REST : PLAYING;
 }
 
-/** Reads the fixed wall clock time in seconds from the query `wall`, to stop the idle motion (design 7.1). */
+/**
+ * Reads the fixed wall clock time in seconds from the query `wall`, to stop the idle motion (design
+ * 7.1).
+ */
 export function galleryWall(search: URLSearchParams): number | null {
   const text = search.get('wall')?.trim() ?? '';
   const seconds = Number(text);
@@ -241,7 +255,10 @@ export function galleryWall(search: URLSearchParams): number | null {
 /** A point of the lift or of the lowering of the instruments (design 5.2, 7.1). */
 export interface GalleryMove {
   readonly kind: 'lift' | 'lower';
-  /** The share of the time of the move, from 0 at its start (after the seeded delay) to 1 at its end. */
+  /**
+   * The share of the time of the move, from 0 at its start (after the seeded delay) to 1 at its
+   * end.
+   */
   readonly share: number;
 }
 

@@ -86,7 +86,9 @@ export interface LibraryHost {
   readonly pages: PageHost;
   readonly meter: HTMLElement;
   readonly currentId: string | null;
-  /** The public piece of another user that the address of the page opened (design 10.3), or `null`. */
+  /**
+   * The public piece of another user that the address of the page opened (design 10.3), or `null`.
+   */
   readonly linkedPiece: DiscoverPiece | null;
   checkFile(file: File): Promise<{ readonly file: CheckedFile } | { readonly text: string }>;
   openPiece(piece: LibraryPiece, play: boolean): Promise<boolean>;

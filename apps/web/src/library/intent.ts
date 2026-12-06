@@ -5,7 +5,10 @@ const INTENT_KEY = 'pawchestra.sign-in-intent';
 
 const INTENTS: readonly SignInIntent[] = ['library', 'make', 'save', 'report'];
 
-/** Keeps the intent for the return from a sign-in at a provider, which leaves the page (design 10.2). */
+/**
+ * Keeps the intent for the return from a sign-in at a provider, which leaves the page (design
+ * 10.2).
+ */
 export function keepIntent(intent: SignInIntent): void {
   try {
     sessionStorage.setItem(INTENT_KEY, intent);

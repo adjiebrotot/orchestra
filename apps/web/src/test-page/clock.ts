@@ -15,7 +15,10 @@ export class SilentClock implements SongClock {
   #songSec = 0;
   #anchorMs = 0;
 
-  /** `countInSec` is in song seconds, 0 or more. A play during play does nothing, as in the processor. */
+  /**
+   * `countInSec` is in song seconds, 0 or more. A play during play does nothing, as in the
+   * processor.
+   */
   play(countInSec: number): void {
     if (this.#playing) {
       return;

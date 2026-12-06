@@ -154,7 +154,9 @@ export function conductorPose(model: PlayerModel): AnimalPose {
   });
 }
 
-/** Copies a pose of `poseAt()` for a still view: the head looks to the front, and the eyes are open. */
+/**
+ * Copies a pose of `poseAt()` for a still view: the head looks to the front, and the eyes are open.
+ */
 function stillPose(pose: AnimalPose): AnimalPose {
   const rotations = Float32Array.from(pose.rotations);
   for (const bone of LOOK_BONES) {
@@ -178,7 +180,10 @@ function stillPose(pose: AnimalPose): AnimalPose {
   };
 }
 
-/** Calculates the playing pose of the first player of each species and instrument that plays a note (design 5.1). */
+/**
+ * Calculates the playing pose of the first player of each species and instrument that plays a note
+ * (design 5.1).
+ */
 export function playingPoses(
   score: Score,
   layout: SceneLayout,

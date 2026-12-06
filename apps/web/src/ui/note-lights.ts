@@ -29,7 +29,9 @@ const NAME_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 const MAX_PIXEL_RATIO = 2;
 
-/** In CSS pixels. With {@link PAD_BOTTOM}, this matches `ROLL_HEIGHT.pad` of `app/stage-cover.ts`. */
+/**
+ * In CSS pixels. With {@link PAD_BOTTOM}, this matches `ROLL_HEIGHT.pad` of `app/stage-cover.ts`.
+ */
 const PAD_TOP = 14;
 
 /** In CSS pixels. */

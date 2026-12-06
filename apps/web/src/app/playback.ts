@@ -14,7 +14,10 @@ export interface Audio {
   readonly player: Player;
   /** True for a `LoadReplacedError`, which the app ignores (design 6.8). */
   readonly replaced: (error: Error) => boolean;
-  /** Resumes the audio context in a user gesture, because Safari can reject a resume outside one (design 2.4, 6.8). */
+  /**
+   * Resumes the audio context in a user gesture, because Safari can reject a resume outside one
+   * (design 2.4, 6.8).
+   */
   readonly resume: () => void;
   readonly contextState: AudioContextState;
 }
@@ -43,7 +46,10 @@ export class Playback {
   #volume = DEFAULT_VOLUME;
   #muted = false;
 
-  /** Starts warming the audio output service so the first `AudioContext` does not block (design 6.3, 7.2). */
+  /**
+   * Starts warming the audio output service so the first `AudioContext` does not block (design 6.3,
+   * 7.2).
+   */
   constructor(host: PlaybackHost, mix: MixName) {
     this.#host = host;
     this.#mix = mix;
@@ -175,7 +181,10 @@ export class Playback {
     }
   }
 
-  /** A load resets the seat flags of the `Player`, so silent seats are sent after load (design 6.6, 6.8). */
+  /**
+   * A load resets the seat flags of the `Player`, so silent seats are sent after load (design 6.6,
+   * 6.8).
+   */
   #sendSilentSeats(piece: Piece): void {
     const player = this.#audio?.player;
     for (const [i, audible] of piece.audible.entries()) {

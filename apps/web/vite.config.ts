@@ -41,9 +41,9 @@ const ANALYTICS = process.env['PAWCHESTRA_ANALYTICS'] === '1';
 
 /**
  * The URL of the local server of the accounts (design 10.11), or `undefined`. `pnpm dev`
- * (`tools/site/src/dev.ts`) sets `PAWCHESTRA_API`. Then the dev server and the preview server send `/api/`
- * and `/m/` to the server, so the browser sees one origin, and the cookie and the origin check
- * work as in production.
+ * (`tools/site/src/dev.ts`) sets `PAWCHESTRA_API`. Then the dev server and the preview server send
+ * `/api/` and `/m/` to the server, so the browser sees one origin, and the cookie and the origin
+ * check work as in production.
  */
 const API = process.env['PAWCHESTRA_API'] || undefined;
 
@@ -81,12 +81,13 @@ const DEV_LOOK_OVERRIDE: Plugin = {
 };
 
 /**
- * The plugin that gives the browser code empty records in place of `packages/core/src/models/bodies.ts`
- * (design 7.2), in the dev server and in the build. Thus no page holds a body or its texture
- * points in its first download: the app loads the bodies of a piece, and the gallery loads all
- * bodies, each module as a chunk of its own (`loadBodies()` of `src/app/body-loads.ts`). The
- * scene loads the texture points of a body after the first frame (`loadBodyUvs()` of
- * `packages/render/src/body-uvs.ts`). The tests of Vitest keep the module, as the tools in Node do.
+ * The plugin that gives the browser code empty records in place of
+ * `packages/core/src/models/bodies.ts` (design 7.2), in the dev server and in the build. Thus no
+ * page holds a body or its texture points in its first download: the app loads the bodies of a
+ * piece, and the gallery loads all bodies, each module as a chunk of its own (`loadBodies()` of
+ * `src/app/body-loads.ts`). The scene loads the texture points of a body after the first frame
+ * (`loadBodyUvs()` of `packages/render/src/body-uvs.ts`). The tests of Vitest keep the module, as
+ * the tools in Node do.
  */
 const BROWSER_BODIES: Plugin = {
   name: 'pawchestra:browser-bodies',
@@ -320,7 +321,8 @@ const INLINE_CSS: Plugin = {
 
 /**
  * The plugin that gzips the preset files and the demo files of the build in place, after Vite
- * writes `dist/` (design 6.2, 7.2, `tools/site/src/gzip-site.ts`). Vercel sends these types with no gzip. The dev server and the Node tools keep the plain files of `public/`.
+ * writes `dist/` (design 6.2, 7.2, `tools/site/src/gzip-site.ts`). Vercel sends these types with no
+ * gzip. The dev server and the Node tools keep the plain files of `public/`.
  */
 const GZIP_AUDIO: Plugin = {
   name: 'pawchestra:gzip-audio',
@@ -337,9 +339,9 @@ const GZIP_AUDIO: Plugin = {
 
 /**
  * The plugin that serves the third-party license file in the dev server (design 7.3). The build
- * writes the file into `dist/` after Vite (`tools/site/src/licenses.ts`), so the dev server has no file at
- * its path, and its HTML fallback sent the app for the link "Third-party licenses" of the credits.
- * The plugin makes the same text for each request.
+ * writes the file into `dist/` after Vite (`tools/site/src/licenses.ts`), so the dev server has no
+ * file at its path, and its HTML fallback sent the app for the link "Third-party licenses" of the
+ * credits. The plugin makes the same text for each request.
  */
 const DEV_LICENSES: Plugin = {
   name: 'pawchestra:dev-licenses',

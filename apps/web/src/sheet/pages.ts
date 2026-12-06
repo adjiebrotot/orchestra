@@ -17,7 +17,10 @@ export function shownVoices(
   return (solo.length > 0 ? solo : voices).map((voice) => voice.id);
 }
 
-/** Finds the last index with `keyOf(items[i]) <= target`, or 0 when `items` is empty or starts after `target`. */
+/**
+ * Finds the last index with `keyOf(items[i]) <= target`, or 0 when `items` is empty or starts after
+ * `target`.
+ */
 function lastAtOrBefore<T>(
   items: readonly T[],
   target: number,

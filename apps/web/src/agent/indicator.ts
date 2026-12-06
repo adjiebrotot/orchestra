@@ -44,7 +44,9 @@ interface Question {
   readonly yes: string;
 }
 
-/** The agent chip, the waiting line on the first screen, and the confirmation dialogs (design 12.5). */
+/**
+ * The agent chip, the waiting line on the first screen, and the confirmation dialogs (design 12.5).
+ */
 export class AgentIndicator {
   readonly #chip: HTMLElement;
   readonly #text: HTMLElement;

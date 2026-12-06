@@ -310,7 +310,10 @@ export class Bar {
     this.#divider.after(button);
   }
 
-  /** Moves the speed menu, the volume slider, and the full screen button into "Playback" on a phone, or back into the bar (design 2.8). */
+  /**
+   * Moves the speed menu, the volume slider, and the full screen button into "Playback" on a phone,
+   * or back into the bar (design 2.8).
+   */
   placePlayback(slots: PlaybackSlots | null): void {
     if (slots) {
       slots.speed.append(this.#speed);

@@ -445,7 +445,10 @@ interface AnimalAlone {
 interface GalleryPoses {
   readonly plan: PosePlan;
   readonly buffer: ScenePoseBuffer;
-  /** Each animal of a move has a transport of its own, so that each animal shows the same share of its own move. */
+  /**
+   * Each animal of a move has a transport of its own, so that each animal shows the same share of
+   * its own move.
+   */
   readonly alone: readonly AnimalAlone[];
 }
 
@@ -678,8 +681,8 @@ function frame(): void {
     const y = ((1 - projected.y) / 2) * height;
     label.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
   }
-  // The screenshot script (tools/measure/src/screenshots.ts) waits for this attribute, and thus for the
-  // color map of each body whose load the render started (design 4.5).
+  // The screenshot script (tools/measure/src/screenshots.ts) waits for this attribute, and thus for
+  // the color map of each body whose load the render started (design 4.5).
   if (bodyMapsSettled()) {
     canvas.dataset['ready'] = page;
   }

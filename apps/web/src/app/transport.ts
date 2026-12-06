@@ -61,7 +61,10 @@ export function changeTransport(
   };
 }
 
-/** Transitions seat audibility at `wallTime` in wall seconds, trimming settled chains (design 5.5, 6.6). */
+/**
+ * Transitions seat audibility at `wallTime` in wall seconds, trimming settled chains (design 5.5,
+ * 6.6).
+ */
 export function changeAudibility(
   audibility: SeatAudibility | undefined,
   audible: boolean,

@@ -469,7 +469,9 @@ export class App {
     return this.#library.showHashPanel(hash);
   }
 
-  /** Selects the venue and rebuilds only the 3D scene, so the music stays intact (design 2.8, 4.5). */
+  /**
+   * Selects the venue and rebuilds only the 3D scene, so the music stays intact (design 2.8, 4.5).
+   */
   setScene(venue: SceneId): void {
     if (venue === this.#venue) {
       return;
@@ -608,7 +610,9 @@ export class App {
     }
   }
 
-  /** Changes the camera mode (design 2.3, 2.5). A change back to Free does not reopen the drawer. */
+  /**
+   * Changes the camera mode (design 2.3, 2.5). A change back to Free does not reopen the drawer.
+   */
   #changeCamera(event: CameraEvent): void {
     if (event !== 'new-piece') {
       this.#filmAtPlay = false;
@@ -1041,8 +1045,8 @@ export class App {
     // The button "Auto" of the section size names the size of the new piece (design 2.8).
     this.#applySettings();
     this.#playback.load(piece);
-    // The screenshot script (tools/measure/src/screenshots.ts) waits for this attribute. A file of the user
-    // has the value `file`.
+    // The screenshot script (tools/measure/src/screenshots.ts) waits for this attribute. A file of
+    // the user has the value `file`.
     this.#canvas.dataset['demo'] = piece.file ?? 'file';
     this.#canvas.dataset['scene'] = venue;
   }

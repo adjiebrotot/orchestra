@@ -52,7 +52,9 @@ import { soloLayoutSteps } from './solo-layout.ts';
 import { viewCamera } from './views.ts';
 import type { ViewName, ViewSubject } from './views.ts';
 
-/** In song seconds. The processor pauses at the song length (design 6.5), so the seek comes first. */
+/**
+ * In song seconds. The processor pauses at the song length (design 6.5), so the seek comes first.
+ */
 const LOOP_EARLY_SEC = 0.03;
 
 /**
@@ -61,7 +63,10 @@ const LOOP_EARLY_SEC = 0.03;
  */
 const PAGE_COVER: FrameCover = { right: 0, lift: -BAR_COVER / 2, strip: 0 };
 
-/** The space above the head bone for the near limit of Free mode (`playersTop()` of `packages/render/src/stage-scene.ts`), in meters. */
+/**
+ * The space above the head bone for the near limit of Free mode (`playersTop()` of
+ * `packages/render/src/stage-scene.ts`), in meters.
+ */
 const HEAD_ROOM = 0.5;
 
 const DEFAULT_ROLE = 'rabbit-violin';
@@ -77,9 +82,14 @@ interface Piece {
   readonly plan: PosePlan;
   readonly poses: ScenePoseBuffer;
   readonly prepared: PreparedLayout;
-  /** All poses of the plan, or only the conductor when the stage hides the players of the phrase. */
+  /**
+   * All poses of the plan, or only the conductor when the stage hides the players of the phrase.
+   */
   readonly shown: ScenePose;
-  /** Flags for `poseAt()` when the stage shows only the conductor, or `null` when it shows all poses. */
+  /**
+   * Flags for `poseAt()` when the stage shows only the conductor, or `null` when it shows all
+   * poses.
+   */
   readonly hidden: Uint8Array | null;
   readonly subject: ViewSubject;
 }

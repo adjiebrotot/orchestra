@@ -48,7 +48,9 @@ export function textMessage(text: string, nowSec: number): Message {
   return { text, retry: false, closesAtSec: nowSec + MESSAGE_SEC };
 }
 
-/** Keeps a message open while hovered or focused, and closes it after `MESSAGE_SEC` (design 2.8). */
+/**
+ * Keeps a message open while hovered or focused, and closes it after `MESSAGE_SEC` (design 2.8).
+ */
 export function followMessage(
   message: Message | null,
   nowSec: number,

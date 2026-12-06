@@ -25,7 +25,9 @@ interface DiscoverActions {
 export class DiscoverPanel {
   readonly element: HTMLElement;
   readonly status = new StatusLine();
-  /** The search field with its icon, which the page "Discover" puts into its header (design 2.3). */
+  /**
+   * The search field with its icon, which the page "Discover" puts into its header (design 2.3).
+   */
   readonly search: HTMLElement;
   readonly #host: LibraryHost;
   readonly #actions: DiscoverActions;

@@ -46,7 +46,9 @@ export function testPlayerNotes(notes: readonly TestNote[], seatIndex: number): 
     .toSorted((a, b) => a.startSec - b.startSec);
 }
 
-/** Makes 4/4 beats at 120 BPM that end before the end of the last note, as in a score (design 5.4). */
+/**
+ * Makes 4/4 beats at 120 BPM that end before the end of the last note, as in a score (design 5.4).
+ */
 export function testBeats(notes: readonly TestNote[]): Beat[] {
   const end = Math.max(0, ...notes.map((note) => note.start + note.length));
   const count = Math.ceil(end / TEST_BEAT_SEC);
@@ -59,7 +61,9 @@ export function testBeats(notes: readonly TestNote[]): Beat[] {
   }));
 }
 
-/** Gives a point 10 m in front of the head of an animal, so the gallery animals look straight ahead. */
+/**
+ * Gives a point 10 m in front of the head of an animal, so the gallery animals look straight ahead.
+ */
 function aheadOf(animal: GalleryAnimal): Vec3 {
   const { model, place } = animal;
   const head = new Vector3(...(model.skeleton.positions[boneIndex('head')] ?? [0, 0, 0]));

@@ -86,7 +86,10 @@ function fitText(context: CanvasRenderingContext2D, text: string, maxWidth: numb
   return shown;
 }
 
-/** Draws the shade, logo, title, and composer over the stage using the tokens of design 2.8 (design 10.4). */
+/**
+ * Draws the shade, logo, title, and composer over the stage using the tokens of design 2.8 (design
+ * 10.4).
+ */
 async function drawTexts(
   image: HTMLCanvasElement,
   lines: ImageLines,
