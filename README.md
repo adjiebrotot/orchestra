@@ -169,7 +169,7 @@ Pawchestra includes the third-party files below. The build writes all their lice
 - **SoundFont:** [`assets/soundfont/README.md`](assets/soundfont/README.md) (GeneralUser GS and
   the Versilian Studios libraries).
 - **Hall reverb:** [`assets/hall/README.md`](assets/hall/README.md) (St Paul's Hall, University
-  of Huddersfield).
+  of Huddersfield, and the Konzerthaus Detmold, CC BY 4.0).
 - **Font:** [`assets/fraunces/README.md`](assets/fraunces/README.md) (Fraunces, SIL Open Font
   License).
 - **GitHub mark:** [`assets/github-mark/README.md`](assets/github-mark/README.md) (MIT license).
