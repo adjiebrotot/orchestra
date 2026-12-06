@@ -34,7 +34,7 @@ file. The packages are `site`, `measure`, and `rig` (design 10.12).
 |---|---|
 | `pnpm install` | Installs the dependencies. `prepare` sets the git hooks of `tools/git-hooks/`. |
 | `pnpm prepare-site` | Writes the SF3 presets into `apps/web/public/sf/` and the changed demos into `apps/web/public/demos/` (design 8.3). `dev`, `build`, `smoke`, `frame`, and `frozen` run it first. |
-| `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (`tools/site/src/dev.ts`, design 10.11) on the port of `BETTER_AUTH_URL` with `--strictPort`. No `.env` is needed. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
+| `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (design 10.11) on the port of `BETTER_AUTH_URL` with `--strictPort`. No `.env` is needed. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
 | `pnpm dev:static` | Starts only the Vite dev server, with no account control. |
 | `pnpm --filter @pawchestra/server <script>` | `dev` (the server alone), `db:generate` (`drizzle-kit generate` after a change of `db/schema.ts`), `db:migrate` (on `DATABASE_URL`, or on PGlite), and `admin` (the admin commands of `src/admin.ts`). `PAWCHESTRA_DB_DIR=memory` gives a database in memory. |
 | `pnpm build` | Builds the site into `dist/` with the license file (design 7.3) and the gzipped presets and demos (design 7.2). A second pass (`--mode side-pages`) adds the test page. `PAWCHESTRA_ANALYTICS=1` adds Vercel Web Analytics (design 2.7). |
@@ -68,11 +68,11 @@ header `Origin: http://localhost:5173` on each write. The AI routes answer with 
 | `node tools/site/src/wordmark.ts [--write]` | Makes the wordmark of the logo from `APP_NAME` with HarfBuzz (`hb-view`, design 2.8). `--write` puts it into `apps/web/src/ui/icons.ts` and `index.html`. |
 | `pnpm snapshot` | Saves the play frame of the default demo and a close view of each gallery model into `scratch/snapshots/`. |
 | `pnpm choir-check <dir>` | Puts the gallery penguin beside a penguin of each of the two newest reference images. |
-| `pnpm close-views <role> <dir> [--base <ref>] [--set <changes>]...`, or `<mode> <dir>` | Writes the moments and the views of `ROLE_VIEWS` of a role, and a grid (`tools/rig/src/close-views.ts`). Only `play --at <species>` shows the light of the app. Only the role mode takes `--glb`. Modes: `lineup`, `species`, `batch`, `play`, `audit`, and `parts` (next row). `play --quality <tier>` pins "Quality", and `play --scene <id>` opens a venue. |
+| `pnpm close-views <role> <dir> [--base <ref>] [--set <changes>]...`, or `<mode> <dir>` | Writes the moments and the views of `ROLE_VIEWS` of a role, and a grid. Only `play --at <species>` shows the light of the app. Only the role mode takes `--glb`. Modes: `lineup`, `species`, `batch`, `play`, `audit`, and `parts` (next row). `play --quality <tier>` pins "Quality", and `play --scene <id>` opens a venue. |
 | `pnpm close-views parts <dir> [--roles <list>] [--base <ref>]` | Writes close-ups of each part of `BODY_PARTS` of each role into `<dir>/<role>/<part>/`, and one sheet `<dir>/<role>-<part>.png` for each part. `--base` puts the commit above the working tree. |
 | `pnpm clip-views <dir> --clip <file>[:<animation>]` | Shows a clip of `scratch/clips/<file>.glb` on each species from the four sides (design 4.4), with the depth of each arm part in the body. |
 | `pnpm look-lab <dir>`, `pnpm look-variants <file> --out <dir>` | Measure frames of `close-views play` against `orchestra-latest.png`: one tree, or each variant. |
-| `pnpm scene-pictures [--base <url>]` | Makes the WebP pictures of the venues (design 2.8) for the setting "Scene" (`apps/web/public/scenes/`) and for the postcard of a scene change (`apps/web/public/scenes/postcards/`). It needs a running dev server at `--base`, Google Chrome, `ffmpeg`, and `cwebp`. Run it after a change of a venue. |
+| `pnpm scene-pictures [--base <url>]` | Makes the WebP pictures of the venues (design 2.8) for the setting "Scene" and for the postcard of a scene change (`apps/web/public/scenes/`). It needs a running dev server at `--base`, Google Chrome, `ffmpeg`, and `cwebp`. Run it after a change of a venue. |
 | `pnpm keyboard` | Checks each control with the keyboard alone on a desktop and a phone page (`tools/measure/src/keyboard-check.ts`). |
 
 ## Sound
