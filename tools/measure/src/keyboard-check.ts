@@ -1,3 +1,10 @@
+/**
+ * Checks the keyboard controls, focus order, touch targets, and error retries of the built site in
+ * headless Chromium on desktop and phone viewports. The tool prints a Markdown table of results
+ * and exits with 1 when a check fails.
+ *
+ * Usage: pnpm keyboard
+ */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 

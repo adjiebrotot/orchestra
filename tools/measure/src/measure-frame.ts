@@ -1,3 +1,24 @@
+/**
+ * Measures the frame target of design 9.7 in Google Chrome with a Chrome trace and a Metal System
+ * Trace, with "Quality" pinned to "High". The tool prints a Markdown table of frame times. It
+ * exits with 1 on a target failure, or 2 when the GPU guard fails.
+ *
+ * Usage: pnpm frame [--demo=<id>] [--scene=<id>] [--scale=<n>] [--size=<w>x<h>] [--max-cpu=<n>]
+ *        [--wait=<sec>] [--keep=<dir>] [--port=<p>] [--headed] [--free] [--no-metal] [--gpu-only]
+ *
+ * --demo=<id>     Demo id to play. Default: perf-60.
+ * --scene=<id>    Venue id to open in the URL hash. Default: the app default venue.
+ * --scale=<n>     Positive device scale factor of the viewport. Default: 2.
+ * --size=<w>x<h>  Viewport size in CSS pixels. Default: 1440x900.
+ * --max-cpu=<n>   Maximum host CPU use in percent before the main-thread phase. Default: 40.
+ * --wait=<sec>    Maximum wait in seconds for host CPU use to fall to --max-cpu. Default: 300.
+ * --keep=<dir>    Folder for main-trace.json, Metal XML tables, and run.json. Default: none.
+ * --port=<p>      Port of the Vite dev server. Default: 4191.
+ * --headed        Opens a visible Google Chrome window in place of headless mode.
+ * --free          Measures Free camera mode with reduced motion in place of Cinematic mode.
+ * --no-metal      Skips the xctrace Metal System Trace.
+ * --gpu-only      Skips the CPU wait and the main-thread phase. Requires xctrace.
+ */
 import { execFileSync, spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';

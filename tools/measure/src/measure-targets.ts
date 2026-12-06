@@ -1,3 +1,12 @@
+/**
+ * Measures the offline audio block render time, decoded PCM memory, solo time, and late-seek time
+ * of the demos against the targets of design 9.7. The tool prints a Markdown table and summaries,
+ * and exits with 1 when a demo exceeds the render or memory limit.
+ *
+ * Usage: node tools/measure/src/measure-targets.ts [<prefix>...]
+ *
+ * <prefix>  Filters demos whose file name starts with a prefix. Default: all demos.
+ */
 import { setTimeout } from 'node:timers/promises';
 import { PerformanceObserver } from 'node:perf_hooks';
 

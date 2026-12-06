@@ -1,3 +1,10 @@
+/**
+ * Captures a play frame of the default demo and a close-view sheet of each gallery model from the
+ * built site in headless Chromium. The tool writes WebP images and a `README.md` index into
+ * `scratch/snapshots/<date>-<hash>/`, and prints each written path.
+ *
+ * Usage: pnpm snapshot
+ */
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

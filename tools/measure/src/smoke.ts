@@ -1,3 +1,12 @@
+/**
+ * Runs the smoke test on the Vite dev server in headless Chromium: first paint, song play, the
+ * bow arm of the first violin, and the camera modes. The tool prints the measured values and
+ * exits with 1 when a check fails.
+ *
+ * Usage: pnpm smoke [--port <p>]
+ *
+ * --port <p>  Port of the Vite dev server, 1 to 65535 (also accepts --port=<p>). Default: 4180.
+ */
 import { join } from 'node:path';
 
 import { chromium } from '@playwright/test';
