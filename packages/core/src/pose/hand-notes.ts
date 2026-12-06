@@ -108,8 +108,8 @@ export const HAND_MOTION = {
   /** The time in which the palm goes onto the strings, and off them, in seconds. */
   dampMoveSec: 0.12,
   /**
-   * The distance that the flat palm of a damp moves onto the strings, in meters. With 0.02 m, the
-   * right paw went 2.8 cm into the chest, with 0.01 m 1.8 cm, and with 0 it goes 1.4 cm.
+   * The distance that the flat palm of a damp moves onto the strings, in meters. With 0.02 m and
+   * with 0.01 m, the right paw goes deeper into the chest than with 0.
    */
   dampPress: 0,
   /** One hand plays the notes of a chord within this span, in semitones. */
