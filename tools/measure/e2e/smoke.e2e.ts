@@ -5,22 +5,13 @@ import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { SMOKE, playFailures } from '../src/smoke.ts';
 import type { PlaySample } from '../src/smoke.ts';
 
-/**
- * Reads the song time that `App` writes into the stage canvas in all builds.
- *
- * @param page The page.
- * @returns The song time, in seconds, or NaN with no attribute.
- */
 async function songTimeOf(page: Page): Promise<number> {
   return Number((await page.getAttribute('#stage', 'data-song-time')) ?? Number.NaN);
 }
 
 /**
- * Collects the console errors, the uncaught errors, and the failed requests of a page. A failed
- * request shows an absolute path that the base path of the site does not hold (design 9.2).
- *
- * @param page The page.
- * @returns The list, which grows while the page runs.
+ * A failed request shows an absolute path that the base path of the site does not hold (design
+ * 9.2).
  */
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];

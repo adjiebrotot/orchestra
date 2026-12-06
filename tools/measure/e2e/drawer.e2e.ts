@@ -1,13 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-/**
- * Reads the middle of the frame of the camera on the canvas (design 4.5): the attribute
- * `data-frame` of the canvas.
- *
- * @param page The page.
- * @returns The x of the middle of the frame, in CSS pixels.
- */
+/** Reads the attribute `data-frame` of the canvas (design 4.5). The x is in CSS pixels. */
 async function frameX(page: Page): Promise<number> {
   const frame = (await page.getAttribute('#stage', 'data-frame')) ?? '';
   return Number(frame.split(' ')[0]);
@@ -21,7 +15,6 @@ test.describe('the open drawer (design 2.8)', () => {
   }) => {
     await page.goto('./');
     await page.waitForSelector('#stage[data-demo]');
-    // A wide window opens the drawer at start (design 2.8).
     await expect(page.locator('.drawer')).toBeVisible();
     await page.waitForTimeout(400);
     // The canvas does not move, so the scene continues under the drawer and the bar with no

@@ -14,12 +14,6 @@ import {
   WAIT_TEXT,
 } from '@pawchestra/web/app/play-control.ts';
 
-/**
- * Gets the last demo of the demo list. A test that clicks the last row of the list waits for it.
- *
- * @returns The hash id of the last demo.
- * @throws Error when the demo list is empty.
- */
 function lastDemo(): DemoId {
   const id = DEMO_IDS.at(-1);
   if (!id) {
@@ -28,18 +22,12 @@ function lastDemo(): DemoId {
   return id;
 }
 
-/**
- * Holds each request of a preset file, so that the samples stay in the load. The preset index
- * goes through, so that the app knows the list of the presets.
- *
- * @param page The page.
- */
+/** The preset index goes through, so that the app knows the list of the presets. */
 async function holdPresets(page: Page): Promise<void> {
   await page.context().route('**/sf/**', async (route) => {
     if (route.request().url().endsWith('/index.json')) {
       await route.continue();
     }
-    // The other requests never get an answer. The page closes at the end of the test.
   });
 }
 
@@ -82,9 +70,7 @@ test.describe('the load state on a slow network (audit 2026-10-05-ux-design, LD2
   });
 
   test('names the demo and shows a load text while its file loads', async ({ page }) => {
-    await page.route('**/demos/**', () => {
-      // The demo file never arrives. The page closes at the end of the test.
-    });
+    await page.route('**/demos/**', () => {});
     await page.goto('./');
     await expect(page.locator('.title h2')).toHaveText(DEMOS[DEFAULT_DEMO].title);
     await expect(page.locator('.first-screen .status')).toHaveText(LOADING_TEXT);
@@ -146,11 +132,6 @@ test.describe('the place of the first screen (audit 2026-10-05-ux-design, FI3)',
 });
 
 test.describe('the drawer after a selection (audit 2026-10-05-ux-design, PH1)', () => {
-  /**
-   * Opens the drawer with the drawer button of the bar, and selects the last demo of the list.
-   *
-   * @param page The page.
-   */
   async function selectDemo(page: Page): Promise<void> {
     await page.goto('./');
     await page.waitForSelector('#stage[data-demo]');
@@ -215,12 +196,6 @@ test.describe('the tooltips of the bar (audit 2026-10-05-ux-design, CT1)', () =>
 });
 
 test.describe('the motion and the close button of the drawer (audit 2026-10-05-ux-design, DR3)', () => {
-  /**
-   * Gives the CSS transitions of the drawer that run.
-   *
-   * @param page The page.
-   * @returns The names of the properties.
-   */
   async function drawerTransitions(page: Page): Promise<string[]> {
     return page.evaluate(() =>
       (document.querySelector('.drawer')?.getAnimations() ?? []).flatMap((animation) =>
@@ -303,13 +278,6 @@ test.describe('the labels of the "Playback" group (audit 2026-10-05-ux-design, P
 });
 
 test.describe('the stage beside the open drawer (audit 2026-10-05-ux-design, PH4)', () => {
-  /**
-   * Opens the drawer and gives the frame of the camera after its move. The canvas stays over the
-   * full window.
-   *
-   * @param page The page.
-   * @returns The middle of the frame on the canvas, in CSS pixels, and its scale.
-   */
   async function frameWithDrawer(page: Page): Promise<number[]> {
     await page.goto('./');
     await page.waitForSelector('#stage[data-demo]');

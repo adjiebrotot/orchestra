@@ -4,11 +4,8 @@ import type { Locator, Page } from '@playwright/test';
 import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 
 /**
- * Shows the link "Credits" at the end of the tab "Settings". A narrow window opens the drawer
- * first, and a wide window opens it at the tab "Music" (design 2.8).
- *
- * @param page The page, with the first piece on the stage.
- * @returns The link.
+ * A narrow window opens the drawer first, and a wide window opens it at the tab "Music" (design
+ * 2.8).
  */
 async function showCreditsLink(page: Page): Promise<Locator> {
   const link = page.getByRole('button', { name: 'Credits', exact: true });
@@ -20,11 +17,6 @@ async function showCreditsLink(page: Page): Promise<Locator> {
   return link;
 }
 
-/**
- * Opens the credits dialog with a click on the link "Credits".
- *
- * @param page The page, with the first piece on the stage.
- */
 async function openCredits(page: Page): Promise<void> {
   const link = await showCreditsLink(page);
   await link.click();
@@ -38,7 +30,6 @@ test.describe('the credits dialog (design 2.8)', () => {
     await page.waitForSelector(SAMPLES_READY, { timeout: 60_000 });
     const link = await showCreditsLink(page);
     await expect(link).toHaveAttribute('aria-haspopup', 'dialog');
-    // The drawer holds no credits section, only the link.
     await expect(page.locator('.drawer h2', { hasText: 'Credits' })).toHaveCount(0);
 
     await link.click();

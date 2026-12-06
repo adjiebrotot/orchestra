@@ -5,7 +5,6 @@ import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { LOAD_FAILURE_TEXT } from '@pawchestra/web/app/messages.ts';
 import { firstPaintFailures, readFirstPaint } from '../src/first-paint.ts';
 
-/** A box on the page, in CSS pixels. */
 interface Box {
   readonly x: number;
   readonly y: number;
@@ -13,7 +12,6 @@ interface Box {
   readonly height: number;
 }
 
-/** The parts of the first screen that a message must not cover (design 2.8). */
 const FIRST_SCREEN_PARTS = [
   '.first-screen .play',
   '.first-screen .status',
@@ -21,7 +19,6 @@ const FIRST_SCREEN_PARTS = [
   '.first-screen .select-piece',
 ] as const;
 
-/** The window sizes of the tests: a desktop, a laptop, a phone, and two phones in landscape. */
 const SIZES = [
   [1440, 900],
   [1280, 720],
@@ -30,23 +27,10 @@ const SIZES = [
   [667, 375],
 ] as const;
 
-/**
- * Tells if two boxes overlap.
- *
- * @param a The first box.
- * @param b The second box.
- * @returns True if they share an area.
- */
 function overlaps(a: Box, b: Box): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
-/**
- * Gives the boxes of the visible parts of the first screen.
- *
- * @param page The page.
- * @returns The selector and the box of each visible part.
- */
 async function firstScreenBoxes(page: Page): Promise<[string, Box][]> {
   const boxes: [string, Box][] = [];
   for (const selector of FIRST_SCREEN_PARTS) {
@@ -62,11 +46,6 @@ async function firstScreenBoxes(page: Page): Promise<[string, Box][]> {
   return boxes;
 }
 
-/**
- * Expects that the message box covers no visible part of the first screen.
- *
- * @param page The page, with a message.
- */
 async function expectMessageClear(page: Page): Promise<void> {
   const message = await page.locator('.message').boundingBox();
   if (!message) {
@@ -128,7 +107,6 @@ test.describe('a message on the first screen (audit 2026-10-06-ux-design-2, N12)
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./');
     await page.waitForSelector('#stage[data-demo]');
-    // A wide window opens the drawer at start (design 2.8).
     await expect(page.locator('.drawer')).toBeVisible();
     await page.locator('.drawer input[type="file"]').setInputFiles({
       name: 'notes.txt',
@@ -143,22 +121,17 @@ test.describe('a message on the first screen (audit 2026-10-06-ux-design-2, N12)
 });
 
 /**
- * The largest lamp of the hall in the image of a test, in pixels on each side: the body and the
- * lit middle of its glow (design 4.5, hall). A lit area that is no larger and that does not touch
- * the edge of the box is a lamp.
+ * In pixels on each side: the body and the lit middle of its glow (design 4.5, hall). A lit area
+ * that is no larger and that does not touch the edge of the box is a lamp.
  */
 const LAMP_PIXELS = 24;
 
 /**
- * Counts the lit pixels of the stage in a box: the pixels with a channel above 70. The page
- * background and the dark beam beside the stage stay below it, and the lit floor and the animals
- * are above it. A lamp of the hall and its glow are also above it, so the count leaves out each
- * lit area that fits in {@link LAMP_PIXELS} and does not touch the edge of the box. The stage and
- * the players under the button reach the edge of the box.
- *
- * @param page The page, with the first screen out of view.
- * @param box The box.
- * @returns The share of the lit pixels of the stage, from 0 to 1.
+ * Counts the pixels with a channel above 70. The page background and the dark beam beside the
+ * stage stay below it, and the lit floor and the animals are above it. A lamp of the hall and its
+ * glow are also above it, so the count leaves out each lit area that fits in {@link LAMP_PIXELS}
+ * and does not touch the edge of the box. The stage and the players under the button reach the
+ * edge of the box.
  */
 async function litShare(page: Page, box: Box): Promise<number> {
   const png = await page.screenshot({ clip: box });
@@ -184,7 +157,6 @@ async function litShare(page: Page, box: Box): Promise<number> {
         lit[p] = Math.max(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0) > 70 ? 1 : 0;
       }
 
-      // Each lit area in turn: a flood fill with its size and its bounds.
       const seen = new Uint8Array(width * height);
       let stage = 0;
       for (let start = 0; start < lit.length; start++) {
@@ -241,7 +213,6 @@ test.describe('the first screen on a short screen (audit 2026-10-06-ux-design-2,
       if (!ring) {
         throw new Error('The play button has no box.');
       }
-      // The box of the load ring is 6 px larger on each side.
       const box = {
         x: ring.x - 6,
         y: ring.y - 6,
@@ -251,7 +222,6 @@ test.describe('the first screen on a short screen (audit 2026-10-06-ux-design-2,
       // The opacity hides the first screen from the screenshot. The app still sees the play
       // button, so the stage keeps its place clear of it (design 2.8).
       await page.addStyleTag({ content: '.first-screen { opacity: 0; }' });
-      // Two frames show the stage with no first screen.
       await page.waitForTimeout(100);
       expect(await litShare(page, box)).toBeLessThan(0.01);
     });
@@ -263,9 +233,7 @@ test.describe('the first screen on a short screen (audit 2026-10-06-ux-design-2,
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('./');
     await page.waitForSelector(SAMPLES_READY);
-    // A wide window opens the drawer at start (design 2.8).
     await expect(page.locator('.drawer')).toBeVisible();
-    // The stage and the first screen move in 200 ms.
     await page.waitForTimeout(400);
     const play = page.locator('.first-screen .play');
     await expect(play).toBeVisible();

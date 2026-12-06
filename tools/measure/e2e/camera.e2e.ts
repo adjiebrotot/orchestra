@@ -5,10 +5,9 @@ import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { SCENE_ONLY, frameOf, stillFrame } from './stage-frame.ts';
 import type { FrameOnPage } from './stage-frame.ts';
 
-/** The half width and the half height of the middle of the frame that the sharpness test reads. */
 const MIDDLE = { halfWidth: 144, halfHeight: 108 } as const;
 
-/** The side of the blocks of the local contrast, in pixels. A block averages the film grain. */
+/** In pixels. A block averages the film grain. */
 const BLOCK = 4;
 
 for (const [width, height] of [
@@ -40,13 +39,9 @@ for (const [width, height] of [
 }
 
 /**
- * Measures the local contrast of a box of the page: the root mean square of the difference
- * between neighbor blocks of 4 × 4 pixels, in values from 0 to 255. A blur makes the steps of the
- * edges wider and lower, so the value falls. The blocks average the film grain.
- *
- * @param page The page.
- * @param middle The middle of the box, in CSS pixels.
- * @returns The local contrast.
+ * Measures the root mean square of the difference between neighbor blocks of 4 × 4 pixels, in
+ * values from 0 to 255. A blur makes the steps of the edges wider and lower, so the value falls.
+ * The middle of the box is in CSS pixels.
  */
 async function localContrast(page: Page, middle: FrameOnPage): Promise<number> {
   const width = 2 * MIDDLE.halfWidth;
@@ -140,7 +135,6 @@ test.describe('a deep zoom in Free mode', () => {
     await page.addStyleTag({ content: SCENE_ONLY });
     await page.waitForTimeout(300);
     const sharp = await localContrast(page, frame);
-    // The low tier has no depth of field (design 2.6).
     await page.locator('button', { hasText: /^Low$/u }).dispatchEvent('click');
     await page.waitForTimeout(1000);
     const reference = await localContrast(page, frame);

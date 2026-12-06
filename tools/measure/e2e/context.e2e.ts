@@ -3,15 +3,9 @@ import type { Page } from '@playwright/test';
 
 import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 
-/** A box of the stage in the first screen at 1440 × 900, in CSS pixels. */
 const STAGE_BOX = { x: 200, y: 300, width: 650, height: 220 } as const;
 
-/**
- * Gives the mean light of a box of the page: the mean of the red, green, and blue channels.
- *
- * @param page The page.
- * @returns The mean, from 0 to 255.
- */
+/** The mean of the red, green, and blue channels, from 0 to 255. */
 async function meanLight(page: Page): Promise<number> {
   const png = await page.screenshot({ clip: STAGE_BOX });
   return page.evaluate(
@@ -44,8 +38,7 @@ test('keeps the reflections after a loss of the WebGL context (review of step 8,
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
   await page.waitForSelector(SAMPLES_READY, { timeout: 60_000 });
-  // The UI does not cover the stage. The opacity keeps the first screen for the app, so the
-  // frame does not change.
+  // The opacity keeps the first screen for the app, so the frame does not change.
   await page.addStyleTag({
     content: '.first-screen, .title, .bar, .drawer { opacity: 0 !important; }',
   });

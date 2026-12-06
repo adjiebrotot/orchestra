@@ -18,7 +18,6 @@ test.describe('the link to GitHub after the logo (design 2.8)', () => {
     await page.goto('./');
     await page.waitForSelector('#stage[data-demo]');
 
-    // The page loads nothing from GitHub.
     expect(github).toEqual([]);
 
     const link = page.getByRole('link', { name: REPOSITORY_LABEL });
@@ -26,7 +25,6 @@ test.describe('the link to GitHub after the logo (design 2.8)', () => {
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
 
-    // A hover shows the tooltip with the same text.
     await link.hover();
     await expect(page.locator('.tooltip')).toHaveText(REPOSITORY_LABEL);
 

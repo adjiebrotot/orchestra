@@ -4,21 +4,12 @@ import type { Locator } from '@playwright/test';
 import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { note, writeSmf } from '@pawchestra/core/midi/smf.ts';
 
-/** The counts of two kinds of pixels in a screenshot. */
 interface PixelCounts {
-  /** Pixels with red, green, and blue above 200 and no strong hue: white or light gray. */
   readonly light: number;
-  /** Pixels near `--accent` (#e7b45a) or `--accent-strong` (#f0c676). */
   readonly accent: number;
 }
 
-/**
- * Takes a screenshot of a control, and counts its light pixels and its accent pixels. The page
- * decodes the PNG image in a canvas.
- *
- * @param control The control.
- * @returns The counts.
- */
+/** The page decodes the PNG image in a canvas. */
 async function pixelCounts(control: Locator): Promise<PixelCounts> {
   const png = await control.screenshot({ animations: 'disabled' });
   return control.page().evaluate(
@@ -58,7 +49,6 @@ test.describe('the sliders of the bar (audit 2026-10-06-ux-design-2, N13)', () =
   test('have a dark track and an accent thumb in each browser', async ({ page }) => {
     await page.goto('./');
     await page.waitForSelector(SAMPLES_READY);
-    // The pointer stays away from the bar, so that no hover state shows.
     await page.mouse.move(700, 100);
     for (const selector of ['.bar .seek', '.bar .volume']) {
       const counts = await pixelCounts(page.locator(selector));
@@ -103,7 +93,6 @@ test.describe('the play button at the song end (audit 2026-10-05-ux-design, AM2)
     await page.goto('./');
     await page.waitForSelector('#stage[data-demo]');
     await page.locator('.bar button[aria-expanded]').click();
-    // A file of one short note plays when its samples are ready, and ends after the count-in.
     const file = Buffer.from(writeSmf({ tracks: [note(0, 0, 60)] }));
     await page
       .locator('.drawer input[type="file"]')

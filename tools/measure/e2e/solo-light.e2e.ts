@@ -5,39 +5,20 @@ import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { SCENE_ONLY, stillFrame } from './stage-frame.ts';
 import type { FrameOnPage } from './stage-frame.ts';
 
-/** A box of the scene, in parts of the size of the frame, from the middle of the frame. */
 interface FrameBox {
-  /** The middle of the box, right of the middle of the frame. */
   readonly x: number;
-  /** The middle of the box, below the middle of the frame. */
   readonly y: number;
-  /** The width of the box. */
   readonly width: number;
-  /** The height of the box. */
   readonly height: number;
 }
 
-/**
- * The size of the window of the test. The drawer opens at start at this size, at the tab "Music"
- * (design 2.8).
- */
 const WINDOW = { width: 1440, height: 900 } as const;
 
-/** The box of the conductor in the default view of the Boulanger demo. */
 const CONDUCTOR: FrameBox = { x: 0, y: 0.43, width: 0.12, height: 0.23 };
 
-/** The box of the three cellos at the front right in the default view of Boulanger. */
 const CELLOS: FrameBox = { x: 0.33, y: 0.4, width: 0.23, height: 0.34 };
 
-/**
- * Measures the mean value (0.2126 R + 0.7152 G + 0.0722 B) of a box of the scene, with the parts
- * of the page over the canvas hidden.
- *
- * @param page The page.
- * @param frame The frame of the camera.
- * @param box The box.
- * @returns The mean value, from 0 to 255.
- */
+/** The mean value is 0.2126 R + 0.7152 G + 0.0722 B, from 0 to 255. */
 async function meanValue(page: Page, frame: FrameOnPage, box: FrameBox): Promise<number> {
   const frameWidth = frame.scale * WINDOW.width;
   const frameHeight = frame.scale * WINDOW.height;
@@ -76,14 +57,6 @@ async function meanValue(page: Page, frame: FrameOnPage, box: FrameBox): Promise
   );
 }
 
-/**
- * Measures the boxes of the conductor and the cellos with the parts of the page over the canvas
- * hidden, then shows the parts again.
- *
- * @param page The page.
- * @param frame The frame of the camera.
- * @returns The mean value of the conductor box and of the cello box.
- */
 async function measureStage(page: Page, frame: FrameOnPage): Promise<[number, number]> {
   const style = await page.addStyleTag({ content: SCENE_ONLY });
   await page.waitForTimeout(300);
