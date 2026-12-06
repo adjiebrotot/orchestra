@@ -1,3 +1,10 @@
+/**
+ * Checks that `BUNDLED_PACKAGES` and `SERVER_PACKAGES` list every third-party dependency, then
+ * writes `dist/third-party-licenses.txt` with all software and asset licenses (design 7.3). The
+ * tool logs the written path and entry titles. `pnpm build` runs it after the web build.
+ *
+ * Usage: node tools/site/src/licenses.ts
+ */
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

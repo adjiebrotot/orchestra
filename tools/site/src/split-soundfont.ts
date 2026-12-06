@@ -1,3 +1,10 @@
+/**
+ * Splits `assets/soundfont/Pawchestra.sf3` into content-hashed preset `.sf3` files under
+ * `apps/web/public/sf/` and writes `apps/web/public/sf/index.json` (design 6.2). The tool logs
+ * the preset count and total byte size. `pnpm prepare-site` runs it.
+ *
+ * Usage: node tools/site/src/split-soundfont.ts
+ */
 import { createHash } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';

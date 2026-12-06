@@ -1,3 +1,16 @@
+/**
+ * Builds the SF3 SoundFont from GeneralUser GS and the SFZ recipes, calibrates preset levels
+ * against the base SoundFont, and writes the file (design 6.2). The tool logs preset levels,
+ * headroom, byte size, and the output SHA-256.
+ *
+ * Usage: node tools/site/src/build-soundfont.ts [--cache <dir>] [--out <file>] [--update-lock]
+ *        [--fetch-only]
+ *
+ * --cache <dir>  Cache folder for downloaded source files. Default: <tmpdir>/pawchestra-soundfont.
+ * --out <file>   Output SF3 file path. Default: assets/soundfont/Pawchestra.sf3.
+ * --update-lock  Adds new source files from GitHub and writes tools/site/src/soundfont-lock.json.
+ * --fetch-only   Downloads and verifies all source files, then exits with no SoundFont output.
+ */
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
