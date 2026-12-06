@@ -1,13 +1,5 @@
 import type { FocusKind } from '../app/keys.ts';
 
-/**
- * Creates an HTML element with a class and a text.
- *
- * @param tag The tag name.
- * @param className The class, or '' for none.
- * @param text The text content, or '' for none.
- * @returns The element.
- */
 export function createElement<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className = '',
@@ -23,13 +15,6 @@ export function createElement<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-/**
- * Creates a button with an accessible name (design 2.8).
- *
- * @param className The class, or '' for none.
- * @param label The `aria-label`, or '' for a button that shows its name as text.
- * @returns The button.
- */
 export function createButton(className: string, label: string): HTMLButtonElement {
   const button = createElement('button', className);
   button.type = 'button';
@@ -39,41 +24,19 @@ export function createButton(className: string, label: string): HTMLButtonElemen
   return button;
 }
 
-/**
- * Sets the text of an element if it changed. A frame calls it, so it writes the DOM only on a
- * change.
- *
- * @param element The element.
- * @param text The text.
- */
 export function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) {
     element.textContent = text;
   }
 }
 
-/**
- * Sets an attribute of an element if it changed.
- *
- * @param element The element.
- * @param name The attribute name.
- * @param value The value.
- */
 export function setAttribute(element: Element, name: string, value: string): void {
   if (element.getAttribute(name) !== value) {
     element.setAttribute(name, value);
   }
 }
 
-/**
- * Gives the kind of an element with the keyboard focus, for the keys of the page (design 2.4).
- *
- * @param element The element with the focus, `document.activeElement`.
- * @returns The kind: a button, a range, a menu or a tab, a text field, or the page for any other
- *   element. A control with `data-focus-kind="page"` uses no key of the page, so it also gives the
- *   page. A button or a tab that a click focused (`data-pointer-focus`, {@link keepKeysAfterClick})
- *   also gives the page.
- */
+/** Gives the focus kind of the active element for the page keys (design 2.4). */
 export function focusKindOf(element: Element | null): FocusKind {
   if (
     element instanceof HTMLElement &&
@@ -104,14 +67,9 @@ export function focusKindOf(element: Element | null): FocusKind {
 }
 
 /**
- * Gives the keys of the page back after a click on a button or a tab (design 2.4). A click
- * focuses the control, and the control then takes Space and the arrows: a click on the camera
- * button and then Space would toggle the camera again in place of a pause. A control that a
- * click focused gets `data-pointer-focus`, so that {@link focusKindOf} gives the page, and the
- * browser does not click it on the keyup of Space. A focus from the keyboard keeps the keys of
- * the control. The control also shows no focus ring after a key of the page (design 2.8).
- *
- * @param root The document.
+ * Gives the keys of the page back after a click on a button or a tab (design 2.4, 2.8). Without
+ * `data-pointer-focus`, a click on a button focuses it so that Space toggles that button again on
+ * keyup in place of a pause.
  */
 export function keepKeysAfterClick(root: Document): void {
   root.addEventListener('focusin', (event) => {

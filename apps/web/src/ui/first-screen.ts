@@ -3,51 +3,28 @@ import type { ScreenBox } from '@pawchestra/core/shots/frame.ts';
 import { createButton, createElement, setAttribute, setText } from './dom.ts';
 import { createIcon, setIcon } from './icons.ts';
 
-/** The radius of the load ring in its view box of 84 × 84. */
+/** In the view box of 84 × 84. */
 const RING_RADIUS = 40;
 
-/** The space between the play button and the outer edge of its load ring, in CSS pixels. */
+/** In CSS pixels. */
 const RING_MARGIN = 6;
 
-/** The length of the load ring. */
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-/** The namespace of SVG elements. */
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** What the first screen shows in one frame. */
 export interface FirstScreenView {
   readonly shown: boolean;
-  /** True while the samples load. Then the ring shows the progress. */
   readonly loading: boolean;
-  /**
-   * True after a click on play during the load: the piece starts when the samples are ready.
-   * Then the ring turns, and the button shows "Pause", so that a second click cancels the wait.
-   */
   readonly waiting: boolean;
-  /**
-   * True until the bytes of the samples pass the short part of the ring that turns (design 2.8).
-   */
   readonly pending: boolean;
-  /**
-   * True until the first play of the session: the line about the app, and the button that opens
-   * the demo list, show below the load text (design 2.8).
-   */
   readonly intro: boolean;
-  /** The label of the play button, as the play button of the bar (design 2.2). */
   readonly playLabel: 'Play' | 'Pause';
-  /** The part of the ring that shows the progress, from 0 to 1. */
+  /** From 0 to 1. */
   readonly loadShare: number;
-  /** The load text, or '' for none. A line break separates two lines. */
   readonly loadText: string;
 }
 
-/**
- * Creates one circle of the load ring.
- *
- * @param className The class of the circle.
- * @returns The circle.
- */
 function createRingCircle(className: string): SVGCircleElement {
   const circle = document.createElementNS(SVG_NS, 'circle');
   circle.setAttribute('class', className);
@@ -57,14 +34,7 @@ function createRingCircle(className: string): SVGCircleElement {
   return circle;
 }
 
-/**
- * The first screen (design 2.2, 2.8): a round play button of 72 px in the middle of the stage.
- * While the samples load, a ring around the button shows the progress, and a label below it shows
- * the load text. A polite live region reads the load text (2.8). Until the first play of the
- * session, a line tells what the app does, a text button starts the piece as a film, and a text
- * button opens the demo list. A build with the server adds the text button "Make music with AI"
- * (10.2).
- */
+/** The center play button, load ring, and intro actions of the first screen (design 2.2, 2.8). */
 export class FirstScreen {
   readonly element: HTMLElement;
   readonly #button: HTMLButtonElement;
@@ -75,16 +45,6 @@ export class FirstScreen {
   readonly #intro: HTMLElement;
   readonly #focusAfterHide: () => void;
 
-  /**
-   * Creates the first screen.
-   *
-   * @param onPlay The action of a click on the play button.
-   * @param onSelectPiece The action of a click on the button that opens the demo list.
-   * @param onWatchFilm The action of a click on "Watch as a film": the piece starts in Cinematic
-   *   mode.
-   * @param focusAfterHide Gets the keyboard focus when the first screen hides with the keyboard
-   *   focus in it.
-   */
   constructor(
     onPlay: () => void,
     onSelectPiece: () => void,
@@ -122,11 +82,7 @@ export class FirstScreen {
     this.element.append(button, this.#status, this.#intro);
   }
 
-  /**
-   * The box of the load ring around the play button on the page, in CSS pixels, or `null` while
-   * the play button does not show (design 2.8). The ring is 6 px larger than the button on each
-   * side. A play button in a gap that is too narrow has no visibility, and gives `null`.
-   */
+  /** In CSS pixels, or `null` while hidden or not visible (design 2.8). */
   get ringBox(): ScreenBox | null {
     if (this.element.hidden || !this.#button.checkVisibility({ visibilityProperty: true })) {
       return null;
@@ -141,12 +97,8 @@ export class FirstScreen {
   }
 
   /**
-   * Shows the state of one frame. It writes the DOM only where a value changed. When the first
-   * screen hides with the keyboard focus on its play button, the focus goes to
-   * `focusAfterHide()` (design 2.8). A focus from a pointer goes to the page, so that the bar can
-   * hide during play.
-   *
-   * @param view The values of the frame.
+   * Moves keyboard focus to `focusAfterHide()` when hiding; pointer focus goes to the page so
+   * that the bar can hide during play (design 2.8).
    */
   update(view: FirstScreenView): void {
     if (!view.shown && !this.element.hidden) {

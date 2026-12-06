@@ -5,10 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import { SHADE_ALPHA, SHADE_RGB } from './title-shade.ts';
 
-/** The stylesheet of the UI. */
 const UI_CSS = readFileSync(join(import.meta.dirname, 'ui.css'), 'utf8');
 
-/** The UI prototype of design 2.8, with its stylesheet. */
 const PROTOTYPE = readFileSync(
   join(import.meta.dirname, '..', '..', '..', '..', 'docs', 'prototype', 'ui.html'),
   'utf8',
@@ -17,7 +15,7 @@ const PROTOTYPE = readFileSync(
 /** The smallest contrast ratio of WCAG 2.2 AA for text of normal size. */
 const AA_TEXT = 4.5;
 
-/** A color: red, green, and blue from 0 to 255, and the alpha from 0 to 1. */
+/** Red, green, and blue from 0 to 255, and the alpha from 0 to 1. */
 interface Rgba {
   readonly r: number;
   readonly g: number;
@@ -25,15 +23,6 @@ interface Rgba {
   readonly a: number;
 }
 
-/**
- * Gives the value of a property in the first top-level rule of a selector.
- *
- * @param css The stylesheet.
- * @param selector The selector of the rule, exactly as the stylesheet writes it.
- * @param property The property.
- * @returns The value, with no spaces at its ends.
- * @throws Error if the rule or the property is missing.
- */
 function declaration(css: string, selector: string, property: string): string {
   // A rule starts a line, after a line that is not a part of a selector list.
   let start = -1;
@@ -55,14 +44,6 @@ function declaration(css: string, selector: string, property: string): string {
   return match[1].trim();
 }
 
-/**
- * Reads a color: `#rrggbb`, `rgba(r, g, b, a)`, or `var(--token)` of the `:root` rule.
- *
- * @param css The stylesheet, for the tokens.
- * @param value The color text.
- * @returns The color.
- * @throws Error for another color format.
- */
 function color(css: string, value: string): Rgba {
   const token = /^var\((--[\w-]+)\)$/u.exec(value)?.[1];
   if (token) {
@@ -84,26 +65,12 @@ function color(css: string, value: string): Rgba {
   throw new Error(`The color "${value}" has no known format.`);
 }
 
-/**
- * Puts a color with an opacity over an opaque color.
- *
- * @param top The upper color. Its alpha multiplies the opacity.
- * @param opacity The opacity of the upper color, from 0 to 1.
- * @param bottom The opaque lower color.
- * @returns The opaque mix.
- */
 function over(top: Rgba, opacity: number, bottom: Rgba): Rgba {
   const a = top.a * opacity;
   const mix = (t: number, b: number): number => a * t + (1 - a) * b;
   return { r: mix(top.r, bottom.r), g: mix(top.g, bottom.g), b: mix(top.b, bottom.b), a: 1 };
 }
 
-/**
- * Calculates the relative luminance of WCAG 2.2.
- *
- * @param c The opaque color.
- * @returns The luminance from 0 to 1.
- */
 function luminance(c: Rgba): number {
   const channel = (v: number): number => {
     const s = v / 255;
@@ -112,25 +79,15 @@ function luminance(c: Rgba): number {
   return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
 }
 
-/**
- * Calculates the contrast ratio of WCAG 2.2 between two opaque colors.
- *
- * @param a The first color.
- * @param b The second color.
- * @returns The ratio from 1 to 21.
- */
 function contrast(a: Rgba, b: Rgba): number {
   const [high, low] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
   return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
 }
 
-/** The selector of the title shade: one fixed gradient behind the title (design 2.8). */
 const LINE_SHADE = '.title::before';
 
-/** White, the lightest color behind the panel of the drawer: white fur in a close shot. */
 const WHITE: Rgba = { r: 255, g: 255, b: 255, a: 1 };
 
-/** Black, the darkest color behind the panel of the drawer. */
 const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 };
 
 describe('the text of a silent seat (design 2.8, review of step 6, N3)', () => {
@@ -198,10 +155,7 @@ describe('the title over a light animal (design 2.8, audit 2026-10-05-ux-design,
   });
 });
 
-/**
- * The backdrops of the shade test: each gray, and the colors of the scene (white and gold fur,
- * the warm floor, the beam, and full red, green, and blue) at each brightness.
- */
+/** Each gray and the scene colors at each brightness. */
 const BACKDROPS: readonly Rgba[] = [
   ...Array.from({ length: 256 }, (_, v) => ({ r: v, g: v, b: v, a: 1 })),
   ...[

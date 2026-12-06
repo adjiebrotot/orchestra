@@ -3,47 +3,29 @@ import type { EndCardView } from '../app/end-card.ts';
 import { createButton, createElement, setAttribute, setText } from './dom.ts';
 import { createIcon } from './icons.ts';
 
-/** The namespace of SVG elements. */
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** The radius of the countdown ring in its view box of 20 × 20. */
+/** In the view box of 20 × 20. */
 const RING_RADIUS = 8;
 
-/** The length of the countdown ring. */
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-/** The actions of the buttons of the end card. */
 interface EndCardActions {
-  /** A click on "Play again". */
   readonly onPlayAgain: () => void;
-  /** A click on "Next: {title}". */
   readonly onNext: () => void;
 }
 
-/**
- * The end card (design 2.8): at the song end, the composer, the piece title, "Play again", and
- * "Next: {title}" with a ring that counts down to the next demo. A tap or a key stops the count,
- * and the ring then goes. A file of the user has no next demo, so the card shows only "Play
- * again".
- */
+/** The end card at the song end (design 2.8). */
 export class EndCard {
-  /** The element of the card. */
   readonly element: HTMLElement;
   readonly #composer: HTMLElement;
   readonly #title: HTMLElement;
   readonly #next: HTMLButtonElement;
   readonly #nextText: HTMLElement;
-  /** The countdown ring of the button "Next". */
   readonly #ring: SVGSVGElement;
   readonly #ringDone: SVGCircleElement;
-  /** The opacity that the page shows, or NaN before the first frame. */
   #level = Number.NaN;
 
-  /**
-   * Creates the card, hidden.
-   *
-   * @param actions The actions of the buttons.
-   */
   constructor(actions: EndCardActions) {
     this.element = createElement('section', 'end-card');
     this.element.setAttribute('aria-label', 'End of the piece');
@@ -84,13 +66,6 @@ export class EndCard {
     this.show({ level: 0, countShare: 0 }, false);
   }
 
-  /**
-   * Writes the piece of the card and its next demo.
-   *
-   * @param title The piece title.
-   * @param composer The composer, or '' for none.
-   * @param next The title of the next demo, or `null` for none.
-   */
   setPiece(title: string, composer: string, next: string | null): void {
     setText(this.#title, title);
     setText(this.#composer, composer);
@@ -101,12 +76,6 @@ export class EndCard {
     setAttribute(this.#next, 'aria-label', text);
   }
 
-  /**
-   * Shows the card in a frame. It writes the DOM only where a value changed.
-   *
-   * @param view The opacity and the part of the countdown that passed, from `endCardView()`.
-   * @param counting True while the countdown runs. A tap or a key stops it.
-   */
   show(view: EndCardView, counting: boolean): void {
     const rounded = Math.round(view.level * 100) / 100;
     if (rounded !== this.#level) {

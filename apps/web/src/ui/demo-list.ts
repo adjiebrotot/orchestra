@@ -9,61 +9,32 @@ import { createButton, createElement, setAttribute } from './dom.ts';
 /** The height of a bar of the meter at the level 0, as a share of its full height. */
 const METER_FLOOR = 0.15;
 
-/**
- * The heights of the bars of a still meter, as shares of the full height: the shape of the
- * mockup. `ui.css` shows them with reduced motion.
- */
+/** The heights of the bars of a still meter, as shares of the full height (`ui.css` with reduced motion). */
 const STILL_LEVELS = [0.35, 0.55, 0.8, 0.6, 0.95, 0.7, 0.5, 0.65, 0.4] as const;
 
-/** The start of the name of the row of a file of the user (design 2.8). */
 const OWN_FILE_TEXT = 'Your file';
 
-/** The button of the row of a file of the user that uploads it (design 10.2). */
 const SAVE_FILE_TEXT = 'Save to the library';
 
-/**
- * The line below the row of a file of the user, in a build with the server (design 10.2). The
- * library can upload a file, so the line tells that a file that only plays stays local.
- */
+/** Shown in a build with the server so the user knows a file that only plays stays local (design 10.2). */
 const OWN_FILE_NOTE = 'This file stays on your device.';
 
-/** The parts below the row of a file of the user: the line, the button, and its failure. */
 const OWN_FILE_PARTS = '.own-file-note, .save-file, .own-file-error';
 
-/** The current row of the list: a demo, the file of the user, or none. */
 type DemoListRow = DemoId | 'file' | null;
 
-/**
- * The demo list of the drawer (design 2.8, 8.2): one row for each demo, with the title of the
- * list, the composer, and the length. The current demo has an accent bar on the left
- * and a level meter that moves with the music.
- */
+/** The demo list of the drawer (design 2.8, 8.2). */
 export class DemoList {
   readonly element: HTMLElement;
   readonly #rows = new Map<DemoId, HTMLButtonElement>();
-  /** The action of a click on the row of the file of the user. */
   readonly #onSelectFile: () => void;
-  /** The action of "Save to the library", or `null` in a build with no server. */
   readonly #onSaveFile: ((button: HTMLButtonElement) => void) | null;
-  /** The row of the last file of the user in the session, or `null` before the first file. */
   #fileRow: HTMLButtonElement | null = null;
-  /**
-   * The level meter, in the row of the current piece (design 2.8). A row of the library takes it
-   * while the demo list has no current row (10.2).
-   */
+  /** The level meter of the current row, which a library row takes when this list has none (design 2.8, 10.2). */
   readonly meter: HTMLElement;
   readonly #bars: HTMLElement[] = [];
-  /** The scale of each bar that the DOM shows, so that a frame writes only a change. */
   readonly #shown = new Float32Array(METER_BARS).fill(-1);
 
-  /**
-   * Creates the rows of the demos, in the order of the list.
-   *
-   * @param onSelect The action of a click on a row.
-   * @param onSelectFile The action of a click on the row of the file of the user.
-   * @param onSaveFile The action of "Save to the library" with its button, or `null` in a build
-   *   with no server.
-   */
   constructor(
     onSelect: (id: DemoId) => void,
     onSelectFile: () => void,
@@ -99,12 +70,6 @@ export class DemoList {
     }
   }
 
-  /**
-   * Creates the button of a row, with the focus rules of the list.
-   *
-   * @param label The `aria-label` of the row.
-   * @returns The button.
-   */
   #createRow(label: string): HTMLButtonElement {
     const row = createButton('demo', label);
     // A row with the focus gives Space to the page, so that Space plays and pauses after a
@@ -119,16 +84,7 @@ export class DemoList {
     return row;
   }
 
-  /**
-   * Shows the row of the last file of the user at the top of the list, so that the file plays
-   * again after a demo (design 2.8). The row lives in memory only: the page stores no file. With
-   * the server, a line below the row tells that the file stays on the device, and the button
-   * "Save to the library" uploads the file (10.2).
-   *
-   * @param title The title of the file.
-   * @param second The second line of the title, or '' for none.
-   * @param lengthSec The song length in whole seconds.
-   */
+  /** `lengthSec` is in whole seconds (design 2.8, 10.2). */
   showFile(title: string, second: string, lengthSec: number): void {
     const name = `${OWN_FILE_TEXT}: ${title}`;
     const label = second ? `${name}, ${second}` : name;
@@ -160,23 +116,12 @@ export class DemoList {
     this.#fileRow = row;
   }
 
-  /**
-   * Removes the line and the button "Save to the library" of the row of the file of the user,
-   * after the library saved the file (design 10.2). A new file gets them again.
-   */
   hideSaveFile(): void {
     for (const part of this.#fileRow?.parentElement?.querySelectorAll(OWN_FILE_PARTS) ?? []) {
       part.remove();
     }
   }
 
-  /**
-   * Shows why the library cannot save the file of the user, in place of the button "Save to the
-   * library" (design 10.2). The text stands at the row, so that the user reads it where the
-   * action was. The row gets the focus, because the button goes.
-   *
-   * @param text The text, such as the text of a file above the upload limit.
-   */
   showSaveError(text: string): void {
     const save = this.#fileRow?.parentElement?.querySelector('.save-file');
     if (!save) {
@@ -188,18 +133,12 @@ export class DemoList {
     this.#fileRow?.focus();
   }
 
-  /** Moves the keyboard focus to the row of the current demo, or to the first row. */
   focusCurrent(): void {
     const rows = [...this.#rows.values()];
     const row = rows.find((r) => r.getAttribute('aria-current') === 'true') ?? rows[0];
     row?.focus();
   }
 
-  /**
-   * Marks the current row.
-   *
-   * @param current The current demo, `file` for the file of the user, or `null` for none.
-   */
   show(current: DemoListRow): void {
     for (const [id, row] of this.#rows) {
       setAttribute(row, 'aria-current', String(id === current));
@@ -220,14 +159,7 @@ export class DemoList {
     }
   }
 
-  /**
-   * Shows the levels of the music on the meter of the current demo (design 2.8). Each bar keeps
-   * a small height at the level 0. With reduced motion, `ui.css` shows the bars still. The meter
-   * shows only after the piece starts: a piece that waits at its start shows no meter.
-   *
-   * @param levels The level of each bar, from 0 to 1, from `meterLevels()`.
-   * @param started True while the piece plays, or after it has left its start.
-   */
+  /** `levels` are from 0 to 1 (design 2.8). */
   showLevels(levels: Float32Array, started: boolean): void {
     const visibility = started ? '' : 'hidden';
     if (this.meter.style.visibility !== visibility) {
