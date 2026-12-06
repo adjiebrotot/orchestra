@@ -256,19 +256,6 @@ export async function withTempFolder<T>(
   }
 }
 
-/**
- * So that `git archive` of an older commit does not stop at a path that the commit does not have,
- * such as `packages` before the workspace packages. A pathspec with magic, such as
- * `:(exclude)docs/reference`, stays.
- */
-export function pathsInRef(ref: string, paths: readonly string[]): string[] {
-  return paths.filter(
-    (path) =>
-      path.startsWith(':') ||
-      spawnSync('git', ['cat-file', '-e', `${ref}:${path}`], { cwd: ROOT }).status === 0,
-  );
-}
-
 /** The extraction and the start of the function run before the first `await`. */
 export function withRefTree<T>(
   ref: string,
@@ -279,7 +266,7 @@ export function withRefTree<T>(
     (dir) => {
       run(
         'git',
-        ['archive', '--output', join(dir, 'ref.tar'), ref, ...pathsInRef(ref, options.paths ?? [])],
+        ['archive', '--output', join(dir, 'ref.tar'), ref, ...(options.paths ?? [])],
         ROOT,
       );
       run('tar', ['-xf', 'ref.tar'], dir);
@@ -295,7 +282,6 @@ export function withRefTree<T>(
  * `tools/rig/src/body-module.ts`, which a newer tool can import from a newer source.
  */
 const PROBE_PATHS: readonly string[] = [
-  'src',
   'packages',
   'apps',
   'package.json',
@@ -736,8 +722,7 @@ function workingTrees(): string {
       }
       return result.stdout.trim();
     };
-    // git refuses a path that matches no file, such as `src` of an old commit.
-    git(['add', '-A', '--', ...PROBE_PATHS.filter((path) => existsSync(join(ROOT, path)))]);
+    git(['add', '-A', '--', ...PROBE_PATHS]);
     return git(['ls-tree', git(['write-tree']), '--', ...PROBE_PATHS]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
