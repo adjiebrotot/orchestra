@@ -92,7 +92,8 @@ only by path (`--blend <file> --out <file>`), never to `assets/models/<s>/`.
 The `README.md` of `tools/rig/blender/hand/` gives the chains and one known `DIFF` of `--check`.
 The steps that two or more chains share live in its `build_lib.py` and `redits_lib.py`, so a fix
 there reaches each chain that runs the step. Change the chain, never its `.blend`, and run
-`pnpm hand-chain <s>`. A size change is `metersPerUnit` in `params.json`. A worktree has the chain in git, so copy no scratch folder.
+`pnpm hand-chain <s>`. A size change is `metersPerUnit` in `params.json`. A worktree has the
+chain in git, so copy no scratch folder.
 
 In a live Blender, call only the functions of `body_preview.py` (`sp`), `body_armature.py`
 (`sa`), and `body_eyes.py` (`se`) of `tools/rig/blender/`. Run their command lines headless only.
