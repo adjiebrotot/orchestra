@@ -846,10 +846,10 @@ function holdTurn(
  * with a side bend, the shaft moves in the visible paw and leaves it along the fingers. The hand
  * turns around the shaft until its thumb axis is normal to the forearm, so the retarget turns no
  * paw. The paw keeps the roll through the stroke, because a roll for each moment of the stroke
- * turns the paws up to 79° in 0.01 s. A small move of the forearm can change the roll by 20°
- * where the two turns meet, so a mallet across the forearm takes the roll of the body that only
- * leans ({@link steadyRoll}). `out` enters as the world rotation of the hand at the strike and
- * gets the roll in the axes of the hand.
+ * turns the paws in jumps. A small move of the forearm can change the roll by a large angle where
+ * the two turns meet, so a mallet across the forearm takes the roll of the body that only leans
+ * ({@link steadyRoll}). `out` enters as the world rotation of the hand at the strike and gets the
+ * roll in the axes of the hand.
  */
 function gripRoll(
   side: Extract<PercussionSide, { kind: 'mallet' }>,
@@ -965,9 +965,9 @@ function acrossHand(
 /**
  * Gives the roll of a mallet across the forearm in its paw, in radians (design 5.3), solved on
  * `PercussionRig.steadyChest` so that the sway, the breath, and the damp of the body do not turn
- * the paw around the shaft. The roll of the posed arm changed by up to 20° in one frame, because
- * the forearm of the elephant stands where the two turns of {@link gripRoll} meet. `pole` is in
- * the axes of the chest. The function writes the module vectors of {@link acrossHand}.
+ * the paw around the shaft. The roll of the posed arm jumped in one frame, because the forearm of
+ * the elephant stands where the two turns of {@link gripRoll} meet. `pole` is in the axes of the
+ * chest. The function writes the module vectors of {@link acrossHand}.
  */
 function steadyRoll(
   rig: PercussionRig,
@@ -1050,8 +1050,8 @@ function topTurn(
  * Writes the module values `wrist` and `turn` for a hand with a mallet (design 5.3), and writes
  * the head into `point`. With `PercussionHold.strikeRoll`, the forearm of the strike comes from
  * the two-bone solution on `PercussionRig.steadyChest`, two times, because the wrist follows the
- * roll. With the posed arm, the right paw of the bass drummer turned 54° in one frame where the
- * two rolls of {@link gripRoll} met. `pole` is in the axes of the chest.
+ * roll. With the posed arm, the right paw of the bass drummer jumped in one frame where the two
+ * rolls of {@link gripRoll} met. `pole` is in the axes of the chest.
  */
 function malletHand(
   rig: PercussionRig,
@@ -1189,7 +1189,7 @@ function poseHand(
   const index = left ? 0 : 1;
   const damped = rig.dampHands[index];
   // The muffle of the timpani does not follow the lift and the lowering: the paws of the ready
-  // hold stay at the kettles, and a muffle that grew with the lift turned a paw 540° each second.
+  // hold stay at the kettles, and a muffle that grew with the lift turned a paw too fast.
   const steady = rig.hold.damp?.kind === 'fingers' ? 1 : weight;
   const muffle = damped && state.damp.key === index ? state.damp.weight * steady : 0;
   // The free paw on the instrument goes there in the lift, also in a ready hold, and hangs at rest.
@@ -1208,8 +1208,8 @@ function poseHand(
     }
     homeShift.set(0, 0, 0);
     // The paw keeps the roll of the mallet of its target on the steady arm, also at a muffle of
-    // the timpani. The roll of the posed forearm turned a paw 22° in 1/30 s on the way to the
-    // muffle, and up to 20° in one frame of a stroke.
+    // the timpani. The roll of the posed forearm turned a paw in a jump on the way to the muffle
+    // and in a stroke.
     let held = side.strikeRoll ? steadyRoll(rig, side, head, pole) : null;
     if (damped?.kind === 'grip' && muffle > 0) {
       grip.fromArray(damped.grip);
