@@ -78,17 +78,15 @@ export const TIMPANI = {
 export const XYLOPHONE = {
   keys: [72, 101],
   /**
-   * Below the shoulders of the badger (0.64 m). At 0.40 m, the mallets missed the far bars by 1.2
-   * cm. At 0.72 m, they struck from below.
+   * Below the shoulders of the badger. At 0.40 m, the mallets miss the far bars. At 0.72 m, they
+   * strike from below.
    */
   barHeight: 0.44,
   pitch: 0.03,
-  /** With 12 cm to 8 cm, 88% of right strikes land within 5 mm. With 11 cm to 7 cm, 93% do. */
+  /** With 12 cm to 8 cm, fewer right strikes land within 5 mm than with 11 cm to 7 cm. */
   longest: 0.11,
   shortest: 0.07,
-  /**
-   * At 0.40 m, the left wrist bent 64° at the lowest bars and the paws went 2.9 cm into the belly.
-   */
+  /** At 0.40 m, the left wrist bends too far at the lowest bars and the paws go into the belly. */
   front: 0.42,
   rowGap: 0.005,
   head: 0.012,
@@ -137,9 +135,9 @@ const BEATER = { length: 0.419, head: 0.0349 } as const;
 /** In meters and degrees (design 4.6, `docs/reference/percussion-technique.md` 5). */
 export const BASS_DRUM = {
   /**
-   * With the right head 0.23 m or 0.26 m to the right, the left forearm went 1.6 cm or 2.7 cm into
-   * the belly. At y = 0.48 m with a 36-inch drum, the snout touched the top hoop. Moving 4 cm
-   * further forward put the beater 4.5 cm from its targets.
+   * With the right head 0.23 m or 0.26 m to the right, the left forearm goes into the belly,
+   * deeper at 0.26 m. At y = 0.48 m with a 36-inch drum, the snout touched the top hoop. Moving 4
+   * cm further forward puts the beater short of its targets.
    */
   center: [0.0847, 0.45, -0.49],
   /** A 32 by 16 inch concert bass drum at {@link BADGER_SCALE}. */
