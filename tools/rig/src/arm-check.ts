@@ -139,7 +139,9 @@ import {
   ROOT,
   probeBeside,
   runChild,
+  storeBase,
   toolPath,
+  treeCacheFile,
   withProbeTree,
   withTempFolder,
 } from '@pawchestra/site/ref-tree.ts';
@@ -2636,16 +2638,11 @@ function readArmJson(text: string): ArmJson {
   return JSON.parse(text) as ArmJson;
 }
 
-/**
- * A run with `--glb`, whose file is outside the tree, or with `PROBE_NO_CACHE=1` has no cache. The
- * function of the key loads only here, because an older tree does not export it, and a probe of
- * such a commit copies the gate into its tree.
- */
-async function armCacheFile(args: readonly string[]): Promise<string | null> {
+/** A run with `--glb`, whose file is outside the tree, or with `PROBE_NO_CACHE=1` has no cache. */
+function armCacheFile(args: readonly string[]): string | null {
   if (args.includes('--glb') || process.env[PROBE_NO_CACHE] === '1') {
     return null;
   }
-  const { treeCacheFile } = await import('@pawchestra/site/ref-tree.ts');
   return treeCacheFile('arm-check.ts', [`format ${ARM_FORMAT}`, ...args]);
 }
 
@@ -2654,7 +2651,7 @@ async function measureRole(
   options: CheckArgs,
 ): Promise<{ readonly tree: RoleReport | null; readonly base: RoleReport | null }> {
   const tree = [role, ...options.shared, ...options.own];
-  const treeCache = await armCacheFile(tree);
+  const treeCache = armCacheFile(tree);
   if (options.base !== null) {
     const texts = await probeBeside(
       options.base,
@@ -2684,7 +2681,6 @@ async function measureRole(
     { prefix: 'arm-check-' },
   );
   if (treeCache) {
-    const { storeBase } = await import('@pawchestra/site/ref-tree.ts');
     storeBase(treeCache, text);
   }
   return { tree: readArmJson(text).roles[role] ?? null, base: null };
