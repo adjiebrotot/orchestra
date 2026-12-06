@@ -25,7 +25,7 @@ import { PAVING_GLSL } from './christmas-town-streets.ts';
  * around it and its shader, and the plain cottages on the hills and beside the streets.
  */
 
-/** The sizes of the land around the square. The values are in meters, unless a comment says more. */
+/** In meters, unless a comment says more. */
 export const LAND = {
   /** The radius of the ground, as a part of the town unit. */
   radius: 8,
@@ -35,7 +35,6 @@ export const LAND = {
    * the rim.
    */
   rings: { fine: 32, coarse: 34, reach: 11 },
-  /** The number of vertices of each ring. */
   segments: 112,
   /** The flat ground around the buildings, past their walls. */
   margin: 3.5,
@@ -59,36 +58,20 @@ export type Flat = readonly [number, number, number, number];
  */
 type Pad = readonly [number, number, number, number];
 
-/** The land of one town: the height of its flat ground, and its flat parts under the buildings. */
 export interface Land {
-  /** The y of the flat ground. */
   readonly floor: number;
-  /** The flat parts. The hills rise outside them. */
   readonly flats: readonly Flat[];
-  /** The level places on the hills. */
   readonly pads: readonly Pad[];
 }
 
-/**
- * Gives a fixed number from 0 to 1 for a cell of a grid.
- *
- * @param i The first index of the cell.
- * @param j The second index of the cell.
- * @returns The number.
- */
+/** Returns a fixed number from 0 to 1 for a cell. */
 function cellNoise(i: number, j: number): number {
   let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/**
- * Gives a smooth noise from 0 to 1 at a place: the numbers of the four cells around it, mixed.
- *
- * @param x The first coordinate, in cells.
- * @param z The second coordinate, in cells.
- * @returns The noise.
- */
+/** Returns a smooth noise from 0 to 1. `x` and `z` are in cells. */
 function landNoise(x: number, z: number): number {
   const i = Math.floor(x);
   const j = Math.floor(z);
@@ -101,14 +84,7 @@ function landNoise(x: number, z: number): number {
   return a + (b - a) * v;
 }
 
-/**
- * Gives the distance of a place from the flat parts of the land.
- *
- * @param land The land.
- * @param x The x of the place.
- * @param z The z of the place.
- * @returns The distance, in meters, or 0 in a flat part.
- */
+/** Returns the distance from the flat parts in meters, or 0 in a flat part. */
 export function flatDistance(land: Land, x: number, z: number): number {
   let distance = Infinity;
   for (const [x0, x1, z0, z1] of land.flats) {
@@ -119,15 +95,7 @@ export function flatDistance(land: Land, x: number, z: number): number {
   return distance;
 }
 
-/**
- * Gives the height of the land above its flat ground: 0 in the flat parts, and soft hills around
- * them, which stay below the lowest camera of Free mode ({@link LAND}.hills).
- *
- * @param land The land.
- * @param x The x of the place.
- * @param z The z of the place.
- * @returns The height, in meters.
- */
+/** Returns the height of the land above its flat ground in meters ({@link LAND}.hills). */
 export function landHeight(land: Land, x: number, z: number): number {
   const distance = flatDistance(land, x, z);
   if (distance <= 0) {
@@ -152,15 +120,7 @@ export function landHeight(land: Land, x: number, z: number): number {
   return y;
 }
 
-/**
- * Gives the unit normal of the land at a place, from the slopes of its height.
- *
- * @param land The land.
- * @param x The x of the place.
- * @param z The z of the place.
- * @param relief The factor of the slopes: above 1 for a normal that leans more.
- * @returns The normal.
- */
+/** `relief` is the factor of the slopes: above 1 for a normal that leans more. */
 function landNormal(land: Land, x: number, z: number, relief = 1): Vec3 {
   if (flatDistance(land, x, z) <= 0) {
     return [0, 1, 0];
@@ -172,15 +132,6 @@ function landNormal(land: Land, x: number, z: number, relief = 1): Vec3 {
   return [-dx / l, 1 / l, -dz / l];
 }
 
-/**
- * Gives the radius of each ring of the ground: the middle, a ring under the stage, fine rings to
- * {@link LAND}.rings.reach past the stage edge, and rings that grow by a constant factor to the
- * rim.
- *
- * @param radius The radius of the ground, in meters.
- * @param half The half of the stage side, in meters.
- * @returns The radii, from the middle out.
- */
 function ringRadii(radius: number, half: number): number[] {
   const { fine, coarse, reach } = LAND.rings;
   const first = 0.8 * half;
@@ -196,14 +147,7 @@ function ringRadii(radius: number, half: number): number[] {
   return radii;
 }
 
-/**
- * Gives how far a place lies inside the flat parts of the land.
- *
- * @param land The land.
- * @param x The x of the place.
- * @param z The z of the place.
- * @returns The distance from the nearest edge, in meters: below 0 outside the flat parts.
- */
+/** Returns the distance from the nearest edge of the flat parts in meters, or below 0 outside them. */
 function flatDepth(land: Land, x: number, z: number): number {
   let depth = -Infinity;
   for (const [x0, x1, z0, z1] of land.flats) {
@@ -212,29 +156,20 @@ function flatDepth(land: Land, x: number, z: number): number {
   return depth;
 }
 
-/** The arrays of the ground that {@link addBanks} adds to. */
 interface GroundArrays {
-  /** The corners, x, y, z. */
   readonly positions: number[];
   /** The baked light of each corner. */
   readonly colors: number[];
   /** The height of each corner above the land. */
   readonly lifts: number[];
-  /** The corners of each triangle. */
   readonly index: number[];
 }
 
 /**
- * Adds the banks of cleared snow along the edge of the paving ({@link bankHeight}): the cells of
- * a fine grid over the flat ground that hold a bank, each corner at the height of the bank. A
- * corner with no height lies a little below the ground, so that the foot of a bank meets the
- * ground in a clean line. The banks have a height only on the flat ground, because the coarse
- * faces of a hill do not follow its height in each cell.
- *
- * @param arrays The arrays of the ground.
- * @param land The land.
- * @param snow The snow, with the paving and the paths that cut the banks.
- * @param bake The lights of the bake.
+ * Adds the banks of cleared snow along the edge of the paving ({@link bankHeight}). A corner with
+ * no height lies a little below the ground, so that the foot of a bank meets the ground in a clean
+ * line. The banks have a height only on the flat ground, because the coarse faces of a hill do not
+ * follow its height in each cell.
  */
 function addBanks(arrays: GroundArrays, land: Land, snow: GroundSnow, bake: Bake): void {
   const { step, least, sink, fade } = SNOW.mesh;
@@ -256,7 +191,6 @@ function addBanks(arrays: GroundArrays, land: Land, snow: GroundSnow, bake: Bake
     }
   }
 
-  // The corner of the grid at an index, which gets its vertex at its first use.
   const vertices = new Int32Array(columns * rows).fill(-1);
   const vertexAt = (at: number): number => {
     if (vertices[at]! < 0) {
@@ -297,18 +231,8 @@ function addBanks(arrays: GroundArrays, land: Land, snow: GroundSnow, bake: Bake
 }
 
 /**
- * Builds the ground of the town: rings from the stage out, flat in the square and with soft hills
- * around it, and the banks of cleared snow along the edge of the paving. The colors hold the
- * baked light alone, of the sky, the moon, the stage, the great tree, the lamps, the stalls, and
- * the windows, and the shader gives the stones and the snow.
- *
- * @param radius The radius of the ground, in meters.
- * @param half The half of the stage side, in meters.
- * @param land The land.
- * @param snow The snow, with the paving and the trodden paths.
- * @param bake The lights of the bake.
- * @returns The geometry, with an index, smooth colors, and the height of each corner above the
- *   land in the attribute `lift`.
+ * The colors hold the baked light alone, and the shader gives the stones and the snow. The height
+ * of each corner above the land is in the attribute `lift`.
  */
 export function groundGeometry(
   radius: number,
@@ -361,7 +285,6 @@ export function groundGeometry(
   return geometry;
 }
 
-/** The trodden paths of a town as a texture for the shader of the ground. */
 interface TroddenMap {
   /**
    * The texture: the distance of each texel from the side of the nearest path, in meters, as a
@@ -375,12 +298,8 @@ interface TroddenMap {
 }
 
 /**
- * Makes the texture of the trodden paths. The shader of the ground reads one texel in place of
- * the distance from each part of each path. A distance changes evenly between two texels, so a
- * coarse texture gives a clean side of a path.
- *
- * @param paths The paths.
- * @returns The texture and its box.
+ * The shader of the ground reads one texel in place of the distance from each part of each path. A
+ * distance changes evenly between two texels, so a coarse texture gives a clean side of a path.
  */
 export function troddenMap(paths: readonly Trodden[]): TroddenMap {
   const { texel, margin, far } = SNOW.texture;
@@ -397,7 +316,6 @@ export function troddenMap(paths: readonly Trodden[]): TroddenMap {
   const columns = Math.ceil((Math.max(...points.map((p) => p[0])) + reach - x0) / texel);
   const rows = Math.ceil((Math.max(...points.map((p) => p[1])) + reach - z0) / texel);
   const distances = new Float32Array(columns * rows).fill(far);
-  // Each part of a path writes only the texels within its reach.
   for (const path of paths) {
     const reachOf = path.half + far;
     const last = Math.max(1, path.points.length - 1);
@@ -430,11 +348,7 @@ export function troddenMap(paths: readonly Trodden[]): TroddenMap {
   return { texture, box: new Vector4(x0, z0, 1 / (columns * texel), 1 / (rows * texel)) };
 }
 
-/**
- * The plain cottages of the town: the far cottages on the hills around it, and the cottages
- * beside its streets and on the rising ground behind its square, which the town places. The
- * values are in meters.
- */
+/** The plain cottages on the hills and beside the streets. The values are in meters. */
 export const FAR_COTTAGES = {
   /**
    * The place of each far cottage, x and z, as parts of the town unit. The town drops a far
@@ -463,7 +377,7 @@ export const FAR_COTTAGES = {
     [0.45, 0.28, 0.06],
     [0.11, 0.055, 0.03],
   ],
-  /** The light of a lit window, in linear values. */
+  /** In linear values. */
   window: [1.7, 0.9, 0.32],
   /** The radius of the footprint of a far cottage for the cutaway of the square. */
   reach: 4,
@@ -483,24 +397,12 @@ export interface FarCottage {
   readonly index: number;
 }
 
-/**
- * Gives the level place under each far cottage, so that the hill does not cut its walls.
- *
- * @param land The land of the cottages.
- * @param cottages The far cottages.
- * @returns The level places.
- */
+/** Gives the level place under each far cottage, so that the hill does not cut its walls. */
 export function cottagePads(land: Land, cottages: readonly FarCottage[]): Pad[] {
   return cottages.map((c) => [c.at[0], c.at[2], c.at[1] - land.floor, FAR_COTTAGES.pad]);
 }
 
-/**
- * Places the far cottages on the hills, each with its front toward the stage.
- *
- * @param land The land, with no level places.
- * @param unit The town unit.
- * @returns The cottages that stand clear of the flat ground.
- */
+/** `land` has no level places yet. */
 export function placeFarCottages(land: Land, unit: number): FarCottage[] {
   const cottages: FarCottage[] = [];
   for (const [index, [px, pz]] of FAR_COTTAGES.places.entries()) {
@@ -519,27 +421,12 @@ export function placeFarCottages(land: Land, unit: number): FarCottage[] {
   return cottages;
 }
 
-/**
- * Gives a point of a far cottage.
- *
- * @param cottage The cottage.
- * @param u The distance along the front from its middle.
- * @param y The height above its foot.
- * @param d The distance out of its middle toward the stage.
- * @returns The point.
- */
+/** `u` goes along the front from its middle, `y` goes up from its foot, and `d` goes out toward the stage. */
 function onCottage(cottage: FarCottage, u: number, y: number, d: number): Vec3 {
   const [ox, oz] = cottage.out;
   return [cottage.at[0] + oz * u + ox * d, cottage.at[1] + y, cottage.at[2] - ox * u + oz * d];
 }
 
-/**
- * Gives the lights that the far cottages add to the bake: the glow of the windows of each cottage
- * on the snow in front of it.
- *
- * @param cottages The cottages.
- * @returns The lights.
- */
 export function farCottageLights(cottages: readonly FarCottage[]): BakeLight[] {
   const depth = FAR_COTTAGES.size[1];
   return cottages.map((cottage) => ({
@@ -549,18 +436,7 @@ export function farCottageLights(cottages: readonly FarCottage[]): BakeLight[] {
   }));
 }
 
-/**
- * Adds one far cottage: four walls of painted boards, a roof of tiles under snow with its eave
- * toward the stage and dark boards along its edges, a chimney, and lit windows in its front and
- * in its gables.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param cottage The cottage.
- * @param snow The linear color of the snow.
- * @param bulbs The list that takes the glow of each window.
- * @returns The top of the chimney, where its smoke starts.
- */
+/** Returns the top of the chimney, where its smoke starts. */
 export function addFarCottage(
   list: Triangles,
   bake: Bake,
@@ -588,8 +464,8 @@ export function addFarCottage(
     face(front, back, at(u, wall, -sign * hd), at(u, wall, sign * hd), paint);
     list.lit(bake, at(u, wall, sign * hd), at(u, wall, -sign * hd), at(u, wall + rise, 0), paint);
   }
-  // The roof: two slopes of tiles under snow, which reach past the walls. A dark board runs along
-  // each eave and each verge, so that the white roof shows against the white hill.
+  // A dark board runs along each eave and each verge, so that the white roof shows against the
+  // white hill.
   const over = 0.45;
   const low = wall - (over * rise) / hd;
   const ridge = wall + rise;
@@ -620,7 +496,6 @@ export function addFarCottage(
       face([a[0], a[1] - 0.2, a[2]], [b[0], b[1] - 0.2, b[2]], b, a, boards);
     }
   }
-  // The chimney: a stack of stone with snow on its top.
   const stone: Rgb = [0.3, 0.27, 0.23];
   const cu = hw * 0.45;
   const cr = 0.28;
@@ -638,7 +513,6 @@ export function addFarCottage(
     );
     list.lit(bake, corner(a1, top), corner(a0, top), at(cu, top + 0.12, 0), snow);
   }
-  // The lit windows, each with a soft glow: two in the front, and one in each gable.
   const [r, g, b] = FAR_COTTAGES.window;
   const pane = (p: Vec3, q: Vec3, height: number, glow: Vec3): void => {
     const p1: Vec3 = [p[0], p[1] + height, p[2]];
@@ -695,10 +569,7 @@ void main() {
 }
 `;
 
-/**
- * The sizes of the surface of the ground, which {@link GROUND_FRAGMENT} draws. The values are in
- * meters, unless a comment says more.
- */
+/** In meters, unless a comment says more. */
 export const GROUND = {
   /** The width and the depth of a cobblestone with its joint. */
   cobble: [0.27, 0.18],
@@ -738,17 +609,8 @@ export const GROUND = {
   },
 } as const;
 
-// The ground of the town, as in `town-target.webp`: warm brown cobblestones in rows with a half
-// offset on the paving (`paved()` of christmas-town-streets.ts), and snow past its edge. One
-// height gives both: the round top of each stone, and the depth of the snow over the stones. The
-// snow covers a place where it is deeper than the stone is high, so thin snow fills the joints
-// first and the tops of the stones show through it. The snow is thin and gray on the paving near
-// its edge, it rises to a bank of cleared snow along the edge, and it lies in soft drifts past
-// the bank. The middle of a street, where people walk, is bare, dark, and damp. The slope of the
-// height sets the light of each place: a slope toward the stage or the moon is light, and the
-// other slope is in blue shade. Far from the camera, the stones fade to their mean, so they do
-// not shimmer. The snow glitters: a few cells of a fine grid hold a crystal, which flashes when
-// the view meets its facet.
+// The ground of the town, as in `town-target.webp`. One height gives both: the round top of each
+// stone, and the depth of the snow over the stones.
 export const GROUND_FRAGMENT = /* glsl */ `
 uniform float uHalf;
 uniform float uFloor;

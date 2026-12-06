@@ -32,12 +32,11 @@ import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town
  */
 export const BUILDINGS = {
   /**
-   * A market stall: its width, its depth, the height of its walls, the height of its ridge, and
-   * the number of spaces between the bulbs along the front edge of its roof. `snow` is the thick
-   * round snow on each plane of its roof: the share of the slope at which it starts above the
-   * shingles, the steps of its outline, the height of its crest over the ridge, and how far it
-   * reaches past the two ends of the roof. A step holds its share of the slope, its height over
-   * the roof, and its slide along the slope.
+   * `bulbs` is the number of spaces between the bulbs along the front edge of the roof. `snow` is
+   * the thick round snow on each plane of the roof: the share of the slope at which it starts
+   * above the shingles, the steps of its outline, the height of its crest over the ridge, and how
+   * far it reaches past the two ends of the roof. A step holds its share of the slope, its height
+   * over the roof, and its slide along the slope.
    */
   stall: {
     width: 2.7,
@@ -88,10 +87,9 @@ export const BUILDINGS = {
   },
 } as const;
 
-/** The sizes of the church ({@link BUILDINGS}). */
 const CHURCH = BUILDINGS.church;
 
-/** The colors of the church and of the stalls, in linear values. */
+/** In linear values. */
 export const BUILDING_COLORS = {
   trim: [0.66, 0.64, 0.58],
   church: [0.55, 0.52, 0.45],
@@ -100,11 +98,10 @@ export const BUILDING_COLORS = {
   gold: [6, 4.2, 1.4],
   stallWood: [0.16, 0.07, 0.03],
   stallInside: [0.3, 0.16, 0.07],
-  /** The one warm light of each bulb of a stall, as the bulbs of the square. */
   bulb: [4.4, 2.7, 1.05],
 } as const;
 
-/** The church behind the square: the place of the foot of its tower front and its size. */
+/** `facade` is at the foot of the front of the tower. */
 export interface Church {
   readonly facade: Facade;
   /** The side of the square tower. */
@@ -114,25 +111,13 @@ export interface Church {
   readonly spire: number;
 }
 
-/** The heights of the parts of the tower of the church. */
 interface TowerStages {
-  /** The tops of the two string courses. */
   readonly courses: readonly [number, number];
-  /** The middle of the clocks. */
   readonly clock: number;
-  /** The foot of the openings of the belfry. */
   readonly belfry: number;
-  /** The spring of the arches of the openings of the belfry. */
   readonly spring: number;
 }
 
-/**
- * Gives the height of each part of the tower of the church from the parts of
- * {@link BUILDINGS}.church.
- *
- * @param h The height of the walls of the tower.
- * @returns The heights.
- */
 function towerStages(h: number): TowerStages {
   return {
     courses: [h * CHURCH.courses[0], h * CHURCH.courses[1]],
@@ -142,13 +127,6 @@ function towerStages(h: number): TowerStages {
   };
 }
 
-/**
- * Gives the lights that the church adds to the bake: the fanlight and the line of light of its
- * doors, its lanterns, its round window, and its clock.
- *
- * @param church The church.
- * @returns The lights.
- */
 export function churchLights(church: Church): BakeLight[] {
   const f = church.facade;
   const t = church.tower;
@@ -165,12 +143,6 @@ export function churchLights(church: Church): BakeLight[] {
 /**
  * Gives the outline of a pointed opening: up the left side, over the two arcs of a pointed arch,
  * and down the right side. Each arc has the width of the opening as its radius.
- *
- * @param u The middle of the opening along the facade.
- * @param bottom The height of its foot.
- * @param spring The height of the spring of its arch.
- * @param width The width of the opening.
- * @returns The points of the outline: along the facade, and up.
  */
 function lancetOutline(
   u: number,
@@ -197,17 +169,7 @@ function lancetOutline(
   return points;
 }
 
-/**
- * Adds a pointed opening as a fan from its middle: lit glass or a dark opening with the colors of
- * its foot and its apex, or a stone frame with the baked light.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param outline The outline of the opening ({@link lancetOutline}).
- * @param d The distance out of the facade.
- * @param colors The color at the foot and at the apex, or one color with the baked light.
- */
+/** `colors` is the color at the foot and at the apex, or one color with the baked light. */
 function addLancet(
   list: Triangles,
   bake: Bake,
@@ -240,17 +202,7 @@ function addLancet(
   }
 }
 
-/**
- * Adds the doors of the portal of the church: two leaves of dark planks with iron straps and
- * rings, a thin line of warm light between them, and a lit pointed fanlight over a stone lintel
- * with a mullion. A portal that was one lit face was a flat bright slab at the top of a wide shot.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the front of the tower.
- * @param u The middle of the portal along the front.
- * @param stone The color of the lintel and of the mullion.
- */
+/** A portal that was one lit face was a flat bright slab at the top of a wide shot. */
 function addPortalDoor(list: Triangles, bake: Bake, f: Facade, u: number, stone: Rgb): void {
   const { width, spring } = CHURCH.door;
   const { wood, glow, apex, seam } = CHURCH.portal;
@@ -258,12 +210,10 @@ function addPortalDoor(list: Triangles, bake: Bake, f: Facade, u: number, stone:
   const r = u + width / 2;
   const top = spring - 0.08;
 
-  // The fanlight: lit glass in the pointed part over the spring.
   addLancet(list, bake, f, lancetOutline(u, spring, spring, width).slice(1), 0.13, [glow, apex]);
   bar(list, bake, f, [u, spring], [u, spring + width * 0.84], 0.07, 0.15, stone);
   block(list, bake, f, [l - 0.02, top, r + 0.02, spring + 0.04], [0.11, 0.17], stone);
 
-  // The two leaves, with a line of light between them.
   list.add(
     onFacade(f, u - seam, 0, 0.125),
     onFacade(f, u + seam, 0, 0.125),
@@ -297,17 +247,6 @@ function addPortalDoor(list: Triangles, bake: Bake, f: Facade, u: number, stone:
   }
 }
 
-/**
- * Adds a clock face: a lit dial in a ring of stone, a dark rim, the marks of the hours, and two
- * hands.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the face of the tower.
- * @param u The middle of the dial along the face.
- * @param v The height of the middle of the dial.
- * @param stone The color of the ring of stone.
- */
 function addClock(list: Triangles, bake: Bake, f: Facade, u: number, v: number, stone: Rgb): void {
   const r = CHURCH.dial;
   const sides = 24;
@@ -380,24 +319,10 @@ function addClock(list: Triangles, bake: Bake, f: Facade, u: number, v: number, 
   );
 }
 
-/**
- * Gives the number of steps on each side of a stepped gable.
- *
- * @param width The width of the facade.
- * @returns The number of steps.
- */
 function stepCount(width: number): number {
   return Math.min(5, Math.max(3, Math.round(width / 1.25)));
 }
 
-/**
- * Gives the bands of a stepped gable: one band for each step, and a taller pinnacle at the top.
- *
- * @param w The width of the facade.
- * @param e The height of the eave.
- * @param r The rise of the roof.
- * @returns The bands.
- */
 function steppedBands(w: number, e: number, r: number): Band[] {
   const steps = stepCount(w);
   const h = r / steps;
@@ -410,18 +335,8 @@ function steppedBands(w: number, e: number, r: number): Band[] {
 }
 
 /**
- * Adds a stepped gable: the wall of each step, the two sides of each step back to the roof, and a
- * coping stone with snow on each tread and on the pinnacle.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade of the gable.
- * @param sizes The middle of the gable along the facade, its width, the height of its foot, and
- *   the rise of the roof behind it.
- * @param wall The color of the wall.
- * @param stone The color of the coping stones.
- * @param surface The kind of surface of the wall.
- * @returns The bands of the steps, from the bottom to the top.
+ * `sizes` is the middle of the gable along the facade, its width, the height of its foot, and the
+ * rise of the roof behind it.
  */
 function addSteppedGable(
   list: Triangles,
@@ -439,7 +354,6 @@ function addSteppedGable(
   for (const [i, [v0, v1, half]] of bands.entries()) {
     const next = bands[i + 1];
     const inner = next ? next[2] : 0;
-    // The two sides of the step, back to the roof.
     list.withSurface(surface, () => {
       for (const sign of [-1, 1]) {
         const u = c + sign * half;
@@ -460,7 +374,6 @@ function addSteppedGable(
         grid(list, bake, side, mix(wall, [0, 0, 0], 0.15));
       }
     });
-    // The coping stones and the snow on each tread, or on the top of the pinnacle.
     list.surface = SURFACES.plain;
     const treads: (readonly [number, number])[] = next
       ? [
@@ -476,18 +389,6 @@ function addSteppedGable(
   return bands;
 }
 
-/**
- * Adds the church: a tower of whitewashed plaster with corner stones, string courses, a pointed
- * portal with plank doors under a lit fanlight and iron lanterns, a round window, a lit clock on
- * each side, paired pointed openings of the belfry, an eight-sided spire of green copper with a
- * gold ball, and the nave behind it with buttresses, pointed lit windows, a stepped gable, and a
- * tiled roof under snow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param church The church.
- * @param bulbs The bulbs of the scene.
- */
 export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bulb[]): void {
   const random = mulberry32(4711);
   const f = church.facade;
@@ -499,9 +400,7 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
   const darkLow: Rgb = [0.1, 0.05, 0.02];
   const darkHigh: Rgb = [0.02, 0.015, 0.01];
 
-  // The four walls of the tower, with their plinth, corner stones, string courses, cornice, clock,
-  // and belfry. The corners go around the tower, so the out direction of each wall points away
-  // from it.
+  // The corners go around the tower, so the out direction of each wall points away from it.
   const corners: Vec3[] = [
     onFacade(f, 0, 0, 0),
     onFacade(f, t, 0, 0),
@@ -536,8 +435,6 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     block(list, bake, face, [-0.18, h - 0.3, length + 0.18, h], [0, 0.24], stone);
     snowLedge(list, bake, face, -0.18, length + 0.18, h, [0, 0.24], 0.1);
     addClock(list, bake, face, length / 2, stages.clock, stone);
-    // The belfry: two pointed openings side by side in one frame of stone, with a faint warm
-    // light and dark louvers inside.
     const width = CHURCH.belfryWidth;
     for (const sign of [-1, 1]) {
       const u = length / 2 + sign * (width / 2 + 0.1);
@@ -583,7 +480,6 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
       [0, 0.12],
       0.06,
     );
-    // A narrow dark window in the middle stage of each side but the front.
     if (k > 0) {
       const v = (stages.courses[0] + stages.courses[1]) / 2;
       addLancet(list, bake, face, lancetOutline(length / 2, v - 1.0, v + 0.6, 0.62), 0.03, stone);
@@ -594,9 +490,6 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     }
   }
 
-  // The front: a pointed portal with steps of stone around two leaves of planks under a lit
-  // fanlight, two iron lanterns, a round window over it, and a tall lit window in the middle
-  // stage.
   const u = t / 2;
   const door = CHURCH.door;
   addLancet(
@@ -669,7 +562,6 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
   ]);
   bar(list, bake, f, [u, middle - 1.2], [u, middle + 1.1], 0.05, 0.06, [0.03, 0.02, 0.015]);
 
-  // The spire: eight sides of copper with snow on the lower part of each side, and a gold ball.
   const center = onFacade(f, u, 0, -t / 2);
   const apex: Vec3 = [center[0], church.spire, center[2]];
   const ring: Vec3[] = [];
@@ -707,8 +599,6 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     phase: 0,
   });
 
-  // The nave behind the tower: plaster walls with buttresses and pointed lit windows, a stepped
-  // gable on its front beside the tower, and a steep tiled roof under snow.
   const naveWidth = t * CHURCH.nave.width;
   const naveLength = t * CHURCH.nave.length;
   const naveHeight = h * CHURCH.nave.height;
@@ -752,7 +642,6 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
       list.withSurface(SURFACES.stone, () =>
         block(list, bake, g, [left, 0, right, naveHeight - 1.6], [0, 0.7], mix(stone, wall, 0.4)),
       );
-      // The sloped top of the buttress, under snow.
       quad(
         list,
         bake,
@@ -831,7 +720,6 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
   }
 }
 
-/** One stall of the market. */
 export interface Stall {
   readonly facade: Facade;
   readonly paint: Rgb;
@@ -842,13 +730,6 @@ export interface Stall {
   readonly crates: number;
 }
 
-/**
- * Gives the lights that a stall adds to the bake: the lamp inside it, and its glow on the snow
- * in front of it.
- *
- * @param stall The stall.
- * @returns The lights.
- */
 export function stallLights(stall: Stall): BakeLight[] {
   const { width, depth } = BUILDINGS.stall;
   const f = stall.facade;
@@ -858,22 +739,12 @@ export function stallLights(stall: Stall): BakeLight[] {
   ];
 }
 
-/**
- * Adds one market stall: wooden walls, a lit inside with a counter of goods, a gable roof under
- * thick round snow with a painted board, a garland of fir with red berries, and a string of bulbs.
- *
- * @param list The triangles.
- * @param bake The lights of the bake, with the lamp of the stall.
- * @param stall The stall.
- * @param bulbs The bulbs of the scene.
- */
 export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[]): void {
   const random = mulberry32(stall.seed);
   const f = stall.facade;
   const { width: w, depth, wall, ridge } = BUILDINGS.stall;
   const wood = BUILDING_COLORS.stallWood;
   const inside = BUILDING_COLORS.stallInside;
-  // The back wall, the two side walls inside and out, and the floor, of boards.
   list.surface = SURFACES.boards;
   const back = facadeOf(onFacade(f, 0, 0, -depth), f.out);
   panel(list, bake, back, [0, 0, w, wall], 0, inside);
@@ -890,7 +761,6 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
     panel(list, bake, g, [0, 0, depth, wall], 0, inside);
     panel(list, bake, g, [0, 0, depth, wall], -0.06, wood, true);
   }
-  // The counter, its front in the paint of the stall, and its goods.
   panel(list, bake, f, [0, 0, w, 1.0], -0.15, stall.paint);
   list.surface = SURFACES.plain;
   quad(
@@ -934,7 +804,6 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
       }
     }
   }
-  // A thin run of snow along the front edge of the counter, with small gaps.
   addSnowRun(
     list,
     bake,
@@ -946,12 +815,10 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
     FACADE_COLORS.snow,
     0.3,
   );
-  // The roof under snow, with the gable triangles of the side walls.
   const over = 0.4;
   const front = (u: number): Vec3 => onFacade(f, u, wall - 0.05, over);
   const top = (u: number): Vec3 => onFacade(f, u, ridge, -depth / 2);
   const rear = (u: number): Vec3 => onFacade(f, u, wall - 0.05, -depth - over);
-  // Each plane: a band of red wooden shingles at the eave, and snow above it.
   const lerp = (p: Vec3, q: Vec3, t: number): Vec3 => [
     p[0] + (q[0] - p[0]) * t,
     p[1] + (q[1] - p[1]) * t,
@@ -973,8 +840,7 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
       }
     };
     corners(edge(-over), edge(w + over), m(w + over), m(-over), shingles);
-    // The thick snow above the shingles: a round lip at its low edge, and a round crest. The
-    // slope goes from the eave to the ridge, and the normal points up and out of the roof.
+    // The slope goes from the eave to the ridge, and the normal points up and out of the roof.
     const side = flip ? -1 : 1;
     const dEave = flip ? -depth - over : over;
     const slopeY = ridge - eave;
@@ -997,7 +863,6 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
     const [low, high] = [profile(u0), profile(u1)];
     for (let k = 0; k + 1 < low.length; k++) {
       corners(low[k]!, high[k]!, high[k + 1]!, low[k + 1]!, FACADE_COLORS.snow);
-      // The two ends of the snow, as fans from the ridge of the roof.
       for (const [ring, u, turn] of [
         [low, u0, flip],
         [high, u1, !flip],
@@ -1024,7 +889,6 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
       wood,
     );
   }
-  // The painted board under the front eave, and the garland on it.
   list.surface = SURFACES.plain;
   panel(list, bake, f, [-over, wall - 0.42, w + over, wall - 0.05], over + 0.01, stall.paint);
   for (let u = -over + 0.1; u < w + over; u += 0.11) {
@@ -1035,7 +899,6 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
       addBall(list, bake, [p[0], p[1] - 0.06, p[2]], 0.035, FACADE_COLORS.berry, 0.6);
     }
   }
-  // A few warm bulbs along the front edge of the roof.
   const count = BUILDINGS.stall.bulbs;
   for (let k = 0; k <= count; k++) {
     const u = -over + ((w + 2 * over) * k) / count;
@@ -1049,15 +912,6 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
   addStallSnow(list, bake, stall);
 }
 
-/**
- * Adds the snow at the foot of a stall, as if people shoveled it to the sides: a drift at each
- * end of the front, with a clear place in the middle for the customers, a drift along each side
- * and the back, and a barrel and crates with caps of snow at the free ends of a row.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param stall The stall.
- */
 function addStallSnow(list: Triangles, bake: Bake, stall: Stall): void {
   const random = mulberry32(stall.seed + 77);
   const f = stall.facade;

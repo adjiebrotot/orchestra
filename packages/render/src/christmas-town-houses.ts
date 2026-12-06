@@ -44,7 +44,6 @@ import type { ChimneyPlan, RoofForm, RoofLook } from './christmas-town-roofs.ts'
  * steep roofs with thick snow, as in a winter village of a fairy tale. The values are in meters.
  */
 
-/** One degree, in radians. */
 const DEG = Math.PI / 180;
 
 /**
@@ -56,19 +55,15 @@ export type HouseKind = 'timber' | 'stone' | 'log' | 'eave';
 
 /** The ranges of the sizes of one kind of cottage. */
 interface KindPlan {
-  /** The smallest and the largest width of the facade. */
   readonly width: readonly [number, number];
-  /** The smallest and the largest depth from the facade. */
   readonly depth: readonly [number, number];
   /** The lowest and the highest top of the walls under the eaves. */
   readonly wall: readonly [number, number];
-  /** The lowest and the highest pitch of the roof, in radians. */
+  /** In radians. */
   readonly pitch: readonly [number, number];
 }
 
-/** The sizes of the cottages. */
 export const HOUSES = {
-  /** The kinds. */
   kinds: {
     timber: { width: [4, 4.7], depth: [6, 6.8], wall: [2.15, 2.4], pitch: [57 * DEG, 62 * DEG] },
     stone: { width: [4.3, 5], depth: [5.8, 6.6], wall: [2.05, 2.3], pitch: [53 * DEG, 58 * DEG] },
@@ -80,7 +75,6 @@ export const HOUSES = {
   verges: [0.34, 0.5],
   /** How much flatter the overhang of an eave is than the roof, so that the eaves sweep out. */
   kick: 16 * DEG,
-  /** The share of the roofs with a sag in the middle of the ridge, and the depth of the sag. */
   sag: { share: 0.6, depth: [0.1, 0.24] },
   /**
    * How much lower one wall of every second stone cottage is, from the first, so that one side of
@@ -91,24 +85,19 @@ export const HOUSES = {
   setback: [-0.3, 0.12],
   /** The largest turn of a cottage out of its line. */
   turn: 2.5 * DEG,
-  /**
-   * The share of the lit windows of the walls, and of the windows of the gables and the dormers.
-   * Each window of a cottage is lit, as the windows of the two cottages of `town-target.webp`.
-   */
+  /** Each window of a cottage is lit, as the windows of the two cottages of `town-target.webp`. */
   litShare: 1,
   gableLitShare: 1,
   /** The height of the middle of a wall lantern beside a door. */
   lantern: 1.85,
   /** The round-topped doors: the width of the opening, and the height of the spring of its top. */
   door: { width: [0.92, 1.04], spring: [1.38, 1.48] },
-  /** The windows of the walls: the width and the height of the opening, and the height of the sill. */
   window: { width: [0.62, 0.74], height: [0.82, 0.96], sill: [0.86, 0.96] },
-  /** The share of the windows with a flower box under snow, and with a wreath. */
   flowerShare: 0.45,
   wreathShare: 0.22,
 } as const;
 
-/** The paints and the materials of the cottages, in linear values. */
+/** In linear values. */
 const HOUSE_COLORS = {
   /** Lime washes: cream, butter, pale ochre, salmon, rose, sage, and a gray blue. */
   plaster: [
@@ -174,28 +163,20 @@ const HOUSE_COLORS = {
   brick: [0.26, 0.07, 0.04],
 } as const satisfies Record<string, Rgb | readonly Rgb[]>;
 
-/** A wall of a cottage: its front, one of its two sides, or the front of a dormer. */
 type WallSide = 'front' | 'left' | 'right' | 'dormer';
 
-/** One window of a cottage. */
 interface CottageWindow {
-  /** The wall of the window. */
   readonly wall: WallSide;
   /** The index of the dormer of a window of a dormer, or 0. */
   readonly dormer: number;
-  /** The place, the size, the light, and the decoration. A round window fills its box. */
+  /** A round window fills its box. */
   readonly plan: WindowPlan;
-  /** True for a round window. */
   readonly round: boolean;
-  /** True for a window with shutters. */
   readonly shutters: boolean;
-  /** True for a window with a flower box under snow. */
   readonly flowers: boolean;
-  /** True for a window with a wreath. */
   readonly wreath: boolean;
 }
 
-/** A dormer in the roof of a long cottage. */
 interface Dormer {
   /** The middle along the facade. */
   readonly u: number;
@@ -205,88 +186,48 @@ interface Dormer {
   readonly back: number;
   /** The foot of its front wall, under the roof. */
   readonly bottom: number;
-  /** The top of its walls. */
   readonly top: number;
-  /** Its small roof. */
   readonly roof: RoofForm;
 }
 
-/** The plan of one cottage of the square. */
 export interface House {
-  /** The kind of the cottage. */
   readonly kind: HouseKind;
   /** The frame of the facade, with the step and the turn of the cottage out of its line. */
   readonly facade: Facade;
-  /** The width of the facade. */
   readonly width: number;
-  /** The depth of the cottage from its facade. */
   readonly depth: number;
-  /** The roof. */
   readonly roof: RoofForm;
-  /** The look of the parts of the roof. */
   readonly look: RoofLook;
-  /** The paint of the walls, the infill, the stone, or the boards. */
   readonly wall: Rgb;
-  /** The kind of surface of the walls. */
   readonly wallSurface: Surface;
   /** The rough stone of the plinth. */
   readonly base: Rgb;
-  /** The paint of the trim: the corner boards, the bargeboards, and the frames of some doors. */
   readonly trim: Rgb;
-  /** The color of the beams of a half-timbered cottage. */
   readonly beams: Rgb;
   /** The look of the windows, with no shutters. */
   readonly style: WindowStyle;
   /** The paint of the shutters and of the flower boxes. */
   readonly shutters: Rgb;
-  /** The windows. */
   readonly windows: readonly CottageWindow[];
-  /** The door. */
   readonly door: ArchedDoor;
-  /** The small roof of the hood over the door, or null. */
   readonly hood: RoofForm | null;
   /** The place of the wall lantern along the facade, or null. */
   readonly lantern: number | null;
-  /** The dormers of a long cottage. */
   readonly dormers: readonly Dormer[];
-  /** The chimney. */
   readonly chimney: ChimneyPlan;
   /** True for a small lit heart cut in the top of the gable. */
   readonly heart: boolean;
-  /** The seed of the random details of the cottage. */
   readonly seed: number;
 }
 
-/**
- * Picks one item of a list.
- *
- * @param items The items.
- * @param random The random source.
- * @returns The item.
- */
 function pick<T>(items: readonly T[], random: () => number): T {
   return items[Math.floor(random() * items.length) % items.length]!;
 }
 
-/**
- * Picks a value in a range.
- *
- * @param range The smallest and the largest value.
- * @param random The random source.
- * @returns The value.
- */
 function within(range: readonly [number, number], random: () => number): number {
   return range[0] + (range[1] - range[0]) * random();
 }
 
-/**
- * Gives the height of the top of a wall under a roof at a place across the ridge: the outline of
- * a gable.
- *
- * @param form The roof.
- * @param x The place across the ridge.
- * @returns The height.
- */
 function gableHeight(form: RoofForm, x: number): number {
   const { span, walls, pitch } = form.plan;
   const t = Math.tan(pitch);
@@ -297,24 +238,14 @@ function gableHeight(form: RoofForm, x: number): number {
   return Math.max(walls[1], Math.min(top, walls[1] + Math.max(0, span - x) * t));
 }
 
-/** The room of a wall for its windows. */
 interface WallRoom {
-  /** The free spans along the wall. */
   readonly spans: readonly (readonly [number, number])[];
-  /** Gives the height of the top of the wall at a place along it. */
   readonly height: (u: number) => number;
 }
 
 /**
- * Plans the windows of the free spans of a wall: as many windows as fit, each with shutters when
- * the span has room for them, and each under the top of the wall.
- *
- * @param room The free spans and the height of the wall.
- * @param wall The wall.
- * @param size The width and the height of the windows, and the height of their sills.
- * @param limit The largest number of windows in a span.
- * @param random The random source.
- * @returns The windows, with no light yet.
+ * `size` is the width and the height of the windows, and the height of their sills. Returns the
+ * windows, with no light yet.
  */
 function fillWall(
   room: WallRoom,
@@ -355,15 +286,8 @@ function fillWall(
 }
 
 /**
- * Plans one cottage: its size, its roof, its paints, its door, its windows, and its details.
- *
- * @param row The frame of its facade, before the step and the turn of the cottage.
- * @param kind The kind of the cottage.
- * @param width The width of the facade.
- * @param paint The index of the paint of its walls.
- * @param catslide True for a stone cottage with one lower wall.
- * @param random The random source.
- * @returns The cottage.
+ * `row` is the frame before the step and the turn, `paint` is the index of the wall paint, and
+ * `catslide` gives a stone cottage one lower wall.
  */
 function planHouse(
   row: Facade,
@@ -379,7 +303,6 @@ function planHouse(
   const wallTop = within(plan.wall, random);
   const pitch = within(plan.pitch, random);
 
-  // The frame: a step back from or out of the row, and a small turn about the middle.
   const setback = within(HOUSES.setback, random);
   const turn = (random() * 2 - 1) * HOUSES.turn;
   const middle = onFacade(row, width / 2, 0, setback);
@@ -388,7 +311,6 @@ function planHouse(
   const out: Vec3 = [row.out[0] * c - row.out[2] * s, 0, row.out[0] * s + row.out[2] * c];
   const f = facadeOf(onFacade(facadeOf(middle, out), -width / 2, 0, 0), out);
 
-  // The paints and the surfaces.
   const boarded = kind === 'log' || (kind === 'eave' && random() < 0.4);
   const wall: Rgb =
     kind === 'timber'
@@ -414,8 +336,7 @@ function planHouse(
     shutters: null,
   };
 
-  // The roof: a stone cottage with one lower wall has a roof that sweeps lower on that side. One
-  // draw gives the side and the drop.
+  // One draw gives the side and the drop.
   const walls: [number, number] = [wallTop, wallTop];
   if (kind === 'stone') {
     const t = random();
@@ -456,7 +377,6 @@ function planHouse(
     bulbs: gableFront && random() < 0.3,
   };
 
-  // The door: at the middle of the gable or beside it, or along the long facade.
   const door: ArchedDoor = {
     u: gableFront
       ? roof.ridgeX + (random() < 0.45 ? 0 : (random() < 0.5 ? -1 : 1) * width * 0.15)
@@ -485,7 +405,6 @@ function planHouse(
       })
     : null;
 
-  // The lantern beside the door, on the side with more room, and the windows of the front.
   const frameHalf = door.width / 2 + 0.14;
   const left: [number, number] = [0.32, door.u - frameHalf];
   const right: [number, number] = [door.u + frameHalf, width - 0.32];
@@ -517,8 +436,6 @@ function planHouse(
     random,
   );
 
-  // The window of a gable, round on stone, over the hood of the door, and a small lit heart at
-  // the top of some gables.
   const hoodTop = hood ? doorTop + 0.16 + hood.ridge + 0.1 : 0;
   const gableWindow = (
     onWall: WallSide,
@@ -552,9 +469,7 @@ function planHouse(
     heart = kind === 'log' && random() < 0.7 && roof.ridge - roof.lift - 0.82 > low;
   }
 
-  // The windows of the two sides: one in each long wall that is high enough, or one in each gable
-  // of a long cottage and one beside it. The left wall runs from the back to the front, and the
-  // right wall from the front to the back.
+  // The left wall runs from the back to the front, and the right wall from the front to the back.
   for (const side of ['left', 'right'] as const) {
     const index = side === 'left' ? 0 : 1;
     const mirror = (u: number): number => (side === 'left' ? depth - u : u);
@@ -589,7 +504,6 @@ function planHouse(
     }
   }
 
-  // The dormers of a long cottage: a front wall with a window, a small gable roof, and cheeks.
   const dormers: Dormer[] = [];
   const dormerPitch = 48 * DEG;
   for (let k = 0; k < dormerCount; k++) {
@@ -631,7 +545,6 @@ function planHouse(
     });
   }
 
-  // The light and the decoration of each window.
   const low = Math.min(walls[0], walls[1]);
   const lit: CottageWindow[] = [];
   for (const w of windows) {
@@ -660,8 +573,6 @@ function planHouse(
     });
   }
 
-  // The chimney: a crooked stack near the ridge, on the back side of a long cottage, or a stack
-  // of stone beside a gable.
   const side = gableFront ? (random() < 0.5 ? -1 : 1) : 1;
   const lean: [number, number] = [(random() - 0.5) * 0.2, (random() - 0.5) * 0.2];
   const brick = kind !== 'stone' && random() < 0.35;
@@ -712,17 +623,7 @@ function planHouse(
   };
 }
 
-/**
- * Plans one cottage of a kind at a place, with the details of its own seed, so that a change of
- * one cottage keeps the others.
- *
- * @param facade The frame of its facade.
- * @param kind The kind of the cottage.
- * @param width The width of the facade.
- * @param paint The index of the paint of its walls.
- * @param seed The seed of its details.
- * @returns The cottage.
- */
+/** Plans one cottage with its own seed, so that a change of one cottage keeps the others. */
 export function planCottage(
   facade: Facade,
   kind: HouseKind,
@@ -733,9 +634,7 @@ export function planCottage(
   return planHouse(facade, kind, width, paint, false, mulberry32(seed));
 }
 
-/** The frames of the four walls of a cottage. */
 interface WallFrames {
-  /** The front, toward the square. */
   readonly front: Facade;
   /** The left side, seen from the square, from the back to the front. */
   readonly left: Facade;
@@ -745,12 +644,6 @@ interface WallFrames {
   readonly back: Facade;
 }
 
-/**
- * Gives the frames of the walls of a cottage, each seen from outside.
- *
- * @param house The cottage.
- * @returns The frames.
- */
 function wallFrames(house: House): WallFrames {
   const f = house.facade;
   return {
@@ -761,13 +654,6 @@ function wallFrames(house: House): WallFrames {
   };
 }
 
-/**
- * Gives the frame of the wall of a window.
- *
- * @param house The cottage.
- * @param window The window.
- * @returns The frame.
- */
 function windowFrame(house: House, window: CottageWindow): Facade {
   if (window.wall === 'dormer') {
     const dormer = house.dormers[window.dormer]!;
@@ -779,13 +665,6 @@ function windowFrame(house: House, window: CottageWindow): Facade {
   return wallFrames(house)[window.wall];
 }
 
-/**
- * Gives the lights that the cottages add to the bake: the glow of each lit window, of each pane
- * of a door, and of each wall lantern on the walls and on the snow in front of them.
- *
- * @param houses The cottages.
- * @returns The lights.
- */
 export function houseLights(houses: readonly House[]): BakeLight[] {
   const lights: BakeLight[] = [];
   for (const house of houses) {
@@ -803,20 +682,7 @@ export function houseLights(houses: readonly House[]): BakeLight[] {
 /** An opening in a timber frame: its left, its right, its foot, and its top. */
 type Opening = readonly [number, number, number, number];
 
-/**
- * Adds the timber frame of a wall of one floor: the sill beam, the plate, the posts at the corners
- * and beside the openings, more posts in the wide bays, the rails at the sills and the lintels of
- * the windows, and a brace in each closed bay.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the wall.
- * @param width The width of the wall.
- * @param band The foot and the top of the frame.
- * @param openings The windows.
- * @param door The left and the right of the door, or null.
- * @param beams The color of the beams.
- */
+/** `band` is the foot and the top of the frame, and `door` is the left and the right of the door. */
 function addFraming(
   list: Triangles,
   bake: Bake,
@@ -846,7 +712,6 @@ function addFraming(
     }
   }
   const sorted = posts.toSorted((a, b) => a - b);
-  // A post in each wide bay, so that no bay is wider than about 1.2 m.
   const filled: number[] = [];
   for (const [k, p] of sorted.entries()) {
     filled.push(p);
@@ -863,7 +728,6 @@ function addFraming(
     block(list, bake, f, [p, v0 + beam, p + beam, v1 - beam], d, beams);
   }
 
-  // The rails under the sills and over the lintels of the windows, across the wall.
   const sample = openings[0];
   if (sample) {
     const spans: (readonly [number, number])[] = door
@@ -881,7 +745,6 @@ function addFraming(
     }
   }
 
-  // A brace in each closed bay.
   const ordered = filled.toSorted((a, b) => a - b);
   for (let k = 0; k + 1 < ordered.length; k++) {
     const a = ordered[k]! + beam;
@@ -899,14 +762,6 @@ function addFraming(
   }
 }
 
-/**
- * Adds the timber frame of the gable of a half-timbered cottage: the rafters under its two edges,
- * a collar beam, a king post or two posts beside the window of the gable, and two braces.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The cottage.
- */
 function addGableFraming(list: Triangles, bake: Bake, house: House): void {
   const f = house.facade;
   const { roof, beams, width: w } = house;
@@ -953,15 +808,6 @@ function addGableFraming(list: Triangles, bake: Bake, house: House): void {
   }
 }
 
-/**
- * Adds the walls of a cottage: the front, the two sides, and the back, with the gables under the
- * roof, the stone plinth, the corner boards of a boarded cottage, and the timber frame of a
- * half-timbered one.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The cottage.
- */
 function addWalls(list: Triangles, bake: Bake, house: House): void {
   const frames = wallFrames(house);
   const { roof, width: w, depth, wall } = house;
@@ -1007,7 +853,6 @@ function addWalls(list: Triangles, bake: Bake, house: House): void {
     }
   });
 
-  // The plinth of rough stone along the foot of the walls.
   const plinth = house.kind === 'log' ? 0.3 : 0.38;
   list.withSurface(SURFACES.stone, () => {
     for (const [g, length] of [
@@ -1020,7 +865,6 @@ function addWalls(list: Triangles, bake: Bake, house: House): void {
     }
   });
 
-  // The corner boards of a boarded cottage, and the trim board under the gable of a log cottage.
   list.surface = SURFACES.plain;
   if (house.wallSurface === SURFACES.boards) {
     const corner = (g: Facade, length: number, left: number, right: number): void => {
@@ -1048,7 +892,6 @@ function addWalls(list: Triangles, bake: Bake, house: House): void {
     }
   }
 
-  // The timber frame of a half-timbered cottage.
   if (house.kind === 'timber') {
     const openings = (wallSide: WallSide): Opening[] =>
       house.windows
@@ -1069,16 +912,6 @@ function addWalls(list: Triangles, bake: Bake, house: House): void {
   }
 }
 
-/**
- * Adds the dormers of a long cottage: the front wall with its small gable, the two cheeks down to
- * the roof, and the small roof under snow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The cottage.
- * @param bulbs The bulbs of the scene.
- * @param random The random source.
- */
 function addDormers(
   list: Triangles,
   bake: Bake,
@@ -1134,17 +967,6 @@ function addDormers(
   }
 }
 
-/**
- * Adds the hood over the door: a small gable roof under snow on two brackets, with a board in its
- * gable.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The cottage.
- * @param hood The roof of the hood.
- * @param bulbs The bulbs of the scene.
- * @param random The random source.
- */
 function addHood(
   list: Triangles,
   bake: Bake,
@@ -1192,14 +1014,6 @@ function addHood(
   );
 }
 
-/**
- * Adds a small heart cut in the top of a gable, lit from the loft.
- *
- * @param list The triangles.
- * @param f The frame of the gable.
- * @param u The middle along the facade.
- * @param v The height of the middle.
- */
 function addHeart(list: Triangles, f: Facade, u: number, v: number): void {
   const size = 0.011;
   const middle = onFacade(f, u, v, 0.012);
@@ -1236,17 +1050,8 @@ const DRIFT: readonly FacadePoint[] = [
 const DRIFT_STEP = 0.4;
 
 /**
- * Adds a soft drift of snow along the foot of a wall: a low round bank that rises and falls along
- * the wall and thins out at its two ends. Each corner has a round normal from the curve of the
- * drift, so the bank shows no flat faces, and the shader gives it the grain of the snow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the wall.
- * @param from The start along the wall.
- * @param to The end along the wall.
- * @param random The random source.
- * @param end The height of the drift at its two ends.
+ * Each corner has a round normal from the curve of the drift, so the bank shows no flat faces.
+ * `end` is the height of the drift at its two ends.
  */
 export function addDrift(
   list: Triangles,
@@ -1270,7 +1075,6 @@ export function addDrift(
     const w = t - j;
     const smooth = w * w * (3 - 2 * w);
     const height = knotHeights[j]! * (1 - smooth) + knotHeights[Math.min(knots, j + 1)]! * smooth;
-    // The two ends thin out to a low bank.
     const edge = Math.min(i, pieces - i);
     heights.push(edge === 0 ? end : height * Math.min(1, 0.45 + 0.28 * edge));
   }
@@ -1307,15 +1111,6 @@ export function addDrift(
   }
 }
 
-/**
- * Adds the drifts of snow along the foot of the front and the two sides of a cottage, with a gap
- * at the step of the door.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The cottage.
- * @param random The random source.
- */
 function addDrifts(list: Triangles, bake: Bake, house: House, random: () => number): void {
   const frames = wallFrames(house);
   const gap = house.door.width / 2 + 0.45;
@@ -1327,17 +1122,7 @@ function addDrifts(list: Triangles, bake: Bake, house: House, random: () => numb
   list.surface = SURFACES.plain;
 }
 
-/**
- * Adds one cottage: its walls, its roof under thick snow with its chimney, its windows, its door
- * with a hood on some, its wall lantern, and its dormers.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The cottage.
- * @param bulbs The bulbs of the scene, which take the candle arches, the stars, the lanterns, and
- *   the strings of the gables.
- * @returns The top of the chimney, for its smoke.
- */
+/** Returns the top of the chimney, for its smoke. */
 export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[]): Vec3 {
   const random = mulberry32(house.seed);
   const f = house.facade;
@@ -1346,7 +1131,6 @@ export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[
   addRoof(list, bake, house.roof, house.look, bulbs, random);
   addDormers(list, bake, house, bulbs, random);
 
-  // The windows, with their shutters, flower boxes, and wreaths.
   for (const window of house.windows) {
     const g = windowFrame(house, window);
     const { u, v, width, height, light } = window.plan;
@@ -1373,7 +1157,6 @@ export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[
     addHeart(list, f, house.roof.ridgeX, house.roof.ridge - house.roof.lift - 0.62);
   }
 
-  // The door, its hood, and the wall lantern.
   const doorFrame =
     house.door.frame === 'stone'
       ? mix(house.base, [1, 1, 1], 0.18)

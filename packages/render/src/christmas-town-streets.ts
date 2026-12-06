@@ -5,14 +5,12 @@ import type { Flat } from './christmas-town-land.ts';
 
 /**
  * The paving of the Christmas town (design 4.5, venues): the bare cobbles of the square and of
- * the streets that lead into it. The shader of the ground draws cobbles on the paving and snow
- * past its edge, so that the square is a part of a town. The values are in meters.
+ * the streets that lead into it. The values are in meters.
  */
 
 /** A point on the floor: its x and its z. */
 export type FloorPoint = readonly [number, number];
 
-/** One street: the points of its middle line, and its half width. */
 export interface Street {
   /** The points of the middle line, from the square out. */
   readonly points: readonly FloorPoint[];
@@ -20,24 +18,13 @@ export interface Street {
   readonly half: number;
 }
 
-/** The paving of one town: the box of the square, and the streets. */
 export interface Paving {
-  /** The box of the bare cobbles of the square. */
   readonly square: Flat;
   /** The radius of the round corners of the box. */
   readonly round: number;
-  /** The streets. */
   readonly streets: readonly Street[];
 }
 
-/**
- * Gives the distance from a point to a part of a line between two points.
- *
- * @param p The point.
- * @param a The first end.
- * @param b The second end.
- * @returns The distance, in meters.
- */
 function segmentDistance(p: FloorPoint, a: FloorPoint, b: FloorPoint): number {
   const dx = b[0] - a[0];
   const dz = b[1] - a[1];
@@ -47,13 +34,8 @@ function segmentDistance(p: FloorPoint, a: FloorPoint, b: FloorPoint): number {
 }
 
 /**
- * Gives the distance of a place from the edge of the paving, as `paved()` of
- * {@link PAVING_GLSL} does.
- *
- * @param paving The paving.
- * @param x The x of the place.
- * @param z The z of the place.
- * @returns The distance, in meters: below 0 on the paving.
+ * Gives the distance of a place from the edge of the paving, below 0 on the paving, as `paved()`
+ * of {@link PAVING_GLSL} does.
  */
 export function pavingDistance(paving: Paving, x: number, z: number): number {
   const [x0, x1, z0, z1] = paving.square;
@@ -70,22 +52,16 @@ export function pavingDistance(paving: Paving, x: number, z: number): number {
   return distance;
 }
 
-/** A place beside a street: the point on the floor, and the unit direction toward the street. */
 interface StreetSide {
-  /** The place: its x and its z. */
   readonly at: FloorPoint;
-  /** The unit direction from the place to the middle line of the street: x and z. */
+  /** The unit direction from the place to the middle line of the street. */
   readonly toStreet: FloorPoint;
 }
 
 /**
- * Gives a place beside a street, such as the place of a cottage or of a lamp post.
- *
- * @param street The street.
- * @param along The distance along the middle line from its first point.
- * @param side The side of the street, seen along it: -1 for the left and 1 for the right.
- * @param off The distance of the place from the middle line.
- * @returns The place. A distance past the end of the street gives a place beside its last point.
+ * Gives a place at distance `along` from the start of `street` and `off` from its middle line.
+ * `side` is -1 for the left and 1 for the right, seen along the street. A distance past the end
+ * of the street gives a place beside its last point.
  */
 export function besideStreet(street: Street, along: number, side: number, off: number): StreetSide {
   let rest = along;
@@ -113,11 +89,8 @@ export function besideStreet(street: Street, along: number, side: number, off: n
 }
 
 /**
- * Gives points along the middle lines of the streets, so that the forest keeps clear of them.
- *
- * @param paving The paving.
- * @param step The largest distance between two points of one street.
- * @returns The points on the floor, with a y of 0.
+ * Gives points along the middle lines of the streets, with a y of 0 and at most `step` apart, so
+ * that the forest keeps clear of them.
  */
 export function streetPoints(paving: Paving, step: number): Vec3[] {
   const points: Vec3[] = [];
@@ -135,25 +108,16 @@ export function streetPoints(paving: Paving, step: number): Vec3[] {
   return points;
 }
 
-/** The uniforms of the paving for the shader of the ground ({@link PAVING_GLSL}). */
 interface PavingUniforms {
   /** The box of the square: its middle, x and z, and its half sizes less the corner radius. */
   readonly uSquare: { readonly value: Vector4 };
-  /** The radius of the round corners of the box. */
   readonly uSquareRound: { readonly value: number };
   /** The two ends of each part of a street: x and z of the first, and x and z of the second. */
   readonly uStreets: { readonly value: Vector4[] };
-  /** The half width of each part of a street. */
   readonly uStreetHalf: { readonly value: number[] };
 }
 
-/**
- * Makes the uniforms of the paving. The material sets the define `STREET_PARTS` to the length of
- * `uStreets`.
- *
- * @param paving The paving.
- * @returns The uniforms.
- */
+/** The material sets the define `STREET_PARTS` to the length of `uStreets`. */
 export function pavingUniforms(paving: Paving): PavingUniforms {
   const [x0, x1, z0, z1] = paving.square;
   const parts: Vector4[] = [];
@@ -181,11 +145,7 @@ export function pavingUniforms(paving: Paving): PavingUniforms {
   };
 }
 
-/**
- * The GLSL function `paved()`: the distance of a place on the floor from the edge of the paving,
- * in meters, which is below 0 on the bare cobbles of the square or of a street
- * ({@link pavingDistance}).
- */
+/** The GLSL function `paved()`, below 0 on the paving ({@link pavingDistance}). */
 export const PAVING_GLSL = /* glsl */ `
 uniform vec4 uSquare;
 uniform float uSquareRound;

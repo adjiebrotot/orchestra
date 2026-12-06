@@ -87,15 +87,7 @@ import { VALUE_NOISE_GLSL } from './noise-glsl.ts';
 export { TOWN_STAGE } from './christmas-town-stage.ts';
 
 /**
- * The Christmas town (design 4.5, venues): the square of an old Nordic town on a winter evening,
- * with a Christmas market, as in `town-target.webp`. A lit Christmas tree with a star stands
- * behind the orchestra, and two small cottages of one floor under big roofs with thick snow stand
- * behind the tree, as in a winter village of a fairy tale. A cottage stands at each back corner
- * of the square, and a row of cottages closes it at each side, behind the wooden stalls with
- * warm light. A main street of cobbles comes from the side of the camera into the square, and a
- * back street leaves it and winds up the hill to a church with a copper spire. A black lamp post
- * stands at each side of the stage, two snowmen stand in front of it, and snow falls. Hills with
- * a forest and far cottages lie around the town, under the moon. The values are in meters,
+ * The Christmas town (design 4.5, venues), as in `town-target.webp`. The values are in meters,
  * unless a comment gives parts of the town unit `u`, the stage side with a minimum
  * ({@link townUnit}).
  */
@@ -103,15 +95,13 @@ const TOWN = {
   /** The smallest town unit, in meters, so that a small stage still stands in a wide square. */
   minUnit: 9,
   /**
-   * The great tree: its height and its distance behind the back edge of the stage, as parts of
-   * `u`, its width as a part of its height, its number of tiers, and the sides of each tier.
-   * `lights` holds the number of garlands of lights, the turns and the bulbs of each garland, and
-   * the size of a bulb. `tips` holds the share of the branch tips of a tier with snow, and the
-   * share of the snow in the color of such a tip. The top tier has no snow, because its tips are
-   * near the star. `star` holds the outer radius of the star and the height of its middle above
-   * the top. The tree is of medium size and wide, as in `town-target.webp`: its star stays below
-   * the top of the frame of the default view. It has no ornaments, so its strings of lights show
-   * as clear spirals.
+   * `height` and `gap` behind the back edge of the stage are parts of `u`, and `radius` is a part
+   * of its height. `tips` holds the share of the branch tips of a tier with snow, and the share of
+   * the snow in the color of such a tip. The top tier has no snow, because its tips are near the
+   * star. `star` holds the outer radius of the star and the height of its middle above the top.
+   * The tree is of medium size and wide, as in `town-target.webp`: its star stays below the top of
+   * the frame of the default view. It has no ornaments, so its strings of lights show as clear
+   * spirals.
    */
   tree: {
     height: 0.45,
@@ -283,10 +273,8 @@ const TOWN = {
   /**
    * The lamp posts, one at each side of the stage, as in `town-target.webp`: the height of the top
    * of the glass, the distance of a post from the stage edge, its z as a part of the stage side,
-   * the half side of the top of the glass, and the number of sides of the turned post. A post is
-   * a black Victorian lamp post: a turned foot, a slim shaft, and a lantern head whose glass is
-   * narrow at its foot, under a roof with a finial. `heap` holds the radius and the height of the
-   * low heap of snow around the foot of a post.
+   * the half side of the top of the glass, and the number of sides of the turned post. `heap`
+   * holds the radius and the height of the low heap of snow around the foot of a post.
    */
   lanterns: { height: 3.05, gap: 0.7, z: -0.04, glass: 0.21, sides: 8, heap: [0.34, 0.14] },
   /**
@@ -331,10 +319,7 @@ const TOWN = {
   snow: { radius: 1.25, height: 1.0, clear: 1.25 },
 } as const;
 
-/**
- * The number of snowflakes of each quality tier. The flakes are few and large, so that the snow
- * is calm and the lights of the town stay clear.
- */
+/** The flakes are few and large, so that the snow is calm and the lights of the town stay clear. */
 const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
   high: 800,
   medium: 650,
@@ -343,7 +328,7 @@ const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
   low: 350,
 };
 
-/** The colors of the town, in linear values. A light value above 1 goes into the bloom. */
+/** In linear values. A light value above 1 goes into the bloom. */
 const TOWN_COLORS = {
   snow: [0.7, 0.72, 0.82],
   pine: [0.018, 0.05, 0.032],
@@ -365,24 +350,15 @@ const POOLS = {
    * cobbles and the walls around the square, as the warm square of `town-target.webp`.
    */
   square: [0.7, 0.34, 0.11],
-  /** The light of a lamp post. */
   lamp: [0.9, 0.48, 0.16],
 } as const satisfies Record<string, Rgb>;
 
-/**
- * Gives the town unit: the stage side, with {@link TOWN}.minUnit as its minimum.
- *
- * @param stageSide The stage side `S`, in meters.
- * @returns The unit, in meters.
- */
 function townUnit(stageSide: number): number {
   return Math.max(stageSide, TOWN.minUnit);
 }
 
-/** The height of the ground of the square: the foot of the stage. */
 const FLOOR_Y = -STAGE_THICKNESS;
 
-/** One young pine of the square. */
 interface Pine {
   readonly x: number;
   readonly z: number;
@@ -391,16 +367,8 @@ interface Pine {
 }
 
 /**
- * Adds one simple pine: a trunk and tiers of cones with jagged skirts, with snow on the upper
- * part of each tier. Each corner of a tier takes the light of a normal near the normal of the
- * round tier, so the flat faces show only a little. The branch tips of a tier differ in their
- * reach and their height, so the rim of a tier is uneven.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param pine The pine.
- * @param base The y of the ground at the pine.
- * @param green The linear color of the needles.
+ * Each corner of a tier takes the light of a normal near the normal of the round tier, so the flat
+ * faces show only a little. `green` is linear.
  */
 function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: Rgb): void {
   const { sides, soft } = TOWN.young;
@@ -457,14 +425,12 @@ function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: R
       const m1 = middle[j]!;
       const n0 = roundNormal(turns[k]!, rise);
       const n1 = roundNormal(turns[j]!, rise);
-      // The snow lies on the upper part of each tier, with a few streaks lower down.
       const cap = mix(TOWN_COLORS.snow, tone, random() * 0.25);
       const snow0 = roundNormal(turns[k]!, rise + 0.7);
       const snow1 = roundNormal(turns[j]!, rise + 0.7);
       list.withSurface(SURFACES.snow, () =>
         list.round(bake, [top, m1, m0], [up, snow1, snow0], cap, soft),
       );
-      // A few clumps of snow sit on the branch tips of the lower tiers.
       if (i < tiers - 1 && lumps() < 0.45) {
         const at: Vec3 = [
           s0[0] + (m0[0] - s0[0]) * 0.3,
@@ -492,7 +458,6 @@ function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: R
   }
 }
 
-/** The parts of the great tree that other parts need: its place, its tiers, and its lights. */
 interface GreatTree {
   readonly unit: number;
   readonly x: number;
@@ -503,13 +468,6 @@ interface GreatTree {
   readonly tiers: readonly (readonly [number, number, number])[];
 }
 
-/**
- * Gives the radius of the outside of the great tree at a height: the largest cone of its tiers.
- *
- * @param tree The great tree.
- * @param y The height.
- * @returns The radius, in meters, or 0 above the tree.
- */
 function treeRadiusAt(tree: GreatTree, y: number): number {
   let radius = 0;
   for (const [y0, apex, r] of tree.tiers) {
@@ -520,13 +478,6 @@ function treeRadiusAt(tree: GreatTree, y: number): number {
   return radius;
 }
 
-/**
- * Plans the great tree: its place behind the stage and its tiers.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param unit The town unit.
- * @returns The plan.
- */
 function planTree(stageSide: number, unit: number): GreatTree {
   const height = TOWN.tree.height * unit;
   const z = -(stageSide / 2 + TOWN.tree.gap * unit + TOWN.tree.radius * height * 0.6);
@@ -543,13 +494,6 @@ function planTree(stageSide: number, unit: number): GreatTree {
   return { unit, x: 0, z, base, height, tiers };
 }
 
-/**
- * Places the lights of the great tree: garlands of warm fairy lights that wind up the tree in
- * clear spirals.
- *
- * @param tree The great tree.
- * @returns The bulbs.
- */
 function treeBulbs(tree: GreatTree): Bulb[] {
   const random = mulberry32(2412);
   const bulbs: Bulb[] = [];
@@ -576,14 +520,6 @@ function treeBulbs(tree: GreatTree): Bulb[] {
   return bulbs;
 }
 
-/**
- * Adds the great tree: tiers of jagged cones in a deep green, warmed by its own lights, with snow
- * on the tips of the branches, a trunk, and a star on its top.
- *
- * @param list The triangles.
- * @param bake The lights of the bake, with the bulbs of the tree.
- * @param tree The great tree.
- */
 function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
   const random = mulberry32(1912);
   const sides = TOWN.tree.sides;
@@ -647,12 +583,10 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
         const j = (k + 1) % sides;
         const green = mix(TOWN_COLORS.heroPine, TOWN_COLORS.pineDark, random() * 0.4);
         const dusted = random() < 0.25 ? mix(green, TOWN_COLORS.snow, 0.3) : green;
-        // The snow lies on the tips of the branches: the outer ring of the tier.
         const tip =
           step === rings && apex < tree.base + tree.height * 0.9 && random() < tipShare
             ? mix(green, TOWN_COLORS.snow, tipSnow)
             : null;
-        // The snow of a tip takes the grain, the glints, and the sheen of the snow.
         const addTier = (): void => {
           list.lit(bake, previous[k]!, previous[j]!, next[j]!, tip ?? dusted);
           list.lit(bake, previous[k]!, next[j]!, next[k]!, tip ?? green);
@@ -675,14 +609,6 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
   addStar(list, [tree.x, tree.base + tree.height + lift, tree.z], size);
 }
 
-/**
- * Adds a five-point star with a front and a back face and thick edges, in a light color above 1,
- * so that the bloom makes it shine.
- *
- * @param list The triangles.
- * @param c The middle.
- * @param size The outer radius.
- */
 function addStar(list: Triangles, c: Vec3, size: number): void {
   const points: Vec3[] = [];
   for (let k = 0; k < 10; k++) {
@@ -711,12 +637,6 @@ interface Lantern {
   readonly top: number;
 }
 
-/**
- * Places the two lamp posts: one at each side of the stage, at the middle of its depth.
- *
- * @param stageSide The stage side `S`, in meters.
- * @returns The posts.
- */
 function placeLanterns(stageSide: number): Lantern[] {
   const { gap, z, height } = TOWN.lanterns;
   return [-1, 1].map((sign) => ({
@@ -727,21 +647,13 @@ function placeLanterns(stageSide: number): Lantern[] {
   }));
 }
 
-/**
- * Adds the lamp posts: a black post with a turned foot and a collar, and a lantern head with lit
- * glass that is narrow at its foot, under a roof with a finial.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param posts The posts.
- */
 function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): void {
   const { glass, sides } = TOWN.lanterns;
   const iron = TOWN_COLORS.iron;
   for (const post of posts) {
     const low = post.top - glass * 2.1;
     const h = low - post.base;
-    // The post: rings from the foot up to the plate under the glass, each a radius and a height.
+    // Rings from the foot up to the plate under the glass, each a radius and a height.
     const profile: readonly (readonly [number, number])[] = [
       [0.17, -0.2],
       [0.17, 0.12],
@@ -771,7 +683,6 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
         list.lit(bake, p0, q0, q1, iron);
       }
     }
-    // The head: four panes of glass, narrow at the foot, and a roof with a finial.
     const apex: Vec3 = [post.x, post.top + glass * 0.95, post.z];
     for (let k = 0; k < 4; k++) {
       const a0 = (k / 4) * Math.PI * 2 + Math.PI / 4;
@@ -793,7 +704,6 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
       list.lit(bake, e0, [post.x, post.top, post.z], e1, iron);
     }
     addBall(list, bake, [apex[0], apex[1] + 0.04, apex[2]], 0.055, iron, 0);
-    // A cap of snow lies on the roof of the lantern, and the finial stands out of it.
     addCap(
       list,
       bake,
@@ -978,9 +888,8 @@ void main() {
 }
 `;
 
-// The smoke of the chimneys: each puff rises in a loop of its height, grows, drifts with the wind,
-// and fades, as a soft gray disc in the faint light of the town. The gray is near the tone of the
-// lit snow, so that a puff in front of a white roof shows no dark stain.
+// The gray is near the tone of the lit snow, so that a puff in front of a white roof shows no dark
+// stain.
 const SMOKE_VERTEX = /* glsl */ `
 attribute vec4 seed;
 uniform float uTime;
@@ -1008,9 +917,8 @@ void main() {
 }
 `;
 
-// The snow of the near parts (SURFACES.snow of christmas-town-mesh.ts) gets the grain and a sheen of
-// the sky. The heaps have round normals in their colors, so the sheen takes a normal that turns
-// toward the sky from the flat face.
+// The heaps have round normals in their colors, so the sheen takes a normal that turns toward the
+// sky from the flat face.
 const NEAR_FRAGMENT = /* glsl */ `
 ${LAMP_GLSL}
 ${GRAIN_GLSL}
@@ -1037,9 +945,8 @@ void main() {
 }
 `;
 
-// A light point: a bright core and a soft halo that face the camera, with a slow twinkle. The
-// size is in meters, so a near bulb is a large soft disc. A bulb of a building, such as a candle
-// in a window, takes the opacity of its building as its light (SEE).
+// The size is in meters, so a near bulb is a large soft disc. A bulb of a building takes the
+// opacity of its building as its light (SEE).
 const BULB_VERTEX = /* glsl */ `
 attribute vec3 tint;
 attribute float size;
@@ -1084,7 +991,6 @@ void main() {
 }
 `;
 
-// The rays of the star: a soft glow with four long thin rays, in light above 1.
 const FLARE_FRAGMENT = /* glsl */ `
 varying vec3 vTint;
 varying float vCore;
@@ -1100,10 +1006,8 @@ void main() {
 }
 `;
 
-// The falling snow: each flake falls slowly at its own speed in a loop of the column height, and
-// sways. A flake is a large soft disc, and a flake near the camera is out of focus: larger and
-// faint. A flake leaves the view when the line of sight through it goes near the players, so that
-// no flake covers a player from a camera at any place.
+// A flake leaves the view when the line of sight through it goes near the players, so that no
+// flake covers a player from a camera at any place.
 const SNOW_VERTEX = /* glsl */ `
 attribute vec4 seed;
 uniform float uTime;
@@ -1161,15 +1065,8 @@ void main() {
 `;
 
 /**
- * Makes the points of a list of bulbs.
- *
- * @param bulbs The bulbs.
- * @param fragment The fragment shader.
- * @param twinkle The share of the light that twinkles.
- * @param sees The id of the see-through object of each bulb, for the bulbs of the buildings, or
- *   null for bulbs that stay lit.
- * @param uSee The uniform of the opacities of the objects, with `sees`.
- * @returns The points, with additive light and no depth write.
+ * `twinkle` is the share of the light that twinkles. `sees` holds the see-through object id of
+ * each bulb, with `uSee`.
  */
 function bulbPoints(
   bulbs: readonly Bulb[],
@@ -1213,13 +1110,6 @@ function bulbPoints(
   return new Points(geometry, material);
 }
 
-/**
- * Makes the smoke of the chimneys: a few puffs at each chimney, each at its own place in the loop
- * of its rise.
- *
- * @param chimneys The tops of the chimneys.
- * @returns The points, with no depth write.
- */
 function smokePoints(chimneys: readonly Vec3[]): Points {
   const puffs = 18;
   const random = mulberry32(555);
@@ -1249,13 +1139,7 @@ function smokePoints(chimneys: readonly Vec3[]): Points {
   return points;
 }
 
-/**
- * Makes the falling snow: flakes at random places in a column around the stage.
- *
- * @param unit The town unit.
- * @param half The half of the stage side, in meters, which sets the space with no flakes.
- * @returns The points, named `snowfall`, so that the capture of the environment hides them.
- */
+/** Named `snowfall`, so that the capture of the environment hides them. */
 function snowPoints(unit: number, half: number): Points {
   const count = SNOW_COUNTS.high;
   const random = mulberry32(1224);
@@ -1299,15 +1183,7 @@ function snowPoints(unit: number, half: number): Points {
  */
 const FAR_ORDER = 1000;
 
-/**
- * Makes a material of baked colors.
- *
- * @param vertex The vertex shader.
- * @param fragment The fragment shader.
- * @param far True for a part at the far plane, with no depth write ({@link FAR_ORDER}).
- * @param colors True for a geometry with a color for each vertex.
- * @returns The material.
- */
+/** `far` is true for a part at the far plane, with no depth write ({@link FAR_ORDER}). */
 function bakedMaterial(
   vertex: string,
   fragment: string,
@@ -1328,12 +1204,6 @@ function bakedMaterial(
   return material;
 }
 
-/**
- * Places the young pines beside the cottages ({@link TOWN}.young).
- *
- * @param stageSide The stage side `S`, in meters.
- * @returns The pines.
- */
 function placeYoungPines(stageSide: number): Pine[] {
   const random = mulberry32(2025);
   const half = stageSide / 2;
@@ -1346,21 +1216,12 @@ function placeYoungPines(stageSide: number): Pine[] {
   }));
 }
 
-/**
- * Adds a snowman: three balls of snow, coal eyes and buttons, a carrot nose, a red scarf with a
- * tail, and a black top hat, turned toward the stage.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param at The place on the snow.
- * @param size The height to the top of the head, in meters.
- */
+/** `size` is the height to the top of the head, in meters. */
 function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
   const snow = TOWN_COLORS.snow;
   const coal: Rgb = [0.01, 0.01, 0.012];
   const k = size / 1.73;
   const [x, y, z] = at;
-  // The snowman faces the stage middle.
   const facing = Math.atan2(-x, -z);
   const fx = Math.sin(facing);
   const fz = Math.cos(facing);
@@ -1380,7 +1241,6 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
     const r = 0.4 * k - i * 0.02;
     addBall(list, bake, [x + fx * r * 0.97, y + h * k, z + fz * r * 0.97], 0.04 * k, coal, 0.3);
   }
-  // The carrot: a short cone from the face out.
   const tip: Vec3 = [head[0] + fx * 0.5 * k, head[1] - 0.03 * k, head[2] + fz * 0.5 * k];
   const root: Vec3 = [head[0] + fx * 0.28 * k, head[1] - 0.03 * k, head[2] + fz * 0.28 * k];
   const carrot: Rgb = [0.55, 0.13, 0.01];
@@ -1394,7 +1254,6 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
     ];
     list.lit(bake, tip, ring(a1), ring(a0), carrot);
   }
-  // The scarf: a band between the head and the middle ball, and the hat: a brim and a crown.
   const red: Rgb = [0.6, 0.03, 0.025];
   const band = (yLow: number, yHigh: number, r: number, color: Rgb, top: boolean): void => {
     for (let s = 0; s < 10; s++) {
@@ -1412,7 +1271,6 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
     }
   };
   band(y + 1.13 * k, y + 1.3 * k, 0.345 * k, red, true);
-  // The tail of the scarf hangs at one side of the front.
   const tail = (u: number, v: number): Vec3 => [
     x + fx * 0.36 * k + fz * (0.14 + u) * k,
     y + v * k,
@@ -1423,7 +1281,6 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
   // The top hat: a wide brim and a tall crown.
   band(y + 1.65 * k, y + 1.69 * k, 0.37 * k, coal, true);
   band(y + 1.68 * k, y + 2.04 * k, 0.24 * k, coal, true);
-  // Snow lies on the top of the crown and in lumps on the brim.
   addCap(list, bake, [x, y + 2.04 * k, z], [0.23 * k, 0.23 * k], 0.11 * k, 0, 61, snow, 2.4);
   const lumpRandom = mulberry32(Math.round(x * 13 + z * 7 + 3));
   for (let n = 0; n < 7; n++) {
@@ -1449,10 +1306,6 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
  * Creates the Christmas town around the stage (design 4.5, venues), in steps (design 7.2). A
  * build in one task took about 180 ms on the development Mac, and a venue switch then stopped
  * the frames. Each building, lamp post, and pine is one step.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param tier The quality tier, which sets the number of snowflakes.
- * @returns The steps, which give the group of the town.
  */
 export function* createChristmasTownSteps(stageSide: number, tier: QualityTier): Steps<Group> {
   const unit = townUnit(stageSide);
@@ -1463,10 +1316,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
   const fairy = treeBulbs(tree);
   const young = placeYoungPines(stageSide);
 
-  // The square: the two cottages behind the great tree, a cottage at each back corner, a row of
-  // cottages at each side, and the stalls of the market at the sides of the stage. The main
-  // street comes from the side of the camera, with a cottage at each side of its mouth, and the
-  // back street leaves the square toward the church.
   const { side, front } = TOWN.square;
   const xs = half + side;
   const zb = tree.z - TOWN.cottages.back;
@@ -1500,7 +1349,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     }
   }
 
-  // The land is flat under the square with its cottages.
   const flatLand: Land = {
     floor: FLOOR_Y,
     pads: [],
@@ -1518,7 +1366,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     ],
   };
 
-  // The church stands on a level place of a hill behind the town, with no pine at its walls.
   const { tower, height, spire } = TOWN.church;
   const churchLength = tower * (1 + BUILDINGS.church.nave.length);
   const churchMiddle: Vec3 = [churchAt[0], 0, churchAt[2] - churchLength / 2];
@@ -1529,8 +1376,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     height,
     spire,
   };
-  // The plain cottages of the streets and of the rising ground behind the square. No far cottage
-  // stands on a street or at a plain cottage.
   const plain = placePlainCottages(flatLand, streets, half + TOWN.rows.gap, zb, half);
   const farCottages = [
     ...plain,
@@ -1556,8 +1401,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     ...streetPoints(paving, FOREST.clear),
   ]);
 
-  // The warm lights of the bake: the great tree, the stage, each lamp, each stall, each lit
-  // window and door lamp, the church, and each far cottage.
   const treeGlow: BakeLight = {
     at: [tree.x, tree.base + tree.height * 0.4, tree.z],
     color: [1.0, 0.55, 0.2],
@@ -1571,7 +1414,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     color: POOLS.lamp,
     reach: 4.6,
   }));
-  // The lamp layer reads the strongest lights of the square: the stage, the tree, and each lamp.
   const lamps = lampUniforms([stagePool, treeGlow, ...lanternLights]);
   const world: Bake = {
     lights: [
@@ -1643,7 +1485,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
   const buildingList = new Triangles();
   const anchors: number[] = [];
   const buildingSees: number[] = [];
-  // Each bulb of a building, such as a candle in a window, holds the same id.
   const bulbSees: number[] = [];
   let seeCount = 0;
   const anchorAt = (x: number, z: number, radius: number, add: () => void): void => {
@@ -1663,7 +1504,7 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     const middle = onFacade(facade, width / 2, 0, -depth / 2);
     anchorAt(middle[0], middle[2], Math.hypot(width, depth) / 2, add);
   };
-  // The contact shade of each part on the ground. It stays when its building is see-through.
+  // The contact shade stays when its building is see-through.
   const shades: Shade[] = [
     { at: [0, FLOOR_Y, 0], half: [half, half], turn: 0, reach: 0.75, strength: 0.5 },
     roundShade([tree.x, FLOOR_Y, tree.z], treeReach * 1.05, 0.6),
@@ -1700,13 +1541,10 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     anchorAt(middle[0], middle[2], radius, () => {
       const first = buildingList.positions.length;
       const firstBulb = bulbs.length;
-      // Smoke rises from the chimney of each cottage behind the tree, and of each second cottage
-      // of a row: a fire burns in it.
       const top = scaledAbout(addHouse(buildingList, world, house, bulbs), about, scale);
       if (index < heroes.length || index % 2 === 0) {
         chimneys.push(top);
       }
-      // The cottage is built at its full size, and then its points move toward its foot.
       const points = buildingList.positions;
       for (let k = first; k < points.length; k += 3) {
         const p = scaledAbout([points[k]!, points[k + 1]!, points[k + 2]!], about, scale);
@@ -1747,7 +1585,7 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     anchor(stall.facade, w, d, () => addStall(buildingList, world, stall, bulbs));
   }
   // The far cottages and the forest are objects as the buildings are, so that a pine between a far
-  // camera and the stage fades. Smoke rises from each second far cottage.
+  // camera and the stage fades.
   for (const cottage of farCottages) {
     yield;
     anchorAt(cottage.at[0], cottage.at[2], FAR_COTTAGES.reach, () => {
@@ -1765,7 +1603,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     anchorAt(post.x, post.z, 0.5, () => {
       addLanterns(buildingList, world, [post]);
       bulbs.push(...lanternGlows([post]));
-      // A low heap of snow lies around the foot of the post, as at the lamps of the square.
       const [radius, top] = TOWN.lanterns.heap;
       buildingList.withSurface(SURFACES.snow, () =>
         addMound(
@@ -1789,8 +1626,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
   yield;
   const buildingMaterial = bakedMaterial(BUILDING_VERTEX, BUILDING_FRAGMENT, false);
   buildingMaterial.side = DoubleSide;
-  // A building, a lamp post, or a pine is solid until it hides a player. The multisample target
-  // turns its opacity into the cover of its samples.
   const see = new SeeThrough(
     yield* seePartsSteps(buildingList.positions, buildingSees, seeCount, TOWN.seeCell),
   );
@@ -1811,7 +1646,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
   const heroList = new Triangles();
   addGreatTree(heroList, treeBake, tree);
   addLanterns(heroList, world, posts);
-  // A low heap of snow lies around the foot of each lamp post of the square.
   for (const [k, post] of posts.entries()) {
     const [radius, top] = TOWN.lanterns.heap;
     heroList.withSurface(SURFACES.snow, () =>
@@ -1821,7 +1655,6 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
   for (const pine of young) {
     addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine);
   }
-  // A snowman stands in front of each front corner of the stage.
   for (const snowman of snowmen) {
     addSnowman(heroList, world, snowman, TOWN.snowmen.height);
     shades.push(roundShade([snowman[0], FLOOR_Y, snowman[2]], TOWN.snowmen.height * 0.55, 0.5));
@@ -1890,24 +1723,12 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
   return group;
 }
 
-/**
- * Adds the few props of the square: the snow on the rim and at the foot of the stage, its steps,
- * the garland on its front and its sides, round heaps of snow, and small bushes under snow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param stageSide The stage side `S`, in meters.
- * @param bulbs The list that takes the lights of the garland.
- * @returns The contact shade of each prop, and each footprint.
- */
 function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[]): Shade[] {
   const half = stageSide / 2;
   const snow = TOWN_COLORS.snow;
   const shades: Shade[] = [];
 
-  // A thick rim of snow lies on the edge of the top of the stage, and snow lies against the foot
-  // of the skirt at the back. The steps stand at the cut of the front right corner, which has no
-  // snow and no garland.
+  // The steps stand at the cut of the front right corner, which has no snow and no garland.
   const outline = stageOutline(stageSide);
   const inner = half - STAGE_CORNER_CUT * stageSide;
   const stepsSide = outline.findIndex(
@@ -1940,8 +1761,6 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
     addSteps(list, bake, { at: [cut, FLOOR_Y, cut], turn: -Math.PI / 4 }, -FLOOR_Y, snow),
   );
 
-  // The garland hangs on the fascia board of the stage, on its front, its front left corner, and
-  // its sides.
   const y = -0.05;
   const diagonal = Math.SQRT1_2;
   addGarland(list, bake, [-inner, y, half], [inner, y, half], [0, 0, 1], bulbs);
@@ -1950,7 +1769,6 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
     addGarland(list, bake, [sign * half, y, inner], [sign * half, y, -inner], [sign, 0, 0], bulbs);
   }
 
-  // A low fence stands behind each snowman, with snow on its top and its posts.
   for (const [k, sign] of [-1, 1].entries()) {
     const fenceX = sign * (half + 3.0);
     addFence(
@@ -1963,8 +1781,6 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
     );
   }
 
-  // A few large round heaps of snow: at the two ends of each row of stalls, and behind the back
-  // corners of the stage.
   const stallEnd = half + TOWN.stalls.gap;
   const heaps: readonly (readonly [number, number, number, number])[] = [
     [-stallEnd - 0.5, half * 0.36, 1.25, 0.5],
@@ -1981,9 +1797,7 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
     shades.push(roundShade([x, FLOOR_Y, z], radius * 1.25, 0.3));
   }
 
-  // Small bushes under snow, as in `town-target.webp`: at the front end of each row of stalls,
-  // and on the heaps behind the back corners of the stage. Each holds its x, its z, its height
-  // above the ground, and its radius.
+  // Small bushes under snow, as in `town-target.webp`.
   const bushes: readonly (readonly [number, number, number, number])[] = [
     [-stallEnd - 0.75, half * 0.36 + 0.3, 0.3, 0.5],
     [-stallEnd + 0.1, half * 0.36 + 0.75, 0.12, 0.4],
@@ -2001,21 +1815,11 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
   return shades;
 }
 
-/** The streets of the town ({@link TOWN}.streets). */
 interface TownStreets {
-  /** The main street, from the stage middle toward the side of the camera. */
   readonly main: Street;
-  /** The back street, from the square up the hill to the door of the church. */
   readonly back: Street;
 }
 
-/**
- * Gives the x of the outer wall of the cottages behind the tree at one side.
- *
- * @param heroes The cottages behind the tree.
- * @param sign The side: -1 for the left and 1 for the right.
- * @returns The x of the wall.
- */
 function outerWall(heroes: readonly TownCottage[], sign: number): number {
   const walls = heroes.map(
     ({ house, middle, scale }) => middle[0] + (sign * house.width * scale) / 2,
@@ -2023,16 +1827,6 @@ function outerWall(heroes: readonly TownCottage[], sign: number): number {
   return sign < 0 ? Math.min(...walls) : Math.max(...walls);
 }
 
-/**
- * Plans the streets of the town ({@link TOWN}.streets).
- *
- * @param stageSide The stage side `S`, in meters.
- * @param unit The town unit.
- * @param wall The x of the outer wall of the green cottage behind the tree.
- * @param z The z of the line of the facades of the cottages behind the tree.
- * @param church The middle of the foot of the front of the church tower.
- * @returns The streets.
- */
 function planStreets(
   stageSide: number,
   unit: number,
@@ -2062,14 +1856,6 @@ function planStreets(
   };
 }
 
-/**
- * Plans the paving of the town: the bare cobbles of the square around the stage, and the streets
- * that lead into it ({@link TOWN}.paving).
- *
- * @param stageSide The stage side `S`, in meters.
- * @param streets The streets.
- * @returns The paving.
- */
 function planPaving(stageSide: number, streets: TownStreets): Paving {
   const half = stageSide / 2;
   const { side, back, front, round } = TOWN.paving;
@@ -2080,15 +1866,6 @@ function planPaving(stageSide: number, streets: TownStreets): Paving {
   };
 }
 
-/**
- * Plans the trodden paths in the snow of the town: a path from the door of each cottage to the
- * paving, and a round place around each snowman with its path to the paving.
- *
- * @param paving The paving.
- * @param cottages The cottages with a door.
- * @param snowmen The foot of each snowman.
- * @returns The paths.
- */
 function planPaths(
   paving: Paving,
   cottages: readonly TownCottage[],
@@ -2111,18 +1888,7 @@ function planPaths(
   return paths;
 }
 
-/**
- * Places the plain cottages of the town: beside the streets, each with its front to its street,
- * and on the rising ground behind the square, each with its front to the stage
- * ({@link TOWN}.streets, {@link TOWN}.hillside).
- *
- * @param land The land, with no level places.
- * @param streets The streets.
- * @param rows The distance of the facades of the rows from the stage axis.
- * @param z The z of the line of the facades of the cottages behind the tree.
- * @param half The half of the stage side, in meters.
- * @returns The cottages.
- */
+/** `land` has no level places yet. */
 function placePlainCottages(
   land: Land,
   streets: TownStreets,
@@ -2160,15 +1926,6 @@ function placePlainCottages(
   }));
 }
 
-/**
- * Places the lamp posts of the streets ({@link TOWN}.streets), each on the land beside the
- * cobbles of its street.
- *
- * @param land The land.
- * @param streets The streets.
- * @param half The half of the stage side, in meters.
- * @returns The posts.
- */
 function placeStreetLamps(land: Land, streets: TownStreets, half: number): Lantern[] {
   const posts: Lantern[] = [];
   const add = (street: Street, along: number, side: number): void => {
@@ -2185,9 +1942,7 @@ function placeStreetLamps(land: Land, streets: TownStreets, half: number): Lante
   return posts;
 }
 
-/** The plan of one cottage of the square: its kind, its size, its paint, and its seed. */
 interface CottagePlan {
-  /** The kind of the cottage. */
   readonly kind: HouseKind;
   /** The width of its facade at its full size. */
   readonly width: number;
@@ -2195,47 +1950,26 @@ interface CottagePlan {
   readonly paint: number;
   /** The scale of the cottage about the middle of the foot of its facade. */
   readonly scale: number;
-  /** The seed of its details. */
   readonly seed: number;
 }
 
-/** One cottage of the square: its plan at full size, and its scale about its foot. */
 interface TownCottage {
   /** The plan of the cottage at its full size. */
   readonly house: House;
   /** The middle of the foot of its facade, which keeps its place. */
   readonly middle: Vec3;
-  /** The scale of the cottage about {@link TownCottage.middle}. */
   readonly scale: number;
 }
 
-/**
- * Plans one cottage behind the great tree ({@link TOWN}.cottages).
- *
- * @param plan The plan of the cottage.
- * @param reach The radius of the lowest tier of the tree.
- * @param z The z of the line of the facades.
- * @returns The cottage.
- */
 function planBackCottage(
   plan: CottagePlan & { readonly x: number; readonly turn: number },
   reach: number,
   z: number,
 ): TownCottage {
-  // The facade turns toward the stage axis.
   const turn = -Math.sign(plan.x) * plan.turn;
   return planScaledCottage(plan, [plan.x * reach, FLOOR_Y, z], [Math.sin(turn), 0, Math.cos(turn)]);
 }
 
-/**
- * Plans one cottage at a back corner of the square ({@link TOWN}.corners), beside the outer wall
- * of the cottage behind the tree at its side. It has no string of bulbs.
- *
- * @param plan The plan of the cottage.
- * @param heroes The cottages behind the tree.
- * @param z The z of the line of the facades of the cottages behind the tree.
- * @returns The cottage.
- */
 function planCornerCottage(
   plan: CottagePlan & { readonly x: number; readonly back: number; readonly turn: number },
   heroes: readonly TownCottage[],
@@ -2248,14 +1982,6 @@ function planCornerCottage(
   return { house: { ...house, look: { ...house.look, bulbs: false } }, middle, scale: plan.scale };
 }
 
-/**
- * Plans the two cottages at the mouth of the main street ({@link TOWN}.streets), each with its
- * front to the street. They have no string of bulbs.
- *
- * @param main The main street.
- * @param half The half of the stage side, in meters.
- * @returns The cottages.
- */
 function planMouthCottages(main: Street, half: number): TownCottage[] {
   const scale = TOWN.rows.scale;
   return TOWN.streets.main.houses.map(({ along, side, kind, paint, seed }) => {
@@ -2269,14 +1995,6 @@ function planMouthCottages(main: Street, half: number): TownCottage[] {
   });
 }
 
-/**
- * Plans one cottage at the middle of the foot of its facade.
- *
- * @param plan The plan of the cottage.
- * @param middle The middle of the foot of its facade.
- * @param out The unit direction out of its facade.
- * @returns The cottage.
- */
 function planScaledCottage(plan: CottagePlan, middle: Vec3, out: Vec3): TownCottage {
   const origin = onFacade(facadeOf(middle, out), -plan.width / 2, 0, 0);
   return {
@@ -2286,16 +2004,6 @@ function planScaledCottage(plan: CottagePlan, middle: Vec3, out: Vec3): TownCott
   };
 }
 
-/**
- * Plans the row of cottages at one side of the square ({@link TOWN}.rows): as many cottages as
- * fit between the back of the row and its front, with even spaces between them. Each cottage
- * faces the stage axis.
- *
- * @param sign The side of the row: -1 for the left and 1 for the right.
- * @param stageSide The stage side `S`, in meters.
- * @param back The z of the back end of the row.
- * @returns The cottages, from the back to the front.
- */
 function planRow(sign: number, stageSide: number, back: number): TownCottage[] {
   const { gap, front, scale, space, seed } = TOWN.rows;
   const plans = sign < 0 ? TOWN.rows.left : TOWN.rows.right;
@@ -2315,7 +2023,6 @@ function planRow(sign: number, stageSide: number, back: number): TownCottage[] {
     used = next;
   }
 
-  // The space that the cottages leave goes between them in equal parts.
   const spare = widths.length > 1 ? (length - used) / (widths.length - 1) : 0;
   const cottages: TownCottage[] = [];
   let z = back;
@@ -2336,14 +2043,6 @@ function planRow(sign: number, stageSide: number, back: number): TownCottage[] {
   return cottages;
 }
 
-/**
- * Gives a point after a scale about a point.
- *
- * @param p The point.
- * @param about The point that keeps its place.
- * @param scale The scale.
- * @returns The point.
- */
 function scaledAbout(p: Vec3, about: Vec3, scale: number): Vec3 {
   return [
     about[0] + (p[0] - about[0]) * scale,
@@ -2352,15 +2051,6 @@ function scaledAbout(p: Vec3, about: Vec3, scale: number): Vec3 {
   ];
 }
 
-/**
- * Gives the corners of the footprint of a building on the floor.
- *
- * @param facade The frame of the front of the building.
- * @param width The width of the front.
- * @param depth The depth of the building behind its front.
- * @param side How far the building reaches past each end of its front.
- * @returns The four corners.
- */
 function footprint(facade: Facade, width: number, depth: number, side = 0): Vec3[] {
   return [
     onFacade(facade, -side, 0, 0),
@@ -2370,13 +2060,6 @@ function footprint(facade: Facade, width: number, depth: number, side = 0): Vec3
   ];
 }
 
-/**
- * Gives the flat part of the land around a list of points.
- *
- * @param points The points.
- * @param margin The flat ground past the points, in meters.
- * @returns The flat part.
- */
 function flatAround(points: readonly Vec3[], margin: number): Flat {
   const xs = points.map((p) => p[0]);
   const zs = points.map((p) => p[2]);
@@ -2398,12 +2081,6 @@ const STALL_PAINTS: readonly Rgb[] = [
   [0.36, 0.2, 0.05],
 ];
 
-/**
- * Gives the glows of the lanterns: one large soft light at each lantern head.
- *
- * @param posts The posts.
- * @returns The glows.
- */
 function lanternGlows(posts: readonly Lantern[]): Bulb[] {
   return posts.map((post) => ({
     at: [post.x, post.top - TOWN.lanterns.glass, post.z],
@@ -2413,14 +2090,7 @@ function lanternGlows(posts: readonly Lantern[]): Bulb[] {
   }));
 }
 
-/**
- * Sets the time and the camera of a frame of the town: the falling snow, the twinkle of the bulbs
- * and of the stars, and the glitter of the snow.
- *
- * @param town The group of {@link createChristmasTownSteps}.
- * @param pixels The height of the drawing buffer, in pixels.
- * @param timeSec The effect time, in seconds.
- */
+/** `pixels` is the height of the drawing buffer, and `timeSec` is the effect time, in seconds. */
 export function setChristmasTownFrame(town: Group, pixels: number, timeSec: number): void {
   for (const child of town.children) {
     if (!(child instanceof Mesh || child instanceof Points)) {
@@ -2440,13 +2110,6 @@ export function setChristmasTownFrame(town: Group, pixels: number, timeSec: numb
   }
 }
 
-/**
- * Sets the number of snowflakes of a quality tier, and turns the lamp layer of the shaders off on
- * the low tier.
- *
- * @param town The group of {@link createChristmasTownSteps}.
- * @param tier The quality tier.
- */
 export function setChristmasTownTier(town: Group, tier: QualityTier): void {
   for (const child of town.children) {
     if (child instanceof Points && child.name === 'snowfall') {

@@ -7,28 +7,18 @@ import { lightAt } from './christmas-town-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
 /**
- * The rim of snow on the edge of the top of the stage of the Christmas town (design 4.5, venues):
- * the snow that fell on the edge of a timber stage and settled there. Its width and its height
- * change along the edge. It has soft lumps, a few small gaps where the wood shows, heaps at the
- * corners where the posts stand, and a soft lip that curls over the outer edge in places. The
- * values are in meters.
+ * The rim of snow on the edge of the top of the stage of the Christmas town (design 4.5, venues).
+ * The values are in meters.
  */
 export const RIM = {
   /** The largest distance between two cuts of the rim along the outline. */
   step: 0.1,
-  /**
-   * The cells of the noise along the outline, each with its length: the wide changes of the
-   * width, the wide and the short changes of the height, the gaps, and the curl of the lip.
-   */
+  /** The length of the cells of the noise along the outline. */
   cells: { width: 1.5, height: 1.1, lump: 0.5, gap: 1.4, curl: 1.3 },
   /** The least and the largest width of the rim, from the outline in. */
   width: [0.08, 0.35],
-  /** The least and the largest height of the round top of the rim above the stage top. */
   height: [0.05, 0.19],
-  /**
-   * A gap: the values of its noise between which the snow grows from a dust to its full size. A
-   * lower noise gives a thinner rim.
-   */
+  /** The values of the gap noise between which the snow grows from a dust to its full size. */
   gap: [0.07, 0.2],
   /** The height and the width of the dust of snow in a gap. */
   dust: [0.012, 0.07],
@@ -45,15 +35,7 @@ export const RIM = {
   cool: [0.82, 0.95, 1.25],
 } as const;
 
-/**
- * Makes a smooth noise along a closed line: a ring of random values that the function reads with
- * a smooth curve, so that the end of the line meets its start.
- *
- * @param random The random source.
- * @param length The length of the line.
- * @param cell The wanted length of one cell of the noise.
- * @returns A function that gives a number from 0 to 1 at a distance along the line.
- */
+/** Makes a smooth noise from 0 to 1 along a closed line of `length`, with cells near `cell`. */
 function loopNoise(random: () => number, length: number, cell: number): (s: number) => number {
   const count = Math.max(3, Math.round(length / cell));
   const values = Array.from({ length: count }, () => random());
@@ -69,15 +51,8 @@ function loopNoise(random: () => number, length: number, cell: number): (s: numb
 }
 
 /**
- * Adds the rim of snow on the edge of the top of the stage: a lumpy bank that follows the outline.
- * Each corner takes the light of the round bank, so the rim is soft. The inner side takes a warm
- * tint of the stage light, and the outer side a cool tint of the night.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param outline The corners of the outline of the stage, x and z, counterclockwise from above.
- * @param snow The linear color of the snow.
- * @param sides The sides of the outline with a rim, each by the index of its first corner.
+ * `outline` holds the corners of the stage (x and z, counterclockwise from above), `snow` is in
+ * linear values, and `sides` holds the index of the first corner of each side with a rim.
  */
 export function addSnowRim(
   list: Triangles,
@@ -109,8 +84,6 @@ export function addSnowRim(
   const noiseJitter = loopNoise(random, total, 0.17);
   const noiseDrip = loopNoise(random, total, 0.3);
   const noiseFine = loopNoise(random, total, 0.23);
-  // The distance along the outline from a place to the nearest corner, and to the nearest side
-  // with no rim.
   const cornerAt = (s: number): number => {
     let near = Infinity;
     for (const start of starts) {
@@ -133,8 +106,7 @@ export function addSnowRim(
     return near;
   };
 
-  // The size of the rim at a distance along the outline: its height and its width, how far its lip
-  // reaches past the outline, how deep the lip droops, and its share of full snow.
+  // `o` is how far the lip reaches past the outline, and `full` is the share of full snow.
   const sizeAt = (s: number) => {
     const grow = smoothstepBetween(gap[0], gap[1], noiseGap(s));
     const heap = Math.exp(-((cornerAt(s) / corner.reach) ** 2));
@@ -159,7 +131,6 @@ export function addSnowRim(
       smoothstepBetween(curl.grow[0], curl.grow[1], noiseCurl(s)) *
       full *
       (0.6 + 0.4 * lump);
-    // The lip droops over the top of the skirt in places, with a scalloped edge.
     const drip =
       RIM.drip *
       smoothstepBetween(0.35, 0.8, noiseDrip(s)) *
@@ -168,7 +139,6 @@ export function addSnowRim(
     return { h, w, o, drip, full };
   };
 
-  // A cut of the rim: the points of its profile, and the color at each point.
   const cutAt = (at: readonly [number, number], out: readonly [number, number], s: number) => {
     const reachOut = Math.hypot(out[0], out[1]);
     const { h, w, o, drip, full } = sizeAt(s);
@@ -199,7 +169,6 @@ export function addSnowRim(
       const flat: [number, number] = [nOut / l, Math.max(0.25, nUp / l)];
       const n: Vec3 = [(out[0] / reachOut) * flat[0], flat[1], (out[1] / reachOut) * flat[0]];
       const light = lightAt(bake, points[k]!, n);
-      // The inner side faces the stage, and the outer side faces the night.
       const inner = Math.min(1, Math.max(0, -flat[0] * 1.6));
       const outer = Math.min(1, Math.max(0, flat[0] * 1.6));
       const tint = (c: 0 | 1 | 2): number => 1 + inner * (warm[c] - 1) + outer * (cool[c] - 1);
@@ -223,8 +192,6 @@ export function addSnowRim(
     return { points, colors };
   };
 
-  // The lumps: a few round heaps on the ridge of the rim, so that its top is not smooth. A lump
-  // sits inside the width of the rim at its place.
   const lumps = loopNoise(random, total, 0.5);
   for (const side of sides) {
     const a = outline[side]!;
@@ -261,8 +228,6 @@ export function addSnowRim(
     const a = outline[side]!;
     const b = outline[(side + 1) % count]!;
     const out = outOf(side);
-    // The cut at each end of the side takes the direction between its two sides, so that the rims
-    // of two sides meet.
     const miter = (other: readonly [number, number]): [number, number] => {
       const scale = 1 / (1 + other[0] * out[0] + other[1] * out[1]);
       return [(other[0] + out[0]) * scale, (other[1] + out[1]) * scale];

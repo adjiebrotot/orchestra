@@ -5,68 +5,51 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /**
  * The mesh helpers of the Christmas town (design 4.5, venues): flat triangles with a baked light
- * in their vertex colors, the bake of the light, and small parts that the town and its buildings
- * share, such as balls and boxes.
+ * in their vertex colors, the bake of the light, and small shared parts.
  */
 
 /**
- * The light of the blue violet dusk sky on each surface that faces up, in linear values. It is
- * dim beside the moon ({@link MOON}), so that a face away from the moon is a deep night blue. With
- * a stronger sky light, all the roofs and the hills behind the square were one flat lavender.
+ * In linear values. It is dim beside the moon ({@link MOON}); with a stronger sky light, all the
+ * roofs and the hills behind the square were one flat lavender.
  */
 export const SKY_LIGHT: Rgb = [0.024, 0.029, 0.072];
 
-/**
- * The moon of the town. Its light gives each roof, wall, and hill a light side and a blue side in
- * shade. It is stronger than the light of the sky, so that the two sides differ clearly.
- */
 export const MOON = {
   /** The unit direction toward the moon: at the back right, 30° above the horizon. */
   direction: [0.6218, 0.5015, -0.6018],
-  /** The light of the moon on a surface that faces it, in linear values. */
+  /** In linear values. */
   light: [0.058, 0.064, 0.105],
 } as const satisfies { direction: Vec3; light: Rgb };
 
-/**
- * The kinds of surface of the buildings. Each vertex holds its kind in the attribute `surface`,
- * and the shader of the buildings draws the pattern of the kind in world space.
- */
+/** Each vertex holds its kind in the attribute `surface`, and the shader draws its pattern in world space. */
 export const SURFACES = {
-  /** A light, a trim, a beam, or snow: the shader keeps the baked color. */
   plain: 0,
-  /** Old lime plaster: a soft mottle, rain streaks, and grime on the lowest meter of a wall. */
   plaster: 1,
-  /** Wooden boards that overlap, in horizontal lines. */
   boards: 2,
-  /** Dressed stone: courses of blocks with staggered joints and a tone for each block. */
   stone: 3,
-  /** Brick in a running bond, with light mortar joints. */
   brick: 4,
   /**
-   * Clay tiles in rows under snow. The color of the vertex holds the light alone, and the shader
-   * gives the tiles, the snow, and a dark underside.
+   * The color of the vertex holds the light alone, and the shader gives the tiles, the snow, and
+   * a dark underside.
    */
   roof: 5,
-  /** Upright planks, such as the leaves of a door or of a shutter. */
   planks: 6,
   /**
-   * Snow on a heap, a bank, the rim of the stage, or a snowman. The color of the vertex holds
-   * the light alone, and the shader adds the grain of the snow and the sheen of the sky.
+   * The color of the vertex holds the light alone, and the shader adds the grain of the snow and
+   * the sheen of the sky.
    */
   snow: 7,
 } as const;
 
-/** A kind of surface of {@link SURFACES}. */
 export type Surface = (typeof SURFACES)[keyof typeof SURFACES];
 
-/** A light of the town that the bake adds: its place, its color, and its reach in meters. */
+/** `color` is in linear values, and `reach` is in meters. */
 export interface BakeLight {
   readonly at: Vec3;
   readonly color: Rgb;
   readonly reach: number;
 }
 
-/** The lights of the bake of one town. */
 export interface Bake {
   readonly lights: readonly BakeLight[];
 }
@@ -77,21 +60,11 @@ export interface Bake {
  */
 const BAKE_CUTOFF = 8;
 
-/** The side of a cell of the cache of the near lights of a bake, in meters. */
+/** In meters. */
 const BAKE_CELL = 3;
 
-/** The lights of each bake that reach each cell of a grid ({@link lightsNear}). */
 const nearCells = new WeakMap<Bake, Map<number, readonly BakeLight[]>>();
 
-/**
- * Gives the lights of a bake that reach the cell of a point. The first call for a cell filters the
- * lights, and the next calls read the cache, so that the bake of a town with hundreds of lights
- * reads only the few lights near each point.
- *
- * @param bake The lights of the bake.
- * @param p The point.
- * @returns The lights that reach the cell of the point.
- */
 function lightsNear(bake: Bake, p: Vec3): readonly BakeLight[] {
   let cells = nearCells.get(bake);
   if (!cells) {
@@ -118,16 +91,7 @@ function lightsNear(bake: Bake, p: Vec3): readonly BakeLight[] {
   return lights;
 }
 
-/**
- * Gives the baked light at a point of a surface: the cool sky on the faces that point up, the
- * moon on the faces that point to it, a dim light everywhere, and each warm light of the bake near
- * the point in its own pool.
- *
- * @param bake The lights of the bake.
- * @param p The point.
- * @param n The unit normal.
- * @returns The light, as a factor of each channel of the base color.
- */
+/** Gives the baked light at `p` with unit normal `n`, as a factor of each channel of the base color. */
 export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
   const sky = SKY_LIGHT;
   // A wall gets half of the light of the sky, as the open sky lights it from one side.
@@ -155,23 +119,13 @@ export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
   return [r, g, b];
 }
 
-/** A list of flat triangles with one color and one kind of surface for each vertex. */
 export class Triangles {
-  /** The corners, x, y, z. */
   readonly positions: number[] = [];
-  /** The linear color of each corner. */
+  /** In linear values. */
   readonly colors: number[] = [];
-  /** The kind of surface of each corner ({@link SURFACES}). */
   readonly surfaces: number[] = [];
-  /** The kind of surface of the next triangles. */
   surface: Surface = SURFACES.plain;
 
-  /**
-   * Adds triangles with one kind of surface, and then sets the kind back.
-   *
-   * @param surface The kind of surface.
-   * @param add The function that adds the triangles.
-   */
   withSurface(surface: Surface, add: () => void): void {
     const before = this.surface;
     this.surface = surface;
@@ -179,14 +133,7 @@ export class Triangles {
     this.surface = before;
   }
 
-  /**
-   * Adds one triangle with one flat color.
-   *
-   * @param a The first corner.
-   * @param b The second corner, counterclockwise from the outside.
-   * @param c The third corner.
-   * @param color The linear color.
-   */
+  /** `a`, `b`, and `c` are counterclockwise from the outside, and `color` is in linear values. */
   add(a: Vec3, b: Vec3, c: Vec3, color: Rgb): void {
     this.positions.push(...a, ...b, ...c);
     for (let k = 0; k < 3; k++) {
@@ -195,15 +142,7 @@ export class Triangles {
     this.surfaces.push(this.surface, this.surface, this.surface);
   }
 
-  /**
-   * Adds one triangle with the baked light of its middle and its normal.
-   *
-   * @param bake The lights of the bake.
-   * @param a The first corner.
-   * @param b The second corner, counterclockwise from the outside.
-   * @param c The third corner.
-   * @param base The linear base color.
-   */
+  /** Adds one triangle with the baked light of its middle and its normal. `base` is in linear values. */
   lit(bake: Bake, a: Vec3, b: Vec3, c: Vec3, base: Rgb): void {
     const n = normalOf(a, b, c);
     const mid: Vec3 = [
@@ -215,33 +154,14 @@ export class Triangles {
     this.add(a, b, c, [base[0] * light[0], base[1] * light[1], base[2] * light[2]]);
   }
 
-  /**
-   * Adds one triangle with its own color at each corner, such as the light of a window that is
-   * warmer low.
-   *
-   * @param a The first corner.
-   * @param b The second corner, counterclockwise from the outside.
-   * @param c The third corner.
-   * @param ca The linear color of the first corner.
-   * @param cb The linear color of the second corner.
-   * @param cc The linear color of the third corner.
-   */
+  /** Adds one triangle with its own linear color at each corner. */
   addColors(a: Vec3, b: Vec3, c: Vec3, ca: Rgb, cb: Rgb, cc: Rgb): void {
     this.positions.push(...a, ...b, ...c);
     this.colors.push(...ca, ...cb, ...cc);
     this.surfaces.push(this.surface, this.surface, this.surface);
   }
 
-  /**
-   * Adds one triangle with the baked light of each corner, so that a large wall shows the soft
-   * pool of each light near it.
-   *
-   * @param bake The lights of the bake.
-   * @param a The first corner.
-   * @param b The second corner, counterclockwise from the outside.
-   * @param c The third corner.
-   * @param base The linear base color.
-   */
+  /** Adds one triangle with the baked light of each corner. `base` is in linear values. */
   smooth(bake: Bake, a: Vec3, b: Vec3, c: Vec3, base: Rgb): void {
     const n = normalOf(a, b, c);
     this.positions.push(...a, ...b, ...c);
@@ -253,15 +173,8 @@ export class Triangles {
   }
 
   /**
-   * Adds one triangle of a round part, such as a tier of a pine. Each corner takes the baked light
-   * of a normal between the normal of the triangle and the normal of the round part at the corner
-   * ({@link softNormal}).
-   *
-   * @param bake The lights of the bake.
-   * @param corners The three corners, counterclockwise from the outside.
-   * @param normals The unit normal of the round part at each corner.
-   * @param base The linear base color.
-   * @param soft The share of the normal of the round part, from 0 for a flat face to 1.
+   * Adds one triangle whose corners take the baked light of {@link softNormal} between the face
+   * normal and `normals`. `base` is in linear values, and `soft` is from 0 for a flat face to 1.
    */
   round(
     bake: Bake,
@@ -280,12 +193,7 @@ export class Triangles {
     this.surfaces.push(this.surface, this.surface, this.surface);
   }
 
-  /**
-   * Makes the geometry of the list, with the attribute `surface` when a triangle has a kind of
-   * surface other than plain.
-   *
-   * @returns The geometry, with no index.
-   */
+  /** Makes the geometry with no index, and with the attribute `surface` when a triangle is not plain. */
   geometry(): BufferGeometry {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3));
@@ -297,14 +205,7 @@ export class Triangles {
   }
 }
 
-/**
- * Gives the unit normal of a triangle.
- *
- * @param a The first corner.
- * @param b The second corner.
- * @param c The third corner.
- * @returns The normal, counterclockwise from the outside.
- */
+/** Gives the unit normal of a triangle whose corners are counterclockwise from the outside. */
 export function normalOf(a: Vec3, b: Vec3, c: Vec3): Vec3 {
   const ux = b[0] - a[0];
   const uy = b[1] - a[1];
@@ -320,12 +221,8 @@ export function normalOf(a: Vec3, b: Vec3, c: Vec3): Vec3 {
 }
 
 /**
- * Gives the unit normal of a round part, such as a tier of a pine, at a turn around its upright
- * axis.
- *
- * @param turn The turn around the axis, in radians.
- * @param rise How much the normal points up, for a normal of the length 1 on the floor.
- * @returns The normal.
+ * Gives the unit normal of a round part at `turn` (in radians) around its upright axis. `rise` is
+ * how much the normal points up for a length of 1 on the floor.
  */
 export function roundNormal(turn: number, rise: number): Vec3 {
   const length = Math.hypot(1, rise);
@@ -333,14 +230,8 @@ export function roundNormal(turn: number, rise: number): Vec3 {
 }
 
 /**
- * Gives a unit normal between the normal of a flat face and the normal of a round part at a
- * corner of the face. With this normal at each corner, the light changes softly over the round
- * part, and its flat faces show only a little.
- *
- * @param flat The unit normal of the face.
- * @param round The unit normal of the round part at the corner.
- * @param soft The share of the normal of the round part, from 0 for a flat face to 1.
- * @returns The normal.
+ * Gives a unit normal between `flat` and `round`. `soft` is the share of `round`, from 0 for a
+ * flat face to 1.
  */
 export function softNormal(flat: Vec3, round: Vec3, soft: number): Vec3 {
   const x = flat[0] + (round[0] - flat[0]) * soft;
@@ -350,14 +241,7 @@ export function softNormal(flat: Vec3, round: Vec3, soft: number): Vec3 {
   return [x / l, y / l, z / l];
 }
 
-/**
- * Gives the corners of a quad in the order that faces a direction, so that the bake lights its
- * outer side.
- *
- * @param corners The four corners, in order around the quad.
- * @param hint A direction out of the outer side.
- * @returns The corners, reversed when their normal points away from the hint.
- */
+/** Reverses `corners` when their normal points away from `hint`. */
 export function towardHint(
   corners: readonly [Vec3, Vec3, Vec3, Vec3],
   hint: Vec3,
@@ -367,19 +251,11 @@ export function towardHint(
   return n[0] * hint[0] + n[1] * hint[1] + n[2] * hint[2] < 0 ? [s, r, q, p] : [p, q, r, s];
 }
 
-/**
- * Mixes two colors.
- *
- * @param a The first color.
- * @param b The second color.
- * @param t The share of the second color.
- * @returns The mix.
- */
 export function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-/** A light point of the town: its place, its color, its size in meters, and its phase. */
+/** `color` is in linear values, and `size` is in meters. */
 export interface Bulb {
   readonly at: Vec3;
   readonly color: Rgb;
@@ -388,16 +264,8 @@ export interface Bulb {
 }
 
 /**
- * Adds a small ball with few faces (an octahedron with its faces split), with a bright glint on the
- * faces that point up and to the front.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param c The middle.
- * @param s The radius.
- * @param color The linear color.
- * @param gloss The share of the light glint on the faces that point up and to the front.
- * @param levels The number of times that each face of the octahedron splits in four.
+ * Adds a ball at `c` with radius `s`. `color` is in linear values, `gloss` is the share of the
+ * glint, and `levels` is the number of times each face of the octahedron splits in four.
  */
 export function addBall(
   list: Triangles,
@@ -456,14 +324,9 @@ export function addBall(
 }
 
 /**
- * Adds a box with its sides, its top, and a ribbon across the top and down two sides.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param c The middle of the bottom.
- * @param size The width, the height, and the depth.
- * @param turn The turn about the up axis.
- * @param colors The color of the box and of the ribbon.
+ * Adds a box with a ribbon, with the middle of its bottom at `c` and width, height, and depth
+ * `size`, turned by `turn` radians about the up axis. `colors` holds the linear colors of the box
+ * and of the ribbon.
  */
 export function addBox(
   list: Triangles,
@@ -489,7 +352,6 @@ export function addBox(
   const hw = w / 2;
   const hd = d / 2;
   const band = Math.min(w, d) * 0.14;
-  // The sides, each in three strips: the box, the ribbon, and the box.
   for (const [ax, az, bx, bz] of [
     [-hw, hd, hw, hd],
     [hw, hd, hw, -hd],
@@ -520,7 +382,6 @@ export function addBox(
     at(-hw, h + lift, -band / 2),
     ribbon,
   );
-  // The bow: two small upright triangles.
   const bow = band * 1.6;
   list.lit(
     bake,

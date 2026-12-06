@@ -7,10 +7,9 @@ import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from './stage.ts';
 import type { StageStyle, StageSurface } from './stage.ts';
 
 /**
- * The stage of the Christmas town (design 4.5, venues): the timber stage of an outdoor Christmas
- * market. The top is warm brown boards of pine with no lacquer, as in `town-target.webp`, and the
- * edge is a frame of posts and a fascia board over a skirt of upright boards, with a dark gap
- * under it. The podium takes the color of the boards. The values are in meters.
+ * The timber stage of the Christmas town (design 4.5, venues): warm brown boards of pine with no
+ * lacquer, as in `town-target.webp`, over a frame of posts, a fascia, and a skirt. The values are
+ * in meters.
  */
 const TIMBER = {
   /** The width of a board of the top. The boards run from the left to the right. */
@@ -19,7 +18,6 @@ const TIMBER = {
   length: [1.7, 1.5],
   /** The half width of the gap between two boards. */
   gap: 0.004,
-  /** The width of an upright board of the skirt. */
   skirtBoard: 0.14,
   /** The height of the fascia board below the top, and how far it stands out of the skirt. */
   fascia: [0.1, 0.02],
@@ -29,11 +27,8 @@ const TIMBER = {
   under: 0.06,
   /**
    * The strength of the fine detail of the boards, so that the top is a calm warm surface under
-   * the players at the distance of the default view. `honey` is the least share of the honey tone
-   * of a board and the share that its age adds. `tone` is the range of the tones of the boards,
-   * `silver` the share of the silver streaks, `grain` the depth of the grain, `marks` the factor
-   * of the knots and the nail heads, `damp` the shade of a damp patch, and `gap` the shade of a
-   * gap between two boards.
+   * the players at the default view. `honey` is the least share of the honey tone and the share
+   * that its age adds.
    */
   calm: {
     honey: [0.5, 0.4],
@@ -44,52 +39,28 @@ const TIMBER = {
     damp: 0.16,
     gap: 0.6,
   },
-  /** The roughness of the dry boards, of a damp patch, and of the snow. */
   roughness: { dry: 0.9, damp: 0.62, snow: 0.96 },
-  /** The factor of the direct gloss of the lights on the boards: weathered wood has no sheen. */
+  /** Weathered wood has no sheen. */
   gloss: 0.22,
-  /**
-   * The baked light of the skirt, as a part of its base color: the light of the lamps and of the
-   * lit snow around the stage. The key light does not reach the skirt.
-   */
+  /** The baked light of the skirt, as a part of its base color; the key light does not reach the skirt. */
   sideGlow: 1,
 } as const;
 
-/** The colors of the timber stage, in linear values. */
+/** In linear values. */
 const TIMBER_COLORS = {
-  /** A board with the warm orange brown of pine in amber light. */
   honey: [0.36, 0.14, 0.035],
-  /** An older board: a darker brown. A gray brown board made the top pale in the amber light. */
+  /** A gray brown board made the top pale in the amber light. */
   weathered: [0.22, 0.095, 0.03],
-  /** The silver gray of the most weathered parts of a board. */
   silver: [0.2, 0.19, 0.18],
-  /** The upright boards of the skirt, the fascia, and the posts: a warm middle brown. */
   skirt: [0.17, 0.088, 0.04],
-  /** The dark gap under the skirt. */
   under: [0.006, 0.005, 0.005],
-  /** The powder snow on the boards. */
   snow: [0.64, 0.62, 0.64],
 } as const satisfies Record<string, Rgb>;
 
-/**
- * Adds the top of the timber stage: one flat face at y = 0 over the outline. The surface draws
- * the boards.
- *
- * @param builder The builder.
- * @param side The stage side `S`, in meters.
- */
 function addBoards(builder: MeshBuilder, side: number): void {
   addCap(builder, stageOutline(side), 0, true, TIMBER_COLORS.honey);
 }
 
-/**
- * Adds the edge of the timber stage: the skirt on the eight sides, from the dark gap above the
- * ground to the top, a fascia board along the top of each side, a post at each corner of the
- * outline, and the dark gap under the skirt, a little behind it.
- *
- * @param builder The builder.
- * @param side The stage side `S`, in meters.
- */
 function addFrame(builder: MeshBuilder, side: number): void {
   const outline = stageOutline(side);
   const floor = -STAGE_THICKNESS;
@@ -97,12 +68,9 @@ function addFrame(builder: MeshBuilder, side: number): void {
   const [fasciaHeight, fasciaOut] = TIMBER.fascia;
   const color = TIMBER_COLORS.skirt;
   addBand(builder, { points: outline, y: foot }, { points: outline, y: 0 }, color);
-  // The gap under the skirt: a dark band behind the foot of the boards, and the dark underside.
   const behind = stageOutline(side, 0.05);
   addBand(builder, { points: behind, y: floor }, { points: behind, y: foot }, TIMBER_COLORS.under);
   addBand(builder, { points: behind, y: foot }, { points: outline, y: foot }, TIMBER_COLORS.under);
-  // The fascia: a board that stands out of the skirt below the top, with its top and its
-  // underside.
   const proud = stageOutline(side, -fasciaOut);
   addBand(builder, { points: proud, y: -fasciaHeight }, { points: proud, y: 0 }, color);
   addBand(builder, { points: proud, y: 0 }, { points: outline, y: 0 }, color);
@@ -112,7 +80,6 @@ function addFrame(builder: MeshBuilder, side: number): void {
     { points: proud, y: -fasciaHeight },
     color,
   );
-  // The posts: a square post at each corner of the outline, turned to the middle of the stage.
   const [size, out] = TIMBER.post;
   for (const [x, z] of outline) {
     const reach = Math.hypot(x, z);
@@ -147,19 +114,15 @@ function addFrame(builder: MeshBuilder, side: number): void {
   }
 }
 
-/** The parts of the mesh of the timber stage: the boards and the frame. */
 const TIMBER_PARTS: StageParts = { addTop: addBoards, addEdge: addFrame };
 
-// The functions of the timber surface.
 const TIMBER_GLSL = /* glsl */ `
 ${WOOD_GRAIN_GLSL}
 ${BOARD_GLSL}
 `;
 
-// The color of the timber stage after the vertex colors. The top is the face that points up at
-// y = 0, the frame is each face at the outline or outside it, and the rest is the podium with the
-// conductor stand. Each pattern runs for each pixel, with no branch, because a branch gives no
-// valid width of a pixel to the lines at its border.
+// Each pattern runs for each pixel, with no branch, because a branch gives no valid width of a
+// pixel to the lines at its border.
 const TIMBER_COLOR_GLSL = /* glsl */ `
 vec3 timberNormal = normalize(vStageNormal);
 float timberTop = step(0.99, timberNormal.y) * step(abs(vStagePosition.y), 0.001);
@@ -238,7 +201,6 @@ float timberDry = mix(${TIMBER.roughness.dry.toFixed(3)}, ${TIMBER.roughness.dam
 roughnessFactor = mix(timberDry, ${TIMBER.roughness.snow.toFixed(3)}, timberSnow);
 `;
 
-// The baked light of the frame, which the key light does not reach.
 const TIMBER_EMISSIVE_GLSL = /* glsl */ `
 totalEmissiveRadiance += diffuseColor.rgb * ${TIMBER.sideGlow.toFixed(3)} * timberFrame * (1.0 - smoothstep(0.2, 0.7, timberNormal.y));
 `;
@@ -247,7 +209,6 @@ const TIMBER_GLOSS_GLSL = /* glsl */ `
 reflectedLight.directSpecular *= ${TIMBER.gloss.toFixed(3)} * (1.0 + 1.5 * timberDamp * timberTop) * (1.0 - timberSnow);
 `;
 
-/** The surface of the timber stage: the boards, the frame, and the podium. */
 const TIMBER_SURFACE: StageSurface = {
   name: 'timber',
   roughness: TIMBER.roughness.dry,
@@ -262,5 +223,4 @@ const TIMBER_SURFACE: StageSurface = {
   gloss: TIMBER_GLOSS_GLSL,
 };
 
-/** The style of the stage of the Christmas town: the timber stage of the market. */
 export const TOWN_STAGE: StageStyle = { parts: TIMBER_PARTS, surface: TIMBER_SURFACE };

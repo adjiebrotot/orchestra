@@ -4,18 +4,14 @@ import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { glslFloat } from './christmas-town-snow.ts';
 
 /**
- * The grain of the snow of the Christmas town (design 4.5, venues): small soft lumps that the
- * shaders add to the slope of the snow, so that the snow shows relief where the light rakes it.
- * One small texture of the slope and the height of the lumps tiles over the snow at two sizes.
- * The code makes the texture at the build of the town, so the first download has no image for it.
+ * The grain of the snow of the Christmas town (design 4.5, venues): one small texture of the
+ * slope and the height of soft lumps that tiles over the snow at two sizes. The code makes the
+ * texture at the build of the town, so the first download has no image for it.
  */
 export const GRAIN = {
-  /** The side of the texture, in texels. */
+  /** In texels. */
   size: 128,
-  /**
-   * The layers of the lumps of the texture: the cells of each layer in the side of the texture,
-   * and its weight. Each layer is smooth noise that tiles.
-   */
+  /** The cells of each layer in the side of the texture, and its weight. */
   layers: [
     [4, 0.5],
     [8, 0.3],
@@ -24,19 +20,11 @@ export const GRAIN = {
   ],
   /** The tiles in each meter of the fine size and of the broad size of the grain. */
   tiles: [0.27, 0.105],
-  /**
-   * The largest slope of the grain at the fine size and at the broad size, as a height for each
-   * meter. The slope adds to the slope of the height of the ground, which the light of a place
-   * reads.
-   */
+  /** The largest slope of the grain at the fine size and at the broad size, as a height for each meter. */
   slope: [0.12, 0.14],
   /** The change of the tone of the snow with the height of the grain, from the mean. */
   tone: 0.18,
-  /**
-   * The factor of the shade of the grain on a face that is not the ground: the shade is one minus
-   * this factor times the slope of the grain toward the light. It is the factor of the slope of
-   * the ground snow (`GROUND.form`).
-   */
+  /** The factor of the shade of the grain on a face that is not the ground: it is the factor of the slope of the ground snow (`GROUND.form`). */
   form: 3,
   /** The distances in meters at which the grain starts to fade and at which it is gone. */
   fade: [10, 32],
@@ -50,15 +38,6 @@ export const GRAIN = {
   fade: readonly [number, number];
 };
 
-/**
- * Makes one layer of smooth noise that tiles: the values of a grid of `cells` by `cells` points,
- * mixed with a smooth curve.
- *
- * @param size The side of the layer, in texels.
- * @param cells The cells of the grid in the side of the layer.
- * @param random The seeded random source.
- * @returns The layer, row by row, with values from 0 to 1.
- */
 function noiseLayer(size: number, cells: number, random: () => number): Float32Array {
   const grid = new Float32Array(cells * cells);
   for (let i = 0; i < grid.length; i++) {
@@ -85,17 +64,12 @@ function noiseLayer(size: number, cells: number, random: () => number): Float32A
   return layer;
 }
 
-/** The texture of the grain, which the first call makes and the next calls share. */
 let grainTexture: DataTexture | null = null;
 
 /**
- * Gives the texture of the snow grain: the slope of the lumps in the channels red (along the
- * texture x) and green (along the texture y), and their height in the channel blue. Each channel
- * holds its value from 0 to 1 around 0.5. The slope uses the full range of the channel, and the
- * shader scales it with {@link GRAIN}.slope. The texture tiles, and it has mipmaps, so that the
- * grain fades to flat snow with the distance.
- *
- * @returns The texture. It lives as long as the page, and a lost context uploads it again.
+ * Gives the texture of the snow grain: the slope in red (along x) and green (along y), and the
+ * height in blue, each from 0 to 1 around 0.5. It lives as long as the page, and a lost context
+ * uploads it again.
  */
 export function snowGrainTexture(): DataTexture {
   if (grainTexture) {
@@ -150,9 +124,8 @@ export function snowGrainTexture(): DataTexture {
 }
 
 /**
- * The GLSL of the snow grain. `grainAt()` gives the slope of the grain (xy) and its height from
- * the mean (z) at a place of a plane. The second size is turned by about 37 degrees, so that the
- * repeat of the texture does not show. The slope turns back to the axes of the plane.
+ * `grainAt()` gives the slope of the grain (xy) and its height from the mean (z). The second size
+ * is turned by about 37 degrees, so that the repeat of the texture does not show.
  */
 export const GRAIN_GLSL = /* glsl */ `
 uniform sampler2D uGrain;
@@ -201,11 +174,9 @@ vec3 grainShade(vec3 world, vec3 normal, vec3 toLight) {
 `;
 
 /**
- * The GLSL of the glints of the snow: tiny ice crystals that flash when the view meets their
- * facets. Two grids of directions hold the crystals, a coarse one and a fine one. Near a lamp or a
- * window the crystals are warm, they flash faster, and more of them show, so that the snow
- * twinkles where the light falls on it, with no move of the camera. The glints fade with the
- * distance, so that they do not shimmer far away. `snowGlints()` gives the color to add.
+ * `snowGlints()` gives the color to add for tiny ice crystals in the snow. Near a lamp or a
+ * window more crystals flash, so that the snow twinkles with no move of the camera, and they fade
+ * with the distance so that they do not shimmer far away.
  */
 export const GLINT_GLSL = /* glsl */ `
 uniform float uTime;

@@ -12,11 +12,9 @@ import { HASH_GLSL } from './hash-glsl.ts';
  * plane, the far forest on the horizon, and the far snow fields below it, with their shader.
  */
 
-/** One range of the far mountains: a ring of peaks around the town. */
 interface FarRange {
   /** The distance of the ridge of the range from the town, as a part of the far distance. */
   readonly distance: number;
-  /** The number of peaks around the horizon. */
   readonly peaks: number;
   /** The lowest and the highest peak, as the tangent of the elevation of its top. */
   readonly height: readonly [number, number];
@@ -24,24 +22,19 @@ interface FarRange {
   readonly spur: number;
   /** The elevation of the snow line, as a tangent: a slope has the color of the top above it. */
   readonly line: number;
-  /** The linear color of a slope above the snow line: snow. */
+  /** The linear color above the snow line. */
   readonly top: Rgb;
-  /** The linear color of a slope below the snow line: rock, or forest. */
+  /** The linear color below the snow line. */
   readonly foot: Rgb;
-  /** The share of the mist in the colors of the range. A farther range has more mist. */
+  /** The share of the mist in the colors of the range. */
   readonly mist: number;
   /** The number of small pines on each edge of the outline, for a range with forest. */
   readonly pines: number;
-  /** The seed of the range. */
   readonly seed: number;
 }
 
-/** The values of the far land. */
 const FAR_LAND = {
-  /**
-   * The ranges, from the farthest to the nearest: far peaks with snow caps over rock, a middle
-   * range of lower peaks, and a near ridge with forest and a dust of snow on its tops.
-   */
+  /** From the farthest to the nearest, because they draw in order with no depth test. */
   ranges: [
     {
       distance: 1,
@@ -86,19 +79,18 @@ const FAR_LAND = {
    * a side in shade. With the direction of the moon of the sky, both sides were in shade.
    */
   light: [0.8192, 0.4915, 0.2949],
-  /** The light of the moon on a slope that faces it, in linear values. */
+  /** In linear values. */
   moon: [0.34, 0.37, 0.46],
-  /** The light of the night sky on each slope, in linear values: the blue of a side in shade. */
+  /** In linear values. */
   sky: [0.03, 0.042, 0.09],
-  /** The linear color of the blue mist of the night at the feet of the mountains. */
+  /** In linear values. */
   mist: [0.04, 0.037, 0.092],
   /** The elevation, as a tangent, below which a slope goes into the mist. */
   mistTop: 0.05,
-  /** The linear color of the far snow fields at the lowest edge of the far land. */
+  /** In linear values. */
   field: [0.036, 0.047, 0.105],
-  /** The linear color of the far forest on the horizon. */
+  /** In linear values. */
   forest: [0.008, 0.011, 0.024],
-  /** The number of pines of the far forest on the horizon. */
   pines: 260,
   /**
    * The gullies and the ribs of the slopes (`LAND_FRAGMENT`): the number of cells of the noise
@@ -109,14 +101,6 @@ const FAR_LAND = {
   gullies: { cells: 440, rise: 8, depth: 0.22 },
 } as const;
 
-/**
- * Adds one triangle of the far land with its front toward the town, so that the camera in the
- * middle sees it.
- *
- * @param list The triangles.
- * @param corners The three corners.
- * @param colors The linear color of each corner.
- */
 function addInward(
   list: Triangles,
   corners: readonly [Vec3, Vec3, Vec3],
@@ -133,30 +117,10 @@ function addInward(
   }
 }
 
-/**
- * Gives the point of a line at a share of its length.
- *
- * @param a The start of the line.
- * @param b The end of the line.
- * @param t The share, from 0 at the start to 1 at the end.
- * @returns The point.
- */
 function along(a: Vec3, b: Vec3, t: number): Vec3 {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-/**
- * Adds one slope of a mountain: a triangle from its top down to two low points. The part above
- * the snow line of the range has the color of the top, with a jagged lower edge, and the rest has
- * the color of the foot. The slope takes the light of the moon on its face, and its low points go
- * into the mist.
- *
- * @param list The triangles.
- * @param range The range of the mountain.
- * @param top The top of the slope.
- * @param lows The two low points of the slope.
- * @param random The random source.
- */
 function addSlope(
   list: Triangles,
   range: FarRange,
@@ -164,7 +128,6 @@ function addSlope(
   lows: readonly [Vec3, Vec3],
   random: () => number,
 ): void {
-  // The normal toward the town gives the light of the moon on the slope.
   let n = normalOf(top, lows[0], lows[1]);
   if (n[0] * top[0] + n[2] * top[2] > 0) {
     n = [-n[0], -n[1], -n[2]];
@@ -185,8 +148,7 @@ function addSlope(
   const face = (a: Vec3, b: Vec3, c: Vec3, base: Rgb): void => {
     addInward(list, [a, b, c], [colorAt(a, base), colorAt(b, base), colorAt(c, base)]);
   };
-  // The snow line cuts the slope at one height, which differs a little from slope to slope, so
-  // that the line is jagged along the range. The part above the line is snow.
+  // The height varies from slope to slope, so that the snow line is jagged along the range.
   const line = range.line * range.distance * (0.82 + 0.36 * random());
   const corners: readonly Vec3[] = [top, lows[0], lows[1]];
   const above: Vec3[] = [];
@@ -210,15 +172,6 @@ function addSlope(
   }
 }
 
-/**
- * Adds one range of mountains: a ring of peaks with a saddle between two neighbors, and a shoulder
- * on each ridge from a peak to a saddle, so that the outline is jagged. A spur runs from each peak
- * toward the town, so each peak has slopes to each side of its spur, and one side takes the light
- * of the moon. A range with forest has small pines on its outline.
- *
- * @param list The triangles.
- * @param range The range.
- */
 function addRange(list: Triangles, range: FarRange): void {
   const random = mulberry32(range.seed);
   const { distance: d, peaks: count } = range;
@@ -253,7 +206,6 @@ function addRange(list: Triangles, range: FarRange): void {
     const before = (i + count - 1) % count;
     const top = point(turns[i]!, heights[i]!, d);
     const foot = feet[i]!;
-    // Each side of the peak: the ridge from the top over a shoulder down to the saddle.
     for (const [saddleTurn, saddleHeight] of [
       [saddleTurns[before]! - (i === 0 ? Math.PI * 2 : 0), saddleHeights[before]!],
       [saddleTurns[i]!, saddleHeights[i]!],
@@ -268,7 +220,6 @@ function addRange(list: Triangles, range: FarRange): void {
       );
       addSlope(list, range, top, [shoulder, foot], random);
       addSlope(list, range, shoulder, [saddle, foot], random);
-      // The pines of a range with forest: small dark teeth on the outline.
       const ridge: readonly [Vec3, Vec3][] = [
         [top, shoulder],
         [shoulder, saddle],
@@ -296,21 +247,15 @@ function addRange(list: Triangles, range: FarRange): void {
 }
 
 /**
- * Builds the far land in directions from the camera: the ranges of mountains of {@link FAR_LAND}
- * from the farthest to the nearest, the far snow fields below the horizon, and a dark line of far
- * pines on the horizon. The shader puts each point at the far plane, so the land has no parallax
- * and the far plane does not cut it. A nearer range hides the feet of a farther range, because the
- * triangles draw in their order with no depth test.
- *
- * @returns The geometry, with no index.
+ * Builds the far land in directions from the camera. A nearer range hides the feet of a farther
+ * range, because the triangles draw in their order with no depth test.
  */
 export function farGeometry(): BufferGeometry {
   const list = new Triangles();
   for (const range of FAR_LAND.ranges) {
     addRange(list, range);
   }
-  // The far snow fields below the horizon, darker toward the far forest, and the forest: a dense
-  // line of thin dark pines on the horizon. One tone for all pines gives no stripes.
+  // One tone for all pines gives no stripes.
   const random = mulberry32(4242);
   const { field, forest } = FAR_LAND;
   const n = 96;
@@ -337,10 +282,7 @@ export function farGeometry(): BufferGeometry {
   return list.geometry();
 }
 
-// The far land, with gullies and ribs that run down each slope: a ridged noise that is long up
-// the slope and short across it, so that dark rock streaks break the snow and light ribs cross
-// the rock. The noise wraps once around the horizon, so it has no seam behind the camera. The
-// strip below the horizon keeps its colors.
+// The noise wraps once around the horizon, so it has no seam behind the camera.
 export const LAND_FRAGMENT = /* glsl */ `
 ${HASH_GLSL}
 varying vec3 vDirection;

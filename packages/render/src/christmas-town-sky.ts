@@ -24,9 +24,6 @@ void main() {
 }
 `;
 
-// The sky of a clear winter dusk: a deep blue violet that is lighter at the horizon, the last glow
-// of the sunset, a warm haze low over the horizon, stars in two sizes with a denser band of small stars across the sky, the moon with its
-// seas and a halo, thin clouds low over the far land, and a faint aurora over the back of the town.
 export const SKY_FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform vec3 uMoon;
@@ -120,12 +117,7 @@ void main() {
 }
 `;
 
-/**
- * Makes the sky dome: a coarse sphere of directions. The shader reads the direction of each
- * pixel, so a few faces give the same sky as many.
- *
- * @returns The geometry, with an index.
- */
+/** The shader reads the direction of each pixel, so a few faces give the same sky as many. */
 export function skyGeometry(): BufferGeometry {
   const rows = 6;
   const columns = 8;

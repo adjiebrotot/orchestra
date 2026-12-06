@@ -6,10 +6,7 @@ import { SURFACES, lightAt, mix, normalOf, towardHint } from './christmas-town-m
 import type { Bake, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**
- * The roofs of the cottages of the Christmas town (design 4.5, venues): steep roofs that sweep out
- * to flatter eaves, under thick snow with round edges over the eaves, the verges, and the ridge.
- * Bargeboards hang under the verges, icicles under the eaves, and crooked chimneys rise through
- * the roofs or beside the gables. The values are in meters.
+ * The roofs of the cottages of the Christmas town (design 4.5, venues). The values are in meters.
  *
  * A roof has its own coordinates: `x` goes across the ridge from the first wall, `v` goes up, and
  * `s` goes along the ridge. A roof with its gable to the square has `x` along the facade and `s`
@@ -42,7 +39,6 @@ export const ROOFS = {
 
 /** The plan of the roof of a cottage, in its own coordinates ({@link ROOFS}). */
 interface RoofPlan {
-  /** The frame of the facade of the house. */
   readonly frame: Facade;
   /** True for a ridge at right angles to the facade, and false for a ridge along it. */
   readonly gableFront: boolean;
@@ -50,7 +46,7 @@ interface RoofPlan {
   readonly span: number;
   /** The heights of the tops of the two walls: at `x` = 0 and at `x` = span. */
   readonly walls: readonly [number, number];
-  /** The pitch of the roof over the walls, in radians. */
+  /** In radians. */
   readonly pitch: number;
   /** The pitch of the overhang of the eaves, flatter than the roof, in radians. */
   readonly kick: number;
@@ -58,22 +54,18 @@ interface RoofPlan {
   readonly over: readonly [number, number];
   /** The places of the two verges along the ridge. */
   readonly ends: readonly [number, number];
-  /** How far the middle of the ridge sags under the snow. */
   readonly sag: number;
   /** The scale of the thickness and of the snow edges: 1 for a house, less for a small roof. */
   readonly scale: number;
 }
 
-/** The form of a roof: its plan, the top of its snow across the ridge, and its ridge. */
 export interface RoofForm {
-  /** The plan. */
   readonly plan: RoofPlan;
   /**
    * The top of the snow across the ridge at the verges: the first eave, the first wall, the
    * ridge, the second wall, and the second eave.
    */
   readonly profile: readonly FacadePoint[];
-  /** The place of the ridge across the roof. */
   readonly ridgeX: number;
   /** The height of the ridge at the verges. */
   readonly ridge: number;
@@ -82,11 +74,8 @@ export interface RoofForm {
 }
 
 /**
- * Makes the form of a roof from its plan. With two walls of different heights, the ridge moves
- * toward the higher wall, so that the two sides keep one pitch and the lower side sweeps lower.
- *
- * @param plan The plan.
- * @returns The form.
+ * With two walls of different heights, the ridge moves toward the higher wall, so that the two
+ * sides keep one pitch and the lower side sweeps lower.
  */
 export function roofForm(plan: RoofPlan): RoofForm {
   const t = Math.tan(plan.pitch);
@@ -111,29 +100,11 @@ export function roofForm(plan: RoofPlan): RoofForm {
   };
 }
 
-/**
- * Gives a point of a roof from its own coordinates.
- *
- * @param form The roof.
- * @param x The place across the ridge.
- * @param v The height.
- * @param s The place along the ridge.
- * @returns The point.
- */
 function roofPoint(form: RoofForm, x: number, v: number, s: number): Vec3 {
   const { frame, gableFront } = form.plan;
   return gableFront ? onFacade(frame, x, v, s) : onFacade(frame, s, v, -x);
 }
 
-/**
- * Gives how far the roof sags at a place: most at the middle of the ridge, and nothing at the
- * walls, the eaves, and the verges.
- *
- * @param form The roof.
- * @param x The place across the ridge.
- * @param s The place along the ridge.
- * @returns The sag.
- */
 function sagAt(form: RoofForm, x: number, s: number): number {
   const { sag, ends, span } = form.plan;
   if (sag <= 0) {
@@ -145,14 +116,6 @@ function sagAt(form: RoofForm, x: number, s: number): number {
   return sag * Math.sin(Math.PI * along) * Math.min(1, Math.max(0, across));
 }
 
-/**
- * Gives the height of the top of the snow of a roof at a place.
- *
- * @param form The roof.
- * @param x The place across the ridge.
- * @param s The place along the ridge.
- * @returns The height.
- */
 export function roofTop(form: RoofForm, x: number, s: number): number {
   const points = form.profile;
   let v = points[0]![1];
@@ -170,13 +133,6 @@ export function roofTop(form: RoofForm, x: number, s: number): number {
   return v - sagAt(form, x, s);
 }
 
-/**
- * Gives the outline of a wall under a roof across its ridge, such as a gable: from the foot of the
- * first wall, along the foot, up the second wall, and under the roof to the ridge and back down.
- *
- * @param form The roof.
- * @returns The corners: the place across the ridge, and the height.
- */
 export function gableOutline(form: RoofForm): FacadePoint[] {
   const { span, walls } = form.plan;
   return [
@@ -188,9 +144,7 @@ export function gableOutline(form: RoofForm): FacadePoint[] {
   ];
 }
 
-/** The look of the parts of a roof. */
 export interface RoofLook {
-  /** The color of the bargeboards under the verges, or null for no bargeboards. */
   readonly barge: Rgb | null;
   /** True for bargeboards with a carved edge of small teeth. */
   readonly carved: boolean;
@@ -198,19 +152,14 @@ export interface RoofLook {
   readonly crossed: boolean;
   /** For each end of the ridge, true for an end in the open: an end inside a larger roof gets no snow edge. */
   readonly ends: readonly [boolean, boolean];
-  /** True for icicles under the eaves. */
   readonly icicles: boolean;
   /** True for a string of warm bulbs under the first verge. */
   readonly bulbs: boolean;
 }
 
 /**
- * Gives the unit normals of a line of the cross-section at its corners: each points up and out of
- * the roof, and a corner gets the mean of its two sides, longer, so that an offset keeps its
- * distance from the two sides.
- *
- * @param points The line, from the first eave to the second.
- * @returns The normals.
+ * A corner gets the mean of its two sides, longer, so that an offset keeps its distance from the
+ * two sides.
  */
 function cornerNormals(points: readonly FacadePoint[]): FacadePoint[] {
   const sides: FacadePoint[] = [];
@@ -231,17 +180,7 @@ function cornerNormals(points: readonly FacadePoint[]): FacadePoint[] {
   });
 }
 
-/**
- * Adds a quad of a roof from four corners in its own coordinates, turned to face a direction.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param form The roof.
- * @param corners The corners: the place across the ridge, the height, and the place along it.
- * @param hint A direction out of the outer side, in the coordinates of the roof.
- * @param color The linear color.
- * @param size The size of a cell, for the bake.
- */
+/** `corners` and `hint` are in the coordinates of the roof. `hint` points out of the outer side. */
 function roofQuad(
   list: Triangles,
   bake: Bake,
@@ -264,13 +203,7 @@ function roofQuad(
   );
 }
 
-/**
- * Rounds a profile once: each inner corner gives way to two points at a quarter and at three
- * quarters of its sides (Chaikin), and the two ends stay.
- *
- * @param profile The points.
- * @returns The rounded profile.
- */
+/** Rounds a profile once (Chaikin). The two ends stay. */
 function rounded(profile: readonly (readonly [number, number])[]): [number, number][] {
   const out: [number, number][] = [[...profile[0]!]];
   for (let i = 0; i + 1 < profile.length; i++) {
@@ -287,13 +220,9 @@ function rounded(profile: readonly (readonly [number, number])[]): [number, numb
   return out;
 }
 
-/** The round edge of the snow over an eave or a verge, rounded once more ({@link ROOFS}.rim). */
 const RIM = rounded(ROOFS.rim);
 
-/**
- * Gives the normal of each point of the edge of the snow, in the plane of the distance out and the
- * height: it turns from the up side on the roof over the lip to the down side under it.
- */
+/** Each normal turns from the up side on the roof over the lip to the down side under it. */
 const RIM_NORMALS: readonly (readonly [number, number])[] = RIM.map((_point, r) => {
   const [a0, b0] = RIM[Math.max(0, r - 1)]!;
   const [a1, b1] = RIM[Math.min(RIM.length - 1, r + 1)]!;
@@ -302,16 +231,8 @@ const RIM_NORMALS: readonly (readonly [number, number])[] = RIM.map((_point, r) 
 });
 
 /**
- * Adds a quad of the snow of a roof with a round normal at each corner, so that the snow edge
- * shows no flat faces. The quad is cut into cells, and the bake reads the light of each corner.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param form The roof.
- * @param corners The corners in a ring, in the coordinates of the roof.
- * @param hints The direction out of the snow at each corner, in the coordinates of the roof.
- * @param color The linear color.
- * @param size The size of a cell, for the bake.
+ * Adds a quad with a round normal at each corner, so that the snow edge shows no flat faces.
+ * `corners` and `hints` are in the coordinates of the roof.
  */
 function roofSoft(
   list: Triangles,
@@ -363,15 +284,7 @@ function roofSoft(
   }
 }
 
-/**
- * Adds a fan of triangles that closes the end of a snow edge, turned to face a direction.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param form The roof.
- * @param ring The corners of the end, in the coordinates of the roof.
- * @param hint A direction out of the end, in the coordinates of the roof.
- */
+/** Closes the end of a snow edge. */
 function roofFan(
   list: Triangles,
   bake: Bake,
@@ -393,18 +306,6 @@ function roofFan(
   }
 }
 
-/**
- * Adds a roof: the two sides under the shader of the tiles and the snow, a round crest of snow on
- * the ridge, thick round edges of snow over the eaves and the verges, the bargeboards with their
- * crossed ends, a string of bulbs, and the icicles.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param form The roof.
- * @param look The look of the parts.
- * @param bulbs The bulbs of the scene.
- * @param random The random source.
- */
 export function addRoof(
   list: Triangles,
   bake: Bake,
@@ -460,7 +361,6 @@ export function addRoof(
   }
   list.surface = SURFACES.plain;
 
-  // The crest of snow over the ridge: a round bolster that fills the angle of the two sides.
   const { height, half } = ROOFS.crest;
   const xr = form.ridgeX;
   const offsets = [-1, -0.62, -0.28, 0, 0.28, 0.62, 1].map((t) => t * half * k);
@@ -502,7 +402,7 @@ export function addRoof(
     );
   }
 
-  // The thick round edges of snow over the two verges, from eave to eave over the ridge.
+  // The snow edges over the two verges.
   const normals = cornerNormals(profile);
   const rim = RIM;
   for (const e of [0, 1]) {
@@ -538,7 +438,6 @@ export function addRoof(
         );
       }
     }
-    // The two ends of the edge, at the eaves.
     for (const [i, j] of [
       [0, 1],
       [profile.length - 1, profile.length - 2],
@@ -555,7 +454,7 @@ export function addRoof(
     }
   }
 
-  // The thick round edges of snow over the two eaves, along the ridge past the verges.
+  // The snow edges over the two eaves.
   for (const [i, j] of [
     [0, 1],
     [profile.length - 1, profile.length - 2],
@@ -602,7 +501,6 @@ export function addRoof(
         [0, 0, out],
       );
     }
-    // The icicles under the edge.
     if (look.icicles) {
       const [a, b] = rim[rim.length - 2]!;
       for (let s = from + 0.12; s < to - 0.1; s += 0.14 + 0.16 * random()) {
@@ -618,8 +516,6 @@ export function addRoof(
     }
   }
 
-  // The bargeboards under the verges, with an edge of small carved teeth, and crossed boards over
-  // the first end of the ridge.
   if (look.barge) {
     const barge = look.barge;
     const [top, foot] = ROOFS.barge;
@@ -699,7 +595,6 @@ export function addRoof(
     }
   }
 
-  // A string of warm bulbs under the first verge.
   if (look.bulbs) {
     const s = ends[0] + sign(0) * 0.04 * k;
     const foot = ROOFS.barge[1] - 0.06;
@@ -722,16 +617,6 @@ export function addRoof(
   }
 }
 
-/**
- * Adds a triangle of a roof in its own coordinates, turned to face a direction.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param form The roof.
- * @param corners The three corners, in the coordinates of the roof.
- * @param hint A direction out of the outer side, in the coordinates of the roof.
- * @param color The linear color.
- */
 function roofFanColor(
   list: Triangles,
   bake: Bake,
@@ -751,51 +636,30 @@ function roofFanColor(
   list.smooth(bake, a, turned ? c : b, turned ? b : c, color);
 }
 
-/** The chimney of a cottage. */
 export interface ChimneyPlan {
   /** A stack through the roof near the ridge, or a stack of stone at the outside of a gable wall. */
   readonly kind: 'ridge' | 'end';
-  /** The middle of the stack across the ridge. */
   readonly x: number;
-  /** The middle of the stack along the ridge. */
   readonly s: number;
   /** The height of the top of the stack over the ridge. */
   readonly height: number;
-  /** The lean of each upper part of the stack, across the ridge and along it, so that it is crooked. */
+  /** The lean of each upper part of the stack, across the ridge and along it. */
   readonly lean: readonly [number, number];
-  /** The color of the stones or of the bricks. */
   readonly color: Rgb;
   /** True for a stack of bricks, and false for a stack of stones. */
   readonly brick: boolean;
-  /** True for a clay pot on the cap. */
   readonly pot: boolean;
 }
 
 /** A section of a stack: its middle, its two half widths, and its height. */
 interface Section {
-  /** The middle across the ridge. */
   readonly x: number;
-  /** The middle along the ridge. */
   readonly s: number;
-  /** The half width across the ridge. */
   readonly hx: number;
-  /** The half width along the ridge. */
   readonly hs: number;
-  /** The height. */
   readonly v: number;
 }
 
-/**
- * Adds a part of a stack between two sections: four sides and a top, so that a part can taper and
- * lean.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param form The roof.
- * @param a The lower section.
- * @param b The upper section.
- * @param color The linear color.
- */
 function stackPart(
   list: Triangles,
   bake: Bake,
@@ -824,17 +688,7 @@ function stackPart(
   roofQuad(list, bake, form, [high[0]!, high[1]!, high[2]!, high[3]!], [0, 1, 0], color, 0.55);
 }
 
-/**
- * Adds a chimney: a crooked stack of stones or bricks in two or three parts, each a little
- * narrower and leaning its own way, with a cap, a mound of snow, and a clay pot on some. A stack
- * at the end of the house stands on a wide base beside the gable wall, with a sloped shoulder.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param form The roof.
- * @param chimney The plan of the chimney.
- * @returns The top of the chimney, for its smoke.
- */
+/** Returns the top of the chimney, for its smoke. */
 export function addChimney(
   list: Triangles,
   bake: Bake,
@@ -867,7 +721,6 @@ export function addChimney(
       { x, s, hx: 0.3, hs: 0.27, v: Math.max(...corners) + 0.2 },
     );
   }
-  // The upper parts: each narrower, and leaning its own way.
   let previous = parts[parts.length - 1]!;
   const start = previous.v;
   const shares = top - start > 1.3 ? [0.5, 1] : [1];
@@ -888,7 +741,6 @@ export function addChimney(
     }
   });
   const head = parts[parts.length - 1]!;
-  // The cap, a wider slab of stone, under a round mound of snow.
   const cap = mix(color, [0.5, 0.5, 0.5], 0.3);
   stackPart(
     list,

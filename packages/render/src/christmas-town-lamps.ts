@@ -7,63 +7,39 @@ import { glslFloat } from './christmas-town-snow.ts';
 
 /**
  * The lamp layer of the Christmas town (design 4.5, venues). The bake puts the pools of the lamps
- * into the vertex colors, and a pool has no direction. The shaders of the ground and of the snow
- * read a short list of the strongest lights, so that the relief of the snow takes its light from
- * the lamps, the wet stones show the lamps as soft streaks, and the snow shows a pale sheen of
- * the sky at a flat view angle. The values are in meters, unless a comment says more.
+ * into the vertex colors, and a pool has no direction, so the shaders read a short list of the
+ * strongest lights for the relief of the snow and the streaks on the damp stones.
  */
 export const LAMP_LOOK = {
-  /**
-   * The light of the lamps in the sum of the light at a point, below which the relief still takes
-   * its light from the moon and the stage. The share of the lamps is the sum divided by the sum
-   * plus this value.
-   */
+  /** The light of the lamps at a point below which the relief still takes its light from the moon and the stage. */
   share: 0.06,
-  /**
-   * The factor of the streaks of the lamps on damp stones. The streaks have no extra light of
-   * their own: the light of each lamp, with its falloff, times this factor.
-   */
+  /** The factor of the streaks of the lamps on damp stones. */
   gloss: 0.7,
-  /**
-   * The power of the lobe of a streak. A low power gives a wide, soft streak, so that the
-   * cobbles do not sparkle.
-   */
+  /** A low power gives a wide, soft streak, so that the cobbles do not sparkle. */
   power: 14,
   /** The tilt of the normal of the stones and of the snow, as a factor of the slope of the height. */
   tilt: 1,
-  /**
-   * The sheen of the sky on snow at a flat view angle, as a linear color. It is the cold blue
-   * of the sky near the horizon, and its factor is the share of the snow.
-   */
+  /** In linear values. */
   sheen: [0.055, 0.088, 0.15],
 } as const satisfies { share: number; gloss: number; power: number; tilt: number; sheen: Rgb };
 
-/** The uniforms of the lamp layer. The shaders of the town share them. */
 interface LampUniforms {
   /** The place and the reach of each lamp: x, y, z, reach. */
   readonly uLamps: { value: Vector4[] };
-  /** The linear color of the light of each lamp. */
+  /** In linear values. */
   readonly uLampColor: { value: Vector3[] };
   /** 1 when the shaders use the lamps, and 0 on the low tier. */
   readonly uLampOn: { value: number };
-  /** The linear color of the sheen of the sky on snow. */
+  /** In linear values. */
   readonly uSheen: { value: Vector3 };
 }
 
-/** The lamp layer of one town: its uniforms, and the number of its lights. */
 interface LampLayer {
-  /** The uniforms, which the shaders of the town share. */
   readonly uniforms: LampUniforms;
   /** The number of lights, which is the define `LAMPS` of the shaders. */
   readonly count: number;
 }
 
-/**
- * Makes the lamp layer from the strongest lights of the bake.
- *
- * @param lights The lights.
- * @returns The lamp layer.
- */
 export function lampUniforms(lights: readonly BakeLight[]): LampLayer {
   return {
     uniforms: {
@@ -76,10 +52,6 @@ export function lampUniforms(lights: readonly BakeLight[]): LampLayer {
   };
 }
 
-/**
- * The GLSL of the sheen of the sky on snow. A shader of snow that has no lamp layer, such as the
- * buildings, includes this part alone.
- */
 const SHEEN_GLSL = /* glsl */ `
 uniform vec3 uSheen;
 
@@ -92,9 +64,9 @@ float skySheen(vec3 normal, vec3 view) {
 `;
 
 /**
- * The GLSL of the lamp layer, with the sheen. The define `LAMPS` gives the number of lights. The
- * falloff of a light is the falloff of the bake (`lightAt()` of `christmas-town-mesh.ts`), so
- * that the layer and the baked pools agree on the reach of each lamp.
+ * The define `LAMPS` gives the number of lights. The falloff of a light is the falloff of the
+ * bake (`lightAt()` of `christmas-town-mesh.ts`), so that the layer and the baked pools agree on
+ * the reach of each lamp.
  */
 export const LAMP_GLSL = /* glsl */ `
 ${SHEEN_GLSL}

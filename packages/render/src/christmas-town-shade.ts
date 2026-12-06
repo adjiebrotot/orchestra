@@ -3,26 +3,22 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /**
- * The contact shade of the Christmas town (design 4.5, venues): a soft dark shade on the ground
- * under each part that stands on it, such as a cottage, a lamp post, or a snowman. The ground has
- * no shadow map, so with no shade the parts seem to float.
+ * The contact shade of the Christmas town (design 4.5, venues). The ground has no shadow map, so
+ * with no shade the parts seem to float.
  */
 
-/** The values of the contact shade. */
 export const SHADE = {
   /** The height of a shade above the ground, in meters, so that the two do not fight for depth. */
   lift: 0.012,
-  /** The linear color of the shade: the dark violet of the snow in shade. */
+  /** In linear values. */
   color: [0.01, 0.008, 0.022],
 } as const;
 
-/** The shade of one part on the ground: around a box, or around a point for a round part. */
 export interface Shade {
-  /** The middle of the part on the ground. */
   readonly at: Vec3;
-  /** The half width and the half depth of the box of the part, or zeros for a round shade. */
+  /** The half width and the half depth of the box, or zeros for a round shade. */
   readonly half: readonly [number, number];
-  /** The turn of the box about the up axis, in radians. */
+  /** The turn about the up axis, in radians. */
   readonly turn: number;
   /** How far the shade reaches past the box, in meters: the radius of a round shade. */
   readonly reach: number;
@@ -30,25 +26,11 @@ export interface Shade {
   readonly strength: number;
 }
 
-/**
- * Gives a round shade under a part.
- *
- * @param at The middle of the part on the ground.
- * @param radius The radius of the shade, in meters.
- * @param strength The strength of the shade at its middle, from 0 to 1.
- * @returns The shade.
- */
+/** `radius` is in meters, and `strength` is from 0 to 1. */
 export function roundShade(at: Vec3, radius: number, strength: number): Shade {
   return { at, half: [0, 0], turn: 0, reach: radius, strength };
 }
 
-/**
- * Makes the geometry of a list of shades: one flat quad for each shade, with the place of each
- * corner in the frame of its box.
- *
- * @param shades The shades.
- * @returns The geometry, with an index.
- */
 export function shadeGeometry(shades: readonly Shade[]): BufferGeometry {
   const positions: number[] = [];
   const places: number[] = [];
@@ -99,7 +81,6 @@ void main() {
 }
 `;
 
-// The shade is full at the box of the part and fades to nothing at its reach, with a soft curve.
 export const SHADE_FRAGMENT = /* glsl */ `
 uniform vec3 uShade;
 varying vec2 vPlace;

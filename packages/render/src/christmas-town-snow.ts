@@ -3,28 +3,21 @@ import { pavingDistance } from './christmas-town-streets.ts';
 import type { FloorPoint, Paving } from './christmas-town-streets.ts';
 
 /**
- * The snow on the ground of the Christmas town (design 4.5, venues): the edge of the snow at the
- * paving, the bank of cleared snow along that edge, and the trodden paths. Each function of the
- * edge and of the bank has a twin in GLSL with the same numbers ({@link SNOW_GLSL}), so that the
- * mesh of the banks and the shader of the ground agree. The values are in meters.
+ * The snow on the ground of the Christmas town (design 4.5, venues). Each function of the edge
+ * and of the bank has a twin in {@link SNOW_GLSL} with the same numbers, so that the mesh of the
+ * banks and the shader of the ground agree. The values are in meters.
  */
 
-/** The sizes of the snow on the ground. */
 export const SNOW = {
-  /**
-   * The wander of the edge of the snow, as the edge of a street that people cleared with shovels:
-   * two layers of noise, each with its cells in each meter and its reach.
-   */
+  /** The wander of the edge of the snow: two layers of noise, each with its cells in each meter and its reach. */
   wander: [
     [0.2, 1.0],
     [0.6, 0.3],
   ],
   /**
-   * The bank of cleared snow along the edge: its least and its largest height, the cells in each
-   * meter of the noise that sets the height, the values of the noise between which the height
-   * grows, the distances past the edge between which the bank rises, and the distances between
-   * which it falls. Thus a bank is high in some places and almost flat in others, as the heaps
-   * that people make with shovels.
+   * The least and the largest height, the cells in each meter of the noise, the values of the
+   * noise between which the height grows, and the distances past the edge between which the bank
+   * rises and falls.
    */
   bank: {
     height: [0.03, 0.3],
@@ -34,9 +27,9 @@ export const SNOW = {
     fall: [0.7, 2.1],
   },
   /**
-   * The mesh of the banks: the side of a cell of its grid, the least height of a bank that gets
-   * a cell, how far the corners with no height lie below the ground, and the distance from the
-   * hills over which the banks rise to their full height.
+   * The side of a cell of the grid, the least height of a bank that gets a cell, how far the
+   * corners with no height lie below the ground, and the distance from the hills over which the
+   * banks rise to their full height.
    */
   mesh: { step: 0.3, least: 0.012, sink: 0.03, fade: 1.5 },
   /**
@@ -52,7 +45,6 @@ export const SNOW = {
   texture: { texel: 0.14, margin: 3, far: 2 },
 } as const;
 
-/** A trodden path in the snow: a line of points on the floor, and the half of its width. */
 export interface Trodden {
   /** The points of the middle line. One point gives a round place. */
   readonly points: readonly FloorPoint[];
@@ -60,21 +52,14 @@ export interface Trodden {
   readonly half: number;
 }
 
-/** The snow on the ground of one town. */
 export interface GroundSnow {
-  /** The paving. The snow is whole past its edge. */
   readonly paving: Paving;
-  /** The trodden paths. */
   readonly paths: readonly Trodden[];
 }
 
 /**
- * Gives a fixed number from 0 to 1 for a cell of a grid. Each step is exact in 32-bit floats, so
- * that `snowHash()` of {@link SNOW_GLSL} gives the same number on each GPU.
- *
- * @param i The first index of the cell.
- * @param j The second index of the cell.
- * @returns The number.
+ * Gives a fixed number from 0 to 1 for a cell. Each step is exact in 32-bit floats, so that
+ * `snowHash()` of {@link SNOW_GLSL} gives the same number on each GPU.
  */
 function snowHash(i: number, j: number): number {
   const x = ((i % 289) + 289) % 289;
@@ -83,13 +68,7 @@ function snowHash(i: number, j: number): number {
   return (((a * 34 + 1) * a) % 289) / 289;
 }
 
-/**
- * Gives a smooth noise from 0 to 1 at a place, as `snowNoise()` of {@link SNOW_GLSL} does.
- *
- * @param x The first coordinate, in cells.
- * @param z The second coordinate, in cells.
- * @returns The noise.
- */
+/** Gives a smooth noise from 0 to 1 in cells, as `snowNoise()` of {@link SNOW_GLSL} does. */
 function snowNoise(x: number, z: number): number {
   const i = Math.floor(x);
   const j = Math.floor(z);
@@ -102,15 +81,7 @@ function snowNoise(x: number, z: number): number {
   return a + (b - a) * v;
 }
 
-/**
- * Gives the distance of a place from the edge of the snow: the edge of the paving with its
- * wander ({@link SNOW}.wander).
- *
- * @param paving The paving.
- * @param x The x of the place.
- * @param z The z of the place.
- * @returns The distance, in meters: below 0 on the cleared paving.
- */
+/** Gives the distance from the edge of the snow, below 0 on the cleared paving. */
 function snowEdge(paving: Paving, x: number, z: number): number {
   const [wide, fine] = SNOW.wander;
   return (
@@ -120,14 +91,7 @@ function snowEdge(paving: Paving, x: number, z: number): number {
   );
 }
 
-/**
- * Gives the distance of a place from the side of the nearest trodden path.
- *
- * @param paths The paths.
- * @param x The x of the place.
- * @param z The z of the place.
- * @returns The distance, in meters: below 0 on a path, and infinite with no path.
- */
+/** Gives the distance from the side of the nearest trodden path: below 0 on a path, and infinite with no path. */
 function troddenDistance(paths: readonly Trodden[], x: number, z: number): number {
   let distance = Infinity;
   for (const path of paths) {
@@ -146,15 +110,7 @@ function troddenDistance(paths: readonly Trodden[], x: number, z: number): numbe
   return distance;
 }
 
-/**
- * Gives the height of the bank of cleared snow at a place, above the ground. A trodden path
- * cuts the bank.
- *
- * @param snow The snow.
- * @param x The x of the place.
- * @param z The z of the place.
- * @returns The height, in meters.
- */
+/** Gives the height of the bank of cleared snow above the ground. A trodden path cuts the bank. */
 export function bankHeight(snow: GroundSnow, x: number, z: number): number {
   const { height, lumps, grow, rise, fall } = SNOW.bank;
   const d = snowEdge(snow.paving, x, z);
@@ -169,13 +125,8 @@ export function bankHeight(snow: GroundSnow, x: number, z: number): number {
 }
 
 /**
- * Plans a trodden path from a place in the snow to the paving: a walk down the slope of the
- * distance from the edge of the snow, with a sway, as a person goes the short way to the street.
- *
- * @param paving The paving.
- * @param from The start of the path, such as the place in front of a door.
- * @param seed The seed of the sway.
- * @returns The points of the path, or one point for a start on the paving.
+ * Plans a trodden path from a place in the snow down the slope of the edge to the paving, or
+ * returns one point for a start on the paving.
  */
 export function walkToPaving(paving: Paving, from: FloorPoint, seed: number): FloorPoint[] {
   const { step, sway } = SNOW.path;
@@ -193,12 +144,6 @@ export function walkToPaving(paving: Paving, from: FloorPoint, seed: number): Fl
   return points;
 }
 
-/**
- * Writes a number as a GLSL float.
- *
- * @param value The number.
- * @returns The text, with a decimal point.
- */
 export function glslFloat(value: number): string {
   return value.toFixed(4);
 }

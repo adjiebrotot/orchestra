@@ -5,8 +5,7 @@ import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town
 
 /**
  * The facades of the Christmas town (design 4.5, venues): the frame of a facade, and the parts of
- * an old facade, such as windows with small panes, round windows, round-topped plank doors, iron
- * wall lanterns, flower boxes, wreaths, and corner stones. The values are in meters.
+ * an old facade. The values are in meters.
  */
 export const FACADE = {
   /** The size of a cell of a wall, so that the bake shows the pool of light of each window. */
@@ -14,7 +13,6 @@ export const FACADE = {
   /** The share of the lit windows with an advent candle arch, and with a paper star. */
   candleShare: 0.26,
   starShare: 0.16,
-  /** The width of a stone or painted surround of a window, and how far it stands out. */
   surround: { width: 0.13, depth: 0.1 },
   /** A wall lantern: the height of its middle, and its distance from the wall. */
   lantern: { height: 2.35, out: 0.44 },
@@ -26,7 +24,7 @@ export const FACADE = {
   pool: { sill: 1.6, height: 0.5, out: 1.5, reach: 1.5, light: 0.42 },
 } as const;
 
-/** The colors of the parts of a facade, in linear values. A light value above 1 goes into the bloom. */
+/** In linear values. A light value above 1 goes into the bloom. */
 export const FACADE_COLORS = {
   snow: [0.7, 0.72, 0.82],
   icicle: [0.55, 0.65, 0.85],
@@ -44,11 +42,8 @@ export const FACADE_COLORS = {
  * its right, and the unit direction out of it toward the square.
  */
 export interface Facade {
-  /** The foot of the left end. */
   readonly origin: Vec3;
-  /** The unit direction to the right. */
   readonly along: Vec3;
-  /** The unit direction out of the facade. */
   readonly out: Vec3;
 }
 
@@ -56,25 +51,16 @@ export interface Facade {
 export type Box = readonly [number, number, number, number];
 
 /**
- * Makes the frame of a facade from its foot and its out direction: the right direction is
- * up × out, so that a face of the facade that goes counterclockwise faces the square.
- *
- * @param origin The foot of the left end of the facade.
- * @param out The unit direction out of the facade, on the floor.
- * @returns The frame.
+ * The right direction is up × out, so that a face of the facade that goes counterclockwise faces
+ * the square. `out` is the unit direction out of the facade, on the floor.
  */
 export function facadeOf(origin: Vec3, out: Vec3): Facade {
   return { origin, along: [out[2], 0, -out[0]], out };
 }
 
 /**
- * Gives a point in the frame of a facade.
- *
- * @param f The frame.
- * @param u The distance to the right along the facade.
- * @param v The height above the foot.
- * @param d The distance out of the facade toward the square: below 0 is inside the house.
- * @returns The point.
+ * `u` goes to the right along the facade, `v` goes up from the foot, and `d` goes out of the
+ * facade toward the square (below 0 is inside the house).
  */
 export function onFacade(f: Facade, u: number, v: number, d: number): Vec3 {
   return [
@@ -84,17 +70,7 @@ export function onFacade(f: Facade, u: number, v: number, d: number): Vec3 {
   ];
 }
 
-/**
- * Adds a quad with the light of each corner, from four corners in counterclockwise order.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param p The first corner.
- * @param q The second corner.
- * @param r The third corner.
- * @param s The fourth corner.
- * @param color The linear color.
- */
+/** Adds a quad with the light of each corner, from four corners in counterclockwise order. */
 export function quad(
   list: Triangles,
   bake: Bake,
@@ -109,15 +85,8 @@ export function quad(
 }
 
 /**
- * Adds a quad cut into cells, so that the bake shows the pools of light on it. The corners go
- * counterclockwise from the outside, and the cells follow the edges from `p` to `q` and from `p`
- * to `s`.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param corners The four corners.
- * @param color The linear color.
- * @param size The size of a cell, in meters.
+ * Adds a quad cut into cells of `size` meters, so that the bake shows the pools of light on it.
+ * The corners go counterclockwise from the outside.
  */
 export function grid(
   list: Triangles,
@@ -159,18 +128,7 @@ export function grid(
   }
 }
 
-/**
- * Adds a rectangle of a facade plane at the distance `d`, cut into cells, with the light of each
- * corner. It faces out of the facade, or into it with `back`.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame.
- * @param box The rectangle.
- * @param d The distance out of the facade.
- * @param color The linear color.
- * @param back True for a face that looks into the facade.
- */
+/** Adds a rectangle of a facade plane at the distance `d`. `back` faces into the facade. */
 export function panel(
   list: Triangles,
   bake: Bake,
@@ -208,16 +166,7 @@ export function panel(
   }
 }
 
-/**
- * Adds a block that stands out of a facade: its front, its top, its bottom, and its two ends.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame.
- * @param box The rectangle of its front.
- * @param depth The distance of its back and of its front out of the facade.
- * @param color The linear color.
- */
+/** `depth` is the distance of the back and of the front out of the facade. */
 export function block(
   list: Triangles,
   bake: Bake,
@@ -236,18 +185,7 @@ export function block(
   grid(list, bake, [p(u1, v0, d1), p(u1, v0, d0), p(u1, v1, d0), p(u1, v1, d1)], color);
 }
 
-/**
- * Adds a block of snow on a ledge: a block a little narrower than the ledge, with a round top.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame.
- * @param u0 The left end of the ledge.
- * @param u1 The right end of the ledge.
- * @param v The height of the top of the ledge.
- * @param depth The back and the front of the ledge.
- * @param height The height of the snow.
- */
+/** `u0` and `u1` are the ends of the ledge, `v` is its top, and `depth` is its back and front. */
 export function snowLedge(
   list: Triangles,
   bake: Bake,
@@ -265,7 +203,6 @@ export function snowLedge(
   const p = (u: number, h: number, d: number): Vec3 => onFacade(f, u, v + h, d);
   const a = u0 + inset;
   const b = u1 - inset;
-  // The front face, the round top in two strips, and the two ends.
   grid(
     list,
     bake,
@@ -312,16 +249,8 @@ export function snowLedge(
 export type Band = readonly [number, number, number, number];
 
 /**
- * Adds a face of a facade plane inside an outline that is the same on the two sides of a middle,
- * such as a gable: each band of the outline is cut into rows and cells.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame.
- * @param middle The middle of the outline along the facade.
- * @param bands The bands, from the bottom to the top.
- * @param d The distance out of the facade.
- * @param color The linear color.
+ * Adds a face that is the same on the two sides of `middle` at the distance `d`, with `bands` from
+ * the bottom to the top.
  */
 export function outlinePanel(
   list: Triangles,
@@ -357,13 +286,7 @@ export function outlinePanel(
 /** A point of a facade plane: the distance along the facade, and the height. */
 export type FacadePoint = readonly [number, number];
 
-/**
- * Gives the left and the right end of a convex outline at a height.
- *
- * @param points The corners of the outline.
- * @param v The height.
- * @returns The two ends along the facade.
- */
+/** Gives the left and the right end of a convex outline at the height `v`. */
 function spanAt(points: readonly FacadePoint[], v: number): [number, number] {
   let left = Infinity;
   let right = -Infinity;
@@ -391,18 +314,7 @@ function spanAt(points: readonly FacadePoint[], v: number): [number, number] {
   return [nearest[0], nearest[0]];
 }
 
-/**
- * Adds a face of a facade plane inside a convex outline, such as a wall with its gable under a
- * roof of two pitches. The outline is cut into bands at the heights of its corners, and each band
- * into rows and cells, so that the bake shows the pools of light on it.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame.
- * @param points The corners of the outline, in order around it.
- * @param d The distance out of the facade.
- * @param color The linear color.
- */
+/** Adds a face inside a convex outline whose `points` go in order around it, at the distance `d`. */
 export function polygonPanel(
   list: Triangles,
   bake: Bake,
@@ -446,19 +358,6 @@ export function polygonPanel(
   }
 }
 
-/**
- * Adds a thin flat bar in a facade plane from one point to another, such as a brace of a timber
- * frame or a glazing bar.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame.
- * @param from The start: along the facade, and up.
- * @param to The end: along the facade, and up.
- * @param width The width of the bar, across it.
- * @param d The distance out of the facade.
- * @param color The linear color.
- */
 export function bar(
   list: Triangles,
   bake: Bake,
@@ -489,44 +388,27 @@ export function bar(
   );
 }
 
-/** One window of a facade. */
 export interface WindowPlan {
   /** The middle of the window along the facade. */
   readonly u: number;
   /** The height of its sill. */
   readonly v: number;
-  /** The width of the opening. */
   readonly width: number;
-  /** The height of the opening. */
   readonly height: number;
   /** The strength of its light: 0 for a dark window. */
   readonly light: number;
-  /** The decoration of a lit window: an advent candle arch, a paper star, or none. */
   readonly decor: 'none' | 'candles' | 'star';
 }
 
-/** The look of the windows of one house. */
 export interface WindowStyle {
-  /** The paint of the sashes and of the glazing bars. */
   readonly frame: Rgb;
-  /** The color of the stone or painted surround, or null for a window with no surround. */
   readonly surround: Rgb | null;
-  /** The kind of surface of the surround. */
   readonly surroundSurface: Surface;
-  /** The top of a window with a surround: a plain lintel, a key stone, a cornice, or a pediment. */
+  /** The top of a window with a surround. */
   readonly hood: 'lintel' | 'key' | 'cornice' | 'pediment';
-  /** The paint of the shutters, or null for a window with no shutters. */
   readonly shutters: Rgb | null;
 }
 
-/**
- * Gives the lights that a window adds to the bake: the glow of its room on the wall and on the
- * snow in front of it.
- *
- * @param f The frame of the facade.
- * @param w The window.
- * @returns The lights.
- */
 export function windowLights(f: Facade, w: WindowPlan): BakeLight[] {
   if (w.light <= 0) {
     return [];
@@ -539,7 +421,6 @@ export function windowLights(f: Facade, w: WindowPlan): BakeLight[] {
       reach: 1.3,
     },
   ];
-  // A window near the ground also puts a pool of its light on the snow in front of it.
   if (w.v < FACADE.pool.sill) {
     const p = FACADE.pool.light * w.light;
     lights.push({
@@ -551,19 +432,6 @@ export function windowLights(f: Facade, w: WindowPlan): BakeLight[] {
   return lights;
 }
 
-/**
- * Adds one old window: a deep stone or painted surround with a hood, a sill under snow, two sashes
- * with small panes, the warm light of the room with its curtains or a dark pane, painted
- * shutters, and an advent candle arch or a paper star.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param w The window.
- * @param style The look of the windows of the house.
- * @param bulbs The bulbs of the scene.
- * @param random The random source.
- */
 export function addWindow(
   list: Triangles,
   bake: Bake,
@@ -581,7 +449,6 @@ export function addWindow(
   const sd = FACADE.surround.depth;
   list.surface = SURFACES.plain;
 
-  // The surround, its hood, and the sill under snow.
   let sillOut = 0.13;
   let ledgeTop = top;
   if (style.surround) {
@@ -613,7 +480,6 @@ export function addWindow(
         const right = onFacade(f, b - 0.03, ledgeTop, front);
         const apex = onFacade(f, u, ledgeTop + peak, front);
         list.smooth(bake, left, right, apex, stone);
-        // The two slopes of the pediment, under a thin coat of snow.
         const backLeft = onFacade(f, a + 0.03, ledgeTop, 0);
         const backRight = onFacade(f, b - 0.03, ledgeTop, 0);
         const backApex = onFacade(f, u, ledgeTop + peak, 0);
@@ -640,7 +506,6 @@ export function addWindow(
     0.055,
   );
 
-  // The glass: the light of the room, warmer and brighter low, with its curtains, or a dark pane.
   const fw = 0.055;
   const gl = l + fw;
   const gr = r - fw;
@@ -677,7 +542,6 @@ export function addWindow(
       list.add(onFacade(f, a, gb, d), onFacade(f, b, gb, d), onFacade(f, b, gt, d), curtain);
       list.add(onFacade(f, a, gb, d), onFacade(f, b, gt, d), onFacade(f, a, gt, d), curtain);
     }
-    // A valance across the top of the window.
     const valance = gt - (gt - gb) * 0.12;
     list.add(
       onFacade(f, gl, valance, d + 0.002),
@@ -723,8 +587,6 @@ export function addWindow(
     );
   }
 
-  // The frame of the two sashes, the bar between them, and the glazing bars: three rows of panes,
-  // and two columns in each sash of a wide window.
   const frame = style.frame;
   block(list, bake, f, [l, v, gl, top], [0, 0.045], frame);
   block(list, bake, f, [gr, v, r, top], [0, 0.045], frame);
@@ -742,7 +604,6 @@ export function addWindow(
     }
   }
 
-  // The shutters: two leaves of planks, open against the wall, each with two dark rails.
   if (style.shutters) {
     const leaf = width / 2 + 0.03;
     const edge = style.surround ? sw : 0.02;
@@ -774,18 +635,6 @@ export function addWindow(
   }
 }
 
-/**
- * Adds a lit paper star, as the advent stars that hang in Nordic windows: a five-point star with
- * a warm glow.
- *
- * @param list The triangles.
- * @param f The frame of the facade.
- * @param at The middle: along the facade, and up.
- * @param size The outer radius.
- * @param d The distance out of the facade.
- * @param bulbs The bulbs of the scene.
- * @param random The random source.
- */
 function addPaperStar(
   list: Triangles,
   f: Facade,
@@ -819,42 +668,14 @@ function addPaperStar(
   });
 }
 
-/**
- * Gives the place of a wall lantern: its middle, in front of the wall.
- *
- * @param f The frame of the facade.
- * @param u The place of the lantern along the facade.
- * @param v The height of the middle of the lantern.
- * @returns The middle of its glass.
- */
 function lanternPoint(f: Facade, u: number, v: number): Vec3 {
   return onFacade(f, u, v, FACADE.lantern.out);
 }
 
-/**
- * Gives the light that a wall lantern adds to the bake.
- *
- * @param f The frame of the facade.
- * @param u The place of the lantern along the facade.
- * @param v The height of the middle of the lantern.
- * @returns The light.
- */
 export function lanternLight(f: Facade, u: number, v: number = FACADE.lantern.height): BakeLight {
   return { at: lanternPoint(f, u, v), color: [0.55, 0.3, 0.1], reach: 2.3 };
 }
 
-/**
- * Adds an iron wall lantern: a plate on the wall, an arm with a brace, and a lantern that hangs
- * from the arm, with lit glass, iron posts, a roof under snow, and a glow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param u The place of the lantern along the facade.
- * @param bulbs The bulbs of the scene.
- * @param random The random source.
- * @param v The height of the middle of the lantern.
- */
 export function addWallLantern(
   list: Triangles,
   bake: Bake,
@@ -870,12 +691,9 @@ export function addWallLantern(
   const arm = v + 0.36;
   block(list, bake, f, [u - 0.06, v - 0.02, u + 0.06, arm + 0.12], [0, 0.025], iron);
   block(list, bake, f, [u - 0.018, arm, u + 0.018, arm + 0.04], [0, out + 0.04], iron);
-  // The brace: a thin bar from the wall up to the arm, seen from the sides.
   const brace = (k: number): Vec3 => onFacade(f, u, v + 0.05 + (arm - v - 0.05) * k, out * 0.8 * k);
   const lift = (p: Vec3, h: number): Vec3 => [p[0], p[1] + h, p[2]];
   quad(list, bake, brace(0), brace(1), lift(brace(1), 0.035), lift(brace(0), 0.035), iron);
-  // The lantern: four lit panes, iron posts at the corners, a pyramid roof under snow, a foot,
-  // and a ball on its top.
   const s = 0.1;
   const low = v - 0.13;
   const high = v + 0.13;
@@ -889,7 +707,6 @@ export function addWallLantern(
   for (let k = 0; k < 4; k++) {
     list.add(corner(k, r, low), corner(k + 1, r, low), corner(k + 1, r, high), glass);
     list.add(corner(k, r, low), corner(k + 1, r, high), corner(k, r, high), glass);
-    // A post at the corner.
     const p0 = corner(k, r + 0.012, low);
     const p1 = corner(k, r + 0.012, high + 0.02);
     const tangent: Vec3 = [-(p0[2] - center[2]), 0, p0[0] - center[0]];
@@ -933,7 +750,6 @@ export function addWallLantern(
     list.lit(bake, corner(k, r, low), footTip, corner(k + 1, r, low), iron);
   }
   addBall(list, bake, [roofTop[0], roofTop[1] + 0.025, roofTop[2]], 0.03, iron, 0.3, 0);
-  // The rod from the arm to the roof of the lantern.
   const rod0: Vec3 = [center[0], arm + f.origin[1], center[2]];
   list.lit(
     bake,
@@ -950,18 +766,6 @@ export function addWallLantern(
   });
 }
 
-/**
- * Adds the corner stones of a facade: blocks at its two ends, long and short in turn.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param width The width of the facade.
- * @param from The height of the lowest stone.
- * @param to The height of the top of the highest stone.
- * @param stone The color of the stones.
- * @param random The random source.
- */
 export function addQuoins(
   list: Triangles,
   bake: Bake,
@@ -985,16 +789,6 @@ export function addQuoins(
   }
 }
 
-/**
- * Adds a string course: a narrow ledge across a facade between two floors, under a line of snow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param width The width of the facade.
- * @param v The height of the top of the ledge.
- * @param color The color of the ledge.
- */
 export function addStringCourse(
   list: Triangles,
   bake: Bake,
@@ -1008,17 +802,6 @@ export function addStringCourse(
   snowLedge(list, bake, f, 0, width, v, [0, 0.09], 0.04);
 }
 
-/**
- * Adds icicles under an edge in front of a facade.
- *
- * @param list The triangles.
- * @param f The frame of the facade.
- * @param from The left end of the edge.
- * @param to The right end of the edge.
- * @param v The height of the edge.
- * @param d The distance of the edge out of the facade.
- * @param random The random source.
- */
 export function addIcicles(
   list: Triangles,
   f: Facade,
@@ -1040,16 +823,6 @@ export function addIcicles(
   }
 }
 
-/**
- * Adds a wreath of fir with a red bow: a ring of small green balls.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param at The middle of the ring: along the facade, and up.
- * @param radius The radius of the ring.
- * @param d The distance out of the facade.
- */
 export function addWreath(
   list: Triangles,
   bake: Bake,
@@ -1083,28 +856,18 @@ export function addWreath(
   );
 }
 
-/** The round-topped plank door of a cottage. */
 export interface ArchedDoor {
   /** The middle of the door along the facade. */
   readonly u: number;
-  /** The width of the opening, which is also the span of its round top. */
   readonly width: number;
   /** The height of the spring of the round top. */
   readonly spring: number;
-  /** The paint of the planks. */
   readonly paint: Rgb;
-  /** The frame of the opening: an arch of stones, or a frame of wood in the color of the trim. */
   readonly frame: 'stone' | 'wood';
   /** True for a door with a small round lit pane, and false for a door with a wreath. */
   readonly pane: boolean;
 }
 
-/**
- * Gives the outline of the opening of a round-topped door.
- *
- * @param door The door.
- * @returns The corners, counterclockwise from the lower left.
- */
 function archOutline(door: ArchedDoor): FacadePoint[] {
   const half = door.width / 2;
   const points: FacadePoint[] = [
@@ -1119,30 +882,12 @@ function archOutline(door: ArchedDoor): FacadePoint[] {
   return points;
 }
 
-/**
- * Gives the light that a round-topped door adds to the bake: the glow of its pane.
- *
- * @param f The frame of the facade.
- * @param door The door.
- * @returns The lights.
- */
 export function archedDoorLights(f: Facade, door: ArchedDoor): BakeLight[] {
   return door.pane
     ? [{ at: onFacade(f, door.u, door.spring + 0.05, 0.4), color: [0.1, 0.055, 0.02], reach: 0.8 }]
     : [];
 }
 
-/**
- * Adds a round-topped plank door: the planks with iron straps and a ring, a small round lit pane
- * or a wreath, a frame of wood or an arch of stones, and a stone step with snow at its two ends.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param door The door.
- * @param color The color of the frame: the trim, or the stones.
- * @param random The random source.
- */
 export function addArchedDoor(
   list: Triangles,
   bake: Bake,
@@ -1158,7 +903,6 @@ export function addArchedDoor(
   );
   list.surface = SURFACES.plain;
 
-  // The iron straps across the planks, each with a pointed end, and the ring of the latch.
   const iron = FACADE_COLORS.iron;
   const hinge = random() < 0.5 ? -1 : 1;
   for (const v of [0.32, spring - 0.42]) {
@@ -1184,7 +928,6 @@ export function addArchedDoor(
   block(list, bake, f, [latch - 0.035, 0.92, latch + 0.035, 1.06], [0.02, 0.04], iron);
   addBall(list, bake, onFacade(f, latch, 0.95, 0.07), 0.035, iron, 0.4, 0);
 
-  // A small round lit pane with a cross of bars, or a wreath.
   if (door.pane) {
     const middle = onFacade(f, u, spring + 0.05, 0.03);
     const r = 0.13;
@@ -1208,7 +951,6 @@ export function addArchedDoor(
     addWreath(list, bake, f, [u, spring - 0.08], 0.17, 0.1);
   }
 
-  // The frame: an arch of wedge stones on two jambs, or a frame of wood.
   if (door.frame === 'stone') {
     const course = 0.22;
     const step = spring / 4;
@@ -1258,19 +1000,6 @@ export function addArchedDoor(
   snowLedge(list, bake, f, u + half - 0.02, u + half + 0.28, 0.15, [0.02, 0.42], 0.08);
 }
 
-/**
- * Adds a flat ring in a facade plane, or its upper half, such as the frame of a round window.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param at The middle: along the facade, and up.
- * @param inner The inner radius.
- * @param outer The outer radius.
- * @param d The distance out of the facade.
- * @param color The linear color.
- * @param upper True for the upper half only.
- */
 function addRing(
   list: Triangles,
   bake: Bake,
@@ -1294,19 +1023,7 @@ function addRing(
   }
 }
 
-/**
- * Adds a round window: the warm light of the room or a dark pane, a cross of bars, a frame, and a
- * surround.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param at The middle: along the facade, and up.
- * @param radius The radius of the glass.
- * @param light The strength of its light: 0 for a dark window.
- * @param frame The paint of the frame and the bars.
- * @param surround The color of the surround.
- */
+/** `radius` is the radius of the glass, and `light` is 0 for a dark window. */
 export function addRoundWindow(
   list: Triangles,
   bake: Bake,
@@ -1342,23 +1059,10 @@ export function addRoundWindow(
   bar(list, bake, f, [u, v - radius], [u, v + radius], 0.04, 0.03, frame);
   addRing(list, bake, f, [u, v], radius - 0.01, radius + 0.05, 0.04, frame);
   addRing(list, bake, f, [u, v], radius + 0.05, radius + 0.15, 0.07, surround);
-  // The thin snow on the lower edge of the surround.
   snowLedge(list, bake, f, u - radius * 0.55, u + radius * 0.55, v - radius - 0.13, [0, 0.1], 0.05);
 }
 
-/**
- * Adds a flower box under a window: a painted box under a mound of snow, with fir sprigs and red
- * berries.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param u The middle of the window along the facade.
- * @param v The height of the sill.
- * @param width The width of the window.
- * @param paint The paint of the box.
- * @param random The random source.
- */
+/** `u` is the middle of the window, and `v` is the height of the sill. */
 export function addFlowerBox(
   list: Triangles,
   bake: Bake,

@@ -8,11 +8,11 @@ import type { Shade } from './christmas-town-shade.ts';
 
 /**
  * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow,
- * bushes under snow, the garland on the stage, the snow on the rim and at the foot of the stage,
- * and the steps to the stage. The values are in meters.
+ * bushes under snow, the garland on the stage, the snow at the foot of the stage, and the steps
+ * to the stage. The values are in meters.
  */
 
-/** The colors of the props, in linear values. */
+/** In linear values. */
 const PROP_COLORS = {
   wood: [0.2, 0.1, 0.045],
   darkWood: [0.085, 0.04, 0.02],
@@ -21,44 +21,20 @@ const PROP_COLORS = {
   bow: [0.5, 0.02, 0.02],
 } as const satisfies Record<string, Rgb>;
 
-/** The frame of a prop on the ground: its middle, and its turn about the up axis. */
 interface PropFrame {
-  /** The middle of the prop on the ground. */
   readonly at: Vec3;
   /** The turn about the up axis, in radians. At 0, the length of the prop goes along z. */
   readonly turn: number;
 }
 
-/**
- * Gives a point of a prop.
- *
- * @param frame The frame of the prop.
- * @param u The distance across the prop from its middle.
- * @param y The height above the ground.
- * @param d The distance along the prop from its middle.
- * @returns The point.
- */
 function onProp(frame: PropFrame, u: number, y: number, d: number): Vec3 {
   const cos = Math.cos(frame.turn);
   const sin = Math.sin(frame.turn);
   return [frame.at[0] + u * cos - d * sin, frame.at[1] + y, frame.at[2] + u * sin + d * cos];
 }
 
-/** A heap of snow: the number of sides of its dome, and its rings from the top to the ground. */
 const MOUND = { sides: 12, rings: 4 } as const;
 
-/**
- * Adds a block with six faces in the frame of a prop.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param frame The frame of the prop.
- * @param across The least and the largest distance across the prop.
- * @param up The foot and the top of the block.
- * @param along The least and the largest distance along the prop.
- * @param color The linear color of the sides.
- * @param top The linear color of the top, such as snow, or the color of the sides.
- */
 function addBlock(
   list: Triangles,
   bake: Bake,
@@ -85,18 +61,7 @@ function addBlock(
   face(at(u0, y0, d0), at(u1, y0, d0), at(u1, y0, d1), at(u0, y0, d1), color);
 }
 
-/**
- * Adds a heap of snow: a round dome with a soft outline. Each corner takes the light of the round
- * dome, so the heap is soft, with no hard faces.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param at The middle on the ground.
- * @param radius The radius of the heap.
- * @param height The height of the heap.
- * @param seed The seed of its outline.
- * @param snow The linear color of the snow.
- */
+/** `at` is the middle on the ground, and `snow` is in linear values. */
 export function addMound(
   list: Triangles,
   bake: Bake,
@@ -111,7 +76,6 @@ export function addMound(
   const turn = random() * Math.PI * 2;
   const reach = Array.from({ length: sides }, () => 0.92 + 0.16 * random());
   const top: Vec3 = [at[0], at[1] + height, at[2]];
-  // The corners of each ring, from the top down: a quarter circle from the top to the ground.
   const ring = (step: number): Vec3[] => {
     const lean = (step / rings) * (Math.PI / 2);
     return reach.map((share, k): Vec3 => {
@@ -121,7 +85,6 @@ export function addMound(
       return [at[0] + Math.cos(a) * r, at[1] + y, at[2] + Math.sin(a) * r];
     });
   };
-  // The color of a corner: the snow in the light of the round dome at the corner.
   const colorAt = (p: Vec3): Rgb => {
     const dx = (p[0] - at[0]) / radius;
     const dz = (p[2] - at[2]) / radius;
@@ -152,16 +115,7 @@ export function addMound(
   }
 }
 
-/**
- * Adds a small bush under snow: a round dome of leaves, with a cap of snow on its top.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param at The middle of its foot.
- * @param radius The radius of the bush.
- * @param seed The seed of its outline.
- * @param snow The linear color of the snow.
- */
+/** `at` is the middle of the foot, and `snow` is in linear values. */
 export function addBush(
   list: Triangles,
   bake: Bake,
@@ -177,35 +131,21 @@ export function addBush(
   );
 }
 
-/** The garland on the front of the stage: a rope of fir that hangs in swags, with bows and lights. */
 const GARLAND = {
   /** The largest length of one swag. */
   swag: 1.5,
-  /** The sag of the middle of a swag below its pegs. */
   sag: 0.13,
-  /** The radius of the rope of fir. */
   radius: 0.055,
   /** The number of parts of the rope of one swag. */
   parts: 5,
   /** The number of lights of one swag. */
   lights: 3,
-  /** The linear color of a light: the one warm color of the bulbs of the square. */
+  /** In linear values. */
   light: [4.4, 2.7, 1.05],
-  /** The size of a light. */
   lightSize: 0.16,
 } as const;
 
-/**
- * Adds a garland of fir between two points of the skirt of the stage: swags of a rope with three
- * sides, a red bow at each peg, and warm lights along the rope.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param from The first peg.
- * @param to The last peg.
- * @param out The unit direction out of the skirt, on the floor.
- * @param bulbs The list that takes the lights.
- */
+/** `out` is the unit direction out of the skirt on the floor. */
 export function addGarland(
   list: Triangles,
   bake: Bake,
@@ -231,7 +171,6 @@ export function addGarland(
       from[2] + (to[2] - from[2]) * t + out[2] * radius,
     ];
   };
-  // The three corners of the rope around a point: out of the skirt, up, and down.
   const corners = (p: Vec3): [Vec3, Vec3, Vec3] => [
     [p[0] + out[0] * radius, p[1], p[2] + out[2] * radius],
     [p[0], p[1] + radius, p[2]],
@@ -276,29 +215,18 @@ export function addGarland(
   }
 }
 
-/** The snow that lies against the foot of the skirt of the stage. */
 const BANKS = {
   /** The largest distance between two cuts of the bank along the outline. */
   step: 0.6,
-  /** The least and the largest width of the bank, from the outline out. */
   width: [0.3, 0.58],
   /** The lowest and the highest top of the bank at the skirt, below the stage top at y = 0. */
   top: [-0.36, -0.2],
 } as const;
 
 /**
- * Adds the snow at the foot of the stage: a soft slope of snow from the skirt down to the ground
- * of the square, with an uneven top and an uneven foot, as the wind piles it. Each corner takes
- * the light of a round slope, so the bank is soft, as the heaps of snow are. Only the sides of
- * the back have a bank: the cobbles meet the skirt at the front and at the two sides, as in
- * `town-target.webp`.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param outline The corners of the outline of the stage, x and z, counterclockwise from above.
- * @param floor The y of the ground of the square.
- * @param snow The linear color of the snow.
- * @param sides The sides of the outline with a bank, each by the index of its first corner.
+ * Adds the snow banks at the foot of the stage; only the back sides have a bank, as in
+ * `town-target.webp`. `outline` holds the corners (x and z, counterclockwise from above), `snow`
+ * is in linear values, and `sides` holds the index of the first corner of each side with a bank.
  */
 export function addSnowBanks(
   list: Triangles,
@@ -310,7 +238,6 @@ export function addSnowBanks(
 ): void {
   const random = mulberry32(2512);
   const count = outline.length;
-  // The unit direction out of each side of the outline.
   const outs: [number, number][] = [];
   for (let i = 0; i < count; i++) {
     const a = outline[i]!;
@@ -318,8 +245,6 @@ export function addSnowBanks(
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     outs.push([-(b[1] - a[1]) / length, (b[0] - a[0]) / length]);
   }
-  // The cuts of the bank along the outline: at each corner, with the direction between its two
-  // sides, and at even steps along each side.
   const cuts: { at: readonly [number, number]; out: readonly [number, number]; side: number }[] =
     [];
   for (let i = 0; i < count; i++) {
@@ -338,8 +263,6 @@ export function addSnowBanks(
       cuts.push({ at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out, side: i });
     }
   }
-  // Each cut has a point at the skirt, a point on the shoulder, a point on the slope, and a point at
-  // the foot.
   const rings = cuts.map(({ at, out }) => {
     const width = BANKS.width[0] + (BANKS.width[1] - BANKS.width[0]) * random();
     const top = BANKS.top[0] + (BANKS.top[1] - BANKS.top[0]) * random();
@@ -387,10 +310,9 @@ export function addSnowBanks(
 }
 
 /**
- * The profile of a boot print from its middle to its outside: the distance from the middle as a
- * part of the radius, the height above the snow of the tread, and the shade of the snow. The
- * floor of the print is a little above the tread and the lip is higher, so that the print reads as
- * a dent with a raised, lit rim. The outside falls back to the tread, with no line.
+ * Each row of `profile` is the distance from the middle as a part of the radius, the height above
+ * the snow of the tread, and the shade of the snow. The floor is a little above the tread and the
+ * lip is higher, so that the print reads as a dent with a raised, lit rim.
  */
 const PRINT = {
   profile: [
@@ -405,25 +327,11 @@ const PRINT = {
   tilt: 18,
 } as const;
 
-/** A corner of a boot print: its place and its color. */
 interface PrintCorner {
   readonly point: Vec3;
   readonly color: Rgb;
 }
 
-/**
- * Adds a boot print in the snow of a tread: a dent with a soft raised lip, from smooth rings. The
- * normal of each corner follows the slope of the profile, so that the baked light lights the lip
- * and shades the inside.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param frame The frame of the steps.
- * @param at The middle of the print on the tread: the distance across the steps and along them.
- * @param radius The radius of the print across and along the steps.
- * @param top The height of the snow of the tread.
- * @param snow The linear color of the snow.
- */
 function addBootPrint(
   list: Triangles,
   bake: Bake,
@@ -480,20 +388,11 @@ function addBootPrint(
   });
 }
 
-/** The steps to the stage of the market: the number of steps, and the width and the depth of a step. */
 const STEPS = { count: 2, width: 1.05, depth: 0.3 } as const;
 
 /**
- * Adds the wooden steps to the stage: blocks of boards that rise from the ground toward the top
- * of the stage, with snow on the ends of each tread.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param frame The frame of the steps: its middle is on the ground at the edge of the stage, and
- *   the steps go down along the frame.
- * @param rise The height of the top of the stage above the ground.
- * @param snow The linear color of the snow.
- * @returns The shade of the steps on the ground.
+ * `frame` has its middle on the ground at the edge of the stage, with the steps going down along
+ * it. `rise` is the height of the stage top above the ground, and `snow` is in linear values.
  */
 export function addSteps(
   list: Triangles,
@@ -517,8 +416,6 @@ export function addSteps(
       along,
       PROP_COLORS.wood,
     );
-    // A thin layer of snow covers the tread, with a pile at each end. The middle is trodden: a
-    // boot print lies in the snow, and the prints change sides from one tread to the next.
     const middle = (along[0] + along[1]) / 2;
     list.withSurface(SURFACES.snow, () => {
       addBlock(

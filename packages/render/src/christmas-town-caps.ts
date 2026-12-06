@@ -6,27 +6,15 @@ import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
 /**
  * The snow caps of the Christmas town (design 4.5, venues): soft pillows of snow that lie on the
- * flat tops of small parts, such as the lamp heads, the hats of the snowmen, the counters of the
- * stalls, the crates, the barrels, and the fences. Each cap has the kind `SURFACES.snow`, so the
- * shader gives it the snow grain, the sheen, and the glints. The values are in meters.
+ * flat tops of small parts. The values are in meters.
  */
 
-/** The cross-section of a cap: its sides, and its rings from the top to the foot. */
 const CAP = { sides: 14, rings: 3 } as const;
 
 /**
- * Adds a cap of snow: a soft dome over a flat top with a rounded rectangular outline. Each corner
- * takes the light of the round dome, so the cap shows no flat faces.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param at The middle of the flat top that the cap covers.
- * @param half The half of the width and of the depth of the cap.
- * @param height The height of the cap above the top.
- * @param turn The turn about the up axis, in radians.
- * @param seed The seed of the outline.
- * @param snow The linear color of the snow.
- * @param square The roundness of the outline, from 2 for an ellipse to 4 for a rounded rectangle.
+ * Adds a cap of snow over a flat top at `at`, with half width and half depth `half`. `turn` is
+ * about the up axis, in radians, `snow` is in linear values, and `square` is from 2 for an
+ * ellipse to 4 for a rounded rectangle.
  */
 export function addCap(
   list: Triangles,
@@ -101,22 +89,12 @@ const RUN: readonly (readonly [number, number])[] = [
   [1, -0.02],
 ];
 
-/** The distance between two cuts of a run of snow, in meters. */
 const RUN_STEP = 0.1;
 
 /**
- * Adds a run of snow along a straight top, such as a rail of a fence or the front edge of a
- * counter: a soft ridge with an uneven height and width, small gaps, and tapered ends.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param from The start, at the middle of the top.
- * @param to The end, at the middle of the top.
- * @param half The half of the width of the run.
- * @param height The largest height of the run above the top.
- * @param seed The seed of its shape.
- * @param snow The linear color of the snow.
- * @param gaps The share of the length that has only a dust of snow, from 0 to 0.5.
+ * Adds a run of snow along a straight top from `from` to `to`, with half width `half`. `snow` is
+ * in linear values, and `gaps` is the share of the length that has only a dust of snow, from 0
+ * to 0.5.
  */
 export function addSnowRun(
   list: Triangles,
@@ -134,7 +112,6 @@ export function addSnowRun(
   const cuts = Math.max(3, Math.round(length / RUN_STEP) + 1);
   const dx = (to[0] - from[0]) / length;
   const dz = (to[2] - from[2]) / length;
-  // Two layers of smooth noise: a wide change, and short lumps.
   const knots = (n: number): number[] => Array.from({ length: n + 2 }, () => random());
   const wide = knots(Math.ceil(length / 0.7));
   const lumps = knots(Math.ceil(length / 0.22));
@@ -166,7 +143,6 @@ export function addSnowRun(
     const colors = RUN.map((_, k): Rgb => {
       const [a0, u0] = RUN[Math.max(0, k - 1)]!;
       const [a1, u1] = RUN[Math.min(RUN.length - 1, k + 1)]!;
-      // The normal of the cross-section points up and away from the middle of the run.
       const side = -(u1 - u0) * h;
       const upward = (a1 - a0) * w;
       const l = Math.hypot(side, upward) || 1;

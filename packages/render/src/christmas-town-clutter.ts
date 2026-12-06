@@ -5,12 +5,11 @@ import { addCap, addSnowRun } from './christmas-town-caps.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
 /**
- * The small clutter of the market of the Christmas town (design 4.5, venues): barrels and crates
- * that stand at the ends of the rows of stalls. Each one carries a cap of snow on its top. The
- * values are in meters.
+ * The small clutter of the market of the Christmas town (design 4.5, venues). The values are in
+ * meters.
  */
 
-/** The colors of the clutter, in linear values. */
+/** In linear values. */
 const CLUTTER_COLORS = {
   stave: [0.17, 0.085, 0.04],
   hoop: [0.03, 0.028, 0.03],
@@ -18,21 +17,9 @@ const CLUTTER_COLORS = {
   slat: [0.11, 0.055, 0.028],
 } as const satisfies Record<string, Rgb>;
 
-/** The number of staves of a barrel. */
 const BARREL_SIDES = 10;
 
-/**
- * Adds a barrel with a cap of snow: a bulging faceted body of staves with two iron hoops, and a
- * lid.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param at The middle of the foot of the barrel.
- * @param radius The radius at the belly.
- * @param height The height of the barrel.
- * @param seed The seed of the cap.
- * @param snow The linear color of the snow.
- */
+/** `at` is the middle of the foot, `radius` is at the belly, and `snow` is in linear values. */
 export function addBarrel(
   list: Triangles,
   bake: Bake,
@@ -64,7 +51,6 @@ export function addBarrel(
     ];
   };
   for (let k = 0; k + 1 < rings.length; k++) {
-    // The hoops are the second and the fifth band.
     const hoop = k === 1 || k === 4;
     for (let i = 0; i < BARREL_SIDES; i++) {
       const p0 = ring(k, i);
@@ -92,15 +78,8 @@ export function addBarrel(
 }
 
 /**
- * Adds a crate with a cap of snow: a box of boards with a darker frame at its corners.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param at The middle of the foot of the crate.
- * @param size The width, the height, and the depth.
- * @param turn The turn about the up axis, in radians.
- * @param seed The seed of the cap.
- * @param snow The linear color of the snow.
+ * `at` is the middle of the foot, `size` is the width, the height, and the depth, `turn` is in
+ * radians about the up axis, and `snow` is in linear values.
  */
 export function addCrate(
   list: Triangles,
@@ -132,7 +111,6 @@ export function addCrate(
     [-hw, -hd, -hw, hd],
   ] as const) {
     quad(on(ax, 0, az), on(bx, 0, bz), on(bx, h, bz), on(ax, h, az), CLUTTER_COLORS.crate);
-    // A slat across the middle of each side, and a rim at its top.
     const mid = (t: number, y: number): Vec3 => on(ax + (bx - ax) * t, y, az + (bz - az) * t);
     quad(
       mid(0.04, h * 0.42),
@@ -147,16 +125,6 @@ export function addCrate(
   addCap(list, bake, on(0, h, 0), [hw * 0.9, hd * 0.9], h * 0.26, turn, seed, snow, 3.4);
 }
 
-/**
- * Adds a plain box of one color, from its foot.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param at The middle of the foot of the box.
- * @param size The width, the height, and the depth.
- * @param turn The turn about the up axis, in radians.
- * @param color The linear color.
- */
 function addSlab(
   list: Triangles,
   bake: Bake,
@@ -186,17 +154,7 @@ function addSlab(
   quad(on(-hw, h, hd), on(hw, h, hd), on(hw, h, -hd), on(-hw, h, -hd));
 }
 
-/**
- * Adds a low fence of posts and two rails, with a run of snow on its top rail and a cap of snow on
- * each post.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param from The foot of the first post.
- * @param to The foot of the last post.
- * @param seed The seed of the snow.
- * @param snow The linear color of the snow.
- */
+/** `from` and `to` are the feet of the end posts, and `snow` is in linear values. */
 export function addFence(
   list: Triangles,
   bake: Bake,
