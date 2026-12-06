@@ -38,7 +38,7 @@ import { applyLook, lookValueAt, parseLook } from '../src/scene/look-values.ts';
 import type { LookChanges, LookValue } from '../src/scene/look-values.ts';
 import type { QualityTier } from '../src/scene/quality.ts';
 import { demoLayout } from './demo-layout.ts';
-import { patchedDemo } from './patch-demos.ts';
+import { patchedDemo } from '../src/test-demos.ts';
 
 /** The height of the chest above the seat floor, in meters: the point of the light of a player. */
 export const CHEST = 0.8;

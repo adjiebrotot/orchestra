@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { buildScore } from '../score/score.ts';
 import {
   QUALITY_OPTIONS,

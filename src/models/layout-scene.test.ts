@@ -5,7 +5,7 @@ import type { SmfFile } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { vocalSoloistsFile } from '../score/test-vocal-soloists.ts';
 import type { Score, SectionSize } from '../score/types.ts';
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { seatingFormOf } from '../seating/index.ts';
 import { CONDUCTOR, castScore } from './cast.ts';
 import { orchestraOf } from './orchestra.ts';

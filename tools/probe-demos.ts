@@ -5,8 +5,8 @@ import { note, programChange, tempo, timeSignature, track, trackName } from '../
 import { writeSmf } from '../src/midi/smf.ts';
 import type { SmfEvent, SmfFile } from '../src/midi/smf.ts';
 import { RHYTHM_CHANNEL } from '../src/score/drum-map.ts';
-import { patchedDemos } from './patch-demos.ts';
-import type { DemoFile } from './patch-demos.ts';
+import { patchedDemos } from '../src/test-demos.ts';
+import type { DemoFile } from '../src/test-demos.ts';
 
 /** The ticks of one quarter note. */
 const Q = 480;

@@ -11,7 +11,7 @@ import { buildPlayer } from '../models/player.ts';
 import type { PlayerModel } from '../models/player.ts';
 import { boneIndex } from '../models/rig.ts';
 import { choirFile } from '../models/test-choir.ts';
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import type { PlayerNote } from '../score/types.ts';
 import type { PosePlan } from './plan.ts';
 import { createScenePose, poseAt } from './pose-at.ts';

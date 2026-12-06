@@ -2,7 +2,7 @@ import { BasicMIDI } from 'spessasynth_core';
 import { describe, expect, it } from 'vitest';
 
 import { buildBeats } from './beats.ts';
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { buildScore } from './score.ts';
 import { timelineOf } from './test-score.ts';
 import { SECTION_ORDER } from './types.ts';

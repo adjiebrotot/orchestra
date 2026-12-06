@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
 import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';

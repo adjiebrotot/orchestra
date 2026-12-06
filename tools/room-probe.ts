@@ -37,7 +37,7 @@ import { roomExcess } from '../src/shots/room.ts';
 import type { ShotRoom } from '../src/shots/room.ts';
 import type { CameraView, ShotPlan } from '../src/shots/types.ts';
 import { CINEMA_ASPECT } from '../src/shots/view.ts';
-import { patchedDemos } from './patch-demos.ts';
+import { patchedDemos } from '../src/test-demos.ts';
 
 /** The step of the song time between two samples, in seconds. */
 const STEP = 0.1;

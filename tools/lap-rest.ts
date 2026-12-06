@@ -8,7 +8,7 @@ import { MathUtils, Ray, Triangle, Vector3 } from 'three';
 
 import { foldedFaces, mainBone, roleBodies, sideSplit } from './fold-probe.ts';
 import type { RoleSource, SideSplit } from './fold-probe.ts';
-import type { DemoFile } from './patch-demos.ts';
+import type { DemoFile } from '../src/test-demos.ts';
 import type { InstrumentId } from '../src/models/instruments/types.ts';
 import type { PlayerModel } from '../src/models/player.ts';
 import { BONE_NAMES, boneIndex } from '../src/models/rig.ts';

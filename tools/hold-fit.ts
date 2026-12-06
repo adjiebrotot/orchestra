@@ -104,7 +104,7 @@ import type { ChinInstrument, GripSpare, HoldReach } from './hold-reach.ts';
 import { setHolds } from './hold-sets.ts';
 import { PAW_PLACES, SCAN_WALL, lapWorsts, probeLaps, scanRest, scanSamples } from './lap-rest.ts';
 import type { LapWorst, LapWorsts, ScanSample } from './lap-rest.ts';
-import type { DemoFile } from './patch-demos.ts';
+import type { DemoFile } from '../src/test-demos.ts';
 import { absoluteMidi, midiPath, probeDemos, userDemoFile } from './probe-demos.ts';
 import {
   TARGET_REACH,

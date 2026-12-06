@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemo } from '../../tools/patch-demos.ts';
+import { patchedDemo } from '../test-demos.ts';
 import {
   noteOff,
   noteOn,

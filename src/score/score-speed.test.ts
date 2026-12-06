@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemo } from '../../tools/patch-demos.ts';
+import { patchedDemo } from '../test-demos.ts';
 import { chord, programChange } from '../midi/smf.ts';
 import { timeRatio } from '../test-speed.ts';
 import { assignPlayersSteps } from './players.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemo } from '../../tools/patch-demos.ts';
+import { patchedDemo } from '../test-demos.ts';
 import { shotSceneOf } from './test-shots.ts';
 
 describe('the choir shots of the Ode to Joy (design 5.6)', async () => {

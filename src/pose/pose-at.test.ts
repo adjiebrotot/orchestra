@@ -33,7 +33,7 @@ import {
   liftScale,
   transportHeight,
 } from './rest.ts';
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { PlayerPlan } from './plan.ts';
 import { turnOf } from './test-kinematics.ts';

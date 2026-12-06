@@ -1,7 +1,7 @@
 import { BasicMIDI } from 'spessasynth_core';
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { parseMidi } from './parse.ts';
 
 /** The demo files. The tests read the source bytes, before the changes of the programs. */

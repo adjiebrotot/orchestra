@@ -30,7 +30,7 @@ import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
 import type { CameraView } from '../src/shots/types.ts';
 import { CINEMA_ASPECT } from '../src/shots/view.ts';
-import { patchedDemos } from './patch-demos.ts';
+import { patchedDemos } from '../src/test-demos.ts';
 import { probeCommit, probeJson, runCompareModes } from './probe-compare.ts';
 import type { ProbeComparison } from './probe-compare.ts';
 

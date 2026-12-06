@@ -5,7 +5,7 @@ import { layoutScene } from '../models/layout-scene.ts';
 import { chainFrames, posePoint } from '../pose/frames.ts';
 import { createFrames } from '../pose/test-kinematics.ts';
 import { scoreOf } from '../score/test-score.ts';
-import { patchedDemo } from '../../tools/patch-demos.ts';
+import { patchedDemo } from '../test-demos.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { BoneName } from '../models/rig.ts';
 import type { PlayerModel } from '../models/player.ts';

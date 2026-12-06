@@ -22,7 +22,7 @@ import {
 import type { WindInstrument } from '../src/pose/winds.ts';
 import { runTool, speciesAnimal, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
-import type { DemoFile } from './patch-demos.ts';
+import type { DemoFile } from '../src/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
 import {
   PERCUSSION_INSTRUMENTS,

@@ -16,7 +16,7 @@ import { splitHands } from '../src/pose/hand-notes.ts';
 import { handsRig } from '../src/pose/hands.ts';
 import { poseShoulder } from '../src/pose/ik.ts';
 import { buildScore } from '../src/score/score.ts';
-import type { DemoFile } from './patch-demos.ts';
+import type { DemoFile } from '../src/test-demos.ts';
 
 /** The spare reach of one arm to the pluck point of one string. */
 interface StringSpare {

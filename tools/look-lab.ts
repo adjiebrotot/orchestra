@@ -27,7 +27,7 @@ import type { DemoId } from '../src/contract/demos.ts';
 import { demoLayout } from './demo-layout.ts';
 import { defaultRegions } from './look-regions.ts';
 import type { DefaultRegion } from './look-regions.ts';
-import { patchedDemo } from './patch-demos.ts';
+import { patchedDemo } from '../src/test-demos.ts';
 import { ROOT } from './ref-tree.ts';
 
 /**

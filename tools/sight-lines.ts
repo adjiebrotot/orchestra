@@ -44,7 +44,7 @@ import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
 import { CINEMA_ASPECT, defaultView } from '../src/shots/view.ts';
 import { demoLayout } from './demo-layout.ts';
-import { patchedDemos } from './patch-demos.ts';
+import { patchedDemos } from '../src/test-demos.ts';
 
 /** The shares of the song at which the probe poses the conductor. */
 const CONDUCTOR_TIMES = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7];

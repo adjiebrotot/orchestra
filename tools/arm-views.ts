@@ -48,7 +48,7 @@ import {
 } from './close-views/play-args.ts';
 import { findRole, roleBodies, roleScene, roleSpecies } from './fold-probe.ts';
 import type { RoleSource } from './fold-probe.ts';
-import { patchedDemo } from './patch-demos.ts';
+import { patchedDemo } from '../src/test-demos.ts';
 import { ROOT, runChild } from './ref-tree.ts';
 import { toWebp } from './screenshots.ts';
 import { DEMOS, DEMO_IDS } from '../src/contract/demos.ts';

@@ -4,7 +4,7 @@ import { chord, controlChange, note, programChange, track } from '../midi/smf.ts
 import { layoutScene } from '../models/layout-scene.ts';
 import { ModelCache } from '../models/model-cache.ts';
 import { DEFAULT_AZIMUTH } from '../shots/view.ts';
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import {
   FAR_REVERB_SEND,
   LISTENER_AZIMUTH,

@@ -15,7 +15,7 @@ import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { poseSkeleton, posedPiecePoint } from '../src/pose/test-kinematics.ts';
 import { PLAYING, allAudible, sceneOf } from '../src/pose/test-scene.ts';
 import { scoreOf } from '../src/score/test-score.ts';
-import type { DemoFile } from './patch-demos.ts';
+import type { DemoFile } from '../src/test-demos.ts';
 import { TARGET_REACH } from './pose-depth.ts';
 
 /** The percussion instruments, in the order of `PERCUSSION_HOLDS`. */

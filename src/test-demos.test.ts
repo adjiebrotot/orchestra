@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { DEMO_IDS } from '../src/contract/demos.ts';
+import { DEMO_IDS } from './contract/demos.ts';
 import {
   controlChange,
   noteOff,
@@ -12,7 +13,7 @@ import {
   sysEx,
   trackName,
   writeSmf,
-} from '../src/midi/smf.ts';
+} from './midi/smf.ts';
 import {
   applyPatch,
   checkDemo,
@@ -21,9 +22,8 @@ import {
   patchedDemos,
   programOffsets,
   readChecksums,
-} from './patch-demos.ts';
-import type { DemoFile } from './patch-demos.ts';
-import { sha256 } from './ref-tree.ts';
+} from './test-demos.ts';
+import type { DemoFile } from './test-demos.ts';
 
 /** Lists the programs of the program changes of each track, at the offsets of `programOffsets()`. */
 function trackPrograms(bytes: Uint8Array): number[][] {
@@ -96,7 +96,14 @@ describe('the checksums of demos/README.md', () => {
 
   it('refuses a file with a different SHA-256', () => {
     const bytes = new Uint8Array([1, 2, 3]);
-    const checksums = new Map([['a.mid', sha256(new Uint8Array([1, 2, 4]))]]);
+    const checksums = new Map([
+      [
+        'a.mid',
+        createHash('sha256')
+          .update(new Uint8Array([1, 2, 4]))
+          .digest('hex'),
+      ],
+    ]);
 
     expect(() => checkDemo('a.mid', bytes, checksums)).toThrow('demos/README.md gives');
     expect(() => checkDemo('b.mid', bytes, checksums)).toThrow('has no SHA-256');

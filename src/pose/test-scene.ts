@@ -1,4 +1,4 @@
-import { patchedDemo } from '../../tools/patch-demos.ts';
+import { patchedDemo } from '../test-demos.ts';
 import type { SmfFile } from '../midi/smf.ts';
 import { conductorOn, layoutScene } from '../models/layout-scene.ts';
 import type { SceneLayout } from '../models/layout.ts';

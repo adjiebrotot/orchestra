@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { shardOf } from '../test-shards.ts';
 import type { PosedSkeleton } from './test-kinematics.ts';

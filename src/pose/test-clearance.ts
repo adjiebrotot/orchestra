@@ -1,6 +1,6 @@
 import { Box3, Ray, Triangle, Vector3 } from 'three';
 
-import { patchedDemos } from '../../tools/patch-demos.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { CONDUCTOR } from '../models/cast.ts';
 import { layoutScene } from '../models/layout-scene.ts';
 import { ModelCache } from '../models/model-cache.ts';

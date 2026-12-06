@@ -40,7 +40,7 @@ import { turnOf } from './bone-turns.ts';
 import { FOLD_ROLES, findRole, isRole, roleBodies, roleScene } from './fold-probe.ts';
 import { setHolds } from './hold-sets.ts';
 import { edgePoints } from './lap-rest.ts';
-import type { DemoFile } from './patch-demos.ts';
+import type { DemoFile } from '../src/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import type { InstrumentId } from '../src/models/instruments/types.ts';

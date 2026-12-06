@@ -8,7 +8,7 @@ import { packSynthEvents, synthChannelCount } from '../src/audio/synth-events.ts
 import { OfflineHarness, TEST_SAMPLE_RATE, testBanks } from '../src/audio/test-banks.ts';
 import { buildScore } from '../src/score/score.ts';
 import type { Score } from '../src/score/types.ts';
-import { patchedDemos } from './patch-demos.ts';
+import { patchedDemos } from '../src/test-demos.ts';
 
 /** The audio render target of design 9.7: half of the block length. */
 const RENDER_LIMIT_MS = 1.3;

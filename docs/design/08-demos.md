@@ -93,8 +93,9 @@ A demo file with wrong programs gets a repair at build time. `demos/patches.json
 program changes, and `demos/README.md` gives the reason for each one. Each change names a track by
 its index, because two tracks with one program can need different programs.
 
-- `tools/patch-demos.ts` checks the SHA-256 of each file in `demos/src/`, applies the changes,
-  and writes each file into `public/demos/`. `pnpm dev` and `pnpm build` run it first.
+- `patchedDemos()` of `src/test-demos.ts` checks the SHA-256 of each file in `demos/src/` and
+  applies the changes. The tests and the tools read the demos with it. `tools/patch-demos.ts`
+  writes each file into `public/demos/`. `pnpm dev` and `pnpm build` run it first.
 - The build gzips each demo file of `dist/demos/` in place, because GitHub Pages sends a MIDI
   file with no gzip (7.2). `fetchPlainBytes()` of `audio/plain-bytes.ts` removes the gzip layer.
 

@@ -61,7 +61,7 @@ import { MathUtils, Matrix3, Matrix4, Quaternion, Triangle, Vector3 } from 'thre
 
 import { GRIP_GAP, volumeMiddle } from './bow-grip.ts';
 import { setHolds } from './hold-sets.ts';
-import type { DemoFile } from './patch-demos.ts';
+import type { DemoFile } from '../src/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
 import { CONDUCTOR } from '../src/models/cast.ts';
 import { BATON_BUTT, BATON_TIP } from '../src/models/instruments/baton.ts';

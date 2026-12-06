@@ -20,7 +20,7 @@ import { DEFAULT_DEMO } from '../src/contract/demos.ts';
 import type { Vec3 } from '../src/models/tuples.ts';
 import { demoLayout } from './demo-layout.ts';
 import { defaultCamera } from './look-regions.ts';
-import { patchedDemo } from './patch-demos.ts';
+import { patchedDemo } from '../src/test-demos.ts';
 import { optionValue } from './ref-tree.ts';
 
 /** The canvas of the default view with no `--size`, in CSS pixels. */
