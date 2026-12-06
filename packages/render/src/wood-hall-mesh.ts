@@ -1,0 +1,249 @@
+import { BufferAttribute, BufferGeometry } from 'three';
+
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import type { SurfaceGrid } from './wood-hall-loft.ts';
+
+/** The kind of a face of the wood hall, for its shader (`wood-hall-shader.ts`). */
+export const WOOD_KIND = {
+  /** The face of a low shell, with the grain along the shell. */
+  shell: 0,
+  /** The thin edge and the back of a shell. */
+  edge: 1,
+  plaster: 2,
+  seat: 3,
+  pipe: 4,
+  floor: 5,
+  /** The floors and the steps of the terraces. */
+  deck: 6,
+  /** The face of a tall shell: a shell with a wash of light from a hidden lamp at its foot. */
+  sail: 7,
+} as const;
+
+export type WoodKind = (typeof WOOD_KIND)[keyof typeof WOOD_KIND];
+
+/** The look of a flat face: its linear color, its kind, and its share of the stage light. */
+export interface FaceLook {
+  readonly color: Rgb;
+  readonly kind: WoodKind;
+  readonly share: number;
+}
+
+type Quad = readonly [Vec3, Vec3, Vec3, Vec3];
+
+function cross(a: Vec3, b: Vec3, c: Vec3): Vec3 {
+  const ux = b[0] - a[0];
+  const uy = b[1] - a[1];
+  const uz = b[2] - a[2];
+  const vx = c[0] - a[0];
+  const vy = c[1] - a[1];
+  const vz = c[2] - a[2];
+  return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+}
+
+/**
+ * The faces of the wood hall as one indexed mesh (design 4.5, wood hall). A grid shares its points
+ * between its faces, so its light is smooth. A flat face has its own points.
+ */
+export class WoodHallFaces {
+  readonly #positions: number[] = [];
+  readonly #normals: number[] = [];
+  readonly #colors: number[] = [];
+  readonly #uvs: number[] = [];
+  readonly #kinds: number[] = [];
+  readonly #shares: number[] = [];
+  readonly #indices: number[] = [];
+
+  #point(
+    p: Vec3,
+    n: Vec3,
+    uv: readonly [number, number],
+    color: Rgb,
+    kind: number,
+    share: number,
+  ): number {
+    this.#positions.push(p[0], p[1], p[2]);
+    this.#normals.push(n[0], n[1], n[2]);
+    this.#colors.push(color[0], color[1], color[2]);
+    this.#uvs.push(uv[0], uv[1]);
+    this.#kinds.push(kind);
+    this.#shares.push(share);
+    return this.#kinds.length - 1;
+  }
+
+  /**
+   * Adds a grid. It shows to the side of its normals, or to the other side when `lift` is less
+   * than 0. `lift` moves each point along its normal, in meters. `shares` gives the light share of
+   * each point, or one value for all points.
+   */
+  addGrid(
+    grid: SurfaceGrid,
+    color: Rgb,
+    kind: WoodKind,
+    shares: Float32Array | number,
+    lift = 0,
+  ): void {
+    const { positions, normals, uvs, columns, rows } = grid;
+    const width = columns + 1;
+    const side = lift < 0 ? -1 : 1;
+    const first = this.#kinds.length;
+    for (let k = 0; k < width * (rows + 1); k++) {
+      const n: Vec3 = [normals[k * 3] ?? 0, normals[k * 3 + 1] ?? 0, normals[k * 3 + 2] ?? 0];
+      this.#point(
+        [
+          (positions[k * 3] ?? 0) + n[0] * lift,
+          (positions[k * 3 + 1] ?? 0) + n[1] * lift,
+          (positions[k * 3 + 2] ?? 0) + n[2] * lift,
+        ],
+        [n[0] * side, n[1] * side, n[2] * side],
+        [uvs[k * 2] ?? 0, uvs[k * 2 + 1] ?? 0],
+        color,
+        kind,
+        shares instanceof Float32Array ? (shares[k] ?? 0) : shares,
+      );
+    }
+
+    // The order of the corners that shows to the normals of the grid.
+    const at = (k: number): Vec3 => [
+      positions[k * 3] ?? 0,
+      positions[k * 3 + 1] ?? 0,
+      positions[k * 3 + 2] ?? 0,
+    ];
+    const face = cross(at(0), at(1), at(width));
+    const turned =
+      (face[0] * (normals[0] ?? 0) + face[1] * (normals[1] ?? 0) + face[2] * (normals[2] ?? 0)) *
+        side <
+      0;
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < columns; i++) {
+        const a = first + j * width + i;
+        const b = a + 1;
+        const c = b + width;
+        const d = a + width;
+        if (turned) {
+          this.#indices.push(a, c, b, a, d, c);
+        } else {
+          this.#indices.push(a, b, c, a, c, d);
+        }
+      }
+    }
+  }
+
+  /**
+   * Adds a shell with a thickness in meters: its face, its back, and the thin edge between them.
+   * The back and the edge take the color `edge` of `look`.
+   */
+  addShell(
+    grid: SurfaceGrid,
+    thickness: number,
+    look: { readonly color: Rgb; readonly edge: Rgb; readonly kind: WoodKind },
+    shares: Float32Array,
+  ): void {
+    const { color, edge, kind } = look;
+    this.addGrid(grid, color, kind, shares);
+    this.addGrid(grid, edge, WOOD_KIND.edge, 0.5, -thickness);
+
+    const { positions, normals, columns, rows } = grid;
+    const width = columns + 1;
+    const front = (k: number): Vec3 => [
+      positions[k * 3] ?? 0,
+      positions[k * 3 + 1] ?? 0,
+      positions[k * 3 + 2] ?? 0,
+    ];
+    const back = (k: number): Vec3 => [
+      (positions[k * 3] ?? 0) - (normals[k * 3] ?? 0) * thickness,
+      (positions[k * 3 + 1] ?? 0) - (normals[k * 3 + 1] ?? 0) * thickness,
+      (positions[k * 3 + 2] ?? 0) - (normals[k * 3 + 2] ?? 0) * thickness,
+    ];
+    // Each border of the grid, with a point one step in from it.
+    const borders: (readonly [from: number, to: number, inner: number])[] = [];
+    for (let i = 0; i < columns; i++) {
+      borders.push([i, i + 1, i + width]);
+      borders.push([rows * width + i, rows * width + i + 1, (rows - 1) * width + i]);
+    }
+    for (let j = 0; j < rows; j++) {
+      borders.push([j * width, (j + 1) * width, j * width + 1]);
+      borders.push([j * width + columns, (j + 1) * width + columns, j * width + columns - 1]);
+    }
+    for (const [from, to, inner] of borders) {
+      const a = front(from);
+      const b = front(to);
+      const inside = front(inner);
+      this.addQuad(
+        [a, b, back(to), back(from)],
+        { color: edge, kind: WOOD_KIND.edge, share: ((shares[from] ?? 0) + (shares[to] ?? 0)) / 2 },
+        [a[0] - inside[0], a[1] - inside[1], a[2] - inside[2]],
+      );
+    }
+  }
+
+  /**
+   * Adds a flat quad that shows to `facing`, whatever the order of its corners. The first two
+   * corners are at the foot of the face.
+   */
+  addQuad(corners: Quad, look: FaceLook, facing: Vec3): void {
+    const [a, b, , d] = corners;
+    const n = cross(a, b, d);
+    const length = Math.hypot(...n) || 1;
+    const turned = n[0] * facing[0] + n[1] * facing[1] + n[2] * facing[2] < 0;
+    const sign = turned ? -1 : 1;
+    const normal: Vec3 = [(n[0] / length) * sign, (n[1] / length) * sign, (n[2] / length) * sign];
+    const run = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const rise = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
+    const uvs: readonly (readonly [number, number])[] = [
+      [0, 0],
+      [run, 0],
+      [run, rise],
+      [0, rise],
+    ];
+    const first = this.#kinds.length;
+    for (const [k, corner] of corners.entries()) {
+      this.#point(corner, normal, uvs[k] ?? [0, 0], look.color, look.kind, look.share);
+    }
+    if (turned) {
+      this.#indices.push(first, first + 2, first + 1, first, first + 3, first + 2);
+    } else {
+      this.#indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+    }
+  }
+
+  /**
+   * Adds a box with no bottom, turned around y. `center` is the middle of its foot, `half` gives
+   * half of its width and of its depth and its full height, in meters, and `turn` is in radians.
+   */
+  addBox(center: Vec3, half: Vec3, turn: number, look: FaceLook): void {
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const at = (x: number, y: number, z: number): Vec3 => [
+      center[0] + x * cos + z * sin,
+      center[1] + y,
+      center[2] - x * sin + z * cos,
+    ];
+    const [w, h, d] = half;
+    const side = (x0: number, z0: number, x1: number, z1: number): void => {
+      const out = at((x0 + x1) / 2, 0, (z0 + z1) / 2);
+      this.addQuad([at(x0, 0, z0), at(x1, 0, z1), at(x1, h, z1), at(x0, h, z0)], look, [
+        out[0] - center[0],
+        0,
+        out[2] - center[2],
+      ]);
+    };
+    side(-w, d, w, d);
+    side(-w, -d, w, -d);
+    side(w, -d, w, d);
+    side(-w, -d, -w, d);
+    this.addQuad([at(-w, h, d), at(w, h, d), at(w, h, -d), at(-w, h, -d)], look, [0, 1, 0]);
+  }
+
+  build(): BufferGeometry {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.#positions), 3));
+    geometry.setAttribute('normal', new BufferAttribute(new Float32Array(this.#normals), 3));
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(this.#colors), 3));
+    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(this.#uvs), 2));
+    geometry.setAttribute('kind', new BufferAttribute(new Float32Array(this.#kinds), 1));
+    geometry.setAttribute('share', new BufferAttribute(new Float32Array(this.#shares), 1));
+    geometry.setIndex(new BufferAttribute(new Uint32Array(this.#indices), 1));
+    return geometry;
+  }
+}
