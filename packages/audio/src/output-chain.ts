@@ -93,7 +93,7 @@ export const DRY_GAIN = 1;
 const MAX_PRE_DELAY = 0.1;
 
 /**
- * The peak limiter (design 6.8). The compressor lets a short peak pass above its threshold; at
+ * The peak limiter (design 6.8). The compressor lets a short peak pass above its threshold. At
  * -3 dBFS, each demo at -16 LUFS keeps its true peak at or below -1 dBTP (`pnpm loudness`).
  */
 export const LIMITER: Compressor = {

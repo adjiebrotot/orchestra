@@ -447,7 +447,7 @@ function silentChannels(seatsOfChannels: readonly Int16Array[], silent: Uint8Arr
 
 /**
  * Decides if the processor sends an event, and changes `sounding` in place (design 6.6). A note
- * end is sent only if its note on sounds; else it would end a later note on the same key, because
+ * end is sent only if its note on sounds. Else it would end a later note on the same key, because
  * the synth pairs note ends first in, first out.
  */
 export function takeEvent(
