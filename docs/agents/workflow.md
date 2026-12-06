@@ -19,10 +19,10 @@ branches, or compatibility aliases.
 - A design section holds the current state, the rules, and the reasons. It names the constant of a
   tuned value, such as a color, a size, or a test result, in place of the value.
   [`writing.md`](writing.md) gives the length limits.
-- When you move or delete code, update all pointers, comments, and TSDoc references. Grep for the
+- When you move or delete code, update all pointers and comments. Grep for the
   old names before you finish.
-- A commit that changes a setting or its reason updates its design text and its TSDoc in the same
-  commit. Before the commit, grep `docs/`, `packages/`, `apps/`, and `tools/` for the words of the
+- A commit that changes a setting or its reason updates its design text and its code comment in the
+  same commit. Before the commit, grep `docs/`, `packages/`, `apps/`, and `tools/` for the words of the
   old reason.
 - `AGENTS.md` and its modules in `docs/agents/` are in scope. Update them when one of their
   statements becomes wrong.
