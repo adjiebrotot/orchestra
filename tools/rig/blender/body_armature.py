@@ -35,7 +35,7 @@ INFLUENCES = 4
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 #: The rig script whose pure functions this module and `export_rig.py` share.
-RIG_MESH = os.path.join(ROOT, 'tools', 'blender', 'rig_mesh.py')
+RIG_MESH = os.path.join(ROOT, 'tools', 'rig', 'blender', 'rig_mesh.py')
 
 #: The map of a point from the axes of Blender to the axes of the body.
 TO_BODY = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])
