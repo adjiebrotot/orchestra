@@ -141,21 +141,24 @@ The development Mac is an Apple M1 Max with Chrome.
   Mac at full screen. The pixel count of the canvas scales the GPU time, so a larger window needs
   a margin. The automatic tier (2.6) aims at the refresh rate of the display, so a slower device
   drops its quality to hold 120 fps on a 120 Hz display.
-- The GPU row of the last full run on the development Mac, as p50 / p99 / max in milliseconds
-  (high tier, `perf-60.mid`, one valid record each):
+- The GPU row of the last runs on the development Mac, as p50 / p99 / max in milliseconds
+  (high tier, `perf-60.mid`, one valid record each). The 1440 × 900 column is from 2026-12-05
+  (a36372ab9), with the cast of 35 players, the organ, and the haze. The 1728 × 1117 column is
+  from an older run with a smaller cast:
 
   | Venue | Mode | 1440 × 900 | 1728 × 1117 |
   |---|---|---|---|
-  | hall | Free | 4.17 / 5.04 / 5.38 | 5.01 / 6.12 / 6.41 |
-  | hall | Cinematic | 3.26 / 3.57 / 3.61 | 4.43 / 4.84 / 5.31 |
-  | christmas-town | Free | 5.35 / 6.86 / 7.03 | 6.77 / 8.89 / 9.67 |
-  | christmas-town | Cinematic | 3.42 / 3.73 / 4.31 | 4.64 / 5.10 / 5.23 |
-  | sunny-island | Free | 4.86 / 6.23 / 6.49 | 6.08 / 7.66 / 8.87 |
-  | sunny-island | Cinematic | 3.22 / 4.00 / 4.37 | 4.31 / 4.63 / 4.88 |
+  | hall | Free | 5.50 / 5.86 / 7.08 | 5.01 / 6.12 / 6.41 |
+  | hall | Cinematic | 3.54 / 4.04 / 4.43 | 4.43 / 4.84 / 5.31 |
+  | christmas-town | Free | 5.52 / 6.63 / 6.93 | 6.77 / 8.89 / 9.67 |
+  | christmas-town | Cinematic | 3.84 / 4.04 / 4.44 | 4.64 / 5.10 / 5.23 |
+  | sunny-island | Free | 5.35 / 6.18 / 7.03 | 6.08 / 7.66 / 8.87 |
+  | sunny-island | Cinematic | 3.86 / 4.81 / 4.96 | 4.31 / 4.63 / 4.88 |
 
-  The target holds in Cinematic mode at both sizes, and in the hall at 1440 × 900. It fails in
-  Free mode in the town at both sizes (p99 and max), in the island (p99 at both sizes, and max at
-  1728 × 1117), and in the hall at 1728 × 1117 (p99).
+  At 1440 × 900, the target holds in Cinematic mode and in the hall in Free mode. In Free mode,
+  it fails in the island (p99) and in this record of the town (p99). A second record of the
+  town gave p99 5.77 ms, so the tail of the town changes from record to record. At
+  1728 × 1117, the old run failed in Free mode in each venue.
 - The players decide the miss in the town in Free mode. A run that hides them takes 4.6 ms at
   1728 × 1117 against 6.8 ms. Their vertex stage takes 0.85 ms in the main pass and about 0.5 ms
   in the shadow and depth passes. Their fragment stage takes about 1 ms. A part of the frames
