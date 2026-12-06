@@ -24,8 +24,8 @@ const STICK_TO_THUMB = 30 * MathUtils.DEG2RAD;
 
 /**
  * Turn from the fingers toward the palm (`conductor-technique.md`, section 7a). In the plane of
- * the palm, the stick ran through the Tripo bear's paw out the claw tips and bent the wrist 41° to
- * 59° during the beat.
+ * the palm, the stick ran through the Tripo bear's paw out the claw tips and bent the wrist too
+ * far during the beat.
  */
 const STICK_TO_PALM = 40 * MathUtils.DEG2RAD;
 
