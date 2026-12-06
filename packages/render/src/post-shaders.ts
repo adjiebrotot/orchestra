@@ -115,7 +115,7 @@ uniform float uFocus;
 uniform float uBlurScale;
 uniform float uMaxBlur;
 uniform float uMaxNearBlur;
-// The focus band (lens/focus.ts): the nearest (x) and the farthest (y) view depth with no blur,
+// The focus band (packages/core/src/lens/focus.ts): the nearest (x) and the farthest (y) view depth with no blur,
 // and the lengths of the ramps in front of it (z) and behind it (w), in meters.
 uniform vec4 uBand;
 // The full blur in front of the band (x) and behind it (y), and the share of the band (z).
@@ -126,7 +126,7 @@ float viewDepth(vec2 uv) {
 }
 
 // The signed diameter of the blur disc of a view depth, as a part of the image height
-// (lens/focus.ts): the thin lens mixed with the focus band by the share of the band.
+// (packages/core/src/lens/focus.ts): the thin lens mixed with the focus band by the share of the band.
 float blurOfDepth(float depth) {
   float lens = clamp(uBlurScale * (1.0 - uFocus / depth), -uMaxNearBlur, uMaxBlur);
   float before = 1.0 - smoothstep(uBand.x - uBand.z, uBand.x, depth);
@@ -180,7 +180,7 @@ void main() {
 
 /**
  * The first pass of the depth of field, at half size: the scene color and the signed blur in the
- * alpha channel (`lens/focus.ts`).
+ * alpha channel (`packages/core/src/lens/focus.ts`).
  */
 export const BLUR_PREPARE_FRAGMENT = /* glsl */ `
 uniform sampler2D uColor;
@@ -233,7 +233,7 @@ void main() {
 `;
 
 /**
- * The color grade lookup on display values (`scene/grade.ts`, design 4.5, 7.1), shared by the
+ * The color grade lookup on display values (`grade.ts`, design 4.5, 7.1), shared by the
  * final pass and the views page.
  */
 export const GRADE_FUNCTION = /* glsl */ `
@@ -258,7 +258,7 @@ uniform sampler2D uScene;
 uniform sampler2D uBloom;
 uniform sampler2D uBlur;
 uniform float uBlurOn;
-// The blurred surface pass at half or quarter size (scene/surface.ts): the reflection of the floor gloss in
+// The blurred surface pass at half or quarter size (surface.ts): the reflection of the floor gloss in
 // the color, and the factor of the contact shade in the alpha channel.
 uniform sampler2D uSurface;
 uniform float uSurfaceOn;

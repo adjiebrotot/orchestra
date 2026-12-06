@@ -12,7 +12,7 @@ import { smoothstep } from '@pawchestra/core/math.ts';
 
 /**
  * The key light (design 4.5): the only light that casts shadows on the stage. It stands far in
- * front of the stage, high over the audience and to the left (`KEY_PLACE` of `models/beam.ts`).
+ * front of the stage, high over the audience and to the left (`KEY_PLACE` of `packages/core/src/models/beam.ts`).
  */
 export const KEY_LIGHT = {
   /** In sRGB. In `mockup.png`, the white rabbits show a hue of about 20. */
@@ -84,7 +84,7 @@ export const BACK_ROW_LIGHT = {
 
 /**
  * The rim lights (design 4.5): back lights behind the orchestra (`RIM_PLACE` of
- * `models/beam.ts`), with no shadow and diffuse light only (`scene/rim-light.ts`).
+ * `packages/core/src/models/beam.ts`), with no shadow and diffuse light only (`rim-light.ts`).
  */
 export const RIM_LIGHT = {
   /** In sRGB. */
@@ -508,7 +508,7 @@ function crossPair(
   });
 }
 
-/** Gives the position of the key light in meters (`KEY_PLACE` of `models/beam.ts`). */
+/** Gives the position of the key light in meters (`KEY_PLACE` of `packages/core/src/models/beam.ts`). */
 export function keyLightPosition(stageSide: number): Vec3 {
   return keyLightPlace(stageSide);
 }
@@ -605,7 +605,7 @@ export function createLights(
     light.angle = rim.angle;
     light.penumbra = rim.penumbra;
     // three.js does not render an invisible light. The materials add its diffuse light
-    // (`scene/rim-light.ts`), because a spotlight of three.js cost 0.3 ms of GPU time.
+    // (`rim-light.ts`), because a spotlight of three.js cost 0.3 ms of GPU time.
     light.visible = false;
     group.add(light, light.target);
   }

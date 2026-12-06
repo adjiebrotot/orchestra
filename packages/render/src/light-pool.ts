@@ -285,7 +285,7 @@ export function addLightPool(
     .replaceAll('LAMP_COUNT', String(LAMP_COUNT))
     .replaceAll('LAMP_CORE', LAMP_POOL.core.toFixed(4));
   // The players and the props skip all of the work of a light that cannot reach the pixel. The
-  // stage reads the share of its key light after the lights (scene/stage.ts), so the share and
+  // stage reads the share of its key light after the lights (stage.ts), so the share and
   // the factors of each light run on each pixel, and the test skips only `RE_Direct()`. In the
   // hall, the stage fills the room, and most of its pixels are outside the narrow cones of the
   // side lights, the back-row lights, and the light of the conductor.

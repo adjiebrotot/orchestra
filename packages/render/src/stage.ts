@@ -39,7 +39,7 @@ export const STAGE_FINISH = {
   specular: 0.35,
   /**
    * The largest change of the roughness from one plank to the next. Each plank has its own tone in
-   * its vertex colors (`plankColor()` of `models/stage.ts`), but the gloss of the key light was the
+   * its vertex colors (`plankColor()` of `packages/core/src/models/stage.ts`), but the gloss of the key light was the
    * same on each plank, and it hid the tones. A gloss of its own shows each plank.
    */
   plankRoughness: 0.2,
@@ -94,7 +94,7 @@ uniform vec3 uStepTone;
 // bake of the static props. It is 1 on a material with no shadow map.
 float stageKeyShare = 1.0;
 
-// The bake of the static props at a point of the stage (scene/stage-bake.ts): a bilinear mean of
+// The bake of the static props at a point of the stage (stage-bake.ts): a bilinear mean of
 // the four nearest texels that hold the surface of the point. A texel holds the highest surface
 // at its place, so at the edge of the podium, the floor must not read the lit podium top. A point
 // with no texel of its surface is under an overhang, such as the floor below the edge of the
@@ -306,7 +306,7 @@ const KEY_SHADOW =
   /directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? )(getShadow\( spotShadowMap\[ i \][^;]*\)) : 1\.0;/;
 
 /**
- * Adds the bake of the static props (`scene/stage-bake.ts`) to the lights of the stage shader,
+ * Adds the bake of the static props (`stage-bake.ts`) to the lights of the stage shader,
  * after {@link addLightPool}: the key light takes the smaller of its shadow map (the players) and
  * `stageBake.r` (the props), and the other spotlights take `stageBake.g`. The share of the key
  * light goes into `stageKeyShare`. three.js puts the spotlights with a shadow first in the order
@@ -546,7 +546,7 @@ export function createStageMaterial(
 
 /**
  * Creates the stage (design 4.5). The floor of the hall around it is part of the hall
- * (`scene/hall.ts`). `stageSide` is in meters.
+ * (`hall.ts`). `stageSide` is in meters.
  */
 export function createStage(
   stageSide: number,

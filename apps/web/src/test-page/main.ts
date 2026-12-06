@@ -61,7 +61,7 @@ const LOOP_EARLY_SEC = 0.03;
  */
 const PAGE_COVER: FrameCover = { right: 0, lift: -BAR_COVER / 2, strip: 0 };
 
-/** The space above the head bone for the near limit of Free mode (`playersTop()` of `scene/stage-scene.ts`), in meters. */
+/** The space above the head bone for the near limit of Free mode (`playersTop()` of `packages/render/src/stage-scene.ts`), in meters. */
 const HEAD_ROOM = 0.5;
 
 const DEFAULT_ROLE = 'rabbit-violin';

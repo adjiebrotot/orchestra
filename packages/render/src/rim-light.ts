@@ -4,7 +4,7 @@ import type { Group, WebGLProgramParametersWithUniforms } from 'three';
 import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import { LIGHT_NAMES, RIM_LIGHT } from './lights.ts';
 
-/** The most rim lights that the shaders take (`RIM_PLACE.count` of `models/beam.ts`). */
+/** The most rim lights that the shaders take (`RIM_PLACE.count` of `packages/core/src/models/beam.ts`). */
 export const MAX_RIM_LIGHTS = 3;
 
 /**

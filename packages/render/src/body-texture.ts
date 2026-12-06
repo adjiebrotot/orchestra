@@ -224,7 +224,7 @@ function startLoad(file: string, map: BodyMap, texture: BodyTexture): Promise<Im
 
 /**
  * True when no load runs and no map waits in the queue of the uploads ({@link queueUpload}). The
- * image tools wait for this before a screenshot (`gallery/main.ts`).
+ * image tools wait for this before a screenshot (`apps/web/src/gallery/main.ts`).
  */
 export function bodyMapsSettled(): boolean {
   return [...maps.values()].every((map) => !map.load || map.settled);

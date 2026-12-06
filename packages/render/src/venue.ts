@@ -117,7 +117,7 @@ export const HALL_AIR = {
   /** In linear values, before the phase. */
   hazeColor: [0.28, 0.15, 0.076],
   /**
-   * The g of the Henyey-Greenstein phase. Lower than `ROOM_HAZE` of `scene/post.ts`, so a reverse
+   * The g of the Henyey-Greenstein phase. Lower than `ROOM_HAZE` of `post.ts`, so a reverse
    * shot toward the house also sees the haze.
    */
   hazeForward: 0.15,
@@ -182,7 +182,7 @@ export const TOWN_LOOK = {
 const ISLAND_LOOK = {
   /** Only the capture of the environment sees this pale sky, so the stage reflections get a nearly white sky light. */
   clearColor: '#d3e0ea',
-  /** The key spotlight takes the tint of `SUN.light` of `scene/island-mesh.ts`. */
+  /** The key spotlight takes the tint of `SUN.light` of `island-mesh.ts`. */
   keyColor: '#ffebcc',
   keyIlluminance: 6.6,
   sideColor: '#dce9ff',

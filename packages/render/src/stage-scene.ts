@@ -326,12 +326,12 @@ interface LayoutView {
   readonly hall: Group;
   readonly stageGroup: Object3D;
   readonly props: Object3D;
-  /** The light effects that write no depth, such as the visible beam (scene/post.ts). */
+  /** The light effects that write no depth, such as the visible beam (post.ts). */
   readonly effects: readonly Object3D[];
   /**
    * The objects in the depth pass of the beam that are not in the hall: the stage, the props, and
    * the players. The depth of field copies their depth from that pass (`SceneDepth` of
-   * scene/post.ts).
+   * post.ts).
    */
   readonly depthParts: readonly Object3D[];
   /** The bake of the static props, or `null` for a GPU with no target of floats (design 4.5). */
@@ -1079,7 +1079,7 @@ export class StageScene {
   }
 
   /**
-   * Turns wireframe mode with the bone armature on or off (design 2.8). `scene/wireframe.ts` loads
+   * Turns wireframe mode with the bone armature on or off (design 2.8). `wireframe.ts` loads
    * on the first enable so the first download holds none of it (design 7.2).
    */
   setWireframe(enabled: boolean): void {

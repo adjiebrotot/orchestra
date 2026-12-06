@@ -30,7 +30,7 @@ const TRIANGLES = [
 
 /**
  * Makes one mesh from the boxes of the bodies of the players (`layoutObstacles()`): the proxies
- * that give the floor near a body its contact occlusion in the bake (`scene/stage-bake.ts`). The
+ * that give the floor near a body its contact occlusion in the bake (`stage-bake.ts`). The
  * boxes are in the stage axes, so the mesh has the identity matrix. The mesh never draws in a
  * frame: only the bake reads it.
  */

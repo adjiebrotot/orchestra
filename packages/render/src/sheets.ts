@@ -104,7 +104,7 @@ const SHEET_TRIANGLES = [0, 1, 2, 0, 2, 3] as const;
 /**
  * Creates the mesh of the printed music on the sheets of a layout (design 4.5). A polygon offset
  * draws each sheet in front of its stand face, and the material clones `shared` so the light, the
- * pool, and the finish stay. `corners` comes from `buildSheets()` of `models/stage.ts`.
+ * pool, and the finish stay. `corners` comes from `buildSheets()` of `packages/core/src/models/stage.ts`.
  */
 export function createSheetMesh(corners: Float32Array, shared: MeshStandardMaterial): Mesh | null {
   const texture = sheetTexture();

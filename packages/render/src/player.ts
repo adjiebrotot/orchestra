@@ -108,7 +108,7 @@ function movesCorners(model: PlayerModel): boolean {
 }
 
 interface BodyPlayer {
-  /** The player model, for the wireframe armature overlay (`scene/wireframe.ts`). */
+  /** The player model, for the wireframe armature overlay (`wireframe.ts`). */
   readonly model: PlayerModel;
   readonly rig: BodyRig;
   readonly skeleton: PlayerSkeleton;

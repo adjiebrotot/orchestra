@@ -106,7 +106,7 @@ function addTopRect(builder: MeshBuilder, box: StageBox, color: Rgb, room: HallR
   }
 }
 
-/** Adds the boards of the stage top using the plank rules of `models/stage.ts`. */
+/** Adds the boards of the stage top using the plank rules of `packages/core/src/models/stage.ts`. */
 function addBoards(builder: MeshBuilder, room: HallRoom): void {
   const left = room.x0;
   const right = room.x1;

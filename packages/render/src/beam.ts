@@ -720,7 +720,7 @@ export class BeamDepth {
    *
    * Each bone texture uploads one time in a frame: the stage computes the bone matrices before
    * this pass and keeps them for each render of the frame (`holdSkeletons()` of
-   * `scene/player.ts`). A second upload of a texture that the GPU uses split the shadow pass into
+   * `player.ts`). A second upload of a texture that the GPU uses split the shadow pass into
    * small passes with a copy before each one, 0.3 ms of GPU time on the development Mac.
    */
   render(

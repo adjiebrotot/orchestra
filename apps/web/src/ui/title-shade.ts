@@ -4,7 +4,7 @@ export const SHADE_RGB = [11, 9, 8] as const;
 /** Matches `--title-shade` in `ui.css` (design 2.8). */
 export const SHADE_ALPHA = 0.8;
 
-/** In CSS pixels (`e2e/title-shade.e2e.ts`). */
+/** In CSS pixels (`tools/measure/e2e/title-shade.e2e.ts`). */
 export const LINE_MARGIN = 4;
 
 const LINEAR = Float32Array.from({ length: 256 }, (_, byte) => {

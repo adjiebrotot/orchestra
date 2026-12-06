@@ -1,6 +1,6 @@
 import type { MixName } from '@pawchestra/audio/output-chain.ts';
 
-/** Mirrors `MIX_BUSES` of `audio/output-chain.ts` so the app reads `?mix=` with no audio import (design 6.8). */
+/** Mirrors `MIX_BUSES` of `packages/audio/src/output-chain.ts` so the app reads `?mix=` with no audio import (design 6.8). */
 const MIX_NAMES: readonly MixName[] = ['hall', 'cinematic'];
 
 export const DEFAULT_MIX: MixName = 'hall';

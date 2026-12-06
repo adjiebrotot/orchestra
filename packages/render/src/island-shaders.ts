@@ -89,7 +89,7 @@ vec3 skyColor(vec3 d) {
 
 /**
  * `uShadowFrame` holds the least x and z of the map, one divided by its side, and the height of
- * its plane (`scene/island-shadow.ts`).
+ * its plane (`island-shadow.ts`).
  */
 export const SHADOW_GLSL = /* glsl */ `
 uniform sampler2D uShadow;
@@ -169,7 +169,7 @@ vec2 sandTilt(vec2 p, float px, vec2 soft) {
 `;
 
 /**
- * Mirrors `shoreDistance()` and `beachRise()` of `scene/island-land.ts` so that the ground and
+ * Mirrors `shoreDistance()` and `beachRise()` of `island-land.ts` so that the ground and
  * the sea share the same swash line.
  */
 const SHORE_GLSL = /* glsl */ `
@@ -198,7 +198,7 @@ float smoothMin(float a, float b, float k) {
 }
 
 // Gives the signed distance from a point to the shore, negative on the land: the rule of
-// shoreDistance() of scene/island-land.ts. The uniform uIsle holds the middle of the island (x, z)
+// shoreDistance() of island-land.ts. The uniform uIsle holds the middle of the island (x, z)
 // and its radii, uPoint holds the rocky point (x, z, radius) and the island unit divided by 9, and
 // uSpit holds the root of the spit (x, z) and its half width. The distance at a vertex is exact,
 // and a face of the ground or of the sea is too large to give it between its corners.
@@ -354,7 +354,7 @@ vec3 rollerAt(float s, float phase, float peak) {
 }
 `;
 
-/** Mirrors `frondCover()`, `bladeCover()`, `bananaCover()`, and `broadCover()` of `scene/island-mesh.ts`. */
+/** Mirrors `frondCover()`, `bladeCover()`, `bananaCover()`, and `broadCover()` of `island-mesh.ts`. */
 const LEAF_GLSL = /* glsl */ `
 float wave(float x) {
   return 1.0 - abs(fract(x) * 2.0 - 1.0);

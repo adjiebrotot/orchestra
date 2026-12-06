@@ -26,9 +26,9 @@ type RendererLook = 'post' | 'stage' | 'gallery';
 
 /**
  * The tone mapping of the stage (design 4.5, light and render): AgX at this exposure. A close shot
- * adds the exposure of `SHOT_LOOK` (scene/shot-light.ts), and the grade of `scene/grade.ts` works
+ * adds the exposure of `SHOT_LOOK` (shot-light.ts), and the grade of `grade.ts` works
  * on the result. The renderer reads the value at its creation, so the look override of the dev
- * server reaches it (`LOOK_ROOTS` of `scene/look-values.ts`).
+ * server reaches it (`LOOK_ROOTS` of `look-values.ts`).
  */
 export const STAGE_TONE = {
   /**

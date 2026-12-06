@@ -89,7 +89,7 @@ material.sheenColor *= furFace * saturate( dot( diffuseColor.rgb, vec3( 0.2126, 
 `;
 
 /**
- * The rim lights are no lights of three.js (`scene/rim-light.ts`), so the sheen code of three.js
+ * The rim lights are no lights of three.js (`rim-light.ts`), so the sheen code of three.js
  * does not see them. Their diffuse light comes from the vertices, but the sheen lobe is narrow at
  * the outline, so each fur pixel calculates it.
  */

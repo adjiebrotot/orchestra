@@ -12,7 +12,7 @@ import { NO_SEE } from './see-through.ts';
 
 /**
  * The sun stands high at the front left of the stage, near the key light (`KEY_PLACE` of
- * `models/beam.ts`), so that the baked shadows of the island fall in the direction of the shadows
+ * `packages/core/src/models/beam.ts`), so that the baked shadows of the island fall in the direction of the shadows
  * of the players.
  */
 export const SUN = {
@@ -95,7 +95,7 @@ export type Anchor = readonly [x: number, z: number, radius: number];
 
 export const NO_CUT: Anchor = [0, 0, -1];
 
-/** The attribute `surface` holds these kinds for `NEAR_FRAGMENT` of `scene/island-shaders.ts`. */
+/** The attribute `surface` holds these kinds for `NEAR_FRAGMENT` of `island-shaders.ts`. */
 export const ISLAND_SURFACES = {
   plain: 0,
   thatch: 1,
@@ -110,7 +110,7 @@ export const ISLAND_SURFACES = {
   trunk: 6,
   /**
    * Its `uv` holds the place along the planks from their middle, in meters, and the place across
-   * them, in planks (`addPlankTop()` of `scene/island-buildings.ts`).
+   * them, in planks (`addPlankTop()` of `island-buildings.ts`).
    */
   planks: 7,
   rock: 8,
@@ -127,7 +127,7 @@ export const ISLAND_SURFACES = {
 
 export type IslandSurface = (typeof ISLAND_SURFACES)[keyof typeof ISLAND_SURFACES];
 
-/** The shadow channels of `scene/island-shadow.ts`. */
+/** The shadow channels of `island-shadow.ts`. */
 export const ISLAND_CASTS = {
   none: 0,
   /** A still part that can reach below the deck of the pier. */
@@ -161,7 +161,7 @@ export const FROND_LEAFLETS = 22;
 
 /**
  * Returns a positive value inside a leaflet and a negative value in a gap, with `u` from -1 to 1
- * and `v` from 0 to 1. `scene/island-shaders.ts` holds the same rule.
+ * and `v` from 0 to 1. `island-shaders.ts` holds the same rule.
  */
 export function frondCover(u: number, v: number): number {
   const a = Math.abs(u);
@@ -200,7 +200,7 @@ export function bananaCover(u: number, v: number): number {
 
 /**
  * Returns a positive value inside the leaf and a negative value outside, with `u` from -1 to 1 and
- * `v` from 0 to 1. `LEAF_GLSL` of `scene/island-shaders.ts` holds the same rule.
+ * `v` from 0 to 1. `LEAF_GLSL` of `island-shaders.ts` holds the same rule.
  */
 export function broadCover(u: number, v: number): number {
   const outline = Math.sin(Math.PI * Math.min(1, Math.max(0, v)) ** 0.55) ** 0.6;

@@ -78,7 +78,7 @@ function smoothMin(a: number, b: number, k: number): number {
 
 /**
  * Returns a negative distance on the land and a positive distance in the sea, in meters.
- * `shoreAt()` of `SHORE_GLSL` (`scene/island-shaders.ts`) holds the same rule for the swash.
+ * `shoreAt()` of `SHORE_GLSL` (`island-shaders.ts`) holds the same rule for the swash.
  */
 export function shoreDistance(
   plan: Omit<IslandPlan, 'shore' | 'landEnd'>,
@@ -201,7 +201,7 @@ export function stageDistance(half: number, x: number, z: number): number {
 
 /**
  * Returns a value from 0 at the shore to 1 at the top of the beach. `beachHeight()` of
- * `SHORE_GLSL` (`scene/island-shaders.ts`) holds the same rule for the swash.
+ * `SHORE_GLSL` (`island-shaders.ts`) holds the same rule for the swash.
  */
 export function beachRise(inland: number): number {
   const { run, flat } = ISLAND_LAND.beach;

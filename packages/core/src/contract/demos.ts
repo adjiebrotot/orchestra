@@ -45,7 +45,7 @@ export interface DemoInfo {
    * section 3(a)(1)(C) (design 8.1).
    */
   readonly links?: readonly CreditLink[];
-  /** In whole seconds, from `wholeSeconds()` of `app/time-text.ts`. */
+  /** In whole seconds, from `wholeSeconds()` of `apps/web/src/app/time-text.ts`. */
   readonly lengthSec: number;
 }
 

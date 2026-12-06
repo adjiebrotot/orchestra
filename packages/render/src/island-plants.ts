@@ -15,7 +15,7 @@ import type { Caster, IslandFaces, IslandSurface, SurfaceUv } from './island-mes
 /**
  * The plants of the sunny island (design 4.5, venues). A frond and a leaf are strips of a few
  * triangles, and the shader cuts their leaflets and outlines (`ISLAND_SURFACES` of
- * `scene/island-mesh.ts`).
+ * `island-mesh.ts`).
  */
 
 /** In linear values. */
@@ -312,7 +312,7 @@ export const PALM = {
 
 /**
  * The near parts hold the detail at their end, so that a lower quality tier draws the crowns with
- * no detail (`setSunnyIslandTier()` of `scene/island.ts`).
+ * no detail (`setSunnyIslandTier()` of `island.ts`).
  */
 export function addPalmDetail(list: IslandFaces, palm: Palm): void {
   const random = mulberry32(palm.seed + 7919);

@@ -95,7 +95,7 @@ import {
 
 /**
  * The sunny island venue (design 4.5, venues). The values are in meters, unless a comment gives
- * parts of the island unit `u` (`islandUnit()` of `scene/island-land.ts`).
+ * parts of the island unit `u` (`islandUnit()` of `island-land.ts`).
  */
 const ISLAND = {
   /** The size of a cell for the see-through test ({@link SeeThrough}). */
@@ -443,7 +443,7 @@ interface ShadowUniforms {
   readonly uWater: { value: number };
 }
 
-/** The uniforms of `shoreAt()` of `scene/island-shaders.ts`. */
+/** The uniforms of `shoreAt()` of `island-shaders.ts`. */
 interface ShoreUniforms {
   /** The middle of the island (x, z), and its radii in x and in z. */
   readonly uIsle: { value: Vector4 };
@@ -594,7 +594,7 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
 }
 
 /**
- * Adds the plants and the boulders that frame the default view (`VENUE_VIEW` of `scene/venue.ts`),
+ * Adds the plants and the boulders that frame the default view (`VENUE_VIEW` of `venue.ts`),
  * as in `island-target.webp`. The plants beside the boardwalk stay low, so a camera in front of
  * them looks over them at the stage.
  */

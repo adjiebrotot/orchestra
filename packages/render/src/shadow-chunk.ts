@@ -38,7 +38,7 @@ export function smoothShadowEdges(): void {
 
 /**
  * Gives the patched shadow chunk of {@link smoothShadowEdges} with `samples` Vogel disk samples,
- * for materials with a wider blur such as the baked stage (`scene/stage.ts`).
+ * for materials with a wider blur such as the baked stage (`stage.ts`).
  */
 export function shadowChunkWithSamples(samples: number): string {
   smoothShadowEdges();

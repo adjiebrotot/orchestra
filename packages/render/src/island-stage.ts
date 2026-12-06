@@ -74,7 +74,7 @@ interface DeckShadowUniforms {
 }
 
 /**
- * The build of the island sets the map (`createSunnyIslandSteps()` of `scene/island.ts`), and each
+ * The build of the island sets the map (`createSunnyIslandSteps()` of `island.ts`), and each
  * frame sets the time.
  */
 export const DECK_SHADOW: DeckShadowUniforms = {
@@ -278,7 +278,7 @@ float deckStep = vStagePosition.z / ${BOARD};
 // The weathered wood of the island, with one call for all parts: the surface sets the base
 // color, the place on the grain, the distance from the edge of the board, and the number of the
 // board for the part of the pixel. Each board of the top is a plank of the pier (addPier() of
-// scene/island-buildings.ts), with its own tone between the two colors of a plank. The fascia
+// island-buildings.ts), with its own tone between the two colors of a plank. The fascia
 // and a post keep their colors. The grain of a post runs along its height.
 float deckTone = boardHash(deckBoard);
 vec3 deckBase = mix(mix(${PLANK}, ${PLANK_LIGHT}, deckTone), diffuseColor.rgb, deckBeam + deckPost);
@@ -340,7 +340,7 @@ vec3 deckStand = mix(diffuseColor.rgb, deckTimber, deckIsWood);
 diffuseColor.rgb = deckTop * deckBoards + deckFrame * deckFrameColor + deckPodium * deckStand;
 `;
 
-// The deck takes the light of the island (`islandLightAt()` of `scene/island-mesh.ts`) in place of
+// The deck takes the light of the island (`islandLightAt()` of `island-mesh.ts`) in place of
 // the stage lights. The pool of the stage lights ends at the outline, so they gave the deck a dark
 // and uneven light. It leaves out the shadows of the low parts, because the deck is one of them.
 const DECK_LIGHT_GLSL = /* glsl */ `
