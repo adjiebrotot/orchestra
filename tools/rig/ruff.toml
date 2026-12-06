@@ -1,4 +1,5 @@
-# The format and the lint of the Python scripts of @pawchestra/rig (docs/agents/code.md).
+# The format and the lint of the Python scripts of @pawchestra/rig and of @pawchestra/site
+# (docs/agents/code.md).
 line-length = 100
 # The Python of Blender 5 and of the system.
 target-version = "py313"

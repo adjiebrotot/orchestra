@@ -2,7 +2,7 @@
 # it (design 6.8, assets/hall/README.md). FLAC is lossless: the script reads each FLAC file back
 # and stops with an error if one sample differs from the WAV file.
 #
-# Usage: uv run --no-project --with soundfile==0.14.0 --with numpy==2.5.4 python -I tools/rig/hall-flac.py
+# Usage: uv run --no-project --with soundfile==0.14.0 --with numpy==2.5.4 python -I tools/site/hall-flac.py
 import sys
 
 import numpy as np

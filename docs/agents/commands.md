@@ -153,7 +153,7 @@ These tools have no root script. The head comment of each tool, or the README of
 | `node tools/site/src/build-soundfont.ts` | Builds the SF3 file of `assets/soundfont/` (design 6.2). |
 | `node tools/rig/src/cello-size.ts`, `wind-size.ts`, `recast-scale.ts` | Print the instrument sizes of the size rules (design 4.4, 4.6). |
 | `tools/rig/*-maps.py` | Write the web maps of a Tripo body. `fur_maps.py`, `band_fade.py`, `gaze_shift.py`, and `leg_turns.py` hold shared steps. The `README.md` of each body in `assets/models/` gives the command. |
-| `tools/rig/hall-flac.py`, `konzerthaus-ir.py` | Write the hall impulse responses (`assets/hall/README.md`). |
+| `tools/site/hall-flac.py`, `konzerthaus-ir.py` | Write the hall impulse responses (`assets/hall/README.md`). |
 | `tools/rig/musescore/` | Makes the demo files from the scores (`tools/rig/musescore/README.md`, `demos/README.md`). |
 
 ## Tests and scripts

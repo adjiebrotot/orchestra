@@ -57,7 +57,7 @@ These steps make the file from the source file.
 4. Keep the first 2.5 s, and fade out over the last 0.5 s (raised cosine). After about 2 s, the
    decay reaches the noise floor of the measurement, about 45 dB below the start.
 5. Scale the peak to -1 dBFS, and write 16-bit PCM.
-6. Write the FLAC file from the WAV file with `tools/rig/hall-flac.py` (see "FLAC files").
+6. Write the FLAC file from the WAV file with `tools/site/hall-flac.py` (see "FLAC files").
 
 The L/R correlation of the result is 0.14. The T30 of the source position is 2.06 s broadband,
 2.47 s at 500 Hz, 2.27 s at 1 kHz, and 1.89 s at 2 kHz.
@@ -102,11 +102,11 @@ The credits panel and the third-party license file show this line (design 2.8, 7
 
 ### Changes of the Konzerthaus
 
-`tools/rig/konzerthaus-ir.py` makes the file from the source file, and gives the same bytes each run:
+`tools/site/konzerthaus-ir.py` makes the file from the source file, and gives the same bytes each run:
 
 ```bash
 uv run --no-project --with soundfile==0.14.0 --with numpy==2.5.4 python -I \
-  tools/rig/konzerthaus-ir.py <path of C1S1R2_RevC5.wav>
+  tools/site/konzerthaus-ir.py <path of C1S1R2_RevC5.wav>
 ```
 
 1. Make first-order B-format from the array. W is the mean of the six microphones. X is the front
@@ -122,19 +122,19 @@ uv run --no-project --with soundfile==0.14.0 --with numpy==2.5.4 python -I \
 5. Keep the first 3.2 s, and fade out over the last 0.6 s (raised cosine). At 2.6 s, the decay is
    about 55 dB below the start at 1 kHz, near the noise floor of the measurement.
 6. Scale the peak to -1 dBFS, and write 16-bit PCM.
-7. Write the FLAC file from the WAV file with `tools/rig/hall-flac.py` (see "FLAC files").
+7. Write the FLAC file from the WAV file with `tools/site/hall-flac.py` (see "FLAC files").
 
 The L/R correlation of the result is 0.34. Its T30 is 2.73 s broadband, 2.74 s at 500 Hz, 2.82 s
 at 1 kHz, and 2.64 s at 2 kHz.
 
 ## FLAC files
 
-`tools/rig/hall-flac.py` writes each FLAC file from its WAV file with libsndfile 1.2.2 (through
+`tools/site/hall-flac.py` writes each FLAC file from its WAV file with libsndfile 1.2.2 (through
 soundfile 0.14.0), at the compression level 1.0. The script reads each file back and stops if one
 sample differs:
 
 ```bash
-uv run --no-project --with soundfile==0.14.0 --with numpy==2.5.4 python -I tools/rig/hall-flac.py
+uv run --no-project --with soundfile==0.14.0 --with numpy==2.5.4 python -I tools/site/hall-flac.py
 ```
 
 A FLAC file is a change of the format only. Section 2(a)(4) of CC BY 4.0 permits the Licensed

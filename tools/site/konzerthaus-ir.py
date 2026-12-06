@@ -6,7 +6,7 @@
 # time.
 #
 # Usage: uv run --no-project --with soundfile==0.14.0 --with numpy==2.5.4 python -I
-#        tools/rig/konzerthaus-ir.py <C1S1R2_RevC5.wav>
+#        tools/site/konzerthaus-ir.py <C1S1R2_RevC5.wav>
 import itertools
 import sys
 

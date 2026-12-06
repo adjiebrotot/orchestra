@@ -444,7 +444,7 @@ The packages of sections 10 and 11 get their entries with the rules of 10.12.
 `apps/web/vite.config.ts` serves the same text on the dev server. The script fails when a package in
 `dependencies` is not in its list, and when a package of the list is not installed. Thus a new
 dependency that the site ships gets an entry in the same commit. A tool that the site does not
-ship gets no entry, such as `wasm-media-encoders` and the FLAC writer of `tools/rig/hall-flac.py`.
+ship gets no entry, such as `wasm-media-encoders` and the FLAC writer of `tools/site/hall-flac.py`.
 The meshes of the bodies (4.4) are made for this project by its owner, who holds their
 rights, so they need no entry.
 
