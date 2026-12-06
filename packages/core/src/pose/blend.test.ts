@@ -7,13 +7,6 @@ import { lastAtOrBefore, mixDirection, mixRotation } from './blend.ts';
 const Y_AXIS = new Vector3(0, 1, 0);
 const Z_AXIS = new Vector3(0, 0, 1);
 
-/**
- * Makes a turn around an axis.
- *
- * @param axis The unit axis.
- * @param angle The angle, in radians.
- * @returns The rotation.
- */
 function turn(axis: Vector3, angle: number): Quaternion {
   return new Quaternion().setFromAxisAngle(axis, angle);
 }

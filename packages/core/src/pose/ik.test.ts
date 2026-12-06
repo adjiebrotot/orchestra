@@ -25,7 +25,6 @@ describe('solveTwoBone', () => {
     const offset = elbow.clone().sub(SHOULDER);
     const sideOf = offset.x - offset.dot(direction) * direction.x;
     expect(sideOf).toBeGreaterThan(0.05);
-    // The elbow lies in the plane of the shoulder, the target, and the pole.
     const normal = new Vector3().crossVectors(direction, pole).normalize();
     expect(Math.abs(offset.dot(normal))).toBeLessThan(1e-9);
   });

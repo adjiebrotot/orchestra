@@ -11,20 +11,16 @@ import type { Skeleton } from '../models/rig.ts';
 export interface Frame {
   /** The world rotation from the bind pose. */
   readonly rotation: Quaternion;
-  /** The posed position of the bone, in the model axes. */
+  /** In the model axes. */
   readonly position: Vector3;
 }
 
-/** The frames of the torso that the arms of a player hang from. */
 export interface TorsoFrames {
   readonly root: Frame;
   readonly chest: Frame;
 }
 
-/**
- * The part of a turn of the head around y that the neck bone turns (design 5.1). The head bone
- * turns the rest, so the head turns by the whole angle.
- */
+/** The part of a turn of the head around y that the neck bone turns (design 5.1). */
 export const NECK_SHARE = 0.4;
 
 /** The rotations of the bind pose: no rotation on any bone (design 4.7). */
@@ -32,23 +28,10 @@ export const BIND_ROTATIONS: Float32Array = new Float32Array(
   BONE_NAMES.flatMap(() => [0, 0, 0, 1]),
 );
 
-/**
- * Makes a frame for the pose code to write.
- *
- * @returns A frame with no rotation at the origin.
- */
 export function createFrame(): Frame {
   return { rotation: new Quaternion(), position: new Vector3() };
 }
 
-/**
- * Reads the rotation of one bone from the rotations of a pose.
- *
- * @param rotations The rotations, four numbers for each bone.
- * @param bone The bone index.
- * @param out The quaternion to write. A new quaternion by default.
- * @returns `out`, with the rotation.
- */
 export function boneRotation(
   rotations: Float32Array,
   bone: number,
@@ -57,13 +40,6 @@ export function boneRotation(
   return out.fromArray(rotations, bone * 4);
 }
 
-/**
- * Writes the rotation of one bone into the rotations of a pose.
- *
- * @param rotations The rotations, four numbers for each bone.
- * @param bone The bone index.
- * @param q The rotation.
- */
 export function setBoneRotation(rotations: Float32Array, bone: number, q: Quaternion): void {
   q.toArray(rotations, bone * 4);
 }
@@ -72,16 +48,9 @@ const local = new Quaternion();
 const offset = new Vector3();
 
 /**
- * Calculates the frames of the first bones of a skeleton from the local rotations of a pose.
- * Each parent comes before its children in `BONE_NAMES`, so the first bones form a closed
- * chain: `root`, `hips`, `spine`, `chest` for 4 frames.
- *
- * @param skeleton The bind skeleton.
- * @param rotations The local rotations of the pose.
- * @param frames The frames to write, one for each of the first bones, each from
- *   {@link createFrame}.
- * @param rootOffset The offset of the root bone.
- * @returns `frames`, with the frames of the pose.
+ * Calculates the frames of the first bones of a skeleton from the local rotations of a pose, and
+ * writes them into `frames`. Each parent comes before its children in `BONE_NAMES`, so the first
+ * bones form a closed chain: `root`, `hips`, `spine`, `chest` for 4 frames.
  */
 export function chainFrames<F extends readonly Frame[]>(
   skeleton: Skeleton,
@@ -113,15 +82,7 @@ export function chainFrames<F extends readonly Frame[]>(
   return frames;
 }
 
-/**
- * Moves a bind point that follows a bone to its posed place.
- *
- * @param frame The frame of the bone.
- * @param bind The bind position of the bone.
- * @param point The bind point.
- * @param out The vector to write. A new vector by default.
- * @returns `out`, with the posed point.
- */
+/** Moves a bind point that follows a bone to its posed place. */
 export function posePoint(
   frame: Frame,
   bind: Vec3,
@@ -138,14 +99,7 @@ export function posePoint(
 const basis = new Matrix4();
 const zAxis = new Vector3();
 
-/**
- * Sets a quaternion to the rotation that turns the x axis to `xAxis` and the y axis to `yAxis`.
- *
- * @param out The quaternion to write.
- * @param xAxis The new x axis, a unit vector.
- * @param yAxis The new y axis, a unit vector normal to `xAxis`.
- * @returns `out`, with the rotation. The z axis turns to `xAxis × yAxis`.
- */
+/** `xAxis` and `yAxis` must be unit vectors normal to each other. */
 export function setFromBasis(out: Quaternion, xAxis: Vector3, yAxis: Vector3): Quaternion {
   basis.makeBasis(xAxis, yAxis, zAxis.crossVectors(xAxis, yAxis));
   return out.setFromRotationMatrix(basis);

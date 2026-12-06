@@ -11,31 +11,19 @@ import type { Frame } from './frames.ts';
 /** The share of the arm length that a hand may reach, so that the elbow keeps a bend. */
 export const ARM_REACH = 0.97;
 
-/** The elbow and the wrist of an arm after the two-bone solution. */
 interface ArmJoints {
   readonly elbow: Vector3;
   readonly wrist: Vector3;
 }
 
-/**
- * Makes the joints for {@link solveTwoBone}.
- *
- * @returns An elbow and a wrist at the origin.
- */
 function createJoints(): ArmJoints {
   return { elbow: new Vector3(), wrist: new Vector3() };
 }
 
 /**
- * Gives a distance with a soft limit (design 4.7): the distance up to `limit - softness`, then a
- * curve that comes near the limit and never passes it. The curve has no kink, so an arm near its
- * full reach straightens slowly and its elbow does not stop in one frame. With no softness, it is
- * the hard limit.
- *
- * @param distance The distance, in meters.
- * @param limit The largest distance, in meters.
- * @param softness The length of the curve below the limit, in meters, 0 or more.
- * @returns The limited distance.
+ * Gives a distance with a soft limit, in meters (design 4.7), so an arm near its full reach
+ * straightens slowly and its elbow does not stop in one frame. `softness` is the length of the
+ * curve below the limit, 0 or more.
  */
 function softLimit(distance: number, limit: number, softness: number): number {
   if (softness <= 0) {
@@ -52,21 +40,9 @@ const direction = new Vector3();
 const bend = new Vector3();
 
 /**
- * Places the elbow of an arm so that the wrist reaches a target: the analytic two-bone IK of
- * design 4.7. The elbow lies in the plane of the shoulder, the target, and the pole direction. If
- * the target is out of reach, the arm points straight to it. If the target is too near, the
- * wrist stops at the nearest distance that the two bones can reach.
- *
- * @param shoulder The position of the shoulder joint: the `upperArm` bone.
- * @param target The position that the wrist must reach: the `hand` bone.
- * @param upperLength The length of the upper arm, from the shoulder to the elbow.
- * @param lowerLength The length of the forearm, from the elbow to the wrist.
- * @param pole The direction to which the elbow points. It must not be parallel to the direction
- *   from the shoulder to the target.
- * @param out The joints to write. They must not hold `shoulder`, `target`, or `pole`.
- * @param softness The length below the full reach, in meters, in which the reach comes near the
- *   full reach on a curve ({@link softLimit}). 0 by default: the hard limit.
- * @returns `out`, with the elbow and the wrist.
+ * Solves the analytic two-bone IK of design 4.7. `pole` must not be parallel to the direction from
+ * `shoulder` to `target`. `out` must not hold `shoulder`, `target`, or `pole`. `softness` is the
+ * length below the full reach, in meters ({@link softLimit}).
  */
 export function solveTwoBone(
   shoulder: Vector3,
@@ -99,9 +75,7 @@ export interface ArmBind {
   readonly elbow: Vec3;
   /** The `hand` bone. */
   readonly wrist: Vec3;
-  /** The bind length of the upper arm, from the shoulder joint to the elbow ({@link armBindOf}). */
   readonly upperLength: number;
-  /** The bind length of the forearm, from the elbow to the wrist ({@link armBindOf}). */
   readonly lowerLength: number;
 }
 
@@ -109,13 +83,8 @@ const lengthBind = new Vector3();
 const lengthFrom = new Vector3();
 
 /**
- * Makes the bind of an arm or a leg from its three joints, with the bind lengths of its two bones.
- * Each solve reads the lengths, so that a frame does not calculate them again.
- *
- * @param shoulder The shoulder joint, or the hip.
- * @param elbow The elbow, or the knee.
- * @param wrist The wrist, or the ankle.
- * @returns The bind.
+ * Makes the bind of an arm or a leg from its three joints, with the bind lengths of its two bones,
+ * so that a frame does not calculate them again.
  */
 export function armBindOf(shoulder: Vec3, elbow: Vec3, wrist: Vec3): ArmBind {
   return {
@@ -127,19 +96,15 @@ export function armBindOf(shoulder: Vec3, elbow: Vec3, wrist: Vec3): ArmBind {
   };
 }
 
-/** The world rotations of the two bones of an arm, and the joints that they reach. */
+/**
+ * The world rotations of the two bones of an arm from their bind direction, and the joints that
+ * they reach.
+ */
 interface ArmPose extends ArmJoints {
-  /** The world rotation of the upper arm, from its bind direction. */
   readonly upper: Quaternion;
-  /** The world rotation of the forearm, from its bind direction. */
   readonly lower: Quaternion;
 }
 
-/**
- * Makes the arm pose for {@link solveArm}.
- *
- * @returns Joints at the origin and bones with no rotation.
- */
 export function createArmPose(): ArmPose {
   return { ...createJoints(), upper: new Quaternion(), lower: new Quaternion() };
 }
@@ -151,16 +116,9 @@ const to = new Vector3();
 
 /**
  * Solves an arm with {@link solveTwoBone} and gives the world rotations of its two bones. Each
- * bone turns by the smallest rotation from its direction under the parent rotation, so the twist
- * of the arm follows the chest.
- *
- * @param bind The bind positions of the joints.
- * @param shoulder The posed position of the shoulder joint.
- * @param parent The world rotation of the parent of the upper arm: the `shoulder` bone.
- * @param target The position that the wrist must reach.
- * @param pole The direction to which the elbow points, in the model axes.
- * @param out The arm pose to write. It must not hold an input.
- * @returns `out`, with the world rotations and the posed joints.
+ * bone turns by the smallest rotation from its direction under `parent` (the world rotation of the
+ * `shoulder` bone), so the twist of the arm follows the chest. `pole` is in the model axes, and
+ * `out` must not hold an input.
  */
 export function solveArm(
   bind: ArmBind,
@@ -182,7 +140,6 @@ export function solveArm(
   return out;
 }
 
-/** The bone indices of one side of the body, from the shoulder to the fingers. */
 interface ArmBones {
   readonly shoulder: number;
   readonly upperArm: number;
@@ -204,13 +161,6 @@ export interface ArmRig {
   readonly bones: ArmBones;
 }
 
-/**
- * Reads the arm of one side from a player model.
- *
- * @param model The player model.
- * @param side The side of the body.
- * @returns The arm.
- */
 export function armRig(model: PlayerModel, side: 'L' | 'R'): ArmRig {
   const bones: ArmBones = {
     shoulder: boneIndex(`shoulder${side}`),
@@ -238,15 +188,8 @@ export function armRig(model: PlayerModel, side: 'L' | 'R'): ArmRig {
 const clavicleToShoulder = new Vector3();
 
 /**
- * Turns the `shoulder` bone of an arm and gives its posed frame. The position of the frame is
- * the posed shoulder joint: the `upperArm` bone.
- *
- * @param arm The arm.
- * @param chest The posed frame of the chest.
- * @param chestBind The bind position of the chest.
- * @param turn The local rotation of the `shoulder` bone.
- * @param out The frame to write. A new frame by default. It must not be `chest`.
- * @returns `out`, with the world rotation of the `shoulder` bone and the posed shoulder joint.
+ * Turns the `shoulder` bone by the local rotation `turn` and gives its posed frame. The position
+ * of the frame is the posed shoulder joint: the `upperArm` bone. `out` must not be `chest`.
  */
 export function poseShoulder(
   arm: ArmRig,
@@ -265,37 +208,32 @@ export function poseShoulder(
 }
 
 /**
- * One arm to solve: the arm, its posed shoulder, and the targets of the hand. A caller in the frame
- * path keeps one task in a module scratch ({@link createArmTask}) and writes its fields before each
- * call of {@link writeArm}, so that a frame makes no new objects.
+ * A caller in the frame path keeps one task in a module scratch ({@link createArmTask}) and writes
+ * its fields before each call of {@link writeArm}, so that a frame makes no new objects.
  */
 interface ArmTask {
-  /** The arm. */
   arm: ArmRig;
   /** The posed `shoulder` bone, from {@link poseShoulder}. */
   shoulder: Frame;
-  /** The wrist target, in the model axes. */
+  /** In the model axes. */
   wrist: Vector3;
   /** The world rotation of the hand. */
   hand: Quaternion;
-  /** The direction to which the elbow points, in the axes of the chest. */
+  /** In the axes of the chest. */
   pole: Vec3;
   /**
-   * The largest twist of the hand on its forearm, around the bind axis of the forearm, in
-   * radians. A larger twist turns the hand back to it around that axis. No limit by default.
+   * The largest twist of the hand on its forearm, around the bind axis of the forearm, in radians.
    */
   maxTwist?: number;
   /**
-   * A twist of the hand on its forearm, around the bind axis of the forearm, in radians, toward
-   * which the hand turns by {@link ArmTask.twistWeight}. The turn changes the twist of `hand` with
-   * no wrap at ±180°, so a twist that moves smoothly gives a hand that moves smoothly.
+   * A twist of the hand on its forearm, around the bind axis of the forearm, in radians, with no
+   * wrap at ±180°.
    */
   twist?: number;
   /** The weight of {@link ArmTask.twist}, from 0 to 1. 0 by default. */
   twistWeight?: number;
 }
 
-/** An arm with no bones at the origin: the arm of a new task, until its caller writes it. */
 const NO_ARM: ArmRig = {
   side: 'L',
   clavicle: [0, 0, 0],
@@ -306,10 +244,8 @@ const NO_ARM: ArmRig = {
 };
 
 /**
- * Makes an arm task for a module scratch of a caller in the frame path. The caller writes each
- * field before each call of {@link writeArm}.
- *
- * @returns A task with no arm, no twist, and targets at the origin.
+ * Makes an arm task for a module scratch. The caller writes each field before each call of
+ * {@link writeArm}.
  */
 export function createArmTask(): ArmTask {
   return {
@@ -324,13 +260,7 @@ export function createArmTask(): ArmTask {
 const twistAxis = new Vector3();
 const twistTurn = new Quaternion();
 
-/**
- * Gives the twist of a local rotation around an axis, from -π to π.
- *
- * @param q The local rotation.
- * @param axis The unit axis of the twist.
- * @returns The twist, in radians.
- */
+/** Gives the twist of `q` around the unit `axis`, in radians, from -π to π. */
 function twistOf(q: Quaternion, axis: Vector3): number {
   const along = q.x * axis.x + q.y * axis.y + q.z * axis.z;
   const twist = 2 * Math.atan2(along, q.w);
@@ -341,16 +271,9 @@ function twistOf(q: Quaternion, axis: Vector3): number {
 }
 
 /**
- * Turns the twist of the local rotation of a hand toward the twist of its task and limits it, in
- * place: the swing stays. The turn goes from the twist of the rotation to the twist of the task
- * with no wrap, so the hand moves smoothly while the twist of the rotation stays away from ±180°.
- * Reason: a limit on a twist near 180° turned the hand 90° in one frame, from one limit to the
- * other.
- *
- * @param q The local rotation of the hand on its forearm.
- * @param axis The unit axis of the twist.
- * @param task The arm, with its twist and its limit.
- * @returns `q`.
+ * Turns the twist of `q` around the unit `axis` toward `task.twist` and limits it, in place, with
+ * no wrap so the swing stays. Reason: a limit on a twist near 180° turned the hand 90° in one
+ * frame, from one limit to the other.
  */
 function turnTwist(q: Quaternion, axis: Vector3, task: ArmTask): Quaternion {
   const now = twistOf(q, axis);
@@ -371,10 +294,7 @@ const local = new Quaternion();
 
 /**
  * Solves one arm and writes the local rotations of its upper arm, its forearm, and its hand.
- *
- * @param task The arm.
- * @param chest The world rotation of the chest, which turns the pole.
- * @param rotations The rotations of the pose to write.
+ * `chest` is the world rotation of the chest, which turns the pole.
  */
 export function writeArm(task: ArmTask, chest: Quaternion, rotations: Float32Array): void {
   const { arm, shoulder } = task;
@@ -399,29 +319,15 @@ export function writeArm(task: ArmTask, chest: Quaternion, rotations: Float32Arr
   setBoneRotation(rotations, arm.bones.hand, local);
 }
 
-/**
- * Writes the curl of the fingers of one hand. A positive curl closes the fingers of each side.
- *
- * @param arm The arm.
- * @param curl The curl angle, in radians.
- * @param rotations The rotations of the pose to write.
- */
+/** Writes the curl of the fingers, in radians. A positive curl closes the fingers of each side. */
 export function writeCurl(arm: ArmRig, curl: number, rotations: Float32Array): void {
   local.setFromAxisAngle(Z_AXIS, arm.side === 'L' ? curl : -curl);
   setBoneRotation(rotations, arm.bones.fingers, local);
 }
 
 /**
- * Moves a wrist target toward the shoulder until the arm reaches it with {@link ARM_REACH} of
- * its length, so that the elbow keeps a bend. A target in reach does not move.
- *
- * @param arm The arm.
- * @param shoulder The posed shoulder joint, from {@link poseShoulder}.
- * @param wrist The wrist target. The function moves it in place.
- * @param softness The length below the reach, in meters, in which the target comes near the reach
- *   on a curve ({@link softLimit}), so that the elbow does not stop in one frame. 0 by default: a
- *   target in reach does not move.
- * @returns `wrist`, in reach.
+ * Moves `wrist` in place toward `shoulder` until it lies within `arm.reach`. `softness` is the
+ * length below the reach, in meters ({@link softLimit}), 0 by default.
  */
 export function limitReach(arm: ArmRig, shoulder: Vector3, wrist: Vector3, softness = 0): Vector3 {
   const distance = wrist.distanceTo(shoulder);
@@ -435,13 +341,8 @@ export function limitReach(arm: ArmRig, shoulder: Vector3, wrist: Vector3, softn
 }
 
 /**
- * Gives the world rotation of a hand that points from its shoulder to a grip: the hand hangs
- * along the line from the shoulder to the grip, so that the wrist lies between them.
- *
- * @param shoulder The posed `shoulder` bone, from {@link poseShoulder}.
- * @param grip The posed grip of the palm.
- * @param out The quaternion to write. It must not be the rotation of `shoulder`.
- * @returns `out`, with the world rotation of the `hand` bone.
+ * Gives the world rotation of a hand that hangs along the line from `shoulder` to `grip`, so that
+ * the wrist lies between them. `out` must not be the rotation of `shoulder`.
  */
 export function handToward(shoulder: Frame, grip: Vector3, out: Quaternion): Quaternion {
   from.set(0, 1, 0).applyQuaternion(shoulder.rotation).normalize();

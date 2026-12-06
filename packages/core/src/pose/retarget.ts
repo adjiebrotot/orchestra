@@ -36,14 +36,11 @@ const HUMAN_HEADS = 7.5;
  */
 const FINGER_CURL_SHARE = 0.4;
 
-/** The smallest and the largest curl of the fingers of a clip, in radians. */
 const CURL_RANGE = [-20 * MathUtils.DEG2RAD, 100 * MathUtils.DEG2RAD] as const;
 
 /**
- * The bones of the player that keep their bind form at the rest pose of the source. Both rest
- * poses stand upright with the head forward and the feet flat, so these bones need no
- * compensation, and the trunk of each animal keeps its own lean. The limbs get the turn from
- * their bind pose to the rest pose of the source ({@link retargetClip}).
+ * The bones that keep their bind form at the rest pose of the source: both rest poses stand
+ * upright with the head forward and the feet flat, so the trunk of each animal keeps its own lean.
  */
 const OWN_FORM: ReadonlySet<BoneName> = new Set([
   'hips',
@@ -55,7 +52,6 @@ const OWN_FORM: ReadonlySet<BoneName> = new Set([
   'footR',
 ]);
 
-/** The child of each limb bone of the player that gives its direction. */
 const LIMB_CHILD: ReadonlyMap<BoneName, BoneName> = new Map([
   ['shoulderL', 'upperArmL'],
   ['upperArmL', 'forearmL'],
@@ -71,7 +67,6 @@ const LIMB_CHILD: ReadonlyMap<BoneName, BoneName> = new Map([
   ['shinR', 'footR'],
 ]);
 
-/** The source bones of the soles, whose lowest point gives the height of the feet. */
 const SOLE_BONES = [
   'LeftFoot',
   'LeftToeBase',
@@ -81,31 +76,20 @@ const SOLE_BONES = [
   'RightToe_End',
 ];
 
-/** The long fingers of a Mixamo hand, which give the curl of the `fingers` block. */
 const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky'] as const;
 
-/** One point of a sole of the player in the bind pose. */
+/** One point of a sole in the bind pose, in the model axes, with its foot bone index. */
 interface SolePoint {
-  /** The foot bone, as an index in `BONE_NAMES`. */
   readonly bone: number;
-  /** The point, in the model axes. */
   readonly point: Vec3;
 }
 
-/**
- * The body that a clip plays on: the skeleton of the player, its size, its soles, its rest arms,
- * and the parts that its arms keep clear of ({@link clipTarget}).
- */
 interface ClipTarget {
-  /** The skeleton of the player in its bind pose (design 4.7). */
   readonly skeleton: Skeleton;
-  /** The head height `H` of the body, in meters. */
+  /** In meters. */
   readonly headHeight: number;
-  /** The lowest points of the soles in the bind pose ({@link solePoints}). */
   readonly soles: readonly SolePoint[];
-  /** The rest arm of each side of a standing body (design 5.2), for the hanging arm rule. */
   readonly restArms: { readonly L: RestArm; readonly R: RestArm };
-  /** The body parts and the arm points of the clearance rule. */
   readonly body: ClipBody;
 }
 
@@ -114,11 +98,10 @@ interface ClipTarget {
  * no state (`clipPoseAt()` of `pose/clip-pose.ts`).
  */
 export interface PlayerClip {
-  /** The name of the source clip. */
   readonly name: string;
   /** The frames for each second. */
   readonly rate: number;
-  /** The number of frames. The first frame is at 0 s, the last at the end of the clip. */
+  /** The first frame is at 0 s, and the last is at the end of the clip. */
   readonly frames: number;
   /**
    * One quaternion (x, y, z, w) for each bone of `BONE_NAMES` in each frame, relative to the
@@ -134,13 +117,6 @@ export interface PlayerClip {
   readonly floorDepths: Float32Array;
 }
 
-/**
- * Picks the lowest points of each sole of a bind mesh: of the corners on each foot bone that lie
- * within 1 cm of its lowest corner, the corner furthest to the front, the back, and each side.
- *
- * @param mesh The bind mesh of the player.
- * @returns Up to four points for each foot.
- */
 function solePoints(mesh: MeshData): SolePoint[] {
   const points: SolePoint[] = [];
   for (const bone of [boneIndex('footL'), boneIndex('footR')]) {
@@ -169,13 +145,7 @@ function solePoints(mesh: MeshData): SolePoint[] {
   return points;
 }
 
-/**
- * Makes the target of a clip from a player model, one time for each body: the skeleton, the size,
- * the soles, the rest arms, and the body of the clearance rule (design 4.4).
- *
- * @param model The standing player model.
- * @returns The target.
- */
+/** Makes the target of a clip from a standing player model, one time for each body (design 4.4). */
 export function clipTarget(model: PlayerModel): ClipTarget {
   return {
     skeleton: model.skeleton,
@@ -186,29 +156,14 @@ export function clipTarget(model: PlayerModel): ClipTarget {
   };
 }
 
-/**
- * Gives the length of a leg: from the hip joint over the knee to the ankle.
- *
- * @param joints The hip joint, the knee, and the ankle.
- * @returns The length, or 0 when a joint is missing.
- */
 function legLength(joints: readonly (Vector3 | undefined)[]): number {
   const [hip, knee, ankle] = joints;
   return hip && knee && ankle ? hip.distanceTo(knee) + knee.distanceTo(ankle) : 0;
 }
 
-/** The two keys of a rotation blend. Each call writes them before it reads them. */
 const keyA = new Quaternion();
 const keyB = new Quaternion();
 
-/**
- * Gives the value of a track at a time: a linear blend of the translations, a spherical blend of
- * the rotations, or the last key of a step track.
- *
- * @param track The track.
- * @param time The time, in seconds.
- * @param out The 3 or 4 numbers to write.
- */
 function sampleTrack(track: SourceTrack, time: number, out: number[]): void {
   const { times, values } = track;
   const size = track.path === 'rotation' ? 4 : 3;
@@ -234,21 +189,10 @@ function sampleTrack(track: SourceTrack, time: number, out: number[]): void {
 
 /** The world turns and places of a source skeleton at one time. */
 interface SourcePose {
-  /** The world rotation of each bone. */
   readonly rotations: readonly Quaternion[];
-  /** The world place of each bone. */
   readonly positions: readonly Vector3[];
 }
 
-/**
- * Calculates the world turns and places of the bones of a source skeleton at a time of a clip, or
- * in the rest pose.
- *
- * @param file The source file.
- * @param clip The clip, or `null` for the rest pose.
- * @param time The time, in seconds.
- * @returns The pose.
- */
 function sourcePose(file: SourceFile, clip: SourceClip | null, time: number): SourcePose {
   const { skeleton } = file;
   const n = skeleton.names.length;
@@ -283,7 +227,6 @@ function sourcePose(file: SourceFile, clip: SourceClip | null, time: number): So
   return { rotations, positions };
 }
 
-/** The axes of a source skeleton. */
 interface SourceAxes {
   /** The turn from the axes of the source to the model axes. */
   readonly turn: Quaternion;
@@ -292,14 +235,8 @@ interface SourceAxes {
 }
 
 /**
- * Gives the turn from the axes of a source file to the model axes of the player: the left side of
- * the source goes to -x, its up to +y, and its front to -z (design 4.4). The up of the source is
- * the axis of the file nearest to the line from the hips to the head.
- *
- * @param names The names of the source bones.
- * @param rest The rest pose of the source.
- * @returns The turn, and the unit up direction of the source.
- * @throws Error if the source has no hips, legs, or head to read its axes.
+ * Gives the turn from the axes of a source file to the model axes: the left side of the source
+ * goes to -x, its up to +y, and its front to -z (design 4.4).
  */
 function sourceAxes(names: readonly string[], rest: SourcePose): SourceAxes {
   const at = (name: string): Vector3 | undefined => rest.positions[names.indexOf(name)];
@@ -332,16 +269,8 @@ function sourceAxes(names: readonly string[], rest: SourcePose): SourceAxes {
 }
 
 /**
- * Gives the direction of a limb bone of the source in its rest pose, in the model axes: from the
- * source bone to the mean of its children that drive the child of the player bone.
- *
- * @param bone The bone of the player.
- * @param source The index of the source bone that drives it.
- * @param names The names of the source bones.
- * @param parents The parents of the source bones.
- * @param rest The rest pose of the source.
- * @param axes The turn from the source axes to the model axes.
- * @returns The unit direction, or `null` for a bone that keeps its bind form or has no child.
+ * Gives the unit direction of a limb bone of the source in its rest pose, in the model axes, or
+ * `null` for a bone that keeps its bind form or has no child.
  */
 function restDirection(
   bone: BoneName,
@@ -375,15 +304,8 @@ function restDirection(
 }
 
 /**
- * Gives the turn of a limb bone of the player from its bind pose to the rest pose of the source:
- * the shortest turn from the direction of the bone to its child to the direction of the source
- * bone ({@link restDirection}). The hanging arm of the player goes to the T-pose of the source,
- * with the palm down, as in the T-pose.
- *
- * @param bone The bone of the player.
- * @param target The body.
- * @param sourceDir The direction of the source bone in its rest pose, or `null`.
- * @returns The turn, or the identity for a bone that keeps its bind form.
+ * Gives the turn of a limb bone from its bind pose to the rest pose of the source. The hanging arm
+ * of the player goes to the T-pose of the source, with the palm down, as in the T-pose.
  */
 function restTurn(bone: BoneName, target: ClipTarget, sourceDir: Vector3 | null): Quaternion {
   const child = LIMB_CHILD.get(bone);
@@ -397,7 +319,6 @@ function restTurn(bone: BoneName, target: ClipTarget, sourceDir: Vector3 | null)
   return new Quaternion().setFromUnitVectors(ownDir, sourceDir);
 }
 
-/** The arm bones of each side whose rest turn the hanging arm rule changes, with their rest arm. */
 const HANG_BONES = [
   { bone: 'upperArmL', side: 'L', part: 'upper' },
   { bone: 'forearmL', side: 'L', part: 'forearm' },
@@ -412,15 +333,9 @@ const HANG_BONES = [
 }[];
 
 /**
- * Gives the turn of an arm bone of the player for the hanging arm rule: the turn from its bind
- * pose to the rest arm of the body, after the turn back from the hanging arm of the source to its
- * rest pose. The hanging arm of the source points straight down, with the shortest turn from its
- * rest pose, so in a T-pose source the palm faces the thigh. A source arm that hangs thus gives
- * the rest arm of the body, and a small move of the source arm moves the rest arm.
- *
- * @param rest The world turn of the bone in the rest arm of the body.
- * @param sourceDir The direction of the source bone in its rest pose.
- * @returns The turn.
+ * Gives the turn from the bind pose to the rest arm of the body, after the turn back from a
+ * straight-down hanging source arm to its rest pose. A source arm that hangs thus gives the rest
+ * arm of the body, and a small move of the source arm moves the rest arm.
  */
 function hangTurn(rest: Quat, sourceDir: Vector3): Quaternion {
   const toHang = new Quaternion().setFromUnitVectors(sourceDir, new Vector3(0, -1, 0));
@@ -428,14 +343,9 @@ function hangTurn(rest: Quat, sourceDir: Vector3): Quaternion {
 }
 
 /**
- * Gives the unit normal of the palm of one hand of the source in its rest pose, from the knuckles:
- * the index finger lies on the side of the thumb, so the line from the index to the little finger
- * and the line of the hand give the side of the palm. In the T-pose, the palm faces down.
- *
- * @param side `Left` or `Right`.
- * @param names The names of the source bones.
- * @param rest The rest pose of the source.
- * @returns The normal, or the zero vector when the hand has no knuckles.
+ * Gives the unit normal of the palm in the rest pose, from the knuckles (facing down in the
+ * T-pose). The index finger lies on the side of the thumb, so the line from the index to the
+ * little finger and the line of the hand give the side of the palm.
  */
 function palmNormal(side: 'Left' | 'Right', names: readonly string[], rest: SourcePose): Vector3 {
   const at = (name: string): Vector3 | undefined => rest.positions[names.indexOf(`${side}${name}`)];
@@ -451,17 +361,7 @@ function palmNormal(side: 'Left' | 'Right', names: readonly string[], rest: Sour
   return side === 'Left' ? across.cross(along).normalize() : along.cross(across).normalize();
 }
 
-/**
- * Gives the curl of the fingers of one hand of the source at one time: the mean bend of the four
- * long fingers over their three joints, toward the palm, times {@link FINGER_CURL_SHARE}.
- *
- * @param side `Left` or `Right`.
- * @param names The names of the source bones.
- * @param parents The parents of the source bones.
- * @param rest The rest pose of the source.
- * @param pose The pose of the source.
- * @returns The curl, in radians.
- */
+/** Gives the curl of the fingers toward the palm, in radians. */
 function fingerCurl(
   side: 'Left' | 'Right',
   names: readonly string[],
@@ -504,35 +404,9 @@ function fingerCurl(
 }
 
 /**
- * Retargets a clip of a Mixamo skeleton onto the skeleton of a player (design 4.4).
- *
- * 1. The axes of the source go to the model axes: its left to -x, its up to +y.
- * 2. Rest compensation: each source bone gives its world turn from its rest pose, D(t). A limb
- *    bone of the player first takes the turn from its bind pose to the rest pose of the source,
- *    A, so its world turn is D(t) A. The trunk, the head, and the feet keep their bind form.
- * 3. Hanging arm rule: an arm bone of the player blends A toward the turn from its bind pose
- *    to the rest arm of the body ({@link hangTurn}) by the share of the source arm that hangs
- *    (`hangShare()` of `pose/clip-fit.ts`). A human arm that hangs at the side thus takes the
- *    rest arm of the body (design 5.2), out of the round trunk.
- * 4. Each bone with no source bone follows its parent. The fingers take one curl.
- * 5. Meeting paw rule: a wrist near the middle plane of the chest keeps its distance from the
- *    plane in `H` (`meetPaws()` of `pose/clip-fit.ts`), so the paws of a clap meet.
- * 6. Clearance rule: each upper arm turns about the shoulder joint until the arm is out of the
- *    head and the trunk (`clearArms()` of `pose/clip-fit.ts`). An arm in front of the chest
- *    only lifts, so the paws of a clap meet above a round belly.
- * 7. Walk rule: the hips move across the floor in leg lengths, the length from the hip joint
- *    over the knee to the ankle. A standing foot moves back under the hips by the turns of the
- *    leg, which scale with the leg length, so it keeps its place. A move in `H` slid the short
- *    feet of the animals. The floor rule then sets the height of the body: the lowest sole of the
- *    player keeps the height of the lowest sole of the source, in `H`, so a foot on the floor of
- *    the source stays on the floor.
- *
- * The rolls of the source bones do not matter, because each step reads world turns.
- *
- * @param file The source file.
- * @param clip A clip of the file.
- * @param target The body.
- * @returns The clip on the player, with {@link CLIP_RATE} frames for each second.
+ * Retargets a Mixamo clip onto a player skeleton at {@link CLIP_RATE} frames for each second
+ * (design 4.4, 5.2). The rolls of the source bones do not matter, because each step reads world
+ * turns.
  */
 export function retargetClip(file: SourceFile, clip: SourceClip, target: ClipTarget): PlayerClip {
   const { names, parents } = file.skeleton;
@@ -621,8 +495,6 @@ export function retargetClip(file: SourceFile, clip: SourceClip, target: ClipTar
           ? hangShare(from.clone().applyQuaternion(axes), to.clone().applyQuaternion(axes))
           : 0;
     }
-    // The side and the front axes of the source chest, in the model axes, for the meeting paw
-    // rule and the lift of the clearance rule.
     const chestAt = pose.positions[sourceChest ?? -1];
     chestTurn
       .copy(axes)
@@ -649,7 +521,7 @@ export function retargetClip(file: SourceFile, clip: SourceClip, target: ClipTar
         if (hang && shares[hang.side] > 0) {
           compensation.slerp(hang.turn, shares[hang.side]);
         }
-        // D(t) in the model axes: C D C^-1, then the rest compensation A.
+        // The world turn in the model axes: C D C^-1, then the rest compensation.
         world
           .copy(axes)
           .multiply(pose.rotations[source] ?? local)
@@ -674,7 +546,8 @@ export function retargetClip(file: SourceFile, clip: SourceClip, target: ClipTar
     meetPaws(target.skeleton, out, clearChain, meet);
     clearArms(target.body, target.skeleton, out, clearChain, front);
 
-    // Walk rule: the hips move across the floor in leg lengths. The floor rule sets the height.
+    // The hips move across the floor in leg lengths; a move in `H` slid the short feet of the
+    // animals. The floor rule sets the height.
     const move = (pose.positions[hips] ?? new Vector3())
       .clone()
       .sub(rest.positions[hips] ?? new Vector3())

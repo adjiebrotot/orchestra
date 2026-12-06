@@ -12,5 +12,5 @@ export const Y_AXIS = new Vector3(0, 1, 0);
 /** The z axis of the model axes: the player faces -z. Nothing writes it. */
 export const Z_AXIS = new Vector3(0, 0, 1);
 
-/** The rotation that changes nothing. Nothing writes it. */
+/** Nothing writes it. */
 export const NO_TURN = new Quaternion();

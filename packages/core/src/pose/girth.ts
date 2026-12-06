@@ -9,27 +9,14 @@ import { boneIndex } from '../models/rig.ts';
  */
 const GIRTH_SHARE = 0.9;
 
-/**
- * Gives a value of a list at a share of its sorted values.
- *
- * @param values The values.
- * @param share The share, from 0 to 1.
- * @returns The value, or 0 for an empty list.
- */
 function shareOf(values: readonly number[], share: number): number {
   const sorted = values.toSorted((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))] ?? 0;
 }
 
 /**
- * Gives the girth of a paw in the bind pose (design 5.3, "Grip clearance from the girth"): the
- * distance of the corners of the paw and the claws from the line from the elbow to the wrist,
- * within which {@link GIRTH_SHARE} of these corners lie. A thick paw on a neck lies further into
- * the neck on each side.
- *
- * @param model The player model.
- * @param side The arm.
- * @returns The girth, in meters.
+ * Gives the girth of a paw in the bind pose, in meters (design 5.3, "Grip clearance from the
+ * girth").
  */
 export function pawGirth(model: PlayerModel, side: 'L' | 'R'): number {
   const at = (bone: 'forearm' | 'hand'): Vector3 =>
@@ -50,21 +37,12 @@ export function pawGirth(model: PlayerModel, side: 'L' | 'R'): number {
   return shareOf(distances, GIRTH_SHARE);
 }
 
-/**
- * The start of the wrist end of a forearm, as a share of the way from the elbow to the wrist
- * ({@link wristGirth}).
- */
+/** The start of the wrist end of a forearm, as a share of the way from the elbow to the wrist. */
 const WRIST_END = 0.8;
 
 /**
- * Gives the girth of the wrist end of a forearm in the bind pose (design 5.3, "Wrist clearance
- * from the girth"): the distance of the corners of the forearm from the line from the elbow to
- * the wrist, from {@link WRIST_END} of the way to the wrist, within which {@link GIRTH_SHARE} of
- * these corners lie. A thick wrist end lies further out from the line on each side.
- *
- * @param model The player model.
- * @param side The arm.
- * @returns The girth, in meters.
+ * Gives the girth of the wrist end of a forearm in the bind pose, in meters (design 5.3, "Wrist
+ * clearance from the girth").
  */
 export function wristGirth(model: PlayerModel, side: 'L' | 'R'): number {
   const at = (bone: 'forearm' | 'hand'): Vector3 =>
@@ -90,24 +68,15 @@ export function wristGirth(model: PlayerModel, side: 'L' | 'R'): number {
   return shareOf(distances, GIRTH_SHARE);
 }
 
-/** The depth of the pads of a paw below its bones ({@link pawPads}), in meters. */
+/** The depth of the pads of a paw below its bones, in meters. */
 export interface PawPads {
-  /** The pads of the palm, from the line of the `hand` bone. */
   readonly palm: number;
-  /** The pads of the finger block, from the line of the `fingers` bone. */
   readonly fingers: number;
 }
 
 /**
- * Gives the depth of the pads of a paw in the bind pose (design 5.3, "Left paw on the neck"): the
- * distance of the corners of the palm and of the finger block from their bones along the normal of
- * the palm, within which {@link GIRTH_SHARE} of the corners of each part lie. The paw of the bind
- * pose hangs, with the palm inward. A grip puts the pads on a surface, so it holds the bones this
- * far off the surface.
- *
- * @param model The player model.
- * @param side The arm.
- * @returns The depths, in meters.
+ * Gives the depth of the pads of a paw in the bind pose, in meters (design 5.3, "Left paw on the
+ * neck"). The paw of the bind pose hangs, with the palm inward.
  */
 export function pawPads(model: PlayerModel, side: 'L' | 'R'): PawPads {
   const inward = side === 'L' ? 1 : -1;

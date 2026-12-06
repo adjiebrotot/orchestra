@@ -2,19 +2,14 @@ import type { BoneName } from '../models/rig.ts';
 
 /**
  * The bone of the player that each bone of a Mixamo skeleton drives, or `null` for a bone that
- * drives none (design 4.4, 4.7). The names have no `mixamorig:` prefix. The left side of Mixamo
- * is the left side of the character, as the `L` bones of the player.
+ * drives none (design 4.4, 4.7). The names have no `mixamorig:` prefix, and the left side of
+ * Mixamo is the left side of the character, as the `L` bones of the player.
  *
- * - **Trunk.** The player has fewer trunk bones. `Spine` and `Spine1` drive `spine`, and `Spine2`
- *   drives `chest`. Of several bones that drive one bone, the last bone of the chain gives the
- *   world turn ({@link mixamoDrivers}), so `spine` takes the turn of `Spine1`, which holds the
- *   bend of `Spine`, and `chest` carries the arms and the neck as `Spine2` does.
+ * - **Trunk.** Of several bones that drive one bone, the last bone of the chain gives the world
+ *   turn ({@link mixamoDrivers}), so `spine` takes `Spine1`, which holds the bend of `Spine`.
  * - **Forearm roll.** Mixamo has no twist bone, and the hand turns with the roll of the forearm.
  *   The player hand takes the world turn of the hand, so the roll reaches the twist bone of the
  *   body (`TWIST_SHARE` of `models/body-rig.ts`).
- * - **Fingers.** The bones of the four long fingers give one curl of the `fingers` block. The
- *   thumb and the end bones (`*4`, `*_End`) drive no bone.
- * - **Feet.** `ToeBase` drives no bone: the foot of the player is one block.
  */
 export const MIXAMO_BONES = {
   Hips: 'hips',
@@ -84,26 +79,17 @@ export const MIXAMO_BONES = {
   RightToe_End: null,
 } as const satisfies Readonly<Record<string, BoneName | null>>;
 
-/** The name of a bone of a Mixamo skeleton, with no prefix. */
 type MixamoBone = keyof typeof MIXAMO_BONES;
 
-/**
- * Tells whether a name is the name of a Mixamo bone.
- *
- * @param name The name, with no prefix.
- * @returns True for a bone of {@link MIXAMO_BONES}.
- */
+/** `name` has no prefix. */
 export function isMixamoBone(name: string): name is MixamoBone {
   return Object.hasOwn(MIXAMO_BONES, name);
 }
 
 /**
- * Gives the bone of a source skeleton that gives the world turn of each bone of the player: the
- * last bone in the order of the skeleton, with its parents first, that maps to it in
- * {@link MIXAMO_BONES}. The fingers take a curl in place of a turn, so they get no driver.
- *
- * @param names The names of the bones of the source skeleton, each parent before its children.
- * @returns The index of the source bone for each bone of the player that has one.
+ * Gives the last source bone index in `names` that maps to each player bone in
+ * {@link MIXAMO_BONES}. `names` must list each parent before its children. The fingers take a curl
+ * in place of a turn, so they get no driver.
  */
 export function mixamoDrivers(names: readonly string[]): Map<BoneName, number> {
   const drivers = new Map<BoneName, number>();
