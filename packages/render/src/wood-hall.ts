@@ -1,0 +1,406 @@
+import { Group, MathUtils, Mesh, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+
+import { srgb } from '@pawchestra/core/models/mesh.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
+import type { FloorPoint } from '@pawchestra/core/models/stage.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { mulberry32 } from '@pawchestra/core/pose/random.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
+import { loftSurface } from './wood-hall-loft.ts';
+import { WOOD_KIND, WoodHallFaces } from './wood-hall-mesh.ts';
+import type { FaceLook } from './wood-hall-mesh.ts';
+import { WOOD_ORGAN, organPipes, pipeGrid } from './wood-hall-organ.ts';
+import { WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall-room.ts';
+import { gridOccluder, gridShares, lightShare } from './wood-hall-shade.ts';
+import type { Occluder } from './wood-hall-shade.ts';
+import { WOOD_HALL_FRAGMENT, WOOD_HALL_VERTEX } from './wood-hall-shader.ts';
+import { WOOD_SHELLS, roomHeart, shellGrid } from './wood-hall-shells.ts';
+import { WOOD_SEATS, stallSeats, terraceRows } from './wood-hall-terraces.ts';
+import type { SeatPlace, TerraceRow } from './wood-hall-terraces.ts';
+
+export { woodHallStage } from './wood-hall-stage.ts';
+
+/** The colors of the wood hall, as sRGB (design 4.5, wood hall). */
+export const WOOD_HALL_COLORS = {
+  /** Light maple. Each shell changes it a little (`WOOD_HALL.tone`). */
+  shell: '#bd7b42',
+  /** The thin edge and the back of a shell. */
+  edge: '#d9a56a',
+  plaster: '#e9e2d6',
+  seat: '#9a6a3c',
+  cushion: '#6e4426',
+  deck: '#9a7048',
+  floor: '#241a13',
+  tin: '#b9b2a6',
+  /** The panel behind the pipes of the organ. */
+  panel: '#5e3d24',
+} as const;
+
+/** The build values of the wood hall (design 4.5, wood hall). */
+export const WOOD_HALL = {
+  /** The thickness of a shell, in meters. */
+  thickness: 0.12,
+  /** The largest change of the tone of the wood from one shell to the next, as a factor. */
+  tone: 0.14,
+  /** The stride of the grid of a shell in its occluder (`gridOccluder()`). */
+  occluderStride: 2,
+  /** The seat: its width, the depth and the height of its cushion, and the height and the depth of its back, in meters. */
+  seat: { width: 0.5, depth: 0.44, height: 0.42, back: 0.86, backDepth: 0.07 },
+  /** The height of the top of the plaster wall, in hall units above the stage top. */
+  wallTop: 1.2,
+} as const;
+
+/**
+ * The light of the wood hall (design 4.5, wood hall). The mesh takes no scene light: the shader
+ * gives each face the glow of the lit stage, with the baked shade of the shells in front of it.
+ */
+export const WOOD_HALL_LIGHT = {
+  /** The place of the light of the stage, in hall units from the stage center. */
+  place: [0, 0.22, 0.05],
+  /** The places of the lights of the baked shade, in hall units. A few places give a soft edge. */
+  bake: [
+    [0, 0.22, 0],
+    [-0.32, 0.2, 0.05],
+    [0.32, 0.2, 0.05],
+    [0, 0.2, 0.36],
+  ],
+  /** In linear values. */
+  glow: [1.25, 0.98, 0.7],
+  /** The distance at which the glow halves, in hall units. */
+  reach: 1.25,
+  /** How far the glow goes around a face that turns away, from 0 to 1. */
+  wrap: 0.45,
+  /** The light from the lit stage and the floor on a face that turns down. */
+  below: 0.55,
+  /** The height at which that light falls to 1/e, in hall units. */
+  belowReach: 0.9,
+  /** In linear values: the pale light of the dome on a face that turns up, high in the room. */
+  sky: [0.2, 0.18, 0.15],
+  /** In linear values. */
+  ambient: [0.05, 0.036, 0.024],
+  /** The strength and the exponent of the sheen of the wood, and the strength of its rim. */
+  sheen: [0.1, 18, 0.35],
+  /** The strength of the veneer bands of a shell, and of the fine grain near the camera. */
+  grain: [0.36, 0.06],
+  /** The least light share of a terrace and of its seats, behind the front that hides the stage. */
+  houseShare: 0.4,
+  /** In linear values: the light of the hidden lamp at the foot of a tall shell. */
+  wash: [0.5, 0.33, 0.18],
+  /** The distance along the shell at which that light falls to 1/e, in hall units. */
+  washReach: 0.3,
+  /** The part of the light that a shell keeps at the floor, and the height of this shade in meters. */
+  contact: [0.5, 0.7],
+} as const;
+
+/** The seed of the tones of the shells. */
+const TONE_SEED = 7;
+
+function scaled(color: Rgb, factor: number): Rgb {
+  return [color[0] * factor, color[1] * factor, color[2] * factor];
+}
+
+function meters(place: readonly [number, number, number], unit: number): Vec3 {
+  return [place[0] * unit, place[1] * unit, place[2] * unit];
+}
+
+interface BakeLight {
+  readonly lights: readonly Vec3[];
+  readonly occluders: readonly Occluder[];
+}
+
+function shareAt(bake: BakeLight, point: Vec3): number {
+  return lightShare(point, bake.lights, bake.occluders, -1);
+}
+
+function addSeat(faces: WoodHallFaces, seat: SeatPlace, share: number, palette: Palette): void {
+  const size = WOOD_HALL.seat;
+  const [x, y, z] = seat.position;
+  const sin = Math.sin(seat.facing);
+  const cos = Math.cos(seat.facing);
+  faces.addBox([x, y, z], [size.width / 2, size.height, size.depth / 2], seat.facing, {
+    color: palette.cushion,
+    kind: WOOD_KIND.seat,
+    share,
+  });
+  const back = size.depth / 2 + size.backDepth / 2;
+  faces.addBox(
+    [x - sin * back, y, z - cos * back],
+    [size.width / 2, size.back, size.backDepth / 2],
+    seat.facing,
+    { color: palette.seat, kind: WOOD_KIND.seat, share },
+  );
+}
+
+interface Palette {
+  readonly shell: Rgb;
+  readonly edge: Rgb;
+  readonly plaster: Rgb;
+  readonly seat: Rgb;
+  readonly cushion: Rgb;
+  readonly deck: Rgb;
+  readonly floor: Rgb;
+  readonly tin: Rgb;
+  readonly panel: Rgb;
+}
+
+/** Adds the terrace behind a front. `front` is the index of the occluder of that front. */
+function addTerrace(
+  faces: WoodHallFaces,
+  rows: readonly TerraceRow[],
+  front: number,
+  bake: BakeLight,
+  palette: Palette,
+): void {
+  const ground = -STAGE_THICKNESS - 0.05;
+  for (const row of rows) {
+    const middle = row.inner[Math.floor(row.inner.length / 2)] ?? [0, 0];
+    const lit = lightShare([middle[0], row.y + 1, middle[1]], bake.lights, bake.occluders, front);
+    const share = WOOD_HALL_LIGHT.houseShare + (1 - WOOD_HALL_LIGHT.houseShare) * lit;
+    const look: FaceLook = { color: palette.deck, kind: WOOD_KIND.deck, share };
+    const at = ([x, z]: FloorPoint, y: number): Vec3 => [x, y, z];
+    for (let k = 0; k + 1 < row.inner.length; k++) {
+      const a = row.inner[k] ?? middle;
+      const b = row.inner[k + 1] ?? middle;
+      const c = row.outer[k + 1] ?? middle;
+      const d = row.outer[k] ?? middle;
+      faces.addQuad([at(a, row.y), at(b, row.y), at(c, row.y), at(d, row.y)], look, [0, 1, 0]);
+      faces.addQuad(
+        [at(d, row.y), at(c, row.y), at(c, row.y + row.wall), at(d, row.y + row.wall)],
+        look,
+        [a[0] - d[0], 0, a[1] - d[1]],
+      );
+    }
+    // The wall at each end of the row, from below the floor of the hall to the next row.
+    const last = row.inner.length - 1;
+    for (const [end, next] of [
+      [0, 1],
+      [last, last - 1],
+    ] as const) {
+      const a = row.inner[end] ?? middle;
+      const d = row.outer[end] ?? middle;
+      const inward = row.inner[next] ?? middle;
+      faces.addQuad(
+        [at(a, ground), at(d, ground), at(d, row.y + row.wall), at(a, row.y + row.wall)],
+        look,
+        [a[0] - inward[0], 0, a[1] - inward[1]],
+      );
+    }
+    for (const seat of row.seats) {
+      addSeat(faces, seat, share, palette);
+    }
+  }
+}
+
+/** Adds the plaster wall and the dome behind the shells, and the floor of the hall. */
+function addRoom(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
+  const { wall, dome } = WOOD_ROOM;
+  const wallTop = WOOD_HALL.wallTop;
+  const heart = roomHeart(unit);
+  const around = (s: number, scale: number, y: number): Vec3 => {
+    const [x, z] = planPoint(2 * Math.PI * s, scale);
+    return [x * unit, y * unit, z * unit];
+  };
+  const grids = [
+    loftSurface((s, t) => around(s, wall, -0.07 + (wallTop + 0.07) * t), 72, 6, heart),
+    loftSurface(
+      (s, t) => {
+        const turn = (t * 0.97 * Math.PI) / 2;
+        return around(s, wall * Math.cos(turn), wallTop + (dome - wallTop) * Math.sin(turn));
+      },
+      72,
+      8,
+      heart,
+    ),
+  ];
+  for (const grid of grids) {
+    faces.addGrid(
+      grid,
+      palette.plaster,
+      WOOD_KIND.plaster,
+      gridShares(grid, bake.lights, bake.occluders, -1),
+    );
+  }
+
+  // The cap closes the small hole at the top of the dome.
+  const cap = 0.1 * wall;
+  const capY = wallTop + (dome - wallTop) * Math.sin((0.97 * Math.PI) / 2) - 0.002;
+  const shade: FaceLook = { color: palette.plaster, kind: WOOD_KIND.plaster, share: 0 };
+  faces.addQuad(
+    [
+      around(0, cap, capY),
+      around(0.25, cap, capY),
+      around(0.5, cap, capY),
+      around(0.75, cap, capY),
+    ],
+    shade,
+    [0, -1, 0],
+  );
+
+  const floorY = -STAGE_THICKNESS / unit;
+  const corner = (x: number, z: number): Vec3 => [
+    x * wall * WOOD_ROOM.halfWidth * unit,
+    floorY * unit,
+    (WOOD_ROOM.centerZ + z * wall * (z < 0 ? WOOD_ROOM.reach[0] : WOOD_ROOM.reach[1])) * unit,
+  ];
+  faces.addQuad(
+    [corner(-1, 1), corner(1, 1), corner(1, -1), corner(-1, -1)],
+    { color: palette.floor, kind: WOOD_KIND.floor, share: 1 },
+    [0, 1, 0],
+  );
+}
+
+/** Adds the organ: the ledge, the panel behind the pipes, and the pipes. */
+function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
+  const organ = WOOD_ORGAN;
+  const pieces = 12;
+  const at = (k: number, scale: number, y: number): Vec3 => {
+    const angle = ((k / pieces) * 2 - 1) * (organ.halfSpan + 2.5) * MathUtils.DEG2RAD;
+    const [x, z] = planPoint(angle, scale);
+    return [x * unit, y * unit, z * unit];
+  };
+  const toRoom: Vec3 = [0, 0, 1];
+  const middle = at(pieces / 2, organ.ledge, organ.foot);
+  const share = shareAt(bake, [middle[0], middle[1] + 1, middle[2]]);
+  const ledge: FaceLook = { color: palette.deck, kind: WOOD_KIND.deck, share };
+  const panel: FaceLook = { color: palette.panel, kind: WOOD_KIND.deck, share: share * 0.6 };
+  // The front of the ledge goes down behind the terrace, so that no wall shows below the organ.
+  const base = 0;
+  for (let k = 0; k < pieces; k++) {
+    faces.addQuad(
+      [
+        at(k, organ.ledge, organ.foot),
+        at(k + 1, organ.ledge, organ.foot),
+        at(k + 1, organ.panel, organ.foot),
+        at(k, organ.panel, organ.foot),
+      ],
+      ledge,
+      [0, 1, 0],
+    );
+    faces.addQuad(
+      [
+        at(k, organ.ledge, base),
+        at(k + 1, organ.ledge, base),
+        at(k + 1, organ.ledge, organ.foot),
+        at(k, organ.ledge, organ.foot),
+      ],
+      ledge,
+      toRoom,
+    );
+    faces.addQuad(
+      [
+        at(k, organ.panel, organ.foot),
+        at(k + 1, organ.panel, organ.foot),
+        at(k + 1, organ.panel, organ.top),
+        at(k, organ.panel, organ.top),
+      ],
+      panel,
+      toRoom,
+    );
+  }
+  for (const pipe of organPipes(unit)) {
+    const [fx, fz] = pipe.toRoom;
+    const front: Vec3 = [
+      pipe.foot[0] + fx * pipe.radius * 2,
+      pipe.foot[1] + pipe.length / 2,
+      pipe.foot[2] + fz * pipe.radius * 2,
+    ];
+    faces.addGrid(pipeGrid(pipe), palette.tin, WOOD_KIND.pipe, shareAt(bake, front));
+  }
+}
+
+function hallMaterial(unit: number): ShaderMaterial {
+  const light = WOOD_HALL_LIGHT;
+  const material = new ShaderMaterial({
+    vertexShader: WOOD_HALL_VERTEX,
+    fragmentShader: WOOD_HALL_FRAGMENT,
+    vertexColors: true,
+    uniforms: {
+      uUnit: { value: unit },
+      uStage: { value: new Vector3(...meters(light.place, unit)) },
+      uGlow: { value: new Vector3(...light.glow) },
+      uLight: { value: new Vector4(light.reach, light.wrap, light.below, light.belowReach) },
+      uSky: { value: new Vector3(...light.sky) },
+      uAmbient: { value: new Vector3(...light.ambient) },
+      uSheen: { value: new Vector3(...light.sheen) },
+      uGrain: { value: new Vector2(...light.grain) },
+      uWash: { value: new Vector4(...light.wash, light.washReach) },
+      uContact: { value: new Vector2(...light.contact) },
+      uMouth: { value: new Vector2(...WOOD_ORGAN.mouth) },
+    },
+  });
+  material.allowOverride = false;
+  return material;
+}
+
+/**
+ * Creates the wood hall in steps (`stageSide` in meters; design 4.5, wood hall, and 7.2). The hall
+ * is one mesh with one draw call. It takes no scene light and casts no shadow.
+ */
+export function* createWoodHallSteps(stageSide: number): Steps<Group> {
+  const unit = woodHallUnit(stageSide);
+  const palette: Palette = {
+    shell: srgb(WOOD_HALL_COLORS.shell),
+    edge: srgb(WOOD_HALL_COLORS.edge),
+    plaster: srgb(WOOD_HALL_COLORS.plaster),
+    seat: srgb(WOOD_HALL_COLORS.seat),
+    cushion: srgb(WOOD_HALL_COLORS.cushion),
+    deck: srgb(WOOD_HALL_COLORS.deck),
+    floor: srgb(WOOD_HALL_COLORS.floor),
+    tin: srgb(WOOD_HALL_COLORS.tin),
+    panel: srgb(WOOD_HALL_COLORS.panel),
+  };
+  const faces = new WoodHallFaces();
+
+  const grids = [];
+  for (const shell of WOOD_SHELLS) {
+    grids.push(shellGrid(shell.spec, stageSide));
+    yield;
+  }
+  const bake: BakeLight = {
+    lights: WOOD_HALL_LIGHT.bake.map((place) => meters(place, unit)),
+    occluders: grids.map((grid) => gridOccluder(grid, WOOD_HALL.occluderStride)),
+  };
+  yield;
+
+  const random = mulberry32(TONE_SEED);
+  for (const [index, grid] of grids.entries()) {
+    const tone = 1 + WOOD_HALL.tone * (random() - 0.5);
+    const shares = gridShares(grid, bake.lights, bake.occluders, index);
+    faces.addShell(
+      grid,
+      WOOD_HALL.thickness,
+      {
+        color: scaled(palette.shell, tone),
+        edge: scaled(palette.edge, tone),
+        kind: WOOD_SHELLS[index]?.layer === 'front' ? WOOD_KIND.shell : WOOD_KIND.sail,
+      },
+      shares,
+    );
+    yield;
+  }
+
+  addRoom(faces, unit, bake, palette);
+  yield;
+  for (const [index, shell] of WOOD_SHELLS.entries()) {
+    if (shell.layer === 'front') {
+      addTerrace(faces, terraceRows(shell.spec, stageSide), index, bake, palette);
+      yield;
+    }
+  }
+  const stalls = stallSeats(stageSide);
+  for (const [index, seat] of stalls.entries()) {
+    const [x, y, z] = seat.position;
+    addSeat(faces, seat, shareAt(bake, [x, y + WOOD_SEATS.rise, z]), palette);
+    if (index % 200 === 199) {
+      yield;
+    }
+  }
+  yield;
+  addOrgan(faces, unit, bake, palette);
+  yield;
+
+  const mesh = new Mesh(faces.build(), hallMaterial(unit));
+  mesh.name = 'wood-hall';
+  return new Group().add(mesh);
+}
