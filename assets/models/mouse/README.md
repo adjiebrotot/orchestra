@@ -184,7 +184,7 @@ tips 1.032 m, and players of 14 of 18 demos moved by up to 1.5 m.
 **Oboe hold.** The arms of the Tripo mouse reach 0.18 m from the shoulder joint to the wrist,
 against 0.27 m on the rebuilt arms of the old mesh, so the hold of the old mouse did not reach:
 the left paw missed its grip by 2.7 cm and the right paw by 5.2 cm in the play, and no note target
-lay within 5 mm. `MOUSE_OBOE` of `src/pose/winds.ts` changes (design 5.3): the reed goes between
+lay within 5 mm. `MOUSE_OBOE` of `packages/core/src/pose/winds.ts` changes (design 5.3): the reed goes between
 the lips at the front of the muzzle (`lipShift`), the oboe hangs 30 degrees from the vertical,
 the shoulders turn forward 70 degrees (right) and 45 degrees (left), each grip moves 0.08 H up the
 tube from the grip of the shared hold, onto the tone holes of its joint, and the digits curl 120

@@ -39,8 +39,8 @@ describe('errorCause', () => {
   it('keeps the lines before the stack of an error', () => {
     const errors = [
       'file:///tmp/body-probe-x/tools/body-probe.ts:37',
-      "import { LOWER_MAX_SEC } from '../src/pose/rest.ts';",
-      "SyntaxError: The requested module '../src/pose/rest.ts' does not provide an export named 'LOWER_MAX_SEC'",
+      "import { LOWER_MAX_SEC } from '@pawchestra/core/pose/rest.ts';",
+      "SyntaxError: The requested module '../packages/core/src/pose/rest.ts' does not provide an export named 'LOWER_MAX_SEC'",
       '    at ModuleJob._instantiate (node:internal/modules/esm/module_job:180:21)',
       '    at async ModuleJob.run (node:internal/modules/esm/module_job:369:5)',
       '',
@@ -48,8 +48,8 @@ describe('errorCause', () => {
     ].join('\n');
     expect(errorCause(errors).split('\n')).toEqual([
       'file:///tmp/body-probe-x/tools/body-probe.ts:37',
-      "import { LOWER_MAX_SEC } from '../src/pose/rest.ts';",
-      "SyntaxError: The requested module '../src/pose/rest.ts' does not provide an export named 'LOWER_MAX_SEC'",
+      "import { LOWER_MAX_SEC } from '@pawchestra/core/pose/rest.ts';",
+      "SyntaxError: The requested module '../packages/core/src/pose/rest.ts' does not provide an export named 'LOWER_MAX_SEC'",
     ]);
   });
 
@@ -115,7 +115,7 @@ describe('withProbeTree', () => {
       await withProbeTree(
         'HEAD',
         async (dir) => {
-          expect(existsSync(join(dir, 'src', 'pose', 'pose-at.ts'))).toBe(true);
+          expect(existsSync(join(dir, 'packages', 'core', 'src', 'pose', 'pose-at.ts'))).toBe(true);
           expect(existsSync(join(dir, 'demos', 'patches.json'))).toBe(true);
           expect(existsSync(join(dir, 'tools', 'patch-demos.ts'))).toBe(true);
           expect(existsSync(join(dir, 'tools', 'pose-depth.ts'))).toBe(true);

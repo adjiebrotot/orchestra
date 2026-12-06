@@ -18,7 +18,7 @@ import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { STAGE_CORNER_CUT, STAGE_THICKNESS, stageOutline } from '@pawchestra/core/models/stage.ts';
-import { mulberry32 } from '../pose/random.ts';
+import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import {
   BUILDINGS,
   addChurch,

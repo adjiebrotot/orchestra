@@ -229,7 +229,7 @@ The paw stays larger than the paw of the wolf of main, and it is near the paw of
 clarinet hold changes with the smaller paws ("Clarinet hold" below).
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of `WOLF_CLARINET` of `src/pose/winds.ts` (`pnpm pose-preview clarinetist`):
+of `WOLF_CLARINET` of `packages/core/src/pose/winds.ts` (`pnpm pose-preview clarinetist`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|

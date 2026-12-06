@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { mulberry32 } from '../pose/random.ts';
-import { NOT_STARTED, PLAYING } from '../pose/test-scene.ts';
-import type { Transport } from '../pose/types.ts';
+import { mulberry32 } from '@pawchestra/core/pose/random.ts';
+import { NOT_STARTED, PLAYING } from '@pawchestra/core/pose/test-scene.ts';
+import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { cameraAt, createCameraPose } from './camera-at.ts';
 import { demoShotScenes } from './test-shots.ts';
 import type { CameraPose, CameraView, ShotPlan } from './types.ts';

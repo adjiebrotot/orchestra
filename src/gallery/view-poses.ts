@@ -9,11 +9,11 @@ import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
-import { setBoneRotation } from '../pose/frames.ts';
-import { solveTwoBone } from '../pose/ik.ts';
-import { preparePoses } from '../pose/plan.ts';
-import { poseAt } from '../pose/pose-at.ts';
-import type { AnimalPose, Transport } from '../pose/types.ts';
+import { setBoneRotation } from '@pawchestra/core/pose/frames.ts';
+import { solveTwoBone } from '@pawchestra/core/pose/ik.ts';
+import { preparePoses } from '@pawchestra/core/pose/plan.ts';
+import { poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import type { AnimalPose, Transport } from '@pawchestra/core/pose/types.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 
 /** The target of one hand of a static pose, in the axes of the model. */

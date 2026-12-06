@@ -129,7 +129,7 @@ produces the right pose.
 
 - `packages/core/src/midi/`: Parses Standard MIDI File bytes into tracks of events.
 - `packages/core/src/score/`: Builds the `Score` with timed notes, sections, and player seats.
-- `src/pose/`: Calculates each animal's pose at a given song time: bow strokes, fingers, breaths,
+- `packages/core/src/pose/`: Calculates each animal's pose at a given song time: bow strokes, fingers, breaths,
   and mallet strokes.
 - `packages/core/src/models/`: Builds the animal bodies, instruments, and stage layout.
 - `src/shots/`: Plans camera shots and computes the camera for a given song time.

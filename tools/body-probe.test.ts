@@ -11,8 +11,8 @@ import type { MeshData } from '@pawchestra/core/models/mesh.ts';
 import { BONE_NAMES } from '@pawchestra/core/models/rig.ts';
 import { SPECIES } from '@pawchestra/core/models/species.ts';
 import type { SpeciesParams } from '@pawchestra/core/models/species.ts';
-import { demoSceneOf } from '../src/pose/test-scene.ts';
-import type { AnimalPose } from '../src/pose/types.ts';
+import { demoSceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 import {
   MESH_FIELDS,
   POSE_SETS,

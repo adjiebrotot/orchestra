@@ -62,9 +62,9 @@ import {
   skinBodyMesh,
   bodyOffsets,
 } from '@pawchestra/core/models/body-rig.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { PLAYING, allAudible } from '../src/pose/test-scene.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { PLAYING, allAudible } from '@pawchestra/core/pose/test-scene.ts';
 
 /** The azimuths of the views, in degrees: the front, two fronts at 35°, and the side. */
 const VIEW_AZIMUTHS: readonly number[] = [0, 35, -35, 90];

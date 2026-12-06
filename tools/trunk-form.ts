@@ -30,10 +30,10 @@ import {
   bodyOffsets,
 } from '@pawchestra/core/models/body-rig.ts';
 import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
-import { poseSkeleton } from '../src/pose/test-kinematics.ts';
-import { sceneOf } from '../src/pose/test-scene.ts';
-import type { RoleSweep, SweepPlayer, SweepSample } from '../src/pose/test-sweep.ts';
-import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
+import { poseSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { RoleSweep, SweepPlayer, SweepSample } from '@pawchestra/core/pose/test-sweep.ts';
+import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The text of the usage. */

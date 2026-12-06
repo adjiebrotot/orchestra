@@ -36,7 +36,7 @@ values of its sources. A fact with no mark comes from the text of the source.
 
 | Value | Violin | Viola | Cello | Double bass |
 |---|---|---|---|---|
-| Open strings, low to high (`TUNINGS` of `src/pose/fingering.ts`) | G3 D4 A4 E5 | C3 G3 D4 A4 | C2 G2 D3 A3 | E1 A1 D2 G2, an octave below the written part |
+| Open strings, low to high (`TUNINGS` of `packages/core/src/pose/fingering.ts`) | G3 D4 A4 E5 | C3 G3 D4 A4 | C2 G2 D3 A3 | E1 A1 D2 G2, an octave below the written part |
 | Vibrating string length | 330 mm (Stradivari and Guarneri del Gesù) [8] | No standard. Bodies from 360 mm to 430 mm [8] | About 700 mm [8] | 1,050 mm to 1,100 mm on orchestral basses [8] |
 | First semitone at the nut (derived) | 18.5 mm | 20.8 mm at a string of 370 mm | 39.3 mm | 60.3 mm at a string of 1,075 mm |
 
@@ -400,9 +400,9 @@ and at the highest rates the wrist and the elbow move in phase [56 (abstract)].
 
 ## 3. Use in the app
 
-Each species plays with a `BowedHold` of `src/pose/bowed-rig.ts` (`DOG_HOLD`, `HIPPO_HOLD`, and
-the others). The left hand and the strokes come from `src/pose/fingering.ts` and
-`src/pose/strokes.ts`, and the pose from `poseBowed()` of `src/pose/bowed.ts`. The paws of the
+Each species plays with a `BowedHold` of `packages/core/src/pose/bowed-rig.ts` (`DOG_HOLD`, `HIPPO_HOLD`, and
+the others). The left hand and the strokes come from `packages/core/src/pose/fingering.ts` and
+`packages/core/src/pose/strokes.ts`, and the pose from `poseBowed()` of `packages/core/src/pose/bowed.ts`. The paws of the
 meshes have one finger bone for the whole digit block and a thumb with no bone, so the app shows
 no single fingers and no thumb on the neck.
 
@@ -603,7 +603,7 @@ The app follows these facts:
   the outer side with the palm to the neck, so that the back of the paw stays in line with the
   forearm, as the back of the hand of a player stays in line with the elbow (1.9, [68]).
 - **The long rest (2.9).** In a rest of at least `LONG_REST.minSec` of the bowed family
-  (`src/pose/long-rests.ts`), the violin goes upright onto the lap [75], and a cellist keeps the
+  (`packages/core/src/pose/long-rests.ts`), the violin goes upright onto the lap [75], and a cellist keeps the
   cello and rests the bow. The viola and the contrabass keep the playing pose
   (`LONG_REST.keepUp`), because their moves and the rest pose of the contrabass clip more.
   The lift ends at least one beat before the entry. In a shorter rest, the player keeps the
@@ -676,14 +676,14 @@ The app does not follow these facts:
   moves off its line (`BowedHold.liftReach`), so that the instrument keeps out of the body near
   the jaw. A banjo roll with the scroll to the side avoids the twist, but no source gives it as a
   rest. The bow leaves the strings at the start of a lowering and comes onto them at the end of a
-  lift (`MOVE_LIFT` of `src/pose/bowed.ts`), so that no part of the bow goes into the instrument
+  lift (`MOVE_LIFT` of `packages/core/src/pose/bowed.ts`), so that no part of the bow goes into the instrument
   in the move. No source gives the path of the bow. On a body with a pronated bind paw, the
   playing grip lies more than 180° from the bind in
   the supination. There the paw turns the other way, through the direction of no paw twist
   (`bodyPawTwist()`), so that the skin of the forearm does not turn over. No source gives this
   turn.
 - **The time of the lift.** No source gives the time of the lift. The violin and the viola take
-  the longer lift of a carried instrument (`REST_MOTION.liftSec.carried` of `src/pose/rest.ts`,
+  the longer lift of a carried instrument (`REST_MOTION.liftSec.carried` of `packages/core/src/pose/rest.ts`,
   design 5.2), with the mean time of the lowering, so that the player brings the instrument up
   calmly and is ready at least one beat before the entry.
 - **The top plate at rest (2.9).** No source gives its side in the seated rest. The top plate of

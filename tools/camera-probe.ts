@@ -24,7 +24,7 @@ import { crc32 } from 'node:zlib';
 
 import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
-import type { Transport } from '../src/pose/types.ts';
+import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';

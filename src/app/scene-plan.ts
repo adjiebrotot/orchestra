@@ -1,8 +1,8 @@
 import { layoutSceneSteps } from '@pawchestra/core/models/layout-scene.ts';
 import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
-import { POSE_SEED, preparePosesSteps } from '../pose/plan.ts';
-import type { PosePlan } from '../pose/plan.ts';
+import { POSE_SEED, preparePosesSteps } from '@pawchestra/core/pose/plan.ts';
+import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
 import { buildScoreSteps } from '@pawchestra/core/score/score.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';

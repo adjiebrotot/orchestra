@@ -255,7 +255,7 @@ each semitone [34].
 
 ## 10. Use in the app
 
-The polar bear pianist plays with the hold `HANDS_HOLDS.piano` of `src/pose/hands.ts`, at the
+The polar bear pianist plays with the hold `HANDS_HOLDS.piano` of `packages/core/src/pose/hands.ts`, at the
 piano of `packages/core/src/models/instruments/piano.ts`.
 
 The app follows these facts:
@@ -312,7 +312,7 @@ The app follows these facts:
   the hand and the forearm lift and drop as one unit, and it starts only at the release of the
   note before, so that the paw holds a legato.
 - **The fingering (section 9).** Each paw plays the fingering of the lowest cost by the 12 rules
-  of section 9.2 (`planFingeringSteps()` of `src/pose/piano-fingering.ts`). A dynamic program over
+  of section 9.2 (`planFingeringSteps()` of `packages/core/src/pose/piano-fingering.ts`). A dynamic program over
   pairs of notes keeps the rules of three notes exact. The spans scale with the paw
   (`POLAR_BEAR_PAW`), the left paw mirrors the right paw, and the claws of a chord fit its keys
   (`clawFit`). The palm stands so that the claw of each key is over the key (`clawOffset()`).
@@ -332,7 +332,7 @@ The app follows these facts:
   take-off of a jump starts with a small down kick of the wrist. The drop grows with the loudness.
 - **The claws (section 9.3).** Each paw has a digit bone for each claw. The claw of each key
   drops to the key bed at the note start and stays down while the key is held
-  (`digitBendsAt()` of `src/pose/piano-digits.ts`). Before its strike, the next claw lifts
+  (`digitBendsAt()` of `packages/core/src/pose/piano-digits.ts`). Before its strike, the next claw lifts
   (`DIGIT_MOTION.lift`): the thumb most and the ring claw least, more at a faster rate, and more
   for a louder note (`DIGIT_MOTION.liftSoft`). The claw and its key take one strike curve
   (`keyStrike()`), so they reach the key bed together at their full speed. From
@@ -345,14 +345,14 @@ The app follows these facts:
   out of the front of the case.
 - **The wrist in the fingering (section 9.3).** The paw rolls a little toward the thumb at a thumb
   pass, and turns toward the next key of an arpeggio, as a cartwheel (`FINGER_MOTION` of
-  `src/pose/hands.ts`). It turns around the claw of the note, so the claw stays on its key.
+  `packages/core/src/pose/hands.ts`). It turns around the claw of the note, so the claw stays on its key.
 - **The feet (section 6).** In the play, the right heel stays on the floor, and the ball of the
-  foot lies on the front of the damper pedal (`posePedalFoot()` of `src/pose/pedal.ts`). The
+  foot lies on the front of the damper pedal (`posePedalFoot()` of `packages/core/src/pose/pedal.ts`). The
   sustain pedal of the score (CC 64) presses the damper pedal, and the foot follows it. The paw is
   wide, so the damper pedal lies under its inner edge, and the paw stays right of the sostenuto
   pedal. The left foot stays flat on the floor, left of the soft pedal.
 - **The keys (section 7).** Each of the 88 keys goes down with its notes (`buildKeyTrack()` and
-  `keyLevelsAt()` of `src/pose/piano-keys.ts`). A key turns around a line under the balance rail
+  `keyLevelsAt()` of `packages/core/src/pose/piano-keys.ts`). A key turns around a line under the balance rail
   (`PIANO.balanceRail`), so its front goes down by the key dip (`PIANO.keyDip`) and its back less.
 - **The rest (section 8).** The trunk sits tall, the shoulders stay down, and the elbows are relaxed
   out from the trunk. The head lifts against the rest lean (`restHeadLift`), so the gaze is level
@@ -386,7 +386,7 @@ The app does not follow these facts:
   the keys from the other paw waits away from it and over it until the other paw strikes
   (`waitAway()`), and it draws back a little toward the player as it comes down
   (`HAND_MOTION.overBack`), because the other paw rises next to it. The paw of each
-  chord comes from a plan of the whole piece (`planHands()` of `src/pose/hand-notes.ts`): the
+  chord comes from a plan of the whole piece (`planHands()` of `packages/core/src/pose/hand-notes.ts`): the
   paws of the least palm travel, in which a fast move costs more. Thus a paw does not take a
   note only because it is nearer, when both paws must then jump to the next chord. A paw also
   plays a narrow chord a few keys past its reach (`PLAN_REACH_SLACK`), so the two paws do not

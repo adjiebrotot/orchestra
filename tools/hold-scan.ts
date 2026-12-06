@@ -21,14 +21,14 @@ import { setHolds } from './hold-sets.ts';
 import { perBoneRole, roleDemos } from './pose-depth.ts';
 import { isSpeciesId } from '@pawchestra/core/models/species.ts';
 import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { BOWED_HOLDS, SPECIES_HOLDS } from '../src/pose/bowed-rig.ts';
-import type { BowedHold, BowedInstrument } from '../src/pose/bowed-rig.ts';
-import { preparePoses } from '../src/pose/plan.ts';
-import { sceneOf } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
-import { depthLimit, sweepDepths } from '../src/pose/test-sweep.ts';
-import type { RoleSweep, SweepSample } from '../src/pose/test-sweep.ts';
-import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
+import { BOWED_HOLDS, SPECIES_HOLDS } from '@pawchestra/core/pose/bowed-rig.ts';
+import type { BowedHold, BowedInstrument } from '@pawchestra/core/pose/bowed-rig.ts';
+import { preparePoses } from '@pawchestra/core/pose/plan.ts';
+import { sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import { depthLimit, sweepDepths } from '@pawchestra/core/pose/test-sweep.ts';
+import type { RoleSweep, SweepSample } from '@pawchestra/core/pose/test-sweep.ts';
+import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
 
 /** The text of the usage. */
 const USAGE = `Usage: pnpm hold-scan <${Object.keys(SWEEP_ROLES).join(' | ')}> [--demo <id>]... [--set <changes>] [--grid <path>=<a>:<b>:<step>]... [--move <yaw|tilt|side|roll|dx|dy|dz>=<a>:<b>:<step>]... [--hold <instrument>[@<species>]] [--samples <n>] [--top <n>]`;

@@ -4,9 +4,9 @@ import { MathUtils } from 'three';
 
 import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
 import { buildPlayer } from '@pawchestra/core/models/player.ts';
-import { CONDUCTOR_HOLD, conductorRig } from '../src/pose/conductor.ts';
-import { BOWED_HOLDS, holdOf } from '../src/pose/bowed-rig.ts';
-import { HANDS_HOLDS } from '../src/pose/hands.ts';
+import { CONDUCTOR_HOLD, conductorRig } from '@pawchestra/core/pose/conductor.ts';
+import { BOWED_HOLDS, holdOf } from '@pawchestra/core/pose/bowed-rig.ts';
+import { HANDS_HOLDS } from '@pawchestra/core/pose/hands.ts';
 import { setHold, setHolds } from './hold-sets.ts';
 
 describe('setHold', () => {

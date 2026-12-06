@@ -7,10 +7,10 @@
 import type { Vector3 } from 'three';
 
 import { armSurface, bowPoints } from './lap-rest.ts';
-import { closedDepth } from '../src/pose/test-clearance.ts';
-import type { ClosedSurface } from '../src/pose/test-clearance.ts';
-import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
-import type { PairDepth, PairGap, SweepVisit } from '../src/pose/test-sweep.ts';
+import { closedDepth } from '@pawchestra/core/pose/test-clearance.ts';
+import type { ClosedSurface } from '@pawchestra/core/pose/test-clearance.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PairDepth, PairGap, SweepVisit } from '@pawchestra/core/pose/test-sweep.ts';
 
 /** The name of the moving part of the bow in the results, as the part `bow` of a bowed role. */
 export const BOW_PART = 'bow';

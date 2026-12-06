@@ -8,13 +8,13 @@ import { INSTRUMENT_SUPPORTS, buildPlayer, supportOf } from '@pawchestra/core/mo
 import type { Support } from '@pawchestra/core/models/props.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
-import { createScenePose, poseAt } from '../pose/pose-at.ts';
-import { HEAD_BONES, partDistance, posedPart } from '../pose/test-clearance.ts';
-import { poseSkeleton, posedPoint } from '../pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../pose/test-kinematics.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { HEAD_BONES, partDistance, posedPart } from '@pawchestra/core/pose/test-clearance.ts';
+import { poseSkeleton, posedPoint } from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
-import { NOT_STARTED, PLAYING } from '../pose/test-scene.ts';
-import { posedCorner } from '../pose/test-skin.ts';
+import { NOT_STARTED, PLAYING } from '@pawchestra/core/pose/test-scene.ts';
+import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
 
 /** One animal of the test: a species with an instrument on its support. */
 interface Cast {

@@ -80,10 +80,10 @@ import {
   isSpeciesId,
 } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
-import { SPECIES_HOLDS } from '../src/pose/bowed-rig.ts';
-import { depthLimit } from '../src/pose/test-sweep.ts';
-import type { RoleSweep } from '../src/pose/test-sweep.ts';
-import { SPECIES_WIND_HOLDS } from '../src/pose/winds.ts';
+import { SPECIES_HOLDS } from '@pawchestra/core/pose/bowed-rig.ts';
+import { depthLimit } from '@pawchestra/core/pose/test-sweep.ts';
+import type { RoleSweep } from '@pawchestra/core/pose/test-sweep.ts';
+import { SPECIES_WIND_HOLDS } from '@pawchestra/core/pose/winds.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 
 /**

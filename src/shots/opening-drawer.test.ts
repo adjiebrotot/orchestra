@@ -1,8 +1,8 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { headOf } from '../pose/plan.ts';
-import { PLAYING } from '../pose/test-scene.ts';
+import { headOf } from '@pawchestra/core/pose/plan.ts';
+import { PLAYING } from '@pawchestra/core/pose/test-scene.ts';
 import { cameraAt, createCameraPose } from './camera-at.ts';
 import { shotDemos, shotSceneOf } from './test-shots.ts';
 import { VIEW_OFFSET_Y } from './view.ts';

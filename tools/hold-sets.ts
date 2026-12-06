@@ -1,10 +1,10 @@
 import { MathUtils } from 'three';
 
-import { BOWED_HOLDS, SPECIES_HOLDS } from '../src/pose/bowed-rig.ts';
-import type { BowVia, BowedHold } from '../src/pose/bowed-rig.ts';
-import { CHOIR_HOLD } from '../src/pose/choir.ts';
-import { CHOIR_MOTION } from '../src/pose/choir-notes.ts';
-import { CONDUCTOR_HOLD, LEFT_HAND_PLACES } from '../src/pose/conductor.ts';
+import { BOWED_HOLDS, SPECIES_HOLDS } from '@pawchestra/core/pose/bowed-rig.ts';
+import type { BowVia, BowedHold } from '@pawchestra/core/pose/bowed-rig.ts';
+import { CHOIR_HOLD } from '@pawchestra/core/pose/choir.ts';
+import { CHOIR_MOTION } from '@pawchestra/core/pose/choir-notes.ts';
+import { CONDUCTOR_HOLD, LEFT_HAND_PLACES } from '@pawchestra/core/pose/conductor.ts';
 import { CHOIR_FOLDER } from '@pawchestra/core/models/instruments/folder.ts';
 import {
   BASS_DRUM,
@@ -19,19 +19,24 @@ import { SCALE_PARAMS, SPECIES, isSpeciesId } from '@pawchestra/core/models/spec
 import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
 import type { CymbalForm } from '@pawchestra/core/models/instruments/types.ts';
 import { HARP_PLACE } from '@pawchestra/core/models/instruments/harp.ts';
-import { HANDS_HOLDS } from '../src/pose/hands.ts';
-import type { HandAction } from '../src/pose/hand-notes.ts';
+import { HANDS_HOLDS } from '@pawchestra/core/pose/hands.ts';
+import type { HandAction } from '@pawchestra/core/pose/hand-notes.ts';
 import {
   PERCUSSION_HOLDS,
   PERCUSSION_PLACES,
   SUSPENDED_CYMBAL_HOLD,
-} from '../src/pose/percussion-rig.ts';
-import type { HandsRule, MalletAcross, MalletSet, MalletTop } from '../src/pose/percussion-rig.ts';
-import type { SideMove } from '../src/pose/side-move.ts';
+} from '@pawchestra/core/pose/percussion-rig.ts';
+import type {
+  HandsRule,
+  MalletAcross,
+  MalletSet,
+  MalletTop,
+} from '@pawchestra/core/pose/percussion-rig.ts';
+import type { SideMove } from '@pawchestra/core/pose/side-move.ts';
 import { IDENTITY } from '@pawchestra/core/models/tuples.ts';
 import type { Quat } from '@pawchestra/core/models/tuples.ts';
-import { SPECIES_WIND_HOLDS, WIND_HOLDS, holdTurn } from '../src/pose/winds.ts';
-import type { FreePaw, WindHold } from '../src/pose/winds.ts';
+import { SPECIES_WIND_HOLDS, WIND_HOLDS, holdTurn } from '@pawchestra/core/pose/winds.ts';
+import type { FreePaw, WindHold } from '@pawchestra/core/pose/winds.ts';
 
 /**
  * The own holds of the species (`SPECIES_HOLDS` of the bowed strings and `SPECIES_WIND_HOLDS` of
@@ -362,7 +367,7 @@ function fitJson(old: HoldValue, value: HoldValue, path: string, field: string):
 
 /**
  * The text of a turn of a wind hold, `holdTurn(<x>,<z>)` or `holdTurn(<x>,<z>,<first turn>)`, with
- * the turns in degrees, as `holdTurn()` of `src/pose/winds.ts` takes them.
+ * the turns in degrees, as `holdTurn()` of `packages/core/src/pose/winds.ts` takes them.
  */
 const TURN_TEXT = /^holdTurn\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*(?:,\s*(.+?)\s*)?\)$/;
 

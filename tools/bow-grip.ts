@@ -5,7 +5,7 @@
  */
 import { Vector3 } from 'three';
 
-import type { ClosedSurface } from '../src/pose/test-clearance.ts';
+import type { ClosedSurface } from '@pawchestra/core/pose/test-clearance.ts';
 
 /** The largest gap from the middle of the closed paw to the axis of the stick, in meters. */
 export const GRIP_GAP = 0.01;

@@ -201,7 +201,7 @@ the app. In the face views at the elevations 20 and 40, the iris fills the openi
 line of the map reads as a happy face.
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm from the bind, in degrees,
-in each moment of the tubist (`pnpm pose-preview tubist`, `RHINO_TUBA` of `src/pose/winds.ts`):
+in each moment of the tubist (`pnpm pose-preview tubist`, `RHINO_TUBA` of `packages/core/src/pose/winds.ts`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|

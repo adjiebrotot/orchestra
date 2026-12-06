@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { sceneOf } from '../src/pose/test-scene.ts';
-import { INSTRUMENT_PART, VIOLINIST_SWEEP } from '../src/pose/test-sweep-roles.ts';
-import type { PairDepth, RoleSweep } from '../src/pose/test-sweep.ts';
+import { sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import { INSTRUMENT_PART, VIOLINIST_SWEEP } from '@pawchestra/core/pose/test-sweep-roles.ts';
+import type { PairDepth, RoleSweep } from '@pawchestra/core/pose/test-sweep.ts';
 import { FOLD_ROLES, roleBodies } from './fold-probe.ts';
 import type { FoldCount, FoldReport, RoleSource } from './fold-probe.ts';
 import {

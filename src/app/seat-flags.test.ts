@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONDUCTOR_MOTION, seatHeight } from '../pose/rest.ts';
+import { CONDUCTOR_MOTION, seatHeight } from '@pawchestra/core/pose/rest.ts';
 import {
   NO_FLAGS,
   changedSeats,

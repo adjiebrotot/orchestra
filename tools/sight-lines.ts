@@ -39,11 +39,11 @@ import {
   rayHitsTriangle,
 } from '@pawchestra/core/models/sight.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { preparePoses } from '../src/pose/plan.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { poseSkeleton } from '../src/pose/test-kinematics.ts';
-import { PLAYING, allAudible } from '../src/pose/test-scene.ts';
-import { posedCorner } from '../src/pose/test-skin.ts';
+import { preparePoses } from '@pawchestra/core/pose/plan.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { poseSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { PLAYING, allAudible } from '@pawchestra/core/pose/test-scene.ts';
+import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';

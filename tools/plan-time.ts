@@ -23,8 +23,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { loadavg, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { preparePoses } from '../src/pose/plan.ts';
-import type { PosePlan } from '../src/pose/plan.ts';
+import { preparePoses } from '@pawchestra/core/pose/plan.ts';
+import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
 import type { ShotPlan } from '../src/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
@@ -64,7 +64,7 @@ interface PlanTimeArgs {
 
 /**
  * The seed of the pose plan that the shot plan reads: the seed of the app (`POSE_SEED` of
- * `src/pose/plan.ts`). A literal keeps the script valid on an older commit of `--base`, which
+ * `packages/core/src/pose/plan.ts`). A literal keeps the script valid on an older commit of `--base`, which
  * has no such export.
  */
 const TIMED_POSE_SEED = 1;

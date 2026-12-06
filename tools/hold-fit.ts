@@ -123,14 +123,23 @@ import { twistAngle } from '@pawchestra/core/models/body-rig.ts';
 import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import type { Quat } from '@pawchestra/core/models/tuples.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
 import type { Technique } from '@pawchestra/core/score/types.ts';
-import { INSTRUMENT_PART, SWEEP_ROLES, recastSweep } from '../src/pose/test-sweep-roles.ts';
-import { BODY_OBSTACLE, PAW_PARTS, depthLimit, pairText } from '../src/pose/test-sweep.ts';
-import type { PairDepth, RoleSweep } from '../src/pose/test-sweep.ts';
-import { isInFamily } from '../src/pose/family.ts';
-import { windHoldOf } from '../src/pose/winds.ts';
-import type { WindInstrument } from '../src/pose/winds.ts';
+import {
+  INSTRUMENT_PART,
+  SWEEP_ROLES,
+  recastSweep,
+} from '@pawchestra/core/pose/test-sweep-roles.ts';
+import {
+  BODY_OBSTACLE,
+  PAW_PARTS,
+  depthLimit,
+  pairText,
+} from '@pawchestra/core/pose/test-sweep.ts';
+import type { PairDepth, RoleSweep } from '@pawchestra/core/pose/test-sweep.ts';
+import { isInFamily } from '@pawchestra/core/pose/family.ts';
+import { windHoldOf } from '@pawchestra/core/pose/winds.ts';
+import type { WindInstrument } from '@pawchestra/core/pose/winds.ts';
 
 /**
  * The demos of a run with no `--demo`: the demos of the deepest point of each sample set of the
@@ -628,7 +637,7 @@ export function parseFitOptions(args: readonly string[]): FitOptions {
  * the fold role, with only these players. The violinist sweep holds the rabbits and the red foxes,
  * so the fold role `fox-violinist` sweeps only the red foxes. A new role of both tables thus needs
  * no entry here. A recast role (`findRole()`) takes the body of its species (`recastSweep()`). The sweep of a role that holds its instrument against its body measures the
- * instrument in the body (`INSTRUMENT_PART` of `src/pose/test-sweep-roles.ts`, {@link splitHeld}).
+ * instrument in the body (`INSTRUMENT_PART` of `packages/core/src/pose/test-sweep-roles.ts`, {@link splitHeld}).
  *
  * @param role The fold role.
  * @param scene A scene with a body of the role.
@@ -671,7 +680,7 @@ interface HeldSplit {
 }
 
 /**
- * Takes the pairs of the instrument (`INSTRUMENT_PART` of `src/pose/test-sweep-roles.ts`) out of
+ * Takes the pairs of the instrument (`INSTRUMENT_PART` of `packages/core/src/pose/test-sweep-roles.ts`) out of
  * the results of a sweep, and gives the deepest pair of the instrument in the body over each
  * sample set, with its limit (`depthLimit()`): a real player touches the instrument with the
  * body, and the instrument goes no deeper than the limit of the part.

@@ -47,7 +47,7 @@ import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
-import type { Transport } from '../src/pose/types.ts';
+import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
 import * as shotSubjects from '../src/shots/subjects.ts';

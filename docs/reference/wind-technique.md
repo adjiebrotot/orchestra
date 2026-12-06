@@ -348,9 +348,9 @@ from the first position (derived).
 
 ## 4. Use in the app
 
-The holds are in `WIND_HOLDS` of `src/pose/winds.ts`, one for each instrument, with a hold of each
+The holds are in `WIND_HOLDS` of `packages/core/src/pose/winds.ts`, one for each instrument, with a hold of each
 species that plays it (`PANDA_TROMBONE`, `FOX_FLUTE`, and the others). The notes, the slide, the
-valves, and the breath come from `src/pose/wind-notes.ts`. The paws of the meshes are mittens with
+valves, and the breath come from `packages/core/src/pose/wind-notes.ts`. The paws of the meshes are mittens with
 one finger bone and a thumb with no bone, so no wind player shows single fingertips, and no thumb
 reaches a key or a thumb rest.
 
@@ -364,10 +364,10 @@ These facts hold for each wind player:
 - **The breath motion (1.6).** The app differs: the spine leans back at the top of the breath
   (`WIND_BODY.breath`), in place of an expansion of the chest and the abdomen.
 - **The fingering (7).** Each note takes the fingering of the charts of section 7
-  (`windFingering()` of `src/pose/wind-fingering.ts`), and section 7.5 gives its use. The paws
+  (`windFingering()` of `packages/core/src/pose/wind-fingering.ts`), and section 7.5 gives its use. The paws
   curl as one block (`WindHold.gripCurl`, `WIND_BODY.keyCurl`).
 - **The lift (1.7, 2.2).** The winds lift first in the count-in (`REST_MOTION` of
-  `src/pose/rest.ts`). Each wind takes the longer lift of a carried instrument
+  `packages/core/src/pose/rest.ts`). Each wind takes the longer lift of a carried instrument
   (`REST_MOTION.liftSec.carried`), with the mean time of the lowering, so that the player brings
   the instrument up calmly and breathes before the entry. No source gives the time.
 - **The grips in the lift (2.4, 3).** Each paw that holds the instrument at rest keeps its grip
@@ -377,7 +377,7 @@ These facts hold for each wind player:
   trumpet, and the clarinet go out to the left, up, and forward in the middle of the move
   (`WindHold.moveArc`), so that the free left arm stays in front of the chest and away from the
   torso (1.8).
-- **The long rest (2.3).** In a rest of at least `LONG_REST.minSec` (`src/pose/long-rests.ts`),
+- **The long rest (2.3).** In a rest of at least `LONG_REST.minSec` (`packages/core/src/pose/long-rests.ts`),
   each wind player lowers the instrument to its rest pose, and lifts it again so that the lift
   ends at least one beat before the entry. The oboe does not lie across the legs: each wind keeps
   the rest place of its hold. No source gives the shortest rest in which a player lowers the
@@ -1105,7 +1105,7 @@ fingers 1 to 3 of one hand that close a hole or a plate. "½" is a half hole.
 
 ### 7.5 Use in the app
 
-`windFingering()` of `src/pose/wind-fingering.ts` gives each note its fingering from the charts
+`windFingering()` of `packages/core/src/pose/wind-fingering.ts` gives each note its fingering from the charts
 above, a pure function of the note and the notes before it. Design 5.3 gives the motion.
 
 The app follows these facts:

@@ -1,7 +1,7 @@
 /**
  * The size rule of the cello (design 4.6): the size of a cello for a seated body, as a real cellist
  * sizes a cello (`docs/reference/string-technique.md`, section 2.7). The cello stands at the place
- * of the shared hold (`BOWED_HOLDS.cello`, `fitCelloPlace()` of `src/pose/cello-place.ts`), and
+ * of the shared hold (`BOWED_HOLDS.cello`, `fitCelloPlace()` of `packages/core/src/pose/cello-place.ts`), and
  * its end pin fits the chest (`celloPinOf()`). The rule takes the largest size for which:
  *
  * - **Reach.** The left paw reaches the first position near the nut with the elbow bent to at most
@@ -23,7 +23,7 @@ import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { SPECIES, SPECIES_IDS, isSpeciesId } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
-import { BOWED_HOLDS, bowedRig, playingFrames } from '../src/pose/bowed-rig.ts';
+import { BOWED_HOLDS, bowedRig, playingFrames } from '@pawchestra/core/pose/bowed-rig.ts';
 import {
   MIDDLE_FINGER,
   createBowPlaces,
@@ -32,8 +32,8 @@ import {
   stopCurl,
   stopHandAt,
   stringsAt,
-} from '../src/pose/bowed.ts';
-import { poseShoulder } from '../src/pose/ik.ts';
+} from '@pawchestra/core/pose/bowed.ts';
+import { poseShoulder } from '@pawchestra/core/pose/ik.ts';
 
 /**
  * The real sizes of the cello, as a factor of the cello of the app (a 4/4 of 1.2 m): the back

@@ -46,11 +46,11 @@ import {
 } from '@pawchestra/core/models/body-rig.ts';
 import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { poseSkeleton, posedPoint } from '../src/pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
-import { sceneOf } from '../src/pose/test-scene.ts';
-import type { RoleSweep, SweepPlayer } from '../src/pose/test-sweep.ts';
-import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
+import { poseSkeleton, posedPoint } from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { RoleSweep, SweepPlayer } from '@pawchestra/core/pose/test-sweep.ts';
+import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
 import { weightOn } from './skin-weight.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 

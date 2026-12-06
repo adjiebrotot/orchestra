@@ -1,4 +1,4 @@
-import type { SeatAudibility } from '../pose/types.ts';
+import type { SeatAudibility } from '@pawchestra/core/pose/types.ts';
 import { changeAudibility } from './transport.ts';
 
 /** The mute and solo buttons of one seat in the seat list (design 2.8, 6.6). */

@@ -1,6 +1,6 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three';
 
-import { mulberry32 } from '../pose/random.ts';
+import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { glslFloat } from './christmas-town-snow.ts';
 
 /**

@@ -2,7 +2,7 @@
  * Finds the clips of the players of a MIDI file over the whole song (design 9.3): the parts that
  * go into each other, which no sweep of one role sees. A sample is a time of the play from the song
  * start to the song end, at steps of `--step` seconds, with the count-in first, as the sweep plays
- * it (`playSample()` of `src/pose/test-sweep-roles.ts`). The measures:
+ * it (`playSample()` of `packages/core/src/pose/test-sweep-roles.ts`). The measures:
  *
  * - `seats`: the pairs of items of the layout whose footprints overlap (`layoutObstacles()`): two
  *   players with their instruments and seats, a stand, the podium, or the risers.
@@ -60,8 +60,8 @@ import { layoutObstacles } from '@pawchestra/core/models/layout-scene.ts';
 import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import type { BoneName } from '@pawchestra/core/models/rig.ts';
-import { MOTION_FAMILIES } from '../src/pose/family.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
+import { MOTION_FAMILIES } from '@pawchestra/core/pose/family.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
 import {
   closeSurface,
   closedDepth,
@@ -69,13 +69,13 @@ import {
   openLoops,
   partDistance,
   posedPart,
-} from '../src/pose/test-clearance.ts';
-import type { ClosedSurface, PosedPart } from '../src/pose/test-clearance.ts';
-import { poseSkeleton, posedPiecePoint } from '../src/pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
-import { allAudible, sceneOf } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
-import { pianoCase, playSample } from '../src/pose/test-sweep-roles.ts';
+} from '@pawchestra/core/pose/test-clearance.ts';
+import type { ClosedSurface, PosedPart } from '@pawchestra/core/pose/test-clearance.ts';
+import { poseSkeleton, posedPiecePoint } from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { allAudible, sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import { pianoCase, playSample } from '@pawchestra/core/pose/test-sweep-roles.ts';
 
 /** The usage text of `pnpm clip-probe`. */
 const USAGE =
@@ -98,7 +98,7 @@ const DEFAULT_JOBS = 4;
 
 /**
  * The contact depth of a part in another part, in meters: the `CONTACT` of the sweep
- * (`src/pose/test-sweep-roles.ts`). A paw on a paw or on the case presses the fur a little.
+ * (`packages/core/src/pose/test-sweep-roles.ts`). A paw on a paw or on the case presses the fur a little.
  */
 const CONTACT = 0.015;
 

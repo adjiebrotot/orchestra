@@ -5,7 +5,7 @@
 import type { GalleryMove, GalleryProbe } from '../../src/gallery/items.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
-import type { Recast } from '../../src/pose/test-scene.ts';
+import type { Recast } from '@pawchestra/core/pose/test-scene.ts';
 import { findRole } from '../fold-probe.ts';
 
 /** One view of a close view: the turn of the gallery camera around the animal. */

@@ -2,13 +2,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { CONDUCTOR_CLEARANCE_SHARDS } from './pose/test-conductor-clearance.ts';
-import { FLUTIST_CLEARANCE_SHARDS } from './pose/test-flutist-clearance.ts';
-import { PIANIST_CLEARANCE_SHARDS } from './pose/test-pianist-clearance.ts';
-import { VIOLINIST_CLEARANCE_SHARDS } from './pose/test-violinist-clearance.ts';
+import { CONDUCTOR_CLEARANCE_SHARDS } from '@pawchestra/core/pose/test-conductor-clearance.ts';
+import { FLUTIST_CLEARANCE_SHARDS } from '@pawchestra/core/pose/test-flutist-clearance.ts';
+import { PIANIST_CLEARANCE_SHARDS } from '@pawchestra/core/pose/test-pianist-clearance.ts';
+import { VIOLINIST_CLEARANCE_SHARDS } from '@pawchestra/core/pose/test-violinist-clearance.ts';
 import { SHOT_FRAME_SHARDS } from './shots/test-shot-frames.ts';
 import { SHOT_DEMOS } from './shots/test-shots.ts';
-import { shardFileFaults, shardOf } from './test-shards.ts';
+import { shardFileFaults, shardOf } from '@pawchestra/core/test-shards.ts';
 
 /**
  * Gives the items of all shards of a sweep, in the order of the shards.

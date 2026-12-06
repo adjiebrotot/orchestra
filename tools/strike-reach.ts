@@ -8,12 +8,12 @@ import { Vector3 } from 'three';
 
 import { SECTION_INSTRUMENTS } from '@pawchestra/core/models/cast.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { PERCUSSION_HOLDS } from '../src/pose/percussion-rig.ts';
-import type { PercussionInstrument } from '../src/pose/percussion-rig.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { poseSkeleton, posedPiecePoint } from '../src/pose/test-kinematics.ts';
-import { PLAYING, allAudible, sceneOf } from '../src/pose/test-scene.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { PERCUSSION_HOLDS } from '@pawchestra/core/pose/percussion-rig.ts';
+import type { PercussionInstrument } from '@pawchestra/core/pose/percussion-rig.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { poseSkeleton, posedPiecePoint } from '@pawchestra/core/pose/test-kinematics.ts';
+import { PLAYING, allAudible, sceneOf } from '@pawchestra/core/pose/test-scene.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { TARGET_REACH } from './pose-depth.ts';

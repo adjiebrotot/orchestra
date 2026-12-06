@@ -200,7 +200,7 @@ soles. With the leg turns and the trunk lean of the monkey of main, the large he
 leaned far forward of the haunch.
 
 **Play stance.** In the play, the spine turns 7 degrees back (`lean` of `MONKEY_TRUMPET` of
-`src/pose/winds.ts`), so the head stays upright over the chest and the hips. The monkey plays the
+`packages/core/src/pose/winds.ts`), so the head stays upright over the chest and the hips. The monkey plays the
 trumpet of the app (no `trumpetScale`). The table gives, from the middle of the soles (the corners
 within 1.2 cm of the floor, 26 cm long), the center of mass (the volume of the skin and a trumpet
 of 1 kg times the cube of its scale) and the head center, in cm in front of the middle (negative:
@@ -226,7 +226,7 @@ side edge, or back edge leaves the head (ray casts), and the open lid lies at le
 under it.
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of `MONKEY_TRUMPET` of `src/pose/winds.ts` (`pnpm pose-preview trumpeter`):
+of `MONKEY_TRUMPET` of `packages/core/src/pose/winds.ts` (`pnpm pose-preview trumpeter`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|

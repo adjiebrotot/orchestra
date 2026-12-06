@@ -4,10 +4,10 @@ import { MathUtils, Quaternion, Vector3 } from 'three';
 
 import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
-import { BIND_ROTATIONS } from '../pose/frames.ts';
-import { posedPart } from '../pose/test-clearance.ts';
-import { poseSkeleton } from '../pose/test-kinematics.ts';
-import type { AnimalPose } from '../pose/types.ts';
+import { BIND_ROTATIONS } from '@pawchestra/core/pose/frames.ts';
+import { posedPart } from '@pawchestra/core/pose/test-clearance.ts';
+import { poseSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 import { createMaterials } from './geometry.ts';
 import { applyPose, createPlayerGeometry, createPlayerMesh } from './player.ts';
 

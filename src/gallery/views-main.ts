@@ -16,7 +16,7 @@ import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { buildMusicStand, buildSupport } from '@pawchestra/core/models/props.ts';
 import { PODIUM_SIZE, buildPodium } from '@pawchestra/core/models/stage.ts';
-import type { AnimalPose } from '../pose/types.ts';
+import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 import { bodyMapsSettled } from '../scene/body-texture.ts';
 import { createMaterials } from '../scene/geometry.ts';
 import {

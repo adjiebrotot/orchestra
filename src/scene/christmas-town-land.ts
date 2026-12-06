@@ -11,7 +11,7 @@ import {
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { smoothstepBetween } from '@pawchestra/core/math.ts';
-import { mulberry32 } from '../pose/random.ts';
+import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { GLINT_GLSL, GRAIN, GRAIN_GLSL } from './christmas-town-grain.ts';
 import { LAMP_GLSL, LAMP_LOOK } from './christmas-town-lamps.ts';
 import { SURFACES, lightAt } from './christmas-town-mesh.ts';

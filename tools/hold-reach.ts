@@ -14,17 +14,17 @@ import {
 import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
 import { toVec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { SPECIES_HOLDS, bowedRig, holdOf, playingFrames } from '../src/pose/bowed-rig.ts';
-import { createBowPlaces, instrumentAt } from '../src/pose/bowed.ts';
-import { poseShoulder } from '../src/pose/ik.ts';
+import { SPECIES_HOLDS, bowedRig, holdOf, playingFrames } from '@pawchestra/core/pose/bowed-rig.ts';
+import { createBowPlaces, instrumentAt } from '@pawchestra/core/pose/bowed.ts';
+import { poseShoulder } from '@pawchestra/core/pose/ik.ts';
 import {
   SPECIES_WIND_HOLDS,
   WIND_HOLDS,
   windGrips,
   windHoldOf,
   windRig,
-} from '../src/pose/winds.ts';
-import type { WindInstrument } from '../src/pose/winds.ts';
+} from '@pawchestra/core/pose/winds.ts';
+import type { WindInstrument } from '@pawchestra/core/pose/winds.ts';
 import { runTool, speciesAnimal, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
@@ -35,7 +35,7 @@ import {
   strikeReach,
   strikeReachLines,
 } from './strike-reach.ts';
-import type { PercussionInstrument } from '../src/pose/percussion-rig.ts';
+import type { PercussionInstrument } from '@pawchestra/core/pose/percussion-rig.ts';
 import { harpReach, harpReachLines } from './harp-reach.ts';
 
 /** An instrument that the player holds under the chin. */

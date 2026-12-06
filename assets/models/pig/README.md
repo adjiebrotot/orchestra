@@ -241,7 +241,7 @@ back edge of the closed left lid, and 5 of the right lid, lie just out of the he
 turn or a larger psi range, points of the open lid left the head.
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of `PIG_HORN` of `src/pose/winds.ts` (`pnpm pose-preview hornist`):
+of `PIG_HORN` of `packages/core/src/pose/winds.ts` (`pnpm pose-preview hornist`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|

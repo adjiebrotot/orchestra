@@ -144,7 +144,7 @@ left side, y the height, in the source):
   the lower curve of each side of the W (2302, 2309, and 2311, at |x| 0.028 to 0.030) 0.0057 to
   0.0063 up, and the cheek and pad points over the corners (2337, 2339, and 2369) 0.0035 to
   0.0048 up. The middle of the W, the nose, the eyes, and the underside of the jaw stay, so the
-  viola place under the jaw (`fitViolinPlace()` of `src/pose/violin-place.ts`) does not move.
+  viola place under the jaw (`fitViolinPlace()` of `packages/core/src/pose/violin-place.ts`) does not move.
 - **Paw size.** The edit `paw` of `redits_lib.py` (in `params.json`: `{"kind": "paw", "length": 0.8,
   "wide": 0.8, "thick": 0.8, "ramp": 0.02, "width": [0, 0, 1]}`) scales each front paw past the
   wrist joint by 0.8 in each axis ("Paw size" below). The step runs after
@@ -228,7 +228,7 @@ moves the same 22 players in 5 demos, by 0.10 to 0.52 m. A seat of 0.211 m moves
 a seat of 0.204 m moves 2. Thus the seat takes the top of that range.
 
 **Rest.** At rest the viola stands on the left thigh and the bow hangs from the right paw, as on
-the third cat. `lapPoint()` of `src/pose/lap.ts` takes the top of the highest triangle of the hips,
+the third cat. `lapPoint()` of `packages/core/src/pose/lap.ts` takes the top of the highest triangle of the hips,
 the spine, and the legs over a point of the thigh. The source belly is round and reaches z 0.199.
 With the thighs 8 degrees out, a belly triangle covered that point 0.06 units over the thigh,
 and the rest lifted the viola and the bow to the chest. With the thighs 20 degrees out, the top

@@ -31,17 +31,17 @@ const SPEED_TESTS = '**/*-speed.test.ts';
  */
 const PAUSED_TESTS = [
   // The clearance of the bodies: the sweeps of the roles and the other clearance tests.
-  'src/pose/*-clearance-*.test.ts',
-  'src/pose/violinist-standing-clearance.test.ts',
+  'packages/core/src/pose/*-clearance-*.test.ts',
+  'packages/core/src/pose/violinist-standing-clearance.test.ts',
   'src/gallery/rest-clearance.test.ts',
   // The fit of a pose to a body: the bow on the strings, the reach, the holds, the paws on the
   // keys, the feet on the floor, and the poses of the sheet pages and of the gallery.
-  'src/pose/bowed.test.ts',
-  'src/pose/bow-hold.test.ts',
-  'src/pose/hands.test.ts',
-  'src/pose/winds.test.ts',
-  'src/pose/percussion.test.ts',
-  'src/pose/choir.test.ts',
+  'packages/core/src/pose/bowed.test.ts',
+  'packages/core/src/pose/bow-hold.test.ts',
+  'packages/core/src/pose/hands.test.ts',
+  'packages/core/src/pose/winds.test.ts',
+  'packages/core/src/pose/percussion.test.ts',
+  'packages/core/src/pose/choir.test.ts',
   'src/gallery/seated-feet.test.ts',
   'packages/core/src/models/player.test.ts',
   'src/gallery/sheet-poses.test.ts',

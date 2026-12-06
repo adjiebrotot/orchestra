@@ -20,23 +20,32 @@ import {
   skinBodyMesh,
   bodyOffsets,
 } from '@pawchestra/core/models/body-rig.ts';
-import { bowedRig, holdOf } from '../src/pose/bowed-rig.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { isInFamily } from '../src/pose/family.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import type { ScenePoseBuffer } from '../src/pose/pose-at.ts';
-import type { NoteLayer, PosePlan } from '../src/pose/plan.ts';
-import { closeSurface, closedDepth, openLoops, posedPart } from '../src/pose/test-clearance.ts';
-import type { ClosedSurface } from '../src/pose/test-clearance.ts';
-import { poseSkeleton, posedPiecePoint, posedPoint } from '../src/pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
-import { NOT_STARTED, allAudible, sceneOf } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
-import { posedCorner } from '../src/pose/test-skin.ts';
-import type { SweepObstacle } from '../src/pose/test-sweep.ts';
-import { INSTRUMENT_PART } from '../src/pose/test-sweep-roles.ts';
-import type { AnimalPose, SeatAudibility } from '../src/pose/types.ts';
-import { windHoldOf, windRig } from '../src/pose/winds.ts';
+import { bowedRig, holdOf } from '@pawchestra/core/pose/bowed-rig.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { isInFamily } from '@pawchestra/core/pose/family.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import type { ScenePoseBuffer } from '@pawchestra/core/pose/pose-at.ts';
+import type { NoteLayer, PosePlan } from '@pawchestra/core/pose/plan.ts';
+import {
+  closeSurface,
+  closedDepth,
+  openLoops,
+  posedPart,
+} from '@pawchestra/core/pose/test-clearance.ts';
+import type { ClosedSurface } from '@pawchestra/core/pose/test-clearance.ts';
+import {
+  poseSkeleton,
+  posedPiecePoint,
+  posedPoint,
+} from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { NOT_STARTED, allAudible, sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
+import type { SweepObstacle } from '@pawchestra/core/pose/test-sweep.ts';
+import { INSTRUMENT_PART } from '@pawchestra/core/pose/test-sweep-roles.ts';
+import type { AnimalPose, SeatAudibility } from '@pawchestra/core/pose/types.ts';
+import { windHoldOf, windRig } from '@pawchestra/core/pose/winds.ts';
 
 /**
  * The wall times of the rest samples of the lap rest, in seconds, before the first play: the times
@@ -850,7 +859,7 @@ interface ScanRest {
 
 /**
  * Gives the depth of the instrument of a posed player in its body, as the sweep measures the part
- * `INSTRUMENT_PART` of `src/pose/test-sweep-roles.ts`: the deepest corner of the bones of the part
+ * `INSTRUMENT_PART` of `packages/core/src/pose/test-sweep-roles.ts`: the deepest corner of the bones of the part
  * (`closedDepth()`).
  *
  * @param posed The posed skeleton of the player.

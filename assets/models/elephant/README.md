@@ -216,7 +216,7 @@ With the paws and the elbow axes of the source, the upper arms rolled 46 to 54 d
 axis turn of 20 degrees moves 20 degrees of the twist from the upper arm to the forearm, and the
 paw turn of one ring step takes 27.7 degrees off the forearm.
 
-**Timpani hold.** The timpani hold (`PERCUSSION_HOLDS.timpani` of `src/pose/percussion-rig.ts`,
+**Timpani hold.** The timpani hold (`PERCUSSION_HOLDS.timpani` of `packages/core/src/pose/percussion-rig.ts`,
 design 5.3) changes in two values for the stump paws: the curl of the paw end on the shaft is 20
 degrees (100 before), and the damp reaches 0.52 m and 0.51 m with the spine 3 degrees forward (15
 before), the grip level with the head, the rigid low point of the paw 1.5 cm over the head (1.7 cm

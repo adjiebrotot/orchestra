@@ -306,7 +306,7 @@ reads as a look ahead, so no iris moves. The map paints a light on each eyeball,
 the finish `varnish` and no eye light.
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of the bassist (`pnpm pose-preview bassist`, `HIPPO_HOLD` of `src/pose/bowed-rig.ts`):
+of the bassist (`pnpm pose-preview bassist`, `HIPPO_HOLD` of `packages/core/src/pose/bowed-rig.ts`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|

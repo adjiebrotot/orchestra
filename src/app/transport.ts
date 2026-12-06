@@ -1,6 +1,6 @@
-import { countInAt } from '../pose/count-in.ts';
-import { REST_TIMES, seatSettled, transportSettled } from '../pose/rest.ts';
-import type { SeatAudibility, Transport } from '../pose/types.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { REST_TIMES, seatSettled, transportSettled } from '@pawchestra/core/pose/rest.ts';
+import type { SeatAudibility, Transport } from '@pawchestra/core/pose/types.ts';
 
 /** The transport before the first play: the players stay in the rest pose (design 5.2). */
 export const NOT_STARTED: Transport = {

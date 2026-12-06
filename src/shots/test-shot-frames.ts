@@ -4,8 +4,8 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import type { Obstacle, PlacedBox } from '@pawchestra/core/models/footprint.ts';
 import { insideBeam } from '@pawchestra/core/models/beam.ts';
 import { CONDUCTOR_OBSTACLE, layoutObstacles } from '@pawchestra/core/models/layout-scene.ts';
-import { headOf } from '../pose/plan.ts';
-import { PLAYING } from '../pose/test-scene.ts';
+import { headOf } from '@pawchestra/core/pose/plan.ts';
+import { PLAYING } from '@pawchestra/core/pose/test-scene.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { angleDifference, azimuthOf } from './camera-keys.ts';
 import { cameraAt, createCameraPose } from './camera-at.ts';
@@ -20,7 +20,7 @@ import {
   soloSubject,
 } from './subjects.ts';
 import type { StageSubjects, Subject } from './subjects.ts';
-import { shardOf } from '../test-shards.ts';
+import { shardOf } from '@pawchestra/core/test-shards.ts';
 import { SHOT_DEMOS, shotDemos, shotSceneOf } from './test-shots.ts';
 import type { ShotScene } from './test-shots.ts';
 import type { Shot } from './types.ts';

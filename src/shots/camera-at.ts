@@ -1,9 +1,9 @@
 import { MathUtils } from 'three';
 
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { lastAtOrBefore } from '../pose/blend.ts';
+import { lastAtOrBefore } from '@pawchestra/core/pose/blend.ts';
 import { smoothstep } from '@pawchestra/core/math.ts';
-import type { Transport } from '../pose/types.ts';
+import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { SHOT_BEAM_OPACITY } from './beam-opacity.ts';
 import { keyDistance, writeKeyPosition } from './camera-keys.ts';
 import { CAMERA_DRIFT, turnTarget, writeDrift } from './drift.ts';

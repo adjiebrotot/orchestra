@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
-import { chainFrames, posePoint } from '../pose/frames.ts';
-import { createFrames } from '../pose/test-kinematics.ts';
+import { chainFrames, posePoint } from '@pawchestra/core/pose/frames.ts';
+import { createFrames } from '@pawchestra/core/pose/test-kinematics.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import type { PlayerModel } from '@pawchestra/core/models/player.ts';
-import type { AnimalPose } from '../pose/types.ts';
+import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 import { conductorPose, playingPoses } from './view-poses.ts';
 
 /** Finds the posed place of the bind position of a bone, with the frames of the pose. */

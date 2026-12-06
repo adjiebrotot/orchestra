@@ -10,12 +10,12 @@ import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import { bodyNormals } from '@pawchestra/core/models/body-normals.ts';
 import { CLOSED_EYE_SCALE } from '@pawchestra/core/models/body-rig.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { BIND_ROTATIONS } from '../pose/frames.ts';
-import { poseSkeleton } from '../pose/test-kinematics.ts';
-import { posedCorner } from '../pose/test-skin.ts';
-import { poseAt } from '../pose/pose-at.ts';
-import { PLAYING, allAudible, demoSceneOf } from '../pose/test-scene.ts';
-import type { AnimalPose } from '../pose/types.ts';
+import { BIND_ROTATIONS } from '@pawchestra/core/pose/frames.ts';
+import { poseSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
+import { poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { PLAYING, allAudible, demoSceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 import { runAll } from '@pawchestra/core/score/steps.ts';
 import { createMaterials } from './geometry.ts';
 import {

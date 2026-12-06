@@ -241,7 +241,7 @@ slight smile, and the face reads happy in the app, so the mouth takes no edit.
 
 **Arm twist.** The roll of each upper arm (from the clavicle) and the twist of each forearm (the
 paw from the upper arm), in degrees, in the moments of `pnpm pose-preview trombonist` with the
-hold `PANDA_TROMBONE` of `src/pose/winds.ts`:
+hold `PANDA_TROMBONE` of `packages/core/src/pose/winds.ts`:
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|

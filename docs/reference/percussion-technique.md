@@ -226,9 +226,9 @@ from the V).
 
 ## 10. Use in the app
 
-The holds are in `PERCUSSION_HOLDS` and `SUSPENDED_CYMBAL_HOLD` of `src/pose/percussion-rig.ts`,
+The holds are in `PERCUSSION_HOLDS` and `SUSPENDED_CYMBAL_HOLD` of `packages/core/src/pose/percussion-rig.ts`,
 and the instruments in `packages/core/src/models/instruments/percussion.ts`. The strokes come from
-`STRIKE_MOTION` and `alternateHands()` of `src/pose/strikes.ts`.
+`STRIKE_MOTION` and `alternateHands()` of `packages/core/src/pose/strikes.ts`.
 
 ### The elephant at the timpani
 

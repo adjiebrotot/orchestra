@@ -25,7 +25,7 @@ import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts'
 import { SHOT_SEED, prepareShots } from '../../src/shots/prepare.ts';
 import type { CameraPose, Shot } from '../../src/shots/types.ts';
 import { FIELD_OF_VIEW } from '../../src/shots/view.ts';
-import type { Recast } from '../../src/pose/test-scene.ts';
+import type { Recast } from '@pawchestra/core/pose/test-scene.ts';
 import { demoLayout } from '../demo-layout.ts';
 import type { DemoLayout } from '../demo-layout.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
@@ -926,7 +926,7 @@ function playRecast(text: string | null): PlayRecast | null {
 
 /**
  * Puts the species of a recast into the seats of its role in a layout, as `recastScene()` of
- * `src/pose/test-scene.ts` does: each player with the instrument of the recast and a species of
+ * `packages/core/src/pose/test-scene.ts` does: each player with the instrument of the recast and a species of
  * the role gets the new species, and keeps its place. {@link recastPlugin} does the same in the
  * app.
  *

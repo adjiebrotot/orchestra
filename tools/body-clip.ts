@@ -15,7 +15,7 @@
  *   in a part when the winding number of the part around it is more than 0.5 (`closedDepth()`).
  *   The depth is the distance to the nearest triangle of the part.
  * - **Samples.** `play`: each song time from 0 to the song end at steps of `--step` seconds. A role
- *   adds the other sample sets of its sweep (`src/pose/test-sweep-roles.ts`), such as `lift`,
+ *   adds the other sample sets of its sweep (`packages/core/src/pose/test-sweep-roles.ts`), such as `lift`,
  *   `rest`, and `lower`. A `<species>:<instrument>` player and each player of a demo with no
  *   target add the general sets ({@link generalSets}).
  * - **Limit.** The limit is a share of the head height H of the species, so that it grows with the
@@ -51,19 +51,19 @@ import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { SPECIES, instrumentScale, isSpeciesId } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { LOWER_MAX_SEC } from '../src/pose/rest.ts';
-import { closeSurface, closedDepth, openLoops } from '../src/pose/test-clearance.ts';
-import type { ClosedSurface } from '../src/pose/test-clearance.ts';
-import { cornerShown, poseSkeleton } from '../src/pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
-import { NOT_STARTED, PLAYING, allAudible, sceneOf } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
-import { posedCorner } from '../src/pose/test-skin.ts';
-import { playSample } from '../src/pose/test-sweep-roles.ts';
-import type { SampleSet, SweepSample } from '../src/pose/test-sweep.ts';
-import type { AnimalPose, Transport } from '../src/pose/types.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { LOWER_MAX_SEC } from '@pawchestra/core/pose/rest.ts';
+import { closeSurface, closedDepth, openLoops } from '@pawchestra/core/pose/test-clearance.ts';
+import type { ClosedSurface } from '@pawchestra/core/pose/test-clearance.ts';
+import { cornerShown, poseSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { NOT_STARTED, PLAYING, allAudible, sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
+import { playSample } from '@pawchestra/core/pose/test-sweep-roles.ts';
+import type { SampleSet, SweepSample } from '@pawchestra/core/pose/test-sweep.ts';
+import type { AnimalPose, Transport } from '@pawchestra/core/pose/types.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 
 /** The usage text of `pnpm body-clip`. */

@@ -1,12 +1,12 @@
 /**
  * The warning of the probe tools about a bowed player whose bow arm reaches no part of the bow
- * hair, or only a short part (`bowRangeOf()` of `src/pose/bowed-rig.ts`, design 5.3). Such a
+ * hair, or only a short part (`bowRangeOf()` of `packages/core/src/pose/bowed-rig.ts`, design 5.3). Such a
  * player shows nearly no bow stroke. `pnpm pose-depth`, `pnpm hold-fit`, `pnpm hold-scan`, and
  * `pnpm pair-scan` print it.
  */
-import type { BowedRig } from '../src/pose/bowed-rig.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
-import type { RoleSweep } from '../src/pose/test-sweep.ts';
+import type { BowedRig } from '@pawchestra/core/pose/bowed-rig.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import type { RoleSweep } from '@pawchestra/core/pose/test-sweep.ts';
 
 /**
  * The shortest reached part of the bow hair that shows a clear stroke, in meters. A whole bow of

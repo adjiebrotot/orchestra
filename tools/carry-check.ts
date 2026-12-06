@@ -48,16 +48,25 @@ import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import { createBodyPose, poseBodyBones, bodyOffsets } from '@pawchestra/core/models/body-rig.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { LIFT_FIT_SEC, LOWER_MAX_SEC } from '../src/pose/rest.ts';
-import { closeSurface, closedDepth, openLoops, posedPart } from '../src/pose/test-clearance.ts';
-import type { ClosedSurface } from '../src/pose/test-clearance.ts';
-import { cornerShown, posedPiecePoint, poseSkeleton } from '../src/pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
-import { PLAYING, allAudible } from '../src/pose/test-scene.ts';
-import { bowedPlace } from '../src/pose/test-sweep.ts';
-import type { AnimalPose, Transport } from '../src/pose/types.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { LIFT_FIT_SEC, LOWER_MAX_SEC } from '@pawchestra/core/pose/rest.ts';
+import {
+  closeSurface,
+  closedDepth,
+  openLoops,
+  posedPart,
+} from '@pawchestra/core/pose/test-clearance.ts';
+import type { ClosedSurface } from '@pawchestra/core/pose/test-clearance.ts';
+import {
+  cornerShown,
+  posedPiecePoint,
+  poseSkeleton,
+} from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { PLAYING, allAudible } from '@pawchestra/core/pose/test-scene.ts';
+import { bowedPlace } from '@pawchestra/core/pose/test-sweep.ts';
+import type { AnimalPose, Transport } from '@pawchestra/core/pose/types.ts';
 
 /** The usage text of `pnpm carry-check`. */
 const USAGE =

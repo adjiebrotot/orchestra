@@ -29,11 +29,11 @@ import { BONE_NAMES } from '@pawchestra/core/models/rig.ts';
 import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { isSpeciesId } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
-import type { NoteLayer, PlayerPlan } from '../src/pose/plan.ts';
-import { createStrikeState, strikeStateAt } from '../src/pose/strikes.ts';
-import type { StrikeTrack } from '../src/pose/strikes.ts';
-import { recastSceneOf } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
+import type { NoteLayer, PlayerPlan } from '@pawchestra/core/pose/plan.ts';
+import { createStrikeState, strikeStateAt } from '@pawchestra/core/pose/strikes.ts';
+import type { StrikeTrack } from '@pawchestra/core/pose/strikes.ts';
+import { recastSceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
 import {
   depthLimit,
   gapPairs,
@@ -41,8 +41,8 @@ import {
   gapText,
   pairText,
   sweepDepths,
-} from '../src/pose/test-sweep.ts';
-import { poseSkeleton } from '../src/pose/test-kinematics.ts';
+} from '@pawchestra/core/pose/test-sweep.ts';
+import { poseSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
 import type {
   AcceptedDepth,
   GapPair,
@@ -54,15 +54,15 @@ import type {
   SweepPlayer,
   SweepVisit,
   TargetError,
-} from '../src/pose/test-sweep.ts';
+} from '@pawchestra/core/pose/test-sweep.ts';
 import {
   SOLOIST_FILE,
   SOLOIST_ROLES,
   SWEEP_ROLES,
   playSample,
   soloistScene,
-} from '../src/pose/test-sweep-roles.ts';
-import type { SoloistRole } from '../src/pose/test-sweep-roles.ts';
+} from '@pawchestra/core/pose/test-sweep-roles.ts';
+import type { SoloistRole } from '@pawchestra/core/pose/test-sweep-roles.ts';
 
 /** The options of the command. */
 export interface Options {
@@ -417,7 +417,7 @@ interface TargetMeasure {
 
 /**
  * Measures each note target of a player in one pass: the largest error of each hand, as
- * `targetErrors()` of `src/pose/test-sweep.ts` gives it, and the targets within
+ * `targetErrors()` of `packages/core/src/pose/test-sweep.ts` gives it, and the targets within
  * {@link TARGET_REACH}.
  *
  * @param player The player.
@@ -1645,7 +1645,7 @@ async function sweepRows(options: Options, role: RoleSweep): Promise<SweepRow[]>
  * (`checkRefRole()` of `tools/ref-tree.ts`).
  */
 export const SWEEP_ROLE_TABLE: Omit<RefRole, 'name'> = {
-  module: 'src/pose/test-sweep-roles.ts',
+  module: 'packages/core/src/pose/test-sweep-roles.ts',
   table: 'SWEEP_ROLES',
 };
 

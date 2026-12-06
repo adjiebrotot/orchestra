@@ -10,11 +10,11 @@ import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { SPECIES } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
-import { createScenePose, poseAt } from '../pose/pose-at.ts';
-import { poseSkeleton } from '../pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../pose/test-kinematics.ts';
-import { NOT_STARTED } from '../pose/test-scene.ts';
-import { posedCorner } from '../pose/test-skin.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { poseSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { NOT_STARTED } from '@pawchestra/core/pose/test-scene.ts';
+import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
 
 /** One seated animal of the test: a species with an instrument of its section on its seat. */
 interface SeatedCast {

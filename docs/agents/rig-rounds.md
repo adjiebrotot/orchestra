@@ -114,7 +114,7 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
   scale and the reach), 4.7 (the optional bones), the table "Bodies and
   roles" and the traps of [`rigging.md`](rigging.md), and `assets/models/<s>/README.md` (the
   source, the license, and the checksum).
-- **A new role.** In the same commit: `SWEEP_ROLES` of `src/pose/test-sweep-roles.ts`,
+- **A new role.** In the same commit: `SWEEP_ROLES` of `packages/core/src/pose/test-sweep-roles.ts`,
   `FOLD_ROLES` of `tools/fold-probe.ts`, `ROLE_VIEWS` of `tools/close-views/roles.ts`, the pose index of
   design 5, the moments of `pnpm close-views` in design 7.1, the sweep of design 9.3, and the role
   column of "Bodies and roles" of [`rigging.md`](rigging.md).

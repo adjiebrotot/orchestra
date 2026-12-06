@@ -43,7 +43,7 @@ import {
 } from '@pawchestra/core/models/body-rig.ts';
 import type { BodyPose, BodyRig, WritableBoneOffsets } from '@pawchestra/core/models/body-rig.ts';
 import type { Skeleton as PlayerSkeleton } from '@pawchestra/core/models/rig.ts';
-import type { AnimalPose, ScenePose } from '../pose/types.ts';
+import type { AnimalPose, ScenePose } from '@pawchestra/core/pose/types.ts';
 import { bodyMapMaterial } from './body-texture.ts';
 import { fillUvsOnLoad } from './body-uvs.ts';
 import { eyeLightMaterial } from './eye-light.ts';

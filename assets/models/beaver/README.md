@@ -202,7 +202,7 @@ each ball, so the eyes take the finish `varnish` and no eye light, with one ligh
 mouth of the source reads as a slight smile in the stage light, so it takes no smile edit.
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of `BEAVER_BASSOON` of `src/pose/winds.ts` (`pnpm pose-preview bassoonist`), with the hold of the
+of `BEAVER_BASSOON` of `packages/core/src/pose/winds.ts` (`pnpm pose-preview bassoonist`), with the hold of the
 first fit of this body:
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |

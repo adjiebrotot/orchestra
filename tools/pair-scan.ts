@@ -15,11 +15,11 @@
 import { bowMark } from './bow-warning.ts';
 import { setHolds } from './hold-sets.ts';
 import { roleDemos } from './pose-depth.ts';
-import { sceneOf } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
-import { depthLimit, sweepDepths } from '../src/pose/test-sweep.ts';
-import type { RoleSweep, SweepSample } from '../src/pose/test-sweep.ts';
-import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
+import { sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import { depthLimit, sweepDepths } from '@pawchestra/core/pose/test-sweep.ts';
+import type { RoleSweep, SweepSample } from '@pawchestra/core/pose/test-sweep.ts';
+import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
 
 /** The text of the usage. */
 const USAGE = `Usage: pnpm pair-scan <${Object.keys(SWEEP_ROLES).join(' | ')}> --pairs <set>:<part>:<obstacle>,... [--demo <id>]... [--every <n>] [--at <demo>@<time>]... [--variant <name>=<changes>]...`;

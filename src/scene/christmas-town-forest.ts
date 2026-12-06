@@ -1,6 +1,6 @@
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { mulberry32 } from '../pose/random.ts';
+import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { flatDistance, landHeight } from './christmas-town-land.ts';
 import type { Land } from './christmas-town-land.ts';
 import { MOON, lightAt, mix, normalOf, roundNormal, softNormal } from './christmas-town-mesh.ts';

@@ -5,13 +5,13 @@ import type { WhereRequest } from './pose-depth.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { closedDepth } from '../src/pose/test-clearance.ts';
-import { poseSkeleton, posedPoint } from '../src/pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
-import { recastSceneOf } from '../src/pose/test-scene.ts';
-import { posedCorner } from '../src/pose/test-skin.ts';
-import type { RoleSweep } from '../src/pose/test-sweep.ts';
-import { playSample } from '../src/pose/test-sweep-roles.ts';
+import { closedDepth } from '@pawchestra/core/pose/test-clearance.ts';
+import { poseSkeleton, posedPoint } from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { recastSceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
+import type { RoleSweep } from '@pawchestra/core/pose/test-sweep.ts';
+import { playSample } from '@pawchestra/core/pose/test-sweep-roles.ts';
 
 /** The most corners that `--where` writes for each obstacle, the deepest first. */
 const WHERE_CORNERS = 12;

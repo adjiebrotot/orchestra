@@ -81,12 +81,12 @@ import {
 } from '@pawchestra/core/models/body-rig.ts';
 import type { BodyPose } from '@pawchestra/core/models/body-rig.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { PLAYING, allAudible } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
-import type { PosePlan } from '../src/pose/plan.ts';
-import type { AnimalPose } from '../src/pose/types.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { PLAYING, allAudible } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
+import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
 
 /** The text of the usage. */
 const USAGE =

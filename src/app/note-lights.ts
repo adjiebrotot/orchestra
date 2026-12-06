@@ -1,4 +1,4 @@
-import { hashUnit } from '../pose/random.ts';
+import { hashUnit } from '@pawchestra/core/pose/random.ts';
 import type { PlayerNote, Seat, SectionId } from '@pawchestra/core/score/types.ts';
 
 /**

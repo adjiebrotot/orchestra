@@ -1,6 +1,6 @@
-import type { PosePlan } from '../pose/plan.ts';
-import { createScenePose, poseAt } from '../pose/pose-at.ts';
-import type { ScenePoseBuffer } from '../pose/pose-at.ts';
+import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import type { ScenePoseBuffer } from '@pawchestra/core/pose/pose-at.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scene.ts';
 import { DEFAULT_SCENE } from '../scene/venue.ts';
 import type { SceneId } from '../scene/venue.ts';

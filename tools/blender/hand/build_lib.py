@@ -686,12 +686,12 @@ def thicken_trunk(body):
     if tab.shape[1] > 3:
         # A fourth column gives the depth factor of the front half (the belly): the lap of the
         # seated cat lies under the belly, so a deeper belly would cover the place of the rest
-        # viola and bow on the thighs (lapPoint() of src/pose/lap.ts).
+        # viola and bow on the thighs (lapPoint() of packages/core/src/pose/lap.ts).
         fd = np.where(S[:, 2] > c_z, np.interp(u, tab[:, 0], tab[:, 3]), fd)
     if 'frontWide' in rule:
         # The width grows less toward the front of the belly: at the front edge of a section only
         # frontWide of the growth stays, so the belly does not cover the lap of the seated cat
-        # from above (legTop() of src/pose/lap.ts).
+        # from above (legTop() of packages/core/src/pose/lap.ts).
         front = np.zeros(len(S))
         for b0 in bins:
             m = (S[:, 1] >= b0) & (S[:, 1] < b0 + 0.02)

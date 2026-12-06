@@ -32,11 +32,11 @@ import { Quaternion, Vector3 } from 'three';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
 import { midiPath } from './probe-demos.ts';
-import { PLAYING, allAudible, sceneOf } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
+import { PLAYING, allAudible, sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
 import { buildTimeline } from '@pawchestra/core/score/timeline.ts';
 
 /** The usage text of `pnpm beat-rates`. */
@@ -61,7 +61,7 @@ const CONDUCTED_LIMIT = 168;
 
 /**
  * The share above a limit that an event can have and still count as within it. The seeded timing
- * offsets of up to 20 ms (`PLAYER_OFFSETS` of `src/pose/plan.ts`) and the sample step move a
+ * offsets of up to 20 ms (`PLAYER_OFFSETS` of `packages/core/src/pose/plan.ts`) and the sample step move a
  * measured sway side by a few percent, so a pulse of exactly the limit measures up to about 1%
  * above it.
  */

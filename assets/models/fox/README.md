@@ -163,7 +163,7 @@ The weights, in the rest pose:
    units past it), and with 36 steps of 0.003 from 0.07 units before the head (to 0.038 units past
    it), the curled palm moved the right paw 0.8 to 1.0 cm farther from the axis of the flute, and the paw let the
    flute go at rest and in the lift (`pnpm wind-grip flutist`: hold 100% to 0%). The middle of
-   the ramp sets the main bone of each paw corner, and `pawPads()` of `src/pose/girth.ts` splits
+   the ramp sets the main bone of each paw corner, and `pawPads()` of `packages/core/src/pose/girth.ts` splits
    the pads of the palm and of the finger block by that bone. With 33 steps from 0.045 units
    before the head, the split moved about 0.012 units toward the wrist, the left pads changed from 2.72 and 2.21 cm
    to 2.57 and 2.60 cm, and the left forearm of the red fox violinist went 0.4 cm deeper into
@@ -364,8 +364,8 @@ make it. With no paw edit `paw`, the waist at the joint is deeper: 45.4 mm at th
 53.1 mm 0.02 units past it (46.6 mm with the edit). With no `turnFit`, the edges of rings A and B
 fold by up to 46 degrees in the rest mesh.
 
-**Holds.** The holds of the fox before (`FOX_HOLD` of `src/pose/bowed-rig.ts` and `FOX_FLUTE` of
-`src/pose/winds.ts`) fit the new body with no change: they are in H. The measures of the hold tools
+**Holds.** The holds of the fox before (`FOX_HOLD` of `packages/core/src/pose/bowed-rig.ts` and `FOX_FLUTE` of
+`packages/core/src/pose/winds.ts`) fit the new body with no change: they are in H. The measures of the hold tools
 (in parentheses the fox of `62bf447f4`):
 
 | Measure | Violinist | Flutist |

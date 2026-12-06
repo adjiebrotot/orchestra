@@ -1,4 +1,4 @@
-import { END_BOW_SEC } from '../pose/end-bow.ts';
+import { END_BOW_SEC } from '@pawchestra/core/pose/end-bow.ts';
 import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';

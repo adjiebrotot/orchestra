@@ -5,16 +5,16 @@ import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { toVec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { loudnessOf } from '../pose/loudness.ts';
+import { loudnessOf } from '@pawchestra/core/pose/loudness.ts';
 import {
   createRigCache,
   prepareConductor,
   preparePlayer,
   pulseTimes,
   seatSeedOf,
-} from '../pose/plan.ts';
-import type { PosePlan } from '../pose/plan.ts';
-import { mixHash } from '../pose/random.ts';
+} from '@pawchestra/core/pose/plan.ts';
+import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
+import { mixHash } from '@pawchestra/core/pose/random.ts';
 import type { Beat, PlayerNote } from '@pawchestra/core/score/types.ts';
 import type { TestNote } from './notes.ts';
 

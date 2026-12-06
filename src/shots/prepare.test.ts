@@ -17,7 +17,7 @@ import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { stringQuartetFile } from '@pawchestra/core/models/test-chamber.ts';
-import { mulberry32 } from '../pose/random.ts';
+import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { firstVoiceFile } from '@pawchestra/core/score/test-first-voice.ts';
 import { musicIn, prepareMusic } from './music.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';

@@ -241,7 +241,7 @@ triangles and 59,000 bytes.
 
 ### Conductor
 
-`CONDUCTOR_HOLD` of `src/pose/conductor.ts` and the baton grip of `packages/core/src/models/instruments/baton.ts`
+`CONDUCTOR_HOLD` of `packages/core/src/pose/conductor.ts` and the baton grip of `packages/core/src/models/instruments/baton.ts`
 keep the values that fit the body of `d3da2b5b7` (design 5.4). The measures of `pnpm arm-check
 conductor` and `pnpm pose-depth conductor` (all demos), the body of `d3da2b5b7` against this body:
 

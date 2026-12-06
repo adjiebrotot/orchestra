@@ -179,12 +179,12 @@ import {
 } from '@pawchestra/core/models/body-rig.ts';
 import * as bodyRig from '@pawchestra/core/models/body-rig.ts';
 import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { LIFT_FIT_SEC, LOWER_MAX_SEC } from '../src/pose/rest.ts';
-import { PLAYING, allAudible } from '../src/pose/test-scene.ts';
-import type { Transport } from '../src/pose/types.ts';
-import { WIND_HOLDS, windHoldOf } from '../src/pose/winds.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { LIFT_FIT_SEC, LOWER_MAX_SEC } from '@pawchestra/core/pose/rest.ts';
+import { PLAYING, allAudible } from '@pawchestra/core/pose/test-scene.ts';
+import type { Transport } from '@pawchestra/core/pose/types.ts';
+import { WIND_HOLDS, windHoldOf } from '@pawchestra/core/pose/winds.ts';
 
 /** The sides of the arms. */
 const SIDES = ['L', 'R'] as const;

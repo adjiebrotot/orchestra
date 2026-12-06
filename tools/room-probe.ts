@@ -26,7 +26,7 @@ import { parseArgs } from 'node:util';
 
 import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
-import type { Transport } from '../src/pose/types.ts';
+import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { HALL_CAMERA_MARGIN, hallCameraRoom } from '../src/scene/hall-interior.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';

@@ -320,7 +320,7 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
 - **Instrument before bow.** In the move of a violin or a viola, the two arms do not move as one.
   The instrument arm and a head that holds the instrument take the early part of the held weight
   (`instrumentWeight()`), and the bow arm takes the late part (`CARRY_STAGGER` of
-  `src/pose/bowed.ts`). So in a lift the instrument comes to the jaw first and the bow then comes
+  `packages/core/src/pose/bowed.ts`). So in a lift the instrument comes to the jaw first and the bow then comes
   onto the strings, and in a lowering the bow goes to the thigh first and the instrument then goes
   to the lap. While the bow still moves, the left paw takes the strings of the held instrument.
   Reason: with one weight for both arms, the two arms moved at the same time, and the move did not

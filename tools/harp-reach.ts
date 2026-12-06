@@ -12,9 +12,9 @@ import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { SPECIES, instrumentScale } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { toVec3 } from '@pawchestra/core/models/tuples.ts';
-import { splitHands } from '../src/pose/hand-notes.ts';
-import { handsRig } from '../src/pose/hands.ts';
-import { poseShoulder } from '../src/pose/ik.ts';
+import { splitHands } from '@pawchestra/core/pose/hand-notes.ts';
+import { handsRig } from '@pawchestra/core/pose/hands.ts';
+import { poseShoulder } from '@pawchestra/core/pose/ik.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 

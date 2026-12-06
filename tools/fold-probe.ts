@@ -56,14 +56,23 @@ import {
 import type { BodyPose, BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import { toVec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { countInAt } from '../src/pose/count-in.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { NOT_STARTED, PLAYING, allAudible, recastSceneOf } from '../src/pose/test-scene.ts';
-import type { Recast, TestScene } from '../src/pose/test-scene.ts';
-import { SWEEP_ROLES, TEST_BODY_OBSTACLES, recastSweep } from '../src/pose/test-sweep-roles.ts';
-import { BODY_OBSTACLE } from '../src/pose/test-sweep.ts';
-import type { RoleSweep, SweepObstacle } from '../src/pose/test-sweep.ts';
-import type { AnimalPose, Transport } from '../src/pose/types.ts';
+import { countInAt } from '@pawchestra/core/pose/count-in.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import {
+  NOT_STARTED,
+  PLAYING,
+  allAudible,
+  recastSceneOf,
+} from '@pawchestra/core/pose/test-scene.ts';
+import type { Recast, TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import {
+  SWEEP_ROLES,
+  TEST_BODY_OBSTACLES,
+  recastSweep,
+} from '@pawchestra/core/pose/test-sweep-roles.ts';
+import { BODY_OBSTACLE } from '@pawchestra/core/pose/test-sweep.ts';
+import type { RoleSweep, SweepObstacle } from '@pawchestra/core/pose/test-sweep.ts';
+import type { AnimalPose, Transport } from '@pawchestra/core/pose/types.ts';
 
 /** The source of the body of a role: the conductor, or each player of an instrument. */
 export type RoleSource =
@@ -130,7 +139,7 @@ const RECAST_MARK = '@';
 /**
  * Finds a role by its name: a role of {@link FOLD_ROLES}, or a recast role `<role>@<species>`,
  * such as `violinist@wolf`. A recast role puts the species into the seats of the role, with the
- * instrument of the role (`recastScene()` of `src/pose/test-scene.ts`). Each role tool reads its
+ * instrument of the role (`recastScene()` of `packages/core/src/pose/test-scene.ts`). Each role tool reads its
  * role with this function.
  *
  * @param name The name of the role.
@@ -193,7 +202,7 @@ export function roleScene(role: RoleSource, bytes: Uint8Array): TestScene {
 
 /**
  * Gives the sweep of a role of `pnpm pose-depth` by its name: a role of `SWEEP_ROLES` of
- * `src/pose/test-sweep-roles.ts`, or a recast role ({@link findRole}) with the body of its species
+ * `packages/core/src/pose/test-sweep-roles.ts`, or a recast role ({@link findRole}) with the body of its species
  * (`recastSweep()`, {@link homeBody}).
  *
  * @param name The name of the role.

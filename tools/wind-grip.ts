@@ -81,15 +81,19 @@ import {
   openLoops,
   partDistance,
   posedPart,
-} from '../src/pose/test-clearance.ts';
-import type { ClosedSurface, PosedPart } from '../src/pose/test-clearance.ts';
-import { posedPiecePoint, posedPoint, poseSkeleton } from '../src/pose/test-kinematics.ts';
-import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
-import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
-import { allAudible, sceneOf } from '../src/pose/test-scene.ts';
-import type { TestScene } from '../src/pose/test-scene.ts';
-import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
-import type { SweepPlayer, SweepSample } from '../src/pose/test-sweep.ts';
+} from '@pawchestra/core/pose/test-clearance.ts';
+import type { ClosedSurface, PosedPart } from '@pawchestra/core/pose/test-clearance.ts';
+import {
+  posedPiecePoint,
+  posedPoint,
+  poseSkeleton,
+} from '@pawchestra/core/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { allAudible, sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
+import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
+import type { SweepPlayer, SweepSample } from '@pawchestra/core/pose/test-sweep.ts';
 
 /** A side of the body. */
 type Side = 'L' | 'R';

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 
 import { GALLERY_PROBES } from '../../src/gallery/items.ts';
 import type { GalleryProbe } from '../../src/gallery/items.ts';
-import type { Recast } from '../../src/pose/test-scene.ts';
+import type { Recast } from '@pawchestra/core/pose/test-scene.ts';
 import { optionValue } from '../ref-tree.ts';
 import { CLOSE_ROLES, ROLE_VIEWS, castRoleOf, headViews, roleOf } from './roles.ts';
 import type { CloseMoment, CloseRole, CloseViewAngle, LineAim, RoleViews } from './roles.ts';

@@ -9,9 +9,9 @@ import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { INSTRUMENT_IDS } from '@pawchestra/core/models/instruments/catalog.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
-import { REST_TIMES, liftScale } from '../pose/rest.ts';
-import type { RestMotion } from '../pose/rest.ts';
-import type { Transport } from '../pose/types.ts';
+import { REST_TIMES, liftScale } from '@pawchestra/core/pose/rest.ts';
+import type { RestMotion } from '@pawchestra/core/pose/rest.ts';
+import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 import { PLAYING } from './view-poses.ts';
 

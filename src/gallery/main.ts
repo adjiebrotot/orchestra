@@ -30,14 +30,14 @@ import { buildSupport } from '@pawchestra/core/models/props.ts';
 import { readSourceFile } from '@pawchestra/core/models/source-clips.ts';
 import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { clipDuration, clipPoseAt, createClipPose } from '../pose/clip-pose.ts';
-import type { PosePlan } from '../pose/plan.ts';
-import { createScenePose, poseAt } from '../pose/pose-at.ts';
-import type { ScenePoseBuffer, WritablePose } from '../pose/pose-at.ts';
-import { clipTarget, retargetClip } from '../pose/retarget.ts';
-import type { PlayerClip } from '../pose/retarget.ts';
-import type { RestMotion } from '../pose/rest.ts';
-import type { AnimalPose, ScenePose } from '../pose/types.ts';
+import { clipDuration, clipPoseAt, createClipPose } from '@pawchestra/core/pose/clip-pose.ts';
+import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import type { ScenePoseBuffer, WritablePose } from '@pawchestra/core/pose/pose-at.ts';
+import { clipTarget, retargetClip } from '@pawchestra/core/pose/retarget.ts';
+import type { PlayerClip } from '@pawchestra/core/pose/retarget.ts';
+import type { RestMotion } from '@pawchestra/core/pose/rest.ts';
+import type { AnimalPose, ScenePose } from '@pawchestra/core/pose/types.ts';
 import { bodyMapsSettled } from '../scene/body-texture.ts';
 import {
   CAPTURE,

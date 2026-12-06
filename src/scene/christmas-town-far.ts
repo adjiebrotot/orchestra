@@ -2,7 +2,7 @@ import type { BufferGeometry } from 'three';
 
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { mulberry32 } from '../pose/random.ts';
+import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { Triangles, mix, normalOf } from './christmas-town-mesh.ts';
 import { glslFloat } from './christmas-town-snow.ts';
 import { HASH_GLSL } from './hash-glsl.ts';

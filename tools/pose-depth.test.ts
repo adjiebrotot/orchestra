@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { sceneOf } from '../src/pose/test-scene.ts';
-import { SWEEP_ROLES, VIOLINIST_SWEEP, playSample } from '../src/pose/test-sweep-roles.ts';
-import type { GapPair, RoleSweep, SweepSample } from '../src/pose/test-sweep.ts';
+import { sceneOf } from '@pawchestra/core/pose/test-scene.ts';
+import {
+  SWEEP_ROLES,
+  VIOLINIST_SWEEP,
+  playSample,
+} from '@pawchestra/core/pose/test-sweep-roles.ts';
+import type { GapPair, RoleSweep, SweepSample } from '@pawchestra/core/pose/test-sweep.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import {
   DEPTH_STEP,

@@ -243,7 +243,7 @@ short tail hangs behind the back edge of the seat: no tail corner lies in the st
 (`pnpm pose-depth harpist --where tail1`).
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of the harp hold (`HANDS_HOLDS.harp` of `src/pose/hands.ts`, `pnpm pose-preview harpist`, with
+of the harp hold (`HANDS_HOLDS.harp` of `packages/core/src/pose/hands.ts`, `pnpm pose-preview harpist`, with
 `PROBE_NO_CACHE=1`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |

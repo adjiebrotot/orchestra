@@ -1,10 +1,10 @@
 import type { LoadProgress } from '../audio/player.ts';
 import { fetchPlainBytes } from '../audio/plain-bytes.ts';
 import type { RevisionKind } from '@pawchestra/core/contract/api.ts';
-import type { PosePlan } from '../pose/plan.ts';
-import { createScenePose } from '../pose/pose-at.ts';
-import type { ScenePoseBuffer } from '../pose/pose-at.ts';
-import type { SeatAudibility } from '../pose/types.ts';
+import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
+import { createScenePose } from '@pawchestra/core/pose/pose-at.ts';
+import type { ScenePoseBuffer } from '@pawchestra/core/pose/pose-at.ts';
+import type { SeatAudibility } from '@pawchestra/core/pose/types.ts';
 import type { PreparedLayout } from '../scene/stage-scene.ts';
 import { stageMix } from '@pawchestra/core/score/stage-mix.ts';
 import type { ChannelMix } from '@pawchestra/core/score/stage-mix.ts';
