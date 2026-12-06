@@ -11,102 +11,66 @@ import { devServerConfig } from '@pawchestra/site/dev-server.ts';
 import { firstPaintFailures, readFirstPaint } from './first-paint.ts';
 import type { FirstPaint } from './first-paint.ts';
 
-/** The limits of the smoke test (design 9.3). */
 export const SMOKE = {
   /**
-   * The play time, in seconds. It holds the count-in of the default demo (1.617 s for the
-   * Boulanger demo, design 5.4) and about 2.4 s of music.
+   * It holds the count-in of the default demo (1.617 s for the Boulanger demo, design 5.4) and
+   * about 2.4 s of music.
    */
   playSec: 4,
-  /** The time between two samples, in milliseconds. */
   sampleMs: 100,
-  /** From the first sample, the song time must increase by this part of the play time, at least. */
+  /** The song time must increase by this part of the play time, at least. */
   songShare: 0.8,
-  /** The smallest song time of the last sample: the music played after the downbeat. */
   musicSec: 2,
-  /** The smallest turn of the right arm of the first violin after the downbeat, in radians. */
   armTurn: 0.05,
   /**
-   * The smallest move of the camera during play in Cinematic mode, in meters. The opening shot
-   * holds the default view for the count-in, then it pushes in to 0.92 (design 5.6). In the
-   * Boulanger demo, it moves about 0.14 m in the first 2.4 s after the downbeat. The default view
-   * at 37 m with a push-in to 0.88 moved about 0.6 m.
+   * The opening shot holds the default view for the count-in, then it pushes in to 0.92 (design
+   * 5.6). In the Boulanger demo, it moves about 0.14 m in the first 2.4 s after the downbeat. The
+   * default view at 37 m with a push-in to 0.88 moved about 0.6 m.
    */
   cameraMove: 0.08,
-  /** The drag of the stage that changes the camera to Free mode, in CSS pixels (design 2.5). */
   dragPx: 6,
   /**
-   * The largest move of the camera in the drag, in meters. A drag of 6 px turns the camera by
-   * about 2.4°. The drag comes in the opening shot, the default view at about 21 m, so the camera
-   * moves by about 0.5 m to 0.9 m. A jump to the orbit limit of the first design moved it by more
-   * than 10 m.
+   * A drag of 6 px turns the camera by about 2.4°. The drag comes in the opening shot, the default
+   * view at about 21 m, so the camera moves by about 0.5 m to 0.9 m. A jump to the orbit limit of
+   * the first design moved it by more than 10 m.
    */
   dragMove: 2.5,
 } as const;
 
-/** One sample of the song time during play. */
 export interface PlaySample {
-  /** The time since the click on play, in seconds. */
   readonly elapsedSec: number;
-  /** The song time of the page, in seconds. */
   readonly songTime: number;
 }
 
-/** One sample of the page during play, with the values of the dev hook. */
 export interface SmokeSample extends PlaySample {
   /** The rotations (x, y, z, w) of the upper arm and of the forearm of the first violin. */
   readonly arm: readonly number[];
-  /** The position of the camera. */
   readonly camera: readonly number[];
 }
 
-/** The camera checks of one run (design 2.5, 5.6). */
 interface CameraChecks {
-  /** The mode of the camera at the page load. */
   readonly modeAtLoad: string;
-  /** The mode at the page load with reduced motion. */
   readonly modeReduced: string;
-  /** The move of the camera in the drag of {@link SMOKE.dragPx}, in meters, while paused. */
   readonly dragMove: number;
-  /** The mode after the drag. */
   readonly modeAfterDrag: string;
-  /** The mode after a click on the "Cinematic camera" button. */
   readonly modeAfterButton: string;
-  /** The mode after the key C. */
   readonly modeAfterKey: string;
 }
 
-/**
- * The values of one play of the default demo. The Playwright test on the built site
- * (`tools/measure/e2e/smoke.e2e.ts`) collects only these values.
- */
 interface PlayRun {
-  /** The samples during play, in order. */
   readonly samples: readonly PlaySample[];
-  /** True if a screenshot of the page changes when the canvas is hidden. */
   readonly canvasDrawn: boolean;
-  /** The console errors, the uncaught errors, and the failed requests of the page. */
   readonly errors: readonly string[];
 }
 
-/** The values that `pnpm smoke` collects from one run on the dev server. */
 export interface SmokeRun extends PlayRun {
-  /** The song time before the click on play. */
   readonly songTimeBefore: number;
-  /** The position of the camera before the click on play: the default view. */
   readonly cameraBefore: readonly number[];
   readonly samples: readonly SmokeSample[];
   readonly camera: CameraChecks;
-  /** The first paint of the page before the scripts run (design 2.8). */
   readonly firstPaint: FirstPaint;
 }
 
-/**
- * Gives the largest move of the camera during play from its position before the click on play.
- *
- * @param run The values of a run.
- * @returns The largest distance, in meters.
- */
 export function cameraMove(run: Pick<SmokeRun, 'cameraBefore' | 'samples'>): number {
   const first = run.cameraBefore;
   let move = 0;
@@ -120,14 +84,6 @@ export function cameraMove(run: Pick<SmokeRun, 'cameraBefore' | 'samples'>): num
   return move;
 }
 
-/**
- * Gives the angle between two unit quaternions.
- *
- * @param a The first quaternion (x, y, z, w), from index `offset`.
- * @param b The second quaternion, from index `offset`.
- * @param offset The index of the x value in both lists.
- * @returns The angle of the turn from `a` to `b`, in radians.
- */
 function turnBetween(a: readonly number[], b: readonly number[], offset: number): number {
   let dot = 0;
   for (let k = 0; k < 4; k++) {
@@ -136,13 +92,7 @@ function turnBetween(a: readonly number[], b: readonly number[], offset: number)
   return 2 * Math.acos(Math.min(1, Math.abs(dot)));
 }
 
-/**
- * Gives the largest turn of the bow arm after the downbeat, from the first sample at a song time
- * of 0 or more. The instruments lift in the count-in (design 5.2), so the lift is over by then.
- *
- * @param samples The samples of a run.
- * @returns The largest turn of the upper arm or of the forearm, in radians.
- */
+/** The instruments lift in the count-in (design 5.2), so the lift is over by then. */
 export function armTurnAfterDownbeat(samples: readonly SmokeSample[]): number {
   const played = samples.filter((s) => s.songTime >= 0 && s.arm.length === 8);
   const first = played[0];
@@ -159,18 +109,11 @@ export function armTurnAfterDownbeat(samples: readonly SmokeSample[]): number {
   return turn;
 }
 
-/**
- * Checks a play of the default demo (design 9.3): the song time runs below 0 in the count-in, then
- * increases past the downbeat, the canvas shows the scene, and the page has no errors. The
- * increase starts at the first sample of the count-in.
- *
- * @param run The values of the play.
- * @returns One text for each failed check. An empty list is a pass.
- */
+/** The increase starts at the first sample of the count-in. */
 export function playFailures(run: PlayRun): string[] {
   const failures: string[] = [];
   // A slow renderer, such as SwiftShader in CI, can show the song time of 0 from before the click
-  // for a few frames. Thus the increase starts at the first sample of the count-in.
+  // for a few frames.
   const countIn = run.samples.find((s) => s.songTime < 0);
   const first = countIn ?? run.samples[0];
   const last = run.samples.at(-1);
@@ -194,13 +137,6 @@ export function playFailures(run: PlayRun): string[] {
   return failures;
 }
 
-/**
- * Checks a run of `pnpm smoke` (design 9.3): the checks of {@link playFailures}, the turn of the
- * bow arm of a violin after the downbeat, the camera checks, and the first paint.
- *
- * @param run The values of the run.
- * @returns One text for each failed check. An empty list is a pass.
- */
 export function smokeFailures(run: SmokeRun): string[] {
   const failures = playFailures(run);
   const turn = armTurnAfterDownbeat(run.samples);
@@ -231,13 +167,6 @@ export function smokeFailures(run: SmokeRun): string[] {
   return failures;
 }
 
-/**
- * Reads one sample of the page through the hook of the dev server (`apps/web/src/app/dev-hook.ts`).
- *
- * @param page The page.
- * @param violin The index of the first violin in the poses.
- * @returns The sample.
- */
 async function readSample(page: Page, violin: number, clickMs: number): Promise<SmokeSample> {
   const elapsedSec = (Date.now() - clickMs) / 1000;
   return page.evaluate(
@@ -257,23 +186,10 @@ async function readSample(page: Page, violin: number, clickMs: number): Promise<
   );
 }
 
-/**
- * Reads the camera mode of the page.
- *
- * @param page The page.
- * @returns The mode, or '' with no hook.
- */
 async function modeOf(page: Page): Promise<string> {
   return page.evaluate(() => window.pawchestra?.cameraMode ?? '');
 }
 
-/**
- * Pauses the play, drags the stage a little, then uses the "Cinematic camera" button and the key
- * C (design 2.5).
- *
- * @param page The page, during play.
- * @returns The values of the checks after the play.
- */
 async function checkCameraControls(
   page: Page,
 ): Promise<Omit<CameraChecks, 'modeAtLoad' | 'modeReduced'>> {
@@ -307,15 +223,6 @@ async function checkCameraControls(
   };
 }
 
-/**
- * Plays the default demo in the page and collects the values of the checks.
- *
- * @param page A new page on the dev server.
- * @param base The URL of the dev server.
- * @param modeReduced The camera mode at the load with reduced motion.
- * @param firstPaint The first paint of the page before the scripts run.
- * @returns The values of the run.
- */
 async function runSmoke(
   page: Page,
   base: string,
@@ -332,11 +239,9 @@ async function runSmoke(
     errors.push(error.message);
   });
   await page.goto(base);
-  // The first play waits until the Player has loaded the samples of the default demo.
   await page.waitForSelector(SAMPLES_READY, { timeout: 60_000 });
   const violin = await page.evaluate(() => window.pawchestra?.instruments.indexOf('violin') ?? -1);
   const modeAtLoad = await modeOf(page);
-  // The play is in Cinematic mode, so that the camera check sees the shots move the camera.
   await startCinematic(page);
   const before = await readSample(page, violin, Date.now());
   const songTimeBefore = before.songTime;
@@ -362,13 +267,6 @@ async function runSmoke(
   };
 }
 
-/**
- * Reads the camera mode at the page load with reduced motion (design 2.5).
- *
- * @param browser The browser.
- * @param base The URL of the dev server.
- * @returns The mode.
- */
 async function reducedMode(browser: Browser, base: string): Promise<string> {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
@@ -381,15 +279,8 @@ async function reducedMode(browser: Browser, base: string): Promise<string> {
   }
 }
 
-/** The port of the dev server when the command has no `--port`. */
 const DEFAULT_PORT = 4180;
 
-/**
- * Reads the port of the dev server from `--port <n>` or `--port=<n>`.
- *
- * @param args The arguments of the command.
- * @returns The port, or {@link DEFAULT_PORT} when the command has no `--port`.
- */
 export function smokePort(args: readonly string[]): number {
   const at = args.findIndex((arg) => arg === '--port' || arg.startsWith('--port='));
   if (at < 0) {

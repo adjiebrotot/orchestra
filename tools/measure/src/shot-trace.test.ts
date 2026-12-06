@@ -12,17 +12,8 @@ import {
   traceJson,
 } from './shot-trace.ts';
 
-/** Degrees to radians. */
 const DEG = Math.PI / 180;
 
-/**
- * Makes a tested camera.
- *
- * @param azimuth The azimuth, in degrees.
- * @param refusal The refusal, or `null` for the camera of the shot.
- * @param share The share of a refusal by the distance.
- * @returns The camera.
- */
 function camera(
   azimuth: number,
   refusal: CameraTrace['refusal'],
@@ -31,12 +22,6 @@ function camera(
   return { azimuth: azimuth * DEG, elevation: 17 * DEG, arc: 6 * DEG, refusal, kept: false, share };
 }
 
-/**
- * Makes a search.
- *
- * @param cameras The tested cameras.
- * @returns The search.
- */
 function search(cameras: CameraTrace[]): SearchTrace {
   return {
     subject: 'two-shot',
@@ -49,13 +34,6 @@ function search(cameras: CameraTrace[]): SearchTrace {
   };
 }
 
-/**
- * Makes a shot that starts at a time.
- *
- * @param startSec The start.
- * @param endSec The end.
- * @returns The shot.
- */
 function shot(startSec: number, endSec: number): Shot {
   const key = { azimuth: 0, elevation: 0.3, zoom: 1, fov: 30 };
   return {

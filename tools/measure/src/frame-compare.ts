@@ -7,8 +7,8 @@
  * ends in `.patch` gives the tree of `HEAD` with the patch. Each tree links the `node_modules` of
  * the repository. The tool runs `pnpm frame` in each tree `--runs` times (default 3), the items in
  * turns, so that a slow change of the machine reaches each item. Each run goes through
- * `tools/measure/measure-lock.sh run --owner frame-compare --gate <load>` (default 12). A refusal of
- * `pnpm frame` (exit code 2: the CPU gate or the guard of the GPU phase) waits 60 s outside the
+ * `tools/measure/measure-lock.sh run --owner frame-compare --gate <load>` (default 12). A refusal
+ * of `pnpm frame` (exit code 2: the CPU gate or the guard of the GPU phase) waits 60 s outside the
  * lock and runs again, at most 3 times. Then `pnpm frozen --tree` renders the frozen shots of each
  * tree through the lock, on the port of the flag `--port=<p>` of `pnpm frame` when it is set, and
  * the tool compares each item with the first item.
@@ -29,58 +29,38 @@ import { chromiumArgs } from './chromium-args.ts';
 import { SHOT_NAMES, comparePngs, diffLine } from './frozen.ts';
 import { ROOT, linkModules, run, shortHash, withRefTree } from '@pawchestra/site/ref-tree.ts';
 
-/** The owner name of the measure lock. */
 const OWNER = 'frame-compare';
 
-/** The exit code of `pnpm frame` for a refusal of a guard: run again later. */
 const REFUSED = 2;
 
-/** The tries of one run of `pnpm frame`. */
 const TRIES = 3;
 
-/** The wait outside the lock after a refusal, in milliseconds. */
 const RETRY_WAIT_MS = 60_000;
 
-/** The longest time of one run of `pnpm frame` in the lock, in seconds. */
 const RUN_MAX_SEC = 900;
 
-/** One item of the command line: a commit or a patch. */
 interface CompareItem {
-  /** The name in the table, such as `main (70b948a4)` or `HEAD + msaa2.patch`. */
   readonly label: string;
-  /** The ref of the tree: the item itself, or `HEAD` for a patch. */
   readonly ref: string;
-  /** The absolute path of the patch, or `null` for a commit. */
   readonly patch: string | null;
 }
 
-/** The command line of the tool. */
 interface CompareArgs {
   readonly items: readonly CompareItem[];
-  /** The runs of `pnpm frame` for each item. */
   readonly runs: number;
-  /** The load average of 1 minute below which a run starts (`tools/measure/measure-lock.sh --gate`). */
   readonly gate: number;
-  /** The output folder. */
   readonly out: string;
-  /** False with `--no-frozen`: no frozen shots. */
   readonly frozen: boolean;
-  /** The flags of `pnpm frame` after `--`. */
   readonly frameFlags: readonly string[];
 }
 
-/** The usage line of the tool. */
 const USAGE =
   'Usage: pnpm frame-compare <ref|patch>... [--runs <n>] [--gate <load>] [--out <dir>] ' +
   '[--no-frozen] [-- <flags of pnpm frame>]';
 
 /**
- * Reads the command line. A word that ends in `.patch` is a patch on `HEAD`, and each other word
- * that is no option is a ref.
- *
- * @param args The arguments after the script.
- * @returns The arguments.
- * @throws Error with fewer than one item, a missing patch, or an option with no valid value.
+ * A word that ends in `.patch` is a patch on `HEAD`, and each other word that is no option is a
+ * ref.
  */
 function compareArgs(args: readonly string[]): CompareArgs {
   const end = args.indexOf('--');
@@ -131,23 +111,12 @@ function compareArgs(args: readonly string[]): CompareArgs {
   return { items, runs, gate, out, frozen, frameFlags };
 }
 
-/** The values of one run of `pnpm frame`, in milliseconds, or `null` for a missing row. */
 interface FrameRun {
-  /** The main thread: p50 and p95. */
   readonly main: readonly [number, number] | null;
-  /** The GPU row of the Metal trace: p50 and p95. */
   readonly gpu: readonly [number, number] | null;
-  /** The frame rate with no frame cap, in frames each second. */
   readonly uncapped: number | null;
 }
 
-/**
- * Reads the p50 and the p95 of a row of the table of `pnpm frame`.
- *
- * @param output The output of the run.
- * @param start The start of the row, such as `| Main thread`.
- * @returns The two values, or `null`.
- */
 function rowValues(output: string, start: string): readonly [number, number] | null {
   const line = output.split('\n').find((row) => row.startsWith(start));
   const cells = line?.split('|').map((cell) => cell.trim());
@@ -156,12 +125,6 @@ function rowValues(output: string, start: string): readonly [number, number] | n
   return Number.isFinite(p50) && Number.isFinite(p95) && cells ? [p50, p95] : null;
 }
 
-/**
- * Reads the values of one run from the output of `pnpm frame`.
- *
- * @param output The output.
- * @returns The values.
- */
 function frameRun(output: string): FrameRun {
   const rate = /([\d.]+) fps with no cap/.exec(output)?.[1];
   return {
@@ -171,12 +134,6 @@ function frameRun(output: string): FrameRun {
   };
 }
 
-/**
- * Gives the median of numbers: the middle value, or the mean of the two middle values.
- *
- * @param values The values.
- * @returns The median, or `null` with no value.
- */
 export function median(values: readonly number[]): number | null {
   const sorted = values.toSorted((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
@@ -188,13 +145,6 @@ export function median(values: readonly number[]): number | null {
     : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 }
 
-/**
- * Gives the cell of a pair of medians, such as `4.63 / 5.61`.
- *
- * @param runs The runs.
- * @param pick The pair of a run.
- * @returns The cell, or `-` with no value.
- */
 function pairCell(
   runs: readonly FrameRun[],
   pick: (run: FrameRun) => readonly [number, number] | null,
@@ -205,16 +155,6 @@ function pairCell(
   return p50 === null || p95 === null ? '-' : `${p50.toFixed(2)} / ${p95.toFixed(2)}`;
 }
 
-/**
- * Runs a command in the repository root and gives its exit code. The output goes to a file and,
- * line by line, to the console with a prefix.
- *
- * @param command The command.
- * @param args The arguments.
- * @param log The file of the output.
- * @param prefix The prefix of the lines on the console.
- * @returns The exit code, or 1 after a signal.
- */
 async function runLogged(
   command: string,
   args: readonly string[],
@@ -243,15 +183,6 @@ async function runLogged(
   return code;
 }
 
-/**
- * Runs `pnpm frame` in a tree through the measure lock, and runs it again after a refusal.
- *
- * @param tree The root of the tree.
- * @param args The command line.
- * @param log The file of the output of the last try.
- * @param prefix The prefix of the lines on the console.
- * @returns The values of the run, or `null` after the last refusal or a failure.
- */
 async function frameIn(
   tree: string,
   args: CompareArgs,
@@ -267,7 +198,6 @@ async function frameIn(
       log,
       prefix,
     );
-    // Exit code 0 passes the target, and 1 fails it. Both give a table.
     if (code === 0 || code === 1) {
       return frameRun(await readFile(log, 'utf8'));
     }
@@ -281,15 +211,6 @@ async function frameIn(
   return null;
 }
 
-/**
- * Makes a temporary tree for each item, one inside the other, and gives the roots to a function.
- * Each tree goes away at the end, also after a failure or a stop.
- *
- * @param items The items.
- * @param use The function that reads the roots, in the order of the items.
- * @param roots The roots of the trees made so far.
- * @returns The result of the function.
- */
 async function withTrees<T>(
   items: readonly CompareItem[],
   use: (roots: readonly string[]) => Promise<T>,
@@ -365,7 +286,6 @@ async function main(): Promise<void> {
         '--out',
         folder,
       ];
-      // The frozen shots take the port of `pnpm frame`, so that a round keeps to its own ports.
       const port = args.frameFlags.find((flag) => flag.startsWith('--port='));
       if (port) {
         frozen.push('--port', port.slice('--port='.length));

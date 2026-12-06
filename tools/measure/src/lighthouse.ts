@@ -1,20 +1,19 @@
-// Audits the page with Lighthouse (design 9.7, docs/agents/perf-work.md). Run
-// it after `pnpm build`:
+// Audits the page with Lighthouse (design 9.7, docs/agents/perf-work.md). Run it after
+// `pnpm build`:
 //
 //   pnpm lighthouse [--url <url>] [--preset mobile|desktop] [--desktop] [--runs <n>] [--quick]
 //     [--port <p>] [--out <file.json>]
 //
-// With no `--url`, the tool serves `dist/` as Vercel does (`tools/measure/src/site-server.ts`): brotli for the
-// text types, ETag, and the headers of `vercel.json`, at 40 Mbit/s (`LOCAL_NETWORK`). Then the
-// scores and the metrics of the mobile and the desktop preset are near those of the live site.
-// `--url` audits a live site, such as
-// https://www.pawchestra.com/. The pinned Lighthouse of `package.json` runs in headless Chrome with
-// the default simulated throttle of each preset: mobile (a Moto G Power on slow 4G with a 4x CPU)
-// and desktop. `--preset` runs one preset, and `--desktop` is short for `--preset desktop`. Each
-// preset runs `--runs` times (3 by default), and the tool keeps the median run of Lighthouse: the
-// run nearest to the median FCP and the median TTI (`computeMedianRun()`). Use the default for a
-// report. `--quick` runs one preset one time, for the iteration of a round: the mobile preset, or
-// the desktop preset with `--desktop`.
+// With no `--url`, the tool serves `dist/` as Vercel does (`tools/measure/src/site-server.ts`):
+// brotli for the text types, ETag, and the headers of `vercel.json`, at 40 Mbit/s
+// (`LOCAL_NETWORK`). Then the scores and the metrics are near those of the live site. `--url`
+// audits a live site, such as https://www.pawchestra.com/. The pinned Lighthouse of
+// `package.json` runs in headless Chrome with the default simulated throttle of each preset:
+// mobile (a Moto G Power on slow 4G with a 4x CPU) and desktop. `--preset` runs one preset, and
+// `--desktop` is short for `--preset desktop`. Each preset runs `--runs` times (3 by default),
+// and the tool keeps the median run of Lighthouse: the run nearest to the median FCP and the
+// median TTI (`computeMedianRun()`). Use the default for a report. `--quick` runs one preset one
+// time, for the iteration of a round: the mobile preset, or the desktop preset with `--desktop`.
 //
 // For the median run of each preset, it prints the four category scores, FCP, LCP, TBT, CLS, and
 // SI with their scores, the LCP element with its phases, the long tasks, and each failed audit:
@@ -34,7 +33,6 @@ import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';
 import { startSiteServer } from './site-server.ts';
 import type { Network, RunningSite } from './site-server.ts';
 
-/** The command line of the pinned Lighthouse. */
 const LIGHTHOUSE_CLI = join(
   import.meta.dirname,
   '..',
@@ -44,17 +42,13 @@ const LIGHTHOUSE_CLI = join(
   'index.js',
 );
 
-/** The usage text of the tool. */
 const USAGE =
   'Usage: pnpm lighthouse [--url <url>] [--preset mobile|desktop] [--desktop] [--runs <n>] [--quick] [--port <p>] [--out <file.json>]';
 
-/** The presets of Lighthouse, in the order of the runs. */
 const PRESETS = ['mobile', 'desktop'] as const;
 
-/** A preset of Lighthouse: a device with its simulated throttle. */
 type Preset = (typeof PRESETS)[number];
 
-/** The categories that the tool prints, with their names. */
 const CATEGORIES = [
   ['performance', 'Performance'],
   ['accessibility', 'Accessibility'],
@@ -62,7 +56,6 @@ const CATEGORIES = [
   ['seo', 'SEO'],
 ] as const;
 
-/** The metrics that the tool prints: the short name and the id of the audit. */
 const METRICS = [
   ['FCP', 'first-contentful-paint'],
   ['LCP', 'largest-contentful-paint'],
@@ -71,10 +64,8 @@ const METRICS = [
   ['SI', 'speed-index'],
 ] as const;
 
-/** The score modes of the audits that pass or fail. */
 const SCORED_MODES = new Set(['binary', 'numeric', 'metricSavings']);
 
-/** The lowest score of a passed audit, as the report of Lighthouse shows it. */
 const PASS_SCORE = 0.9;
 
 /**
@@ -86,122 +77,68 @@ const PASS_SCORE = 0.9;
  */
 const LOCAL_NETWORK: Network = { latencyMs: 0, bytesPerSecond: 40e6 / 8 };
 
-/** The seconds that each run of Lighthouse can take under the measure lock. */
 const RUN_LIMIT_S = 300;
 
-/** A DOM node of a result of Lighthouse. */
 interface LhNode {
-  /** The CSS selector of the node. */
   readonly selector?: string;
-  /** The text of the node, or its tag. */
   readonly nodeLabel?: string;
 }
 
-/** A row of a table of the details of an audit: the fields that the tool reads. */
 interface LhItem {
-  /** The DOM node of the row. */
   readonly node?: LhNode;
-  /** The name of a phase of the LCP. */
   readonly phase?: string;
-  /** The time of a phase of the LCP, in ms. */
   readonly timing?: number;
-  /** The URL of the script of a long task, or "Unattributable". */
   readonly url?: string;
-  /** The start of a long task, in ms. */
   readonly startTime?: number;
-  /** The length of a long task, in ms. */
   readonly duration?: number;
-  /** The rows of a table in a list. */
   readonly items?: readonly LhItem[];
 }
 
-/** An audit of a result of Lighthouse. */
 interface LhAudit {
-  /** The title of the audit. */
   readonly title: string;
-  /** The score from 0 to 1, or `null` for no score. */
   readonly score: number | null;
-  /** The kind of the score, such as `numeric` or `informative`. */
   readonly scoreDisplayMode: string;
-  /** The value as the report shows it, such as "1.2 s". */
   readonly displayValue?: string;
-  /** The value of a metric, in ms or with no unit. */
   readonly numericValue?: number;
-  /** The details: a table or a list of tables. */
   readonly details?: { readonly items?: readonly LhItem[] };
 }
 
-/** A category of a result of Lighthouse. */
 interface LhCategory {
-  /** The score from 0 to 1, or `null` after an error. */
   readonly score: number | null;
-  /** The audits of the category, with their groups. */
   readonly auditRefs: readonly { readonly id: string; readonly group?: string }[];
 }
 
-/** A result of Lighthouse (LHR): the fields that the tool reads. */
 interface LhResult {
-  /** The version of Lighthouse. */
   readonly lighthouseVersion: string;
-  /** The URL that the run audited. */
   readonly requestedUrl: string;
-  /** The warnings of the run. */
   readonly runWarnings: readonly string[];
-  /** The fatal error of the run, if any. */
   readonly runtimeError?: { readonly code: string; readonly message: string };
-  /** The categories by id. */
   readonly categories: Readonly<Partial<Record<string, LhCategory>>>;
-  /** The audits by id. */
   readonly audits: Readonly<Partial<Record<string, LhAudit>>>;
 }
 
-/** The scores and the metrics of one run. */
 interface RunSummary {
-  /** The score of each category, from 0 to 100. */
   readonly scores: Readonly<Record<string, number | null>>;
-  /** The value of each metric, in ms or with no unit for CLS. */
   readonly metrics: Readonly<Record<string, number | null>>;
 }
 
-/** The runs of one preset. */
 interface PresetResult {
-  /** The preset. */
   readonly preset: Preset;
-  /** The scores and the metrics of each run. */
   readonly runs: readonly RunSummary[];
-  /** The median run of Lighthouse. */
   readonly median: LhResult;
 }
 
-/** The options of the command line. */
 interface AuditOptions {
-  /** The URL of a live site, or `null` for `dist/`. */
   readonly url: string | null;
-  /** The presets that run. */
   readonly presets: readonly Preset[];
-  /** The runs of each preset. */
   readonly runs: number;
-  /** The port of the server of `dist/`. */
   readonly port: number;
 }
 
-/**
- * Gives an audit of a result.
- *
- * @param lhr The result.
- * @param id The id of the audit.
- * @returns The audit, or `null` when the result has no such audit.
- */
 function auditOf(lhr: LhResult, id: string): LhAudit | null {
   return lhr.audits[id] ?? null;
 }
 
-/**
- * Gives the scores and the metrics of one run.
- *
- * @param lhr The result of the run.
- * @returns The scores from 0 to 100, and the metric values.
- */
 function summaryOf(lhr: LhResult): RunSummary {
   const scores: Record<string, number | null> = {};
   for (const [id] of CATEGORIES) {
@@ -216,13 +153,6 @@ function summaryOf(lhr: LhResult): RunSummary {
   return { scores, metrics };
 }
 
-/**
- * Formats the value of a metric.
- *
- * @param name The short name of the metric.
- * @param value The value, in ms or with no unit for CLS.
- * @returns The text, such as "1,230 ms" or "0.012".
- */
 function metricText(name: string, value: number | null): string {
   if (value === null) {
     return '-';
@@ -233,33 +163,14 @@ function metricText(name: string, value: number | null): string {
   return `${Math.round(value).toLocaleString('en-US')} ms`;
 }
 
-/**
- * Formats a score from 0 to 1 as a whole number from 0 to 100.
- *
- * @param score The score, or `null`.
- * @returns The text, or "-" for no score.
- */
 function scoreText(score: number | null | undefined): string {
   return score === null || score === undefined ? '-' : String(Math.round(score * 100));
 }
 
-/**
- * Gives the path of a URL of the audited site, or the whole URL for another origin.
- *
- * @param url The URL.
- * @param origin The origin of the audited page.
- * @returns The short text.
- */
 function shortUrl(url: string, origin: string): string {
   return url.startsWith(origin) ? url.slice(origin.length) || '/' : url;
 }
 
-/**
- * Formats the LCP element of a result and the phases of its time.
- *
- * @param lhr The result.
- * @returns The lines.
- */
 function lcpLines(lhr: LhResult): string[] {
   const [nodeTable, phaseTable] =
     auditOf(lhr, 'largest-contentful-paint-element')?.details?.items ?? [];
@@ -277,12 +188,6 @@ function lcpLines(lhr: LhResult): string[] {
   ];
 }
 
-/**
- * Formats the long tasks of a result, with their simulated times.
- *
- * @param lhr The result.
- * @returns The lines.
- */
 function longTaskLines(lhr: LhResult): string[] {
   const origin = new URL(lhr.requestedUrl).origin;
   const tasks = auditOf(lhr, 'long-tasks')?.details?.items ?? [];
@@ -299,14 +204,6 @@ function longTaskLines(lhr: LhResult): string[] {
   return lines;
 }
 
-/**
- * Formats each failed audit of a result: a scored audit of a category below
- * {@link PASS_SCORE}, other than a metric. An audit of the group `hidden` does not show in the
- * report of Lighthouse, so its line says so.
- *
- * @param lhr The result.
- * @returns The lines.
- */
 function failedLines(lhr: LhResult): string[] {
   const lines: string[] = [];
   const seen = new Set<string>();
@@ -335,12 +232,6 @@ function failedLines(lhr: LhResult): string[] {
   return lines.length > 0 ? ['Failed audits:', ...lines] : ['Failed audits: none'];
 }
 
-/**
- * Formats the median run of a preset.
- *
- * @param result The runs of the preset.
- * @returns The lines.
- */
 function presetLines(result: PresetResult): string[] {
   const lhr = result.median;
   const lines = [
@@ -362,15 +253,6 @@ function presetLines(result: PresetResult): string[] {
   return lines;
 }
 
-/**
- * Runs Lighthouse one time on a URL.
- *
- * @param url The URL of the page.
- * @param preset The preset.
- * @param chromeFlags The flags of headless Chrome.
- * @returns The result.
- * @throws Error if Lighthouse fails or gives a fatal error of the run.
- */
 async function runLighthouse(
   url: string,
   preset: Preset,
@@ -404,13 +286,6 @@ async function runLighthouse(
   return lhr;
 }
 
-/**
- * Runs the presets under the measure lock: `--measure --result <file>`. Without `--url`, it serves
- * `dist/` as Vercel does while the runs last.
- *
- * @param options The options.
- * @param resultFile The file that gets the result of each preset.
- */
 async function measureMain(options: AuditOptions, resultFile: string): Promise<void> {
   const chromeFlags = ['--headless=new'];
   let site: RunningSite | null = null;
@@ -453,12 +328,6 @@ async function measureMain(options: AuditOptions, resultFile: string): Promise<v
   writeFileSync(resultFile, JSON.stringify(results));
 }
 
-/**
- * Gives the options of the command line.
- *
- * @param args The arguments.
- * @returns The options, or `null` for a bad use.
- */
 function auditOptions(args: readonly string[]): AuditOptions | null {
   const quick = args.includes('--quick');
   const desktop = args.includes('--desktop');
@@ -478,12 +347,6 @@ function auditOptions(args: readonly string[]): AuditOptions | null {
   return { url, presets, runs, port };
 }
 
-/**
- * Gives the arguments of the child under the lock, from the options.
- *
- * @param options The options.
- * @returns The arguments, with no `--measure` and no `--result`.
- */
 function childArgs(options: AuditOptions): string[] {
   const args = ['--runs', String(options.runs), '--port', String(options.port)];
   if (options.url !== null) {
@@ -495,10 +358,6 @@ function childArgs(options: AuditOptions): string[] {
   return args;
 }
 
-/**
- * Audits the page: `pnpm lighthouse` after `pnpm build` (`docs/agents/commands.md`). The server
- * and the runs of Lighthouse run in a child process through `tools/measure/measure-lock.sh`.
- */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const options = auditOptions(args);

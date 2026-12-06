@@ -15,7 +15,6 @@ import {
 describe('reviewShots', () => {
   it('lists each demo at 1440 × 900, the default demo at 390 × 844, the gallery, and the views pages (9.8)', () => {
     const shots = reviewShots();
-    // The index of the shot at 390 × 844. It follows the shot of each demo at 1440 × 900.
     const phone = DEMO_IDS.length;
     expect(shots.map((shot) => shot.file)).toEqual([
       ...DEMO_IDS.map((id) => `${id}-1440x900.webp`),
@@ -142,12 +141,6 @@ describe('loadShots', () => {
   });
 });
 
-/**
- * Makes a shot plan of shots of given kinds and starts. The last shot holds after the end.
- *
- * @param list The kind and the start of each shot.
- * @returns The plan.
- */
 function planOf(list: readonly [ShotKind, number][]): ShotPlan {
   const key = { azimuth: 0, elevation: 0.3, zoom: 1, fov: 30 };
   const shots = list.map(([kind, start], i): CameraPlanShot => {

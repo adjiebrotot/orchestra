@@ -1,9 +1,10 @@
 /**
  * Runs the paused tests of the project `paused` of `vitest.config.ts` (design 9.3). With no
- * `--base`, it runs Vitest with the output of Vitest, and exits with its exit code. With `--base <ref>`, it runs the paused tests on a temporary copy of a
- * commit, a branch, or a tag (`withRefTree()` of `tools/site/src/ref-tree.ts`) and on the working tree at
- * the same time, and prints only the tests that fail on the working tree alone. The copy goes away
- * at the end, also after a failure and after Ctrl-C.
+ * `--base`, it runs Vitest with the output of Vitest, and exits with its exit code. With
+ * `--base <ref>`, it runs the paused tests on a temporary copy of a commit, a branch, or a tag
+ * (`withRefTree()` of `tools/site/src/ref-tree.ts`) and on the working tree at the same time, and
+ * prints only the tests that fail on the working tree alone. The copy goes away at the end, also
+ * after a failure and after Ctrl-C.
  *
  * Usage: pnpm test:paused [--base <ref>] [<path>]...
  */
@@ -22,20 +23,15 @@ import {
 import type { ChildEnd } from '@pawchestra/site/ref-tree.ts';
 import type { PausedReport } from './paused-reporter.ts';
 
-/** The usage text of `pnpm test:paused`. */
 const USAGE = 'Usage: pnpm test:paused [--base <ref>] [<path>]...';
 
-/** The script of Vitest in the packages of the working tree. */
 const VITEST = join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 
-/** The reporter of the working tree, which both runs use (`tools/measure/src/paused-reporter.ts`). */
 const REPORTER = join(import.meta.dirname, 'paused-reporter.ts');
 
 /**
- * The paths of a commit that the paused tests read: the source, the tools and the demo files that
- * the tests import, the design files that a test reads, and the config files of Vitest. A paused
- * test that reads another path fails on the copy of the commit, so its failure on the working tree
- * does not show. Add such a path here.
+ * A paused test that reads another path fails on the copy of the commit, so its failure on the
+ * working tree does not show. Add such a path here.
  */
 export const PAUSED_PATHS: readonly string[] = [
   'src',
@@ -52,22 +48,11 @@ export const PAUSED_PATHS: readonly string[] = [
   'vitest.config.ts',
 ];
 
-/** The arguments of `pnpm test:paused`. */
 interface PausedArgs {
-  /** The commit, the branch, or the tag of `--base`, or `null`. */
   readonly base: string | null;
-  /** The test files to run, or none for all paused test files. */
   readonly paths: readonly string[];
 }
 
-/**
- * Reads the arguments of `pnpm test:paused`.
- *
- * @param args The arguments after the script.
- * @returns The ref of `--base` and the paths.
- * @throws Error if `--base` has no value or comes more than one time, or if an option is not
- *   known.
- */
 export function parsePausedArgs(args: readonly string[]): PausedArgs {
   let base: string | null = null;
   const paths: string[] = [];
@@ -89,18 +74,11 @@ export function parsePausedArgs(args: readonly string[]): PausedArgs {
   return { base, paths };
 }
 
-/** The config file of the run on the copy of a commit ({@link baseConfig}), in the copy. */
 const BASE_CONFIG = 'paused-base.config.ts';
 
 /**
- * Gives the text of the config file of the run on the copy of a commit: the Vitest config of the
- * commit with a cache folder in the copy. The copy reads the packages of the working tree through
- * a link, so the default cache folder, `node_modules/.vite`, is the cache of the working tree.
- *
- * @param cacheDir The cache folder, in the copy.
- * @param configFile The config file of Vitest in the copy: `vitest.config.ts`, or
- *   `vite.config.ts` in an older commit.
- * @returns The text of the file, which goes next to the config file of the copy.
+ * The copy reads the packages of the working tree through a link, so the default cache folder,
+ * `node_modules/.vite`, is the cache of the working tree.
  */
 export function baseConfig(cacheDir: string, configFile = 'vite.config.ts'): string {
   return [
@@ -112,14 +90,8 @@ export function baseConfig(cacheDir: string, configFile = 'vite.config.ts'): str
 }
 
 /**
- * Gives the arguments of Vitest for a run of the paused tests with the report of the reporter of
- * the tool (`tools/measure/src/paused-reporter.ts`).
- *
- * @param json The file of the report.
- * @param paths The test files, or none for all paused test files.
- * @param config The config file of the run, or `null` for the config of the tree.
- * @returns The arguments after the script of Vitest. A path that the tree does not have runs no
- *   file, and the run passes with no test (`--passWithNoTests`).
+ * A path that the tree does not have runs no file, and the run passes with no test
+ * (`--passWithNoTests`).
  */
 export function vitestArgs(
   json: string,
@@ -138,13 +110,6 @@ export function vitestArgs(
   ];
 }
 
-/**
- * Reads the report of one run (`tools/measure/src/paused-reporter.ts`).
- *
- * @param text The JSON text of the report.
- * @returns The report.
- * @throws Error if the text has no list of failed tests or of unhandled errors.
- */
 export function readReport(text: string): PausedReport {
   // SAFETY: the reporter of the tool wrote the text, and the check below reads its lists.
   const report = JSON.parse(text) as Partial<PausedReport>;
@@ -163,22 +128,12 @@ export function readReport(text: string): PausedReport {
   };
 }
 
-/**
- * A failed test or an error of a run, by its title path: the file, the suites, and the test, or a
- * kind of error and its message. The parts stay apart, so that two paths whose names join to the
- * same text stay two issues.
- */
+/** The parts stay apart, so that two paths whose names join to the same text stay two issues. */
 type Issue = readonly string[];
 
 /**
- * Gives the failed tests and the errors of one run: each failed test by its title path, each error
- * of a test file or a suite outside its tests, each unhandled error, and the exit code when the run ends with a code other than 0 and the report
- * gives no failed test and no error. A crash of a run thus shows too.
- *
- * @param report The report of the run.
- * @param status The exit code of the run, or `null` when a signal ended it.
- * @returns The failed tests and the errors, in the order of the report. A test that fails two
- *   times gives two issues.
+ * The exit code counts when the run ends with a code other than 0 and the report gives no failed
+ * test and no error, so a crash of a run shows too. A test that fails two times gives two issues.
  */
 export function runIssues(report: PausedReport, status: number | null): Issue[] {
   const issues: Issue[] = [
@@ -192,26 +147,13 @@ export function runIssues(report: PausedReport, status: number | null): Issue[] 
   return issues;
 }
 
-/**
- * Writes an issue as one line: the parts of its title path with ` > `.
- *
- * @param issue The issue.
- * @returns The line.
- */
 export function issueText(issue: Issue): string {
   return issue.join(' > ');
 }
 
 /**
- * Gives the tests that fail and the errors on the working tree alone: each issue of the working
- * tree that the commit does not have, such as a test that passes on the commit or that the commit
- * does not have.
- *
- * @param base The failed tests and the errors of the commit ({@link runIssues}).
- * @param tree The failed tests and the errors of the working tree.
- * @returns The issues, in the order of the working tree. Each issue counts: a test of the working
- *   tree that fails one time more than on the commit, such as a name that repeats in its file,
- *   gives one issue.
+ * Each issue counts: a test of the working tree that fails one time more than on the commit, such
+ * as a name that repeats in its file, gives one issue.
  */
 export function newFailures(base: readonly Issue[], tree: readonly Issue[]): Issue[] {
   const left = new Map<string, number>();
@@ -227,15 +169,6 @@ export function newFailures(base: readonly Issue[], tree: readonly Issue[]): Iss
   });
 }
 
-/**
- * Reads the failed tests and the errors of one run ({@link runIssues}).
- *
- * @param name The name of the tree, for the message.
- * @param end The end of the run of Vitest.
- * @param json The file of the report.
- * @returns The failed tests and the errors.
- * @throws Error if the run wrote no report, with the cause from the error output.
- */
 async function runFailures(name: string, end: ChildEnd, json: string): Promise<Issue[]> {
   if (!existsSync(json)) {
     const cause = end.errors.trim().split('\n').slice(-20).join('\n');
@@ -247,17 +180,9 @@ async function runFailures(name: string, end: ChildEnd, json: string): Promise<I
 }
 
 /**
- * Runs the paused tests on a copy of a commit and on the working tree at the same time, each in a
- * child process of `runChildren()`, and prints the tests that fail on the working tree alone. When
- * one run cannot start, the other run ends first.
  * The copy holds {@link PAUSED_PATHS} of the commit, a link to the `node_modules` of the working
- * tree, and a config file with a cache folder of its own ({@link baseConfig}). The copy goes away at the end, also after a failure and after a stop (INT or
- * TERM), which ends both runs first.
- *
- * @param ref The commit, the branch, or the tag.
- * @param paths The test files, or none for all paused test files.
- * @returns The exit code: 1 when a test fails or an error comes on the working tree alone, else 0.
- * @throws Error if git does not know the ref, or if a run writes no report.
+ * tree, and a config file with a cache folder of its own ({@link baseConfig}). A stop (INT or TERM)
+ * ends both runs first.
  */
 async function compareBase(ref: string, paths: readonly string[]): Promise<number> {
   const label = `${ref} (${shortHash(ref)})`;
@@ -272,7 +197,6 @@ async function compareBase(ref: string, paths: readonly string[]): Promise<numbe
         : 'vite.config.ts';
       writeFileSync(join(dir, BASE_CONFIG), baseConfig(join(dir, '.vite-cache'), configFile));
       const files = { base: join(dir, 'base.json'), tree: join(dir, 'tree.json') };
-      // Both runs start before the first await, so a stop ends both.
       const [baseEnd, treeEnd] = await runChildren([
         {
           command: process.execPath,
@@ -303,7 +227,6 @@ async function compareBase(ref: string, paths: readonly string[]): Promise<numbe
   );
 }
 
-/** Runs the tool: `node tools/measure/src/test-paused.ts [--base <ref>] [<path>]...`. */
 async function main(): Promise<void> {
   const { base, paths } = parsePausedArgs(process.argv.slice(2));
   if (base !== null) {

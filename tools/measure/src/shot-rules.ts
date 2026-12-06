@@ -4,8 +4,8 @@
  * check reads only the camera of `cameraAt()` and the places of the players, so it also runs on a
  * commit from before the rules.
  *
- * - `line`: a camera turns more than {@link GRAMMAR.lineAzimuth} away from the audience axis, so
- *   the stage can swap its sides on the screen (the 180° rule).
+ * - `line`: a camera turns more than {@link GRAMMAR.lineAzimuth} away from the audience axis (the
+ *   180° rule).
  * - `look`: a player or a section looks to the other side of the screen than in the master shot
  *   (the 180° rule of the eyeline).
  * - `jump`: two shots in a row of the same subject differ by less than 30° in the direction of the
@@ -15,8 +15,9 @@
  *   the frame, or on the side of its look (look room).
  * - `headroom`: the eyes of a close shot of a player or a section are far from the upper third line.
  * - `head`: the top of a head of a player of a solo or a section shot is above the top edge of the
- *   frame (a cut head). The head has the bones of `HEAD_BONES` of `packages/core/src/shots/subjects.ts`, with no
- *   ears. A commit from before that list gets no count.
+ *   frame (a cut head). The head has the bones of `HEAD_BONES` of
+ *   `packages/core/src/shots/subjects.ts`, with no ears. A commit from before that list gets no
+ *   count.
  *
  * The rules of the look, the room, and the headroom of a side view read only the players of its
  * seats in its sphere, because its frame holds only them.
@@ -29,9 +30,8 @@
  * nearest point of an animal body in the frame, and the largest part of the frame height that
  * one head fills. A head or a body of the dirty frame counts. The samples of a shot include the
  * end of its move, the closest moment of a push-in, and {@link BLEND_SAMPLES} samples of the
- * blend into it. The table gives the minimum, the 5th percentile, and the median distance of each
- * kind of shot, and the largest, the 95th percentile, and the median head part. Its row `blend`
- * gives the nearest animal of the blend samples alone, one value for each blend.
+ * blend into it. The row `blend` of the table gives the nearest animal of the blend samples
+ * alone, one value for each blend.
  *
  * Usage: pnpm shot-trace --rules [--demo <id>]... [--base <ref>] [--list] [--json <file>]
  */
@@ -55,52 +55,39 @@ import type { StageSubjects } from '@pawchestra/core/shots/subjects.ts';
 import type { Shot, ShotKind, ShotPlan } from '@pawchestra/core/shots/types.ts';
 import { CINEMA_ASPECT, defaultView } from '@pawchestra/core/shots/view.ts';
 
-/** Degrees to radians. */
 const DEG = Math.PI / 180;
 
 /**
- * The limits of the rules (design 5.6). The limits of the line, the look, the jump cut, and the
- * moves are the values of `FILM_GRAMMAR` of `packages/core/src/shots/grammar.ts`, copied here so that the tool
- * also checks a commit from before it. The room and the eye limits are the tolerances of the check.
+ * The limits of the line, the look, the jump cut, and the moves are the values of `FILM_GRAMMAR`
+ * of `packages/core/src/shots/grammar.ts`, copied here so that the tool also checks a commit from
+ * before it. The room and the eye limits are the tolerances of the check (design 5.6).
  */
 const GRAMMAR = {
-  /** The largest angle of a camera from the audience axis, in radians. */
   lineAzimuth: 75 * DEG,
   /**
    * A subject that looks less than this angle from the camera axis, or from the axis away from the
-   * camera, has no screen direction: it is neutral, as a head-on or a tail-away shot.
+   * camera, is neutral, as a head-on or a tail-away shot.
    */
   neutral: 20 * DEG,
-  /** The smallest change of the direction of the camera between two shots of one subject. */
   jumpAngle: 30 * DEG,
-  /** The smallest ratio of the frame sizes of two shots of one subject with a smaller turn. */
   jumpSize: 1.5,
-  /** A move counts on an axis when it moves the camera this part of its distance to the subject. */
   moveShare: 0.02,
-  /**
-   * A subject that looks to one side stands at least this far from the middle of the frame, on the
-   * other side, in parts of half the frame width. The third line is at 1/3.
-   */
+  /** The third line is at 1/3. */
   roomShare: 0.2,
-  /** The upper third line, in parts of half the frame height above the middle. */
   eyeLine: 1 / 3,
-  /** The largest distance of the eyes from the upper third line, in parts of half the height. */
   eyeTolerance: 0.15,
 } as const;
 
-/** The step of the song time between two samples of the camera, in seconds. */
 export const SAMPLE_STEP = 0.25;
 
 /**
- * The number of parts of a blend between two samples of the nearest animal: 32, twice as many as
- * the samples of the floor test of the planner (`NEAR_SAMPLES` of `packages/core/src/shots/prepare.ts`).
+ * Twice as many as the samples of the floor test of the planner (`NEAR_SAMPLES` of
+ * `packages/core/src/shots/prepare.ts`).
  */
 const BLEND_SAMPLES = 32;
 
-/** A rule of film grammar that the tool checks. */
 type GrammarRule = 'line' | 'look' | 'jump' | 'motion' | 'room' | 'headroom' | 'head';
 
-/** The rules, in the order of the output. */
 const GRAMMAR_RULES: readonly GrammarRule[] = [
   'line',
   'look',
@@ -111,104 +98,59 @@ const GRAMMAR_RULES: readonly GrammarRule[] = [
   'head',
 ];
 
-/** One break of a rule. */
 interface RuleBreak {
-  /** The rule. */
   readonly rule: GrammarRule;
-  /** The demo. */
   readonly demo: string;
-  /** The start of the shot, or the time of the cut, in song seconds. */
   readonly timeSec: number;
-  /** The kind of the shot, or the kinds of the two shots of a cut, such as `solo > section`. */
   readonly kinds: string;
-  /** The measure of the break, such as `azimuth -112.9°`. */
   readonly detail: string;
 }
 
-/** The elevations and the heights of the cameras of one kind of shot. */
 interface KindHeights {
-  /** The elevation of each sample above the target of its shot, in degrees. */
   readonly elevations: number[];
-  /** The height of each sample above the stage top, in meters. */
   readonly heights: number[];
-  /**
-   * The share of the frame width that the footprints of the players of each solo or section shot
-   * fill, in the middle of its move.
-   */
   readonly widths: number[];
-  /** The nearest animal of each shot. */
   readonly near: ShotNear[];
-  /** The nearest animal of the blend into each shot with a blend ({@link RulesOutput.blends}). */
   readonly blends: ShotNear[];
 }
 
-/** The nearest animal of one shot. */
 interface ShotNear {
-  /** The demo. */
   readonly demo: string;
-  /** The kind of the shot. */
   readonly kind: ShotKind;
-  /** The start of the shot, in song seconds. */
   readonly startSec: number;
-  /** The time of the sample with the nearest animal, in song seconds. */
   readonly timeSec: number;
-  /** The distance from the camera to the nearest point of an animal body in the frame. */
   readonly distance: number;
-  /** The largest part of the frame height that one head fills in the shot. */
   readonly head: number;
 }
 
-/** The result of the check of the demos. */
 interface RulesOutput {
-  /** Each break, in the order of the demos and of the time. */
   readonly breaks: readonly RuleBreak[];
-  /** The number of shots of each demo. */
   readonly shots: Readonly<Record<string, number>>;
-  /** The median and the largest elevation and height of each kind, over all demos. */
   readonly kinds: Readonly<Record<string, KindSummary>>;
-  /** True if the commit has the list of the bones of the head, so the tool counts cut heads. */
   readonly headChecked: boolean;
-  /** The {@link CLOSEST_SHOTS} shots of each kind with the nearest animals, nearest first. */
   readonly closest: readonly ShotNear[];
-  /**
-   * The nearest animal of the blend into each shot with a blend, from its samples alone. The kind
-   * is the kind of the shot after the blend.
-   */
   readonly blends: readonly ShotNear[];
 }
 
-/** The number of shots of each kind with the nearest animals that `--list` gives. */
 const CLOSEST_SHOTS = 3;
 
-/** The median and the largest elevation and height of the cameras of one kind of shot. */
 interface KindSummary {
-  /** The number of samples. */
   readonly samples: number;
   /** In degrees. */
   readonly medianElevation: number;
   readonly maxElevation: number;
-  /** In meters above the stage top. */
   readonly medianHeight: number;
   readonly maxHeight: number;
-  /** The median share of the frame width that the players fill, or 0 for no solo or section. */
   readonly medianWidth: number;
-  /** The number of shots. */
   readonly shots: number;
-  /** The distance from the camera to the nearest animal of a shot, in meters: the minimum. */
   readonly minDistance: number;
-  /** The 5th percentile of that distance over the shots. */
   readonly lowDistance: number;
-  /** The median of that distance over the shots. */
   readonly medianDistance: number;
-  /** The largest part of the frame height that one head fills in a shot: the largest value. */
   readonly maxHead: number;
-  /** The 95th percentile of that part over the shots. */
   readonly highHead: number;
-  /** The median of that part over the shots. */
   readonly medianHead: number;
 }
 
-/** The transport of a play from the song start, as the camera probe uses it. */
 const PLAYING: Transport = {
   playing: true,
   changedAtWall: 0,
@@ -220,59 +162,37 @@ const PLAYING: Transport = {
   leadSec: Infinity,
 };
 
-/** One camera of a frame, copied out of the buffer of `cameraAt()`. */
 interface Frame {
   readonly position: Vec3;
   readonly look: Vec3;
   readonly fov: number;
 }
 
-/** The axes of a camera with no roll. */
 interface Axes {
   readonly forward: Vec3;
   readonly right: Vec3;
   readonly up: Vec3;
 }
 
-/** The players that a close shot shows, for the rules of the look. */
 interface ShotSubject {
-  /** The middle of the players in the stage plane, at the height of the target of the shot. */
   readonly center: Vec3;
-  /** The azimuth of the mean front of the players. */
   readonly facing: number;
-  /** The mean point of the middles of their heads. */
   readonly eyes: Vec3;
-  /** The index of each player in `SceneLayout.players`. */
   readonly owners: readonly number[];
 }
 
-/** The top of the head and the footprint of one player, for the head rule and the width share. */
 interface PlayerExtent {
-  /**
-   * The top of the head over the middle of the head, or `null` for a commit with no list of the
-   * bones of the head.
-   */
   readonly top: Vec3 | null;
-  /** The corners of the footprint boxes in the stage plane. */
   readonly corners: readonly Vec3[];
 }
 
-/**
- * The bones of the head that the frame holds: `HEAD_BONES` of `packages/core/src/shots/subjects.ts`, or `null`
- * for a commit from before that list. The tool then counts no cut heads.
- */
+/** The tool then counts no cut heads for a commit from before that list. */
 const headBones: ReadonlySet<number> | null =
   'HEAD_BONES' in shotSubjects ? shotSubjects.HEAD_BONES : null;
 
 /**
- * Gives the top of the head and the footprint of each player of a layout. The tool reads them
- * from the models and the obstacles, so it also runs on a commit from before the extent of the
- * subjects (design 5.6).
- *
- * @param layout The layout.
- * @param models The models of the score.
- * @param subjects The places of the subjects.
- * @returns The extent of each player, by its index in `SceneLayout.players`.
+ * The tool reads them from the models and the obstacles, so it also runs on a commit from before
+ * the extent of the subjects (design 5.6).
  */
 function playerExtents(
   layout: SceneLayout,
@@ -317,36 +237,23 @@ function playerExtents(
   return extents;
 }
 
-/** The points of a model in its axes, for {@link animalBodies}. */
 interface ModelPoints {
-  /** The corners of the body with no instrument, with no repeats, as x, y, z. */
   readonly body: Float64Array;
-  /** The corners of the head with no ears ({@link headBones}), with no repeats, as x, y, z. */
   readonly head: Float64Array;
 }
 
-/** The body of one animal on the stage in the bind pose, for the measure of the nearest animal. */
 interface AnimalBody {
-  /** The corners of the body with no instrument, as x, y, z in the stage axes. */
   readonly points: Float64Array;
-  /** The corners of the head with no ears, as x, y, z. Empty for a commit with no head list. */
   readonly head: Float64Array;
-  /** The middle of a sphere that holds the points of the body. */
   readonly center: Vec3;
-  /** The radius of that sphere, in meters. */
   readonly radius: number;
-  /** The middle of a sphere that holds the points of the head. */
   readonly headCenter: Vec3;
-  /** The radius of that sphere, in meters. */
   readonly headRadius: number;
 }
 
 /**
- * Gives the points of the body and of the head of a model, with no repeats. The corners of a bone
- * of the instrument, such as `instrument` or `bow`, are not a part of the body.
- *
- * @param model The model.
- * @returns The points in the axes of the model.
+ * The corners of a bone of the instrument, such as `instrument` or `bow`, are not a part of the
+ * body.
  */
 function modelPoints(model: PlayerModel): ModelPoints {
   const { positions, bones } = model.mesh;
@@ -379,32 +286,17 @@ function modelPoints(model: PlayerModel): ModelPoints {
   return { body: Float64Array.from(body), head: Float64Array.from(head) };
 }
 
-/** The place of a player or of the conductor: a point on the stage and a turn around y. */
 interface PlayerPlaceLike {
-  /** The point under the middle of the model. */
   readonly position: Vec3;
-  /** Radians around y. 0 faces -z. */
   readonly facing: number;
 }
 
-/** The points of a model at its place, with a sphere that holds them. */
 interface PlacedPoints {
-  /** The points in the stage axes, as x, y, z. */
   readonly points: Float64Array;
-  /** The middle of the sphere. */
   readonly center: Vec3;
-  /** The radius of the sphere, in meters. */
   readonly radius: number;
 }
 
-/**
- * Moves the points of a model to its place on the stage: a turn of `facing` around y, then the
- * position. Gives the sphere that holds them.
- *
- * @param points The points in the axes of the model, as x, y, z.
- * @param place The place of the model.
- * @returns The points on the stage, the middle of their sphere, and its radius.
- */
 function placePoints(points: Float64Array, place: PlayerPlaceLike): PlacedPoints {
   const cos = Math.cos(place.facing);
   const sin = Math.sin(place.facing);
@@ -440,13 +332,6 @@ function placePoints(points: Float64Array, place: PlayerPlaceLike): PlacedPoints
   return { points: out, center, radius };
 }
 
-/**
- * Gives the body of each animal of a layout: each player and the conductor, in the bind pose.
- *
- * @param layout The layout.
- * @param models The models of the score.
- * @returns The bodies.
- */
 function animalBodies(layout: SceneLayout, models: ModelCache): AnimalBody[] {
   const known = new Map<PlayerModel, ModelPoints>();
   const bodyOf = (model: PlayerModel, place: PlayerPlaceLike): AnimalBody => {
@@ -473,14 +358,6 @@ function animalBodies(layout: SceneLayout, models: ModelCache): AnimalBody[] {
   return bodies;
 }
 
-/**
- * Gives the distance from a camera to the nearest point of an animal body in its frame, at the
- * aspect of Cinematic mode.
- *
- * @param frame The camera.
- * @param bodies The bodies of the animals.
- * @returns The distance in meters, or `Infinity` with no body in the frame.
- */
 function nearestAnimal(frame: Frame, bodies: readonly AnimalBody[]): number {
   const a = axesOf(frame);
   const tanV = Math.tan((frame.fov / 2) * DEG);
@@ -493,7 +370,6 @@ function nearestAnimal(frame: Frame, bodies: readonly AnimalBody[]): number {
         Math.hypot(body.center[0] - cx, body.center[1] - cy, body.center[2] - cz) - body.radius,
     }))
     .toSorted((x, y) => x.bound - y.bound);
-  // The squares of the distances, because a square root in the loop of the points costs more.
   let best2 = Infinity;
   for (const { body, bound } of order) {
     if (bound > 0 && bound * bound >= best2) {
@@ -519,14 +395,7 @@ function nearestAnimal(frame: Frame, bodies: readonly AnimalBody[]): number {
   return Math.sqrt(best2);
 }
 
-/**
- * Gives the largest part of the frame height that one head fills, at the aspect of Cinematic
- * mode. The part of a head at an edge counts only inside the frame.
- *
- * @param frame The camera.
- * @param bodies The bodies of the animals.
- * @returns The part, from 0 to 1.
- */
+/** The part of a head at an edge counts only inside the frame. */
 function largestHead(frame: Frame, bodies: readonly AnimalBody[]): number {
   const a = axesOf(frame);
   const tanV = Math.tan((frame.fov / 2) * DEG);
@@ -574,13 +443,6 @@ function largestHead(frame: Frame, bodies: readonly AnimalBody[]): number {
   return best;
 }
 
-/**
- * Gives the camera of a plan at a song time, at the aspect of Cinematic mode.
- *
- * @param plan The plan.
- * @param time The song time, in seconds.
- * @returns The camera.
- */
 function frameAt(plan: ShotPlan, time: number): Frame {
   const pose = cameraAt(
     plan,
@@ -592,45 +454,19 @@ function frameAt(plan: ShotPlan, time: number): Frame {
   return { position: [...pose.position], look: [...pose.target], fov: pose.fov };
 }
 
-/**
- * Subtracts two points.
- *
- * @param a A point.
- * @param b Another point.
- * @returns `a - b`.
- */
 function minus(a: Vec3, b: Vec3): Vec3 {
   return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 }
 
-/**
- * Gives the dot product of two vectors.
- *
- * @param a A vector.
- * @param b Another vector.
- * @returns The product.
- */
 function dot(a: Vec3, b: Vec3): number {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
-/**
- * Gives a vector with the length 1.
- *
- * @param v The vector.
- * @returns The unit vector.
- */
 function unit(v: Vec3): Vec3 {
   const length = Math.hypot(v[0], v[1], v[2]) || 1;
   return [v[0] / length, v[1] / length, v[2] / length];
 }
 
-/**
- * Gives the axes of a camera that looks at a point with no roll.
- *
- * @param frame The camera.
- * @returns The axes.
- */
 function axesOf(frame: Frame): Axes {
   const forward = unit(minus(frame.look, frame.position));
   const right = unit([-forward[2], 0, forward[0]]);
@@ -642,13 +478,6 @@ function axesOf(frame: Frame): Axes {
   return { forward, right, up };
 }
 
-/**
- * Projects a point into the frame of a camera, at the aspect of Cinematic mode.
- *
- * @param frame The camera.
- * @param point The point.
- * @returns The x and the y of the point, from -1 to 1 at the frame edges.
- */
 function project(frame: Frame, point: Vec3): [number, number] {
   const a = axesOf(frame);
   const p = minus(point, frame.position);
@@ -657,14 +486,6 @@ function project(frame: Frame, point: Vec3): [number, number] {
   return [dot(p, a.right) / (depth * tanV * CINEMA_ASPECT), dot(p, a.up) / (depth * tanV)];
 }
 
-/**
- * Gives the screen direction of a look: the side of the frame to which a subject that faces an
- * azimuth looks, for a camera at an azimuth from the subject.
- *
- * @param facing The azimuth of the front of the subject, in radians.
- * @param azimuth The azimuth of the camera seen from the subject, in radians.
- * @returns 1 for the right, -1 for the left, 0 for a neutral look ({@link GRAMMAR.neutral}).
- */
 export function lookSide(facing: number, azimuth: number): -1 | 0 | 1 {
   const x = Math.sin(facing - azimuth);
   // A look on the limit is neutral, as in the planner.
@@ -674,24 +495,10 @@ export function lookSide(facing: number, azimuth: number): -1 | 0 | 1 {
   return x > 0 ? 1 : -1;
 }
 
-/**
- * Gives the azimuth of a camera seen from a point.
- *
- * @param camera The camera.
- * @param point The point.
- * @returns The azimuth, in radians from +z to +x.
- */
 function azimuthFrom(camera: Vec3, point: Vec3): number {
   return Math.atan2(camera[0] - point[0], camera[2] - point[2]);
 }
 
-/**
- * Finds the players of a solo, section, or side shot.
- *
- * @param subjects The places of the subjects.
- * @param shot The shot.
- * @returns The players, or `null` for another kind of shot or for no players.
- */
 function shotSubject(subjects: StageSubjects, shot: Shot): ShotSubject | null {
   if (shot.kind !== 'solo' && shot.kind !== 'section' && shot.kind !== 'side') {
     return null;
@@ -738,13 +545,6 @@ function shotSubject(subjects: StageSubjects, shot: Shot): ShotSubject | null {
   };
 }
 
-/**
- * Gives the subject of a shot for the 30° rule: its seats, or `all` for a wide or a high shot, or
- * `conductor`.
- *
- * @param shot The shot.
- * @returns The subject.
- */
 function subjectSet(shot: Shot): ReadonlySet<number> | 'all' | 'conductor' {
   if (shot.kind === 'wide' || shot.kind === 'high') {
     return 'all';
@@ -752,13 +552,6 @@ function subjectSet(shot: Shot): ReadonlySet<number> | 'all' | 'conductor' {
   return shot.kind === 'conductor' ? 'conductor' : new Set(shot.seats);
 }
 
-/**
- * Tells if two shots show the same subject, or a part of it.
- *
- * @param a A shot.
- * @param b The next shot.
- * @returns True if the subjects overlap.
- */
 function sameSubject(a: Shot, b: Shot): boolean {
   const sa = subjectSet(a);
   const sb = subjectSet(b);
@@ -771,26 +564,14 @@ function sameSubject(a: Shot, b: Shot): boolean {
   return [...sa].some((seat) => sb.has(seat));
 }
 
-/**
- * Gives the times of the move of a shot on the screen: from the end of the blend into it, or from
- * the start of its move, to its end. During a blend, the camera comes from the previous shot.
- *
- * @param shot The shot.
- * @returns The start and the end, in song seconds.
- */
 function moveTimes(shot: Shot): [number, number] {
   const start = Math.max(0, shot.startSec + shot.blendSec);
   return [start, Math.max(start, shot.moveEndSec)];
 }
 
 /**
- * Gives the move of the camera of a shot, as parts of the distance to the target: to the right,
- * up, and forward. The axes are those of the camera in the middle of the move when it looks at the
- * target of the shot, so a frame that puts the subject on a third line does not change them.
- *
- * @param plan The plan.
- * @param shot The shot.
- * @returns The move.
+ * The axes are those of the camera in the middle of the move when it looks at the target of the
+ * shot, so a frame that puts the subject on a third line does not change them.
  */
 function moveOf(plan: ShotPlan, shot: Shot): Vec3 {
   const [start, end] = moveTimes(shot);
@@ -807,13 +588,6 @@ function moveOf(plan: ShotPlan, shot: Shot): Vec3 {
   ];
 }
 
-/**
- * Gives the names of the axes on which two moves go in opposite directions.
- *
- * @param a The move of a shot.
- * @param b The move of the next shot.
- * @returns The names, such as `right`, or none.
- */
 function oppositeAxes(a: Vec3, b: Vec3): string[] {
   const names = ['right', 'up', 'forward'];
   const min = GRAMMAR.moveShare;
@@ -824,29 +598,10 @@ function oppositeAxes(a: Vec3, b: Vec3): string[] {
   });
 }
 
-/**
- * Formats an angle in degrees.
- *
- * @param radians The angle.
- * @returns The text, such as `-112.9°`.
- */
 function degrees(radians: number): string {
   return `${(radians / DEG).toFixed(1)}°`;
 }
 
-/**
- * Checks the shots of one plan, and adds the elevations and the heights of its cameras.
- *
- * @param demo The name of the demo.
- * @param plan The plan.
- * @param layout The layout of the score.
- * @param subjects The places of the subjects.
- * @param durationSec The song length.
- * @param kinds The elevations and the heights of each kind, which the function adds to.
- * @param extents The top of the head and the footprint of each player ({@link playerExtents}).
- * @param bodies The body of each animal ({@link animalBodies}).
- * @returns The breaks.
- */
 function checkPlan(
   demo: string,
   plan: ShotPlan,
@@ -886,7 +641,6 @@ function checkPlan(
       distance: Infinity,
       head: 0,
     };
-    // Adds the nearest animal of one sample to a measure.
     const nearer = (into: ShotNear, time: number, frame: Frame): ShotNear => {
       const distance = nearestAnimal(frame, bodies);
       const head = Math.max(into.head, largestHead(frame, bodies));
@@ -897,7 +651,6 @@ function checkPlan(
     const measure = (time: number, frame: Frame): void => {
       near = nearer(near, time, frame);
     };
-    // The end of the move is the closest moment of a push-in.
     const closestAt = Math.min(moveTimes(shot)[1], end) - 1e-6;
     measure(closestAt, frameAt(plan, closestAt));
     if (shot.blendSec > 0) {
@@ -1013,13 +766,6 @@ function checkPlan(
   return breaks;
 }
 
-/**
- * Gives a percentile of numbers, with a linear blend between the two nearest ranks.
- *
- * @param values The numbers.
- * @param share The percentile, from 0 to 1: 0.5 for the median.
- * @returns The percentile, or 0 with no numbers.
- */
 function percentile(values: readonly number[], share: number): number {
   const sorted = values.toSorted((a, b) => a - b);
   if (sorted.length === 0) {
@@ -1031,22 +777,10 @@ function percentile(values: readonly number[], share: number): number {
   return low + (high - low) * (at - Math.floor(at));
 }
 
-/**
- * Gives the median of numbers.
- *
- * @param values The numbers.
- * @returns The median, or 0 with no numbers.
- */
 function median(values: readonly number[]): number {
   return percentile(values, 0.5);
 }
 
-/**
- * Checks each demo, or the demos of a list.
- *
- * @param only The names of the demos to check, with no `.mid`, or none for all demos.
- * @returns The output.
- */
 async function checkDemos(only: readonly string[]): Promise<RulesOutput> {
   const breaks: RuleBreak[] = [];
   const shots: Record<string, number> = {};
@@ -1100,29 +834,16 @@ async function checkDemos(only: readonly string[]): Promise<RulesOutput> {
   return { breaks, shots, kinds: summary, headChecked: headBones !== null, closest, blends };
 }
 
-/** The options of `pnpm shot-trace --rules`. */
 interface RulesOptions {
-  /** The demos to check, or none for all. */
   readonly demos: readonly string[];
-  /** The commit to compare with the working tree, or `null`. */
   readonly base: string | null;
-  /** True to list each break. */
   readonly list: boolean;
-  /** The file for the JSON output, or `null`. */
   readonly json: string | null;
 }
 
-/** The usage text of the rules check. */
 const USAGE =
   'Usage: pnpm shot-trace --rules [--demo <id>]... [--base <ref>] [--list] [--json <file>]';
 
-/**
- * Reads the options of the rules check.
- *
- * @param args The arguments after the script, with `--rules`.
- * @returns The options.
- * @throws Error for an unknown option or a missing value.
- */
 function parseRulesOptions(args: readonly string[]): RulesOptions {
   const demos: string[] = [];
   let base: string | null = null;
@@ -1155,14 +876,6 @@ function parseRulesOptions(args: readonly string[]): RulesOptions {
   return { demos, base, list, json };
 }
 
-/**
- * Writes the counts of the breaks of each rule, the table of the elevations and the heights, and
- * each break with `--list`.
- *
- * @param outputs The output of each tree, with its name: the base first, if any.
- * @param list True to list each break.
- * @returns The lines.
- */
 function rulesLines(outputs: readonly (readonly [string, RulesOutput])[], list: boolean): string[] {
   const names = outputs.map(([name]) => name);
   const lines = [`| Rule | ${names.join(' | ')} |`, `|---|${names.map(() => '---:').join('|')}|`];
@@ -1236,12 +949,6 @@ function rulesLines(outputs: readonly (readonly [string, RulesOutput])[], list: 
   return lines;
 }
 
-/**
- * Runs the rules check: on the working tree, or on the commit of `--base` and the working tree at
- * the same time, each in a child process.
- *
- * @param args The arguments after the script.
- */
 export async function rulesMain(args: readonly string[]): Promise<void> {
   const options = parseRulesOptions(args);
   if (options.base !== null) {

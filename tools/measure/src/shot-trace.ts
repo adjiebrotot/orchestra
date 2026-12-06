@@ -2,10 +2,10 @@
  * Prints the choice of the shot planner at each cut of a time range (design 5.6): the shots that
  * start in the range, the candidates that a rule drops, with the rule, and the other candidates in
  * the order of the search, with their scores, their ranks, and their tries in each elevation band.
- * The candidate whose try found the camera of the shot has the mark `chosen`.
- * Each try gives the counts of the refusals of its cameras, and the nearest refusal by the
- * distance against `CLOSE_DISTANCE_SHARE`. With `--cameras`, each tested camera follows with its
- * refusal. The plan comes from `traceShots()` of `packages/core/src/shots/prepare.ts`, with the seed of the app.
+ * The candidate whose try found the camera of the shot has the mark `chosen`. Each try gives the
+ * counts of the refusals of its cameras, and the nearest refusal by the distance against
+ * `CLOSE_DISTANCE_SHARE`. With `--cameras`, each tested camera follows with its refusal. The plan
+ * comes from `traceShots()` of `packages/core/src/shots/prepare.ts`, with the seed of the app.
  *
  * With `--base <ref>`, the commit and the working tree run at the same time, each in a child
  * process (`probeBeside()`), and the tool prints the shots and the trace of both. A commit with no
@@ -43,7 +43,6 @@ import type {
 } from '@pawchestra/core/shots/trace.ts';
 import type { Shot } from '@pawchestra/core/shots/types.ts';
 
-/** The chamber test files of the shot tests (design 4.2), by the name that the tool takes. */
 const CHAMBER_FILES: ReadonlyMap<string, () => SmfFile> = new Map([
   ['piano-solo', pianoSoloFile],
   ['violin-piano', violinPianoDuoFile],
@@ -51,33 +50,17 @@ const CHAMBER_FILES: ReadonlyMap<string, () => SmfFile> = new Map([
   ['wind-quintet', windQuintetFile],
 ]);
 
-/** The usage text of `pnpm shot-trace`. */
 const USAGE = `Usage: pnpm shot-trace <demo> [--from <s>] [--to <s>] [--cameras] [--base <ref>] [--json <file>], with a demo of demos/src, with or without .mid, or a chamber test file: ${[...CHAMBER_FILES.keys()].join(', ')}.`;
 
-/** The options of `pnpm shot-trace`. */
 interface TraceOptions {
-  /** The demo, with no `.mid`, or a key of {@link CHAMBER_FILES}. */
   readonly demo: string;
-  /** The first cut of the range, in song seconds. */
   readonly fromSec: number;
-  /** The last cut of the range, in song seconds. */
   readonly toSec: number;
-  /** True to print each tested camera. */
   readonly cameras: boolean;
-  /** The commit, the branch, or the tag to compare with the working tree, or `null`. */
   readonly base: string | null;
-  /** The file into which the tool writes its lines as JSON, or `null` for none. */
   readonly json: string | null;
 }
 
-/**
- * Reads the options of `pnpm shot-trace`.
- *
- * @param args The arguments after the script.
- * @returns The options.
- * @throws Error if the demo is missing, if an option is not known or has no value, if a time is
- *   not a number, or if the range is empty.
- */
 export function parseTraceOptions(args: readonly string[]): TraceOptions {
   const [first = '', ...rest] = args;
   if (first === '' || first.startsWith('--')) {
@@ -125,14 +108,6 @@ export function parseTraceOptions(args: readonly string[]): TraceOptions {
   return { demo: first.replace(/\.mid$/, ''), fromSec, toSec, cameras, base, json };
 }
 
-/**
- * Reads a time of the command line.
- *
- * @param flag The option, for the message.
- * @param text The text of the time, in seconds.
- * @returns The time.
- * @throws Error if the text is not a number.
- */
 function timeValue(flag: string, text: string): number {
   const value = Number(text);
   if (text.trim() === '' || Number.isNaN(value)) {
@@ -141,7 +116,6 @@ function timeValue(flag: string, text: string): number {
   return value;
 }
 
-/** The text of each refusal of a camera, as the tool prints it. */
 const REFUSAL_TEXTS: Readonly<Record<CameraRefusal, string>> = {
   axis: 'over the line of the stage',
   look: 'look to the other side',
@@ -160,7 +134,6 @@ const REFUSAL_TEXTS: Readonly<Record<CameraRefusal, string>> = {
   body: 'body in the foreground',
 };
 
-/** The text of each rule of the choice that drops a candidate, as the tool prints it. */
 const RULE_TEXTS: Readonly<Record<ChoiceRule, string>> = {
   subject: `rule 1, the subject of the previous shot`,
   group: 'rule 2, the group of the previous shot',
@@ -170,7 +143,6 @@ const RULE_TEXTS: Readonly<Record<ChoiceRule, string>> = {
   sideSpacing: `rule 3c, fewer than ${planner.SHOT_TIMES.sideSpacing} shots since the last side view`,
 };
 
-/** The text of each end of the choice at a cut. */
 const OUTCOME_TEXTS: Readonly<Record<CutOutcome, string>> = {
   candidate: 'a candidate fits',
   hold: 'no candidate fits, and the previous shot holds on',
@@ -178,35 +150,15 @@ const OUTCOME_TEXTS: Readonly<Record<CutOutcome, string>> = {
   wide: 'no candidate fits, and a wide shot fills the time',
 };
 
-/**
- * Writes an angle in degrees.
- *
- * @param radians The angle, in radians.
- * @returns The text, such as `87.0°`.
- */
 function degrees(radians: number): string {
   return `${((radians * 180) / Math.PI).toFixed(1)}°`;
 }
 
-/**
- * Writes a time in song seconds. The first shot starts at `-Infinity`, and the last shot ends at
- * `Infinity`.
- *
- * @param seconds The time.
- * @returns The text.
- */
+/** The first shot starts at `-Infinity`, and the last shot ends at `Infinity`. */
 function timeText(seconds: number): string {
   return Number.isFinite(seconds) ? seconds.toFixed(2) : seconds > 0 ? 'end' : 'start';
 }
 
-/**
- * Writes the shots of a plan that start in a range as table rows.
- *
- * @param shots The shots of the plan.
- * @param fromSec The first time of the range.
- * @param toSec The last time of the range.
- * @returns The rows, one for each shot.
- */
 export function shotRows(shots: readonly Shot[], fromSec: number, toSec: number): string[] {
   return shots
     .filter((shot) => shot.startSec >= fromSec - 1e-9 && shot.startSec <= toSec + 1e-9)
@@ -218,39 +170,19 @@ export function shotRows(shots: readonly Shot[], fromSec: number, toSec: number)
     });
 }
 
-/** The header of the table of {@link shotRows}. */
 const SHOT_HEADER: readonly string[] = [
   '| Start s | End s | Kind | Seats | From (azimuth, elevation) | To | Blend s |',
   '|---:|---:|---|---|---|---|---:|',
 ];
 
-/**
- * Writes the band of a try.
- *
- * @param attempt The try.
- * @returns The text, such as `band 2`, or `all bands` for the conductor that fills the time.
- */
 function bandText(attempt: AttemptTrace): string {
   return attempt.band === null ? 'all bands' : `band ${attempt.band + 1}`;
 }
 
-/**
- * Writes a camera, such as `87.0° 17.0° arc 6.0°`.
- *
- * @param camera The camera.
- * @returns The text.
- */
 function cameraText(camera: CameraTrace): string {
   return `${degrees(camera.azimuth)} ${degrees(camera.elevation)} arc ${degrees(camera.arc)}`;
 }
 
-/**
- * Writes the summary of a search: the subject, the band, the counts of the refusals, the nearest
- * refusal by the distance, and the camera of the shot.
- *
- * @param search The search.
- * @returns The text.
- */
 export function searchSummary(search: SearchTrace): string {
   const counts = new Map<CameraRefusal, number>();
   for (const camera of search.cameras) {
@@ -279,13 +211,6 @@ export function searchSummary(search: SearchTrace): string {
   ].join(' ');
 }
 
-/**
- * Writes the lines of the tries of a candidate or of the fill.
- *
- * @param attempts The tries.
- * @param cameras True to write each tested camera.
- * @returns The lines, with an indent.
- */
 function attemptLines(attempts: readonly AttemptTrace[], cameras: boolean): string[] {
   const lines: string[] = [];
   for (const attempt of attempts) {
@@ -311,13 +236,7 @@ function attemptLines(attempts: readonly AttemptTrace[], cameras: boolean): stri
 }
 
 /**
- * Writes the trace of the cuts as lines: for each cut, its end, the dropped candidates with their
- * rules, and the other candidates in the order of the search with their tries. The candidate whose
- * try found the camera of the shot (`CutTrace.chosen`) has the mark `chosen`.
- *
- * @param cuts The traced cuts.
- * @param cameras True to write each tested camera.
- * @returns The lines.
+ * The candidate whose try found the camera of the shot (`CutTrace.chosen`) has the mark `chosen`.
  */
 export function cutLines(cuts: readonly CutTrace[], cameras: boolean): string[] {
   const lines: string[] = [];
@@ -345,40 +264,21 @@ export function cutLines(cuts: readonly CutTrace[], cameras: boolean): string[] 
 }
 
 /**
- * The format version of the JSON text of `--json` (`formatVersion()` of `tools/site/src/ref-tree.ts`). A
- * change of the format takes the next version, so that a compare with `--base` stops on two
- * formats.
+ * A change of the format takes the next version, so that a compare with `--base` stops on two
+ * formats (`formatVersion()` of `tools/site/src/ref-tree.ts`).
  */
 export const TRACE_FORMAT = 1;
 
-/** The output of one tree, as `--json` writes it. */
 interface TraceOutput {
-  /** True when the tree has `traceShots()`. */
   readonly traced: boolean;
-  /** The rows of the shots that start in the range ({@link shotRows}). */
   readonly shots: readonly string[];
-  /** The lines of the trace ({@link cutLines}), or none with no `traceShots()`. */
   readonly cuts: readonly string[];
 }
 
-/**
- * Writes the output of one tree as the JSON text of `--json`, with the format version
- * {@link TRACE_FORMAT}.
- *
- * @param output The output.
- * @returns The text.
- */
 export function traceJson(output: TraceOutput): string {
   return JSON.stringify({ version: TRACE_FORMAT, ...output });
 }
 
-/**
- * Reads the bytes of a demo or of a chamber test file.
- *
- * @param demo The demo, with no `.mid`, or a key of {@link CHAMBER_FILES}.
- * @returns The bytes.
- * @throws Error if no demo and no chamber test file has the name.
- */
 async function demoBytes(demo: string): Promise<Uint8Array> {
   const chamber = CHAMBER_FILES.get(demo);
   if (chamber) {
@@ -392,13 +292,7 @@ async function demoBytes(demo: string): Promise<Uint8Array> {
 }
 
 /**
- * Plans and traces the shots of a demo, as the app does: the section size "Auto" and the seed of
- * the app. A tree with no `traceShots()`, such as a commit of `--base` from before it, gives only
- * its shots.
- *
- * @param options The options.
- * @returns The output.
- * @throws Error if the demo is not valid.
+ * A tree with no `traceShots()`, such as a commit of `--base` from before it, gives only its shots.
  */
 async function traceDemo(options: TraceOptions): Promise<TraceOutput> {
   const { score, layout, models } = demoLayout(
@@ -419,24 +313,10 @@ async function traceDemo(options: TraceOptions): Promise<TraceOutput> {
   };
 }
 
-/**
- * Writes the range of the options.
- *
- * @param options The options.
- * @returns The text, such as `cuts from 30.00 s to 60.00 s`.
- */
 function rangeText(options: TraceOptions): string {
   return `cuts from ${timeText(options.fromSec)} to ${timeText(options.toSec)}${Number.isFinite(options.toSec) ? ' s' : ''}`;
 }
 
-/**
- * Writes the output of one tree.
- *
- * @param name The name of the tree, such as `the working tree`.
- * @param output The output.
- * @param changed The rows of the shots to mark as changed.
- * @returns The lines.
- */
 function outputLines(name: string, output: TraceOutput, changed: ReadonlySet<string>): string[] {
   const rows = output.shots.map((row) => (changed.has(row) ? `${row} changed` : row));
   return [
@@ -453,14 +333,6 @@ function outputLines(name: string, output: TraceOutput, changed: ReadonlySet<str
   ];
 }
 
-/**
- * Traces the commit of `--base` and the working tree at the same time, each in a child process
- * (`probeBeside()`), and writes both. A row of a shot of the working tree that the commit does not
- * have ends with `changed`.
- *
- * @param options The options.
- * @param ref The commit, the branch, or the tag.
- */
 async function compareTrace(options: TraceOptions, ref: string): Promise<void> {
   const label = `${ref} (${shortHash(ref)})`;
   const args = withoutOptions(process.argv.slice(2), ['--base']);
@@ -492,7 +364,6 @@ async function compareTrace(options: TraceOptions, ref: string): Promise<void> {
   );
 }
 
-/** Runs the tool: `node tools/measure/src/shot-trace.ts <demo> [options]`, or the rules check with `--rules`. */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args.includes('--rules')) {

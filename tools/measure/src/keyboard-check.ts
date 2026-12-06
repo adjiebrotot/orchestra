@@ -16,33 +16,19 @@ import {
 import { chromiumArgs } from './chromium-args.ts';
 import { webRoot } from '@pawchestra/site/dev-server.ts';
 
-/**
- * The accessible name of the link to GitHub, as `apps/web/src/ui/title.ts` writes it (design 2.8).
- */
 const REPOSITORY_NAME = `${REPOSITORY_TEXT}: ${REPOSITORY_LABEL}`;
 
-/** The title of the default demo: the current row of the demo list at start. */
 const DEFAULT_TITLE = DEMOS[DEFAULT_DEMO].title;
 
-/** The result of one keyboard operation of one control. */
 export interface KeyCheck {
-  /** The size of the page, for example `1440 × 900`. */
+  /** For example `1440 × 900`. */
   readonly size: string;
-  /** The control, by its accessible name. */
   readonly control: string;
-  /** The keys, in order. */
   readonly keys: string;
-  /** What the page did. */
   readonly result: string;
   readonly pass: boolean;
 }
 
-/**
- * Writes the results of the keyboard check as a Markdown table.
- *
- * @param checks The results, in order.
- * @returns The table, with a line for each result.
- */
 export function checkTable(checks: readonly KeyCheck[]): string {
   const cell = (text: string): string => text.replaceAll('|', '\\|');
   const rows = checks.map(
@@ -54,66 +40,37 @@ export function checkTable(checks: readonly KeyCheck[]): string {
   );
 }
 
-/**
- * Lists the failed checks.
- *
- * @param checks The results.
- * @returns One line for each failed check. An empty list is a pass.
- */
+/** An empty list is a pass. */
 export function failedChecks(checks: readonly KeyCheck[]): string[] {
   return checks
     .filter((c) => !c.pass)
     .map((c) => `${c.size}: ${c.control} (${c.keys}): ${c.result}`);
 }
 
-/** A valid MIDI file of one note: format 0, 480 ticks for each quarter note. */
 const ONE_NOTE_FILE = Buffer.from([
   0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 0x01, 0xe0, 0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, 13,
   0x00, 0x90, 0x3c, 0x40, 0x83, 0x60, 0x80, 0x3c, 0x00, 0x00, 0xff, 0x2f, 0x00,
 ]);
 
-/**
- * Gives the test of one accessible name.
- *
- * @param name The name.
- * @returns A test that is true for this name only.
- */
 function named(name: string): (label: string) => boolean {
   return (label) => label === name;
 }
 
-/** The checks of one page size, with the helpers that read the page. */
 class Checker {
   readonly checks: KeyCheck[] = [];
   readonly #page: Page;
   readonly #size: string;
 
-  /**
-   * Creates the checker of a page.
-   *
-   * @param page The page.
-   * @param size The size of the page, for the table.
-   */
   constructor(page: Page, size: string) {
     this.#page = page;
     this.#size = size;
   }
 
-  /**
-   * Records one result.
-   *
-   * @param control The control.
-   * @param keys The keys.
-   * @param result What the page did.
-   * @param pass True if the page did what the design asks.
-   */
   record(control: string, keys: string, result: string, pass: boolean): void {
     this.checks.push({ size: this.#size, control, keys, result, pass });
-    // The progress goes to stderr, so that the table on stdout stays whole.
     console.error(`${pass ? 'pass' : 'FAIL'}  ${this.#size}  ${control}: ${result}`);
   }
 
-  /** Gives the accessible name of the element with the focus, or its tag. */
   async focused(): Promise<string> {
     return this.#page.evaluate(() => {
       const element = document.activeElement;
@@ -126,13 +83,7 @@ class Checker {
     });
   }
 
-  /**
-   * Presses Tab until the focus reaches a control, at most 80 times.
-   *
-   * @param matches Tells if an accessible name is the name of the control.
-   * @param back True for Shift+Tab.
-   * @returns The count of presses, or -1 if the focus did not reach it.
-   */
+  /** The result is -1 if the focus did not reach the control. */
   async tabTo(matches: (label: string) => boolean, back = false): Promise<number> {
     for (let i = 1; i <= 80; i++) {
       await this.#page.keyboard.press(back ? 'Shift+Tab' : 'Tab');
@@ -143,23 +94,11 @@ class Checker {
     return -1;
   }
 
-  /**
-   * Reads an attribute of an element.
-   *
-   * @param selector The CSS selector.
-   * @param name The attribute.
-   * @returns The value, or '' with no such element or attribute.
-   */
+  /** The value is '' with no such element or attribute. */
   async attribute(selector: string, name: string): Promise<string> {
     return (await this.#page.getAttribute(selector, name)) ?? '';
   }
 
-  /**
-   * Reads the value of an input or a select.
-   *
-   * @param selector The CSS selector.
-   * @returns The value.
-   */
   async value(selector: string): Promise<string> {
     return this.#page.$eval(selector, (element) =>
       element instanceof HTMLInputElement || element instanceof HTMLSelectElement
@@ -168,12 +107,6 @@ class Checker {
     );
   }
 
-  /**
-   * Presses keys, then waits for the page to show the change.
-   *
-   * @param keys The keys, in order.
-   * @param waitMs The wait after the keys, in milliseconds.
-   */
   async press(keys: readonly string[], waitMs = 150): Promise<void> {
     for (const key of keys) {
       await this.#page.keyboard.press(key);
@@ -182,7 +115,6 @@ class Checker {
   }
 }
 
-/** A file for the file dialog. */
 interface ChosenFile {
   readonly name: string;
   readonly mimeType: string;
@@ -192,11 +124,6 @@ interface ChosenFile {
 /**
  * Moves the focus to the file button, presses a key on it, and selects a file in the dialog.
  * Under a high load of the machine, the dialog can miss the first key, so the key repeats once.
- *
- * @param c The checker.
- * @param page The page.
- * @param key The key on the button: Enter or Space.
- * @param file The file.
  */
 async function chooseFile(c: Checker, page: Page, key: string, file: ChosenFile): Promise<void> {
   await c.tabTo(named('Open a MIDI file'));
@@ -217,45 +144,21 @@ async function chooseFile(c: Checker, page: Page, key: string, file: ChosenFile)
   }
 }
 
-/**
- * Tells if the message box is hidden.
- *
- * @param page The page.
- * @returns True with no message.
- */
 async function messageHidden(page: Page): Promise<boolean> {
   return page.evaluate(() => document.querySelector('.message')?.hasAttribute('hidden') === true);
 }
 
-/**
- * Tells if the drawer is closed.
- *
- * @param page The page.
- * @returns True while the drawer has the attribute `hidden`.
- */
 async function drawerHidden(page: Page): Promise<boolean> {
   return page.evaluate(() => document.querySelector('.drawer')?.hasAttribute('hidden') === true);
 }
 
-/**
- * Tells if the credits dialog is open.
- *
- * @param page The page.
- * @returns True while the dialog is open.
- */
 async function creditsOpen(page: Page): Promise<boolean> {
   return page.evaluate(
     () => document.querySelector('dialog.credits-dialog')?.hasAttribute('open') === true,
   );
 }
 
-/**
- * Opens the sheet of a phone again after a selection closed it (design 2.8). The selection gives
- * the focus to the drawer button.
- *
- * @param c The checker.
- * @param phone True for the phone size. A desktop keeps the drawer open.
- */
+/** The selection gives the focus to the drawer button (design 2.8). */
 async function reopenSheet(c: Checker, phone: boolean): Promise<void> {
   if (phone) {
     await c.tabTo(named('Open the drawer'));
@@ -263,15 +166,6 @@ async function reopenSheet(c: Checker, phone: boolean): Promise<void> {
   }
 }
 
-/**
- * Opens the page at a size, and waits until the samples of the default demo are ready.
- *
- * @param browser The browser.
- * @param url The URL of the page.
- * @param width The width in CSS pixels.
- * @param height The height in CSS pixels.
- * @returns The page and the errors of its console.
- */
 async function openPage(
   browser: Browser,
   url: string,
@@ -294,14 +188,8 @@ async function openPage(
 }
 
 /**
- * Checks the button "Select music" of the first screen (design 2.8). The wide window opens the
- * drawer at the demo list at start, so the button hides until Escape closes the drawer. Then
- * Enter on the button opens the drawer at the demo list, and the row of the current demo gets the
- * focus.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @returns The checks.
+ * The wide window opens the drawer at the demo list at start, so the button hides until Escape
+ * closes the drawer (design 2.8).
  */
 async function checkSelectPiece(browser: Browser, base: string): Promise<KeyCheck[]> {
   const { page } = await openPage(browser, base, 1440, 900);
@@ -327,13 +215,6 @@ async function checkSelectPiece(browser: Browser, base: string): Promise<KeyChec
   return c.checks;
 }
 
-/**
- * Checks the controls of the bar and of the first screen, and the keys of the page.
- *
- * @param c The checker.
- * @param page The page.
- * @param phone True for the phone size, with no speed menu and no volume slider in the bar.
- */
 async function checkBar(c: Checker, page: Page, phone: boolean): Promise<void> {
   const first = await c.tabTo(named('Play'));
   const inFirstScreen = await page.evaluate(
@@ -506,15 +387,7 @@ async function checkBar(c: Checker, page: Page, phone: boolean): Promise<void> {
   );
 }
 
-/**
- * Checks the speed menu, the volume slider, "Reset view", and full screen: in the bar on a
- * desktop, and in the "Playback" group of the settings on a phone. "Reset view" also turns off
- * the cinematic camera (design 2.5).
- *
- * @param c The checker.
- * @param page The page.
- * @param place `bar` or `settings`, for the table.
- */
+/** In the bar on a desktop, and in the "Playback" group of the settings on a phone. */
 async function checkPlayback(c: Checker, page: Page, place: string): Promise<void> {
   const where = place === 'bar' ? '' : ' (Playback group)';
   const speedTabs = await c.tabTo(named('Speed'));
@@ -576,14 +449,6 @@ async function checkPlayback(c: Checker, page: Page, place: string): Promise<voi
   }
 }
 
-/**
- * Checks the link to GitHub after the logo (design 2.8): it is the first stop of Tab, and Enter
- * opens the repository in a new tab. The check answers the request to GitHub itself, so that it
- * needs no network.
- *
- * @param c The checker.
- * @param page The page, with the focus on no control.
- */
 async function checkRepositoryLink(c: Checker, page: Page): Promise<void> {
   await page.context().route(REPOSITORY_URL, async (route) => {
     await route.fulfill({ contentType: 'text/plain', body: 'Pawchestra' });
@@ -605,15 +470,6 @@ async function checkRepositoryLink(c: Checker, page: Page): Promise<void> {
   );
 }
 
-/**
- * Checks the drawer at start (design 2.8): a wide window opens it at the tab "Music", and a
- * phone keeps it closed. Escape then closes an open drawer, so that the next checks start from
- * a closed drawer.
- *
- * @param c The checker.
- * @param page The page.
- * @param phone True for the phone size.
- */
 async function checkDrawerAtStart(c: Checker, page: Page, phone: boolean): Promise<void> {
   const open = !(await drawerHidden(page));
   const tab = await c.attribute('[role="tab"][aria-selected="true"]', 'id');
@@ -627,14 +483,6 @@ async function checkDrawerAtStart(c: Checker, page: Page, phone: boolean): Promi
   );
 }
 
-/**
- * Checks the drawer: the drawer button, Escape, the tabs, the demo list, the file button, the
- * seat list, the settings, the link "Credits" with its dialog, and a message.
- *
- * @param c The checker.
- * @param page The page.
- * @param phone True for the phone size, with the "Playback" group in the settings.
- */
 async function checkDrawer(c: Checker, page: Page, phone: boolean): Promise<void> {
   const toButton = await c.tabTo(named('Open the drawer'));
   await c.press(['Enter']);
@@ -922,17 +770,6 @@ async function checkDrawer(c: Checker, page: Page, phone: boolean): Promise<void
   }
 }
 
-/**
- * Checks the "Try again" button of a failed load: the page cannot load the samples first, then
- * it can.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @param size The size, for the table.
- * @param width The width in CSS pixels.
- * @param height The height in CSS pixels.
- * @returns The results.
- */
 async function checkRetry(
   browser: Browser,
   base: string,
@@ -964,19 +801,11 @@ async function checkRetry(
   return c.checks;
 }
 
-/** The times that a finger stays on the hidden bar in a tap, in milliseconds. */
 const TAP_HOLDS_MS = [20, 60, 120] as const;
 
 /**
- * Taps the middle of an element at a part of its width, also when the element is hidden. The
- * finger stays down for a time, as a real tap does. `page.touchscreen.tap()` sends the start and
- * the end of the touch at the same time, so the tap goes through the CDP touch events.
- *
- * @param page The page with touch.
- * @param cdp The CDP session of the page.
- * @param selector The CSS selector of the element.
- * @param share The part of the width from the left edge, from 0 to 1.
- * @param holdMs The time between the start and the end of the touch, in milliseconds.
+ * The finger stays down for a time, as a real tap does. `page.touchscreen.tap()` sends the start
+ * and the end of the touch at the same time, so the tap goes through the CDP touch events.
  */
 async function tapAt(
   page: Page,
@@ -995,15 +824,6 @@ async function tapAt(
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
-/**
- * Checks that a tap on the hidden bar only shows the bar (design 2.3): on a phone with touch, a
- * tap on the hidden seek bar does not seek, and a tap on the hidden pause button does not pause.
- * Each tap holds the finger down for each time of {@link TAP_HOLDS_MS}.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @returns The results.
- */
 async function checkHiddenBarTap(browser: Browser, base: string): Promise<KeyCheck[]> {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -1201,15 +1021,6 @@ async function checkHiddenBarTap(browser: Browser, base: string): Promise<KeyChe
   return c.checks;
 }
 
-/**
- * Checks that only a keyboard focus keeps the bar on the screen during play (design 2.3): after a
- * mouse click on Pause and then on Play, the bar hides after 3 s with no pointer motion. After a
- * Tab to the play button, the bar stays.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @returns The results.
- */
 async function checkPointerFocus(browser: Browser, base: string): Promise<KeyCheck[]> {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -1255,14 +1066,6 @@ async function checkPointerFocus(browser: Browser, base: string): Promise<KeyChe
   return c.checks;
 }
 
-/**
- * Checks that the play button of the first screen does not move when the load of the samples
- * ends and the load text clears.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @returns The results.
- */
 async function checkFirstScreenPlace(browser: Browser, base: string): Promise<KeyCheck[]> {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -1302,16 +1105,6 @@ async function checkFirstScreenPlace(browser: Browser, base: string): Promise<Ke
   return c.checks;
 }
 
-/**
- * Checks a demo file that does not load (design 2.2, 2.8): at start, the page shows the message
- * with "Try again", the title of the demo, and the play button of the first screen. "Try again"
- * loads and plays the demo. A failed selection keeps the current piece and the URL hash, and
- * "Try again" then loads the selected demo and writes its hash.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @returns The results.
- */
 async function checkDemoFailure(browser: Browser, base: string): Promise<KeyCheck[]> {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -1375,16 +1168,6 @@ async function checkDemoFailure(browser: Browser, base: string): Promise<KeyChec
   return c.checks;
 }
 
-/**
- * Checks "Try again" after a failed selection and a later failure of the samples. The samples of
- * the default demo load slowly, a selection of the Ode to Joy fails, and then the samples of the
- * default demo fail. "Try again" of the second message loads the samples of the default demo
- * again, and does not select the Ode to Joy.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @returns The results.
- */
 async function checkRetryAfterFailedSelection(browser: Browser, base: string): Promise<KeyCheck[]> {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -1427,15 +1210,6 @@ async function checkRetryAfterFailedSelection(browser: Browser, base: string): P
   return c.checks;
 }
 
-/**
- * Runs the keyboard check at one size.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @param width The width in CSS pixels.
- * @param height The height in CSS pixels.
- * @returns The results.
- */
 async function checkSize(
   browser: Browser,
   base: string,

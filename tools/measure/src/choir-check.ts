@@ -5,33 +5,19 @@ import type { Browser } from '@playwright/test';
 
 import { openShot, startSite, toWebp } from './screenshots.ts';
 
-/**
- * One view of the choir check: a crop of one penguin in a reference image, and the gallery camera
- * that copies the camera of that image (design 4.4, 7.1).
- */
 interface ChoirView {
-  /** The name of the view in the file names. */
   readonly name: 'front' | 'side';
-  /** The reference image in `docs/reference/`. */
   readonly reference: string;
-  /** The crop of one penguin in the reference image, in pixels: left, top, width, height. */
   readonly crop: readonly [left: number, top: number, width: number, height: number];
-  /** The turn of the gallery camera to the right side of the penguin, in degrees. */
   readonly azimuth: number;
-  /** The angle of the gallery camera above the floor, in degrees. */
   readonly elevation: number;
   /**
-   * The time of the gallery time slider, in seconds. The default test notes sound from 0 s to
-   * 2.5 s and from 3 s to 4 s, so the beak is open at 1.75 s and closed at 2.75 s.
+   * In seconds. The default test notes sound from 0 s to 2.5 s and from 3 s to 4 s, so the beak is
+   * open at 1.75 s and closed at 2.75 s.
    */
   readonly time: number;
 }
 
-/**
- * The views of the check. The front view copies the penguin at the front right of the choir in
- * `orchestra-latest.png`, with a closed beak. The side view copies the penguin at the front left
- * of `orchestra-side.png`, which sings with an open beak and turns its right side to the camera.
- */
 export const CHOIR_VIEWS: readonly ChoirView[] = [
   {
     name: 'front',
@@ -51,19 +37,10 @@ export const CHOIR_VIEWS: readonly ChoirView[] = [
   },
 ];
 
-/** The size of the gallery page of each view, in CSS pixels. */
 const CHOIR_PAGE = { width: 480, height: 600 } as const;
 
-/** The close view of the gallery on the penguin: the zoom and the height of the target. */
 const CLOSE = { zoom: 2.6, target: 0.55 } as const;
 
-/**
- * Gives the path of the gallery page of a view: the penguin alone, close, at the camera of the
- * view.
- *
- * @param view The view.
- * @returns The path and the query, from the root of the site.
- */
 export function choirPath(view: ChoirView): string {
   const query = new URLSearchParams({
     page: 'species',
@@ -76,14 +53,6 @@ export function choirPath(view: ChoirView): string {
   return `/gallery.html?${query.toString()}`;
 }
 
-/**
- * Renders the gallery page of a view at the time of the view, with no panel and no labels.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @param view The view.
- * @returns The PNG image.
- */
 async function render(browser: Browser, base: string, view: ChoirView): Promise<Buffer> {
   const path = choirPath(view);
   const page = await openShot(browser, base + path.slice(1), {
@@ -101,7 +70,6 @@ async function render(browser: Browser, base: string, view: ChoirView): Promise<
         slider.dispatchEvent(new Event('input'));
       }
     }, view.time);
-    // The idle motion and the jaw need a few frames at the new time.
     await page.waitForTimeout(300);
     return await page.screenshot({ type: 'png' });
   } finally {
@@ -109,14 +77,6 @@ async function render(browser: Browser, base: string, view: ChoirView): Promise<
   }
 }
 
-/**
- * Puts the crop of each reference image beside the render of its view, one row for each view.
- * Each crop grows to the height of the page.
- *
- * @param browser The browser.
- * @param rows The reference image, the crop, and the render of each view.
- * @returns The PNG image.
- */
 async function sideBySide(
   browser: Browser,
   rows: readonly { reference: Buffer; crop: ChoirView['crop']; render: Buffer }[],

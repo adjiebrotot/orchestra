@@ -4,16 +4,13 @@
  * playwright test>]`. {@link USAGE} gives the options, and `pnpm e2e-base --help` prints it.
  *
  * Some UI tests can fail on `main`, so a failure is a fault of a change only when the same test
- * passes on the base (`docs/agents/workflow.md`). The tool builds each tree and runs
- * `playwright test --project=chromium` in it: the working tree first, then the commit in a
- * temporary folder. The runs go one after the other, because two runs at the same time give more
- * timeouts on a loaded machine. Each run uses one free port, so it does not stop on the port 4182
- * of the merge script or of another agent.
+ * passes on the base (`docs/agents/workflow.md`). The runs go one after the other, because two
+ * runs at the same time give more timeouts on a loaded machine. Each run uses one free port, so
+ * it does not stop on the port 4182 of the merge script or of another agent.
  *
- * The whole output of each run, the build and the tests, goes into a log file in
- * `scratch/e2e-base/`, beside the JSON report of Playwright. The result of the base goes into the
- * cache of the probes in the common git folder, with a copy of its log, so each worktree shares
- * it.
+ * The whole output of each run goes into a log file in `scratch/e2e-base/`, beside the JSON report
+ * of Playwright. The result of the base goes into the cache of the probes in the common git
+ * folder, with a copy of its log, so each worktree shares it.
  */
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -35,7 +32,6 @@ import {
   withRefTree,
 } from '@pawchestra/site/ref-tree.ts';
 
-/** The usage text of the tool, which `--help` prints. */
 export const USAGE = `Usage: pnpm e2e-base <ref> [--no-cache] [-- <args of playwright test>]
 
 Builds the site and runs the Chromium end-to-end tests on the working tree, then on the commit
@@ -59,76 +55,49 @@ the tests, Node, and the lockfile. With a cache hit, the base does not run again
 Exit codes: 0 when no failure of the tree passes on the base, 1 when one does, and 2 for a
 usage error or a run that did not finish.`;
 
-/** The version of the records of the cache. A change of the record gives new keys. */
 const CACHE_VERSION = 'e2e-base 1';
 
-/** The command line of the tool. */
 interface E2eBaseArgs {
-  /** The base: a commit, a branch, or a tag. */
   readonly ref: string;
-  /** True with `--no-cache`: the tests run on the base also when the cache holds its result. */
   readonly noCache: boolean;
-  /** The arguments of `playwright test` after `--`. */
   readonly testArgs: readonly string[];
 }
 
-/** The result of one test in one run. A test that passes on a retry is flaky. */
 type TestStatus = 'passed' | 'failed' | 'flaky' | 'skipped';
 
-/** One test of a run and its result. */
 interface TestOutcome {
   /**
-   * The key of the test: the project, the file, and the titles, with no line number, so that a
-   * test keeps its key when a change moves it in its file.
+   * The key has no line number, so that a test keeps its key when a change moves it in its file.
    */
   readonly key: string;
-  /** The place of the test in its run: the file and the line, such as `tools/measure/e2e/ui.e2e.ts:60`. */
   readonly place: string;
-  /** The titles of the `describe` blocks and of the test, joined with ` › `. */
   readonly title: string;
-  /** The result. */
   readonly status: TestStatus;
 }
 
-/** A failure of the tree that does not fail on the base. */
 interface NewFailure {
-  /** The test on the tree. */
   readonly test: TestOutcome;
-  /** The result of the test on the base, or `null` when the base does not have the test. */
   readonly base: TestStatus | null;
 }
 
-/** The compare of the tree with the base. */
 interface RunCompare {
-  /** The failures of the tree that pass on the base, or that the base skips or does not have. */
   readonly added: readonly NewFailure[];
-  /** The count of the tests that fail on the tree and on the base. */
   readonly both: number;
-  /** The count of the failures of the base that do not fail on the tree. */
   readonly fixed: number;
 }
 
-/** The result of the base in the cache. */
 interface BaseRecord {
-  /** The full hash of the commit of the run. */
   readonly commit: string;
-  /** The time of the run, in ISO 8601. */
   readonly date: string;
-  /** The copy of the log of the run in the cache folder. */
   readonly log: string;
-  /** The result of each test. */
   readonly outcomes: readonly TestOutcome[];
 }
 
-/** The files of one run. */
 interface RunFiles {
-  /** The log of the build and of the tests. */
   readonly log: string;
-  /** The JSON report of Playwright. */
   readonly json: string;
 }
 
-/** The result of a test in the JSON report of Playwright, as a {@link TestStatus}. */
 const STATUS = {
   expected: 'passed',
   unexpected: 'failed',
@@ -136,13 +105,6 @@ const STATUS = {
   skipped: 'skipped',
 } as const satisfies Record<JSONReportTest['status'], TestStatus>;
 
-/**
- * Reads the command line.
- *
- * @param args The arguments after the script, with no `--help`.
- * @returns The arguments.
- * @throws Error with no ref, with two refs, or with an option that does not exist.
- */
 function e2eBaseArgs(args: readonly string[]): E2eBaseArgs {
   const end = args.indexOf('--');
   const own = end < 0 ? args : args.slice(0, end);
@@ -167,12 +129,6 @@ function e2eBaseArgs(args: readonly string[]): E2eBaseArgs {
   return { ref, noCache, testArgs };
 }
 
-/**
- * Gives the result of each test of a JSON report of Playwright.
- *
- * @param report The report.
- * @returns One result for each test and project, in the order of the report.
- */
 function reportOutcomes(report: JSONReport): TestOutcome[] {
   const folder = basename(report.config.rootDir);
   const outcomes: TestOutcome[] = [];
@@ -193,20 +149,12 @@ function reportOutcomes(report: JSONReport): TestOutcome[] {
     }
   };
 
-  // The suite of a file has the name of the file as its title, and the place names the file.
   for (const file of report.suites) {
     visit(file, []);
   }
   return outcomes;
 }
 
-/**
- * Compares the results of the tree with the results of the base, test by test.
- *
- * @param tree The results of the tree.
- * @param base The results of the base.
- * @returns The new failures and the counts.
- */
 function compareRuns(tree: readonly TestOutcome[], base: readonly TestOutcome[]): RunCompare {
   const onBase = new Map(base.map((test) => [test.key, test.status]));
   const onTree = new Map(tree.map((test) => [test.key, test.status]));
@@ -233,13 +181,6 @@ function compareRuns(tree: readonly TestOutcome[], base: readonly TestOutcome[])
   return { added, both, fixed };
 }
 
-/**
- * Gives the line of the counts of one run.
- *
- * @param label The name of the run, such as `Tree` or `Base main (70b948a4)`.
- * @param outcomes The results of the run.
- * @returns The line.
- */
 function countLine(label: string, outcomes: readonly TestOutcome[]): string {
   const count = (status: TestStatus): number =>
     outcomes.filter((test) => test.status === status).length;
@@ -249,13 +190,6 @@ function countLine(label: string, outcomes: readonly TestOutcome[]): string {
   );
 }
 
-/**
- * Gives the lines of a compare: the count of each list, and each failure of the tree that does
- * not fail on the base.
- *
- * @param compare The compare.
- * @returns The lines.
- */
 export function compareLines(compare: RunCompare): string[] {
   const lines = [`Failures of the tree that pass on the base: ${compare.added.length}`];
   for (const { test, base } of compare.added) {
@@ -270,13 +204,6 @@ export function compareLines(compare: RunCompare): string[] {
   return lines;
 }
 
-/**
- * Runs git in the repository, and gives its output.
- *
- * @param args The arguments of git.
- * @returns The output, with no newline at the end.
- * @throws Error if git fails, with its error output.
- */
 function git(args: readonly string[]): string {
   const result = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
   if (result.status !== 0) {
@@ -285,16 +212,6 @@ function git(args: readonly string[]): string {
   return result.stdout.trimEnd();
 }
 
-/**
- * Gives the file of the cache of the result of a base: `probe-cache/e2e-<key>.json` in the common
- * git folder. The key holds the tree of the commit, the arguments of the tests, Node, and the
- * lockfile of `node_modules`, so a commit with the same tree gets a hit.
- *
- * @param ref The base.
- * @param testArgs The arguments of `playwright test`.
- * @returns The path of the file.
- * @throws Error if git does not know the ref.
- */
 function cacheFile(ref: string, testArgs: readonly string[]): string {
   const lock = join(ROOT, 'node_modules', '.pnpm', 'lock.yaml');
   const key = sha256(
@@ -309,11 +226,6 @@ function cacheFile(ref: string, testArgs: readonly string[]): string {
   return join(probeCacheDir(), `e2e-${key}.json`);
 }
 
-/**
- * Gives a free TCP port of the system.
- *
- * @returns A promise of the port.
- */
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const server = createServer();
@@ -328,15 +240,6 @@ function freePort(): Promise<number> {
   });
 }
 
-/**
- * Runs a command in a folder, and adds its output and its error output to a log file.
- *
- * @param command The command and its arguments.
- * @param cwd The folder.
- * @param log The log file.
- * @param env The variables of the command, such as `PAWCHESTRA_E2E_PORT=4391`.
- * @returns A promise of the exit code, or `null` when a signal ended the command.
- */
 async function runLogged(
   command: readonly string[],
   cwd: string,
@@ -351,17 +254,6 @@ async function runLogged(
   return end?.status ?? null;
 }
 
-/**
- * Builds a tree and runs its Chromium end-to-end tests. The output goes into the log of the run.
- *
- * @param root The root of the tree, with a `node_modules` folder.
- * @param port The port of `vite preview`.
- * @param files The log and the JSON report of the run.
- * @param testArgs The arguments of `playwright test`.
- * @returns A promise of the result of each test.
- * @throws Error when the build fails, when the run writes no report, or when the report has an
- *   error outside the tests, such as a web server that does not start.
- */
 async function runTests(
   root: string,
   port: number,
@@ -394,26 +286,10 @@ async function runTests(
   return reportOutcomes(report);
 }
 
-/**
- * Gives a path relative to the repository, for the output of the tool.
- *
- * @param path The absolute path.
- * @returns The relative path.
- */
 function shown(path: string): string {
   return relative(ROOT, path);
 }
 
-/**
- * Gives the result of the base: from the cache, or from a new run in a temporary folder, which
- * then goes into the cache.
- *
- * @param args The command line.
- * @param port The port of `vite preview`.
- * @param stamp The start of the names of the files of the run.
- * @returns A promise of the result.
- * @throws Error when the base cannot use another port, or when its run fails.
- */
 async function baseOutcomes(args: E2eBaseArgs, port: number, stamp: string): Promise<BaseRecord> {
   const file = cacheFile(args.ref, args.testArgs);
   const label = `${args.ref} (${shortHash(args.ref)})`;

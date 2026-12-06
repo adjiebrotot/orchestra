@@ -17,33 +17,21 @@ import { chromiumArgs } from './chromium-args.ts';
 import { webRoot } from '@pawchestra/site/dev-server.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
-/** One screenshot of the review of a step (design 9.8). */
 export interface Shot {
-  /** The name of the WebP file. */
   readonly file: string;
-  /** The path and the URL hash of the page, from the root of the site. */
   readonly path: string;
   readonly width: number;
   readonly height: number;
-  /** The CSS selector that the page matches when its first frame shows the full scene. */
   readonly ready: string;
 }
 
-/** The largest size of one WebP file, in bytes. */
 export const MAX_WEBP_BYTES = 300_000;
 
-/**
- * The contact sheet of the species: the scale of the pixels of the gallery view at 1440 × 900,
- * and the size of one cell in CSS pixels.
- */
 const SHEET = { scale: 3, cellWidth: 140, cellHeight: 175, columns: 6 } as const;
 
 /**
- * Lists the screenshots of a review (design 9.8): the default view of each demo at 1440 × 900,
- * the default demo at 390 × 844, the two gallery pages at 1440 × 900, and the animal views at
- * 1024 × 1024 (design 7.1).
- *
- * @returns The screenshots, in the order of the demo list.
+ * The default view of each demo at 1440 × 900, the default demo at 390 × 844, the two gallery pages
+ * at 1440 × 900, and the animal views at 1024 × 1024 (design 7.1, 9.8).
  */
 export function reviewShots(): Shot[] {
   const demo = (id: string, width: number, height: number): Shot => ({
@@ -75,18 +63,13 @@ export function reviewShots(): Shot[] {
   ];
 }
 
-/** One screenshot during play: the shot, and the play time before it. */
 interface PlayShot extends Shot {
-  /** The time from the click on play to the screenshot, in seconds. */
   readonly playSec: number;
 }
 
 /**
- * Lists the screenshots of a motion review (design 9.8): the default demo and the Beethoven 9 demo
- * at 1440 × 900, and the default demo at 390 × 844, during play. The page is ready when the
- * `Player` has loaded the samples. The bar hides 3 s after the click on play (design 2.3).
- *
- * @returns The screenshots.
+ * The page is ready when the `Player` has loaded the samples. The bar hides 3 s after the click on
+ * play (design 2.3, 9.8).
  */
 export function playShots(): PlayShot[] {
   const shot = (id: string, width: number, height: number): PlayShot => ({
@@ -104,24 +87,16 @@ export function playShots(): PlayShot[] {
   ];
 }
 
-/** One screenshot of the UI: the shot, the device scale, and the state of the page. */
 interface UiShot extends Shot {
-  /** The device pixels for each CSS pixel: 2 at 390 × 844, as the prototype screenshots. */
   readonly scale: number;
   /**
-   * `first`: the first screen with the samples ready. `playing`: after 4 s of play, with the
-   * drawer open, as the state "Playing, drawer open" of `docs/prototype/ui.html`.
+   * `first`: the first screen with the samples ready. `playing`: after 4 s of play, with the drawer
+   * open, as the state "Playing, drawer open" of `docs/prototype/ui.html`.
    */
   readonly state: 'first' | 'playing';
 }
 
-/**
- * Lists the screenshots of the UI review of step 6 (design 9.5, 9.8): the default demo at
- * 1440 × 900 and at 390 × 844, on the first screen and during play with the drawer open. They
- * have the sizes of the prototype screenshots in `docs/prototype/`.
- *
- * @returns The screenshots.
- */
+/** They have the sizes of the prototype screenshots in `docs/prototype/` (design 9.5, 9.8). */
 export function uiShots(): UiShot[] {
   const shot = (state: UiShot['state'], width: number, height: number): UiShot => ({
     file: `ui-${state}-${width}x${height}.webp`,
@@ -140,27 +115,15 @@ export function uiShots(): UiShot[] {
   ];
 }
 
-/** One screenshot of a kind of camera shot during play (design 5.6, 9.8). */
 interface CameraShot extends Shot {
   readonly kind: ShotKind;
-  /** The seek point, in whole song seconds. The screenshot comes 1.5 s after the seek. */
   readonly seekSec: number;
 }
 
-/** The kinds of camera shot, in the order of the screenshots. */
 const SHOT_KINDS: readonly ShotKind[] = ['conductor', 'side', 'section', 'solo', 'wide', 'high'];
 
-/** The time from the seek to the screenshot of a camera shot, in seconds. */
 const SHOT_WAIT_SEC = 1.5;
 
-/**
- * Picks the seek point of one screenshot for each kind of shot in a plan: the first shot of the
- * kind after the opening and before the last shot, with 3 s or more after the seek. The seek bar
- * moves in whole seconds.
- *
- * @param plan The shot plan.
- * @returns The kind and the seek point of each kind in the plan.
- */
 export function shotSeeks(plan: ShotPlan): { kind: ShotKind; seekSec: number }[] {
   const middle = plan.shots.slice(1, -1);
   return SHOT_KINDS.flatMap((kind) => {
@@ -172,14 +135,6 @@ export function shotSeeks(plan: ShotPlan): { kind: ShotKind; seekSec: number }[]
   });
 }
 
-/**
- * Lists the screenshots of the camera shots of a demo (design 5.6, 9.8): one for each kind of
- * shot in its plan, at 1440 × 900 and at 390 × 844.
- *
- * @param id The demo.
- * @param plan The shot plan of the demo.
- * @returns The screenshots.
- */
 export function cameraShots(id: DemoId, plan: ShotPlan): CameraShot[] {
   return shotSeeks(plan).flatMap(({ kind, seekSec }) =>
     (
@@ -199,28 +154,12 @@ export function cameraShots(id: DemoId, plan: ShotPlan): CameraShot[] {
   );
 }
 
-/**
- * Calculates the shot plan of a demo, as the app does: the section size "Auto" and the seed of
- * the app.
- *
- * @param bytes The bytes of the demo file.
- * @returns The shot plan.
- * @throws Error if the file is not valid.
- */
 function demoShotPlan(bytes: Uint8Array): ShotPlan {
   const { score, layout, models } = demoLayout(bytes, 'The demo is not valid');
   return prepareShots(score, layout, SHOT_SEED, models);
 }
 
-/**
- * Takes the screenshot of a camera shot: it turns on the cinematic camera, plays the demo, seeks
- * to the shot during play, and waits 1.5 s. The bar hides 3 s after the click on play, so the screenshot shows the scene only.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @param shot The shot.
- * @returns The PNG image.
- */
+/** The bar hides 3 s after the click on play, so the screenshot shows the scene only. */
 async function cameraScreenshot(browser: Browser, base: string, shot: CameraShot): Promise<Buffer> {
   const page = await openShot(browser, base + shot.path.slice(1), shot);
   try {
@@ -247,29 +186,13 @@ async function cameraScreenshot(browser: Browser, base: string, shot: CameraShot
   }
 }
 
-/** The time of play before a screenshot of the state `playing`, in seconds. */
 const UI_PLAY_SEC = 4;
 
-/** One screenshot of a part of the drawer, or of the drop overlay, during play. */
 interface DrawerShot extends Shot {
-  /** The device pixels for each CSS pixel: 2 at 390 × 844, as the prototype screenshots. */
   readonly scale: number;
-  /**
-   * `seats`: the drawer at the tab "Seats", with the cellos muted, as the state "Playing, drawer
-   * open" of `docs/prototype/ui.html`. `settings`: the drawer at the tab "Settings". On a phone,
-   * the settings start with the "Playback" group. `credits`: the credits dialog, which the link
-   * "Credits" at the end of the tab "Settings" opens. `drop`: a file over the page, as the state
-   * "File over the page".
-   */
   readonly state: 'seats' | 'settings' | 'credits' | 'drop';
 }
 
-/**
- * Lists the screenshots of the seat list, the settings, the credits, and the drop overlay of
- * step 6 (design 2.8, 9.8), at the two sizes of the prototype screenshots.
- *
- * @returns The screenshots.
- */
 export function drawerShots(): DrawerShot[] {
   const shot = (state: DrawerShot['state'], width: number, height: number): DrawerShot => ({
     file: `ui-${state}-${width}x${height}.webp`,
@@ -286,28 +209,14 @@ export function drawerShots(): DrawerShot[] {
   ]);
 }
 
-/** One screenshot of the load of the samples, or of a message of design 2.8. */
 interface LoadShot extends Shot {
-  /** The device pixels for each CSS pixel: 2 at 390 × 844, as the prototype screenshots. */
   readonly scale: number;
-  /**
-   * `loading`: the first screen with the load ring and the load text, as the state "First
-   * screen" of `docs/prototype/ui.html`. `error`: the samples do not load, with the message "The
-   * instruments did not load." and the drawer open, as the state "Error". `no-webgl2`: the
-   * full-page message of a browser with no WebGL2.
-   */
   readonly state: 'loading' | 'error' | 'no-webgl2';
 }
 
-/** The count of SF3 requests that a `loading` shot lets through: the index and six presets. */
+/** The index and six presets. */
 const LOADING_REQUESTS = 7;
 
-/**
- * Lists the screenshots of the load and of the messages of step 6 (design 2.8, 9.8), at the two
- * sizes of the prototype screenshots.
- *
- * @returns The screenshots.
- */
 export function loadShots(): LoadShot[] {
   const ready = {
     // The load text shows at once, so the shot waits for the first preset that is ready.
@@ -331,15 +240,9 @@ export function loadShots(): LoadShot[] {
 }
 
 /**
- * Takes the screenshot of a load shot. The context of the page routes the requests of the SF3
- * files, also those of the decode Worker. For `loading`, it holds each request after the first
- * seven, so that the progress stops at 6 presets. For `error`, it stops each request. For
- * `no-webgl2`, the browser has WebGL2 off.
- *
- * @param browser The browser, with WebGL2 off for `no-webgl2`.
- * @param base The URL of the site.
- * @param shot The shot.
- * @returns The PNG image.
+ * The context of the page routes the requests of the SF3 files, also those of the decode Worker.
+ * For `loading`, it holds each request after the first seven, so that the progress stops at 6
+ * presets.
  */
 async function loadScreenshot(browser: Browser, base: string, shot: LoadShot): Promise<Buffer> {
   const context = await browser.newContext({
@@ -383,11 +286,8 @@ async function loadScreenshot(browser: Browser, base: string, shot: LoadShot): P
 }
 
 /**
- * Opens the drawer with the drawer button of the bar. The pointer first moves over the bar, as
- * the pointer of a person does, because the controls of a hidden bar ignore the pointer (design
- * 2.3). A wide window opened the drawer at start (design 2.8), and it stays open.
- *
- * @param page The page.
+ * The pointer first moves over the bar, as the pointer of a person does, because the controls of a
+ * hidden bar ignore the pointer (design 2.3).
  */
 export async function openDrawer(page: Page): Promise<void> {
   if (await page.locator('.drawer').isVisible()) {
@@ -399,12 +299,6 @@ export async function openDrawer(page: Page): Promise<void> {
   await page.click('.bar button[aria-expanded]');
 }
 
-/**
- * Puts a page that plays into the state of a drawer shot.
- *
- * @param page The page, after the play time.
- * @param state The state of the shot.
- */
 async function showDrawerState(page: Page, state: DrawerShot['state']): Promise<void> {
   if (state === 'drop') {
     // A drag of a file over the page shows the overlay. The shot needs no drop.
@@ -432,15 +326,6 @@ async function showDrawerState(page: Page, state: DrawerShot['state']): Promise<
   await page.waitForTimeout(500);
 }
 
-/**
- * Opens a page at a size and waits until it shows its scene, plus two more frames.
- *
- * @param browser The browser.
- * @param url The URL of the page.
- * @param shot The size and the ready selector.
- * @param scale The device pixels for each CSS pixel.
- * @returns The page.
- */
 export async function openShot(
   browser: Browser,
   url: string,
@@ -465,14 +350,6 @@ export async function openShot(
   return page;
 }
 
-/**
- * Encodes a PNG image as WebP in the browser, at the highest quality that keeps the file at most
- * {@link MAX_WEBP_BYTES}.
- *
- * @param browser The browser.
- * @param png The PNG image.
- * @returns The WebP file.
- */
 export async function toWebp(browser: Browser, png: Buffer): Promise<Buffer> {
   const page = await browser.newPage();
   const dataUrl = await page.evaluate(
@@ -501,14 +378,8 @@ export async function toWebp(browser: Browser, png: Buffer): Promise<Buffer> {
 }
 
 /**
- * Takes a contact sheet of the species: the gallery species page at 1440 × 900 with three device
- * pixels for each CSS pixel, with one cell for each model above its label. The screenshot has no
- * labels, and each cell gets only the text of its own label. A crop of the page with its labels
- * shows parts of the labels of the next models.
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @returns The PNG image of the sheet.
+ * The screenshot has no labels, and each cell gets only the text of its own label. A crop of the
+ * page with its labels shows parts of the labels of the next models.
  */
 export async function speciesSheet(browser: Browser, base: string): Promise<Buffer> {
   const shot: Shot = {
@@ -588,26 +459,13 @@ export async function speciesSheet(browser: Browser, base: string): Promise<Buff
   return Buffer.from(result.slice(result.indexOf(',') + 1), 'base64');
 }
 
-/** The built site that `vite preview` serves, and a headless Chromium that opens it. */
 export interface Site {
-  /** The URL of the site, with a slash at the end. */
   readonly base: string;
-  /** The browser. */
   readonly browser: Browser;
-  /** Stops the browser and the server. */
   close(): Promise<void>;
 }
 
-/**
- * Serves the build in `dist/`, or in another folder, with `vite preview`, and starts headless
- * Chromium with the GPU of the Mac. ANGLE on Metal gives the GPU to the browser. The autoplay
- * policy lets the click of a play shot start the audio.
- *
- * @param root The root of the repository.
- * @param port The first port to try. Vite takes the next free port above it.
- * @param outDir The folder of the build, relative to the root or absolute.
- * @returns The site.
- */
+/** The autoplay policy lets the click of a play shot start the audio. */
 export async function startSite(root: string, port = 4179, outDir = 'dist'): Promise<Site> {
   const server = await preview({
     root: webRoot(root),

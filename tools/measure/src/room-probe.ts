@@ -39,16 +39,13 @@ import type { CameraView, ShotPlan } from '@pawchestra/core/shots/types.ts';
 import { CINEMA_ASPECT } from '@pawchestra/core/shots/view.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
-/** The step of the song time between two samples, in seconds. */
 const STEP = 0.1;
 
-/** The section sizes of the setting (design 3.8). */
 const SIZES: readonly SectionSize[] = ['auto', 'one-per-part', 'full'];
 
-/** The 30° rule of design 5.6, in radians, and the ratio of the frame sizes that also passes it. */
+/** In radians, and the ratio of the frame sizes that also passes it. */
 const JUMP = { angle: (30 * Math.PI) / 180, size: 1.5 } as const;
 
-/** The transport of a play from the song start. */
 const PLAYING: Transport = {
   playing: true,
   changedAtWall: 0,
@@ -60,7 +57,6 @@ const PLAYING: Transport = {
   leadSec: Infinity,
 };
 
-/** The names of the planes of {@link hallCameraRoom}, in its order. */
 const WALLS = [
   'floor',
   'ceiling',
@@ -73,7 +69,6 @@ const WALLS = [
   'organ',
 ];
 
-/** The counts of one kind of shot, or of all kinds. */
 interface Count {
   samples: number;
   outside: number;
@@ -86,16 +81,12 @@ interface Count {
   moved: number;
   swingSum: number;
   swingMax: number;
-  /** The largest change of the distance to the target, in meters. */
   pulled: number;
-  /** The largest step of the camera between two samples of one shot, in meters. */
   step: number;
-  /** The moved samples of a close shot that was clear before and is not clear now. */
   blocked: number;
   blockedShots: Set<string>;
 }
 
-/** One camera outside the room. */
 interface Outside {
   readonly song: string;
   readonly size: SectionSize;
@@ -107,7 +98,6 @@ interface Outside {
   readonly wall: string;
 }
 
-/** The totals of the run. */
 interface Totals {
   readonly byKind: Map<string, Count>;
   readonly total: Count;
@@ -115,21 +105,14 @@ interface Totals {
   readonly songs: Set<string>;
   readonly songsOutside: Set<string>;
   readonly outside: Outside[];
-  /** The cuts, and the cuts that break the 30° rule with no room and with the room. */
   readonly cuts: { all: number; weakPlain: number; weakRoom: number };
 }
 
-/** The options of the run. */
 interface Options {
   readonly useRoom: boolean;
   readonly verbose: boolean;
 }
 
-/**
- * Makes an empty count.
- *
- * @returns The count.
- */
 function newCount(): Count {
   return {
     samples: 0,
@@ -148,13 +131,6 @@ function newCount(): Count {
   };
 }
 
-/**
- * Gives the plane of a room that a point is farthest out of.
- *
- * @param room The room.
- * @param position The position.
- * @returns The name of the wall.
- */
 function worstWall(room: ShotRoom, position: readonly number[]): string {
   let best = 0;
   let worst = -Infinity;
@@ -168,13 +144,6 @@ function worstWall(room: ShotRoom, position: readonly number[]): string {
   return WALLS[best] ?? `plane ${best}`;
 }
 
-/**
- * Gives the vector from a target to a position.
- *
- * @param position The position.
- * @param target The target.
- * @returns The vector.
- */
 function fromTarget(
   position: readonly number[],
   target: readonly number[],
@@ -186,14 +155,6 @@ function fromTarget(
   ];
 }
 
-/**
- * Gives the swing of a camera around its target on the stage plane, between two positions.
- *
- * @param a A position.
- * @param b Another position.
- * @param target The target.
- * @returns The swing, in degrees.
- */
 function swingDegrees(
   a: readonly number[],
   b: readonly number[],
@@ -205,14 +166,6 @@ function swingDegrees(
   return Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) * (180 / Math.PI);
 }
 
-/**
- * Counts the cuts of a plan that break the 30° rule, with no room and with the room.
- *
- * @param plan The plan.
- * @param durationSec The duration of the song, in seconds.
- * @param room The room.
- * @param totals The totals to write.
- */
 function countCuts(plan: ShotPlan, durationSec: number, room: ShotRoom, totals: Totals): void {
   const a = createCameraPose();
   const b = createCameraPose();
@@ -246,15 +199,6 @@ function countCuts(plan: ShotPlan, durationSec: number, room: ShotRoom, totals: 
   }
 }
 
-/**
- * Probes the cameras of one song.
- *
- * @param demo The id of the demo.
- * @param size The section size.
- * @param score The score.
- * @param options The options of the run.
- * @param totals The totals to write.
- */
 function probeSong(
   demo: string,
   size: SectionSize,
@@ -365,14 +309,6 @@ function probeSong(
   }
 }
 
-/**
- * Formats the counts of one kind of shot.
- *
- * @param name The name of the kind.
- * @param c The counts.
- * @param useRoom True if the run used the room.
- * @returns The text, as one line or two.
- */
 function describe(name: string, c: Count, useRoom: boolean): string {
   const out = c.excessSum / Math.max(1, c.outside);
   const head =

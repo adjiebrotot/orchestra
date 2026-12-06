@@ -10,38 +10,24 @@ import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
-/** The audio render target of design 9.7: half of the block length. */
+/** Half of the block length (design 9.7). */
 const RENDER_LIMIT_MS = 1.3;
 
-/** The length of one block of 128 frames at 48 kHz, in milliseconds. */
 export const BLOCK_BUDGET_MS = (BLOCK_FRAMES / TEST_SAMPLE_RATE) * 1000;
 
-/** The memory target of design 9.7: decoded samples of one demo, in bytes. */
+/** The decoded samples of one demo, in bytes (design 9.7). */
 export const MEMORY_LIMIT_BYTES = 100_000_000;
 
-/** The statistics of a list of times, in milliseconds. */
 interface TimeStats {
   readonly count: number;
   readonly median: number;
-  /** The 99th percentile: the nearest rank of the sorted times. */
   readonly p99: number;
-  /** The 99.9th percentile. */
   readonly p999: number;
   readonly max: number;
-  /** The index of the first time with the max value. */
   readonly maxIndex: number;
-  /** The number of times above the limit. */
   readonly over: number;
 }
 
-/**
- * Calculates the statistics of a list of times. A percentile is the value at the nearest rank
- * (`ceil(q * n)`) of the sorted times.
- *
- * @param times The times in milliseconds. At least one.
- * @param limitMs The limit that {@link TimeStats.over} counts against.
- * @returns The statistics.
- */
 export function timeStats(times: readonly number[], limitMs: number): TimeStats {
   const sorted = times.toSorted((a, b) => a - b);
   const rank = (q: number): number => sorted[Math.max(0, Math.ceil(q * sorted.length) - 1)] ?? 0;
@@ -57,7 +43,6 @@ export function timeStats(times: readonly number[], limitMs: number): TimeStats 
   };
 }
 
-/** Renders a full score from 0 at rate 1, and gives the time of each block. */
 function renderTimes(score: Score, banks: readonly EngineBank[]): RenderTimes {
   const table = packSynthEvents(score.synthEvents);
   const start = performance.now();
@@ -71,44 +56,28 @@ function renderTimes(score: Score, banks: readonly EngineBank[]): RenderTimes {
   return { times, starts: run.starts, loadMs };
 }
 
-/** The render time and the start of each block, in milliseconds. */
 interface RenderTimes {
   readonly times: readonly number[];
   readonly starts: readonly number[];
-  /** The time of `loadScore()` and `addBanks()`, as in the processor at a load. */
   readonly loadMs: number;
 }
 
-/** The blocks of the first second of a render at 48 kHz. */
 const FIRST_SECOND_BLOCKS = Math.ceil(TEST_SAMPLE_RATE / BLOCK_FRAMES);
 
-/** The start and the length of each garbage collection of V8, in milliseconds. */
 const collections: { readonly start: number; readonly duration: number }[] = [];
 
-/**
- * Tells if a block overlaps a garbage collection of V8. A collection stops the render, so its
- * time is not the time of the synth.
- */
 function overlapsCollection(start: number, duration: number): boolean {
   return collections.some(
     (item) => item.start < start + duration && item.start + item.duration > start,
   );
 }
 
-/** The times of a late seek, in milliseconds. */
 interface SeekTimes {
-  /** Blocks that apply a seek near the end while the song plays. */
   readonly seekBlocks: readonly number[];
-  /** Blocks that apply a play after a pause near the end. */
   readonly resumeBlocks: readonly number[];
-  /** `chaseEvents()` and `restartNotes()` alone, at the last event. */
   readonly scheduler: readonly number[];
 }
 
-/**
- * Times the blocks of a seek near the end of a score. The seek walks all
- * events before the cursor on the audio thread.
- */
 function lateSeekTimes(score: Score, banks: readonly EngineBank[], repeats: number): SeekTimes {
   const table = packSynthEvents(score.synthEvents);
   const run = new OfflineHarness(table, score.durationSec, banks);
@@ -140,23 +109,11 @@ function lateSeekTimes(score: Score, banks: readonly EngineBank[], repeats: numb
   return { seekBlocks, resumeBlocks, scheduler };
 }
 
-/** The block times of a solo, in milliseconds. */
 interface SoloTimes {
-  /** Blocks in which all seats but seat 0 become silent. */
   readonly solo: readonly number[];
-  /** Blocks in which all seats become audible again. */
   readonly endOfSolo: readonly number[];
 }
 
-/**
- * Times the blocks of a solo of one seat and of its end, at 60 % of a score while the song plays.
- * A solo changes all other seats in one block.
- *
- * @param score The score.
- * @param banks The banks of the score.
- * @param repeats The number of solos.
- * @returns The block times.
- */
 function soloTimes(score: Score, banks: readonly EngineBank[], repeats: number): SoloTimes {
   const run = new OfflineHarness(packSynthEvents(score.synthEvents), score.durationSec, banks);
   run.engine.enqueue({ type: 'seek', songSec: score.durationSec * 0.6 });
@@ -180,12 +137,6 @@ function soloTimes(score: Score, banks: readonly EngineBank[], repeats: number):
   return { solo, endOfSolo };
 }
 
-/**
- * Times `buildScore()` with the section size "auto".
- *
- * @param bytes The bytes of a Standard MIDI File.
- * @returns The median of five builds, in milliseconds.
- */
 function buildTime(bytes: Uint8Array): number {
   const times: number[] = [];
   for (let i = 0; i < 5; i++) {
@@ -235,7 +186,6 @@ async function main(): Promise<void> {
     const banks = await testBanks(score.presets);
     const pcmBytes = banks.reduce((sum, bank) => sum + bank.data.byteLength, 0);
     const { times, starts, loadMs } = renderTimes(score, banks);
-    // The observer gets the collections after the synchronous render.
     await setTimeout(50);
     const stats = timeStats(times, RENDER_LIMIT_MS);
     const slow = timeStats(times, BLOCK_BUDGET_MS);

@@ -1,34 +1,21 @@
 import type { Page } from '@playwright/test';
 
-/** The limits of the first paint of the page (design 2.8, `index.html`). */
 const FIRST_PAINT = {
   /**
-   * The largest share of white pixels: pixels with each channel above 200. The title "Pawchestra"
-   * in `--text` has a few. A page with no styles is white in full.
+   * The share of pixels with each channel above 200. The title "Pawchestra" in `--text` has a few.
+   * A page with no styles is white in full.
    */
   whiteShare: 0.02,
-  /** The time that the test lets the page paint while it holds the scripts, in milliseconds. */
   paintMs: 300,
 } as const;
 
-/** The values of the first paint of the page, before a script runs. */
 export interface FirstPaint {
-  /** The share of white pixels in the screenshot, from 0 to 1. */
   readonly whiteShare: number;
-  /**
-   * The computed `fill` of the track circle of the load ring of `index.html`. With no styles, it
-   * is black, and the ring shows as a black disc.
-   */
+  /** With no styles, it is black, and the ring shows as a black disc. */
   readonly ringFill: string;
 }
 
-/**
- * Checks the first paint of the page (design 2.8). Before a script runs, the page must be dark,
- * and the load ring must have no fill.
- *
- * @param paint The values of the first paint.
- * @returns One text for each failed check. An empty list is a pass.
- */
+/** Before a script runs, the page must be dark, and the load ring must have no fill. */
 export function firstPaintFailures(paint: FirstPaint): string[] {
   const failures: string[] = [];
   if (!(paint.whiteShare <= FIRST_PAINT.whiteShare)) {
@@ -41,13 +28,9 @@ export function firstPaintFailures(paint: FirstPaint): string[] {
 }
 
 /**
- * Reads the first paint of a page: it holds each script request, lets the page paint the static
- * HTML of `index.html` with its style sheets, and then lets the scripts run. Thus the page shows
- * what a slow CPU or a slow network shows before the script runs.
- *
- * @param page A new page.
- * @param url The URL of the app.
- * @returns The values of the first paint.
+ * It holds each script request, lets the page paint the static HTML of `index.html` with its style
+ * sheets, and then lets the scripts run. Thus the page shows what a slow CPU or a slow network
+ * shows before the script runs.
  */
 export async function readFirstPaint(page: Page, url: string): Promise<FirstPaint> {
   let release = (): void => undefined;

@@ -15,21 +15,11 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-/** The result of one run of a command. */
 interface RunResult {
-  /** The exit code. */
   readonly status: number | null;
-  /** The output and the error output. */
   readonly output: string;
 }
 
-/**
- * A fake `pnpm`. It prints a version for `--version`. It writes each other call with the short hash
- * of HEAD into `pnpm.log` beside it. It fails the typecheck when the tree has the file `broken`.
- * When the tree has the file `edit-during-lint`, the lint writes a new file into the tree that it
- * checks. When the tree has the file `slow-lint`, the lint writes its process ID into
- * `slow.pid` and waits 30 s.
- */
 const FAKE_PNPM = `#!/bin/sh
 if [ "$1" = --version ]; then echo 10.8.0; exit 0; fi
 echo "$(git rev-parse --short HEAD) $*" >> "$(dirname "$0")/pnpm.log"
@@ -39,21 +29,12 @@ if [ "$2" = lint ] && [ -f slow-lint ]; then echo $$ > "$(dirname "$0")/slow.pid
 exit 0
 `;
 
-/** The temporary folder of the test. */
 let root = '';
 
-/** The repository of the test. */
 let repo = '';
 
-/** The folder of the fake `pnpm`. */
 let bin = '';
 
-/**
- * Gives the environment of the commands: the fake `pnpm` first on the path, a fixed author, and
- * no git configuration of the user.
- *
- * @returns The environment.
- */
 function environment(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(process.env)) {
@@ -72,25 +53,11 @@ function environment(): NodeJS.ProcessEnv {
   return env;
 }
 
-/**
- * Runs a command in the repository of the test.
- *
- * @param command The command.
- * @param args The arguments.
- * @returns The exit code and the output.
- */
 function run(command: string, args: readonly string[]): RunResult {
   const result = spawnSync(command, args, { cwd: repo, env: environment(), encoding: 'utf8' });
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
 
-/**
- * Writes a file into the repository and commits it.
- *
- * @param path The path in the repository.
- * @param text The text of the file.
- * @returns The short hash of the commit.
- */
 function commitFile(path: string, text: string): string {
   mkdirSync(join(repo, path, '..'), { recursive: true });
   writeFileSync(join(repo, path), text);
@@ -99,32 +66,15 @@ function commitFile(path: string, text: string): string {
   return run('git', ['rev-parse', '--short', 'HEAD']).output.trim();
 }
 
-/**
- * Runs the check script.
- *
- * @param args The arguments of the script.
- * @returns The exit code and the output.
- */
 function checkCommits(...args: readonly string[]): RunResult {
   return run('bash', ['tools/measure/check-commits.sh', ...args, 'base']);
 }
 
-/**
- * Gives the names of the cache entries.
- *
- * @returns The names.
- */
 function entries(): string[] {
   const cache = join(repo, '.git', 'check-cache');
   return existsSync(cache) ? readdirSync(cache) : [];
 }
 
-/**
- * Gives the calls of the fake `pnpm` for one commit.
- *
- * @param short The short hash of the commit.
- * @returns The arguments of each call.
- */
 function pnpmCalls(short: string): string[] {
   const log = join(bin, 'pnpm.log');
   const lines = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [];
@@ -134,11 +84,8 @@ function pnpmCalls(short: string): string[] {
 }
 
 /**
- * Tells if a process runs. A stopped process can stay for a short time until its parent waits for
- * it, so the function tries for at most 2 s.
- *
- * @param pid The process ID.
- * @returns True when the process still runs after 2 s.
+ * A stopped process can stay for a short time until its parent waits for it, so the function tries
+ * for at most 2 s.
  */
 function isRunning(pid: number): boolean {
   const end = Date.now() + 2000;
@@ -153,7 +100,6 @@ function isRunning(pid: number): boolean {
   return true;
 }
 
-/** The short hashes of the commits of the branch. */
 const commits = { code: '', docs: '' };
 
 beforeAll(() => {

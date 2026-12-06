@@ -17,7 +17,6 @@ import {
 } from './gpu-trace.ts';
 import type { GpuInterval } from './gpu-trace.ts';
 
-/** A small export of `metal-gpu-intervals` with ids, refs, nested ids, and an empty value. */
 const XML = `<?xml version="1.0"?>
 <trace-query-result>
 <node xpath='//trace-toc[1]/run[1]/data[1]/table[109]'><schema name="metal-gpu-intervals"><col><mnemonic>start</mnemonic></col><col><mnemonic>duration</mnemonic></col><col><mnemonic>channel-name</mnemonic></col><col><mnemonic>event-label</mnemonic></col><col><mnemonic>process</mnemonic></col><col><mnemonic>iosurface-accesses</mnemonic></col><col><mnemonic>cmdbuffer-id</mnemonic></col></schema>
@@ -71,17 +70,6 @@ describe('gpuIntervals', () => {
   });
 });
 
-/**
- * Makes a GPU interval of the process `GPU (7)`.
- *
- * @param startMs The start, in milliseconds.
- * @param ms The duration, in milliseconds.
- * @param buffer The command buffer.
- * @param label The label of the encoder.
- * @param channel The channel.
- * @param surfaces The IOSurface accesses.
- * @returns The interval.
- */
 function interval(
   startMs: number,
   ms: number,
@@ -108,32 +96,18 @@ describe('busyMs', () => {
   });
 });
 
-/** The size of the drawing buffer in the tests: 1440 × 900 at the device scale 2. */
 const CANVAS: readonly [number, number] = [2880, 1800];
 
-/**
- * Gives the write of a canvas surface, as the Metal trace gives it.
- *
- * @param surface The id of the surface.
- * @returns The IOSurface accesses of the encoder.
- */
 function canvasWrite(surface: number): string {
   return `Write Surface: ${surface}(2880×1800:ARGB)`;
 }
 
-/** The write of a canvas surface, as the Metal trace gives it. */
 const CANVAS_WRITE = canvasWrite(9);
 
 /**
- * Makes the first command buffer of a WebGL frame, as ANGLE on Metal gives it: 27 encoders with
- * 11 blits, the clear of the drawing buffer, and two writes of the canvas.
- *
- * @param startMs The start, in milliseconds.
- * @param buffer The command buffer.
- * @param clearLabel False for a trace that gives no label to the clear: then the buffer has no
- *   encoder 2, as in some frames of each kept trace.
- * @param surface The id of the canvas surface that the buffer writes.
- * @returns The intervals: 27 encoders (26 with no label), each 0.01 ms long and 0.01 ms apart.
+ * The first command buffer has 27 encoders with 11 blits, the clear of the drawing buffer, and two
+ * writes of the canvas, as ANGLE on Metal gives it. With `clearLabel` false, the buffer has no
+ * encoder 2, as in some frames of each kept trace.
  */
 function firstBuffer(
   startMs: number,
@@ -165,25 +139,20 @@ function firstBuffer(
 describe('webglFrames', () => {
   it('splits the WebGL work at each clear of the drawing buffer, without the compositor', () => {
     const intervals = [
-      // The end of a frame that started before the trace.
       interval(0, 1, 'w0', 'Render Command 4', 'Fragment', CANVAS_WRITE),
       ...firstBuffer(10, 'f1'),
       interval(11, 1, 'w1', 'Render Command 1', 'Vertex'),
       interval(11.5, 2, 'w1'),
       interval(14, 1, 'w1', 'Render Command 4', 'Fragment', CANVAS_WRITE),
-      // The compositor reads the canvas and writes the window, or reads the tiles of the page.
       interval(15, 3, 'c1', 'Render Command 0', 'Fragment', 'Read Surface: 9(2880×1800:ARGB)'),
       interval(18, 1, 'c1', 'Render Command 7', 'Fragment', 'Write Surface: 4(1440×900:ARGB)'),
       interval(19, 1, 'c2', 'Render Command 0', 'Fragment', 'Read Surface: 5(1472×256:ARGB)'),
       ...firstBuffer(20, 'f2'),
       interval(21, 2, 'w2'),
       interval(23, 1, 'w3', 'Render Command 4', 'Fragment', CANVAS_WRITE),
-      // Another process.
       { ...interval(24, 9, 'x'), process: 'GPU (8)' },
-      // A frame that goes on after the trace.
       ...firstBuffer(30, 'f3'),
     ];
-    // Each first buffer is busy for 27 * 0.01 = 0.27 ms.
     const times = webglFrames(intervals, '(7)', CANVAS).map((frame) => busyMs(frame));
     expect(times).toHaveLength(2);
     expect(times[0]).toBeCloseTo(0.27 + 3.5, 6);
@@ -212,7 +181,6 @@ describe('webglFrames', () => {
       interval(13, 1.5, 'w4', 'Render Command 4', 'Fragment', CANVAS_WRITE),
       ...firstBuffer(20, 'f3'),
     ];
-    // The first buffer with no label has 26 encoders: 0.26 ms busy.
     const times = webglFrames(intervals, '(7)', CANVAS).map((frame) => busyMs(frame));
     expect(times).toHaveLength(2);
     expect(times[0]).toBeCloseTo(0.27 + 3, 6);
@@ -224,7 +192,6 @@ describe('webglFrames', () => {
       ...firstBuffer(0, 'f1'),
       interval(1, 2, 'w1'),
       interval(3, 1, 'w2', 'Render Command 4', 'Fragment', CANVAS_WRITE),
-      // The trace puts a blit of surfaces of the display into the first buffer of a frame.
       ...firstBuffer(10, 'f2'),
       interval(
         10.6,
@@ -236,7 +203,6 @@ describe('webglFrames', () => {
       ),
       interval(11, 2, 'w3'),
       interval(13, 1.5, 'w4', 'Render Command 4', 'Fragment', CANVAS_WRITE),
-      // The trace lists the canvas among the writes of an encoder of the compositor.
       interval(
         15,
         0.3,
@@ -254,13 +220,6 @@ describe('webglFrames', () => {
   });
 });
 
-/**
- * Makes three WebGL frames of 10 ms each, with a command buffer of the compositor in each frame.
- * Frame `k` writes the canvas surface `10 + k`, as Chrome turns through its canvas surfaces.
- *
- * @returns The intervals: the first buffers `f1` to `f4`, the final passes `w1` to `w3`, and the
- *   compositor buffers `c1` to `c3`.
- */
 function threeFrames(): GpuInterval[] {
   return [
     ...[1, 2, 3].flatMap((k) => {
@@ -282,32 +241,20 @@ function threeFrames(): GpuInterval[] {
   ];
 }
 
-/** The fixture of a real Metal trace: six WebGL frames of the run `e` (`gpu-trace.fixture.json`). */
 interface TraceFixture {
-  /** The source of the cuts, the process, the size of the drawing buffer, and the columns. */
   readonly header: {
     readonly process: string;
     readonly canvas: readonly [number, number];
   };
-  /** The start, the duration, the channel, the buffer, the label, and the surfaces of each row. */
   readonly intervals: readonly (readonly [number, number, string, string, string, string])[];
 }
 
-/** The values of the fixture of a real Metal trace. */
 interface RealTrace {
-  /** The GPU process of Chrome. */
   readonly process: string;
-  /** The size of the drawing buffer. */
   readonly canvas: readonly [number, number];
-  /** The intervals of the GPU process. */
   readonly intervals: GpuInterval[];
 }
 
-/**
- * Reads the fixture of a real Metal trace.
- *
- * @returns The process, the size of the drawing buffer, and the intervals.
- */
 function realTrace(): RealTrace {
   const text = readFileSync(join(import.meta.dirname, 'gpu-trace.fixture.json'), 'utf8');
   // SAFETY: the fixture is a file of the repository with the fields of TraceFixture.
@@ -354,18 +301,14 @@ describe('checkFrames', () => {
     const check = checkFrames(intervals, '(7)', CANVAS, frames);
     expect(check.frames).toBe(3);
     expect(check.droppedCanvas).toEqual({ buffers: 0, ms: 0 });
-    // The check ends at the start of the last frame, so c3 does not count.
     expect(check.droppedOther.buffers).toBe(2);
     expect(check.droppedOther.ms).toBeCloseTo(1, 6);
     expect(check.merged).toBe(0);
-    // f1 to f4 and w1 to w3 write the canvas. The open frame of f4 has one write at the end.
     expect(check.canvasWrites).toBe(7);
     expect(check.endWrites).toBe(1);
     expect(canvasWriteFrames(check)).toBe(3);
-    // From the start of f1 to the end of w3.
     expect(check.spanSec).toBeCloseTo(0.023, 9);
 
-    // A filter that drops the first command buffer of each frame, as the filter of e584e16f.
     const noFirst = frames.map((frame) => frame.filter((i) => !i.commandBuffer.startsWith('f')));
     const old = checkFrames(intervals, '(7)', CANVAS, noFirst);
     expect(old.droppedCanvas.buffers).toBe(2);
@@ -384,10 +327,8 @@ describe('checkFrames', () => {
 
   it('counts the canvas writes of the whole trace, apart from the partial frames at its ends', () => {
     const intervals = [
-      // The final pass of a frame that started before the trace.
       interval(-5, 1, 'w0', 'Render Command 4', 'Fragment', canvasWrite(10)),
       ...threeFrames(),
-      // The final pass of the open frame of f4.
       interval(31, 2, 'w4', 'Render Command 4', 'Fragment', canvasWrite(14)),
     ];
     const frames = webglFrames(intervals, '(7)', CANVAS);

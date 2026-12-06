@@ -40,60 +40,32 @@ import type { QualityTier } from '@pawchestra/render/quality.ts';
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 
-/** The height of the chest above the seat floor, in meters: the point of the light of a player. */
 export const CHEST = 0.8;
 
-/** The demos of the probe with no `--demo`. */
 const PROBE_DEMOS = ['beethoven-9', 'brahms-2', 'boulanger-matin'] as const;
 
-/** The light of the stage lights on the front of one player, in lux, with the pool factor. */
 interface PlayerLight {
-  /** The row: the distance to the podium center in steps of `ROW_STEP`, rounded. */
   readonly row: number;
-  /** The light of the key light. */
   readonly key: number;
-  /** The light of the two side lights. */
   readonly side: number;
-  /** The light of the two back-row lights. */
   readonly back: number;
-  /** The light of the rim lights. */
   readonly rim: number;
-  /** The species of the player. */
   readonly species: string;
-  /** True for a singer on the risers. */
   readonly riser: boolean;
 }
 
-/** The options of the light of the probe. */
 interface ProbeLight {
-  /** The tier of `createLights()`. */
   readonly tier: QualityTier;
-  /** True to multiply each spotlight with a shadow map by the hot spot of the key light. */
   readonly hot: boolean;
 }
 
-/** The light of the kinds of lights at a point, in lux. */
 interface KindLight {
-  /** The key light. */
   readonly key: number;
-  /** The side lights. */
   readonly side: number;
-  /** The back-row lights. */
   readonly back: number;
-  /** The rim lights. */
   readonly rim: number;
 }
 
-/**
- * Gives the light of each kind of stage light at a point, with the pool factor and the hot spot.
- *
- * @param spots The spotlights of `createLights()`.
- * @param point The point.
- * @param normal The unit normal of the face.
- * @param pool The pool factor of the point.
- * @param hot The factor of the hot spot of the point, for each spotlight with a shadow map.
- * @returns The light of each kind.
- */
 function kindLight(
   spots: readonly SpotLight[],
   point: Vec3,
@@ -117,13 +89,6 @@ function kindLight(
   return { key, side, back, rim };
 }
 
-/**
- * Gives the stage lights of a layout and the aim of their pool.
- *
- * @param layout The layout.
- * @param options The tier and the hot spot.
- * @returns The spotlights, the aim, and a function that gives the hot spot factor of a place.
- */
 function stageLights(layout: SceneLayout, options: ProbeLight) {
   const group = createLights(layout.stageSide, options.tier, layout.conductor, { beam: false });
   const spots = group.children.filter((child): child is SpotLight => child instanceof SpotLight);
@@ -133,13 +98,6 @@ function stageLights(layout: SceneLayout, options: ProbeLight) {
   return { spots, aim, hot };
 }
 
-/**
- * Calculates the light on the front of each player at the height of the chest.
- *
- * @param layout The layout.
- * @param options The tier and the hot spot.
- * @returns The light of each player, in the order of `layout.players`.
- */
 function playerLights(layout: SceneLayout, options: ProbeLight): PlayerLight[] {
   const { spots, aim, hot } = stageLights(layout, options);
   const [px, , pz] = layout.podium;
@@ -163,13 +121,9 @@ function playerLights(layout: SceneLayout, options: ProbeLight): PlayerLight[] {
 }
 
 /**
- * Calculates the mean light on the stage top behind the back row: points every 0.5 m across the
- * middle 0.8 of the stage, and every 0.25 m from 0.2 m in front of the back edge to 0.6 m in front
- * of the last player. The stage takes the round pool.
- *
- * @param layout The layout.
- * @param options The tier and the hot spot.
- * @returns The mean light of each kind, in lux, and the number of points.
+ * The mean light on the stage top behind the back row: points every 0.5 m across the middle 0.8 of
+ * the stage, and every 0.25 m from 0.2 m in front of the back edge to 0.6 m in front of the last
+ * player. The stage takes the round pool. The result is in lux, with the number of points.
  */
 export function floorLight(
   layout: SceneLayout,
@@ -205,24 +159,13 @@ export function floorLight(
   };
 }
 
-/** The players of one row, with the mean light of each kind. */
 interface RowLight {
-  /** The row index. */
   readonly row: number;
-  /** The players of the row. */
   readonly players: readonly PlayerLight[];
-  /** The mean light of each kind, in lux. */
   readonly mean: KindLight;
-  /** True when each player of the row stands on the risers. */
   readonly choir: boolean;
 }
 
-/**
- * Groups the players by row, from the podium out.
- *
- * @param players The light of each player.
- * @returns The rows.
- */
 function rowLights(players: readonly PlayerLight[]): RowLight[] {
   const rows = new Map<number, PlayerLight[]>();
   for (const player of players) {
@@ -245,18 +188,12 @@ function rowLights(players: readonly PlayerLight[]): RowLight[] {
     }));
 }
 
-/** The total light of a kind light. */
 const total = (light: KindLight): number => light.key + light.side + light.back + light.rim;
 
-/** The measures of one demo that decide the back-row lights. */
 interface DemoMeasures {
-  /** The mean light of the first row, in lux. */
   readonly first: number;
-  /** The back row: the last row with no choir, as a part of the first row. */
   readonly back: number;
-  /** The darkest player of the back row, as a part of the first row. */
   readonly backMin: number;
-  /** The second row from the back, as a part of the first row, or `null` with one row. */
   readonly second: number | null;
   /** The choir, as a part of the first row, or `null` with no choir. */
   readonly choir: number | null;
@@ -271,9 +208,6 @@ interface DemoMeasures {
 /**
  * Measures one demo.
  *
- * @param rows The rows of {@link rowLights}.
- * @param floor The light on the floor behind the back row, from {@link floorLight}.
- * @returns The measures.
  * @throws Error if the layout has no row with no choir.
  */
 function demoMeasures(rows: readonly RowLight[], floor: KindLight): DemoMeasures {
@@ -298,15 +232,7 @@ function demoMeasures(rows: readonly RowLight[], floor: KindLight): DemoMeasures
   };
 }
 
-/**
- * Writes the rows of one demo as lines.
- *
- * @param file The demo file.
- * @param layout The layout.
- * @param rows The rows.
- * @param hot The text of the hot spot for the head line.
- * @returns The lines.
- */
+/** Writes the rows of one demo as lines. */
 export function rowLines(
   file: string,
   layout: SceneLayout,
@@ -327,13 +253,6 @@ export function rowLines(
   return lines;
 }
 
-/**
- * Writes the measures of the demos in one line.
- *
- * @param names The short name of each demo.
- * @param measures The measures of each demo.
- * @returns The line.
- */
 function measuresLine(names: readonly string[], measures: readonly DemoMeasures[]): string {
   const pct = (v: number): string => `${(v * 100).toFixed(1)}%`;
   const spill = Math.max(...measures.map((m) => m.spill));
@@ -347,35 +266,19 @@ function measuresLine(names: readonly string[], measures: readonly DemoMeasures[
   return `spill ${pct(spill)} back floor +${(floor * 100).toFixed(0)}% of key, rim floor +${(rimFloor * 100).toFixed(0)}% of key | ${demos.join(' | ')}`;
 }
 
-/** The command line. */
 interface ProbeArgs {
-  /** The demo files. */
   readonly demos: readonly string[];
-  /** The changes of `--look`. */
   readonly look: LookChanges;
-  /** The values of each path of `--grid`. */
   readonly grid: readonly (readonly [path: string, values: readonly LookValue[]])[];
-  /** The goal of `--goal`, or `null`. */
   readonly goal: number | null;
-  /** The path of `--solve`. */
   readonly solve: string;
-  /** The light options. */
   readonly light: ProbeLight;
 }
 
-/** The tiers of `--tier`. */
 const TIERS: readonly QualityTier[] = ['high', 'medium', 'low'];
 
-/** The largest number of cells of the grids. */
 const MAX_CELLS = 5000;
 
-/**
- * Reads the values of one `--grid`: `<path>=<a>:<b>:<step>`, or `<path>=<v>,<v>,...`.
- *
- * @param text The text after `--grid`.
- * @returns The path and its values.
- * @throws Error for a text of another form.
- */
 function gridValues(text: string): [string, LookValue[]] {
   const equals = text.indexOf('=');
   const path = text.slice(0, equals);
@@ -395,13 +298,6 @@ function gridValues(text: string): [string, LookValue[]] {
   return [path, values.split(',').map((v) => (/^-?\d+(?:\.\d+)?$/.test(v) ? Number(v) : v))];
 }
 
-/**
- * Reads the command line.
- *
- * @param args The arguments after the script.
- * @returns The command line.
- * @throws Error for an unknown option, a missing value, or a wrong value.
- */
 function probeArgs(args: readonly string[]): ProbeArgs {
   const demos: string[] = [];
   const grid: [string, LookValue[]][] = [];
@@ -463,12 +359,6 @@ function probeArgs(args: readonly string[]): ProbeArgs {
   };
 }
 
-/**
- * Gives each cell of the grids: one value for each path.
- *
- * @param grid The values of each path.
- * @returns The cells. With no grid, one empty cell.
- */
 function gridCells(
   grid: readonly (readonly [string, readonly LookValue[]])[],
 ): Map<string, LookValue>[] {
@@ -479,16 +369,7 @@ function gridCells(
   return cells;
 }
 
-/**
- * Solves the value of a path that gives the back row the goal part of the first row, as the mean
- * of the demos, by bisection from 0 to 50.
- *
- * @param path The path, such as `BACK_ROW_LIGHT.illuminance`.
- * @param goal The goal.
- * @param ratio The mean part of the back row with the current values.
- * @returns The value, or `null` when no value from 0 to 50 gives the goal. The path keeps the
- *   value.
- */
+/** The result is `null` when no value from 0 to 50 gives the goal. */
 function solveGoal(path: string, goal: number, ratio: () => number): number | null {
   const at = (v: number): number => {
     applyLook(new Map([[path, v]]));
@@ -511,9 +392,6 @@ function solveGoal(path: string, goal: number, ratio: () => number): number | nu
   return hi;
 }
 
-/**
- * Runs the probe: the rows of each demo for one cell, or one line for each cell of the grids.
- */
 async function main(): Promise<void> {
   const args = probeArgs(process.argv.slice(2));
   for (const change of applyLook(args.look)) {

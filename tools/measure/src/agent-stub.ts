@@ -1,16 +1,8 @@
 /**
- * The in-repo stub of `document.modelContext` (WebMCP, design 12.9). `tools/measure/src/agent-check.ts` adds
- * it to a page as an init script, before the scripts of the page run. It follows the draft of 13
- * November 2026 (S1 of design 12.2) for the parts that the check needs:
- *
- * - `registerTool(tool, { signal })` checks the name, refuses a second tool of the same name, keeps
- *   the input schema as JSON text, and removes the tool at an abort of the signal.
- * - `getTools()` gives a copy of each tool with its schema parsed again.
- * - `executeTool(tool, input)` sends the input through JSON, runs `execute()`, and gives its result
- *   as a JSON string. A rejection gives an `OperationError` with no message.
- *
- * A stub gives the check no dependency. The polyfills (S9) stay out, because the round cannot pin
- * them to a date of the draft.
+ * The in-repo stub of `document.modelContext` (WebMCP, design 12.9). `tools/measure/src/agent-check.ts`
+ * adds it to a page as an init script, before the scripts of the page run. It follows the draft of
+ * 13 November 2026 (S1 of design 12.2) for the parts that the check needs. The polyfills (S9)
+ * stay out, because the round cannot pin them to a date of the draft.
  */
 export const MODEL_CONTEXT_STUB = `(() => {
   const NAME = /^[A-Za-z0-9_.-]{1,128}$/;

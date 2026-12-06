@@ -7,10 +7,9 @@
  * For each demo (all demos when the run has no `--demo` and no `--file`) and each file of
  * `--file`, it renders the synth output in Node with the `SynthEngine`, the SoundFont of design
  * 6.2, the room of the synth, and the stage mix of the layout, as the app and its worklet do.
- * Then the code of `packages/audio/src/output-chain.ts` runs in an `OfflineAudioContext` of headless
- * Chromium, with the mix bus of the mix preset, its hall impulse response, the glue compressor,
- * the limiter, and their trims. The input gain is `SOUNDFONT_HEADROOM_DB` plus `pieceGainDb()`,
- * as in the `Player`. The render has the full song and 3 s of tail, at 48 kHz.
+ * Then the code of `packages/audio/src/output-chain.ts` runs in an `OfflineAudioContext` of
+ * headless Chromium. The input gain is `SOUNDFONT_HEADROOM_DB` plus `pieceGainDb()`, as in the
+ * `Player`. The render has the full song and 3 s of tail, at 48 kHz.
  *
  * Each row gives the integrated loudness and the loudness range (ITU-R BS.1770-4, EBU Tech 3342),
  * the true peak, the median short-term loudness of the first 10 s (`st10`) and of the first 30 s
@@ -21,13 +20,12 @@
  * - `--mix <name>` selects the mix preset of `MIX_BUSES`: `hall` (the default) or `cinematic`.
  * - `--file <path>` measures a MIDI file that is not a demo, such as a new demo before its entry
  *   in `DEMO_IDS` and its checksum row in `demos/README.md`. The file gets the stage mix of its
- *   own score and the piece gain 0 dB of a file of the user. The row has the file name.
- *   `--check` refuses a file.
+ *   own score and the piece gain 0 dB of a file of the user. `--check` refuses a file.
  * - `--fit` finds the piece gain that brings each demo within 0.05 LU of `TARGET_LOUDNESS`, in
  *   steps of 0.1 dB, and gives the value for `DEMO_LOUDNESS`: the target minus that gain.
  * - `--write` with `--fit` writes the value of each demo of the run into `DEMO_LOUDNESS` of
- *   `packages/audio/src/demo-loudness.ts`, in the block of the mix preset, after the last demo. It changes
- *   only these rows, so the order of the keys and the format stay. It refuses a file of `--file`.
+ *   `packages/audio/src/demo-loudness.ts`, in the block of the mix preset, after the last demo. It
+ *   refuses a file of `--file`.
  * - `--target <LUFS>` fits to this target in place of `TARGET_LOUDNESS`. Each target gives one
  *   row for each demo, from one synth render.
  * - `--json` prints one JSON object for each demo, with the short-term loudness at each second.
@@ -39,8 +37,7 @@
  *   16-bit WAV file `<dir>/<demo>-<mix>.wav`, with no normalization. `--seconds <s>` keeps only the
  *   first `s` seconds.
  *
- * The page server listens on a free port that the system gives. A run of all demos takes about
- * 5 minutes. The renders are deterministic, so two runs give the same numbers.
+ * A run of all demos takes about 5 minutes. The renders are deterministic.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -77,81 +74,51 @@ import type { GainReduction, Loudness, Stereo } from './loudness-meter.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { ROOT } from '@pawchestra/site/ref-tree.ts';
 
-/** The tail after the song end in seconds, for the release of the notes and the hall. */
 const TAIL_SEC = 3;
 
-/** The length of the start that the column `st10` measures, in seconds. */
 const SHORT_START_SEC = 10;
 
-/** The length of the start that the column `st30` measures, in seconds. */
 const LONG_START_SEC = 30;
 
-/** The largest error of a fit in LU. */
 const FIT_TOLERANCE = 0.05;
 
-/** The most chain renders of one fit. */
 const FIT_STEPS = 6;
 
-/** The largest distance of a demo from the target in LU for `--check`. */
 const CHECK_TOLERANCE = 0.5;
 
-/** The highest true peak of a demo in dBTP for `--check` (EBU R 128). */
 const CHECK_TRUE_PEAK = -1;
 
-/** The file of `DEMO_LOUDNESS`, which `--write` changes. */
 const TABLE_FILE = 'packages/audio/src/demo-loudness.ts';
 
-/** The synth output of one demo and its song length. */
 interface SynthRender {
-  /** The stereo output of the synth at 48 kHz, with the tail. */
   readonly audio: Stereo;
-  /** The song length in seconds. */
   readonly durationSec: number;
 }
 
-/** The output of the chain: the output of the app, and the inputs of the limiter and the glue. */
 interface ChainRender {
-  /** The output of the volume gain. */
   readonly output: Stereo;
-  /** The output of the glue compressor after its trim. */
   readonly limiterInput: Stereo;
-  /** The output of the tone EQ. */
   readonly glueInput: Stereo;
-  /** The time of `startRendering()` in ms. */
   readonly renderMs: number;
 }
 
-/** The measures of one demo or one file of `--file` at one piece gain. */
 interface Row {
-  /** The demo, or the file name of a file of `--file`. */
   readonly name: string;
-  /** The target of a fit in LUFS, or `null` for the gain of `pieceGainDb()`. */
   readonly target: number | null;
   readonly gainDb: number;
-  /** The value for `DEMO_LOUDNESS` at the target, or `null` with no fit. */
   readonly tableValue: number | null;
   readonly loudness: Loudness;
-  /** The median short-term loudness of the first {@link SHORT_START_SEC} s in LUFS. */
   readonly start10: number;
-  /** The median short-term loudness of the first {@link LONG_START_SEC} s in LUFS. */
   readonly start30: number;
-  /** The share of the song with a short-term loudness below {@link QUIET_LUFS}. */
   readonly quiet: number;
-  /** The gain reduction of the limiter. */
   readonly reduction: GainReduction;
-  /** The gain reduction of the glue compressor. */
   readonly glue: GainReduction;
-  /** The time of the chain render in ms. */
   readonly renderMs: number;
 }
 
 /**
- * Renders the synth output of a MIDI file as the worklet does, with the stage mix of design 6.1
- * and the section size "Auto".
- *
- * @param bytes The MIDI file. For a demo, the file after the changes of `demos/patches.json`.
- * @returns The stereo output of the synth, before the output chain, and the song length.
- * @throws Error if the file does not give a score.
+ * The design 6.1 stage mix and the section size "Auto". For a demo, the file is the file after the
+ * changes of `demos/patches.json`.
  */
 async function renderSynth(bytes: Uint8Array): Promise<SynthRender> {
   const result = buildScore(bytes, 'auto');
@@ -184,25 +151,15 @@ async function renderSynth(bytes: Uint8Array): Promise<SynthRender> {
   return { audio: { left, right }, durationSec: score.durationSec };
 }
 
-/** One input of a run: a demo, or a MIDI file of `--file`. */
 interface Piece {
-  /** The demo, or the file name of a file of `--file`. */
   readonly name: string;
-  /** The demo, or `null` for a file of `--file`. */
   readonly demo: DemoId | null;
-  /** The MIDI file. For a demo, the file after the changes of `demos/patches.json`. */
   readonly bytes: Uint8Array;
 }
 
 /**
- * Reads the MIDI file of each demo and of each path, one time before the first render. Thus a
- * change of `demos/` during the run, such as a new checksum row, cannot stop the run. A file of a
- * path needs no entry in `DEMO_IDS` and no checksum row.
- *
- * @param demos The demos.
- * @param paths The paths of `--file`.
- * @returns The demos, then the files, each in the order of the arguments.
- * @throws Error if a demo file does not exist or has a wrong checksum, or if a path has no file.
+ * One read before the first render, so that a change of `demos/` during the run, such as a new
+ * checksum row, cannot stop the run.
  */
 async function readPieces(demos: readonly DemoId[], paths: readonly string[]): Promise<Piece[]> {
   const files = demos.length ? await patchedDemos() : [];
@@ -219,12 +176,6 @@ async function readPieces(demos: readonly DemoId[], paths: readonly string[]): P
   return pieces;
 }
 
-/**
- * Gives the JavaScript of `packages/audio/src/output-chain.ts` for the page: the types removed,
- * and each URL import of Vite replaced by the route of its file in `assets/hall/`.
- *
- * @returns The module text.
- */
 function chainModule(): string {
   const source = readFileSync(join(ROOT, 'packages/audio/src/output-chain.ts'), 'utf8').replaceAll(
     /^import (\w+Url) from '(?:\.\.\/)+assets\/hall\/([\w.-]+)\?url';$/gm,
@@ -233,12 +184,6 @@ function chainModule(): string {
   return stripTypeScriptTypes(source);
 }
 
-/**
- * Reads the body of a request.
- *
- * @param request The request.
- * @returns The bytes.
- */
 async function bodyOf(request: IncomingMessage): Promise<Buffer> {
   const parts: Buffer[] = [];
   for await (const part of request) {
@@ -248,19 +193,8 @@ async function bodyOf(request: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(parts);
 }
 
-/** The headless browser of the chain, for all demos of a run. */
 let browser: Browser | undefined;
 
-/**
- * Sends a synth output through the output chain of the app in an `OfflineAudioContext`. The
- * page gets the six channels of the destination: the output of the volume gain, the input of the
- * limiter, and the input of the glue compressor.
- *
- * @param input The synth output at 48 kHz.
- * @param inputDb The gain of the input node in dB.
- * @param mix The mix preset.
- * @returns The output of the chain and the inputs of the limiter and the glue.
- */
 async function renderChain(input: Stereo, inputDb: number, mix: MixName): Promise<ChainRender> {
   const frames = input.left.length;
   const interleaved = new Float32Array(frames * 2);
@@ -324,8 +258,6 @@ async function renderChain(input: Stereo, inputDb: number, mix: MixName): Promis
         );
         chain.input.gain.value = chainCode.gainOfDb(gainDb);
 
-        // The six channels: the output of the app, the input of the limiter, and the input of the
-        // glue compressor.
         chain.volume.disconnect();
         const merger = context.createChannelMerger(6);
         [chain.volume, chain.glueTrim, chain.tone].forEach((node, index) => {
@@ -380,20 +312,11 @@ async function renderChain(input: Stereo, inputDb: number, mix: MixName): Promis
   };
 }
 
-/** A WAV file of the output of the chain, for `--wav`. */
 interface WavRequest {
-  /** The path of the file. */
   readonly path: string;
-  /** The length of the file in seconds, at most the length of the render. */
   readonly seconds: number;
 }
 
-/**
- * Writes the start of a stereo signal as a 16-bit WAV file at 48 kHz, with no normalization.
- *
- * @param audio The signal at 48 kHz.
- * @param request The path and the length.
- */
 function writeWav(audio: Stereo, request: WavRequest): void {
   const frames = Math.min(audio.left.length, Math.round(request.seconds * TEST_SAMPLE_RATE));
   const data = audioToWav(
@@ -404,17 +327,6 @@ function writeWav(audio: Stereo, request: WavRequest): void {
   writeFileSync(request.path, new Uint8Array(data));
 }
 
-/**
- * Measures one demo or one file at one piece gain.
- *
- * @param name The demo, or the file name of a file of `--file`.
- * @param synth The synth output of the demo or the file.
- * @param gainDb The piece gain in dB.
- * @param target The target of a fit, or `null`.
- * @param mix The mix preset.
- * @param wav The WAV file of the output, if any.
- * @returns The row.
- */
 async function measureAt(
   name: string,
   synth: SynthRender,
@@ -443,16 +355,6 @@ async function measureAt(
   };
 }
 
-/**
- * Finds the piece gain that brings a demo or a file to a target, in steps of 0.1 dB.
- *
- * @param name The demo, or the file name of a file of `--file`.
- * @param synth The synth output of the demo or the file.
- * @param target The target in LUFS.
- * @param first The measures at the gain of `pieceGainDb()`.
- * @param mix The mix preset.
- * @returns The row at the fitted gain.
- */
 async function fit(
   name: string,
   synth: SynthRender,
@@ -477,24 +379,10 @@ async function fit(
   return row;
 }
 
-/**
- * Formats a number with a fixed count of decimals and a width.
- *
- * @param value The number.
- * @param digits The decimals.
- * @param width The width.
- * @returns The text, padded at the start.
- */
 function cell(value: number, digits: number, width: number): string {
   return value.toFixed(digits).padStart(width);
 }
 
-/**
- * Formats one row of the text table.
- *
- * @param row The measures.
- * @returns The line.
- */
 function line(row: Row): string {
   const { loudness, reduction, glue } = row;
   return [
@@ -516,15 +404,12 @@ function line(row: Row): string {
   ].join(' ');
 }
 
-/** The head of the text table. */
 const HEAD = [
   'demo              target   gain  table    LUFS   LRA  dBTP  st10   st30 quiet glue95 glue  GRmax  GR>1  GR>3',
   '                  LUFS     dB    LUFS                       LUFS   LUFS    %     dB    dB     dB     %     %',
 ].join('\n');
 
-/** The JSON object of one row of `--json`. The levels are in LUFS, dB, or dBTP. */
 interface RowJson {
-  /** The demo, or the file name of a file of `--file`. */
   readonly demo: string;
   readonly target: number | null;
   readonly gainDb: number;
@@ -534,35 +419,19 @@ interface RowJson {
   readonly maxShortTerm: number;
   readonly samplePeak: number;
   readonly truePeak: number;
-  /** The median short-term loudness of the first 10 s. */
   readonly start10: number;
-  /** The median short-term loudness of the first 30 s. */
   readonly start30: number;
-  /** The share of the song below -30 LUFS short-term, from 0 to 1. */
   readonly quiet: number;
   readonly reductionMax: number;
-  /** The share of the blocks of 50 ms with more than 1 dB of gain reduction. */
   readonly reductionOver1: number;
-  /** The share of the blocks of 50 ms with more than 3 dB of gain reduction. */
   readonly reductionOver3: number;
-  /** The delay of the limiter in samples. */
   readonly limiterDelay: number;
-  /** The 95th percentile of the gain reduction of the glue compressor in a block of 50 ms. */
   readonly glueP95: number;
-  /** The highest gain reduction of the glue compressor in a block of 50 ms. */
   readonly glueMax: number;
-  /** The time of the chain render in ms. */
   readonly renderMs: number;
-  /** The short-term loudness at the end of each second, at least -99 LUFS. */
   readonly shortTerm: readonly number[];
 }
 
-/**
- * Gives the JSON object of a row, with the short-term loudness at each second.
- *
- * @param row The measures.
- * @returns The object.
- */
 function jsonOf(row: Row): RowJson {
   const round = (value: number, digits: number): number => Number(value.toFixed(digits));
   const perSecond: number[] = [];
@@ -593,12 +462,6 @@ function jsonOf(row: Row): RowJson {
   };
 }
 
-/**
- * Gives the failures of the check of one demo at the gain of `pieceGainDb()`.
- *
- * @param row The measures.
- * @returns One text for each failed limit.
- */
 function checkFailures(row: Row): string[] {
   const failures: string[] = [];
   const error = row.loudness.integrated - TARGET_LOUDNESS;
@@ -611,14 +474,6 @@ function checkFailures(row: Row): string[] {
   return failures;
 }
 
-/**
- * Writes fitted values into `DEMO_LOUDNESS` of {@link TABLE_FILE}. It replaces only the value of
- * each given demo in the block of the mix preset, so the order of the keys and the format stay.
- *
- * @param mix The mix preset.
- * @param values The value of each demo in LUFS, rounded to 0.1.
- * @throws Error if the file has no block of the mix, or the block has no row of a demo.
- */
 function writeTable(mix: MixName, values: ReadonlyMap<DemoId, number>): void {
   const path = join(ROOT, TABLE_FILE);
   const text = readFileSync(path, 'utf8');
@@ -640,14 +495,6 @@ function writeTable(mix: MixName, values: ReadonlyMap<DemoId, number>): void {
   writeFileSync(path, `${text.slice(0, start)}${block}${text.slice(end)}`);
 }
 
-/**
- * Reads the values of an option that can repeat.
- *
- * @param args The arguments.
- * @param name The option, such as `--demo`.
- * @returns The values, in order.
- * @throws Error if the option has no value.
- */
 function optionValues(args: readonly string[], name: string): string[] {
   const values: string[] = [];
   args.forEach((arg, index) => {
@@ -662,10 +509,6 @@ function optionValues(args: readonly string[], name: string): string[] {
   return values;
 }
 
-/**
- * Runs the tool: `node tools/measure/src/loudness.ts [--mix <name>] [--demo <id>]... [--file <path>]...
- * [--fit [--write]] [--target <LUFS>]... [--json] [--check] [--wav <dir> [--seconds <s>]]`.
- */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args.includes('--help')) {

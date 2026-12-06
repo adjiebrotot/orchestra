@@ -17,23 +17,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { breakVerdict } from './break-test.ts';
 import type { VitestFileResult } from './break-test.ts';
 
-/** The result of one run of the script. */
 interface RunResult {
-  /** The exit code. */
   readonly status: number | null;
-  /** The output and the error output. */
   readonly output: string;
 }
 
-/** The script under test. */
 const SCRIPT = join(import.meta.dirname, '..', 'break-test.sh');
 
-/**
- * A fake `pnpm` for `pnpm exec vitest run --reporter=json --outputFile=<file> <tests>`. It writes a
- * report with one test, which fails when `lib.txt` holds the word `BROKEN` or the folder holds
- * the file `fail`. With the file `crash` in the folder, it fails with no report. With the file
- * `slow`, it writes the file `started` beside it and waits 30 s.
- */
 const FAKE_PNPM = `#!/bin/sh
 out=''
 for arg in "$@"; do case "$arg" in --outputFile=*) out="\${arg#--outputFile=}";; esac; done
@@ -44,24 +34,14 @@ printf '{"testResults":[{"name":"%s/lib.test.ts","status":"%s","message":"","ass
 [ "$status" = passed ]
 `;
 
-/** The temporary folder of the test. */
 let root = '';
 
-/** The repository of the test. */
 let repo = '';
 
-/** The folder of the fake `pnpm`. */
 let bin = '';
 
-/** The committed text of `lib.txt`. */
 const LIB = 'export const word = "ok";\n';
 
-/**
- * Gives the environment of the commands: the fake `pnpm` first on the path, and no git
- * configuration of the user.
- *
- * @returns The environment.
- */
 function environment(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(process.env)) {
@@ -80,12 +60,6 @@ function environment(): NodeJS.ProcessEnv {
   return env;
 }
 
-/**
- * Runs the script in the repository of the test.
- *
- * @param args The arguments of the script.
- * @returns The exit code and the output.
- */
 function breakTest(...args: readonly string[]): RunResult {
   const result = spawnSync('bash', [SCRIPT, ...args], {
     cwd: repo,
@@ -95,11 +69,6 @@ function breakTest(...args: readonly string[]): RunResult {
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
 
-/**
- * Reads `lib.txt` of the repository of the test.
- *
- * @returns The text.
- */
 function lib(): string {
   return readFileSync(join(repo, 'lib.txt'), 'utf8');
 }
@@ -234,7 +203,6 @@ describe('tools/measure/break-test.sh', () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
       expect(lib()).toContain('BROKEN');
-      // Ctrl-C sends INT to each process of the group of the terminal.
       process.kill(-(child.pid ?? 0), 'SIGINT');
       expect(await closed).toBe(130);
       expect(lib()).toBe(LIB);

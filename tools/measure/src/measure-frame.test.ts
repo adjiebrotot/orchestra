@@ -248,7 +248,6 @@ describe('cpuUse', () => {
     });
     const before = [core(100, 900), core(0, 1000)];
     const after = [core(400, 1600), core(100, 2900)];
-    // Busy 300 + 100 of 300 + 700 + 100 + 1900.
     expect(cpuUse(before, after)).toBeCloseTo(13.333, 3);
     expect(cpuUse(before, before)).toBe(0);
   });
@@ -339,7 +338,6 @@ describe('the seeks before the traces', () => {
       holdSec: 3,
       leadSec: Infinity,
     };
-    // The settle of 1 s, then the Chrome trace of 10 s, or the start of xctrace and its record.
     const windows: [number, number][] = [
       [CHROME_SEEK_SEC + 1, CHROME_SEEK_SEC + 11],
       [METAL_SEEK_SEC + 1, METAL_SEEK_SEC + 9],
@@ -390,7 +388,6 @@ describe('messageLines', () => {
 
 describe('middleFramesPerSecond', () => {
   it('gives the frame rate of the middle half of the window', () => {
-    // 1 s at 250 fps, 2 s at 200 fps, and 1 s at 250 fps.
     const fast = (start: number) => Array.from({ length: 250 }, (_, i) => start + i * 4);
     const slow = Array.from({ length: 400 }, (_, i) => 1000 + i * 5);
     const marks = [...fast(0), ...slow, ...fast(3000)];

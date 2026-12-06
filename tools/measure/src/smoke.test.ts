@@ -3,33 +3,24 @@ import { describe, expect, it } from 'vitest';
 import { armTurnAfterDownbeat, cameraMove, playFailures, smokeFailures } from './smoke.ts';
 import type { SmokeRun, SmokeSample } from './smoke.ts';
 
-/** The quaternion of a turn about x by an angle, as (x, y, z, w). */
 function turnX(angle: number): number[] {
   return [Math.sin(angle / 2), 0, 0, Math.cos(angle / 2)];
 }
 
-/** The count-in of the Boulanger demo, the default demo (design 5.4). */
 const COUNT_IN = 1.617;
 
-/**
- * Makes the samples of 4 s of play after a count-in, with the upper arm turned by `armAt(t)` at
- * each song time.
- */
 function samples(armAt: (song: number) => number, songRate = 1): SmokeSample[] {
   return Array.from({ length: 40 }, (_, i) => {
     const t = (i + 1) / 10;
     const songTime = (t - COUNT_IN) * songRate;
-    // The opening shot holds the default view in the count-in, then it pushes in.
     const push = songTime > 0 ? 1 - 0.01 * songTime : 1;
     const camera = [20 * push, 10 * push, 30 * push];
     return { elapsedSec: t, songTime, arm: [...turnX(armAt(songTime)), ...turnX(0)], camera };
   });
 }
 
-/** A run that passes all checks: the bow arm moves after the downbeat. */
 const PASS: SmokeRun = {
   songTimeBefore: 0,
-  // The default view, before the click on play.
   cameraBefore: [20, 10, 30],
   samples: samples((song) => (song < 0 ? 0 : 0.2 * Math.sin(4 * song))),
   canvasDrawn: true,

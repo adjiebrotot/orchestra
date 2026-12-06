@@ -11,12 +11,9 @@ import type { PresetFileEntry } from '@pawchestra/audio/preset-index.ts';
 import { testBanks, testIndex } from '@pawchestra/audio/test-banks.ts';
 
 describe('the decoded samples of each demo (design 9.7, "Memory")', () => {
-  /** The presets of each demo file in demos/src/, by file name. */
   let demoPresets: Map<string, readonly ScorePreset[]>;
   let index: PresetFileEntry[];
-  /** The presets of the choir test file. */
   let choirPresets: readonly ScorePreset[];
-  /** The PCM SF2 size of each preset file of any demo or of the choir test file, in bytes. */
   let sizes: Map<string, number>;
 
   beforeAll(async () => {
@@ -24,8 +21,6 @@ describe('the decoded samples of each demo (design 9.7, "Memory")', () => {
     demoPresets = new Map(demos.map((demo) => [demo.file, scoreOf(demo.bytes).presets]));
     choirPresets = scoreOf(choirFile()).presets;
     index = await testIndex();
-    // The same conversion as the decode Worker: one PCM SF2 file for each preset file (6.3).
-    // Each file converts one time.
     const banks = await testBanks([...[...demoPresets.values()].flat(), ...choirPresets]);
     sizes = new Map(banks.map((bank) => [bank.id, bank.data.byteLength]));
     // The decode of every preset file takes about 4 s alone. Under the load of parallel agents it
@@ -46,9 +41,6 @@ describe('the decoded samples of each demo (design 9.7, "Memory")', () => {
   });
 
   it('keeps the banks of all demos and a choir of one session in at most 100 MB of PCM (6.3)', () => {
-    // The synth keeps each bank for the session, and the Worker keeps no copy. After all demos
-    // and a file of the user with a choir, the synth holds one bank for each preset file.
-    // The session holds the demos of the demo list (design 8.2).
     const listed = DEMO_IDS.flatMap((id) => demoPresets.get(`${id}.mid`) ?? []);
     const all = [...listed, ...choirPresets];
     const presets = new Set(all.map((preset) => `${preset.bank}:${preset.program}`));

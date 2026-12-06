@@ -12,7 +12,6 @@
  * - `--size <w>x<h>`: the canvas in CSS pixels, 1600x1000 by default, as `close-views play`.
  *
  * The frame has no open drawer and no sheet of a phone. The y axis of the pixels points down.
- * About 1 s.
  */
 import { Vector3 } from 'three';
 
@@ -23,17 +22,8 @@ import { defaultCamera } from './look-regions.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { optionValue } from '@pawchestra/site/ref-tree.ts';
 
-/** The canvas of the default view with no `--size`, in CSS pixels. */
 const DEFAULT_SIZE = [1600, 1000] as const;
 
-/**
- * Reads a list of three numbers, such as `1,2.5,-3`.
- *
- * @param text The text.
- * @param what The name of the list in the error, such as `a point <x>,<y>,<z>`.
- * @returns The numbers.
- * @throws Error if the text does not hold three finite numbers.
- */
 function triple(text: string, what: string): Vec3 {
   const values = text.split(',').map(Number);
   if (values.length !== 3 || !values.every(Number.isFinite)) {
@@ -43,18 +33,10 @@ function triple(text: string, what: string): Vec3 {
   return [a, b, c];
 }
 
-/**
- * Gives the text of numbers with a fixed count of decimals.
- *
- * @param values The numbers.
- * @param digits The count of decimals.
- * @returns The text, such as `(1.00, 2.50)`.
- */
 function numbers(values: readonly number[], digits: number): string {
   return `(${values.map((v) => v.toFixed(digits)).join(', ')})`;
 }
 
-/** Reads the arguments and prints the pixel of each point and the point under each pixel. */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const sizeText = optionValue(args, '--size');

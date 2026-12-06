@@ -1,56 +1,34 @@
 /**
- * Reads the JSON report of the Vitest run of `tools/measure/break-test.sh`, and prints the tests that
- * fail: `node tools/measure/src/break-test.ts <report.json> [<root>]`. It exits with 0 when a test fails, with
- * 1 when no test fails, and with 2 when no test ran.
+ * Reads the JSON report of the Vitest run of `tools/measure/break-test.sh`, and prints the tests
+ * that fail: `node tools/measure/src/break-test.ts <report.json> [<root>]`. It exits with 0 when a
+ * test fails, with 1 when no test fails, and with 2 when no test ran.
  */
 import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 
-/** The result of one test in the JSON report of Vitest. */
 interface VitestAssertion {
-  /** The titles of the `describe` blocks around the test, from the outside in. */
   readonly ancestorTitles: readonly string[];
-  /** The title of the test. */
   readonly title: string;
-  /** The result, such as `passed`, `failed`, or `skipped`. */
   readonly status: string;
 }
 
-/** The result of one test file in the JSON report of Vitest. */
 export interface VitestFileResult {
-  /** The absolute path of the test file. */
   readonly name: string;
-  /** `failed` when a test of the file fails or the file does not load. */
   readonly status: string;
-  /** The error of a file that does not load, or an empty text. */
   readonly message: string;
-  /** The result of each test of the file. */
   readonly assertionResults: readonly VitestAssertion[];
 }
 
-/** The parts of the JSON report of Vitest (`--reporter=json`) that the tool reads. */
 interface VitestReport {
-  /** The result of each test file. */
   readonly testResults: readonly VitestFileResult[];
 }
 
-/** The lines that the tool prints, and its exit code. */
 interface BreakVerdict {
-  /** One line for each test that fails, or one line that says why no test fails. */
   readonly lines: readonly string[];
-  /** 0 when a test fails, 1 when no test fails, and 2 when no test ran. */
   readonly exitCode: 0 | 1 | 2;
 }
 
-/**
- * Gives the tests that fail in a report: one line for each failed test, as `<file> > <describe>
- * > <test>`, and one line for each test file that does not load, with the first line of its
- * error. A file that does not load counts as a failure, because the break can stop the import.
- *
- * @param report The JSON report of Vitest.
- * @param root The folder of the run, for the relative paths of the files.
- * @returns The lines and the exit code.
- */
+/** A file that does not load counts as a failure, because the break can stop the import. */
 export function breakVerdict(report: VitestReport, root: string): BreakVerdict {
   const files = report.testResults;
   const tests = files.reduce((sum, file) => sum + file.assertionResults.length, 0);

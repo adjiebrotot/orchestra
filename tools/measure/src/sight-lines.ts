@@ -51,60 +51,39 @@ import { CINEMA_ASPECT, defaultView } from '@pawchestra/core/shots/view.ts';
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
-/** The shares of the song at which the probe poses the conductor. */
 const CONDUCTOR_TIMES = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7];
 
-/** The number of target points on each part of the conductor and on each head. */
 const TARGET_POINTS = 40;
 
-/** The canvas of the default view, in CSS pixels, as `close-views play`. */
+/** As `close-views play`. */
 const VIEW_SIZE = [1600, 1000] as const;
 
-/** The shares from which a player counts as blocked (design 4.5, seat geometry). */
 const BLOCKED = { head: 0.1, baton: 0.25, audience: 0.25 } as const;
 
-/** The bones of the head of an animal. */
 const HEAD_BONES: readonly BoneName[] = ['head', 'jaw', 'eyeL', 'eyeR', 'earL', 'earR'];
 
-/** The bones of the right paw of the conductor, which holds the baton. */
 const BATON_BONES: readonly BoneName[] = ['handR', 'fingersR', 'baton'];
 
-/** The bones of the left paw of the conductor. */
 const CUE_BONES: readonly BoneName[] = ['handL', 'fingersL'];
 
-/** The first bone of an instrument in `BONE_NAMES`. */
 const FIRST_INSTRUMENT_BONE = boneIndex('instrument');
 
-/** The kind of a blocker. */
 type BlockerKind = 'body' | 'instrument' | 'piano' | 'harp' | 'stand' | 'conductor';
 
-/** A group of triangles with its box, for the ray test. */
 interface TriangleGroup extends Bounds {
   /** 9 numbers for each triangle, in the stage axes. */
   readonly corners: Float64Array;
 }
 
-/** One item that can hide a target, with the box of all its groups. */
 interface Blocker extends Bounds {
   readonly label: string;
   readonly kind: BlockerKind;
-  /** The index of the player of the item, or -1. */
   readonly player: number;
   readonly groups: readonly TriangleGroup[];
 }
 
-/** The size of a group of triangles. */
 const GROUP_SIZE = 64;
 
-/**
- * Makes a blocker from the triangles of an item in the stage axes.
- *
- * @param label The name of the item.
- * @param kind The kind of the item.
- * @param player The index of the player, or -1.
- * @param corners 9 numbers for each triangle.
- * @returns The blocker, or `null` with no triangles.
- */
 function blockerOf(
   label: string,
   kind: BlockerKind,
@@ -115,7 +94,6 @@ function blockerOf(
   if (count === 0) {
     return null;
   }
-  // Sort the triangles by x, then group them, so that each group is small in space.
   const order = Array.from({ length: count }, (_, t) => t).toSorted(
     (a, b) =>
       (corners[a * 9] ?? 0) +
@@ -138,14 +116,8 @@ function blockerOf(
 }
 
 /**
- * Gives the triangles of a mesh in the stage axes, split by a test of the bone of each triangle.
- *
- * @param mesh The mesh.
- * @param position The place.
- * @param facing The turn.
- * @param keep Tells if a triangle with this bone goes into the list. By default, each triangle
- *   goes into it.
- * @returns 9 numbers for each triangle.
+ * `keep` tells if a triangle with this bone goes into the list. By default, each triangle goes into
+ * it. The result has 9 numbers for each triangle.
  */
 function meshCorners(
   mesh: MeshData,
@@ -167,21 +139,11 @@ function meshCorners(
   return out;
 }
 
-/** The label of a player of a layout. */
 function playerLabel(layout: SceneLayout, i: number): string {
   const c = layout.players[i]?.cast;
   return c ? `${c.species} ${c.instrument} s${c.seatIndex}p${c.player}` : `player ${i}`;
 }
 
-/**
- * Lists the blockers of a layout: each player (its body and its instrument), each music stand,
- * and the conductor in the bind pose when `withConductor` is true.
- *
- * @param layout The layout.
- * @param models The models of the score.
- * @param withConductor True to add the conductor.
- * @returns The blockers.
- */
 function blockersOf(layout: SceneLayout, models: ModelCache, withConductor: boolean): Blocker[] {
   const out: Blocker[] = [];
   const add = (b: Blocker | null): void => {
@@ -230,15 +192,6 @@ function blockersOf(layout: SceneLayout, models: ModelCache, withConductor: bool
   return out;
 }
 
-/**
- * Finds the first blocker of a segment.
- *
- * @param from The start.
- * @param to The end.
- * @param blockers The blockers.
- * @param skip Tells if a blocker does not count.
- * @returns The blocker, or `null` for a clear line.
- */
 function blockerOn(
   from: Vec3,
   to: Vec3,
@@ -264,13 +217,6 @@ function blockerOn(
   return null;
 }
 
-/**
- * Picks about {@link TARGET_POINTS} corners of a model whose bones are in a list.
- *
- * @param model The model.
- * @param bones The bones.
- * @returns The corner indices.
- */
 function pickCorners(model: PlayerModel, bones: readonly BoneName[]): number[] {
   const ids = new Set(bones.map(boneIndex));
   const all: number[] = [];
@@ -283,7 +229,6 @@ function pickCorners(model: PlayerModel, bones: readonly BoneName[]): number[] {
   return all.filter((_, k) => k % step === 0);
 }
 
-/** The head points of a player in the stage axes, in the bind pose. */
 function headPoints(model: PlayerModel, position: Vec3, facing: number): Vec3[] {
   const p = model.mesh.positions;
   return pickCorners(model, HEAD_BONES).map((c) =>
@@ -291,31 +236,21 @@ function headPoints(model: PlayerModel, position: Vec3, facing: number): Vec3[] 
   );
 }
 
-/** The sight of one player to the conductor. */
 interface PlayerSight {
   readonly player: string;
-  /** The share of the head points that hide, over the times. */
   readonly head: number;
-  /** The share of the points of the right paw and the baton that hide, over the times. */
   readonly baton: number;
-  /** The share of the points of the left paw that hide, over the times. */
   readonly cue: number;
-  /** The blockers, with the share of all rays that each one hides. */
   readonly blockers: Readonly<Record<string, number>>;
 }
 
-/** The view of the audience on one player. */
 interface PlayerView {
   readonly player: string;
-  /** The share of the head that hides in the default view. */
   readonly view: number;
-  /** The mean share of the head that hides in the Cinematic wide shots. */
   readonly wide: number;
-  /** The main blocker in the default view. */
   readonly by: string;
 }
 
-/** The probe of one demo. */
 interface DemoSight {
   readonly demo: string;
   readonly players: number;
@@ -324,15 +259,6 @@ interface DemoSight {
   readonly views: readonly PlayerView[];
 }
 
-/**
- * Probes the sight lines of one score.
- *
- * @param demo The name of the demo.
- * @param score The score.
- * @param models The models of the score.
- * @param layout The layout of the score.
- * @returns The probe.
- */
 function probeSight(
   demo: string,
   score: Score,
@@ -461,34 +387,18 @@ function probeSight(
   };
 }
 
-/**
- * Finds if a player counts as blocked from the conductor: an item hides at least
- * {@link BLOCKED}.head of the head or {@link BLOCKED}.baton of the baton paw.
- *
- * @param sight The sight of the player.
- * @returns True if the player is blocked.
- */
 function isBlocked(sight: PlayerSight): boolean {
   return sight.head >= BLOCKED.head || sight.baton >= BLOCKED.baton;
 }
 
-/**
- * Finds if the audience does not see a player: the items hide at least {@link BLOCKED}.audience
- * of its head in the default view or in the Cinematic wide shots.
- *
- * @param view The view of the audience on the player.
- * @returns True if the player is hidden.
- */
 function isHidden(view: PlayerView): boolean {
   return view.view >= BLOCKED.audience || view.wide >= BLOCKED.audience;
 }
 
-/** Gives a share as a percent with no decimals. */
 function percent(share: number): string {
   return `${(share * 100).toFixed(0)}%`;
 }
 
-/** Runs the probe from the command line. */
 export async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const demos = args.flatMap((a, i) => (args[i - 1] === '--demo' ? [a] : []));
@@ -509,7 +419,6 @@ export async function main(): Promise<void> {
     const hidden = result.views
       .filter((v) => showAll || isHidden(v))
       .toSorted((a, b) => b.view + b.wide - a.view - a.wide);
-    // With --all, the lists hold each player, but the counts hold only the faults.
     const blockedCount = result.sights.filter(isBlocked).length;
     const hiddenCount = result.views.filter(isHidden).length;
     console.log(

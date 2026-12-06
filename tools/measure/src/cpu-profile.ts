@@ -5,15 +5,15 @@
  * [--port <p>]`.
  *
  * The tool serves the working tree with the Vite dev server on `--port` (default 4196), plays the
- * demo (default `perf-60`) in Google Chrome with the flags of `pnpm frame` at 1440 × 900 and the device scale 2, seeks to the
- * song time (default 32 s, the section shot of the Chrome trace of `pnpm frame`), and samples the
- * main thread every 100 µs for `--sec` seconds (default 10). It writes the profile to `--out`
- * (default `scratch/cpu-profile.cpuprofile`), and prints the self time and the total time of the
- * top functions for each frame at 60 fps. The total time of a function holds the time of the
- * functions that it calls, and counts each sample one time for each function. `--in` reads a
- * saved profile in place of a record. `--callers` prints the paths of the callers of a function
- * by their time, up to `--depth` callers (default 6): for example `update:18279` finds the calls
- * of `Skeleton.update()` of three.js in each render of a frame.
+ * demo (default `perf-60`) in Google Chrome with the flags of `pnpm frame` at 1440 × 900 and the
+ * device scale 2, seeks to the song time (default 32 s, the section shot of the Chrome trace of
+ * `pnpm frame`), and samples the main thread every 100 µs for `--sec` seconds (default 10). It
+ * writes the profile to `--out` (default `scratch/cpu-profile.cpuprofile`), and prints the self
+ * time and the total time of the top functions for each frame at 60 fps. The total time of a
+ * function holds the time of the functions that it calls, and counts each sample one time for
+ * each function. `--in` reads a saved profile in place of a record. `--callers` prints the paths
+ * of the callers of a function by their time, up to `--depth` callers (default 6): for example
+ * `update:18279` finds the calls of `Skeleton.update()` of three.js in each render of a frame.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -27,76 +27,45 @@ import { startCinematic } from './cinematic-mode.ts';
 import { devServerConfig } from '@pawchestra/site/dev-server.ts';
 import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';
 
-/** The frame rate that the times of each frame assume. */
 const FRAME_RATE = 60;
 
-/** One node of the call tree of a CPU profile of the DevTools protocol. */
 export interface ProfileNode {
   readonly id: number;
-  /** The function of the node. */
   readonly callFrame: {
-    /** The name of the function, or an empty text for an anonymous function. */
     readonly functionName: string;
-    /** The URL of the script. */
     readonly url: string;
-    /** The line of the function, from 0. */
     readonly lineNumber: number;
   };
-  /** The ids of the nodes that the function calls. */
   readonly children?: readonly number[];
 }
 
-/** A CPU profile of the DevTools protocol (`Profiler.stop`). */
 export interface CpuProfile {
   readonly nodes: readonly ProfileNode[];
-  /** The start of the profile, in microseconds. */
   readonly startTime: number;
-  /** The end of the profile, in microseconds. */
   readonly endTime: number;
-  /** The node of each sample. */
   readonly samples?: readonly number[];
-  /** The time from the sample before to each sample, in microseconds. */
   readonly timeDeltas?: readonly number[];
 }
 
-/** The command line of the tool. */
 interface CpuProfileArgs {
   readonly demo: string;
-  /** The venue id, such as `sunny-island`, or `null` for the venue of the app. */
   readonly scene: string | null;
-  /** True to play in Cinematic mode, as `pnpm frame` does. */
   readonly cinematic: boolean;
-  /** The song time of the seek, in seconds. */
   readonly seek: number;
-  /** The length of the record, in seconds. */
   readonly sec: number;
-  /** The count of functions in each table. */
   readonly top: number;
-  /** The file of the profile to write. */
   readonly out: string;
-  /** A saved profile to read in place of a record, or `null`. */
   readonly input: string | null;
-  /** The function of `--callers`, as `name` or `name:line`, or `null`. */
   readonly callers: string | null;
-  /** The count of callers in each path of `--callers`. */
   readonly depth: number;
-  /** The port of the dev server. */
   readonly port: number;
 }
 
-/** The usage line of the tool. */
 const USAGE =
   'Usage: pnpm cpu-profile [--demo <id>] [--scene <id>] [--cinematic] [--seek <s>] [--sec <n>] ' +
   '[--top <n>] [--out <file>] [--in <file>] [--callers <function>[:<line>]] [--depth <n>] ' +
   '[--port <p>]';
 
-/**
- * Reads the command line.
- *
- * @param args The arguments after the script.
- * @returns The arguments.
- * @throws Error for an option with no value or a number that is not positive.
- */
 function cpuProfileArgs(args: readonly string[]): CpuProfileArgs {
   const text = (name: string): string | null => {
     const value = optionValue(args, name);
@@ -128,24 +97,12 @@ function cpuProfileArgs(args: readonly string[]): CpuProfileArgs {
   };
 }
 
-/**
- * Gives the name of a node: the function, the file, and the line from 1.
- *
- * @param node The node.
- * @returns The name, such as `update three.module-D6Z8HiYx.js:18279`.
- */
 function nodeName(node: ProfileNode): string {
   const frame = node.callFrame;
   const file = frame.url.split('/').at(-1)?.split('?')[0] ?? '';
   return `${frame.functionName || '(anonymous)'} ${file}:${frame.lineNumber + 1}`;
 }
 
-/**
- * Gives the parent of each node of a profile.
- *
- * @param profile The profile.
- * @returns The id of the parent by the id of the node. The root has no entry.
- */
 function parents(profile: CpuProfile): Map<number, number> {
   const parent = new Map<number, number>();
   for (const node of profile.nodes) {
@@ -156,31 +113,15 @@ function parents(profile: CpuProfile): Map<number, number> {
   return parent;
 }
 
-/**
- * Gives the count of frames of a profile at {@link FRAME_RATE}.
- *
- * @param profile The profile.
- * @returns The count.
- */
 function profileFrames(profile: CpuProfile): number {
   return ((profile.endTime - profile.startTime) / 1e6) * FRAME_RATE;
 }
 
-/** The time of the functions of a profile, in milliseconds for the whole profile, by name. */
 interface ProfileTimes {
-  /** The time of the samples in the function itself. */
   readonly self: ReadonlyMap<string, number>;
-  /** The time of the samples in the function and in the functions that it calls. */
   readonly total: ReadonlyMap<string, number>;
 }
 
-/**
- * Sums the self time and the total time of each function of a profile. The total time counts a
- * sample one time for a function, also when the function calls itself.
- *
- * @param profile The profile.
- * @returns The times by the name of {@link nodeName}.
- */
 function profileTimes(profile: CpuProfile): ProfileTimes {
   const nodes = new Map(profile.nodes.map((node) => [node.id, node]));
   const parent = parents(profile);
@@ -207,13 +148,6 @@ function profileTimes(profile: CpuProfile): ProfileTimes {
   return { self, total };
 }
 
-/**
- * Tells if a node is the function of `--callers`.
- *
- * @param node The node.
- * @param target The function, as `name` or `name:line` with the line from 1.
- * @returns True if the name and, when given, the line match.
- */
 function isTarget(node: ProfileNode, target: string): boolean {
   const at = target.lastIndexOf(':');
   const line = at > 0 ? Number(target.slice(at + 1)) : Number.NaN;
@@ -222,16 +156,6 @@ function isTarget(node: ProfileNode, target: string): boolean {
   return frame.functionName === name && (!Number.isInteger(line) || frame.lineNumber + 1 === line);
 }
 
-/**
- * Sums the time of a function by the path of its callers: for each sample in the function, the
- * outermost call of the function and up to `depth` callers above it.
- *
- * @param profile The profile.
- * @param target The function, as `name` or `name:line` with the line from 1.
- * @param depth The count of callers in each path.
- * @returns The time of each path in milliseconds for the whole profile, by the path, such as
- *   `setProgram:52328 < renderBufferDirect:51786`.
- */
 function callerTimes(profile: CpuProfile, target: string, depth: number): Map<string, number> {
   const nodes = new Map(profile.nodes.map((node) => [node.id, node]));
   const parent = parents(profile);
@@ -262,15 +186,6 @@ function callerTimes(profile: CpuProfile, target: string, depth: number): Map<st
   return times;
 }
 
-/**
- * Gives the lines of a table of times for each frame, from the largest. A line below 0.0005 ms
- * does not show.
- *
- * @param times The times in milliseconds for the whole profile.
- * @param frames The count of frames of the profile.
- * @param top The count of lines.
- * @returns The lines, such as `1.323  update three.module.js:18279`.
- */
 function topLines(times: ReadonlyMap<string, number>, frames: number, top: number): string[] {
   return [...times]
     .filter(([, ms]) => ms / frames >= 0.0005)
@@ -279,12 +194,6 @@ function topLines(times: ReadonlyMap<string, number>, frames: number, top: numbe
     .map(([name, ms]) => `${(ms / frames).toFixed(3)}  ${name}`);
 }
 
-/**
- * Tells if a value of a JSON file is a CPU profile.
- *
- * @param value The value.
- * @returns True if it has the nodes and the times of a profile.
- */
 function isProfile(value: unknown): value is CpuProfile {
   return (
     value instanceof Object &&
@@ -297,13 +206,6 @@ function isProfile(value: unknown): value is CpuProfile {
   );
 }
 
-/**
- * Plays a demo in Google Chrome with the dev server of the working tree, and records a CPU profile
- * of the main thread.
- *
- * @param args The command line.
- * @returns The profile.
- */
 async function record(args: CpuProfileArgs): Promise<CpuProfile> {
   const server = await createServer(devServerConfig(ROOT, args.port));
   await server.listen();

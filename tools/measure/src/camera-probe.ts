@@ -34,19 +34,14 @@ import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { probeCommit, probeJson, runCompareModes } from './probe-compare.ts';
 import type { ProbeComparison } from './probe-compare.ts';
 
-/** The step of the song time between two samples, in seconds. */
 const CAMERA_STEP = 0.25;
 
-/**
- * The views of the probe: the aspect of the frame of Cinematic mode (design 2.5), with and
- * without motion. Each window shows that frame.
- */
+/** The aspect of the frame of Cinematic mode (design 2.5), with and without motion. */
 const CAMERA_VIEWS: readonly CameraView[] = [
   { aspect: CINEMA_ASPECT, still: false },
   { aspect: CINEMA_ASPECT, still: true },
 ];
 
-/** The transport of a play from the song start, with no limit of the lift time. */
 const PLAYING: Transport = {
   playing: true,
   changedAtWall: 0,
@@ -58,51 +53,27 @@ const PLAYING: Transport = {
   leadSec: Infinity,
 };
 
-/** The probe of the camera of one demo. */
 interface DemoCamera {
-  /** The number of samples of each view. */
   readonly samples: number;
-  /** The hash of the cameras of all samples of all views, as 16 hex digits. */
+  /** As 16 hex digits. */
   readonly hash: string;
-  /** The hash of the cameras of each view, by its aspect and its motion, such as `2.33 still`. */
   readonly views: Readonly<Record<string, string>>;
-  /**
-   * The CRC-32 of the camera of each sample of each view, by the name of the view: the 32-bit
-   * values in little-endian order, as Base64 text.
-   */
+  /** The 32-bit values in little-endian order, as Base64 text. */
   readonly marks: Readonly<Record<string, string>>;
 }
 
-/** The output of the probe. */
 interface CameraProbe {
-  /** The camera of each demo, by the name of the demo file with no `.mid`. */
   readonly demos: Readonly<Record<string, DemoCamera>>;
-  /** The hash of the hashes of all demos, in the order of their names, as 16 hex digits. */
   readonly total: string;
 }
 
-/** The comparison of two probes. */
 /** The close flag of a sample, as one byte after its values. */
 const CLOSE_BYTES = { close: Uint8Array.of(1), open: Uint8Array.of(0) } as const;
 
-/**
- * Gives the name of a view in the probe.
- *
- * @param view The view.
- * @returns The name, such as `2.33 moving` or `2.33 still`.
- */
 function viewName(view: CameraView): string {
   return `${view.aspect.toFixed(2)} ${view.still ? 'still' : 'moving'}`;
 }
 
-/**
- * Probes the camera of one demo: the score, the layout, and the shot plan as the app makes them,
- * then the camera at each sample of each view.
- *
- * @param bytes The bytes of the demo file, after its patch.
- * @returns The probe of the demo.
- * @throws Error if `buildScore()` refuses the file.
- */
 function probeDemoCamera(bytes: Uint8Array): DemoCamera {
   const result = buildScore(bytes, 'auto');
   if (!result.ok) {
@@ -142,12 +113,6 @@ function probeDemoCamera(bytes: Uint8Array): DemoCamera {
   return { samples: count, hash: all.digest('hex').slice(0, 16), views, marks };
 }
 
-/**
- * Reads the CRC-32 of each sample of a view ({@link DemoCamera.marks}).
- *
- * @param text The Base64 text, or `undefined` for a view that the probe does not have.
- * @returns The values, or none.
- */
 function marksOf(text: string | undefined): Uint32Array {
   if (text === undefined) {
     return new Uint32Array(0);
@@ -160,15 +125,6 @@ function marksOf(text: string | undefined): Uint32Array {
   return out;
 }
 
-/**
- * Counts the changed samples of a view of a demo: the samples whose CRC-32 differs, and each
- * sample that only one probe has.
- *
- * @param a The demo in the base.
- * @param b The demo in the new probe.
- * @param view The name of the view.
- * @returns The number of changed samples.
- */
 function changedSamples(a: DemoCamera, b: DemoCamera, view: string): number {
   const x = marksOf(a.marks[view]);
   const y = marksOf(b.marks[view]);
@@ -181,11 +137,6 @@ function changedSamples(a: DemoCamera, b: DemoCamera, view: string): number {
   return changed;
 }
 
-/**
- * Probes the camera of each demo (design 8.2), after the changes of `demos/patches.json`.
- *
- * @returns The probe.
- */
 export async function runProbe(): Promise<CameraProbe> {
   const demos: Record<string, DemoCamera> = {};
   const total = createHash('sha256');
@@ -198,16 +149,6 @@ export async function runProbe(): Promise<CameraProbe> {
   return { demos, total: total.digest('hex').slice(0, 16) };
 }
 
-/**
- * Compares two probes, and gives the count of the equal demos and a line for each demo that
- * differs, with the changed samples of each view that differs. A sample is changed when its
- * CRC-32 differs, or when only one probe has it. The counts also give the changed samples of all
- * demos.
- *
- * @param base The probe of the base.
- * @param next The probe to check.
- * @returns The counts and the differences.
- */
 export function compareProbes(base: CameraProbe, next: CameraProbe): ProbeComparison {
   const lines: string[] = [];
   let equal = 0;
@@ -247,31 +188,19 @@ export function compareProbes(base: CameraProbe, next: CameraProbe): ProbeCompar
 }
 
 /**
- * The format version of the JSON of `--out` (`formatVersion()` of `tools/site/src/ref-tree.ts`). A change
- * of the format takes the next version, so that a compare stops on two formats. Version 2 adds
- * the CRC-32 of each sample ({@link DemoCamera.marks}).
+ * A change of the format takes the next version, so that a compare stops on two formats. Version 2
+ * adds the CRC-32 of each sample ({@link DemoCamera.marks}).
  */
 export const PROBE_FORMAT = 2;
 
-/**
- * Writes a probe as the JSON of `--out`, with the format version {@link PROBE_FORMAT}.
- *
- * @param probe The probe.
- * @returns The text, with a line end at the end.
- */
 export function probeText(probe: CameraProbe): string {
   return probeJson(PROBE_FORMAT, probe);
 }
 
 /**
- * Probes the camera of a commit ({@link probeCommit}), with the script of the working tree in
- * place of its `tools/measure/src/camera-probe.ts`, so that both probes keep the CRC-32 of each sample. The
- * script brings `tools/measure/src/probe-compare.ts` of the working tree, which it imports.
- *
- * @param ref The commit, a branch, or a tag.
- * @returns The probe of the commit.
- * @throws Error if git does not know the ref, if the probe fails on the code of the commit, or if
- *   its JSON has another format version than {@link PROBE_FORMAT}.
+ * The working tree script replaces `tools/measure/src/camera-probe.ts` of the commit, so that both
+ * probes keep the CRC-32 of each sample. It brings `tools/measure/src/probe-compare.ts`, which it
+ * imports.
  */
 export function probeRef(ref: string): Promise<CameraProbe> {
   return probeCommit(ref, {

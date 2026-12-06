@@ -1,11 +1,10 @@
 /**
  * The look lab (design 4.5): it renders the default demo at {@link LOOK_TIME_SEC} at the cameras
  * of {@link LOOK_CAMERAS} with `pnpm close-views play`, and measures the frames against
- * `docs/reference/orchestra-latest.png`. It writes `<dir>/look.md`: the luma percentiles and the
- * saturation of the stage area of each frame, the measures of the regions of {@link LOOK_REGIONS}
- * (camera `orchestra`), and the measures of the regions of the camera `default`, which come from
- * the layout of {@link LOOK_DEMO} (`tools/measure/src/look-regions.ts`). `<dir>/regions-default.png` shows
- * these regions on the frame of the tree.
+ * `docs/reference/orchestra-latest.png`. It writes `<dir>/look.md` and
+ * `<dir>/regions-default.png`, which shows the regions of the camera `default` on the frame of
+ * the tree. Those regions come from the layout of {@link LOOK_DEMO}
+ * (`tools/measure/src/look-regions.ts`).
  *
  * Usage: `pnpm look-lab <dir> [--base <ref>] [--url <url>] [--measure]`
  *
@@ -30,13 +29,6 @@ import type { DefaultRegion } from './look-regions.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { ROOT } from '@pawchestra/site/ref-tree.ts';
 
-/**
- * Reads the RGBA pixels of a PNG image with the canvas of the browser.
- *
- * @param browser The browser.
- * @param png The PNG image.
- * @returns The width and four values for each pixel.
- */
 export async function rgbaPixels(
   browser: Browser,
   png: Buffer,
@@ -71,59 +63,28 @@ export async function rgbaPixels(
   }
 }
 
-/** A box of an image, in pixels: the left, the top, the right, and the bottom edge. */
 export type PixelBox = readonly [left: number, top: number, right: number, bottom: number];
 
-/** The RGBA pixels of an image. */
 export interface Pixels {
-  /** The width, in pixels. */
   readonly width: number;
-  /** Four values for each pixel, row by row. */
   readonly rgba: Uint8Array;
 }
 
-/**
- * A mask of the pixels of a region by their color. A pixel is in the mask when each of its values
- * lies strictly between the two limits of its range.
- */
 export interface PixelMask {
-  /** The range of the hue, in degrees. */
   readonly hue: readonly [number, number];
-  /** The range of the saturation, from 0 to 1. */
   readonly saturation: readonly [number, number];
-  /** The range of the luma, from 0 to 255. */
   readonly luma: readonly [number, number];
 }
 
-/**
- * A region of a frame that the look lab measures. `color` gives the median color of a lit or a
- * shaded surface. `contrast` gives the contrast of the cast shadows on the floor. `tone` gives the
- * luma percentiles, the median hue, and the median saturation of the pixels of a mask.
- */
 interface LookRegion {
-  /**
-   * The name of the region. The box of the app and the box of the reference show the same kind
-   * of surface.
-   */
   readonly name: string;
-  /** The measure of the region. */
   readonly kind: 'color' | 'contrast' | 'tone';
-  /** The box in a frame of the camera `orchestra` of `pnpm close-views` (1440 × 900). */
   readonly app: PixelBox;
-  /**
-   * The box in `docs/reference/orchestra-latest.png` (1762 × 1240), or `null` when no box of the
-   * reference is known.
-   */
   readonly reference: PixelBox | null;
-  /** The mask of a region of the kind `tone`, or `null` for all pixels of the box. */
   readonly mask: PixelMask | null;
 }
 
-/**
- * The matched regions of the look lab. The boxes of the app hold for the default demo at
- * {@link LOOK_TIME_SEC}. A new layout or a new camera moves them, so check them again on a new
- * frame.
- */
+/** A new layout or a new camera moves the boxes of the app, so check them again on a new frame. */
 const LOOK_REGIONS: readonly LookRegion[] = [
   {
     name: 'lit floor, left of the podium',
@@ -147,7 +108,6 @@ const LOOK_REGIONS: readonly LookRegion[] = [
     mask: null,
   },
   {
-    // The belly of the front left rabbit.
     name: 'white fur, front left rabbit',
     kind: 'color',
     app: [362, 552, 392, 588],
@@ -168,8 +128,7 @@ const LOOK_REGIONS: readonly LookRegion[] = [
     reference: [820, 1150, 1180, 1235],
     mask: null,
   },
-  // The three regions of the tone of the stage. No box of the reference is known for the torso
-  // and the chair.
+  // No box of the reference is known for the torso and the chair.
   {
     name: 'rabbit torso, front left',
     kind: 'tone',
@@ -195,32 +154,20 @@ const LOOK_REGIONS: readonly LookRegion[] = [
   },
 ];
 
-/** The cameras of `pnpm close-views` that the look lab renders. The first one has the regions. */
 const LOOK_CAMERAS = ['orchestra', 'default', 'violins'] as const;
 
-/** The demo of the frames: the default demo, as `pnpm close-views play` renders it. */
 const LOOK_DEMO: DemoId = DEFAULT_DEMO;
 
-/** The size of the frames, in pixels: `PLAY_FRAME` of `tools/rig/src/close-views/play-args.ts`. */
 const LOOK_FRAME = { width: 1440, height: 900 } as const;
 
-/** The song time of the frames, in seconds: the time of the play frame of `pnpm snapshot`. */
 const LOOK_TIME_SEC = 33.5;
 
-/** The reference image of the look. */
 const REFERENCE = 'docs/reference/orchestra-latest.png';
 
-/** The luma of an sRGB color, from 0 to 255. */
 function luma(r: number, g: number, b: number): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/**
- * Gives the hue and the saturation of the HSV model of an sRGB color.
- *
- * @param rgb The color, from 0 to 255 for each channel.
- * @returns The hue in degrees, and the saturation from 0 to 1.
- */
 function hueSaturation(rgb: readonly [number, number, number]): [number, number] {
   const [r, g, b] = rgb;
   const top = Math.max(r, g, b);
@@ -239,14 +186,6 @@ function hueSaturation(rgb: readonly [number, number, number]): [number, number]
   return [(hue * 60 + 360) % 360, range / top];
 }
 
-/**
- * Reads the colors of the pixels in a box.
- *
- * @param image The image.
- * @param box The box.
- * @param step The distance between two read pixels, in pixels.
- * @returns The colors.
- */
 function boxColors(image: Pixels, box: PixelBox, step = 1): [number, number, number][] {
   const [left, top, right, bottom] = box;
   const colors: [number, number, number][] = [];
@@ -259,13 +198,6 @@ function boxColors(image: Pixels, box: PixelBox, step = 1): [number, number, num
   return colors;
 }
 
-/**
- * Gives the value at a part of a sorted list.
- *
- * @param sorted The values, from the smallest.
- * @param q The part, from 0 to 1.
- * @returns The value.
- */
 function at<T>(sorted: readonly T[], q: number): T {
   const value = sorted[Math.floor(q * (sorted.length - 1))];
   if (value === undefined) {
@@ -274,22 +206,11 @@ function at<T>(sorted: readonly T[], q: number): T {
   return value;
 }
 
-/** The tone of the stage area of a frame. */
 interface StageTone {
-  /** The luma at 5%, 25%, 50%, 75%, and 95% of the pixels, from 0 to 255. */
   readonly percentiles: readonly number[];
-  /** The median of the saturation of the pixels, from 0 to 1. */
   readonly saturation: number;
 }
 
-/**
- * Measures the tone of the stage area: the band from 45% to 85% of the height and from 20% to
- * 80% of the width.
- *
- * @param image The image.
- * @param height The height of the image, in pixels.
- * @returns The tone.
- */
 function stageTone(image: Pixels, height: number): StageTone {
   const box: PixelBox = [
     Math.round(image.width * 0.2),
@@ -306,35 +227,17 @@ function stageTone(image: Pixels, height: number): StageTone {
   };
 }
 
-/**
- * Measures the median color of a region, by the sum of the channels.
- *
- * @param image The image.
- * @param box The region.
- * @returns The color, from 0 to 255 for each channel.
- */
 function regionColor(image: Pixels, box: PixelBox): [number, number, number] {
   const sorted = boxColors(image, box).toSorted((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]);
   return at(sorted, 0.5);
 }
 
-/** The contrast of the cast shadows in a region of the floor. */
 interface RegionContrast {
-  /** The luma at 5% of the pixels. */
   readonly dark: number;
-  /** The luma at 90% of the pixels. */
   readonly light: number;
-  /** The mean color of the darkest 5% of the pixels: the color of the shadows. */
   readonly shadow: readonly [number, number, number];
 }
 
-/**
- * Measures the contrast of the cast shadows in a region.
- *
- * @param image The image.
- * @param box The region.
- * @returns The contrast.
- */
 function regionContrast(image: Pixels, box: PixelBox): RegionContrast {
   const sorted = boxColors(image, box).toSorted(
     (a, b) => luma(a[0], a[1], a[2]) - luma(b[0], b[1], b[2]),
@@ -349,25 +252,14 @@ function regionContrast(image: Pixels, box: PixelBox): RegionContrast {
   };
 }
 
-/** The tone of the pixels of a mask in a region. */
 interface RegionTone {
-  /** The number of pixels in the mask. A change of the count shows a change of the pixel set. */
+  /** A change of the count shows a change of the pixel set. */
   readonly pixels: number;
-  /** The luma at 10%, 50%, and 90% of the pixels, from 0 to 255. */
   readonly luma: readonly [number, number, number];
-  /** The median of the hue, in degrees. */
   readonly hue: number;
-  /** The median of the saturation, from 0 to 1. */
   readonly saturation: number;
 }
 
-/**
- * Tells if a color is in a mask.
- *
- * @param color The color, from 0 to 255 for each channel.
- * @param mask The mask.
- * @returns True if each value lies strictly inside its range.
- */
 function inMask(color: readonly [number, number, number], mask: PixelMask): boolean {
   const [hue, saturation] = hueSaturation(color);
   const value = luma(...color);
@@ -375,13 +267,6 @@ function inMask(color: readonly [number, number, number], mask: PixelMask): bool
   return inside(hue, mask.hue) && inside(saturation, mask.saturation) && inside(value, mask.luma);
 }
 
-/**
- * Measures the tone of colors: the luma percentiles, the median hue, and the median saturation,
- * with the percentile rule of `at()`.
- *
- * @param colors The colors, from 0 to 255 for each channel.
- * @returns The tone, or `null` with no colors.
- */
 function toneOf(colors: readonly (readonly [number, number, number])[]): RegionTone | null {
   if (colors.length === 0) {
     return null;
@@ -397,43 +282,21 @@ function toneOf(colors: readonly (readonly [number, number, number])[]): RegionT
   };
 }
 
-/**
- * Measures the tone of the pixels of a mask in a box.
- *
- * @param image The image.
- * @param box The box.
- * @param mask The mask, or `null` for all pixels.
- * @returns The tone, or `null` when no pixel is in the mask.
- */
 function regionTone(image: Pixels, box: PixelBox, mask: PixelMask | null): RegionTone | null {
   const colors = boxColors(image, box);
   return toneOf(mask ? colors.filter((c) => inMask(c, mask)) : colors);
 }
 
-/** A frame that the look lab measures. */
 export interface LookFrame {
-  /** The label of the frame in the tables. */
   readonly label: string;
-  /** The pixels. */
   readonly image: Pixels;
-  /** The height, in pixels. */
   readonly height: number;
-  /** The kind of the boxes of the regions, or `null` for a frame with no regions. */
   readonly boxes: 'app' | 'reference' | null;
-  /** The camera of the frame, or `null` for the reference. */
   readonly camera: LookCamera | null;
 }
 
-/** A camera of {@link LOOK_CAMERAS}. */
 type LookCamera = (typeof LOOK_CAMERAS)[number];
 
-/**
- * Gives the box of a region in a frame.
- *
- * @param region The region.
- * @param frame The frame.
- * @returns The box, or `null` for a frame with no box of the region.
- */
 function boxIn(region: LookRegion, frame: LookFrame): PixelBox | null {
   if (frame.boxes === 'app') {
     return region.app;
@@ -441,23 +304,12 @@ function boxIn(region: LookRegion, frame: LookFrame): PixelBox | null {
   return frame.boxes === 'reference' ? region.reference : null;
 }
 
-/** The measures of the regions of {@link LOOK_REGIONS} in one frame, by the name of the region. */
 interface RegionMeasures {
-  /** The median color of each region of the kind `color`. */
   readonly colors: ReadonlyMap<string, readonly [number, number, number]>;
-  /** The contrast of each region of the kind `contrast`. */
   readonly contrasts: ReadonlyMap<string, RegionContrast>;
-  /** The tone of each region of the kind `tone`, or `null` when no pixel is in its mask. */
   readonly tones: ReadonlyMap<string, RegionTone | null>;
 }
 
-/**
- * Measures the regions of {@link LOOK_REGIONS} in one frame. A region with no box in the frame
- * gives no entry.
- *
- * @param frame The frame.
- * @returns The measures.
- */
 function measureRegions(frame: LookFrame): RegionMeasures {
   const colors = new Map<string, [number, number, number]>();
   const contrasts = new Map<string, RegionContrast>();
@@ -478,13 +330,6 @@ function measureRegions(frame: LookFrame): RegionMeasures {
   return { colors, contrasts, tones };
 }
 
-/**
- * Writes the tables of the look lab as Markdown.
- *
- * @param frames The frames.
- * @param regions The regions of the camera `default`, from {@link lookRegions}.
- * @returns The text.
- */
 function lookTables(frames: readonly LookFrame[], regions: readonly DefaultRegion[]): string {
   const f = (value: number, digits = 0): string => value.toFixed(digits);
   const lines = [
@@ -565,15 +410,11 @@ function lookTables(frames: readonly LookFrame[], regions: readonly DefaultRegio
   return `${lines.join('\n')}\n`;
 }
 
-/** The columns of a row of {@link lookSummary}: the name and the text of each measure. */
 export type SummaryRow = readonly (readonly [name: string, text: string])[];
 
 /**
- * Gives the measures of the camera `orchestra` in one row. `pnpm look-variants` prints one row for
- * each variant.
- *
- * @param frame The frame of the camera `orchestra`, or the reference.
- * @returns The columns. A measure with no box or no pixel in the frame gives `-`.
+ * `pnpm look-variants` prints one row for each variant. A measure with no box or no pixel in the
+ * frame gives `-`.
  */
 export function lookSummary(frame: LookFrame): SummaryRow {
   const f = (value: number, digits = 0): string => value.toFixed(digits);
@@ -612,39 +453,19 @@ export function lookSummary(frame: LookFrame): SummaryRow {
   ];
 }
 
-/**
- * Calculates the regions of the camera `default` from the layout of {@link LOOK_DEMO} in the
- * working tree (`tools/measure/src/look-regions.ts`). A frame of `--base` takes the same regions, so a change
- * of the layout moves its regions.
- *
- * @returns The regions.
- */
+/** A frame of `--base` takes the same regions, so a change of the layout moves its regions. */
 export async function lookRegions(): Promise<DefaultRegion[]> {
   const { layout, models } = demoLayout((await patchedDemo(`${LOOK_DEMO}.mid`)).bytes);
   return defaultRegions(layout, models, LOOK_FRAME.width, LOOK_FRAME.height);
 }
 
-/** The measure of a region of the camera `default` in one frame. */
 interface DefaultMeasure {
-  /** The region. */
   readonly region: DefaultRegion;
-  /** The tone of the pixels of the region, or `null` with no pixel. */
   readonly tone: RegionTone | null;
-  /**
-   * The count of the pixels in the mask of the region in this frame. With the pixel set of
-   * another frame, it differs from the count of the tone.
-   */
+  /** With the pixel set of another frame, it differs from the count of the tone. */
   readonly own: number;
 }
 
-/**
- * Gives the pixels of a region in a frame: the pixels of the layout in a frame of the app, or the
- * pixels of the boxes of the reference.
- *
- * @param frame The frame.
- * @param region The region.
- * @returns The pixels, as `y × width + x`, or `null` when the frame has no such region.
- */
 function regionPixels(frame: LookFrame, region: DefaultRegion): Uint32Array | null {
   if (frame.camera === 'default') {
     return region.pixels;
@@ -663,13 +484,6 @@ function regionPixels(frame: LookFrame, region: DefaultRegion): Uint32Array | nu
   return Uint32Array.from(pixels);
 }
 
-/**
- * Reads the colors of pixels.
- *
- * @param image The image.
- * @param pixels The pixels, as `y × width + x`.
- * @returns The colors.
- */
 function pixelColors(image: Pixels, pixels: Uint32Array): [number, number, number][] {
   return Array.from(pixels, (i) => [
     image.rgba[i * 4] ?? 0,
@@ -678,13 +492,6 @@ function pixelColors(image: Pixels, pixels: Uint32Array): [number, number, numbe
   ]);
 }
 
-/**
- * Gives the pixels of a region that are in its mask in a frame.
- *
- * @param frame The frame.
- * @param region The region.
- * @returns The pixels, or `null` when the frame has no such region.
- */
 function maskedPixels(frame: LookFrame, region: DefaultRegion): Uint32Array | null {
   const pixels = regionPixels(frame, region);
   const mask = region.mask;
@@ -700,15 +507,9 @@ function maskedPixels(frame: LookFrame, region: DefaultRegion): Uint32Array | nu
 }
 
 /**
- * Measures the regions of the camera `default` in a frame. A region with a mask measures the
- * pixels of the mask in `pixelsOf`, so that two frames under two lights compare on one pixel set
- * (`docs/agents/look-work.md`, "Traps"). The reference takes its own boxes and its own mask.
- *
- * @param frame The frame of the camera `default`, or the reference.
- * @param regions The regions of {@link lookRegions}.
- * @param pixelsOf The frame of the camera `default` that gives the pixels of the masks, or `null`
- *   for the frame itself.
- * @returns The measure of each region that the frame has.
+ * A region with a mask measures the pixels of the mask in `pixelsOf`, so that two frames under
+ * two lights compare on one pixel set (`docs/agents/look-work.md`, "Traps"). The reference takes
+ * its own boxes and its own mask.
  */
 function measureDefault(
   frame: LookFrame,
@@ -726,14 +527,6 @@ function measureDefault(
   });
 }
 
-/**
- * Writes the table of the regions of the camera `default` as Markdown: the reference, each frame
- * with its own pixel sets, and the frame of the tree with the pixel sets of the base.
- *
- * @param frames The frames.
- * @param regions The regions of {@link lookRegions}.
- * @returns The lines.
- */
 function defaultTable(frames: readonly LookFrame[], regions: readonly DefaultRegion[]): string[] {
   const f = (value: number, digits = 0): string => value.toFixed(digits);
   const base = frames.find((frame) => frame.label === 'base, default') ?? null;
@@ -780,16 +573,6 @@ function defaultTable(frames: readonly LookFrame[], regions: readonly DefaultReg
   return lines;
 }
 
-/**
- * Gives the measures of the camera `default` in one row for `pnpm look-variants`: the luma p50
- * and p90 of the front rows and of the back rows, the luma p50 of the back floor, and the white
- * fur of the front rows and of the back rows with the count of the own mask.
- *
- * @param frame The frame of the camera `default`, or the reference.
- * @param regions The regions of {@link lookRegions}.
- * @param pixelsOf The frame that gives the pixels of the masks, or `null` for the frame itself.
- * @returns The columns. A region that the frame does not have gives `-`.
- */
 export function defaultSummary(
   frame: LookFrame,
   regions: readonly DefaultRegion[],
@@ -820,22 +603,12 @@ export function defaultSummary(
   ];
 }
 
-/** The colors of the regions in the image of {@link writeRegionsImage}, by the region index. */
 const REGION_TINTS: readonly (readonly [number, number, number])[] = [
   [60, 120, 255],
   [60, 220, 90],
   [255, 220, 40],
 ];
 
-/**
- * Writes a frame of the camera `default` with its regions tinted: the front rows blue, the back
- * rows green, and the back floor yellow. Thus a moved layout or camera shows at once.
- *
- * @param browser The browser that encodes the image.
- * @param frame The frame.
- * @param regions The regions of {@link lookRegions}.
- * @param file The path of the PNG image.
- */
 async function writeRegionsImage(
   browser: Browser,
   frame: LookFrame,
@@ -874,16 +647,6 @@ async function writeRegionsImage(
   }
 }
 
-/**
- * Reads a PNG image as a frame.
- *
- * @param browser The browser that decodes the image.
- * @param path The path of the image.
- * @param label The label of the frame in the tables.
- * @param boxes The kind of the boxes of the regions, or `null`.
- * @param camera The camera of the frame, or `null` for the reference.
- * @returns The frame.
- */
 async function readFrame(
   browser: Browser,
   path: string,
@@ -895,15 +658,6 @@ async function readFrame(
   return { label, image, height: image.rgba.length / 4 / image.width, boxes, camera };
 }
 
-/**
- * Reads the reference and the frames of a look lab folder: the frames of the commit of `--base`
- * (`play-base-<camera>.png`) first, then the frames of the tree (`play-<camera>.png`). A missing
- * frame gives no entry.
- *
- * @param browser The browser that decodes the images.
- * @param dir The folder.
- * @returns The frames, the reference first.
- */
 export async function readLookFrames(browser: Browser, dir: string): Promise<LookFrame[]> {
   const frames = [await readFrame(browser, join(ROOT, REFERENCE), 'reference', 'reference', null)];
   for (const [prefix, tree] of [
@@ -923,10 +677,6 @@ export async function readLookFrames(browser: Browser, dir: string): Promise<Loo
 
 const USAGE = 'Usage: pnpm look-lab <dir> [--base <ref>] [--url <url>] [--measure]';
 
-/**
- * Renders the frames of the look lab with `pnpm close-views play`, unless `--measure` is given,
- * then measures each frame and the reference, and writes `<dir>/look.md`.
- */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const [dir, ...rest] = args;
@@ -938,8 +688,7 @@ async function main(): Promise<void> {
   if (!measureOnly) {
     const cameras = LOOK_CAMERAS.flatMap((camera) => ['--camera', camera]);
     const play = ['play', dir, '--time', String(LOOK_TIME_SEC), ...cameras, ...passed];
-    // With --url, close-views renders the running site, so the build of `pnpm close-views` is
-    // no use. The build also writes `dist/` while another run can read it.
+    // With --url, close-views renders the running site. The build also writes `dist/` while another run can read it.
     const [command, line] = passed.includes('--url')
       ? [process.execPath, [join(ROOT, 'tools/rig/src/close-views.ts'), ...play]]
       : ['pnpm', ['close-views', ...play]];

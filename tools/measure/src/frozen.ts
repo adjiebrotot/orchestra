@@ -5,9 +5,9 @@
  * give the same pixels. The shots `town` and `island` show the other venues. A cut of the frame
  * time that must keep the look runs `pnpm frozen --base main` (`docs/agents/commands.md`).
  * `--tree` renders another folder in place of the working tree. `--canvas-only` hides the parts
- * of the page over the canvas before each shot, so that a shot holds only the pixels of the
- * canvas. A refactor check against the base of a round with a planned change of the UI then shows
- * only the changes of the scene. `--port` sets the port of the dev server (default 4192).
+ * of the page over the canvas before each shot, so that a refactor check against the base of a
+ * round with a planned change of the UI shows only the changes of the scene. `--port` sets the
+ * port of the dev server (default 4192).
  *
  * The tool serves the working tree with the Vite dev server, opens each shot in Google Chrome at
  * 1440 × 900 and the device scale 2, and writes `<out>/tree/<shot>.png`. With `--base`, it
@@ -39,10 +39,7 @@ import {
   withRefTree,
 } from '@pawchestra/site/ref-tree.ts';
 
-/**
- * The frozen shots: the demo, the song time of the pause, and Free mode at the default view. The
- * section shot is the shot of the Chrome trace of `pnpm frame`, with the depth of field.
- */
+/** The section shot is the shot of the Chrome trace of `pnpm frame`, with the depth of field. */
 const FROZEN_SHOTS = {
   play: { demo: 'boulanger-matin', seek: 30, free: true },
   conductor: { demo: 'boulanger-matin', seek: 73, free: false },
@@ -52,10 +49,8 @@ const FROZEN_SHOTS = {
   island: { demo: 'boulanger-matin', seek: 30, free: true, scene: 'sunny-island' },
 } as const;
 
-/** The name of a frozen shot. */
 type FrozenShot = keyof typeof FROZEN_SHOTS;
 
-/** The names of the frozen shots in their order. */
 export const SHOT_NAMES: readonly FrozenShot[] = [
   'play',
   'conductor',
@@ -66,22 +61,20 @@ export const SHOT_NAMES: readonly FrozenShot[] = [
 ];
 
 /**
- * The scripts that write the files of the dev server that git does not hold: the presets of the
- * SoundFont, the demos, and `perf-60.mid`. `pnpm frame` runs them too.
+ * The scripts that write the files of the dev server that git does not hold. `pnpm frame` runs them
+ * too.
  */
 const ASSET_SCRIPTS = ['split-soundfont.ts', 'patch-demos.ts', 'write-perf-60.ts'] as const;
 
-/** The default port of the dev server (`--port`). 4182 is the port of the end-to-end tests. */
+/** 4182 is the port of the end-to-end tests. */
 const PORT = 4192;
 
-/** The difference of the channels above which a pixel counts in {@link PixelDiff.above}. */
 const VISIBLE = 16;
 
 /**
- * The script that holds the time of the page after `window.freezeTime()`: `performance.now()` and
- * the time stamp of each animation frame stay at 1,000,000 ms. The effects that read the wall
- * time, such as the film grain, the motes, and the idle motion, then draw the same frame in each
- * run.
+ * After `window.freezeTime()`, `performance.now()` and the time stamp of each animation frame stay
+ * at 1,000,000 ms. The effects that read the wall time, such as the film grain, the motes, and the
+ * idle motion, then draw the same frame in each run.
  */
 const FREEZE = `(() => {
   const realNow = performance.now.bind(performance);
@@ -93,49 +86,27 @@ const FREEZE = `(() => {
 })();`;
 
 /**
- * The style of `--canvas-only`: it hides each part of the page over the canvas, such as the
- * title, the bar, and the drawer. The opacity hides each part with all its children, and it keeps
- * the layout. Thus the app keeps the frame of the camera that the first screen and the drawer
- * give. The letterbox is a part of the canvas, so it stays.
+ * The opacity hides each part with all its children, and it keeps the layout. Thus the app keeps
+ * the frame of the camera that the first screen and the drawer give. The letterbox is a part of the
+ * canvas, so it stays.
  */
 const CANVAS_ONLY = 'body > :not(#stage) { opacity: 0 !important; transition: none !important; }';
 
-/** The command line of the tool. */
 interface FrozenArgs {
-  /** The commit, the branch, or the tag to compare with the working tree, or `null`. */
   readonly base: string | null;
-  /** The shots to render. */
   readonly shots: readonly FrozenShot[];
-  /** The output folder. */
   readonly out: string;
-  /**
-   * The root of another tree to render in place of the working tree, with its `node_modules`, or
-   * `null`. `pnpm frame-compare` renders its temporary trees with it.
-   */
+  /** `pnpm frame-compare` renders its temporary trees with it. */
   readonly tree: string | null;
-  /** True with `--canvas-only`: each shot hides the parts of the page over the canvas. */
   readonly canvasOnly: boolean;
-  /** The port of the dev server. */
   readonly port: number;
 }
 
-/**
- * Tells if a name is the name of a frozen shot.
- *
- * @param name The name.
- * @returns True for a shot of {@link FROZEN_SHOTS}.
- */
 function isShot(name: string): name is FrozenShot {
   return SHOT_NAMES.some((shot) => shot === name);
 }
 
-/**
- * Reads the command line.
- *
- * @param args The arguments after the script.
- * @returns The arguments. The default output folder is `scratch/frozen/` of the repository.
- * @throws Error for an option with no value, or for a shot that does not exist.
- */
+/** The default output folder is `scratch/frozen/` of the repository. */
 function frozenArgs(args: readonly string[]): FrozenArgs {
   const base = optionValue(args, '--base');
   const shots = optionValue(args, '--shots');
@@ -169,30 +140,16 @@ function frozenArgs(args: readonly string[]): FrozenArgs {
   };
 }
 
-/** The options of {@link renderShots}. */
 interface RenderOptions {
-  /** True to hide the parts of the page over the canvas before each shot. */
   readonly canvasOnly: boolean;
-  /** The port of the dev server. */
   readonly port: number;
   /**
-   * The cache folder of Vite, or `undefined` for the cache of the tree. A temporary tree gets its
-   * own, so that it does not write the cache of the repository through its link to
-   * `node_modules`.
+   * A temporary tree gets its own, so that it does not write the cache of the repository through
+   * its link to `node_modules`.
    */
   readonly cacheDir?: string;
 }
 
-/**
- * Renders the frozen shots of a tree with the Vite dev server of the tree, and writes one PNG
- * file for each shot.
- *
- * @param browser The browser.
- * @param root The root of the tree, with a `node_modules` folder.
- * @param out The folder of the PNG files.
- * @param shots The shots.
- * @param options The canvas-only flag and the cache folder of Vite.
- */
 async function renderShots(
   browser: Browser,
   root: string,
@@ -230,7 +187,6 @@ async function renderShots(
         await page.waitForTimeout(1500);
         await page.click('.close-drawer', { timeout: 2000 }).catch(() => undefined);
         if (shot.free) {
-          // "Reset view" shows only after a change of the view (design 2.5).
           await page
             .locator('.reset-view:not([hidden])')
             .click({ timeout: 1000 })
@@ -243,7 +199,6 @@ async function renderShots(
             document.activeElement.blur();
           }
         });
-        // Space pauses, then the seek moves the song time with no play.
         await page.keyboard.press(' ');
         await page.waitForTimeout(500);
         await page.$eval(
@@ -277,29 +232,17 @@ async function renderShots(
   }
 }
 
-/** The difference of two frames of one size. */
 interface PixelDiff {
-  /** The mean absolute difference of the channels, from 0 to 255. */
   readonly mean: number;
-  /** The largest difference of a channel. */
   readonly largest: number;
-  /** The count of pixels with a difference in a channel. */
   readonly changed: number;
-  /** The part of the pixels with a difference above {@link VISIBLE} in a channel, from 0 to 1. */
   readonly above: number;
 }
 
 /**
- * Decodes two PNG files in a page of the browser, and compares their pixels there, channel by
- * channel, with no alpha. The page decodes each image into a canvas with no color change of its
- * own, so two files with the same pixels give no difference. The pixels stay in the page: two
- * frames of 2880 × 1800 hold 41 MB.
- *
- * @param browser The browser.
- * @param a The first PNG file.
- * @param b The second PNG file.
- * @returns The difference of the pixels.
- * @throws Error if the images have different sizes.
+ * The page decodes each image into a canvas with no color change of its own, so two files with the
+ * same pixels give no difference. The pixels stay in the page: two frames of 2880 × 1800 hold 41
+ * MB.
  */
 export async function comparePngs(browser: Browser, a: Buffer, b: Buffer): Promise<PixelDiff> {
   const page = await browser.newPage();
@@ -351,13 +294,6 @@ export async function comparePngs(browser: Browser, a: Buffer, b: Buffer): Promi
   }
 }
 
-/**
- * Gives the line of the difference of one shot.
- *
- * @param shot The shot.
- * @param diff The difference.
- * @returns The line, such as `play: same pixels`.
- */
 export function diffLine(shot: FrozenShot, diff: PixelDiff): string {
   if (diff.changed === 0) {
     return `${shot}: same pixels`;
@@ -369,12 +305,6 @@ export function diffLine(shot: FrozenShot, diff: PixelDiff): string {
   );
 }
 
-/**
- * Writes the files of the dev server that git does not hold into a tree: the scripts of
- * {@link ASSET_SCRIPTS} that the tree has.
- *
- * @param dir The root of the tree.
- */
 async function writeAssets(dir: string): Promise<void> {
   for (const name of ASSET_SCRIPTS) {
     const script = toolPath(dir, name);

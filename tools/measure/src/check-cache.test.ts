@@ -10,7 +10,6 @@ import {
 } from './check-cache.ts';
 import type { CheckKeyParts } from './check-cache.ts';
 
-/** The parts of a key that each test changes one at a time. */
 const PARTS: CheckKeyParts = {
   kind: 'commit',
   tree: 'a'.repeat(40),
@@ -23,13 +22,6 @@ const PARTS: CheckKeyParts = {
   modulesHash: 'd'.repeat(64),
 };
 
-/**
- * Gives the names of the checks of a commit.
- *
- * @param paths The changed paths.
- * @param docsTests The test files that read a docs path.
- * @returns The names, in their order.
- */
 function checkNames(paths: readonly string[], docsTests: readonly string[]): string[] {
   return commitChecks(paths, docsTests).map((check) => check.name);
 }
