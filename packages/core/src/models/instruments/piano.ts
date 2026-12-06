@@ -922,9 +922,9 @@ export function buildPiano(): InstrumentModel {
   const damper = new PieceBuilder(PIANO_SCALE);
   addPedal(damper, 'damper');
 
-  // At 0.55 H + 0.05 m, the keys go 15 cm into the belly of the polar bear. At 1.37 H, the elbows
-  // stretch to 117°. At `PIANO_FRONT_H`, the elbows bend 97° to 103° and the forearms stay under
-  // the 9 cm belly limit.
+  // At 0.55 H + 0.05 m, the keys go into the belly of the polar bear. At 1.37 H, the elbows
+  // stretch past 110°. At `PIANO_FRONT_H`, the elbows stay in the 90° to 110° of
+  // `docs/reference/piano-technique.md` 1 and the forearms stay under the belly limit.
   const instrument = piece.build(
     'instrument',
     hold('floor', [0, 0, -PIANO_FRONT_H], undefined, [0, 0, -0.05]),
