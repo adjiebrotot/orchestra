@@ -1,11 +1,6 @@
+import { CONTROL_CHANGE, EXPRESSION, RESET_ALL, VOLUME } from '../midi/types.ts';
 import type { Score, SynthEvent } from '../score/types.ts';
 import { clamp01 } from '../math.ts';
-
-/** The controllers that set the loudness of a gesture (design 5.3). */
-const VOLUME = 7;
-const EXPRESSION = 11;
-/** "Reset all controllers" sets the expression back to 127. The volume stays. */
-const RESET_ALL = 121;
 
 /** The values of a channel before its first control change, as in General MIDI. */
 const DEFAULT_VOLUME = 100;
@@ -64,7 +59,7 @@ export function noteLoudness(score: Score): Float32Array {
   const volume = new Map<number, ControllerTrack>();
   const expression = new Map<number, ControllerTrack>();
   for (const event of score.synthEvents) {
-    if (event.kind !== 0xb0) {
+    if (event.kind !== CONTROL_CHANGE) {
       continue;
     }
     if (event.data1 === VOLUME) {

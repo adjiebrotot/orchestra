@@ -33,7 +33,7 @@ interface PlacedRows {
 }
 
 /** Facing the audience (+z). */
-const AUDIENCE_FACING = Math.PI;
+export const AUDIENCE_FACING = Math.PI;
 
 /**
  * The partner of a pianist in a recital: the offset from the middle of the case toward the tail

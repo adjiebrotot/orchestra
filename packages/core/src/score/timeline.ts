@@ -1,4 +1,5 @@
 import { parseMidi } from '../midi/parse.ts';
+import { CONTROL_CHANGE, NOTE_OFF, NOTE_ON, PROGRAM_CHANGE } from '../midi/types.ts';
 import type { ChannelKind, MidiChannelEvent, MidiFile } from '../midi/types.ts';
 import { runAll } from './steps.ts';
 import type { Steps } from './steps.ts';
@@ -103,10 +104,10 @@ export function* buildTimelineSteps(bytes: Uint8Array): Steps<TimelineResult> {
     const synthChannel = port * 16 + (event?.channel ?? 0);
     if (!event) {
       pairing.endTrack(item.track, timeSec, tick);
-    } else if (event.kind === 0x80 || (event.kind === 0x90 && event.data2 === 0)) {
-      const velocity = event.kind === 0x80 ? event.data2 : 0;
+    } else if (event.kind === NOTE_OFF || (event.kind === NOTE_ON && event.data2 === 0)) {
+      const velocity = event.kind === NOTE_OFF ? event.data2 : 0;
       pairing.noteOff(synthChannel, event.data1, velocity, timeSec, tick);
-    } else if (event.kind === 0x90) {
+    } else if (event.kind === NOTE_ON) {
       pairing.noteOn(
         item.track,
         port,
@@ -187,9 +188,9 @@ class ChannelPrograms {
   readonly #bankSelect = new Map<number, number>();
 
   apply(synthChannel: number, event: MidiChannelEvent): void {
-    if (event.kind === 0xb0 && event.data1 === 0) {
+    if (event.kind === CONTROL_CHANGE && event.data1 === 0) {
       this.#bankSelect.set(synthChannel, event.data2);
-    } else if (event.kind === 0xc0) {
+    } else if (event.kind === PROGRAM_CHANGE) {
       const bank = this.#bankSelect.get(synthChannel) ?? 0;
       this.#presets.set(synthChannel, { program: event.data1, bank });
     }
@@ -271,7 +272,14 @@ class NotePairing {
     }
     open.endSec = timeSec;
     open.endTick = tick;
-    this.events.push({ timeSec, synthChannel, kind: 0x80, data1: pitch, data2: velocity, note });
+    this.events.push({
+      timeSec,
+      synthChannel,
+      kind: NOTE_OFF,
+      data1: pitch,
+      data2: velocity,
+      note,
+    });
   }
 
   /** Closes open notes of `track` via FIFO note offs, matching the synth (design 3.3). */

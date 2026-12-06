@@ -1,11 +1,6 @@
 import { scoreLines } from './bars.ts';
-import { abcAccidental, keyInfo, signature } from './key.ts';
+import { LETTERS, NATURAL, abcAccidental, keyInfo, signature } from './key.ts';
 import type { BarText, Clef, ScoreElement, ScoreLayout, ScoreSystem } from './types.ts';
-
-const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
-
-/** The pitch class of each natural note of {@link LETTERS}. */
-const NATURAL = [0, 2, 4, 5, 7, 9, 11] as const;
 
 /** The shorthand decorations of ABC that can stand before a note (design 11.2). */
 const DECORATION_CHARS: ReadonlySet<string> = new Set([

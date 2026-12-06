@@ -1,6 +1,7 @@
 import { SoundBankLoader, SpessaLog, SpessaSynthProcessor } from 'spessasynth_core';
 import type { BasicPreset, ChorusProcessor, ChorusProcessorSnapshot } from 'spessasynth_core';
 
+import { CONTROL_CHANGE, NOTE_OFF, NOTE_ON, SUSTAIN } from '@pawchestra/core/midi/types.ts';
 import {
   INITIAL_TRANSPORT,
   applyCommand,
@@ -22,14 +23,6 @@ import type { ClockAnchor } from './clock.ts';
 import { synthChannelCount } from './synth-events.ts';
 import type { SynthEventTable } from './synth-events.ts';
 import { VELOCITY_ATTENUATION_CB, narrowVelocityCurve } from './velocity-curve.ts';
-
-const NOTE_OFF = 0x80;
-
-const NOTE_ON = 0x90;
-
-const CONTROL_CHANGE = 0xb0;
-
-const SUSTAIN_PEDAL = 64;
 
 /** 80 ms at 48 kHz, so that the envelopes reach their later stages. */
 const WARM_UP_HOLD_BLOCKS = 30;
@@ -417,12 +410,12 @@ export class SynthEngine {
    * and a pedal up releases each held voice of the channel.
    */
   #releasePedal(channel: number): void {
-    const pedal = (this.synth.midiChannels[channel]?.midiControllers[SUSTAIN_PEDAL] ?? 0) >> 7;
+    const pedal = (this.synth.midiChannels[channel]?.midiControllers[SUSTAIN] ?? 0) >> 7;
     if (pedal < 64) {
       return;
     }
-    this.#sendControl(channel, SUSTAIN_PEDAL, 0);
-    this.#sendControl(channel, SUSTAIN_PEDAL, pedal);
+    this.#sendControl(channel, SUSTAIN, 0);
+    this.#sendControl(channel, SUSTAIN, pedal);
   }
 
   #sendControl(channel: number, controller: number, value: number): void {

@@ -7,7 +7,7 @@ import type { Finish, Rgb } from '../mesh.ts';
 import { box, lathe, plate } from '../primitives.ts';
 import type { OutlinePoint, ProfilePoint } from '../primitives.ts';
 import { PieceBuilder, hold, pieceSize, pointing } from './piece.ts';
-import { rounded, tubeAlong, turned } from './tubing.ts';
+import { ROD_SEGMENTS, TUBE_SEGMENTS, rounded, tubeAlong, turned } from './tubing.ts';
 import { bassoonSpace, clarinetSpace, fluteSpace, oboeSpace } from './wind-space.ts';
 import type { GripTube, InstrumentModel } from './types.ts';
 
@@ -33,11 +33,7 @@ const BASSOON_REED: Vec3 = [0.117, 0.73, 0.035];
 /** Kept at z = 0.155 m for `bassoonSpace()` so layout seats do not move. */
 const BASSOON_SPACE_REED: Vec3 = [0.16, 0.7, 0.155];
 
-const TUBE_SEGMENTS = 6;
-
 const KEY_SEGMENTS = 5;
-
-const ROD_SEGMENTS = 4;
 
 function tube(
   piece: PieceBuilder,

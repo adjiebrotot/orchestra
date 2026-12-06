@@ -7,9 +7,11 @@ const MAJOR_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb',
 
 const MINOR_NAMES = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];
 
-const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
+/** The seven diatonic note letters from C to B. */
+export const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 
-const NATURAL = [0, 2, 4, 5, 7, 9, 11] as const;
+/** The pitch class of each natural note of {@link LETTERS}. */
+export const NATURAL = [0, 2, 4, 5, 7, 9, 11] as const;
 
 /** Indexes into {@link LETTERS} in sharp order. */
 const SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6];

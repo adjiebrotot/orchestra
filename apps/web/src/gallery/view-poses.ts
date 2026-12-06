@@ -9,6 +9,7 @@ import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import { X_AXIS, Z_AXIS } from '@pawchestra/core/pose/axes.ts';
 import { setBoneRotation } from '@pawchestra/core/pose/frames.ts';
 import { solveTwoBone } from '@pawchestra/core/pose/ik.ts';
 import { preparePoses } from '@pawchestra/core/pose/plan.ts';
@@ -41,10 +42,6 @@ export const PLAYING: Transport = {
 
 /** The share of a note at which the views page takes the pose of a player. */
 const NOTE_SHARE = 0.4;
-
-const X_AXIS = new Vector3(1, 0, 0);
-
-const Z_AXIS = new Vector3(0, 0, 1);
 
 function bindPosition(model: PlayerModel, name: BoneName): Vector3 {
   return new Vector3(...(model.skeleton.positions[boneIndex(name)] ?? [0, 0, 0]));

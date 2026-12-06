@@ -1,5 +1,6 @@
 import { HARP_PEDALS, harpString } from '../models/instruments/harp.ts';
 import type { HarpPedal } from '../models/instruments/harp.ts';
+import { BLACK_KEYS } from '../models/instruments/piano.ts';
 import type { PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { smoothstep } from '../math.ts';
@@ -36,9 +37,6 @@ const PEDAL_FEET: Readonly<Record<HarpPedal, 'L' | 'R'>> = {
 };
 
 const STRING_NAMES: readonly HarpPedal[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-
-/** The black keys in an octave from C: the app plays each as the sharp of the natural below. */
-const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
 
 interface PedalNeed {
   /** The index of the pedal in `HARP_PEDALS.order`. */

@@ -7,6 +7,12 @@ import { lathe, sweep } from '../primitives.ts';
 import type { ProfilePoint } from '../primitives.ts';
 import type { PieceBuilder } from './piece.ts';
 
+/** Segment count around a wind tube: a face angle of 60° shades as round. */
+export const TUBE_SEGMENTS = 6;
+
+/** Segment count around a thin brace or key rod. */
+export const ROD_SEGMENTS = 4;
+
 /** Parallel-transported rings along `points` (at least 2, no equal neighbors) for `sweep()`. */
 function tubeRings(points: readonly Vec3[], radius: readonly number[], segments: number): Vec3[][] {
   const at = points.map((p) => new Vector3(...p));

@@ -9,7 +9,8 @@ export const SCORE_LIMITS = { chars: 400_000, bars: 2000, voices: 64 } as const;
 
 const CLEFS: readonly Clef[] = ['treble', 'alto', 'tenor', 'bass', 'perc'];
 
-const METER_UNITS: ReadonlySet<number> = new Set([2, 4, 8, 16]);
+/** Allowed meter denominators (design 11.2). */
+export const METER_UNITS: ReadonlySet<number> = new Set([2, 4, 8, 16]);
 
 const UNIT_LENGTHS: ReadonlySet<number> = new Set([4, 8, 16]);
 

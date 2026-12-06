@@ -1,6 +1,5 @@
+import { CONTROL_CHANGE } from '../midi/types.ts';
 import type { Score, SynthEvent } from './types.ts';
-
-const CONTROL_CHANGE = 0xb0;
 
 export const PAN_CONTROLLER = 10;
 

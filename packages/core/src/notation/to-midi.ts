@@ -9,15 +9,13 @@ import {
   writeSmf,
 } from '../midi/smf.ts';
 import type { SmfEvent } from '../midi/smf.ts';
+import { RHYTHM_CHANNEL } from '../score/drum-map.ts';
 import type { ScoreMidi, ScoreTune, VoiceInfo } from './types.ts';
 
 /** Ticks of one quarter note (design 11.4). */
 const SCORE_PPQ = 480;
 
 const WHOLE_TICKS = SCORE_PPQ * 4;
-
-/** 0 to 15 (design 3.4). */
-const RHYTHM_CHANNEL = 9;
 
 /** 0 to 15, skipping channel 9 (design 11.4). */
 const MELODIC_CHANNELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];

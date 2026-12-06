@@ -1,15 +1,8 @@
+import { CONTROL_CHANGE, RESET_ALL, SUSTAIN } from '../midi/types.ts';
 import type { Score } from './types.ts';
-
-/** CC 64 (MIDI 1.0). */
-const SUSTAIN = 64;
-
-/** CC 121 lifts the sustain pedal. */
-const RESET_ALL = 121;
 
 /** MIDI 1.0: 0 to 63 is up, 64 to 127 is down. */
 const DOWN = 64;
-
-const CONTROL_CHANGE = 0xb0;
 
 /** The changes of the sustain pedal of one seat, sorted by time (design 5.3). */
 export interface PedalTrack {

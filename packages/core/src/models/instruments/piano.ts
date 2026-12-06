@@ -100,7 +100,8 @@ export const PIANO_PEDALS = {
   brace: { x: 0.06, back: 0.45, radius: 0.008 },
 } as const;
 
-const BLACK_KEYS: ReadonlySet<number> = new Set([1, 3, 6, 8, 10]);
+/** Pitch classes of the black keys in an octave from C. */
+export const BLACK_KEYS: ReadonlySet<number> = new Set([1, 3, 6, 8, 10]);
 
 /** In the piano axes (design 4.6): 1.4 m wide and 2.0 m long from the front of the keys. */
 const CASE_PLAN = {

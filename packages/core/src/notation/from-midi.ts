@@ -1,10 +1,11 @@
+import { RHYTHM_CHANNEL } from '../score/drum-map.ts';
 import type { Seating } from '../score/seats.ts';
 import { runAll } from '../score/steps.ts';
 import type { Steps } from '../score/steps.ts';
 import type { Note, Timeline } from '../score/timeline.ts';
 import { abcAccidental, abcNoteName, estimateKey, keyInfo, signature, spellPitch } from './key.ts';
 import type { KeyInfo } from './key.ts';
-import { PAGE_BARS, SCORE_LIMITS, TEMPO_RANGE } from './profile.ts';
+import { METER_UNITS, PAGE_BARS, SCORE_LIMITS, TEMPO_RANGE } from './profile.ts';
 import type { Clef, Meter, Transcript } from './types.ts';
 
 /** Middle C goes to the upper staff of a piano or a harp (design 11.3). */
@@ -46,12 +47,6 @@ const TRIPLET = QUARTER / 3;
 
 /** In sixteenth notes, the largest first. */
 const NOTE_VALUES = [16, 12, 8, 6, 4, 3, 2, 1];
-
-/** Design 11.2. */
-const METER_UNITS: ReadonlySet<number> = new Set([2, 4, 8, 16]);
-
-/** 0 to 15 (design 3.4). */
-const RHYTHM_CHANNEL = 9;
 
 const TWO_STAVES: ReadonlySet<string> = new Set(['piano', 'harp']);
 

@@ -2,7 +2,7 @@ import { runAll } from '../score/steps.ts';
 import type { Steps } from '../score/steps.ts';
 import type { Score } from '../score/types.ts';
 import { ROW_GEOMETRY, SOLOIST } from '../seating/geometry.ts';
-import { planSeating } from '../seating/plan.ts';
+import { AUDIENCE_FACING, planSeating } from '../seating/plan.ts';
 import type { SeatArea, SeatingForm } from '../seating/types.ts';
 import { castScore, CONDUCTOR } from './cast.ts';
 import type { PlayerCast, PlayingSection } from './cast.ts';
@@ -106,9 +106,6 @@ export const CHAMBER = {
   /** Turn of a recital partner from the audience toward the pianist. */
   turn: (25 * Math.PI) / 180,
 } as const;
-
-/** Faces +z toward the audience. */
-const AUDIENCE_FACING = Math.PI;
 
 const RISER_BOX_ANGLE = (5 * Math.PI) / 180;
 

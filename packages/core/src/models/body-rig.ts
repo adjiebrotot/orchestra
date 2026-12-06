@@ -28,6 +28,7 @@ import type {
 import { toVec3 } from './tuples.ts';
 import type { Quat, Vec3 } from './tuples.ts';
 import { clamp01 } from '../math.ts';
+import { X_AXIS } from '../pose/axes.ts';
 
 /** The bone of the player that each bone of a body follows (design 4.4, 4.7). */
 export const BODY_FOLLOWS = {
@@ -778,7 +779,6 @@ const palmTurn = new Quaternion();
 const curlTurn = new Quaternion();
 const curlAxis = new Vector3();
 const digitAt = new Vector3();
-const X_AXIS = new Vector3(1, 0, 0);
 const twistTurn = new Quaternion();
 const segmentTurn = new Quaternion();
 const rollFrame = new Quaternion();

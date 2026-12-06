@@ -4,6 +4,33 @@ export type MidiError = 'not-midi' | 'format-2' | 'too-large';
 /** The high nibble of the status byte of a channel message. */
 export type ChannelKind = 0x80 | 0x90 | 0xa0 | 0xb0 | 0xc0 | 0xd0 | 0xe0;
 
+/** The high nibble of a note off message. */
+export const NOTE_OFF = 0x80;
+
+/** The high nibble of a note on message. */
+export const NOTE_ON = 0x90;
+
+/** The high nibble of a control change message. */
+export const CONTROL_CHANGE = 0xb0;
+
+/** The high nibble of a program change message. */
+export const PROGRAM_CHANGE = 0xc0;
+
+/** The high nibble of a pitch bend message. */
+export const PITCH_BEND = 0xe0;
+
+/** Controller 7: channel volume. */
+export const VOLUME = 7;
+
+/** Controller 11: expression. */
+export const EXPRESSION = 11;
+
+/** Controller 64: sustain pedal. */
+export const SUSTAIN = 64;
+
+/** Controller 121: reset all controllers. */
+export const RESET_ALL = 121;
+
 export interface MidiChannelEvent {
   readonly type: 'channel';
   /** In ticks from the start of the track. */

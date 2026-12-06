@@ -1,3 +1,11 @@
+import {
+  CONTROL_CHANGE,
+  NOTE_OFF,
+  NOTE_ON,
+  PITCH_BEND,
+  PROGRAM_CHANGE,
+  RESET_ALL,
+} from '@pawchestra/core/midi/types.ts';
 import { sustainsAfterSeek } from '@pawchestra/core/score/program-map.ts';
 import type { SynthEventTable } from './synth-events.ts';
 
@@ -93,25 +101,13 @@ export const INITIAL_TRANSPORT: TransportState = {
   startSec: null,
 };
 
-const NOTE_OFF = 0x80;
-
-const NOTE_ON = 0x90;
-
-const CONTROL_CHANGE = 0xb0;
-
-const PROGRAM_CHANGE = 0xc0;
-
 const CHANNEL_PRESSURE = 0xd0;
 
-const PITCH_BEND = 0xe0;
-
 /** Controllers whose order matters, so a chase sends each one (bank, data entry, RPN, NRPN). */
-const ORDERED_CONTROLLERS = new Set([0, 6, 32, 38, 96, 97, 98, 99, 100, 101, 121]);
+const ORDERED_CONTROLLERS = new Set([0, 6, 32, 38, 96, 97, 98, 99, 100, 101, RESET_ALL]);
 
 /** Controllers that CC 121 (reset all controllers) resets, after RP-015. */
 const RESET_BY_CC_121 = [1, 11, 64, 65, 66, 67];
-
-const RESET_ALL_CONTROLLERS = 121;
 
 const NO_ACTIONS: TransportActions = { release: false, chase: false };
 
@@ -261,7 +257,7 @@ export function chaseEvents(table: SynthEventTable, cursor: number): Int32Array 
       } else {
         last.set(`${channel}:${kind}:${data1}`, i);
       }
-      if (data1 === RESET_ALL_CONTROLLERS) {
+      if (data1 === RESET_ALL) {
         for (const controller of RESET_BY_CC_121) {
           last.delete(`${channel}:${CONTROL_CHANGE}:${controller}`);
         }

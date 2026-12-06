@@ -7,7 +7,7 @@ import type { Vec3 } from '../tuples.ts';
 import { latheBand } from '../primitives.ts';
 import type { ProfilePoint } from '../primitives.ts';
 import { PieceBuilder, hold, pieceSize, pointing } from './piece.ts';
-import { arc, rounded, tubeAlong, turned } from './tubing.ts';
+import { ROD_SEGMENTS, TUBE_SEGMENTS, arc, rounded, tubeAlong, turned } from './tubing.ts';
 import { hornSpace, tromboneSpace, trumpetSpace, tubaSpace } from './wind-space.ts';
 import type { GripTube, InstrumentModel, InstrumentPiece, PlayTarget } from './types.ts';
 
@@ -67,11 +67,6 @@ const COUNTERWEIGHT_OFF = 0.0095;
 const METAL = INSTRUMENT_COLORS.brass;
 
 const TRIM = INSTRUMENT_COLORS.silver;
-
-/** A face angle of 60° shades as a round tube. */
-const TUBE_SEGMENTS = 6;
-
-const ROD_SEGMENTS = 4;
 
 const BELL_SEGMENTS = 16;
 
