@@ -1,5 +1,5 @@
 import type { SceneId } from '../scene/venue.ts';
-import type { ScreenBox, ViewFrame } from '../shots/frame.ts';
+import type { ScreenBox, ViewFrame } from '@pawchestra/core/shots/frame.ts';
 import { createElement } from './dom.ts';
 import { SCENE_PICTURES } from './settings.ts';
 

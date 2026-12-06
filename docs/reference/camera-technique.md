@@ -4,7 +4,7 @@ This file is the target of the cinematic camera of the app (Cinematic mode, desi
 It gives the rules of continuity editing, of the frame, and of the film of an orchestra concert,
 with a source for each fact.
 
-**Upkeep.** This file is current. A change of the shot planner (`src/shots/`) updates section 7
+**Upkeep.** This file is current. A change of the shot planner (`packages/core/src/shots/`) updates section 7
 "Use in the app" and each fact that it finds wrong, in the same commit. Each new fact gets its
 source.
 
@@ -128,8 +128,8 @@ source.
 
 ## 7. Use in the app
 
-The shot planner of `src/shots/prepare.ts` makes the shots of each piece one time from the score,
-and `cameraAt()` of `src/shots/camera-at.ts` gives the camera of each frame (design 5.6).
+The shot planner of `packages/core/src/shots/prepare.ts` makes the shots of each piece one time from the score,
+and `cameraAt()` of `packages/core/src/shots/camera-at.ts` gives the camera of each frame (design 5.6).
 `pnpm shot-trace --rules` counts the breaks of the rules of sections 1 to 4 over all demos.
 
 The app follows these facts:

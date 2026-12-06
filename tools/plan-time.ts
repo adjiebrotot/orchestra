@@ -25,8 +25,8 @@ import { join } from 'node:path';
 
 import { preparePoses } from '@pawchestra/core/pose/plan.ts';
 import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
-import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
-import type { ShotPlan } from '../src/shots/types.ts';
+import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
+import type { ShotPlan } from '@pawchestra/core/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { ROOT, runChild, shortHash, withProbeTree } from './ref-tree.ts';

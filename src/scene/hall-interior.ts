@@ -1,4 +1,4 @@
-import type { RoomPlane, ShotRoom } from '../shots/room.ts';
+import type { RoomPlane, ShotRoom } from '@pawchestra/core/shots/room.ts';
 import { BALCONY } from './hall-balcony.ts';
 import { BOXES } from './hall-boxes.ts';
 import { chandelierBottom } from './hall-ceiling.ts';

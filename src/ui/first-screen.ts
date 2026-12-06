@@ -1,5 +1,5 @@
 import { INTRO_TEXT, SELECT_PIECE_TEXT, WATCH_FILM_TEXT } from '../app/play-control.ts';
-import type { ScreenBox } from '../shots/frame.ts';
+import type { ScreenBox } from '@pawchestra/core/shots/frame.ts';
 import { createButton, createElement, setAttribute, setText } from './dom.ts';
 import { createIcon, setIcon } from './icons.ts';
 

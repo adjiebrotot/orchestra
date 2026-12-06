@@ -54,10 +54,10 @@ const PAUSED_TESTS = [
   'packages/core/src/models/props.test.ts',
   // The layout from the footprints of the bodies: the growth of the stages, the gaps between
   // the players, and a shot plan that the layout of one demo decides.
-  'src/models/layout-scene.test.ts',
-  'src/shots/choir-theme.test.ts',
-  'src/shots/plan-counts.test.ts',
-  'src/shots/opening-drawer.test.ts',
+  'packages/core/src/models/layout-scene.test.ts',
+  'packages/core/src/shots/choir-theme.test.ts',
+  'packages/core/src/shots/plan-counts.test.ts',
+  'packages/core/src/shots/opening-drawer.test.ts',
 ];
 
 /**

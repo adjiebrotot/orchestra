@@ -5,9 +5,9 @@ import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { focusOf } from '@pawchestra/core/lens/focus.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
-import { cameraAt } from '../src/shots/camera-at.ts';
-import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
-import { farPlane } from '../src/shots/view.ts';
+import { cameraAt } from '@pawchestra/core/shots/camera-at.ts';
+import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
+import { farPlane } from '@pawchestra/core/shots/view.ts';
 
 import type { TraceCell } from './gpu-trace.ts';
 import { perf60Bytes } from './write-perf-60.ts';

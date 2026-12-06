@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 
 import { StageCamera } from './camera.ts';
-import { DEFAULT_ELEVATION, DEFAULT_TARGET, defaultView, orbitMinDistance } from '../shots/view.ts';
+import {
+  DEFAULT_ELEVATION,
+  DEFAULT_TARGET,
+  defaultView,
+  orbitMinDistance,
+} from '@pawchestra/core/shots/view.ts';
 
 /** The stage side of the Boulanger demo, in meters. */
 const SIDE = 11.19;

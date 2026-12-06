@@ -1,6 +1,6 @@
 import type { PlacedBox } from '@pawchestra/core/models/footprint.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import type { StageClearance } from '../shots/clearance.ts';
+import type { StageClearance } from '@pawchestra/core/shots/clearance.ts';
 
 /**
  * The largest pointer motion of a click on the stage, in CSS pixels. A longer motion is a drag of

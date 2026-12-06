@@ -45,9 +45,9 @@ import { poseSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
 import { PLAYING, allAudible } from '@pawchestra/core/pose/test-scene.ts';
 import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
-import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
-import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
-import { CINEMA_ASPECT, defaultView } from '../src/shots/view.ts';
+import { cameraAt, createCameraPose } from '@pawchestra/core/shots/camera-at.ts';
+import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
+import { CINEMA_ASPECT, defaultView } from '@pawchestra/core/shots/view.ts';
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 

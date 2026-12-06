@@ -15,7 +15,7 @@
  *   the frame, or on the side of its look (look room).
  * - `headroom`: the eyes of a close shot of a player or a section are far from the upper third line.
  * - `head`: the top of a head of a player of a solo or a section shot is above the top edge of the
- *   frame (a cut head). The head has the bones of `HEAD_BONES` of `src/shots/subjects.ts`, with no
+ *   frame (a cut head). The head has the bones of `HEAD_BONES` of `packages/core/src/shots/subjects.ts`, with no
  *   ears. A commit from before that list gets no count.
  *
  * The rules of the look, the room, and the headroom of a side view read only the players of its
@@ -48,19 +48,19 @@ import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import type { Transport } from '@pawchestra/core/pose/types.ts';
-import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
-import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
-import * as shotSubjects from '../src/shots/subjects.ts';
-import type { StageSubjects } from '../src/shots/subjects.ts';
-import type { Shot, ShotKind, ShotPlan } from '../src/shots/types.ts';
-import { CINEMA_ASPECT, defaultView } from '../src/shots/view.ts';
+import { cameraAt, createCameraPose } from '@pawchestra/core/shots/camera-at.ts';
+import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
+import * as shotSubjects from '@pawchestra/core/shots/subjects.ts';
+import type { StageSubjects } from '@pawchestra/core/shots/subjects.ts';
+import type { Shot, ShotKind, ShotPlan } from '@pawchestra/core/shots/types.ts';
+import { CINEMA_ASPECT, defaultView } from '@pawchestra/core/shots/view.ts';
 
 /** Degrees to radians. */
 const DEG = Math.PI / 180;
 
 /**
  * The limits of the rules (design 5.6). The limits of the line, the look, the jump cut, and the
- * moves are the values of `FILM_GRAMMAR` of `src/shots/grammar.ts`, copied here so that the tool
+ * moves are the values of `FILM_GRAMMAR` of `packages/core/src/shots/grammar.ts`, copied here so that the tool
  * also checks a commit from before it. The room and the eye limits are the tolerances of the check.
  */
 const GRAMMAR = {
@@ -93,7 +93,7 @@ export const SAMPLE_STEP = 0.25;
 
 /**
  * The number of parts of a blend between two samples of the nearest animal: 32, twice as many as
- * the samples of the floor test of the planner (`NEAR_SAMPLES` of `src/shots/prepare.ts`).
+ * the samples of the floor test of the planner (`NEAR_SAMPLES` of `packages/core/src/shots/prepare.ts`).
  */
 const BLEND_SAMPLES = 32;
 
@@ -258,7 +258,7 @@ interface PlayerExtent {
 }
 
 /**
- * The bones of the head that the frame holds: `HEAD_BONES` of `src/shots/subjects.ts`, or `null`
+ * The bones of the head that the frame holds: `HEAD_BONES` of `packages/core/src/shots/subjects.ts`, or `null`
  * for a commit from before that list. The tool then counts no cut heads.
  */
 const headBones: ReadonlySet<number> | null =

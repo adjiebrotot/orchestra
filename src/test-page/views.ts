@@ -1,8 +1,8 @@
 import { MathUtils, Vector3 } from 'three';
 
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import type { CameraPose } from '../shots/types.ts';
-import { DEFAULT_TARGET, FIELD_OF_VIEW, orbitMinDistance } from '../shots/view.ts';
+import type { CameraPose } from '@pawchestra/core/shots/types.ts';
+import { DEFAULT_TARGET, FIELD_OF_VIEW, orbitMinDistance } from '@pawchestra/core/shots/view.ts';
 
 /** The camera presets of the test page. */
 export type ViewName = 'front' | 'side' | 'back' | 'close';

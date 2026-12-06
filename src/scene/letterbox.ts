@@ -1,6 +1,6 @@
 import type { WebGLRenderTarget } from 'three';
 
-import { CINEMA_ASPECT } from '../shots/view.ts';
+import { CINEMA_ASPECT } from '@pawchestra/core/shots/view.ts';
 
 /**
  * A box on the canvas, in CSS pixels: the image of the camera, or the part of the canvas that

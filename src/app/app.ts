@@ -5,9 +5,9 @@ import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scen
 import { DEFAULT_SCENE } from '../scene/venue.ts';
 import type { SceneId } from '../scene/venue.ts';
 import { stageMix } from '@pawchestra/core/score/stage-mix.ts';
-import { cameraAt, createCameraPose } from '../shots/camera-at.ts';
-import type { CameraPose } from '../shots/types.ts';
-import { CINEMA_ASPECT } from '../shots/view.ts';
+import { cameraAt, createCameraPose } from '@pawchestra/core/shots/camera-at.ts';
+import type { CameraPose } from '@pawchestra/core/shots/types.ts';
+import { CINEMA_ASPECT } from '@pawchestra/core/shots/view.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
 import type { LibraryPiece } from '../library/host.ts';
@@ -58,7 +58,7 @@ import {
 import type { PieceStatus } from './play-control.ts';
 import { pickPlayer } from './pick.ts';
 import type { PointerPoint } from './pick.ts';
-import { prepareClearance } from '../shots/clearance.ts';
+import { prepareClearance } from '@pawchestra/core/shots/clearance.ts';
 import { changedSeats, followAudibility, seatsAudible, toggleSeatFlag } from './seat-flags.ts';
 import type { SeatFlag, SeatFlags } from './seat-flags.ts';
 import { noteLightsHeight, stageCover } from './stage-cover.ts';

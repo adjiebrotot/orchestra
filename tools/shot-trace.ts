@@ -5,7 +5,7 @@
  * The candidate whose try found the camera of the shot has the mark `chosen`.
  * Each try gives the counts of the refusals of its cameras, and the nearest refusal by the
  * distance against `CLOSE_DISTANCE_SHARE`. With `--cameras`, each tested camera follows with its
- * refusal. The plan comes from `traceShots()` of `src/shots/prepare.ts`, with the seed of the app.
+ * refusal. The plan comes from `traceShots()` of `packages/core/src/shots/prepare.ts`, with the seed of the app.
  *
  * With `--base <ref>`, the commit and the working tree run at the same time, each in a child
  * process (`probeBeside()`), and the tool prints the shots and the trace of both. A commit with no
@@ -31,7 +31,7 @@ import {
   windQuintetFile,
 } from '@pawchestra/core/models/test-chamber.ts';
 import { pianoSoloFile } from '@pawchestra/core/score/test-audit-files.ts';
-import * as planner from '../src/shots/prepare.ts';
+import * as planner from '@pawchestra/core/shots/prepare.ts';
 import type {
   AttemptTrace,
   CameraRefusal,
@@ -40,8 +40,8 @@ import type {
   CutOutcome,
   CutTrace,
   SearchTrace,
-} from '../src/shots/trace.ts';
-import type { Shot } from '../src/shots/types.ts';
+} from '@pawchestra/core/shots/trace.ts';
+import type { Shot } from '@pawchestra/core/shots/types.ts';
 
 /** The chamber test files of the shot tests (design 4.2), by the name that the tool takes. */
 const CHAMBER_FILES: ReadonlyMap<string, () => SmfFile> = new Map([

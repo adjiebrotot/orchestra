@@ -1,5 +1,5 @@
-import { DRAWER_COVER, sheetLift } from '../shots/frame.ts';
-import type { FrameCover } from '../shots/frame.ts';
+import { DRAWER_COVER, sheetLift } from '@pawchestra/core/shots/frame.ts';
+import type { FrameCover } from '@pawchestra/core/shots/frame.ts';
 
 /** The state of the page that moves the frame of the camera (design 2.8). */
 interface CoverState {

@@ -77,7 +77,7 @@ brief asks for them (`AGENTS.md`, "Checks").
 - Make the images with one `pnpm close-views batch`, from the four sides of
   [`workflow.md`](workflow.md), at a note and at rest. Run `pnpm close-views audit` before the
   report.
-- After the commit of the body, run `pnpm test:paused src/shots/` and
+- After the commit of the body, run `pnpm test:paused packages/core/src/shots/` and
   `pnpm body-probe --base <start>`, and give the line of `pnpm size --base <start>`.
 - After the merge, ask each agent what would make the next task faster, and apply the items that
   are worth the cost.

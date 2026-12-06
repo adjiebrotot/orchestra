@@ -30,13 +30,13 @@ import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { HALL_CAMERA_MARGIN, hallCameraRoom } from '../src/scene/hall-interior.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
-import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
-import { bodyBoxes, cameraClear, prepareClearance } from '../src/shots/clearance.ts';
-import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
-import { roomExcess } from '../src/shots/room.ts';
-import type { ShotRoom } from '../src/shots/room.ts';
-import type { CameraView, ShotPlan } from '../src/shots/types.ts';
-import { CINEMA_ASPECT } from '../src/shots/view.ts';
+import { cameraAt, createCameraPose } from '@pawchestra/core/shots/camera-at.ts';
+import { bodyBoxes, cameraClear, prepareClearance } from '@pawchestra/core/shots/clearance.ts';
+import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
+import { roomExcess } from '@pawchestra/core/shots/room.ts';
+import type { ShotRoom } from '@pawchestra/core/shots/room.ts';
+import type { CameraView, ShotPlan } from '@pawchestra/core/shots/types.ts';
+import { CINEMA_ASPECT } from '@pawchestra/core/shots/view.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
 /** The step of the song time between two samples, in seconds. */

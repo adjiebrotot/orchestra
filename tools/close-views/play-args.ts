@@ -22,9 +22,9 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import { INSTRUMENT_IDS } from '@pawchestra/core/models/instruments/catalog.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
-import { SHOT_SEED, prepareShots } from '../../src/shots/prepare.ts';
-import type { CameraPose, Shot } from '../../src/shots/types.ts';
-import { FIELD_OF_VIEW } from '../../src/shots/view.ts';
+import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
+import type { CameraPose, Shot } from '@pawchestra/core/shots/types.ts';
+import { FIELD_OF_VIEW } from '@pawchestra/core/shots/view.ts';
 import type { Recast } from '@pawchestra/core/pose/test-scene.ts';
 import { demoLayout } from '../demo-layout.ts';
 import type { DemoLayout } from '../demo-layout.ts';
@@ -80,7 +80,7 @@ export const AIM_ELEVATION = 20;
 /**
  * Gives the camera of `--at` at one player: it looks at the middle of the box of the body from
  * the azimuth and the elevation of the view. At the zoom 1, the sphere around the box fills the
- * height of the field of view of the stage (`FIELD_OF_VIEW` of `src/shots/view.ts`). The player
+ * height of the field of view of the stage (`FIELD_OF_VIEW` of `packages/core/src/shots/view.ts`). The player
  * faces -z in the axes of its model, and turns by its facing around y on the stage.
  *
  * @param place The position and the facing of the player on the stage.

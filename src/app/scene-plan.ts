@@ -6,8 +6,8 @@ import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
 import { buildScoreSteps } from '@pawchestra/core/score/score.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
-import { SHOT_SEED, prepareShotsSteps } from '../shots/prepare.ts';
-import type { ShotPlan } from '../shots/types.ts';
+import { SHOT_SEED, prepareShotsSteps } from '@pawchestra/core/shots/prepare.ts';
+import type { ShotPlan } from '@pawchestra/core/shots/types.ts';
 import { castBodiesSteps } from './body-loads.ts';
 
 /** The scene of a score: the layout, the player models, the pose plan, and the shot plan. */

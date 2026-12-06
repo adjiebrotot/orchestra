@@ -132,7 +132,7 @@ produces the right pose.
 - `packages/core/src/pose/`: Calculates each animal's pose at a given song time: bow strokes, fingers, breaths,
   and mallet strokes.
 - `packages/core/src/models/`: Builds the animal bodies, instruments, and stage layout.
-- `src/shots/`: Plans camera shots and computes the camera for a given song time.
+- `packages/core/src/shots/`: Plans camera shots and computes the camera for a given song time.
 - `src/scene/`: Renders the stage with Three.js: venues, lights, the spotlight, quality tiers, and
   animal bones.
 - `src/audio/`: Plays the SoundFont in an AudioWorklet. A Worker decodes the SoundFont files

@@ -1,7 +1,7 @@
 import { Color, ShaderChunk, Vector3 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
-import type { ShotLamp, ShotRig } from '../shots/shot-light.ts';
+import type { ShotLamp, ShotRig } from '@pawchestra/core/shots/shot-light.ts';
 
 /**
  * The light of a close shot in the scene (design 4.5, 5.6), at the full weight of

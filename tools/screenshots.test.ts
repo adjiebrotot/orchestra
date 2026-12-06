@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
-import type { Shot as CameraPlanShot, ShotKind, ShotPlan } from '../src/shots/types.ts';
+import type { Shot as CameraPlanShot, ShotKind, ShotPlan } from '@pawchestra/core/shots/types.ts';
 import {
   cameraShots,
   drawerShots,

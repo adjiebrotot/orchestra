@@ -11,11 +11,16 @@ import {
   fitAboveStrip,
   viewFrame,
   viewOffset,
-} from '../shots/frame.ts';
-import type { FrameClear, FrameCover, ScreenBox, ViewFrame } from '../shots/frame.ts';
-import { fitViewToRoom, roomExcess, roomReach, zoomOutToReach } from '../shots/room.ts';
-import type { RoomView, ShotRoom } from '../shots/room.ts';
-import type { CameraPose } from '../shots/types.ts';
+} from '@pawchestra/core/shots/frame.ts';
+import type { FrameClear, FrameCover, ScreenBox, ViewFrame } from '@pawchestra/core/shots/frame.ts';
+import {
+  fitViewToRoom,
+  roomExcess,
+  roomReach,
+  zoomOutToReach,
+} from '@pawchestra/core/shots/room.ts';
+import type { RoomView, ShotRoom } from '@pawchestra/core/shots/room.ts';
+import type { CameraPose } from '@pawchestra/core/shots/types.ts';
 import {
   CINEMA_ASPECT,
   ELEVATION_LIMITS,
@@ -28,8 +33,8 @@ import {
   farPlane,
   lowestElevation,
   orbitMinDistance,
-} from '../shots/view.ts';
-import type { VenueView } from '../shots/view.ts';
+} from '@pawchestra/core/shots/view.ts';
+import type { VenueView } from '@pawchestra/core/shots/view.ts';
 
 import { letterbox, mixBox } from './letterbox.ts';
 import type { FrameBox } from './letterbox.ts';

@@ -4,7 +4,7 @@
  * of the front rows and of the back rows. They replace hand-picked boxes.
  *
  * The camera is the default view of "Reset view" at the frame of `pnpm close-views play`, with the
- * drawer closed (`defaultView()` and `viewFrame()` of `src/shots/`). Each box of the footprint of
+ * drawer closed (`defaultView()` and `viewFrame()` of `packages/core/src/shots/`). Each box of the footprint of
  * each player, music stand, riser level, and the podium projects to a rectangle of the frame. The
  * rectangles paint the frame from the farthest box to the nearest, so each pixel belongs to the
  * nearest item. A region takes the pixels of its players, and drops the pixels of nearer items.
@@ -18,8 +18,8 @@ import { ROW_STEP, layoutObstacles } from '@pawchestra/core/models/layout-scene.
 import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { STAGE_CORNER_CUT } from '@pawchestra/core/models/stage.ts';
-import { viewFrame, viewOffset } from '../src/shots/frame.ts';
-import { FIELD_OF_VIEW, NEAR, defaultView, farPlane } from '../src/shots/view.ts';
+import { viewFrame, viewOffset } from '@pawchestra/core/shots/frame.ts';
+import { FIELD_OF_VIEW, NEAR, defaultView, farPlane } from '@pawchestra/core/shots/view.ts';
 import type { PixelBox, PixelMask } from './look-lab.ts';
 
 /**

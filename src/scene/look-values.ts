@@ -7,10 +7,15 @@ import { FINISHES, srgb } from '@pawchestra/core/models/mesh.ts';
 import { STAGE_COLORS } from '@pawchestra/core/models/props.ts';
 import { OCCLUSION } from '@pawchestra/core/models/shading.ts';
 import { SPECIES_IDS, isSpeciesId } from '@pawchestra/core/models/species.ts';
-import { FREE_BEAM_FADE, SHOT_BEAM_OPACITY } from '../shots/beam-opacity.ts';
-import { ESTABLISH_MOVE, FOCUS_PULL } from '../shots/camera-at.ts';
-import { CAMERA_DRIFT } from '../shots/drift.ts';
-import { FREE_LIGHT_FADE, SHOT_LIGHT, SHOT_RIG, SHOT_SPOT } from '../shots/shot-light.ts';
+import { FREE_BEAM_FADE, SHOT_BEAM_OPACITY } from '@pawchestra/core/shots/beam-opacity.ts';
+import { ESTABLISH_MOVE, FOCUS_PULL } from '@pawchestra/core/shots/camera-at.ts';
+import { CAMERA_DRIFT } from '@pawchestra/core/shots/drift.ts';
+import {
+  FREE_LIGHT_FADE,
+  SHOT_LIGHT,
+  SHOT_RIG,
+  SHOT_SPOT,
+} from '@pawchestra/core/shots/shot-light.ts';
 import { BEAM_LOOK } from './beam.ts';
 import { CAPTURE, ENVIRONMENT } from './environment.ts';
 import { EYE_LIGHT_LOOK } from './eye-light.ts';

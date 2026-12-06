@@ -1,7 +1,7 @@
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { smoothstep } from '@pawchestra/core/math.ts';
-import { fitViewToRoom, roomExcess } from '../shots/room.ts';
-import type { ShotRoom } from '../shots/room.ts';
+import { fitViewToRoom, roomExcess } from '@pawchestra/core/shots/room.ts';
+import type { ShotRoom } from '@pawchestra/core/shots/room.ts';
 import { mixFocus } from '@pawchestra/core/lens/focus.ts';
 import type { Focus } from '@pawchestra/core/lens/focus.ts';
 
