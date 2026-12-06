@@ -4,8 +4,7 @@ This section adds tools that an AI agent calls in the browser of the user. The p
 them with WebMCP. An agent then plays ABC notation text or a MIDI file on the stage, and controls
 the player and the library.
 
-Round 7 (12.9) built it. Where the code of sections 10 and 11 differs from a name of this
-section, the code wins.
+Where the code of sections 10 and 11 differs from a name of this section, the code wins.
 
 ## 12.1 Scope
 
@@ -50,8 +49,7 @@ standard (S1). These facts were read on 16 November 2026.
 - S2: the explainer, `https://github.com/webmachinelearning/webmcp`
 - S3: the Chrome guides, `https://developer.chrome.com/docs/ai/webmcp`, with `/imperative-api`
   and `/declarative-api`. S4 is `/best-practices`, and S5 is `/secure-tools`.
-- S6: the Intent to Experiment,
-  `https://groups.google.com/a/chromium.org/g/blink-dev/c/gmYffo5WOE8`
+- S6: the Intent to Experiment, `https://groups.google.com/a/chromium.org/g/blink-dev/c/gmYffo5WOE8`
 - S7: `https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md`
 - S8: `https://developer.chrome.com/docs/devtools/application/webmcp`
 - S9: the polyfills `@w3c/webmcp-polyfill` (Apache-2.0,
@@ -130,11 +128,10 @@ list or text comes in pages, and the result names the next page.
 ## 12.4 Tools
 
 `toolSpecs()` of `agent/specs.ts` gives each tool: its name, its title, the description that the
-agent reads, the input schema, the hints, its group, and its kind for the limits. The demo ids,
-the speeds, and `MAX_FILE_BYTES` come as arguments, so that the chunk `agent` imports no module
-of the first download (7.2). The **player** group is always
-registered. The **library** group, the last four tools, is registered only while a user is signed
-in (12.6).
+agent reads, the input schema, the hints, its group, and its kind for the limits. The demo ids, the
+speeds, and `MAX_FILE_BYTES` come as arguments, so that the chunk `agent` imports no module of the
+first download (7.2). The **player** group is always registered. The **library** group, the last
+four tools, is registered only while a user is signed in (12.6).
 
 Each tool can give `invalid` and `rate`. A tool that needs a piece can give `no-piece`. A tool
 that replaces the piece can give `busy`, and a library tool can give the codes of 10.6.
@@ -294,13 +291,10 @@ rules.
 **Limits.** `AGENT_LIMITS` of `agent/limits.ts` holds each value. `allowCall()` counts the calls
 in a fixed window, with the time as an argument.
 
-- `callsPerMinute` (the first value is 60) stops a loop of an agent. `loadsPerMinute` (6) is
-  lower, because a new piece builds a scene (7.2). `writesPerMinute` (4) holds for a save, a
-  visibility change, and a download, and the limits of 10.8 also hold.
-- `outputChars` (1,500), `listRows` (10), and `problems` (10) keep a result inside the budget of
-  Chrome (S5).
-- The other first values are 2,000 for `urlChars`, 20 for `fetchSeconds`, 120 for
-  `confirmSeconds`, 6 for `chipSeconds`, and 300 for `resumeWaitMs`.
+- `callsPerMinute` stops a loop of an agent. `loadsPerMinute` is lower, because a new piece
+  builds a scene (7.2). `writesPerMinute` holds for a save, a visibility change, and a download,
+  and the limits of 10.8 also hold.
+- `outputChars`, `listRows`, and `problems` keep a result inside the budget of Chrome (S5).
 - No tool gives the name, the email address, or an AI key of the user.
 - A tool that replaces the piece gives `busy` while the score editor holds a changed draft.
   Thus an agent cannot discard the work of the user.
@@ -334,16 +328,15 @@ The chunk `agent` holds `apps/web/src/agent/`. `app/agent-controls.ts` holds the
 `'modelContext' in document`. Only a true test imports `agent/main.ts`. Thus a browser with no
 WebMCP loads no byte of the chunk, and each other browser loads it after the stage shows (7.2).
 
-- The first download grows by 980 B after gzip, inside the limit of 1 kB: the test, the
-  `import()`, and the facade.
+- The first download holds only the test, the `import()`, and the facade.
 - `score-text.ts` loads at the first use of `play_abc` or `get_score_text`, and shares abcjs and
   `notation/` with the chunk `sheet`. `library-tools.ts` loads at a sign-in, and shares the client
   of the chunk `library` (10.10).
 - `main.ts` of the page gives the two `import()` calls of these parts to `startAgentTools()`
   (`AgentLoaders`). An `import()` inside the chunk needs the preload helper of Vite, and a helper
-  that two chunks share became a chunk of the first download (751 B).
+  that two chunks share becomes a chunk of the first download.
 - `writeSmf()` of `midi/smf.ts` imports no module of the first download. The test parser
-  `parseTestFile()` is in `midi/test-file.ts`, because its import of `midi/parse.ts` made a
+  `parseTestFile()` is in `midi/test-file.ts`, because its import of `midi/parse.ts` makes a
   common chunk of the first download for each lazy chunk that writes MIDI bytes.
 
 **Interface.** The tools reach the app only through the object of `App.agentControls()`, with
@@ -387,9 +380,9 @@ the tools: `AgentContext` makes `AgentState`, the links, and the seat list.
 The draft defines no way to find the tools of a site before a visit (12.2). Thus the page adds no
 `<meta>`, no link, and no manifest entry for WebMCP. The text for agents of 7.4 tells the tools.
 
-- **Page `/agents`.** `tools/site/src/site-pages.ts` writes the page and its Markdown copy `agents.md`
-  from `toolSpecs()` and `SCORE_GUIDE`. The page gives each tool with its description and its
-  input, and the result form of 12.3. One source keeps the page and the tools the same. The
+- **Page `/agents`.** `tools/site/src/site-pages.ts` writes the page and its Markdown copy
+  `agents.md` from `toolSpecs()` and `SCORE_GUIDE`. The page gives each tool with its description
+  and its input, and the result form of 12.3. One source keeps the page and the tools the same. The
   site map lists the page.
 - **`index.md` and `llms.txt`.** The start text gets the section "Agent tools", which names each
   tool in one line and links to `/agents`. "When to use" gets the tasks of 12.1. "When to use a
@@ -412,35 +405,24 @@ The draft defines no way to find the tools of a site before a visit (12.2). Thus
 
 ## 12.9 Round 7
 
-Round 7 built this section, at the same time as round 6 of 10.13 in a different worktree. It
-ended with `tools/measure/round-checks.sh`.
+`pnpm agent-check` checks the tools of 12.4, the rules of 12.5, and the page `/agents`.
 
-- **Goal.** The tools of 12.4, the rules of 12.5, the page `/agents`, and the check.
-- **Owns.** `apps/web/src/agent/`, `apps/web/src/app/agent-controls.ts`,
-  `packages/core/src/notation/guide.ts`, and the changes of `apps/web/src/app/app.ts`,
-  `apps/web/src/main.ts`, and `apps/server/src/ai/prompts.ts`. It also owns `tools/measure/src/agent-check.ts`,
-  `tools/measure/src/agent-stub.ts`, `tools/site/src/site-pages.ts`, `apps/web/public/sitemap.xml`, `vercel.json`, the
-  script of `package.json`, and `docs/agents/commands.md`. It edits the design files 02, 07, 09, and
-  12. It also changed `Bar.showSpeed()` of `ui/bar.ts`, the test parser of `midi/` (12.6), and the
-  import of `PROMPT_INSTRUMENTS` in `ai/fake.ts`, which now comes from `notation/guide.ts`. The
-  files of round 6 (`apps/web/src/library/`, design 10 and 11) stay as they are.
-- **Check.** `pnpm agent-check` (`tools/measure/src/agent-check.ts`) opens the page of `pnpm dev` in headless
-  Chromium, as `tools/measure/src/smoke.ts` does, with the dev sign-in and no secret. It runs on request
-  after the round (`AGENTS.md`, "Checks"). `--size-base <ref>` also builds both trees for the
-  size step, and the screenshots go into `reports/<date>-agent/`.
+- **Check.** `pnpm agent-check` (`tools/measure/src/agent-check.ts`) opens the page of `pnpm dev` in
+  headless Chromium, as `tools/measure/src/smoke.ts` does, with the dev sign-in and no secret. It
+  runs on request after the round (`AGENTS.md`, "Checks"). `--size-base <ref>` also builds both
+  trees for the size step, and the screenshots go into `reports/<date>-agent/`.
 - **Stub.** `MODEL_CONTEXT_STUB` of `tools/measure/src/agent-stub.ts` is an init script that adds
-  `document.modelContext` with `registerTool()`, `getTools()`, and `executeTool()`. It follows
-  the draft for the name rule, the removal by `signal`, and the JSON string result. A stub gives
-  the check no dependency. The polyfills (S9) stay out, because the round cannot pin them to a
-  date of the draft.
+  `document.modelContext` with `registerTool()`, `getTools()`, and `executeTool()`. It follows the
+  draft for the name rule, the removal by `signal`, and the JSON string result. A stub gives the
+  check no dependency. The polyfills (S9) stay out, because the check cannot pin them to a date of
+  the draft.
 - **Autoplay.** Each `page.evaluate()` of Playwright counts as a user gesture, and its Chromium
   starts each audio context also with the flag `--autoplay-policy`. Thus step 5 calls the tools
   through `Runtime.evaluate` of the DevTools protocol with `userGesture: false`, waits for the
   page with no `waitForSelector()`, and adds the rule of a browser as an init script: an audio
   context stays suspended until `navigator.userActivation.hasBeenActive`.
 
-**Done when.** `pnpm agent-check` passes each of these steps. All steps passed at the end of the
-round.
+**Done when.** `pnpm agent-check` passes each of these steps.
 
 1. With no stub, the page asks for no file of the chunk `agent`, and `pnpm size` grows by at
    most 1 kB. With the stub, `getTools()` gives the 12 tools of the player group, each inside
