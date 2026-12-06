@@ -182,7 +182,7 @@ function oboeParts(piece: PieceBuilder): void {
   const o = WOODWINDS.oboe;
   const wood = INSTRUMENT_COLORS.oboe;
   // Kept inside the simple model's profile: starting the thread 0.4 cm nearer the tip pushed the
-  // oboe 0.3 cm deeper into the mouse's mouth.
+  // oboe deeper into the mouse's mouth.
   piece.add(box(0.03, 0.0018, 0.0068), INSTRUMENT_COLORS.reed, transform([0.015, 0, 0]));
   tube(
     piece,
