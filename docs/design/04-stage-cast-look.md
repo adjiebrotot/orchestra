@@ -1110,32 +1110,25 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   left, acts as the front light of a concert hall. The shadows fall back, beside the players in
   the default view. Each body keeps a lit side and a shade side. The intensity grows with the
   square of the distance, so each stage size gets the same light.
-- **Shadow fit** (`SHADOW_FIT` of `shots/shadow-fit.ts`, `fitKeyShadow()`). The shadow map of the
-  whole stage has texels of about 12 mm on a large stage, so a paw or a bow cast no shadow. A
-  section shot fits the map to a sphere around the target of the shot, with a radius from the
-  frame of the shot. The shadow camera looks at the sphere, and the light keeps its
-  cone. The near plane of the stage keeps each caster between the light and the sphere. The
-  sphere comes from the shot plan (`CameraPose.shadowFit`), so it is constant in a shot and the
-  shadows do not swim. A blend of two shots holds both spheres. The blur radius gives an edge of
-  `CLOSE_SHADOW_WIDTH`, so the shadows of a close shot are soft, and the normal bias is small.
-  Outside the sphere, a player gets no shadow of the key light, and the shadow pass draws only
-  the players in the view of the map. Thus the wide shots, the side shots (they show the back
-  rows large), the conductor shots, a blend of the camera mode, and Free mode keep the map of the
-  stage. A solo keeps it too: from `GROUP_DISTANCE`, its sphere left up to 30 players in the
-  frame with no shadow, and a blend between a solo and a conductor shot changed the shadows at
-  once.
-- **Rim lights** (`RIM_LIGHT`, `RIM_PLACE`). Warm spotlights far behind and high light the heads and
-  the shoulders, so the players stand out of the dark hall. They cast no shadow, so the shadows keep
-  one direction. The vertex shaders calculate them (`scene/rim-light.ts`), because a spotlight costs
-  GPU time on each lit pixel (9.7). On the players, the rim light wraps a little past the edge of
-  each body (`RIM_LIGHT.wrap`), because fur scatters the light under its tips, so a rim in a back
-  light is a soft band. The stage gets no wrap. The stage floor takes only the part
-  `RIM_LIGHT.floor` of a rim light (`rimFloor` of the venue look). A rim light casts no shadow, so
-  its full light on the floor would fill the shadows of the key light. A thin ear passes a part of
-  the rim light to its side away from the lamp, with a warm tint (`EAR_GLOW`), as the skin of a real
-  ear glows in a back light. The vertex shader finds the ears by the skin weights of the bones
-  `ear_L` and `ear_R`, so each body with ear bones gets the glow. The default camera stands in
-  front, so each ear stands between a rim light and the camera.
+- **Shadow fit** (`SHADOW_FIT` of `shots/shadow-fit.ts`, `fitKeyShadow()`). The texels of the
+  shadow map of the whole stage are too large for the shadow of a paw or a bow. So a section shot
+  fits the map to a sphere around the target of the shot, with a radius from the frame of the
+  shot. The shadow camera looks at the sphere, and the light keeps its cone. The sphere comes from
+  the shot plan (`CameraPose.shadowFit`), so it is constant in a shot and the shadows do not swim.
+  A blend of two shots holds both spheres. The blur radius gives an edge of `CLOSE_SHADOW_WIDTH`.
+  Outside the sphere, a player gets no shadow of the key light. Thus the wide shots, the side
+  shots, the conductor shots, a solo, a blend of the camera mode, and Free mode keep the map of the
+  stage, because their frames hold players outside such a sphere.
+- **Rim lights** (`RIM_LIGHT`, `RIM_PLACE`). Warm spotlights far behind and high light the heads
+  and the shoulders, so the players stand out of the dark hall. They cast no shadow, so the shadows
+  keep one direction. The vertex shaders calculate them (`scene/rim-light.ts`), because a
+  spotlight costs GPU time on each lit pixel (9.7). On the players, the rim light wraps a little
+  past the edge of each body (`RIM_LIGHT.wrap`), because fur scatters the light under its tips.
+  The stage floor takes only the part `RIM_LIGHT.floor` of a rim light (`rimFloor` of the venue
+  look), because a full rim light on the floor would fill the shadows of the key light. A thin ear
+  passes a part of the rim light to its side away from the lamp, with a warm tint (`EAR_GLOW`), as
+  the skin of a real ear glows in a back light. The vertex shader finds the ears by the skin
+  weights of the bones `ear_L` and `ear_R`.
 - **Side and back-row lights** (`SIDE_LIGHT`, `BACK_ROW_LIGHT`). Weak cross lights from the
   front corners. They cast no shadow (2.6), so the key light alone casts the shadows. The
   back-row lights keep the back rows almost as bright as the front rows. These lights are a warm
@@ -1143,103 +1136,84 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
 - **Pool** (`LIGHT_POOL`, `addLightPool()`). A factor in the shaders makes a pool on the
   conductor and the middle of the orchestra, because a separate light costs GPU time. A hot spot
   holds only the podium on the players, so the white fur of the front rows does not clip. On the
-  players and the props, a spotlight runs its shadow and its light only on a pixel that it can
-  reach: inside its cone and facing it. Elsewhere its light is zero, so the image is the same.
-  The stage reads the share of the key light after the lights, so its shadow and its share run
-  on each pixel. Only the light of a spotlight (`RE_Direct()`) runs on a pixel that it can reach.
-  In the hall, this test cut about 0.3 ms of GPU time from the frame.
+  players and the props, the light of a spotlight (`RE_Direct()`) runs only on a pixel that it can
+  reach: inside its cone and facing it. The image stays the same, and the frame costs less.
 - **Beam pools** (`LAMP_POOL`, `setLampPools()`). Each beam ends in a lit pool on the stage: the
-  shader adds a part of the key light around the foot of the beam. The pool has the shape of the
-  cone cut by the stage top, with a flat middle and a soft edge. Each beam has its own shape from
-  its own cone, and it follows the slant of the beam. Its middle moves toward the lamp with the
-  height, so a player gets light on the part that the beam reaches. The added light is a part of
-  the key light, so each pool has the shadows of the key light. A mirror pair of lamps has mirror
-  pools. Only the hall has pools (`lampPool` of the venue look).
+  shader adds a part of the key light around the foot of the beam, so each pool has the shadows
+  of the key light. The pool has the shape of the cone cut by the stage top, with a flat middle
+  and a soft edge, and it follows the slant of the beam. A mirror pair of lamps has mirror pools.
+  Only the hall has pools (`lampPool` of the venue look).
 - **Eye light** (`EYE_LIGHT_LOOK`, `scene/eye-light.ts`). As the eye light of a film set, a lamp
-  up and to the left of the camera gives each eyeball of a hand rig (the finish `eye`) a soft
-  highlight. Only these pixels see it, and it follows the camera in each camera mode. The key light
-  comes from the back, so the stage lamps give such an eye no clear highlight from the front or
-  from the app camera.
+  up and to the left of the camera gives each eyeball of the finish `eye` a soft highlight. Only
+  these pixels see it, and it follows the camera in each camera mode. Reason: the key light comes
+  from the back, so the stage lamps give such an eye no clear highlight from the front.
   - The highlight is a GGX lobe scaled to 1 at its middle, so `strength` gives its light and
     `roughness` its size and its soft edge. It reads the normal of the true sphere of the ball,
     so it stays round on the few faces of the ball.
-  - Its middle turns from the mirror direction toward the eye axis by `pull`. The eyes of a
-    rabbit face about 50° to the side, and the mirror point of a front camera lies behind the
-    socket rim. Thus the highlight moves a little with the view and stays in the open eye.
+  - Its middle turns from the mirror direction toward the eye axis by `pull`, so that it stays in
+    the open eye of an eye that faces to the side.
   - It fades from `fade[0]` to `fade[1]` off the eye axis, before the socket rim cuts it, and the
-    pool scales it. The skin of the head moves the axis and the middle of each ball, which come
-    from the eyeball triangles (`eyeBallsOf()`). The axis is their vector area, which is zero on
-    a closed ball. Thus a hand rig deletes the back faces of a closed ball, deep in the head.
-  - It adds only a highlight: the ball keeps the dark of the bead eyes. Each other body keeps its
-    material (`eyeLightMaterial()` of `scene/player.ts`).
-- **Beams** (`LAMP_RIG`, `BEAM_LOOK`). Each lamp gives one beam: a cone from its lens to its foot on
-  the stage top. In the hall, the lamps hang out of sight in the ceiling over the audience
+    pool scales it. The axis and the middle of each ball come from the eyeball triangles
+    (`eyeBallsOf()`). The axis is their vector area, which is zero on a closed ball, so a hand rig
+    deletes the back faces of a closed ball.
+  - It adds only a highlight. Each other body keeps its material (`eyeLightMaterial()` of
+    `scene/player.ts`).
+- **Beams** (`LAMP_RIG`, `BEAM_LOOK`). Each lamp gives one beam: a cone from its lens to its foot
+  on the stage top. In the hall, the lamps hang out of sight in the ceiling over the audience
   (`lampsOf()` of `scene/venue.ts`, `HALL_SLOTS`). A lamp so far from the stage has a narrow cone
   that starts as wide as its lens, so its pool stays as wide as the pool of a near lamp. The other
-  venues keep the row of `LAMP_RIG` over the stage. The lamps stand in mirror pairs about the middle
-  line of the stage, with one lamp on the line, and each pair aims inward at mirror feet
-  (`LAMP_RIG.focus`). Thus the beams, their cones, and their pools are mirror images, and the two
-  outer beams read equally. Each lamp has the same strength, so a side gets no more beam than the
-  other. The key light keeps its place at the front left, so the beams and the pools follow the
-  middle line, and the shadows and the lit and shade sides of the bodies follow the key light. A
-  real hall lights the stage from both sides of the front, and the key light reads as a little more
-  light from the left. A beam that followed the key light would lean to one side and make the row of
-  lamps lopsided. The shader adds the haze that each view ray meets inside the cone. The density is
-  highest on the axis and falls to zero at the edge of the cone, so a beam has soft edges, as the
-  light of a spotlight has. In the hall, a beam is faint where it leaves its slot and fills out as
-  it nears the stage, as the shafts of `hall-target.webp` do. The density grows from `start` to
-  `plateau` over the part `rise` of the length (`BEAM_LOOK.ceiling`, `BeamPalette.growth`). The full
-  value is very low, so that a shaft is a whisper of light: it shows only against the dark upper
-  volume of the room. The light that one view ray gets from a shaft has a cap (`cap`), because a
-  camera behind the lamps looks along a long path of haze, and the sum of its light would lay a veil
-  over the wall behind the shaft. The hall haze also has a wide core and a low noise (`core`,
-  `noise`), so that a shaft has a smooth body and soft edges. The haze cone of a hall beam is
-  narrower than the cone of its light (`width`), because the eye sees a shaft only in the stronger
-  middle of the light. Two neighbor shafts keep a dark gap between them, and the pool keeps the
-  width of the cone of the light. The hall haze has a deep amber color
-  (`BEAM_LOOK.ceiling.color`). It adds warm light to the view, so a dark red wall behind a shaft
-  keeps its hue, and a pale haze color would turn it gray. A shaft stays faint after the lift of
-  the room: a beam that reads as a gray wedge is too strong, so the cap is low (`cap`). The other venues keep a density that is
-  brightest at the lamp (`BEAM_LOOK.source`). A slow noise and dust motes move in each beam. In the
-  hall, the haze fades in with the height over the stage (`BEAM_LOOK.floorFade`,
-  `BeamPalette.floorFade`), so that the low part of the cones, where the beams cross over the
-  players, adds no milky veil. The beams show in the air above the heads and over the dark walls. A
-  camera inside a cone sees its back faces. The camera dims the beams in a close shot, because a
-  near camera sees the additive haze as a veil over the image (5.6). The cone of the shot planner
-  (`insideBeam()` of `models/beam.ts`) is another cone, which keeps the plans of the shots.
+  venues keep the row of `LAMP_RIG` over the stage.
+  - The lamps stand in mirror pairs about the middle line of the stage, with one lamp on the line,
+    and each pair aims inward at mirror feet (`LAMP_RIG.focus`). Each lamp has the same strength.
+    Thus the beams, their cones, and their pools are mirror images. The key light keeps its place
+    at the front left, so the shadows and the lit sides of the bodies follow the key light. A real
+    hall lights the stage from both sides of the front, and a beam that followed the key light
+    would make the row of lamps lopsided.
+  - The shader adds the haze that each view ray meets inside the cone. The density is highest on
+    the axis and falls to zero at the edge of the cone, so a beam has soft edges.
+  - In the hall, a beam is faint where it leaves its slot and fills out as it nears the stage, as
+    the shafts of `hall-target.webp` do (`BEAM_LOOK.ceiling`, `BeamPalette.growth`). A shaft is a
+    whisper of light that shows only against the dark upper volume of the room. The light that
+    one view ray gets from a shaft has a cap (`cap`), because a camera behind the lamps looks along
+    a long path of haze. The haze cone of a hall beam is narrower than the cone of its light
+    (`width`), so two neighbor shafts keep a dark gap between them. The haze has a deep amber
+    color, so a dark red wall behind a shaft keeps its hue. The haze fades in with the height over
+    the stage (`BEAM_LOOK.floorFade`, `BeamPalette.floorFade`), so the low part of the cones over
+    the players adds no milky veil.
+  - The other venues keep a density that is brightest at the lamp (`BEAM_LOOK.source`). A slow
+    noise and dust motes move in each beam. A camera inside a cone sees its back faces. The camera
+    dims the beams in a close shot, because a near camera sees the additive haze as a veil (5.6).
+    The cone of the shot planner (`insideBeam()` of `models/beam.ts`) is another cone, which keeps
+    the plans of the shots.
 - **Beams in Free mode** (`freeBeamOpacity()`). The beams dim with the distance from the camera to
   the stage center over the range `FREE_BEAM_FADE`, down to `CLOSE_BEAM_OPACITY`. The fade is a
   smoothstep on the logarithm of the distance, because a wheel step multiplies the distance by a
-  constant factor. Thus each step dims the beams by a small, almost equal amount, and the first
-  steps from the default view keep the full beams. A short range removes the beams in two wheel
-  steps.
+  constant factor. Thus each step dims the beams by an almost equal amount, and the first steps
+  from the default view keep the full beams.
 - **Contact occlusion** (`STAGE_BAKE.keyContact`, `bodyProxyMesh()`). Each layout bakes the soft
   occlusion of the sky near each prop on the stage (G of the bake). In the hall, the sky passes of
-  the bake also see a box for each body part of the players and of the conductor, so that the floor
-  near a player gets the occlusion too. The key light takes a part of it, and not only the lights
-  with no shadow. Thus the floor in the light of the key light has a soft dark contact shadow under
-  and around each chair, stand, player, the podium, and the piano. The key passes have no box of a
-  body, because a coarse box gives a hard, boxy shadow, and the shadow map holds the shadows of the
-  players. The other venues keep a value of 0.
+  the bake also see a box for each body part of the players and of the conductor, and the key
+  light takes a part of the occlusion. Thus the lit floor has a soft dark contact shadow under and
+  around each chair, stand, player, the podium, and the piano. The key passes have no box of a
+  body, because a coarse box gives a hard, boxy shadow, and the shadow map holds the shadows of
+  the players. The other venues keep a value of 0.
 - **Other terms.** Each layout bakes the soft key shadow on the stage one time
-  (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft key
-  and a kicker on the shade side of the subject (`scene/shot-light.ts`, 5.6). Room haze gives the
-  back rows of the other venues an aerial depth (`ROOM_HAZE`). The hall has a thin haze of its own
-  (`HALL_AIR`), as the fine dust in the air of a real hall. It gives the upper wall, the organ, the
-  far boxes, and the back of the room a faint aerial depth: their darks lift a little, and they stay
-  crisp. It starts behind the
-  subject and fades in above the heads of the players, so no veil lies over the stage, the players,
-  or the stalls. Its light is a warm brown with the hue of the wood, so a dark red wall keeps its
-  hue. It scatters only a little forward, because the lamps light the air from all sides, so a
-  reverse shot toward the house also sees it. Reason: a more realistic image. The haze is thin,
-  because the user wants a crisp hall, and a denser haze put a veil over the organ and the boxes.
-  The bloom of the
-  hall keeps a small diffusion. A solo turns the key light, the pool, and the beams to the soloed
-  players (`soloAim()`, 2.4). A captured cube of the lit hall gives the reflections
+  (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft
+  key and a kicker on the shade side of the subject (`scene/shot-light.ts`, 5.6). Room haze gives
+  the back rows of the other venues an aerial depth (`ROOM_HAZE`). A solo turns the key light, the
+  pool, and the beams to the soloed players (`soloAim()`, 2.4).
+- **Hall air** (`HALL_AIR`). The hall has a thin haze of its own, as the fine dust in the air of a
+  real hall. It gives the upper wall, the organ, the far boxes, and the back of the room a faint
+  aerial depth: their darks lift a little, and they stay crisp. It starts behind the subject and
+  fades in above the heads of the players, so no veil lies over the stage, the players, or the
+  stalls. Its light is a warm brown with the hue of the wood. It scatters only a little forward,
+  because the lamps light the air from all sides, so a reverse shot toward the house also sees it.
+  The haze is thin, so that the hall stays crisp, and a denser haze puts a veil over the organ and
+  the boxes. The bloom of the hall keeps a small diffusion.
+- **Environment.** A captured cube of the lit hall gives the reflections
   (`captureEnvironmentSteps()`). Its diffuse light also lights each fold of a body that no lamp
-  reaches: the neck below the head, the arm roots, the haunch, and the inner sides of the legs. With
-  no environment light, each such fold is a black band, and the contact shade changes it little.
-  Thus the gallery captures its lit floor too (7.1).
+  reaches, such as the neck below the head and the arm roots, which would be black bands with no
+  environment light. Thus the gallery captures its lit floor too (7.1).
 - **Tone.** AgX tone mapping, because ACES moved the dark wood to red. Its exposure (`STAGE_TONE`)
   keeps the lit floor and the white fur below the shoulder of the curve, so the stage does not
   look over-exposed. With reduced motion, the noise, the motes, and the grain stand still (2.5).
