@@ -230,7 +230,7 @@ function until(test: () => boolean, maxMs: number): Promise<void> {
   });
 }
 
-export function delay(ms: number): Promise<void> {
+function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });

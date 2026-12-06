@@ -155,7 +155,7 @@ export function conductorPose(model: PlayerModel): AnimalPose {
 }
 
 /** Copies a pose of `poseAt()` for a still view: the head looks to the front, and the eyes are open. */
-export function stillPose(pose: AnimalPose): AnimalPose {
+function stillPose(pose: AnimalPose): AnimalPose {
   const rotations = Float32Array.from(pose.rotations);
   for (const bone of LOOK_BONES) {
     rotations.set(IDENTITY, boneIndex(bone) * 4);

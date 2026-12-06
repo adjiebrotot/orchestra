@@ -17,7 +17,7 @@ export interface PageDemo {
 }
 
 /** The parts of the app that the pages of the top nav use (design 2.3). */
-export interface PageHost {
+interface PageHost {
   readonly demos: readonly PageDemo[];
   readonly featured: string;
   readonly currentDemo: string | null;

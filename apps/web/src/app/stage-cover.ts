@@ -11,7 +11,7 @@ interface CoverState {
 }
 
 /** All values except `share` are in CSS pixels (design 2.8). */
-export const ROLL_HEIGHT = { lane: 14, pad: 36, min: 96, share: 0.36 } as const;
+const ROLL_HEIGHT = { lane: 14, pad: 36, min: 96, share: 0.36 } as const;
 
 /** In CSS pixels (design 2.8). */
 export function noteLightsHeight(seatCount: number, height: number): number {
