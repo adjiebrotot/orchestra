@@ -29,7 +29,7 @@ export function accountKey(env: ServerEnv, email: string): string {
 }
 
 /** The daily limits count from UTC, so they reset at the same time for each user. */
-export function startOfDay(now: Date): Date {
+function startOfDay(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 

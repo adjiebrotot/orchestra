@@ -10,7 +10,7 @@ import type { ServerEnv } from '../env.ts';
 import { MEMORY_DB } from '../env.ts';
 import * as schema from './schema.ts';
 
-export type Schema = typeof schema;
+type Schema = typeof schema;
 
 export type Db = PgDatabase<PgQueryResultHKT, Schema>;
 

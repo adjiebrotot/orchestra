@@ -54,7 +54,7 @@ function sentence(text: string): string {
 }
 
 /** Gives the second title line of a piece (design 10.2). */
-export function sharedLine(piece: SharedPiece): string {
+function sharedLine(piece: SharedPiece): string {
   const parts = [piece.composer];
   if (piece.publicName) {
     parts.push(`Shared by ${piece.publicName}`);

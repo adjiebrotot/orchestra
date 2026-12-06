@@ -11,7 +11,7 @@ import type { AppEnv } from './app-env.ts';
 import type { ServerEnv } from './env.ts';
 
 /** The key of the launch flag in Vercel Flags (design 10.11). */
-export const SERVER_FEATURES_FLAG = 'server-features';
+const SERVER_FEATURES_FLAG = 'server-features';
 
 const OVERRIDES_COOKIE = 'vercel-flag-overrides';
 
