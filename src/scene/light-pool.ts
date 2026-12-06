@@ -291,6 +291,9 @@ const SPOT_GUARD_OPEN =
 /** The first call of `RE_Direct()` after the spotlight info in the light chunk of three.js r186. */
 const SPOT_DIRECT = /(getSpotLightInfo\([\s\S]*?\n\t\tRE_Direct\([^;]*;)/;
 
+/** The call of `RE_Direct()` at the end of the block of {@link SPOT_DIRECT}. */
+const DIRECT_CALL = /\n\t\t(RE_Direct\([^;]*;)$/;
+
 /** The GLSL of the long reach of the pool toward the back, on the players and the props. */
 const REACH_BACK_GLSL =
   'lightPoolD.y = lightPoolStep.y < 0.0 ? lightPoolStep.y * uLightPoolBack : lightPoolD.y;';
@@ -372,13 +375,20 @@ export function addLightPool(
     .replace('PLAYER_SPOT', players ? `lightPoolS /= ${LIGHT_POOL.playerSpot.toFixed(4)};` : '')
     .replaceAll('LAMP_COUNT', String(LAMP_COUNT))
     .replaceAll('LAMP_CORE', LAMP_POOL.core.toFixed(4));
-  // The key light of the stage reads its share after the lights, so only the players and the props
-  // skip a light that cannot reach the pixel.
+  // The players and the props skip all of the work of a light that cannot reach the pixel. The
+  // stage reads the share of its key light after the lights (scene/stage.ts), so the share and
+  // the factors of each light run on each pixel, and the test skips only `RE_Direct()`. In the
+  // hall, the stage fills the room, and most of its pixels are outside the narrow cones of the
+  // side lights, the back-row lights, and the light of the conductor.
   const spots = players
     ? chunk
         .replace(SPOT_INFO, SPOT_INFO + SPOT_GUARD_OPEN + SPOT_POOL_GLSL)
         .replace(SPOT_DIRECT, '$1\n\t\t}')
-    : chunk.replace(SPOT_INFO, SPOT_INFO + SPOT_POOL_GLSL);
+    : chunk
+        .replace(SPOT_INFO, SPOT_INFO + SPOT_POOL_GLSL)
+        .replace(SPOT_DIRECT, (block: string) =>
+          block.replace(DIRECT_CALL, `${SPOT_GUARD_OPEN}\n\t\t$1\n\t\t}`),
+        );
   shader.fragmentShader = shader.fragmentShader
     .replace(
       '#include <common>',
