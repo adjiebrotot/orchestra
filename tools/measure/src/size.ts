@@ -103,8 +103,7 @@ function castBodyFiles(manifest: Manifest, demo: Uint8Array): string[] {
   if (!result.ok) {
     throw new Error(`The default demo ${DEFAULT_DEMO} is not valid: ${result.error}.`);
   }
-  // A key of the manifest is the path from the root of the app, which is `apps/web/` or, in an
-  // older commit, the root of the repository.
+  // A key of the manifest is the path from `apps/web/`, so the key of a body starts with `../../`.
   const keys = Object.keys(manifest);
   return castBodies(result.score)
     .flatMap((name) => keys.filter((key) => key.endsWith(`src/models/bodies/${name}.ts`)))
