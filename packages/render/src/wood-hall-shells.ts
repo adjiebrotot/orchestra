@@ -18,7 +18,10 @@ export interface ShellSpec {
   readonly reach: readonly [number, number];
   readonly foot: readonly [number, number];
   readonly top: readonly [number, number];
-  /** The rise of the middle of the top edge above the line between its ends. */
+  /**
+   * The rise of the middle of the top edge above the line between its ends. A value below 0 gives
+   * a rim that hangs between two high ends.
+   */
   readonly crown: number;
   /** The plan scale that the top edge adds to the foot. Two different values twist the shell. */
   readonly lean: readonly [number, number];
@@ -26,13 +29,23 @@ export interface ShellSpec {
   readonly bow: number;
   /** The rise of the middle of the section, in hall units. */
   readonly arch: number;
-  /** How far the top edge leads the foot around the room, in degrees. */
-  readonly rake: number;
+  /**
+   * How far each end of the top edge leads its foot around the room, in degrees. Two values of
+   * opposite sign make the top edge longer than the foot, so each end is a point.
+   */
+  readonly rake: readonly [number, number];
   /**
    * The plan scale that each end adds. The middle of the shell then bulges into the room, and each
    * end goes behind the next shell.
    */
   readonly curl: number;
+  /**
+   * The part of its height that the shell keeps at each end, from 0 to 1. A value below 1 gives
+   * the outline of a petal, and 1 gives straight ends.
+   */
+  readonly tip: number;
+  /** The place of each narrow end across the shell, from 0 at the foot to 1 at the top. */
+  readonly anchor: number;
 }
 
 /** The layers of the shells, from the stage up (design 4.5, wood hall). */
@@ -57,33 +70,71 @@ function shellAt(center: number, width: number, base: ShellSpec, part: ShellPart
 
 const FRONT: ShellSpec = {
   span: [0, 0],
-  reach: [1.05, 1.05],
+  reach: [1.055, 1.055],
   foot: [GROUND, GROUND],
   top: [0.16, 0.16],
-  crown: 0.012,
-  lean: [0.08, 0.08],
-  bow: -0.018,
+  crown: -0.008,
+  lean: [0.05, 0.12],
+  bow: -0.055,
   arch: 0,
-  rake: 0,
-  curl: 0.1,
+  rake: [-2, 2],
+  curl: 0.12,
+  tip: 1,
+  anchor: 0,
 };
 
 /**
- * The fronts of the seat terraces around the room: low shells that bulge into the room and lean
- * away from it, as a bowl. Each second front stands behind its neighbors, so the ends overlap.
+ * The fronts of the seat terraces around the room: low hulls that bulge into the room and lean
+ * away from it. The rim of a hull rises from a low end to a high end, and the high end leads its
+ * foot, so it is a point. Each second front stands behind its neighbors, so the ends overlap.
  */
 const FRONTS: readonly ShellSpec[] = [
-  shellAt(0, 42, FRONT, { reach: [1.045, 1.045], top: [0.15, 0.18], lean: [0.07, 0.09] }),
-  shellAt(-34, 38, FRONT, { reach: [1.1, 1.09], top: [0.2, 0.26], rake: -2 }),
-  shellAt(35, 38, FRONT, { reach: [1.09, 1.105], top: [0.28, 0.21], rake: 2 }),
-  shellAt(-68, 42, FRONT, { reach: [1.04, 1.05], top: [0.13, 0.19], lean: [0.06, 0.09] }),
-  shellAt(69, 42, FRONT, { reach: [1.05, 1.04], top: [0.2, 0.14], lean: [0.09, 0.06] }),
-  shellAt(-103, 40, FRONT, { reach: [1.1, 1.09], top: [0.22, 0.17], curl: 0.08 }),
-  shellAt(104, 40, FRONT, { reach: [1.09, 1.1], top: [0.18, 0.24], curl: 0.08 }),
-  shellAt(-137, 40, FRONT, { reach: [1.04, 1.04], top: [0.12, 0.16], curl: 0.07 }),
-  shellAt(138, 40, FRONT, { reach: [1.04, 1.04], top: [0.17, 0.12], curl: 0.07 }),
-  shellAt(-168, 36, FRONT, { reach: [1.08, 1.09], top: [0.2, 0.16], curl: 0.06 }),
-  shellAt(169, 36, FRONT, { reach: [1.09, 1.08], top: [0.15, 0.21], curl: 0.06 }),
+  shellAt(0, 42, FRONT, {
+    reach: [1.06, 1.06],
+    top: [0.15, 0.21],
+    lean: [0.05, 0.1],
+    rake: [-2, 5],
+  }),
+  shellAt(-34, 38, FRONT, {
+    reach: [1.12, 1.11],
+    top: [0.17, 0.3],
+    lean: [0.03, 0.09],
+    rake: [-1, 8],
+  }),
+  shellAt(35, 38, FRONT, {
+    reach: [1.11, 1.125],
+    top: [0.32, 0.18],
+    lean: [0.09, 0.03],
+    rake: [-8, 1],
+  }),
+  shellAt(-68, 42, FRONT, {
+    reach: [1.06, 1.07],
+    top: [0.25, 0.12],
+    lean: [0.15, 0.03],
+    rake: [-7, 1],
+  }),
+  shellAt(69, 42, FRONT, {
+    reach: [1.07, 1.06],
+    top: [0.13, 0.26],
+    lean: [0.03, 0.15],
+    rake: [-1, 7],
+  }),
+  shellAt(-103, 40, FRONT, {
+    reach: [1.12, 1.11],
+    top: [0.3, 0.16],
+    lean: [0.16, 0.04],
+    rake: [-7, 1],
+  }),
+  shellAt(104, 40, FRONT, {
+    reach: [1.11, 1.12],
+    top: [0.17, 0.31],
+    lean: [0.04, 0.16],
+    rake: [-1, 7],
+  }),
+  shellAt(-137, 40, FRONT, { reach: [1.06, 1.06], top: [0.12, 0.22], curl: 0.08, rake: [-1, 6] }),
+  shellAt(138, 40, FRONT, { reach: [1.06, 1.06], top: [0.23, 0.12], curl: 0.08, rake: [-6, 1] }),
+  shellAt(-168, 36, FRONT, { reach: [1.1, 1.11], top: [0.26, 0.15], curl: 0.07, rake: [-6, 1] }),
+  shellAt(169, 36, FRONT, { reach: [1.11, 1.1], top: [0.14, 0.27], curl: 0.07, rake: [-1, 6] }),
 ];
 
 /** How far the terrace of a front goes back from its top edge, as a plan scale. */
@@ -91,32 +142,149 @@ export const TERRACE_DEPTH = 0.2;
 
 const SAIL: ShellSpec = {
   span: [0, 0],
-  reach: [1.4, 1.4],
-  foot: [0.1, 0.1],
-  top: [0.7, 0.7],
-  crown: 0.05,
+  reach: [1.5, 1.5],
+  foot: [0.3, 0.3],
+  top: [0.95, 0.95],
+  crown: 0.04,
   lean: [0, 0],
-  bow: -0.02,
+  bow: -0.09,
   arch: 0,
-  rake: 0,
-  curl: 0.13,
+  rake: [0, 0],
+  curl: 0.14,
+  tip: 0.1,
+  anchor: 0.2,
 };
 
+/** A smaller petal that hangs in front of the tall petals. */
+const HANG: ShellSpec = { ...SAIL, bow: -0.05, tip: 0.06, anchor: 0.5 };
+
 /**
- * The tall shells behind the terraces. Their feet stand behind the last row of each terrace, and
- * the two shells nearest to the stage axis leave a gap for the organ.
+ * The tall petals behind the terraces, in two rows. A petal of the back row stands behind the last
+ * row of a terrace. A smaller petal of the front row hangs in front of the place where two petals
+ * of the back row meet. The plaster wall shows between the narrow ends. The two petals nearest to
+ * the stage axis leave a gap for the organ.
  */
 const SAILS: readonly ShellSpec[] = [
-  shellAt(-25, 38, SAIL, { reach: [1.4, 1.38], top: [0.86, 0.56], lean: [-0.04, 0.03], rake: -5 }),
-  shellAt(26, 38, SAIL, { reach: [1.38, 1.41], top: [0.6, 0.95], lean: [0.03, -0.05], rake: 5 }),
-  shellAt(-60, 42, SAIL, { reach: [1.46, 1.44], top: [0.6, 1.02], lean: [0.03, -0.05], rake: 6 }),
-  shellAt(62, 42, SAIL, { reach: [1.44, 1.47], top: [1.08, 0.66], lean: [-0.06, 0.03], rake: -6 }),
-  shellAt(-98, 46, SAIL, { reach: [1.38, 1.4], top: [0.92, 0.58], lean: [-0.04, 0.03], rake: -5 }),
-  shellAt(99, 46, SAIL, { reach: [1.4, 1.38], top: [0.62, 0.98], lean: [0.03, -0.04], rake: 5 }),
-  shellAt(-138, 44, SAIL, { reach: [1.45, 1.46], top: [0.56, 0.9], lean: [0.02, -0.03], rake: 4 }),
-  shellAt(139, 44, SAIL, { reach: [1.46, 1.45], top: [0.94, 0.6], lean: [-0.03, 0.02], rake: -4 }),
-  shellAt(-170, 36, SAIL, { reach: [1.38, 1.39], top: [0.84, 0.6], rake: -3 }),
-  shellAt(171, 36, SAIL, { reach: [1.39, 1.38], top: [0.58, 0.8], rake: 3 }),
+  shellAt(-31, 32, SAIL, {
+    reach: [1.52, 1.45],
+    top: [1.02, 0.84],
+    lean: [-0.1, 0.06],
+    rake: [-8, 3],
+    curl: 0.04,
+  }),
+  shellAt(32, 32, SAIL, {
+    reach: [1.45, 1.52],
+    top: [0.8, 1.06],
+    lean: [0.06, -0.1],
+    rake: [-3, 8],
+    curl: 0.04,
+  }),
+  shellAt(-75, 38, SAIL, {
+    reach: [1.5, 1.53],
+    top: [0.86, 1.12],
+    lean: [0.07, -0.12],
+    rake: [4, 9],
+  }),
+  shellAt(77, 38, SAIL, {
+    reach: [1.53, 1.5],
+    top: [1.16, 0.9],
+    lean: [-0.12, 0.07],
+    rake: [-9, -4],
+  }),
+  shellAt(-120, 38, SAIL, {
+    reach: [1.5, 1.52],
+    top: [1.04, 0.82],
+    lean: [-0.1, 0.06],
+    rake: [-7, 2],
+  }),
+  shellAt(121, 38, SAIL, {
+    reach: [1.52, 1.5],
+    top: [0.86, 1.08],
+    lean: [0.06, -0.1],
+    rake: [-2, 7],
+  }),
+  shellAt(-161, 34, SAIL, {
+    reach: [1.5, 1.5],
+    top: [0.84, 1.0],
+    lean: [0.05, -0.08],
+    rake: [3, 6],
+  }),
+  shellAt(162, 34, SAIL, {
+    reach: [1.5, 1.5],
+    top: [1.02, 0.86],
+    lean: [-0.08, 0.05],
+    rake: [-6, -3],
+  }),
+
+  shellAt(-53, 28, HANG, {
+    reach: [1.38, 1.36],
+    foot: [0.5, 0.58],
+    top: [0.86, 1.0],
+    lean: [0.1, -0.08],
+    rake: [6, 12],
+  }),
+  shellAt(55, 28, HANG, {
+    reach: [1.36, 1.38],
+    foot: [0.6, 0.52],
+    top: [1.02, 0.88],
+    lean: [-0.08, 0.1],
+    rake: [-12, -6],
+  }),
+  shellAt(-97, 30, HANG, {
+    reach: [1.37, 1.39],
+    foot: [0.56, 0.48],
+    top: [1.0, 0.84],
+    lean: [-0.09, 0.09],
+    rake: [-10, -3],
+  }),
+  shellAt(99, 30, HANG, {
+    reach: [1.39, 1.37],
+    foot: [0.5, 0.58],
+    top: [0.86, 1.02],
+    lean: [0.09, -0.09],
+    rake: [3, 10],
+  }),
+  shellAt(-141, 28, HANG, {
+    reach: [1.38, 1.38],
+    foot: [0.48, 0.54],
+    top: [0.84, 0.96],
+    lean: [0.08, -0.07],
+    rake: [4, 9],
+  }),
+  shellAt(142, 28, HANG, {
+    reach: [1.38, 1.38],
+    foot: [0.56, 0.5],
+    top: [1.0, 0.86],
+    lean: [-0.07, 0.08],
+    rake: [-9, -4],
+  }),
+  shellAt(-12, 26, HANG, {
+    reach: [1.42, 1.4],
+    foot: [0.34, 0.42],
+    top: [0.62, 0.84],
+    lean: [0.05, -0.04],
+    bow: -0.04,
+    rake: [2, 8],
+    curl: 0.03,
+    anchor: 0.3,
+  }),
+  shellAt(11, 28, HANG, {
+    reach: [1.36, 1.39],
+    foot: [0.5, 0.4],
+    top: [0.92, 0.7],
+    lean: [-0.04, 0.05],
+    bow: -0.04,
+    rake: [-8, -2],
+    curl: 0.03,
+    anchor: 0.65,
+  }),
+  shellAt(180, 30, HANG, {
+    reach: [1.37, 1.37],
+    foot: [0.5, 0.52],
+    top: [0.9, 0.96],
+    lean: [0.06, -0.06],
+    rake: [-4, 4],
+  }),
 ];
 
 const CROWN: ShellSpec = {
@@ -125,26 +293,75 @@ const CROWN: ShellSpec = {
   foot: [0.8, 0.8],
   top: [1.3, 1.3],
   crown: 0.04,
-  lean: [-0.2, -0.2],
-  bow: 0.03,
-  arch: 0.03,
-  rake: 0,
+  lean: [-0.24, -0.24],
+  bow: 0.05,
+  arch: 0.04,
+  rake: [0, 0],
   curl: 0.1,
+  tip: 0.16,
+  anchor: 0.5,
 };
 
 /**
- * The high shells that lean into the room above the sails. The first hangs above the organ and
+ * The high petals that lean into the room above the sails. The first hangs above the organ and
  * hides the tops of the pipes.
  */
 const CROWNS: readonly ShellSpec[] = [
-  shellAt(1, 48, CROWN, { reach: [1.4, 1.42], foot: [0.92, 0.84], top: [1.3, 1.24], rake: 4 }),
-  shellAt(-44, 50, CROWN, { reach: [1.5, 1.52], foot: [0.74, 0.9], top: [1.34, 1.28], rake: -6 }),
-  shellAt(46, 50, CROWN, { reach: [1.52, 1.5], foot: [0.92, 0.78], top: [1.26, 1.36], rake: 6 }),
-  shellAt(-92, 54, CROWN, { reach: [1.44, 1.46], foot: [0.86, 0.72], top: [1.28, 1.34], rake: 5 }),
-  shellAt(94, 54, CROWN, { reach: [1.46, 1.44], foot: [0.7, 0.88], top: [1.36, 1.26], rake: -5 }),
-  shellAt(-140, 52, CROWN, { reach: [1.52, 1.5], foot: [0.72, 0.84], top: [1.3, 1.24], rake: -4 }),
-  shellAt(141, 52, CROWN, { reach: [1.5, 1.52], foot: [0.86, 0.74], top: [1.22, 1.32], rake: 4 }),
-  shellAt(180, 44, CROWN, { reach: [1.43, 1.43], foot: [0.8, 0.82], top: [1.26, 1.28], rake: 3 }),
+  shellAt(1, 46, CROWN, {
+    reach: [1.42, 1.44],
+    foot: [0.94, 0.86],
+    top: [1.3, 1.24],
+    rake: [2, 6],
+    tip: 0.3,
+  }),
+  shellAt(-44, 46, CROWN, {
+    reach: [1.5, 1.52],
+    foot: [0.76, 0.92],
+    top: [1.36, 1.28],
+    lean: [-0.3, -0.16],
+    rake: [-9, -3],
+  }),
+  shellAt(46, 46, CROWN, {
+    reach: [1.52, 1.5],
+    foot: [0.94, 0.8],
+    top: [1.26, 1.38],
+    lean: [-0.16, -0.3],
+    rake: [3, 9],
+  }),
+  shellAt(-92, 50, CROWN, {
+    reach: [1.46, 1.48],
+    foot: [0.9, 0.76],
+    top: [1.28, 1.36],
+    lean: [-0.18, -0.3],
+    rake: [2, 8],
+  }),
+  shellAt(94, 50, CROWN, {
+    reach: [1.48, 1.46],
+    foot: [0.74, 0.9],
+    top: [1.38, 1.26],
+    lean: [-0.3, -0.18],
+    rake: [-8, -2],
+  }),
+  shellAt(-140, 48, CROWN, {
+    reach: [1.52, 1.5],
+    foot: [0.76, 0.88],
+    top: [1.32, 1.24],
+    lean: [-0.28, -0.18],
+    rake: [-7, -2],
+  }),
+  shellAt(141, 48, CROWN, {
+    reach: [1.5, 1.52],
+    foot: [0.9, 0.78],
+    top: [1.22, 1.34],
+    lean: [-0.18, -0.28],
+    rake: [2, 7],
+  }),
+  shellAt(180, 42, CROWN, {
+    reach: [1.45, 1.45],
+    foot: [0.82, 0.86],
+    top: [1.26, 1.3],
+    rake: [-3, 5],
+  }),
 ];
 
 const PETAL: ShellSpec = {
@@ -155,22 +372,49 @@ const PETAL: ShellSpec = {
   crown: 0,
   lean: [-0.95, -0.95],
   bow: 0,
-  arch: 0.05,
-  rake: 0,
+  arch: 0.07,
+  rake: [0, 0],
   curl: 0.06,
+  tip: 0.3,
+  anchor: 0.5,
 };
 
 /**
  * The petals of the ceiling. A petal goes from the wall to the middle of the room above
- * `WOOD_ROOM.top`, so its end near the middle is narrow.
+ * `WOOD_ROOM.top`, so its end near the middle is narrow. The plaster dome shows between them.
  */
 const PETALS: readonly ShellSpec[] = [
-  shellAt(1, 78, PETAL, { reach: [1.3, 1.3], top: [1.43, 1.45], rake: 6 }),
-  shellAt(-71, 82, PETAL, { reach: [1.34, 1.28], foot: [1.22, 1.28], top: [1.52, 1.5], rake: -10 }),
-  shellAt(73, 83, PETAL, { reach: [1.28, 1.34], foot: [1.29, 1.22], top: [1.5, 1.53], rake: 10 }),
-  shellAt(-140, 72, PETAL, { reach: [1.3, 1.32], foot: [1.12, 1.16], top: [1.4, 1.44], rake: 8 }),
-  shellAt(142, 72, PETAL, { reach: [1.32, 1.3], foot: [1.16, 1.12], top: [1.44, 1.4], rake: -8 }),
-  shellAt(182, 44, PETAL, { reach: [1.28, 1.28], foot: [1.26, 1.24], top: [1.56, 1.55], rake: 5 }),
+  shellAt(1, 70, PETAL, { reach: [1.3, 1.3], top: [1.43, 1.45], rake: [4, 8] }),
+  shellAt(-71, 74, PETAL, {
+    reach: [1.34, 1.28],
+    foot: [1.22, 1.28],
+    top: [1.52, 1.5],
+    rake: [-12, -8],
+  }),
+  shellAt(73, 75, PETAL, {
+    reach: [1.28, 1.34],
+    foot: [1.29, 1.22],
+    top: [1.5, 1.53],
+    rake: [8, 12],
+  }),
+  shellAt(-140, 64, PETAL, {
+    reach: [1.3, 1.32],
+    foot: [1.12, 1.16],
+    top: [1.4, 1.44],
+    rake: [6, 10],
+  }),
+  shellAt(142, 64, PETAL, {
+    reach: [1.32, 1.3],
+    foot: [1.16, 1.12],
+    top: [1.44, 1.4],
+    rake: [-10, -6],
+  }),
+  shellAt(182, 40, PETAL, {
+    reach: [1.28, 1.28],
+    foot: [1.26, 1.24],
+    top: [1.56, 1.55],
+    rake: [3, 7],
+  }),
 ];
 
 /** The shells of the wood hall, in the order of the layers. */
@@ -182,28 +426,41 @@ export const WOOD_SHELLS: readonly PlacedShell[] = [
 ];
 
 /** The wanted distance between two points of the grid of a shell, in meters. */
-const GRID_STEP = 0.55;
+const GRID_STEP = 0.45;
 
-const GRID_LIMITS = { columns: [10, 56], rows: [6, 20] } as const;
+const GRID_LIMITS = { columns: [12, 64], rows: [8, 24] } as const;
 
 function blend(pair: readonly [number, number], s: number): number {
   return pair[0] + (pair[1] - pair[0]) * s;
 }
 
+/** The exponent of the outline of a petal. A lower value gives rounder ends. */
+const TIP_POWER = 1;
+
+/** Gives the height of the top edge of a shell at `s`, in hall units. */
+export function shellTop(spec: ShellSpec, s: number): number {
+  return blend(spec.top, s) + spec.crown * 4 * s * (1 - s);
+}
+
 /** Gives the surface of a shell in meters, with `unit` in meters. */
 export function shellSurface(spec: ShellSpec, unit: number): SurfacePoint {
   return (s, t) => {
-    const bulge = Math.sin(Math.PI * t);
-    const angle = (blend(spec.span, s) + spec.rake * t) * MathUtils.DEG2RAD;
+    const keep = spec.tip + (1 - spec.tip) * Math.sin(Math.PI * s) ** TIP_POWER;
+    const across = spec.anchor + (t - spec.anchor) * keep;
+    const bulge = Math.sin(Math.PI * across);
+    const angle = (blend(spec.span, s) + blend(spec.rake, s) * across) * MathUtils.DEG2RAD;
     const scale =
       blend(spec.reach, s) +
-      blend(spec.lean, s) * t +
+      blend(spec.lean, s) * across +
       spec.bow * bulge +
       spec.curl * (2 * s - 1) ** 2;
     const foot = blend(spec.foot, s);
-    const top = blend(spec.top, s) + spec.crown * 4 * s * (1 - s);
     const [x, z] = planPoint(angle, scale);
-    return [x * unit, (foot + (top - foot) * t + spec.arch * bulge) * unit, z * unit];
+    return [
+      x * unit,
+      (foot + (shellTop(spec, s) - foot) * across + spec.arch * bulge) * unit,
+      z * unit,
+    ];
   };
 }
 
@@ -233,11 +490,12 @@ export function shellGrid(spec: ShellSpec, stageSide: number): SurfaceGrid {
 }
 
 /**
- * Gives the angle (in degrees) and the plan scale of the top edge of a shell at `s`, from 0 to 1.
+ * Gives the angle (in degrees) and the plan scale of the top edge of a shell with straight ends at
+ * `s`, from 0 to 1.
  */
 export function shellRim(spec: ShellSpec, s: number): readonly [angle: number, scale: number] {
   return [
-    blend(spec.span, s) + spec.rake,
+    blend(spec.span, s) + blend(spec.rake, s),
     blend(spec.reach, s) + blend(spec.lean, s) + spec.curl * (2 * s - 1) ** 2,
   ];
 }

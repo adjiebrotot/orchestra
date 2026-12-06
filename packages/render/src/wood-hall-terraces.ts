@@ -4,7 +4,7 @@ import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
 import type { FloorPoint } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { WOOD_ROOM, planNormal, planPoint, woodHallUnit } from './wood-hall-room.ts';
-import { TERRACE_DEPTH, shellRim } from './wood-hall-shells.ts';
+import { TERRACE_DEPTH, shellRim, shellTop } from './wood-hall-shells.ts';
 import type { ShellSpec } from './wood-hall-shells.ts';
 import { WOOD_STAGE, woodStageArc } from './wood-hall-stage.ts';
 
@@ -61,6 +61,9 @@ export interface TerraceRow {
   readonly seats: readonly SeatPlace[];
 }
 
+/** The count of steps along a parapet in the search for the lowest point of its top edge. */
+const RIM_SAMPLES = 8;
+
 function between(a: FloorPoint, b: FloorPoint): number {
   return Math.hypot(b[0] - a[0], b[1] - a[1]);
 }
@@ -83,7 +86,8 @@ export function terraceRows(parapet: ShellSpec, stageSide: number): TerraceRow[]
   const step = (TERRACE_DEPTH - inset) / count;
   const length = between(at(seats.endGap, inset), at(0.5, inset)) * 2;
   const pieces = Math.max(4, Math.ceil(length / seats.pitch / 2));
-  const base = Math.min(...parapet.top) * unit - seats.drop;
+  const rim = Array.from({ length: RIM_SAMPLES + 1 }, (_, k) => shellTop(parapet, k / RIM_SAMPLES));
+  const base = Math.min(...rim) * unit - seats.drop;
 
   const rows: TerraceRow[] = [];
   for (let row = 0; row < count; row++) {
