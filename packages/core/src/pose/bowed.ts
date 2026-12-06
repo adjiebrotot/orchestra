@@ -816,8 +816,8 @@ function turnToPlay(rig: RigPoints, frames: TorsoFrames, place: InstrumentPlace)
 /**
  * Mixes the rest bow and the playing bow (or the hands on them) by `weight` (design 5.2). Near
  * 180° in the middle of a move, the short path of {@link mixRotation} can jump and turn the bow
- * paw by about 170° in one frame, so the side of the path comes from the playing bow at its
- * playing place ({@link toPlay}). `out` can be `from` or `play`.
+ * paw almost over in one frame, so the side of the path comes from the playing bow at its playing
+ * place ({@link toPlay}). `out` can be `from` or `play`.
  */
 function liftMix(from: Quaternion, play: Quaternion, weight: number, out: Quaternion): Quaternion {
   if (weight <= 0 || weight >= 1) {
@@ -1280,7 +1280,7 @@ const basePole = new Vector3();
 /**
  * Turns from `a` to `b` at an even speed on the side of {@link mixRotationNear} (nearer `near`).
  * On the long side, a normalized linear mix turns fastest in the middle: the contrabass paw
- * turned at 2,300°/s there. `out` must not be `a` or `b`.
+ * turned too fast there. `out` must not be `a` or `b`.
  */
 function turnNear(
   a: Quaternion,
@@ -1312,8 +1312,8 @@ const softWrist = new Vector3();
 /**
  * Moves `wrist` in place toward `shoulder` past `arm.reach` with a smooth limit in the lift and
  * the lowering ({@link ARM_REACH}), fading out from {@link SOFT_REACH_UNTIL} to the play. A
- * target out of reach straightened the arm, and the elbow stopped from 1,000°/s in one step, as
- * the rest bow of the rabbit moved on its path in the lift.
+ * target out of reach straightened the arm, and the elbow stopped from a fast turn in one step, as
+ * the rest bow moved on its path in the lift.
  */
 function softReach(arm: ArmRig, shoulder: Vector3, weight: number, wrist: Vector3): Vector3 {
   const share = 1 - smoothstep((weight - SOFT_REACH_UNTIL) / (1 - SOFT_REACH_UNTIL));
@@ -1338,8 +1338,8 @@ const wristTo = new Vector3();
  * Mixes the reached wrists of {@link bowArm} and {@link pluckArm}: the bend of the elbow mixes
  * on a straight line, and the direction from the shoulder to the wrist turns between the two
  * directions. The plucking palm of the red fox lies out of the reach of its arm: with a straight
- * line between the two wrists, the upper arm turned at 5,000°/s near the end of a change, and
- * with a straight line between the reached wrists, it stopped from 1,000°/s at the end.
+ * line between the two wrists, the upper arm turned too fast near the end of a change, and with a
+ * straight line between the reached wrists, it stopped from a fast turn at the end.
  */
 function mixWrist(arm: ArmRig, shoulder: Vector3, share: number, out: Vector3): Vector3 {
   const upper = arm.bind.upperLength;
@@ -1400,8 +1400,8 @@ const restGrip: BowHand = { wrist: new Vector3(), rotation: new Quaternion() };
  * Gives the roll of the right hand around `bow` (the rest bow with no move of the via) in the
  * rest pose, in radians (design 5.2). In a move, the roll mixes from this roll to the roll of the
  * play: the roll toward the elbow of the moving arm is far from steady where the stick points
- * near the elbow, and the rest bow of the red fox turned the bow paw by 180° in the first fifth
- * of each lift, at up to 2,000°/s.
+ * near the elbow, and the rest bow turned the bow paw over too fast in the first fifth of each
+ * lift.
  */
 function restRollOf(rig: BowedRig, frames: TorsoFrames, bow: BowPlace): number {
   const shoulder = poseShoulder(
@@ -1451,7 +1451,7 @@ function holdArm(
   if (weight < 1) {
     // In the lift and the lowering, the hand mixes the rest bow with the bow of the steady hold
     // of the play, with its own roll. The roll toward the elbow of the moving arm passed the far
-    // side of the stick and turned the bow paw of the hippo by 50° in 12 ms.
+    // side of the stick and turned the bow paw in a jump.
     holdArm(rig, chest, shoulder, strings, state, 1, restRoll, pizzicato, playArm);
     steadyBow.rotation
       .copy(playArm.rotation)
@@ -1535,7 +1535,7 @@ function holdArm(
       const own = rollToward(rig, held, aim);
       // In the lift and the lowering, the limit is soft, and the roll toward the elbow fades out
       // near the play, so that the roll meets the roll of the play at the weight 1. A hard limit
-      // turned the bow paw of the dog at up to 4,350°/s at the start of a lowering.
+      // turned the bow paw too fast at the start of a lowering.
       angle =
         weight < 1
           ? mixed + (1 - weight ** 3) * ROLL_SPREAD * Math.tanh((own - mixed) / ROLL_SPREAD)
@@ -1660,9 +1660,9 @@ export function poseBowed(
   } else {
     // A change between the bow and pizzicato mixes the two holds of the arm at the same time,
     // each with its own elbow. A roll toward the elbow of the moving arm swung the hand of the
-    // cello by 68° in 1/240 s near the start of a change. The hand turns at an even speed on the
-    // side on which it stays nearer the mean of the two forearms, as the two hands of the
-    // contrabass are near 180° apart.
+    // cello in a jump near the start of a change. The hand turns at an even speed on the side on
+    // which it stays nearer the mean of the two forearms, as the two hands of the contrabass are
+    // near 180° apart.
     holdArm(rig, chest, shoulder, strings, state, weightR, restRoll, 0, bowArm);
     holdArm(rig, chest, shoulder, strings, state, weightR, restRoll, 1, pluckArm);
     mixRotation(bowArm.forearm, pluckArm.forearm, 0.5, meanForearm);
@@ -1672,7 +1672,7 @@ export function poseBowed(
     onStick = bowArm.onStick + (pluckArm.onStick - bowArm.onStick) * pizzicato;
     // The elbow moves on a straight line between the elbows of the two holds. A mix of the two
     // directions of the elbow passed near the line from the shoulder to the wrist, and the upper
-    // arm of the red fox turned at 4,300°/s there.
+    // arm turned too fast there.
     pole.lerpVectors(bowArm.elbow, pluckArm.elbow, pizzicato).sub(shoulder.position);
   }
 
