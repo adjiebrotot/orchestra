@@ -12,29 +12,21 @@ import {
 import type { TextLine } from './profile.ts';
 import type { BarFields, BarText, Meter, PageText, ScoreSystem, VoiceLine } from './types.ts';
 
-/** The start of a voice line of the body: `[V:id]` (design 11.2). */
 const VOICE_START = /^\[V:([A-Za-z0-9]+)\]/u;
 
-/** A `V:` line, with the id of the voice. */
 const VOICE_FIELD = /^V:([A-Za-z0-9]+)/u;
 
-/** A `V:` line in the body with no other attribute: the voice of the next music lines. */
 const BARE_VOICE = /^V:[A-Za-z0-9]+\s*$/u;
 
-/** The comment line that starts a system (design 11.2). */
 const SYSTEM_COMMENT = /^% bars\b/u;
 
-/** The fields of a bar with no inline field. */
 const NO_FIELDS: BarFields = { meter: null, tempo: null, key: null, tempoPlaces: [] };
 
-/** The bars of one voice line, from {@link scanVoiceLine}. */
 interface LineScan {
   readonly bars: BarText[];
-  /** True if the line ends with the final bar line `|]`. */
   readonly final: boolean;
 }
 
-/** The fields of a bar while the scan reads it. */
 interface FieldDraft {
   meter: Meter | null;
   tempo: number | null;
@@ -42,25 +34,12 @@ interface FieldDraft {
   tempoPlaces: (readonly [number, number])[];
 }
 
-/**
- * Finds the end of a part that a character closes, such as a string or a decoration.
- *
- * @returns The offset after the closing character, or the length of the text with none.
- */
 function closeAt(text: string, from: number, close: string): number {
   const at = text.indexOf(close, from);
   return at < 0 ? text.length : at + 1;
 }
 
-/**
- * Reads the bars of one voice line of the body, after its `[V:id]` (design 11.2). The scan skips
- * the strings and the decorations, and it gives a problem for each refused part.
- *
- * @param line The line.
- * @param from The offset in the line after `[V:id]`.
- * @param fault Records a problem at a column of the line.
- * @returns The bars, and whether the line ends with `|]`.
- */
+/** Reads the bars of one voice line after `[V:id]` (design 11.2). */
 function scanVoiceLine(
   line: TextLine,
   from: number,
@@ -142,13 +121,11 @@ function scanVoiceLine(
   return { bars, final };
 }
 
-/** Freezes the fields of a bar. */
 function finish(fields: FieldDraft): BarFields {
   const { meter, tempo, key, tempoPlaces } = fields;
   return meter || tempo !== null || key !== null ? { meter, tempo, key, tempoPlaces } : NO_FIELDS;
 }
 
-/** Reads one inline field of a voice line, such as `M:3/4` (design 11.2). */
 function readInlineField(
   body: string,
   at: number,
@@ -183,12 +160,6 @@ function readInlineField(
   }
 }
 
-/**
- * Gives the voice ids of the `V:` lines of the header, in their order.
- *
- * @param lines The lines of the score text.
- * @returns The ids.
- */
 function headerVoiceIds(lines: readonly TextLine[]): string[] {
   const ids: string[] = [];
   for (const line of lines) {
@@ -203,25 +174,19 @@ function headerVoiceIds(lines: readonly TextLine[]): string[] {
   return ids;
 }
 
-/** The result of {@link scoreLines}: the systems and the problems of the layout. */
 interface LinesRead {
   readonly systems: ScoreSystem[];
   readonly problems: Problem[];
 }
 
-/** A system while {@link scoreLines} reads it. */
 interface SystemDraft {
   readonly line: TextLine;
   readonly lines: VoiceLine[];
 }
 
 /**
- * Gives the bars of each voice in each system, with the place of each bar in the text (design
- * 11.2). It gives the problems of the layout and of each refused part of the body. It does not
- * check the lengths of the bars.
- *
- * @param text The score text.
- * @returns The systems, in the order of the text, and the problems.
+ * Reads the systems and the bars of each voice (design 11.2), and gives layout and refused-syntax
+ * problems without checking bar lengths.
  */
 export function scoreLines(text: string): LinesRead {
   const lines = textLines(text);
@@ -307,10 +272,6 @@ export function scoreLines(text: string): LinesRead {
   return { systems, problems };
 }
 
-/**
- * Gives the problems of the inline fields of one system (design 11.2): a `[Q:]` field stands only
- * in the first voice, and a `[M:]` field stands in each voice at the same bar.
- */
 function fieldProblems(lines: readonly VoiceLine[]): Problem[] {
   const problems: Problem[] = [];
   const first = lines[0];
@@ -334,18 +295,13 @@ function fieldProblems(lines: readonly VoiceLine[]): Problem[] {
   return problems;
 }
 
-/** The meter, the tempo, and the key in effect at the start of a system. */
 interface InEffect {
   readonly meter: Meter;
   readonly tempo: number;
   readonly key: string;
 }
 
-/**
- * Gives the meter, the tempo, and the key in effect at the start of a system: the header, after
- * the inline fields of the systems before it. The first voice gives the meter and the tempo, and
- * the first voice that is not percussion gives the key.
- */
+/** Gives the meter, the tempo, and the key in effect at the start of system `index`. */
 function inEffect(text: string, systems: readonly ScoreSystem[], index: number): InEffect | null {
   const header = readHeader(text).header;
   if (!header) {
@@ -370,17 +326,8 @@ function inEffect(text: string, systems: readonly ScoreSystem[], index: number):
 }
 
 /**
- * Makes the text of one page of the sheet music (design 11.6): a header with the meter and the key
- * in effect, the `V:` lines of the shown voices, the comment line, and the lines of the shown
- * voices in one system. The page has no title, no composer, and no tempo, so that abcjs draws
- * only the staves. Its directives give the bar numbers of the piece, and stretch the one system
- * to the full width.
- *
- * @param text The score text.
- * @param page The index of the system, from 0.
- * @param voices The ids of the shown voices.
- * @returns The page, with the place of each copied line in the score text. A page that does not
- *   exist gives an empty text.
+ * Makes the text of system `page` (from 0) for `voices` (design 11.6). The page has no title, no
+ * composer, and no tempo, so that abcjs draws only the staves.
  */
 export function pageText(text: string, page: number, voices: readonly string[]): PageText {
   const { systems } = scoreLines(text);
@@ -438,10 +385,6 @@ export function pageText(text: string, page: number, voices: readonly string[]):
   };
 }
 
-/**
- * Gives the header lines of a score text with the meter, the tempo, and the key in effect at a
- * system.
- */
 function headerAt(text: string, systems: readonly ScoreSystem[], index: number): string[] {
   const effect = inEffect(text, systems, index);
   const header: string[] = [];
@@ -475,13 +418,8 @@ function systemRange(systems: readonly ScoreSystem[], from: number, to: number):
 }
 
 /**
- * Gives the header and the systems of a score text that hold the bars `from` to `to` (design
- * 11.8). The header has the meter, the tempo, and the key in effect at the first system.
- *
- * @param text The score text.
- * @param from The first bar, from 1.
- * @param to The last bar, from 1.
- * @returns The excerpt, a score text with the same voices.
+ * Gives the header (with the state in effect) and the systems that hold bars `from` to `to` (from
+ * 1, design 11.8).
  */
 export function sliceBars(text: string, from: number, to: number): string {
   const { systems } = scoreLines(text);
@@ -492,15 +430,8 @@ export function sliceBars(text: string, from: number, to: number): string {
 }
 
 /**
- * Puts an excerpt back into a score text in place of the systems that hold the bars `from` to
- * `to` (design 11.8). The excerpt gives its systems, and its header has no effect. The result has
- * the layout of {@link normalizeScore}.
- *
- * @param text The score text.
- * @param from The first bar, from 1.
- * @param to The last bar, from 1.
- * @param excerpt The changed excerpt, from {@link sliceBars} and an edit.
- * @returns The new score text.
+ * Replaces the systems that hold bars `from` to `to` (from 1) with the body of `excerpt`, in the
+ * layout of {@link normalizeScore} (design 11.8).
  */
 export function spliceBars(text: string, from: number, to: number, excerpt: string): string {
   const { systems } = scoreLines(text);
@@ -513,25 +444,16 @@ export function spliceBars(text: string, from: number, to: number, excerpt: stri
   return normalizeScore(`${text.slice(0, start)}${body}${text.slice(stop)}`);
 }
 
-/**
- * Tells if a line ends the header of a text that {@link normalizeScore} reads: a line of the
- * body, a `V:id` line with no other attribute, or a line of music.
- */
 function endsHeader(text: string): boolean {
   const music = text.trim() !== '' && !text.startsWith('%') && !/^[A-Za-z]:/u.test(text);
   return isBodyLine(text) || BARE_VOICE.test(text) || music;
 }
 
-/** The bars of a part of a voice line, and the text after its last bar line. */
 interface BarSplit {
   readonly bars: string[];
   readonly rest: string;
 }
 
-/**
- * Splits the music of a voice line into its bars, and keeps the text after the last bar line.
- * Each bar keeps its inline fields. A final bar line `|]` ends a bar as `|` does.
- */
 function splitBars(music: string): BarSplit {
   const bars: string[] = [];
   let start = 0;
@@ -556,13 +478,8 @@ function splitBars(music: string): BarSplit {
 }
 
 /**
- * Writes the layout of design 11.2 for a score text whose lines hold whole bars in a different
- * grouping: the systems of {@link PAGE_BARS} bars, each with its comment line and one line for
- * each voice. A body line can start with `[V:id]`, or follow a line `V:id`. The header stays,
- * the empty lines and the other comment lines go, and the last bar gets `|]`.
- *
- * @param text The score text.
- * @returns The text in the layout of the profile, or the same text if it has no voice line.
+ * Regroups a score text into systems of {@link PAGE_BARS} bars (design 11.2), or returns `text`
+ * unchanged if it has no voice line.
  */
 export function normalizeScore(text: string): string {
   const lines = textLines(text);

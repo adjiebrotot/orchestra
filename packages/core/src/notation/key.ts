@@ -1,25 +1,20 @@
-/** The key profile of Krumhansl and Kessler for a major key, from the tonic up. */
+/** The Krumhansl and Kessler key profiles, from the tonic up. */
 const MAJOR_PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
 
-/** The key profile of Krumhansl and Kessler for a minor key, from the tonic up. */
 const MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
 
-/** The name of the major key of each tonic pitch class, with the fewest accidentals. */
 const MAJOR_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 
-/** The name of the minor key of each tonic pitch class, with the fewest accidentals. */
 const MINOR_NAMES = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];
 
-/** The letters of the note names, from C. */
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 
-/** The pitch class of each natural note of {@link LETTERS}. */
 const NATURAL = [0, 2, 4, 5, 7, 9, 11] as const;
 
-/** The letters of the sharps of a key signature, in their order, as indexes of {@link LETTERS}. */
+/** Indexes into {@link LETTERS} in sharp order. */
 const SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6];
 
-/** The spelling of each pitch class in C major and A minor, as a letter and an alteration. */
+/** `[letter, alter]` for each pitch class in C major and A minor. */
 const C_SPELLING: readonly (readonly [number, number])[] = [
   [0, 0],
   [0, 1],
@@ -35,9 +30,7 @@ const C_SPELLING: readonly (readonly [number, number])[] = [
   [6, 0],
 ];
 
-/** A key of a score text: its name, and its key signature. */
 export interface KeyInfo {
-  /** The name of `K:`, such as `G` or `F#m`. */
   readonly name: string;
   /** The number of sharps, or minus the number of flats. */
   readonly fifths: number;
@@ -46,12 +39,7 @@ export interface KeyInfo {
   readonly minor: boolean;
 }
 
-/**
- * Gives a key from its name (design 11.2).
- *
- * @param name The name of `K:`, such as `G`, `Bb`, or `F#m`.
- * @returns The key, with the signature of the name.
- */
+/** Parses a `K:` key name such as `G`, `Bb`, or `F#m` (design 11.2). */
 export function keyInfo(name: string): KeyInfo {
   const minor = name.endsWith('m');
   const root = minor ? name.slice(0, -1) : name;
@@ -63,18 +51,13 @@ export function keyInfo(name: string): KeyInfo {
   return { name, fifths: letterFifths + alter * 7 - (minor ? 3 : 0), tonic, minor };
 }
 
-/** Narrows a character to a letter of a note name, or C. */
 function asLetter(char: string): (typeof LETTERS)[number] {
   return LETTERS.find((letter) => letter === char) ?? 'C';
 }
 
 /**
- * Estimates one key of a piece from its pitch classes (design 11.3). The weights of the twelve
- * pitch classes go against the major and the minor key profiles of Krumhansl and Kessler in each
- * transposition, and the highest correlation wins.
- *
- * @param weights The weight of each pitch class, such as the summed lengths of its notes.
- * @returns The key.
+ * Estimates one key from twelve pitch-class weights against the Krumhansl and Kessler profiles
+ * (design 11.3).
  */
 export function estimateKey(weights: readonly number[]): KeyInfo {
   let best = { score: Number.NEGATIVE_INFINITY, name: 'C' };
@@ -91,7 +74,6 @@ export function estimateKey(weights: readonly number[]): KeyInfo {
   return keyInfo(best.name);
 }
 
-/** Gives the Pearson correlation of two lists of the same length, or 0 for a flat list. */
 function correlation(a: readonly number[], b: readonly number[]): number {
   const meanA = a.reduce((sum, value) => sum + value, 0) / a.length;
   const meanB = b.reduce((sum, value) => sum + value, 0) / b.length;
@@ -108,12 +90,7 @@ function correlation(a: readonly number[], b: readonly number[]): number {
   return squareA > 0 && squareB > 0 ? product / Math.sqrt(squareA * squareB) : 0;
 }
 
-/**
- * Gives the alteration of each letter in a key signature.
- *
- * @param fifths The number of sharps, or minus the number of flats.
- * @returns The alteration of each letter of {@link LETTERS}: 1, 0, or -1.
- */
+/** Returns the alteration (-1, 0, or 1) of each letter in {@link LETTERS}. */
 export function signature(fifths: number): number[] {
   const alters = [0, 0, 0, 0, 0, 0, 0];
   const count = Math.min(7, Math.abs(fifths));
@@ -124,9 +101,8 @@ export function signature(fifths: number): number[] {
   return alters;
 }
 
-/** A spelled pitch: a letter of {@link LETTERS}, an alteration, and the octave of ABC. */
 interface Spelling {
-  /** The index of the letter in C, D, E, F, G, A, B. */
+  /** The index into {@link LETTERS}. */
   readonly letter: number;
   /** -2 to 2 semitones. */
   readonly alter: number;
@@ -134,16 +110,7 @@ interface Spelling {
   readonly octave: number;
 }
 
-/**
- * Spells a MIDI key in a key (design 11.3). A note of the scale takes the letter of the key
- * signature. A minor key raises its sixth and seventh degree. Each other note is a natural when it
- * can be, else a sharp in a sharp key and a flat in a flat key. C major uses C♯, E♭, F♯, G♯, and
- * B♭.
- *
- * @param pitch The MIDI key, 0 to 127.
- * @param key The key.
- * @returns The spelling.
- */
+/** Spells a MIDI key (0 to 127) in `key` (design 11.3). */
 export function spellPitch(pitch: number, key: KeyInfo): Spelling {
   const pc = ((pitch % 12) + 12) % 12;
   const alters = signature(key.fifths);
@@ -153,7 +120,6 @@ export function spellPitch(pitch: number, key: KeyInfo): Spelling {
   return { letter, alter, octave };
 }
 
-/** Gives the letter and the alteration of a pitch class in a key. */
 function spellClass(
   pc: number,
   key: KeyInfo,
@@ -192,13 +158,6 @@ function spellClass(
   return best;
 }
 
-/**
- * Writes the note name of a spelling in ABC, with no accidental: `C` is middle C, `c` the octave
- * above, `c'` the next, and `C,` the octave below.
- *
- * @param spelling The spelling.
- * @returns The note name, such as `c'` or `B,,`.
- */
 export function abcNoteName(spelling: Spelling): string {
   const letter = LETTERS[spelling.letter] ?? 'C';
   if (spelling.octave >= 1) {
@@ -207,12 +166,7 @@ export function abcNoteName(spelling: Spelling): string {
   return `${letter}${','.repeat(-spelling.octave)}`;
 }
 
-/**
- * Writes the accidental of an alteration in ABC.
- *
- * @param alter -2 to 2 semitones.
- * @returns `__`, `_`, `=`, `^`, or `^^`.
- */
+/** `alter` is -2 to 2 semitones. */
 export function abcAccidental(alter: number): string {
   return ['__', '_', '=', '^', '^^'][alter + 2] ?? '=';
 }

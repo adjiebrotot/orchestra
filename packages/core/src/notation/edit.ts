@@ -2,7 +2,6 @@ import { scoreLines } from './bars.ts';
 import { abcAccidental, keyInfo, signature } from './key.ts';
 import type { BarText, Clef, ScoreElement, ScoreLayout, ScoreSystem } from './types.ts';
 
-/** The letters of the note names, from C. */
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 
 /** The pitch class of each natural note of {@link LETTERS}. */
@@ -23,13 +22,12 @@ const DECORATION_CHARS: ReadonlySet<string> = new Set([
   'v',
 ]);
 
-/** The dynamics marks of the profile, from soft to loud (design 11.2). */
+/** From soft to loud (design 11.2). */
 export const DYNAMIC_MARKS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const;
 
-/** One dynamics mark of the profile. */
 type DynamicMark = (typeof DYNAMIC_MARKS)[number];
 
-/** The pitch of the middle line of each clef, for a rest that becomes a note (design 11.7). */
+/** The MIDI pitch of the middle line of each clef, for a rest that becomes a note (design 11.7). */
 const CLEF_MIDDLE: Readonly<Record<Clef, number>> = {
   treble: 71,
   alto: 60,
@@ -38,13 +36,13 @@ const CLEF_MIDDLE: Readonly<Record<Clef, number>> = {
   perc: 60,
 };
 
-/** The shortest element of a split, in whole notes. */
+/** In whole notes. */
 const SHORTEST = 1 / 64;
 
-/** The largest difference of two lengths that count as equal, in whole notes. */
+/** In whole notes. */
 const EPSILON = 1e-6;
 
-/** The names of the note values, by the power of two of the length (design 11.7). */
+/** By the power of two of the length (design 11.7). */
 const VALUE_NAMES: ReadonlyMap<number, string> = new Map([
   [0, 'whole note'],
   [1, 'half note'],
@@ -55,7 +53,7 @@ const VALUE_NAMES: ReadonlyMap<number, string> = new Map([
   [6, 'sixty-fourth note'],
 ]);
 
-/** One action of the score editor on a note or a rest (design 11.7). */
+/** Design 11.7. */
 export type EditAction =
   | { readonly kind: 'step'; readonly steps: 1 | -1 }
   | { readonly kind: 'octave'; readonly octaves: 1 | -1 }
@@ -68,11 +66,6 @@ export type EditAction =
   | { readonly kind: 'staccato' }
   | { readonly kind: 'dynamics'; readonly mark: DynamicMark | null };
 
-/**
- * The reason of a refused action: a split or a join in a tuplet, a join whose sum is no note
- * value, a split whose half is no note value, a join with no next element in the bar, a tool of
- * a note on a rest, a pitch out of the MIDI range, and an element that the editor cannot read.
- */
 export type EditRefusal =
   | 'tuplet'
   | 'note-value'
@@ -82,99 +75,71 @@ export type EditRefusal =
   | 'range'
   | 'unknown';
 
-/** The result of {@link editElement}: the new text with the place of the element, or a refusal. */
 type EditResult =
   | {
       readonly ok: true;
       readonly text: string;
-      /** The place of the changed element in the new text: its `startChar`. */
+      /** The `startChar` of the changed element in the new text. */
       readonly select: number;
     }
   | { readonly ok: false; readonly reason: EditRefusal };
 
-/** The state of the tools for one element (design 11.7). */
+/** Design 11.7. */
 interface ElementMarks {
-  /** The alteration of the written accidental of the first pitch, or `null` with none. */
+  /** The written accidental of the first pitch, or `null` with none. */
   readonly alter: number | null;
-  /** True if the element has a tie to the next note. */
   readonly tie: boolean;
-  /** True if the element has a staccato dot. */
   readonly staccato: boolean;
-  /** The dynamics mark before the element, or `null` for none. */
   readonly mark: DynamicMark | null;
 }
 
-/** A written pitch: the letter, the alteration, and the octave of ABC (0 for `C` to `B`). */
 interface Pitch {
-  /** The index of the letter in C, D, E, F, G, A, B. */
+  /** The index into {@link LETTERS}. */
   readonly letter: number;
   /** -2 to 2 semitones. */
   readonly alter: number;
+  /** 0 for `C` to `B` in ABC. */
   readonly octave: number;
 }
 
-/** One pitch of the text of a bar, with the alteration that sounds. */
 interface PitchToken extends Pitch {
-  /** The offset of the accidental, or of the letter with no accidental. */
   readonly start: number;
-  /** The offset of the letter. */
   readonly letterAt: number;
-  /** The offset after the octave marks. */
   readonly end: number;
   /** The alteration of the written accidental, or `null` with none. */
   readonly written: number | null;
 }
 
-/** The parts of the text of one element: decorations, the body, the length, and the rest. */
 interface Span {
   readonly start: number;
   /** The start of the note, the chord, or the rest. */
   readonly body: number;
-  /** The end of the body, and the start of the length. */
+  /** The start of the length. */
   readonly length: number;
   /** The end of the length. */
   readonly after: number;
   readonly end: number;
-  /** The kind of the body. */
   readonly kind: 'note' | 'chord' | 'rest';
-  /** The places of the staccato dots before the body. */
+  /** The offsets of the staccato dots before the body. */
   readonly dots: readonly number[];
-  /** The places of the dynamics marks before the body, as [start, end]. */
+  /** The `[start, end]` offsets of the dynamics marks before the body. */
   readonly marks: readonly (readonly [number, number])[];
 }
 
-/**
- * Gives the offset after the character that closes a part, such as a string.
- *
- * @returns The offset after the closing character, or `limit` with none.
- */
 function closeAt(text: string, from: number, close: string, limit: number): number {
   const at = text.indexOf(close, from);
   return at < 0 || at >= limit ? limit : at + 1;
 }
 
-/** Tells if a character is a letter of a note name. */
 function isNoteLetter(char: string): boolean {
   return /^[A-Ga-g]$/u.test(char);
 }
 
-/**
- * Gives the MIDI key of a pitch.
- *
- * @param pitch The pitch.
- * @returns The MIDI key: `C` of ABC is 60.
- */
+/** `C` of ABC is MIDI 60. */
 function midiOf(pitch: Pitch): number {
   return 60 + pitch.octave * 12 + (NATURAL[pitch.letter] ?? 0) + pitch.alter;
 }
 
-/**
- * Writes a pitch in ABC with an explicit accidental.
- *
- * @param pitch The pitch.
- * @param accidental True to write the accidental.
- * @returns The text, such as `^f'`.
- */
 function writePitch(pitch: Pitch, accidental: boolean): string {
   const letter = LETTERS[pitch.letter] ?? 'C';
   const name =
@@ -184,18 +149,7 @@ function writePitch(pitch: Pitch, accidental: boolean): string {
   return `${accidental ? abcAccidental(pitch.alter) : ''}${name}`;
 }
 
-/**
- * Reads the pitches of a part of the text, such as a bar, with the alterations that sound: the
- * written accidental, else the accidental of the same letter and octave earlier in the part, else
- * the key signature (design 11.3). The scan skips the strings, the decorations, and the inline
- * fields.
- *
- * @param text The score text.
- * @param start The start of the part.
- * @param end The end of the part.
- * @param keySignature The alteration of each letter in the key.
- * @returns The pitches, in the order of the text.
- */
+/** Reads the pitches in `[start, end)` with the alterations that sound (design 11.3). */
 function readPitches(
   text: string,
   start: number,
@@ -244,7 +198,6 @@ function readPitches(
   return tokens;
 }
 
-/** Gives the alteration of the accidental marks of ABC, such as `^^` or `=`. */
 function accidentalAlter(marks: string): number {
   if (marks.includes('=')) {
     return 0;
@@ -252,20 +205,11 @@ function accidentalAlter(marks: string): number {
   return [...marks].reduce((sum, mark) => sum + (mark === '^' ? 1 : -1), 0);
 }
 
-/** Narrows a letter of a note name to an upper case letter of {@link LETTERS}. */
 function letterOf(char: string): (typeof LETTERS)[number] {
   const upper = char.toUpperCase();
   return LETTERS.find((letter) => letter === upper) ?? 'C';
 }
 
-/**
- * Reads the text of one element: the decorations, the body, the length, and the rest.
- *
- * @param text The score text.
- * @param start The start of the element.
- * @param end The end of the element.
- * @returns The parts, or `null` for a text that the editor cannot read.
- */
 function readSpan(text: string, start: number, end: number): Span | null {
   const dots: number[] = [];
   const marks: (readonly [number, number])[] = [];
@@ -333,13 +277,7 @@ function readSpan(text: string, start: number, end: number): Span | null {
   return { start, body, length, after: i, end, kind, dots, marks };
 }
 
-/**
- * Writes a length in units of `L:` as the length of ABC: nothing for one unit, `3`, `/2`, or `3/2`.
- *
- * @param whole The length, in whole notes.
- * @param unitLength The unit length of `L:`: 4, 8, or 16.
- * @returns The text.
- */
+/** Writes `whole` (in whole notes) as an ABC length in units of `L:1/unitLength`. */
 function writeLength(whole: number, unitLength: number): string {
   let numerator = whole * unitLength;
   let denominator = 1;
@@ -354,13 +292,7 @@ function writeLength(whole: number, unitLength: number): string {
   return `${count === 1 ? '' : count}/${denominator}`;
 }
 
-/**
- * Gives the power of two and the dot of a length that is one note value (design 11.7): a whole
- * note to a sixty-fourth note, with or without a dot.
- *
- * @param whole The length, in whole notes.
- * @returns The power (0 for a whole note) and the dot, or `null` for no note value.
- */
+/** Gives the power of two (0 for a whole note) and the dot of `whole` in whole notes (design 11.7). */
 function noteValue(whole: number): { readonly power: number; readonly dotted: boolean } | null {
   for (const [power] of VALUE_NAMES) {
     const plain = 2 ** -power;
@@ -374,22 +306,11 @@ function noteValue(whole: number): { readonly power: number; readonly dotted: bo
   return null;
 }
 
-/** The bar of one element: its text, and the key signature in effect. */
 interface ElementBar {
   readonly bar: BarText;
   readonly keySignature: readonly number[];
 }
 
-/**
- * Finds the bar of the text that holds a place in a voice, with the key in effect there: the key
- * of the header, after each inline `[K:]` field of the voice (design 11.2).
- *
- * @param systems The systems of the text.
- * @param headerKey The key of the header.
- * @param voice The voice.
- * @param char The place in the text.
- * @returns The bar, or `null` if no bar holds the place.
- */
 function barOf(
   systems: readonly ScoreSystem[],
   headerKey: string,
@@ -414,17 +335,8 @@ function barOf(
 }
 
 /**
- * Writes the accidentals of a bar again after an edit (design 11.7). A pitch in the edited part
- * keeps the alteration of its written accidental and gets an accidental only when the bar and the
- * key would give a different one. A pitch after the edited part keeps the alteration that sounded
- * before the edit, so an edit never changes a different note.
- *
- * @param text The new score text.
- * @param bar The start and the end of the bar in the new text.
- * @param edited The start and the end of the edited part in the new text.
- * @param keySignature The key signature of the bar.
- * @param later The alterations that sounded after the edited part, in their order.
- * @returns The text with the accidentals of the bar.
+ * Writes the accidentals of a bar again after an edit (design 11.7), so each pitch after the
+ * edited part keeps its earlier sounding alteration (`later`).
  */
 function spellBar(
   text: string,
@@ -463,11 +375,6 @@ function spellBar(
   return result;
 }
 
-/**
- * Changes the pitches of the body of an element, and writes each with an explicit accidental.
- *
- * @returns The new text of the body, or `null` for a pitch out of the MIDI range.
- */
 function writeBody(
   text: string,
   span: Span,
@@ -491,14 +398,6 @@ function writeBody(
   return `${body}${text.slice(at, span.length)}`;
 }
 
-/**
- * Gives the pitch of a letter in the octave nearest to a MIDI key, with the alteration of the key.
- *
- * @param letter The index of the letter.
- * @param keySignature The key signature.
- * @param near The MIDI key.
- * @returns The pitch.
- */
 function nearestPitch(letter: number, keySignature: readonly number[], near: number): Pitch {
   const alter = keySignature[letter] ?? 0;
   const base = midiOf({ letter, alter, octave: 0 });
@@ -506,13 +405,6 @@ function nearestPitch(letter: number, keySignature: readonly number[], near: num
   return { letter, alter, octave };
 }
 
-/**
- * Gives the next element of the same voice in the same bar.
- *
- * @param layout The layout of the text.
- * @param element The element.
- * @returns The next element, or `null` for none.
- */
 function nextInBar(layout: ScoreLayout, element: ScoreElement): ScoreElement | null {
   const index = layout.elements.findIndex(
     (item) => item.voice === element.voice && item.startChar === element.startChar,
@@ -523,7 +415,7 @@ function nextInBar(layout: ScoreLayout, element: ScoreElement): ScoreElement | n
     : null;
 }
 
-/** Removes the parts of a text at the given places, which must not overlap. */
+/** `places` must not overlap. */
 function removeAt(text: string, places: readonly (readonly [number, number])[]): string {
   let result = text;
   for (const [start, end] of places.toSorted((a, b) => b[0] - a[0])) {
@@ -534,15 +426,7 @@ function removeAt(text: string, places: readonly (readonly [number, number])[]):
 
 /**
  * Changes the score text at one drawn note or rest (design 11.7). Each action keeps the length of
- * its bar, so no action makes a bar that the checks refuse. A changed accidental can act on a
- * later note of the bar, so the function writes the accidentals of the bar again, and each other
- * note keeps its sound.
- *
- * @param text The score text, which passed `readLayout()`.
- * @param layout The layout of the text.
- * @param element The element, from the layout.
- * @param action The action.
- * @returns The new text with the place of the element, or the reason of a refusal.
+ * its bar, and respells the accidentals of the bar so no later note changes its pitch.
  */
 export function editElement(
   text: string,
@@ -702,15 +586,7 @@ export function editElement(
   return { ok: true, text: spelled, select: element.startChar };
 }
 
-/**
- * Gives the state of the tools for one element (design 11.7): the alteration of its first pitch,
- * the tie, the staccato dot, and the dynamics mark.
- *
- * @param text The score text.
- * @param layout The layout of the text.
- * @param element The element.
- * @returns The state, or `null` for an element that the editor cannot read.
- */
+/** Gives the tool state of one element (design 11.7). */
 export function elementMarks(
   text: string,
   layout: ScoreLayout,
@@ -739,24 +615,12 @@ export function elementMarks(
   };
 }
 
-/**
- * Writes the name of a pitch for a person, such as `G5`, `F♯4`, or `B♭3`.
- *
- * @param pitch The pitch.
- * @returns The name.
- */
 function pitchName(pitch: Pitch): string {
   const sign = ['♭♭', '♭', '', '♯', '♯♯'][pitch.alter + 2] ?? '';
   return `${LETTERS[pitch.letter] ?? 'C'}${sign}${pitch.octave + 4}`;
 }
 
-/**
- * Gives the name of a length for a person, such as "dotted quarter note" (design 11.7). The
- * written length of an element of a triplet is 3/2 of the length that sounds.
- *
- * @param element The element.
- * @returns The name.
- */
+/** The written length of an element of a triplet is 3/2 of the length that sounds (design 11.7). */
 function valueName(element: ScoreElement): string {
   const written = element.tuplet ? element.length * 1.5 : element.length;
   const value = noteValue(written);
@@ -768,15 +632,7 @@ function valueName(element: ScoreElement): string {
   return element.tuplet ? `${text} of a tuplet` : text;
 }
 
-/**
- * Names a drawn element for a screen reader (design 11.7): "{voice}, bar {n}, note {pitch},
- * {note value}". A chord names each pitch, and a rest says "rest".
- *
- * @param text The score text.
- * @param layout The layout of the text.
- * @param element The element.
- * @returns The label.
- */
+/** Names a drawn element for a screen reader (design 11.7). */
 export function elementLabel(text: string, layout: ScoreLayout, element: ScoreElement): string {
   const voice = layout.header.voices[element.voice]?.name ?? '';
   const start = `${voice}, bar ${element.bar + 1}`;

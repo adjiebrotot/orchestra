@@ -14,10 +14,9 @@ import type {
   ScoreTune,
 } from './types.ts';
 
-/** The largest difference of two lengths that count as equal, in whole notes. */
+/** In whole notes. */
 const LENGTH_EPSILON = 1e-6;
 
-/** The names of the units of a meter in a message of a bar length. */
 const UNIT_NAMES: ReadonlyMap<number, string> = new Map([
   [2, 'half notes'],
   [4, 'quarter notes'],
@@ -26,53 +25,41 @@ const UNIT_NAMES: ReadonlyMap<number, string> = new Map([
 ]);
 
 declare module 'abcjs' {
-  /** The fields of a note of abcjs that its types do not list (design 11.4). */
+  /** Fields of abcjs that its types do not list (design 11.4). */
   interface VoiceItemNote {
-    /** The number of notes of a tuplet, on its first note. */
     startTriplet?: number;
-    /** The factor of the lengths of a tuplet, on its first note. */
     tripletMultiplier?: number;
-    /** True on the last note of a tuplet. */
     endTriplet?: true;
   }
 
-  /** The fields of a tune of abcjs that its types do not list. */
   interface TuneObject {
-    /** The warnings of the parser, as texts with HTML. */
+    /** As texts with HTML. */
     warnings?: string[];
   }
 }
 
-/** The result of {@link readScore}: the tune, or `null` with the problems. */
 interface ScoreRead {
   readonly tune: ScoreTune | null;
   readonly problems: Problem[];
 }
 
-/** The result of {@link readLayout}: the layout, or `null` with the problems. */
 interface LayoutRead {
   readonly layout: ScoreLayout | null;
   readonly problems: Problem[];
 }
 
-/** One bar of one voice line, with its voice, its index in the piece, and its line. */
 interface PlacedBar {
   readonly bar: BarText;
   readonly voice: number;
   readonly index: number;
-  /** The line of the text, from 1. */
+  /** From 1. */
   readonly line: number;
-  /** The offset of the first character of the line. */
   readonly lineStart: number;
 }
 
 /**
- * Reads a score text with `parseOnly()` and `setUpAudio()` of abcjs (design 11.4): the syntax, the
- * bars, the drawn elements, and the sounding notes. Neither function reads the DOM or a clock.
- * The text must pass `readHeader()` and `scoreLines()` first.
- *
- * @param text The score text.
- * @returns The tune, or `null` with the problems of the syntax and of the bars.
+ * Reads a score text with `parseOnly()` and `setUpAudio()` of abcjs (design 11.4). The text must
+ * pass `readHeader()` and `scoreLines()` first.
  */
 export function readScore(text: string): ScoreRead {
   const read = readLayout(text);
@@ -86,12 +73,8 @@ export function readScore(text: string): ScoreRead {
 }
 
 /**
- * Reads the drawn part of a score text with `parseOnly()` of abcjs, as {@link readScore} does,
- * with no sounding notes. The sheet music needs only this part for its cursor (design 11.6), and
- * it takes half the time.
- *
- * @param text The score text.
- * @returns The layout, or `null` with the problems of the syntax and of the bars.
+ * Reads only the drawn part with `parseOnly()` of abcjs, taking half the time of {@link readScore}
+ * (design 11.6).
  */
 export function readLayout(text: string): LayoutRead {
   const { header } = readHeader(text);
@@ -128,11 +111,7 @@ export function readLayout(text: string): LayoutRead {
   return { layout: { header, bars, elements: sorted }, problems };
 }
 
-/**
- * Gives the problems of the warnings of abcjs. A warning is a text such as "Music Line:10:19:
- * Unknown decoration: foo: <html>". The problem keeps the line, the column, and the message, and
- * drops the HTML part, which holds a part of the text (design 10.8).
- */
+/** Drops the HTML tail of abcjs warnings, which holds raw score text (design 10.8). */
 function syntaxProblems(tune: TuneObject): Problem[] {
   return (tune.warnings ?? []).map((text) => {
     const match = /^Music Line:(\d+):(\d+): (.*?):\s\s/su.exec(text);
@@ -144,7 +123,6 @@ function syntaxProblems(tune: TuneObject): Problem[] {
   });
 }
 
-/** Lists the bars of each voice line in the order of the text. */
 function placeBars(systems: readonly ScoreSystem[]): PlacedBar[] {
   const placed: PlacedBar[] = [];
   for (const system of systems) {
@@ -163,13 +141,6 @@ function placeBars(systems: readonly ScoreSystem[]): PlacedBar[] {
   return placed;
 }
 
-/**
- * Finds the bar that holds a place of the text, with a binary search.
- *
- * @param placed The bars, in the order of the text.
- * @param char The offset in the text.
- * @returns The bar, or `undefined` if no bar holds the place.
- */
 function barAt(placed: readonly PlacedBar[], char: number): PlacedBar | undefined {
   let low = 0;
   let high = placed.length - 1;
@@ -185,10 +156,6 @@ function barAt(placed: readonly PlacedBar[], char: number): PlacedBar | undefine
   return found && found.bar.start <= char && char < found.bar.end ? found : undefined;
 }
 
-/**
- * Gives the bars of the piece: the meter and the tempo of the header, after the inline fields of
- * the first voice (design 11.2).
- */
 function pieceBars(header: ScoreHeader, systems: readonly ScoreSystem[]): ScoreBar[] {
   const bars: ScoreBar[] = [];
   let { meter, tempo } = header;
@@ -206,17 +173,7 @@ function pieceBars(header: ScoreHeader, systems: readonly ScoreSystem[]): ScoreB
   return bars;
 }
 
-/**
- * Gives the drawn notes and rests of one voice of a line of abcjs. Each element of a tuplet has
- * its length times the `tripletMultiplier` of the first element of the tuplet.
- *
- * @param items The items of the voice.
- * @param placed The bars of the text.
- * @param bars The bars of the piece.
- * @param sums The sum of the lengths in each bar of each voice, at the key
- *   `voice * bars.length + bar`. The function adds the lengths of the elements.
- * @returns The elements.
- */
+/** Accumulates bar length sums into `sums` at key `voice * bars.length + bar`. */
 function voiceElements(
   items: readonly VoiceItem[],
   placed: readonly PlacedBar[],
@@ -260,7 +217,6 @@ function voiceElements(
   return elements;
 }
 
-/** Gives a problem for each system whose voices have different bar counts (design 11.4). */
 function countProblems(header: ScoreHeader, systems: readonly ScoreSystem[]): Problem[] {
   const problems: Problem[] = [];
   for (const system of systems) {
@@ -276,10 +232,6 @@ function countProblems(header: ScoreHeader, systems: readonly ScoreSystem[]): Pr
   return problems;
 }
 
-/**
- * Gives a problem for each bar of a voice whose lengths do not fill its meter (design 11.4). The
- * lengths come from the bar lines of the text and the notes of abcjs.
- */
 function lengthProblems(
   header: ScoreHeader,
   placed: readonly PlacedBar[],
@@ -301,7 +253,6 @@ function lengthProblems(
   });
 }
 
-/** Writes a count of units with at most two decimals. */
 function formatCount(value: number): string {
   return Number.isInteger(Math.round(value * 100) / 100)
     ? String(Math.round(value))
@@ -309,11 +260,8 @@ function formatCount(value: number): string {
 }
 
 /**
- * Gives the sounding notes of each voice with `setUpAudio({ chordsOff: true })` of abcjs (design
- * 11.4). The reader calls it on a copy of the text in which spaces replace each `[Q:]` field,
- * because abcjs scales the times after a tempo change. The copy keeps the times in whole notes,
- * and the spaces keep each place of the text. A note with no place in the text is a grace note
- * or a note of an ornament.
+ * Replaces each `[Q:]` field with spaces before calling `setUpAudio()` (design 11.4), because
+ * abcjs scales the times after a tempo change; spaces preserve character offsets.
  */
 function soundingNotes(
   text: string,

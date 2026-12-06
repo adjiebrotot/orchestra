@@ -6,7 +6,6 @@ import { SCORE_LIMITS, problem, readHeader } from './profile.ts';
 import { scoreMidi } from './to-midi.ts';
 import type { ScoreCheck } from './types.ts';
 
-/** The message of each reason of `buildScore()` to refuse the bytes of a score text. */
 const FILE_MESSAGES: Readonly<Record<FileError, string>> = {
   'not-midi': 'The music of the score does not make a valid MIDI file.',
   'format-2': 'The music of the score does not make a valid MIDI file.',
@@ -14,22 +13,12 @@ const FILE_MESSAGES: Readonly<Record<FileError, string>> = {
   'no-notes': 'The score has no notes.',
 };
 
-/**
- * Checks the MIDI bytes of a score text with the file rules of design 3.3, as `buildScore()` does.
- *
- * @param bytes The MIDI bytes.
- * @returns The reason of a refusal, or `null` for bytes that the stage can show.
- */
+/** Checks the MIDI bytes with the file rules of design 3.3, returning `null` if valid. */
 export type BytesCheck = (bytes: Uint8Array) => FileError | null;
 
 /**
  * Checks a score text and makes its MIDI bytes (design 11.4). The page and the server run the
- * same checks, so a text that the editor accepts also saves. The checks run in this order, and
- * a failed step ends the run: the size, the profile, the syntax and the bars, and the file.
- *
- * @param text The score text.
- * @param checkBytes The check of the MIDI bytes: the file rules of `buildScore()`.
- * @returns The tune and its bytes, or the problems.
+ * same checks, stopping at the first failed stage.
  */
 export function checkScoreWith(text: string, checkBytes: BytesCheck): ScoreCheck {
   if (text.length > SCORE_LIMITS.chars) {

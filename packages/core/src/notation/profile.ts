@@ -1,44 +1,29 @@
 import type { Problem } from '../contract/api.ts';
 import type { Clef, Meter, ScoreHeader, VoiceInfo } from './types.ts';
 
-/** The number of bars of a system, and thus of a page of the sheet music (design 11.2, 11.6). */
+/** Bars in one system and one sheet music page (design 11.2, 11.6). */
 export const PAGE_BARS = 4;
 
-/**
- * The limits of a score text (design 11.3, 11.4): the characters, the bars, and the voices. The
- * characters are `LIMITS.scoreChars` of `contract/api.ts` (10.5). A symphony movement has about
- * 160,000 characters, 600 bars, and 30 voices.
- */
+/** `chars` matches `LIMITS.scoreChars` in `contract/api.ts` (design 10.5, 11.3, 11.4). */
 export const SCORE_LIMITS = { chars: 400_000, bars: 2000, voices: 64 } as const;
 
-/** The clefs of the profile (design 11.2). */
 const CLEFS: readonly Clef[] = ['treble', 'alto', 'tenor', 'bass', 'perc'];
 
-/** The note values of a unit of the meter (design 11.2). */
 const METER_UNITS: ReadonlySet<number> = new Set([2, 4, 8, 16]);
 
-/** The unit lengths of `L:` (design 11.2). */
 const UNIT_LENGTHS: ReadonlySet<number> = new Set([4, 8, 16]);
 
-/** The limits of the tempo of `Q:`, in quarter notes for each minute (design 11.2). */
+/** In quarter notes for each minute (design 11.2). */
 export const TEMPO_RANGE = { min: 20, max: 300 } as const;
 
-/** One line of a text, with its place. */
 export interface TextLine {
-  /** The line number, from 1. */
+  /** From 1. */
   readonly number: number;
-  /** The offset of the first character. */
   readonly start: number;
-  /** The text with no line break and no carriage return. */
+  /** With no line break and no carriage return. */
   readonly text: string;
 }
 
-/**
- * Splits a text into its lines.
- *
- * @param text The text.
- * @returns The lines, with a carriage return at the end of a line removed.
- */
 export function textLines(text: string): TextLine[] {
   const lines: TextLine[] = [];
   let start = 0;
@@ -49,26 +34,11 @@ export function textLines(text: string): TextLine[] {
   return lines;
 }
 
-/**
- * Tells if a line of a score text is a line of the body: a comment line, or a voice line that
- * starts with `[`. The header ends at the first such line (design 11.2).
- *
- * @param text The text of the line.
- * @returns True for a line of the body.
- */
+/** The header ends at the first line of the body (design 11.2). */
 export function isBodyLine(text: string): boolean {
   return (text.startsWith('%') && !text.startsWith('%%')) || text.startsWith('[');
 }
 
-/**
- * Makes one problem of a score text.
- *
- * @param line The line, from 1.
- * @param column The column, from 1.
- * @param code The kind of the fault.
- * @param message A full sentence.
- * @returns The problem.
- */
 export function problem(
   line: number,
   column: number,
@@ -78,12 +48,7 @@ export function problem(
   return { line, column, code, message };
 }
 
-/**
- * Reads a meter such as `3/4` (design 11.2).
- *
- * @param value The text after `M:`.
- * @returns The meter, or `null` if the profile refuses it.
- */
+/** Design 11.2. */
 export function readMeter(value: string): Meter | null {
   const match = /^(\d{1,2})\/(\d{1,2})$/u.exec(value.trim());
   if (!match) {
@@ -94,30 +59,19 @@ export function readMeter(value: string): Meter | null {
   return beats >= 1 && beats <= 12 && METER_UNITS.has(unit) ? { beats, unit } : null;
 }
 
-/**
- * Reads a tempo such as `1/4=96` (design 11.2).
- *
- * @param value The text after `Q:`.
- * @returns Quarter notes for each minute, or `null` if the profile refuses the tempo.
- */
+/** In quarter notes for each minute (design 11.2). */
 export function readTempo(value: string): number | null {
   const match = /^1\/4=(\d{1,3})$/u.exec(value.trim());
   const tempo = Number(match?.[1] ?? Number.NaN);
   return tempo >= TEMPO_RANGE.min && tempo <= TEMPO_RANGE.max ? tempo : null;
 }
 
-/**
- * Reads a key such as `G`, `Bb`, or `F#m` (design 11.2).
- *
- * @param value The text after `K:`.
- * @returns The key, or `null` if the profile refuses it.
- */
+/** Design 11.2. */
 export function readKey(value: string): string | null {
   const key = value.trim();
   return /^[A-G][#b]?m?$/u.test(key) ? key : null;
 }
 
-/** Tells if a title or a composer holds a character that the profile refuses (design 11.2). */
 function badTitle(value: string): boolean {
   for (const char of value) {
     const code = char.codePointAt(0) ?? 0;
@@ -128,19 +82,16 @@ function badTitle(value: string): boolean {
   return false;
 }
 
-/** The result of {@link readHeader}: the header, or `null` with the problems of the header. */
 interface HeaderRead {
   readonly header: ScoreHeader | null;
   readonly problems: Problem[];
 }
 
-/** The fields of the header before the voices, in their order (design 11.2). */
+/** In required order (design 11.2). */
 const FIELDS = ['X', 'T', 'C', 'M', 'L', 'Q', 'K'] as const;
 
-/** A field of the header before the voices. */
 type FieldName = (typeof FIELDS)[number];
 
-/** The values of the header fields while the reader reads them. */
 interface HeaderValues {
   title: string;
   composer: string;
@@ -150,7 +101,6 @@ interface HeaderValues {
   key: string | null;
 }
 
-/** A voice of the header while the reader reads its `%%MIDI` lines. */
 interface VoiceDraft {
   readonly id: string;
   readonly name: string;
@@ -160,13 +110,7 @@ interface VoiceDraft {
   percussion: boolean;
 }
 
-/**
- * Reads the header of a score text: the fields `X:` to `K:`, and a `V:` line with its `%%MIDI`
- * lines for each voice (design 11.2). The header ends at the first line of the body.
- *
- * @param text The score text.
- * @returns The header, or `null` with the problems of the header.
- */
+/** Reads the header of a score text up to the first body line (design 11.2). */
 export function readHeader(text: string): HeaderRead {
   const problems: Problem[] = [];
   const values: HeaderValues = {
@@ -253,12 +197,10 @@ export function readHeader(text: string): HeaderRead {
   };
 }
 
-/** Tells if a field name is a field of the header before the voices. */
 function isField(name: string): name is FieldName {
   return FIELDS.some((field) => field === name);
 }
 
-/** Tells if the header of a text has a line of a field. */
 function hasField(text: string, name: FieldName): boolean {
   for (const line of textLines(text)) {
     if (isBodyLine(line.text)) {
@@ -271,12 +213,10 @@ function hasField(text: string, name: FieldName): boolean {
   return false;
 }
 
-/** Shortens a line for a message. */
 function clip(text: string): string {
   return text.length > 40 ? `${text.slice(0, 40)}...` : text;
 }
 
-/** Reads the value of a field of the header before the voices. */
 function readField(
   name: FieldName,
   value: string,
@@ -330,7 +270,6 @@ function readField(
   }
 }
 
-/** Reads a `V:` line of the header (design 11.2). */
 function readVoiceLine(
   value: string,
   line: number,
@@ -357,7 +296,6 @@ function readVoiceLine(
   voices.push({ id, name, clef, line, program: null, percussion: false });
 }
 
-/** Reads a `%%MIDI` line of the header, which belongs to the voice before it (design 11.2). */
 function readMidiLine(
   text: string,
   voice: VoiceDraft | undefined,

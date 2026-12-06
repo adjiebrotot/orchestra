@@ -11,32 +11,26 @@ import {
 import type { SmfEvent } from '../midi/smf.ts';
 import type { ScoreMidi, ScoreTune, VoiceInfo } from './types.ts';
 
-/** The ticks of one quarter note in the MIDI bytes of a score text (design 11.4). */
+/** Ticks of one quarter note (design 11.4). */
 const SCORE_PPQ = 480;
 
-/** The ticks of one whole note. */
 const WHOLE_TICKS = SCORE_PPQ * 4;
 
-/** The rhythm channel of each port, 0 to 15 (channel 10 of the UI, design 3.4). */
+/** 0 to 15 (design 3.4). */
 const RHYTHM_CHANNEL = 9;
 
-/** The melodic channels of a port, 0 to 15, in their order (design 11.4). */
+/** 0 to 15, skipping channel 9 (design 11.4). */
 const MELODIC_CHANNELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];
 
-/** The port and the channel of a voice. */
 interface VoiceChannel {
   readonly port: number;
   readonly channel: number;
 }
 
 /**
- * Gives the port and the channel of each voice (design 11.4). The melodic voices take the
- * channels 1 to 9 and 11 to 16 of port 0, then of port 1. A voice with the name and the program
- * of the voice before it shares its channel: the two staves of a piano or a harp are one seat
- * (3.7). The percussion voice number `n` takes channel 10 of port `n - 1`.
- *
- * @param voices The voices of the header.
- * @returns The port and the channel of each voice.
+ * Assigns a port and channel to each voice (design 11.4). A voice with the name and program of
+ * the voice before it shares its channel, so the two staves of a piano or a harp are one seat
+ * (design 3.7).
  */
 export function voiceChannels(voices: readonly VoiceInfo[]): VoiceChannel[] {
   const channels: VoiceChannel[] = [];
@@ -66,20 +60,13 @@ export function voiceChannels(voices: readonly VoiceInfo[]): VoiceChannel[] {
   return channels;
 }
 
-/** A note on or a note off, with its order at its tick: each note off comes first. */
+/** At the same tick, each note off comes before a note on. */
 interface TimedEvent {
   readonly event: SmfEvent;
   readonly off: boolean;
 }
 
-/**
- * Writes the MIDI bytes of a score text (design 11.4): a format 1 file with {@link SCORE_PPQ}
- * ticks for each quarter note. Track 0 holds the title, the tempos, and the time signatures. Each
- * voice has one track with its name, its port, its program, and its notes.
- *
- * @param tune The tune, from `readScore()`.
- * @returns The bytes, and the port and the channel of each voice.
- */
+/** Writes the format 1 MIDI bytes of a score tune (design 11.4). */
 export function scoreMidi(tune: ScoreTune): ScoreMidi {
   const { header, bars } = tune;
   const tick = (wholeNotes: number): number => Math.round(wholeNotes * WHOLE_TICKS);

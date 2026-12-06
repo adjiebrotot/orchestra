@@ -7,31 +7,25 @@ import type { KeyInfo } from './key.ts';
 import { PAGE_BARS, SCORE_LIMITS, TEMPO_RANGE } from './profile.ts';
 import type { Clef, Meter, Transcript } from './types.ts';
 
-/** The pitch that splits a piano or a harp seat into two voices: middle C goes up (11.3). */
+/** Middle C goes to the upper staff of a piano or a harp (design 11.3). */
 const SPLIT_PITCH = 60;
 
 /** A voice whose median pitch is below this key gets the bass clef (design 11.3). */
 const BASS_CLEF_PITCH = 60;
 
 /**
- * The triplet grid of a quarter note wins only when the summed distance of its onsets is smaller
- * than that of the sixteenth grid by this share of a quarter note (design 11.3).
+ * The triplet grid wins only when its summed onset error is smaller than the sixteenth grid by
+ * this share of a quarter note (design 11.3).
  */
 const TRIPLET_MARGIN = 0.05;
 
-/** A note that sounds for less than this share of the time to the next onset is staccato. */
+/** A note shorter than this share of the time to the next onset is staccato. */
 const STACCATO_SHARE = 0.5;
 
-/**
- * A bar whose mean tempo differs from the tempo in effect by more than this share starts with a
- * `[Q:]` field (design 11.3).
- */
+/** A bar whose mean tempo differs by more than this share starts with `[Q:]` (design 11.3). */
 const TEMPO_STEP = 0.04;
 
-/**
- * The velocity that abcjs plays for each dynamic mark on a beat that is not the first beat
- * (`setDynamics()` of abcjs 6.7.2). The mean velocity of a bar gives the nearest mark.
- */
+/** Velocity played by `setDynamics()` of abcjs 6.7.2 on a non-first beat. */
 const VELOCITY_MARKS = [
   ['pp', 35],
   ['p', 50],
@@ -41,38 +35,33 @@ const VELOCITY_MARKS = [
   ['ff', 110],
 ] as const;
 
-/** The units of the grid in one whole note: a sixteenth note is 3 units, a triplet eighth 4. */
+/** Grid units in one whole note: a sixteenth note is 3 units and a triplet eighth is 4. */
 const UNITS = 48;
 
-/** The units of one quarter note. */
 const QUARTER = UNITS / 4;
 
-/** The units of one sixteenth note, the step of the plain grid. */
 const SIXTEENTH = UNITS / 16;
 
-/** The units of one triplet eighth note, the step of the triplet grid. */
 const TRIPLET = QUARTER / 3;
 
-/** The note values of one written element, in sixteenth notes, the largest first. */
+/** In sixteenth notes, the largest first. */
 const NOTE_VALUES = [16, 12, 8, 6, 4, 3, 2, 1];
 
-/** The note values of a unit of a meter of the profile (design 11.2). */
+/** Design 11.2. */
 const METER_UNITS: ReadonlySet<number> = new Set([2, 4, 8, 16]);
 
-/** The rhythm channel of each port, 0 to 15 (design 3.4). */
+/** 0 to 15 (design 3.4). */
 const RHYTHM_CHANNEL = 9;
 
-/** The sections whose seats give two voices: the notes from {@link SPLIT_PITCH} up, and below. */
 const TWO_STAVES: ReadonlySet<string> = new Set(['piano', 'harp']);
 
-/** One bar of the text, in units of the grid. */
+/** In grid units. */
 interface TextBar {
   readonly start: number;
   readonly length: number;
   readonly meter: Meter;
 }
 
-/** One voice of the transcript before its text. */
 interface VoicePlan {
   readonly seat: number;
   readonly id: string;
@@ -83,35 +72,31 @@ interface VoicePlan {
   readonly notes: readonly Note[];
 }
 
-/** One note of a voice on the grid. */
 interface GridNote {
-  /** The onset, in units. */
+  /** In grid units. */
   readonly start: number;
-  /** The end, in units. */
+  /** In grid units. */
   end: number;
   readonly pitch: number;
   readonly velocity: number;
-  /** The sounding length in ticks. */
+  /** In ticks. */
   readonly ticks: number;
   staccato: boolean;
 }
 
-/** One window of a quarter note in a bar. Only a full window can take the triplet grid. */
+/** Only a full quarter-note window can take the triplet grid. */
 interface GridWindow {
   readonly start: number;
   readonly length: number;
   triplet: boolean;
 }
 
-/** One sounding pitch in a segment of a voice. */
 interface SegmentPitch {
   readonly pitch: number;
-  /** True if a note starts at the segment. */
   readonly attack: boolean;
   readonly staccato: boolean;
 }
 
-/** A span of a voice in which the same pitches sound, or a rest. */
 interface Segment {
   readonly start: number;
   readonly end: number;
@@ -119,13 +104,8 @@ interface Segment {
 }
 
 /**
- * Writes the score text of a MIDI file (design 11.3). It is a pure function of the timeline and
- * the seats, so a file gives the same text each time.
- *
- * @param timeline The timeline of the file, with the ticks of each note.
- * @param seating The seats of the file, and the seat of each note.
- * @param names The name of each seat, as in the seat list (2.8).
- * @returns The text and the seat of each voice, or `null` for a file above `SCORE_LIMITS`.
+ * Writes the score text of a MIDI file, or `null` for a file above `SCORE_LIMITS` (design 11.3).
+ * `names` is the name of each seat as in the seat list (design 2.8).
  */
 export function transcribe(
   timeline: Timeline,
@@ -135,15 +115,7 @@ export function transcribe(
   return runAll(transcribeSteps(timeline, seating, names));
 }
 
-/**
- * Writes the score text of a MIDI file as {@link transcribe} does, in steps (design 7.2). A step
- * writes one voice.
- *
- * @param timeline The timeline of the file, with the ticks of each note.
- * @param seating The seats of the file, and the seat of each note.
- * @param names The name of each seat, as in the seat list (2.8).
- * @returns The steps, which return the transcript or `null`.
- */
+/** Like {@link transcribe}, yielding once for each voice (design 7.2). */
 export function* transcribeSteps(
   timeline: Timeline,
   seating: Seating,
@@ -173,11 +145,7 @@ export function* transcribeSteps(
   };
 }
 
-/**
- * Gives the bars of the text from the time signatures of the file, from tick 0 (design 11.3). A
- * time signature inside a bar acts from the next bar. A meter that the profile cannot write
- * becomes the same length in sixteenth notes, in parts of at most 12.
- */
+/** A time signature inside a bar acts from the next bar (design 11.3). */
 function textBars(timeline: Timeline, endUnit: number): TextBar[] {
   const tpq = timeline.ticksPerQuarter;
   const signatures = timeline.timeSignatures;
@@ -199,7 +167,6 @@ function textBars(timeline: Timeline, endUnit: number): TextBar[] {
   return bars;
 }
 
-/** Gives the meters of the profile for one bar of a time signature (design 11.2). */
 function profileMeters(numerator: number, denominator: number): Meter[] {
   if (numerator <= 12 && METER_UNITS.has(denominator)) {
     return [{ beats: numerator, unit: denominator }];
@@ -216,7 +183,6 @@ function profileMeters(numerator: number, denominator: number): Meter[] {
   return meters;
 }
 
-/** Writes a length of at most 12 sixteenth notes as a meter with the largest unit. */
 function simpleMeter(sixteenths: number): Meter {
   for (const unit of [4, 8]) {
     const beats = (sixteenths * unit) / 16;
@@ -227,7 +193,6 @@ function simpleMeter(sixteenths: number): Meter {
   return { beats: sixteenths, unit: 16 };
 }
 
-/** Gives the voices of the seats with notes, in the order of the seats (design 11.3). */
 function planVoices(timeline: Timeline, seating: Seating, names: readonly string[]): VoicePlan[] {
   const seatNotes = seating.seats.map((): Note[] => []);
   for (const [i, note] of timeline.notes.entries()) {
@@ -276,7 +241,6 @@ function planVoices(timeline: Timeline, seating: Seating, names: readonly string
   return voices;
 }
 
-/** Removes the characters that the profile refuses in a name (design 11.2). */
 function cleanName(name: string): string {
   let clean = '';
   for (const char of name) {
@@ -286,14 +250,12 @@ function cleanName(name: string): string {
   return clean.trim();
 }
 
-/** Gives the clef of the median pitch of a melodic voice (design 11.3). */
 function medianClef(notes: readonly Note[]): Clef {
   const pitches = notes.map((note) => note.pitch).toSorted((a, b) => a - b);
   const median = pitches[Math.floor(pitches.length / 2)] ?? SPLIT_PITCH;
   return median < BASS_CLEF_PITCH ? 'bass' : 'treble';
 }
 
-/** Gives the weight of each pitch class: the summed ticks of the melodic notes (design 11.3). */
 function pitchWeights(notes: readonly Note[]): number[] {
   const weights = Array.from({ length: 12 }, () => 0);
   for (const note of notes) {
@@ -305,7 +267,6 @@ function pitchWeights(notes: readonly Note[]): number[] {
   return weights;
 }
 
-/** Gives the windows of a quarter note of each bar, from the start of the bar. */
 function gridWindows(bars: readonly TextBar[]): GridWindow[] {
   const windows: GridWindow[] = [];
   for (const bar of bars) {
@@ -317,7 +278,6 @@ function gridWindows(bars: readonly TextBar[]): GridWindow[] {
   return windows;
 }
 
-/** Finds the window that holds a place, with a binary search. Each place finds a window. */
 function windowAt(windows: readonly GridWindow[], place: number): GridWindow {
   let low = 0;
   let high = windows.length - 1;
@@ -332,18 +292,14 @@ function windowAt(windows: readonly GridWindow[], place: number): GridWindow {
   return windows[low] ?? { start: 0, length: QUARTER, triplet: false };
 }
 
-/** Rounds a place to the grid of its window. */
 function snap(window: GridWindow, place: number): number {
   const step = window.triplet ? TRIPLET : SIXTEENTH;
   return window.start + Math.round((place - window.start) / step) * step;
 }
 
 /**
- * Puts the notes of a voice on the grid (design 11.3). In each quarter note, the onsets go to the
- * nearer of the sixteenth grid and the triplet grid. The function marks each window of the
- * triplet grid. A note lasts to the next onset when that
- * onset comes within one quarter note, and a short note there is staccato. A note that still
- * sounds at the next onset keeps its length, so that a tie joins it to the next chord.
+ * Quantizes the notes of a voice to the sixteenth or triplet grid of each quarter note (design
+ * 11.3), marking triplet windows in place.
  */
 function gridNotes(
   notes: readonly Note[],
@@ -402,7 +358,6 @@ function gridNotes(
   return placed.toSorted((a, b) => a.start - b.start || a.pitch - b.pitch);
 }
 
-/** Finds the first entry of a rising list above a value, with a binary search. */
 function firstAfter(values: readonly number[], value: number): number {
   let low = 0;
   let high = values.length;
@@ -417,15 +372,10 @@ function firstAfter(values: readonly number[], value: number): number {
   return low;
 }
 
-/** Gives the distance of a place to the nearest point of a grid. */
 function distance(place: number, step: number): number {
   return Math.abs(place - Math.round(place / step) * step);
 }
 
-/**
- * Cuts a voice into segments: the spans between each onset, each end, each bar line, and each
- * edge of a triplet window. In a segment, the same pitches sound, or the voice rests.
- */
 function segments(
   notes: readonly GridNote[],
   bars: readonly TextBar[],
@@ -475,23 +425,15 @@ function segments(
   return result;
 }
 
-/** The state of the writer of one voice: the accidentals of the bar and the dynamics. */
 interface WriteState {
   readonly key: KeyInfo;
-  /** The alteration of each letter of the key signature. */
   readonly alters: readonly number[];
   /** The alteration in effect of each letter and octave in the bar. */
   readonly bar: Map<string, number>;
-  /** The mark in effect, or '' before the first note. */
   mark: string;
 }
 
-/**
- * Writes the bars of one voice (design 11.3). The elements of a beat stand together, so that
- * abcjs beams them, and a space starts each beat.
- *
- * @returns The text of each bar, with no bar line.
- */
+/** Writes the bars of one voice with a space at each beat so abcjs beams each beat (design 11.3). */
 function writeBars(
   notes: readonly GridNote[],
   bars: readonly TextBar[],
@@ -559,12 +501,8 @@ function writeBars(
 }
 
 /**
- * Splits a length in units into note values, the largest first.
- *
- * @param units The length, in units.
- * @param noWhole True to write no whole note. abcjs 6.7.2 gives a whole rest the length of the
- *   meter of the header when that meter is shorter than a whole note, also after a `[M:]` field.
- * @returns The length of each piece, in units.
+ * When `noWhole` is true, writes no whole note: abcjs 6.7.2 gives a whole rest the length of the
+ * header meter when that meter is shorter than a whole note, also after `[M:]`.
  */
 function splitLength(units: number, noWhole: boolean): number[] {
   const pieces: number[] = [];
@@ -577,7 +515,6 @@ function splitLength(units: number, noWhole: boolean): number[] {
   return pieces;
 }
 
-/** Gives the mark of the mean velocity of the onsets of a bar (design 11.3). */
 function markOf(notes: readonly GridNote[]): string {
   const mean = notes.reduce((sum, note) => sum + note.velocity, 0) / notes.length;
   let best: string = VELOCITY_MARKS[0][0];
@@ -591,12 +528,10 @@ function markOf(notes: readonly GridNote[]): string {
   return best;
 }
 
-/** Tells if a pitch of a segment goes on in the next segment with a tie. */
 function tiedOn(pitch: number, following: Segment | undefined): boolean {
   return following?.pitches.some((item) => item.pitch === pitch && !item.attack) ?? false;
 }
 
-/** Tells if a segment gets a staccato dot: each onset is staccato, and no pitch goes on. */
 function isStaccato(segment: Segment, following: Segment | undefined): boolean {
   const attacks = segment.pitches.filter((pitch) => pitch.attack);
   return (
@@ -606,7 +541,6 @@ function isStaccato(segment: Segment, following: Segment | undefined): boolean {
   );
 }
 
-/** Writes one element of a segment: a note, a chord, or a rest, with its length and its ties. */
 function writeElement(
   segment: Segment,
   following: Segment | undefined,
@@ -631,10 +565,7 @@ function writeElement(
   return `[${names.map((item) => `${item.name}${item.tie}`).join('')}]${length}`;
 }
 
-/**
- * Writes one pitch in ABC, with an accidental when the alteration in effect in the bar differs.
- * An accidental acts on the same letter and octave until the end of the bar, as in abcjs.
- */
+/** An accidental acts on the same letter and octave until the end of the bar, as in abcjs. */
 function pitchText(pitch: number, state: WriteState): string {
   const spelling = spellPitch(pitch, state.key);
   const name = abcNoteName(spelling);
@@ -646,11 +577,7 @@ function pitchText(pitch: number, state: WriteState): string {
   return `${abcAccidental(spelling.alter)}${name}`;
 }
 
-/**
- * Gives the tempo of each bar of the text, in quarter notes for each minute (design 11.3): the
- * tempo at tick 0 for the first bar, then the mean tempo of a bar when it differs from the tempo
- * in effect by more than {@link TEMPO_STEP}.
- */
+/** In quarter notes for each minute (design 11.3). */
 function barTempos(timeline: Timeline, bars: readonly TextBar[], unitTicks: number): number[] {
   const clamp = (bpm: number): number =>
     Math.min(TEMPO_RANGE.max, Math.max(TEMPO_RANGE.min, Math.round(bpm)));
@@ -667,7 +594,6 @@ function barTempos(timeline: Timeline, bars: readonly TextBar[], unitTicks: numb
   });
 }
 
-/** Writes the full score text: the header and the systems of {@link PAGE_BARS} bars. */
 function writeText(
   timeline: Timeline,
   key: KeyInfo,
