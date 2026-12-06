@@ -36,9 +36,8 @@ const TUBA_BELL_LEAN = { bend: 0.55, angle: 15 } as const;
 
 /**
  * The length of the bell section of the trombone behind the mouthpiece, in meters. With the real
- * 0.25 m back over the left shoulder, the tuning slide went 11 cm to 14 cm into the head of the
- * panda, and at rest it stood in front of the eye. The layout keeps `BRASS.trombone.length`, so no
- * seat moves.
+ * 0.25 m back over the left shoulder, the tuning slide goes into the head of the panda, and at
+ * rest it stands in front of the eye. The layout keeps `BRASS.trombone.length`, so no seat moves.
  */
 const TROMBONE_BACK = 0.08;
 
@@ -566,9 +565,9 @@ const HORN = {
   lever: [0.028, 0.03, 0.03],
   palmOut: 0.05,
   /**
-   * The move from the middle of the bell opening to the right palm. The hoof of the pig is 11.5 cm
-   * long, so it fits only near the axis: at 4 cm in the bell, it went 0.8 cm through the wall, and
-   * at 3.5 cm from the axis, 0.7 cm.
+   * The move from the middle of the bell opening to the right palm. The hoof of the pig is long,
+   * so it fits only near the axis: at 4 cm in the bell or at 3.5 cm from the axis, it goes through
+   * the wall.
    */
   palm: [-0.015, 0.012, 0.013],
 } as const;
@@ -822,8 +821,8 @@ function tubaLongSlide(piece: PieceBuilder, at: (p: Vec3) => Vec3): void {
 /**
  * Builds the top-action piston tuba (`docs/reference/wind-technique.md` 6.1), with the mouthpiece
  * at the origin in the axes of the player. `lead` is `SpeciesParams.tubaPipe`, in meters. The lead
- * pipe starts in front of the lips: with its end behind the rim, it went 2.6 cm into the chin of
- * the rhino.
+ * pipe starts in front of the lips: with its end behind the rim, it goes into the chin of the
+ * rhino.
  */
 function tuba(lead: readonly [back: number, left: number]): BrassBuild {
   const [back, left] = lead;
@@ -923,7 +922,7 @@ function tuba(lead: readonly [back: number, left: number]): BrassBuild {
   return {
     pieces: [piece.build('instrument', hold('mouth', [0, 0, 0], IDENTITY))],
     // The left palm is 0.17 m from the axis of the main branch. At 0.09 m, the paw of the rhino
-    // goes 6.4 cm into it.
+    // goes into it.
     palmL: at([-0.22, 0.4, 0.06]),
     palmR: at([0.1, 0.47, 0.05]),
     tubes: {
