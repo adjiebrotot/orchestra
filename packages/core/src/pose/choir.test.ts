@@ -188,7 +188,6 @@ describe('the pose of a singer (design 5.3)', () => {
     const down = new Vector3(0, 0, -1).applyQuaternion(frame?.rotation ?? new Quaternion());
     const head = posed.frames[boneIndex('head')];
     const ahead = new Vector3(0, 0, -1).applyQuaternion(head?.rotation ?? new Quaternion());
-    // The tip of the jaw points lower than the face.
     expect(down.y).toBeLessThan(ahead.y - 0.1);
   });
 
@@ -229,7 +228,6 @@ describe('the pose of a singer (design 5.3)', () => {
         CHOIR_MOTION.sway * (phrase ?? 0) * sway.size,
         CHOIR_MOTION.sway * gestureSize(1, amplitude),
       );
-    // The time of a pulse, one lag of the singer later.
     const { pulses } = scene.plan;
     const pulseAt = (k: number): number => {
       const at = k + sway.lag;
@@ -242,7 +240,6 @@ describe('the pose of a singer (design 5.3)', () => {
     expect(twist(pulseAt(1))).toBeCloseTo(size, 3);
     expect(twist(pulseAt(2))).toBeCloseTo(0, 3);
     expect(twist(pulseAt(3))).toBeCloseTo(-size, 3);
-    // 1 s after the phrase, the sway is over.
     expect(twist(4.75)).toBeCloseTo(0, 6);
   });
 
@@ -267,7 +264,6 @@ describe('the pose of a singer (design 5.3)', () => {
 
 describe('the voices of a choir (design 5.3)', () => {
   it('turns neighbor voices to opposite sides (audit 2, N8)', () => {
-    // Two voices sing the same phrase.
     const voices = sceneOf({
       tracks: [
         [tempo(0, 120), timeSignature(0, 4, 4)],

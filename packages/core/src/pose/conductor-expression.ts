@@ -8,8 +8,7 @@ import { smoothstep } from '../math.ts';
 
 /**
  * The rules that read the expression of the conductor from the score (design 5.4,
- * `docs/reference/conductor-technique.md`). The values come from the score, so the pose keeps no
- * state.
+ * `docs/reference/conductor-technique.md`).
  */
 const EXPRESSION_RULES = {
   /** The level at a beat is the mean of the beat levels within this time before and after it. */
@@ -62,7 +61,6 @@ const EXPRESSION_RULES = {
   phraseGapMinSec: 0.6,
   /** The breath of a phrase start that is not an accent. */
   phraseBreath: 0.6,
-  /** A smaller breath does not show. */
   minBreath: 0.15,
   /** Two breaths are at least this far apart. The larger breath stays. */
   breathGapSec: 4,
@@ -96,40 +94,33 @@ const EXPRESSION_RULES = {
  * The sizes and the times of the expression of the conductor (design 5.4). Angles are in
  * radians, lengths in meters, times in seconds. A forte is "more energetic" more than larger
  * (`conductor-technique.md`), so the loud passage changes the speed of the stroke and the body
- * more than the size of the beat. The beat stays below the chin, except at a climax.
+ * more than the size of the beat.
  */
 export const EXPRESSION_MOTION = {
   /** The gesture size of the baton grows by this part in a loud passage. */
   loudSize: 0.2,
   /** The gesture size of the baton shrinks by this part in a soft passage. */
   softSize: 0.3,
-  /**
-   * In a crescendo, the gesture size grows by this part at the full trend, so that the beat grows
-   * over the build.
-   */
+  /** In a crescendo, the gesture size grows by this part at the full trend. */
   riseSize: 0.25,
   /**
    * In a loud passage, a stroke takes this much more of the staccato form (`onStroke()` of
-   * `conductor-notes.ts`): a faster rebound, a longer float at the top, and a faster fall into a
-   * sharper stop at the ictus. A loud legato stroke thus has more energy and no click.
+   * `conductor-notes.ts`), so a loud legato stroke has more energy and no click.
    */
   loudEnergy: 0.4,
   /** The beat of a loud passage is this much higher in the beat plane. */
   loudLift: 0.04,
   /** The beat of a soft passage is this much lower in the beat plane. */
   softDrop: 0.045,
-  /** The forward lean of the upper body in a soft passage: smaller, toward the players. */
+  /** The forward lean of the upper body in a soft passage. */
   softLean: 7.5 * MathUtils.DEG2RAD,
   /** The head turns down this far in a soft passage. */
   softHead: 6 * MathUtils.DEG2RAD,
-  /**
-   * In a soft passage, the left hand takes this weight of the lowered open palm of a diminuendo
-   * (`LEFT_HAND_PLACES.fade`), as a conductor keeps the sound down with the palm.
-   */
+  /** In a soft passage, the left hand takes this weight of `LEFT_HAND_PLACES.fade`. */
   softPalm: 0.8,
   /** The knees bend so far that the hips drop this much in a soft passage. */
   softCrouch: 0.018,
-  /** The upper body comes up by this angle in a loud passage, with the chest open. */
+  /** The upper body comes up by this angle in a loud passage. */
   loudLean: 2.25 * MathUtils.DEG2RAD,
   /** The head comes up this far in a loud passage. */
   loudHead: 3 * MathUtils.DEG2RAD,
@@ -140,7 +131,6 @@ export const EXPRESSION_MOTION = {
   /** The breath lifts the chest by this angle back and the head by `breathHead`. */
   breathLean: 3.75 * MathUtils.DEG2RAD,
   breathHead: 6 * MathUtils.DEG2RAD,
-  /** The breath raises the shoulders by this turn of each clavicle. */
   breathShrug: 4 * MathUtils.DEG2RAD,
   /** The breath takes this part of the preparation before the entry: it starts earlier. */
   breathStart: 1.5,
@@ -149,20 +139,16 @@ export const EXPRESSION_MOTION = {
   breathPrepMaxSec: 0.8,
   /** The chest comes down in this time after the entry. */
   breathReleaseSec: 0.4,
-  /**
-   * The chest turns this part of the turn of a cue further, so that the upper body twists toward
-   * the cued section.
-   */
+  /** The chest turns this part of the turn of a cue further toward the cued section. */
   cueTwist: 0.3,
   /**
-   * A cue of the left hand takes away this part of a forward lean, so that the body comes up for
-   * the cue and the head stays clear of the raised paw.
+   * A cue of the left hand takes away this part of a forward lean, so that the head stays clear of
+   * the raised paw.
    */
   cueUpright: 0.6,
   /** An accent turns the head down by this angle and the upper body forward by `joltLean`. */
   joltHead: 9 * MathUtils.DEG2RAD,
   joltLean: 3 * MathUtils.DEG2RAD,
-  /** An accent also raises the shoulders by this turn of each clavicle. */
   joltShrug: 4 * MathUtils.DEG2RAD,
   /** The jolt starts this long before the beat, is at its peak this long after it, and decays. */
   joltLeadSec: 0.1,
@@ -178,14 +164,12 @@ export const EXPRESSION_MOTION = {
   /** At a climax, the upper body comes up by this angle and the head by `climaxHead`. */
   climaxLean: 4.5 * MathUtils.DEG2RAD,
   climaxHead: 10.5 * MathUtils.DEG2RAD,
-  /** At a climax, the shoulders rise by this turn of each clavicle, with the chest open. */
   climaxShrug: 8 * MathUtils.DEG2RAD,
   /** At a climax, the tip of the baton goes this far out and up in the beat plane. */
   climaxOut: 0.45,
   climaxUp: 0.33,
   /** The beat pattern keeps this part of its motion at the peak of a climax. */
   climaxBeat: 0.2,
-  /** The arms open over a preparation within these limits, and stay open for one bar. */
   climaxFallBeats: 2,
   /** On the final chord, the baton rises to its hold this much above its beat, in this time. */
   finalRise: 0.12,
@@ -204,13 +188,12 @@ export const EXPRESSION_MOTION = {
   finalBody: 0.6,
 } as const;
 
-/** The final chord of a score, held to the end (design 5.4). */
+/** The final chord of a score (design 5.4). */
 interface FinalChord {
-  /** The start of the final chord, in song seconds. */
+  /** In song seconds. */
   readonly startSec: number;
   /** The end of the sound, in song seconds: the cut-off. */
   readonly endSec: number;
-  /** The conducted beat at the start of the chord, in seconds. */
   readonly beatSec: number;
   /**
    * True for a chord held at least `finalMinSec`: the baton holds it and makes the circle of the
@@ -219,39 +202,30 @@ interface FinalChord {
   readonly held: boolean;
 }
 
-/** The expression data of the conductor that the pose looks up at each frame (design 5.4). */
+/**
+ * The expression data of the conductor (design 5.4). Weights are from 0 to 1, times are in
+ * seconds, and the time arrays are sorted.
+ */
 export interface ExpressionTrack {
-  /** The times of the conducted beats, sorted. */
   readonly beats: Float64Array;
-  /** The weight of a soft passage at each beat, from 0 to 1. */
   readonly soft: Float32Array;
-  /** The weight of a loud passage at each beat, from 0 to 1. */
   readonly loud: Float32Array;
-  /** The weight of a crescendo at each beat, from 0 to 1. */
   readonly rise: Float32Array;
-  /** The staccato weight of the stroke from each beat to the next: 0 legato, 1 staccato. */
+  /** 0 is legato, and 1 is staccato, for the stroke from each beat to the next. */
   readonly snap: Float32Array;
-  /** The accent of each beat, from 0 to 1. */
   readonly accent: Float32Array;
-  /** The dip of the knees at each beat, from 0 to 1: the accent, less on a beat that is not a downbeat. */
+  /** The accent, less on a beat that is not a downbeat. */
   readonly dip: Float32Array;
-  /** The entries that get a breath, sorted. */
   readonly breaths: Float64Array;
-  /** The size of each breath, from 0 to 1. */
   readonly breathSizes: Float32Array;
-  /** The preparation of each breath, in seconds. */
   readonly breathPreps: Float32Array;
-  /** The downbeats of the climaxes, sorted. */
   readonly climaxes: Float64Array;
-  /** The conducted beat at each climax, in seconds. */
   readonly climaxBeats: Float32Array;
-  /** The bar at each climax, in seconds. */
   readonly climaxBars: Float32Array;
-  /** The final chord, or `null` for a song with no held final chord. */
   readonly final: FinalChord | null;
 }
 
-/** The expression of the conductor at one time (design 5.4). */
+/** The expression of the conductor at one time (design 5.4). Weights are from 0 to 1. */
 export interface ExpressionState {
   /** The forward lean of the upper body, in radians. */
   lean: number;
@@ -259,29 +233,19 @@ export interface ExpressionState {
   head: number;
   /** The drop of the hips from a bend of the knees, in meters. */
   drop: number;
-  /** The weight of the open arms of a climax, from 0 to 1. */
   climax: number;
-  /** The weight of the final chord, from 0 to 1. */
   final: number;
-  /** The weight of a held final chord, from 0 to 1: 0 for a short final chord. */
+  /** The weight of a held final chord: 0 for a short final chord. */
   hold: number;
-  /** The close of the left hand at the final cut-off, from 0 to 1. */
+  /** The close of the left hand at the final cut-off. */
   close: number;
-  /** The weight of a soft passage, from 0 to 1: the left palm keeps the sound down. */
   soft: number;
-  /** The weight of a crescendo, from 0 to 1: the left palm rises up. */
   rise: number;
-  /** The weight of a loud passage, from 0 to 1. */
   loud: number;
-  /** The rise of the shoulders: the turn of each clavicle, in radians. */
+  /** The turn of each clavicle, in radians. */
   shrug: number;
 }
 
-/**
- * Makes an expression state with no expression.
- *
- * @returns The state.
- */
 export function createExpressionState(): ExpressionState {
   return {
     lean: 0,
@@ -301,11 +265,6 @@ export function createExpressionState(): ExpressionState {
 /**
  * Gives the onset strength of each beat: the root of the sum of the squares of the loudness of
  * the notes that start on it.
- *
- * @param beats The times of the beats, sorted.
- * @param notes The notes, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @returns The onset strength of each beat.
  */
 function onsetsOf(
   beats: Float64Array,
@@ -324,13 +283,7 @@ function onsetsOf(
   return Float32Array.from(energy, Math.sqrt);
 }
 
-/**
- * Gives the accent of each beat: strong onsets, well above the onsets of the time before.
- *
- * @param beats The times of the beats, sorted.
- * @param onsets The onset strength of each beat.
- * @returns The accent of each beat, from 0 to 1.
- */
+/** Gives the accent of each beat, from 0 to 1: strong onsets, well above the onsets before. */
 function accentsOf(beats: Float64Array, onsets: Float32Array): Float32Array {
   const r = EXPRESSION_RULES;
   const strong = Array.from(onsets)
@@ -376,13 +329,8 @@ function accentsOf(beats: Float64Array, onsets: Float32Array): Float32Array {
 }
 
 /**
- * Gives the staccato weight of the stroke from each beat to the next, from the legato index of
- * the notes that start in the beat.
- *
- * @param beats The times of the beats, sorted.
- * @param notes The notes, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @returns The staccato weight of each beat, from 0 to 1.
+ * Gives the staccato weight of the stroke from each beat to the next, from 0 to 1, from the
+ * legato index of the notes that start in the beat.
  */
 function snapsOf(
   beats: Float64Array,
@@ -413,13 +361,12 @@ function snapsOf(
   return snaps;
 }
 
-/** The breaths of a score, in the order of their times. */
 interface Breaths {
-  /** The entries, in song seconds. */
+  /** In song seconds, sorted. */
   readonly times: number[];
-  /** The size of each breath, from 0 to 1. */
+  /** From 0 to 1. */
   readonly sizes: number[];
-  /** The preparation of each breath, in seconds. */
+  /** In seconds. */
   readonly preps: number[];
 }
 
@@ -427,12 +374,6 @@ interface Breaths {
  * Finds the entries that get a breath (design 5.4): the first beat, the starts of phrases after a
  * time with no note start, and the accents. Of two breaths within `breathGapSec`, the larger
  * stays.
- *
- * @param beats The times of the beats, sorted.
- * @param starts The starts of the notes, sorted.
- * @param onsets The onset strength of each beat.
- * @param accents The accent of each beat.
- * @returns The times, the sizes, and the preparations of the breaths.
  */
 function findBreaths(
   beats: Float64Array,
@@ -477,16 +418,9 @@ function findBreaths(
 }
 
 /**
- * Finds the climaxes of a score (design 5.4): a loud downbeat after a rise of the level within the
- * music. Of the climax downbeats within `climaxGroupSec`, the downbeat with the largest rise wins.
- * The largest rises stay: one for each `climaxEverySec` of the piece, at least `climaxGapSec`
- * apart, so that a climax is a rare moment.
- *
- * @param beats The conducted beats, sorted by time.
- * @param times The times of the beats.
- * @param levels The level at each beat (the mean of `levelSec`).
- * @param finalSec The start of the final chord, or `Infinity`.
- * @returns The indices of the beats of the climaxes, sorted.
+ * Finds the beat indices of the climaxes of a score, sorted (design 5.4): a loud downbeat after a
+ * rise of the level. Of the climax downbeats within `climaxGroupSec`, the largest rise wins; at
+ * most one stays for each `climaxEverySec`, at least `climaxGapSec` apart.
  */
 function findClimaxes(
   beats: readonly Beat[],
@@ -544,13 +478,8 @@ function findClimaxes(
 }
 
 /**
- * Finds the final chord of a score (design 5.4): the last start of notes in at least
- * `finalShare` of the seats that sound until the end of the sound.
- *
- * @param notes The notes, sorted by start.
- * @param times The times of the conducted beats.
- * @param seatCount The number of seats of the score.
- * @returns The final chord, or `null`.
+ * Finds the final chord of a score (design 5.4): the last start of notes in at least `finalShare`
+ * of the seats that sound until the end of the sound.
  */
 export function findFinal(
   notes: readonly PlayerNote[],
@@ -585,17 +514,7 @@ export function findFinal(
   return null;
 }
 
-/**
- * Calculates the expression data of the conductor for a score (design 5.4): the soft and the
- * loud passages, the stroke of each beat, the accents, the sway, the breaths, the climaxes, and
- * the final chord.
- *
- * @param beats The conducted beats of the score, sorted by time.
- * @param notes The notes of the score, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @param seatCount The number of seats of the score.
- * @returns The data.
- */
+/** Calculates the expression data of the conductor for a score (design 5.4). */
 export function buildExpressionTrack(
   beats: readonly Beat[],
   notes: readonly PlayerNote[],
@@ -653,14 +572,8 @@ export function buildExpressionTrack(
 }
 
 /**
- * Gives the size of a short motion around a beat: it rises from `lead` before the beat to its
- * peak at `peak` after the beat, then decays in `decay`.
- *
- * @param delta The time from the beat.
- * @param lead The rise before the beat.
- * @param peak The time of the peak after the beat.
- * @param decay The time of the decay.
- * @returns The size, from 0 to 1.
+ * Gives the size of a short motion around a beat, from 0 to 1: it rises from `lead` before the
+ * beat to its peak at `peak` after the beat, then decays in `decay`.
  */
 function pulseOf(delta: number, lead: number, peak: number, decay: number): number {
   if (delta < peak) {
@@ -669,17 +582,7 @@ function pulseOf(delta: number, lead: number, peak: number, decay: number): numb
   return 1 - smoothstep((delta - peak) / decay);
 }
 
-/**
- * Gives the largest pulse of the beats near a time, each scaled by its value.
- *
- * @param beats The times of the beats, sorted.
- * @param values The value of each beat.
- * @param time The song time.
- * @param lead The rise before the beat.
- * @param peak The time of the peak after the beat.
- * @param decay The time of the decay.
- * @returns The pulse, from 0 to 1.
- */
+/** Gives the largest pulse of the beats near `time`, from 0 to 1, each scaled by its value. */
 function beatPulse(
   beats: Float64Array,
   values: Float32Array,
@@ -699,14 +602,7 @@ function beatPulse(
   return out;
 }
 
-/**
- * Gives the breath of the conductor at a time (design 5.4): the chest rises in the preparation
- * before an entry, and comes down after it.
- *
- * @param track The expression data.
- * @param time The song time.
- * @returns The breath, from 0 to 1.
- */
+/** Gives the breath of the conductor at `time`, from 0 to 1 (design 5.4). */
 function breathAt(track: ExpressionTrack, time: number): number {
   const m = EXPRESSION_MOTION;
   const k = lastAtOrBefore(track.breaths, time);
@@ -726,12 +622,8 @@ function breathAt(track: ExpressionTrack, time: number): number {
 }
 
 /**
- * Gives the weight of the open arms of a climax at a time (design 5.4): the arms open in the
- * preparation, stay open for one bar, and close in two beats.
- *
- * @param track The expression data.
- * @param time The song time.
- * @returns The weight, from 0 to 1.
+ * Gives the weight of the open arms of a climax at `time`, from 0 to 1 (design 5.4): the arms
+ * open in the preparation, stay open for one bar, and close in `climaxFallBeats` beats.
  */
 function climaxAt(track: ExpressionTrack, time: number): number {
   const m = EXPRESSION_MOTION;
@@ -749,16 +641,8 @@ function climaxAt(track: ExpressionTrack, time: number): number {
 }
 
 /**
- * Writes the expression of the conductor at a song time (design 5.4). Soft passages lean the
- * body in, bend the knees a little, and lower the head. Loud passages raise the body and the
- * head. A breath lifts the chest before each entry, and an accent jolts the head and dips the
- * knees. The body does not sway to the side with the beat or the bar: the stance stays grounded.
- * A climax and the final chord raise the
- * body and the head.
- *
- * @param track The expression data.
- * @param time The song time.
- * @param out The state to write.
+ * Writes the expression of the conductor at a song time (design 5.4). The body does not sway to
+ * the side with the beat or the bar: the stance stays grounded.
  */
 export function expressionAt(track: ExpressionTrack, time: number, out: ExpressionState): void {
   const m = EXPRESSION_MOTION;
@@ -804,14 +688,6 @@ export function expressionAt(track: ExpressionTrack, time: number, out: Expressi
   out.drop = m.softCrouch * soft + m.dip * dip;
 }
 
-/**
- * Gives the weight of the held final chord at a time: 0 before the chord, rising to 1 in
- * `finalRiseSec`, and 1 after it.
- *
- * @param track The expression data.
- * @param time The song time.
- * @returns The weight, from 0 to 1.
- */
 function finalAt(track: ExpressionTrack, time: number): number {
   if (!track.final) {
     return 0;
@@ -822,17 +698,8 @@ function finalAt(track: ExpressionTrack, time: number): number {
 }
 
 /**
- * Changes the point of the tip of the baton by the expression (design 5.4). At a climax, the tip
- * goes out and up, and the pattern keeps a part of its motion. On the final chord, the tip
- * leaves the pattern for a hold above the beat of the chord and rises slowly. Before the end of
- * the sound, it makes one circle and comes down at the end with an ictus, and then it stops a
- * little lower.
- *
- * @param track The expression data.
- * @param state The expression at the song time, from {@link expressionAt}.
- * @param time The song time.
- * @param chordPoint The point of the baton at the start of the final chord, or `null`.
- * @param baton The point of the baton to change in place.
+ * Changes `baton` in place by the expression (design 5.4): opens at a climax, holds and circles
+ * into the cut-off on a held final chord, and stops on a short final chord.
  */
 export function expressBaton(
   track: ExpressionTrack,
@@ -852,7 +719,6 @@ export function expressBaton(
     return;
   }
   if (!final.held) {
-    // A short final chord: the baton stops at the beat of the chord, with no rebound.
     const y = chordPoint.y - m.finalClose * smoothstep((time - final.endSec) / m.finalCloseSec);
     baton.x += (chordPoint.x - baton.x) * state.final;
     baton.y += (y - baton.y) * state.final;

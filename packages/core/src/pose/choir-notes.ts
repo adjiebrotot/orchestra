@@ -81,30 +81,22 @@ export const CHOIR_MOTION = {
   swayFadeSec: 1,
 } as const;
 
-/** The note data of a singer that the pose looks up at each frame. */
+/** The note data of a singer. Times are in seconds, openings are in radians, and `openStarts` is sorted. */
 export interface ChoirTrack {
-  /** The time at which the jaw starts to open for each note, sorted. */
   readonly openStarts: Float64Array;
-  /** The time at which the jaw is fully open for each note. It can be after the note start. */
+  /** It can be after the note start. */
   readonly openEnds: Float64Array;
-  /** The opening of the jaw when it starts to open for each note, from the note before. */
+  /** The opening when the jaw starts to open for each note, from the note before. */
   readonly bases: Float64Array;
-  /** The opening of the jaw for each note, in radians. */
   readonly opens: Float64Array;
-  /**
-   * The opening of the jaw at the end of the hold of each note, when the close starts: a little
-   * less than the opening on a long note ({@link CHOIR_MOTION.settle}).
-   */
+  /** The opening at the end of the hold of each note ({@link CHOIR_MOTION.settle}). */
   readonly helds: Float64Array;
-  /** The start and the end of the close of the jaw after each note. */
   readonly closeStarts: Float64Array;
   readonly closeEnds: Float64Array;
-  /** The opening of the jaw at the end of the close after each note: 0 when it fully closes. */
+  /** The opening at the end of the close after each note: 0 when it fully closes. */
   readonly lows: Float64Array;
-  /** The start and the end of each sung note. */
   readonly starts: Float64Array;
   readonly ends: Float64Array;
-  /** The start and the end of each phrase, and its gesture size. */
   readonly phraseStarts: Float64Array;
   readonly phraseEnds: Float64Array;
   readonly phraseGestures: Float64Array;
@@ -113,47 +105,20 @@ export interface ChoirTrack {
 }
 
 /**
- * Gives the time of a smooth step of the jaw over an angle at a rate. The smooth step turns 1.5
- * times faster than its mean speed at its middle.
- *
- * @param angle The angle, in radians.
- * @param rate The fastest turn, in radians each second.
- * @returns The time, in seconds.
+ * Gives the time of a smoothstep over `angle` (in radians) at `rate` (in radians each second).
+ * A smoothstep turns 1.5 times faster than its mean speed at its middle.
  */
 function stepTime(angle: number, rate: number): number {
   return (1.5 * Math.abs(angle)) / rate;
 }
 
-/**
- * Gives a smooth step from one value to another over a time span. It starts and ends with no
- * speed, so that the jaw does not jump in speed between two steps.
- *
- * @param from The value at the start.
- * @param to The value at the end.
- * @param start The start of the span.
- * @param end The end of the span.
- * @param time The time.
- * @returns The value.
- */
 function easeOver(from: number, to: number, start: number, end: number, time: number): number {
   return end > start ? from + (to - from) * smoothstep((time - start) / (end - start)) : to;
 }
 
 /**
- * Calculates the note data of a singer (design 5.3). A singer sings one note at a time: of the
- * notes that start within 50 ms of each other, it shows one note, from the first start to the
- * last end. Rests of at least 0.5 s end a phrase.
- *
- * For each note, the jaw opens at most at {@link CHOIR_MOTION.openRate}, and {@link
- * CHOIR_MOTION.openShare} of the opening is done at the note start. After the note end, the jaw
- * closes at most at {@link CHOIR_MOTION.closeRate}, fully when the rest gives the time, or else
- * as far as it can before the jaw opens for the next note. In a legato, it closes to {@link
- * CHOIR_MOTION.dip} of the opening.
- *
- * @param notes The notes of the singer, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @param amplitude The seeded amplitude of the singer.
- * @returns The note data.
+ * Calculates the note data of a singer (design 5.3). Notes that start within 50 ms of each other
+ * count as one note, and rests of at least 0.5 s end a phrase.
  */
 export function buildChoirTrack(
   notes: readonly PlayerNote[],
@@ -183,9 +148,7 @@ export function buildChoirTrack(
     // A legato dip closes at the open rate, so that its turn from the close to the opening is
     // not sudden.
     const rate = legato ? m.openRate : m.closeRate;
-    // On a long hold, the jaw closes a little before the close.
     const held = open * (1 - m.settle * Math.min(1, (closeStart - openEnd) / m.settleSec));
-    // The close ends before the jaw opens for the next note. A short rest gives a part of it.
     const room = next ? next.start - m.leadMinSec - closeStart : Infinity;
     const floor = legato ? m.dip * Math.min(open, opens[i + 1] ?? 0) : 0;
     const low = room > 0 ? Math.min(held, Math.max(floor, held - room * (rate / 1.5))) : held;
@@ -221,79 +184,36 @@ export function buildChoirTrack(
   };
 }
 
-/** The jaw, the sway, and the breath of a singer at one time. The pose reads it. */
 export interface ChoirState {
-  /** The opening of the jaw, in radians. */
+  /** In radians. */
   jaw: number;
-  /** The size of the sway of the phrase: the gesture size times the envelope of the phrase. */
+  /** The gesture size times the envelope of the phrase. */
   sway: number;
-  /** The breath: 1 at the start of a phrase, after the breath in. */
+  /** From 0 to 1: 1 at the start of a phrase, after the breath in. */
   breath: number;
-  /** The lift of the head in a phrase, from 0 to 1 (`CHOIR_MOTION.headLift`). */
+  /** From 0 to 1 (`CHOIR_MOTION.headLift`). */
   lift: number;
 }
 
-/**
- * Makes a choir state with no motion.
- *
- * @returns The state.
- */
 export function createChoirState(): ChoirState {
   return { jaw: 0, sway: 0, breath: 0, lift: 0 };
 }
 
-/**
- * Gives the fade of the sway of a phrase from its start on: full in the phrase, then 0 in
- * {@link CHOIR_MOTION.swayFadeSec}.
- *
- * @param time The song time.
- * @param end The end of the phrase.
- * @returns The weight, from 0 to 1.
- */
 function swayFade(time: number, end: number): number {
   return 1 - smoothstep((time - end) / CHOIR_MOTION.swayFadeSec);
 }
 
-/**
- * Gives the lift of the head in a phrase from its start on: full in the phrase, then 0 in
- * {@link CHOIR_MOTION.liftFadeSec}.
- *
- * @param time The song time.
- * @param end The end of the phrase.
- * @returns The weight, from 0 to 1.
- */
 function liftFade(time: number, end: number): number {
   return 1 - smoothstep((time - end) / CHOIR_MOTION.liftFadeSec);
 }
 
-/**
- * Gives the breath of a phrase from its start on: it falls over the phrase, in at least 1 s.
- *
- * @param time The song time.
- * @param end The end of the phrase.
- * @param start The start of the phrase.
- * @returns The breath, from 0 to 1.
- */
 function exhale(time: number, end: number, start: number): number {
   return 1 - smoothstep((time - start) / Math.max(CHOIR_MOTION.exhaleSec, end - start));
 }
 
-/** The mix of the phrases of the last call of {@link choirStateAt}. Each call writes it first. */
 const swayMix = createSpanMix(1);
 
-/**
- * Calculates the jaw, the sway, the breath, and the head lift of a singer at a song time (design
- * 5.3). The jaw starts to open just before each note, and it is fully open a little after the
- * note start. It stays open while the note sounds, and closes after it: fully in a rest, and a
- * part of the way in a legato, so that each note shows ({@link buildChoirTrack}). The sway and
- * the head lift rise before each phrase and fade after it. Where two phrases meet, the size of the
- * sway mixes the sizes of the two phrases by their envelopes ({@link spanMix}). The breath in
- * rises in the 0.4 s before each phrase.
- *
- * @param track The note data of the singer.
- * @param time The song time of the note layer.
- * @param out The state to write.
- */
+/** Calculates the jaw, the sway, the breath, and the head lift of a singer at a song time (design 5.3). */
 export function choirStateAt(track: ChoirTrack, time: number, out: ChoirState): void {
   const i = lastAtOrBefore(track.openStarts, time);
   const openStart = track.openStarts[i];
@@ -303,8 +223,6 @@ export function choirStateAt(track: ChoirTrack, time: number, out: ChoirState): 
     out.jaw = 0;
   } else if (time < closeStart) {
     const openEnd = track.openEnds[i] ?? 0;
-    // The jaw opens, and then settles a little over the hold. Each step starts and ends with no
-    // speed, so the jaw does not jump at the note ends.
     out.jaw =
       time < openEnd
         ? easeOver(track.bases[i] ?? 0, open, openStart, openEnd, time)

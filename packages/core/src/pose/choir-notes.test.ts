@@ -5,7 +5,6 @@ import { CHOIR_MOTION, buildChoirTrack, choirStateAt, createChoirState } from '.
 import type { ChoirState, ChoirTrack } from './choir-notes.ts';
 import { gestureSize } from './loudness.ts';
 
-/** Makes a note of player 0 of seat 0. */
 function n(startSec: number, endSec: number, pitch = 67): PlayerNote {
   return {
     seatIndex: 0,

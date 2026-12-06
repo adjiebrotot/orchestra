@@ -2,10 +2,7 @@ import type { PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { smoothstep } from '../math.ts';
 
-/**
- * The rules of the left hand of the conductor between its cues (design 5.4). The values come from
- * the score, so the pose keeps no state.
- */
+/** The rules of the left hand of the conductor between its cues (design 5.4). */
 export const LEFT_HAND_RULES = {
   /**
    * The level of a beat is a part of this percentile of the levels of the song, so that each song
@@ -19,10 +16,7 @@ export const LEFT_HAND_RULES = {
   /** The left hand starts to mirror the beat at this level, and mirrors it fully at `mirrorTo`. */
   mirrorFrom: 0.7,
   mirrorTo: 0.9,
-  /**
-   * A mirror of the beat lasts at most this time, in seconds, also when the passage stays loud.
-   * Then the left hand goes back to its other places.
-   */
+  /** A mirror of the beat lasts at most this time, in seconds, also when the passage stays loud. */
   mirrorMaxSec: 4,
   /** A new mirror starts at least this time after the end of the last mirror, in seconds. */
   mirrorRestSec: 6,
@@ -45,62 +39,43 @@ export const LEFT_HAND_RULES = {
 
 /** A held chord: a time with sound and with no new note, for the held palm (design 5.4). */
 interface Hold {
-  /** The start of the last notes before the gap, in song seconds. */
+  /** In song seconds. */
   readonly startSec: number;
-  /** The end of the hold: the end of the sound, or the start of the next notes. */
+  /** The end of the sound, or the start of the next notes. */
   readonly endSec: number;
   /** Whether the sound stops at `endSec` before the next notes, so that the hand cuts it off. */
   readonly cutOff: boolean;
 }
 
-/** The data of the left hand that the pose looks up at each frame (design 5.4). */
+/**
+ * The data of the left hand (design 5.4). Weights are from 0 to 1, and the time arrays are
+ * sorted.
+ */
 export interface LeftHandTrack {
-  /** The times of the conducted beats, sorted. */
   readonly beats: Float64Array;
-  /** The weight of the mirror of the beat at each beat, from 0 to 1. */
   readonly mirror: Float32Array;
-  /** The weight of the raised hand of a crescendo at each beat, from 0 to 1. */
   readonly swell: Float32Array;
-  /** The weight of the lowered hand of a diminuendo at each beat, from 0 to 1. */
   readonly fade: Float32Array;
-  /** The held chords, sorted by start. */
   readonly holds: readonly Hold[];
-  /** The starts of the holds, for the search. */
   readonly holdStarts: Float64Array;
 }
 
 /** The weights of the left hand at one time, each from 0 to 1 (design 5.4). */
 export interface LeftHandState {
-  /** The weight of the mirror of the beat in a loud passage. */
   mirror: number;
-  /** The weight of the raised hand of a crescendo. */
   swell: number;
-  /** The weight of the lowered hand of a diminuendo. */
   fade: number;
-  /** The weight of the held palm of a held chord. */
   hold: number;
-  /** The close of the hand at a cut-off: 0 open, 1 closed. */
   close: number;
 }
 
-/**
- * Makes a state of the left hand with no gesture.
- *
- * @returns The state.
- */
 export function createLeftHandState(): LeftHandState {
   return { mirror: 0, swell: 0, fade: 0, hold: 0, close: 0 };
 }
 
 /**
- * Gives the level of each beat: the root of the sum of the squares of the loudness of the notes
- * that sound in it, as a part of the level of the loud beats of the song. Thus more players and
- * louder notes give a higher level.
- *
- * @param beats The times of the beats, sorted.
- * @param notes The notes, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @returns The level of each beat, from 0 to 1.
+ * Gives the level of each beat, from 0 to 1: the root of the sum of the squares of the loudness of
+ * the notes that sound in it, as a part of the loud beats of the song.
  */
 export function beatLevels(
   beats: Float64Array,
@@ -110,7 +85,6 @@ export function beatLevels(
   const energy = new Float64Array(beats.length);
   for (const [i, note] of notes.entries()) {
     const square = (loudness[i] ?? 0) ** 2;
-    // The note sounds in the beat of its start and in each later beat that starts before its end.
     for (let k = Math.max(0, lastAtOrBefore(beats, note.startSec)); k < beats.length; k++) {
       if ((beats[k] ?? Infinity) >= note.endSec) {
         break;
@@ -125,15 +99,7 @@ export function beatLevels(
   return Float32Array.from(levels, (l) => Math.min(1, l / top));
 }
 
-/**
- * Gives the mean of the values of the beats in a time window.
- *
- * @param beats The times of the beats, sorted.
- * @param values The value of each beat.
- * @param from The start of the window.
- * @param to The end of the window.
- * @returns The mean, or `null` if no beat is in the window.
- */
+/** Gives the mean of `values` for the beats in `[from, to]`, or `null` if no beat is in it. */
 export function meanIn(
   beats: Float64Array,
   values: Float32Array,
@@ -153,13 +119,9 @@ export function meanIn(
 }
 
 /**
- * Finds the held chords of a score (design 5.4): the last notes that start before a gap of at
- * least 1.2 s with no new note, while the sound goes on for at least 1.2 s. The sound goes on
- * until the end of all earlier notes. A hold that starts at the end of the last hold, with no
- * cut-off between them, makes the last hold longer.
- *
- * @param notes The notes, sorted by start.
- * @returns The holds, sorted by start.
+ * Finds the held chords of a score, sorted by start (design 5.4): a gap of at least `holdGapSec`
+ * with no new note while earlier notes still sound. A hold that starts at the end of the last
+ * hold, with no cut-off between them, makes the last hold longer.
  */
 export function findHolds(notes: readonly PlayerNote[]): Hold[] {
   const gap = LEFT_HAND_RULES.holdGapSec;
@@ -177,8 +139,6 @@ export function findHolds(notes: readonly PlayerNote[]): Hold[] {
     if (next - start < gap || end - start < gap) {
       continue;
     }
-    // A hold that starts at the end of the last hold goes on, so that the palm stays up over a
-    // run of long notes.
     const last = holds.at(-1);
     const from = last && !last.cutOff && last.endSec === start ? last.startSec : start;
     if (from !== start) {
@@ -190,14 +150,9 @@ export function findHolds(notes: readonly PlayerNote[]): Hold[] {
 }
 
 /**
- * Limits the change of a weight from one beat to the next, so that a gesture takes at least
- * `1 / rate` seconds. A forward pass limits each rise, and a backward pass limits each fall.
- * Both only lower a weight, so a short peak gives a smaller gesture.
- *
- * @param beats The times of the beats, sorted.
- * @param weights The weight at each beat. The function changes it in place.
- * @param rate The largest change in 1 s. `LEFT_HAND_RULES.maxRate` by default.
- * @returns `weights`.
+ * Limits the change of `weights` in place to at most `rate` in 1 s (`LEFT_HAND_RULES.maxRate` by
+ * default). A forward pass limits each rise and a backward pass limits each fall, only lowering
+ * weights so a short peak gives a smaller gesture.
  */
 export function limitRate(
   beats: Float64Array,
@@ -216,15 +171,8 @@ export function limitRate(
 }
 
 /**
- * Keeps the mirror of the beat to short bursts (design 5.4): a mirror lasts at most
- * `LEFT_HAND_RULES.mirrorMaxSec`, and the next mirror starts at least `mirrorRestSec` after the
- * end of the last mirror. Between the bursts, the left hand rests, cues, or shapes the sound, as
- * the three tasks of the left hand of a conductor (`conductor-technique.md`, section 2). Run
- * {@link limitRate} after it, so that each burst rises and falls over time.
- *
- * @param beats The times of the beats, sorted.
- * @param weights The mirror weight at each beat. The function changes it in place.
- * @returns `weights`.
+ * Keeps the mirror of the beat to short bursts in place (design 5.4, `conductor-technique.md`,
+ * section 2). Run {@link limitRate} after it, so that each burst rises and falls over time.
  */
 export function mirrorBursts(beats: Float64Array, weights: Float32Array): Float32Array {
   const r = LEFT_HAND_RULES;
@@ -247,44 +195,20 @@ export function mirrorBursts(beats: Float64Array, weights: Float32Array): Float3
 }
 
 /**
- * Gives the weight of a place of the left hand that two gestures ask for (design 5.4): the sum of
- * the two weights less their product. It is at least the larger weight and at most 1, and it is
- * smooth, so the place changes its speed with no step when one weight takes over from the other.
- * Reason: with the larger of the two weights, the speed of the left wrist stepped where the
- * falling fade of a diminuendo crossed the rising soft palm, by 0.14 m/s in one frame at 165.4 s
- * of Vivaldi "Summer" III.
- *
- * @param a One weight, from 0 to 1.
- * @param b The other weight, from 0 to 1.
- * @returns The weight, from 0 to 1.
+ * Gives the weight of a place that two gestures ask for, from 0 to 1 (design 5.4): smooth, so the
+ * place changes its speed with no step when one weight takes over from the other. With the larger
+ * of the two weights, the speed of the left wrist stepped by 0.14 m/s in one frame at 165.4 s of
+ * Vivaldi "Summer" III.
  */
 export function eitherWeight(a: number, b: number): number {
   return a + b - a * b;
 }
 
-/**
- * Gives the weight of a value between two limits, with a smoothstep.
- *
- * @param value The value.
- * @param from The value of the weight 0.
- * @param to The value of the weight 1.
- * @returns The weight, from 0 to 1.
- */
 export function rampOf(value: number, from: number, to: number): number {
   return smoothstep((value - from) / (to - from));
 }
 
-/**
- * Calculates the data of the left hand of a score (design 5.4). The level at a beat is the mean
- * level of the beats within 1 s, and the trend is the mean level of the 2 s after it minus the
- * mean level of the 2 s before it. The level gives the weight of the mirror, in short bursts
- * ({@link mirrorBursts}), and the trend the weights of the raised and the lowered hand.
- *
- * @param beats The times of the conducted beats, sorted.
- * @param notes The notes, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @returns The data.
- */
+/** Calculates the data of the left hand of a score (design 5.4). */
 export function buildLeftHandTrack(
   beats: Float64Array,
   notes: readonly PlayerNote[],
@@ -316,13 +240,8 @@ export function buildLeftHandTrack(
 }
 
 /**
- * Gives a value of the beats at a time: the values of the two beats around it, mixed with a
- * smoothstep, so that the value changes with no jump of speed.
- *
- * @param beats The times of the beats, sorted.
- * @param values The value of each beat.
- * @param time The song time.
- * @returns The value. Before the first beat and after the last beat, the value of that beat.
+ * Mixes the values of the two beats around `time` with a smoothstep, or returns the first or last
+ * beat value outside the beats.
  */
 export function valueAt(beats: Float64Array, values: Float32Array, time: number): number {
   const k = lastAtOrBefore(beats, time);
@@ -339,14 +258,7 @@ export function valueAt(beats: Float64Array, values: Float32Array, time: number)
   return a + (b - a) * smoothstep((time - start) / (end - start));
 }
 
-/**
- * Writes the weights of the left hand at a song time (design 5.4). The mirror follows the level,
- * the raised and the lowered hand follow the trend, and the held palm follows the held chords.
- *
- * @param track The data of the left hand.
- * @param time The song time.
- * @param out The state to write.
- */
+/** Writes the weights of the left hand at a song time (design 5.4). */
 export function leftHandAt(track: LeftHandTrack, time: number, out: LeftHandState): void {
   out.mirror = valueAt(track.beats, track.mirror, time);
   out.swell = valueAt(track.beats, track.swell, time);
@@ -359,14 +271,6 @@ export function leftHandAt(track: LeftHandTrack, time: number, out: LeftHandStat
   addHold(track.holds[k], time, out);
 }
 
-/**
- * Adds the weight of the held palm and of the cut-off of one held chord to the weights of the left
- * hand ({@link leftHandAt}). Each weight takes the larger of the two values.
- *
- * @param hold The held chord, or `undefined` for no chord.
- * @param time The song time.
- * @param out The state to write.
- */
 function addHold(hold: Hold | undefined, time: number, out: LeftHandState): void {
   if (!hold) {
     return;

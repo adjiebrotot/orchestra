@@ -13,9 +13,7 @@ export type PatternPoint = readonly [x: number, y: number];
 
 /**
  * The point of each beat of a bar in each pattern of design 5.4, as the conductor sees it. Beat 1
- * comes down at (0, 0). Then the baton goes to the left (inward) on beat 2 of four and of six, to
- * the right (outward) on the next beats, and up on the last beat. A bar of a `generic` pattern
- * gives each beat the point (0, 0).
+ * comes down at (0, 0), inward is to the left, and outward is to the right.
  */
 export const BEAT_PATTERNS = {
   1: [[0, 0]],
@@ -59,11 +57,9 @@ export const CONDUCTOR_MOTION = {
   downbeatArc: 0.5,
   beatArc: 0.3,
   /**
-   * In the ready gesture of a count-in, the baton waits this much higher than the point of the
-   * last beat of the first bar, in units of the pattern, and above the point of beat 1 (design
-   * 5.4). Thus both paws are up at the height of the chin. Above the last
-   * beat, the right paw of the parametric bear was 0.2 H further out than the left paw, and with
-   * 0.4 units, it was 0.17 H higher.
+   * In the ready gesture of a count-in, the baton waits this much higher than the last beat of the
+   * first bar, in units of the pattern, and above beat 1 (design 5.4). With 0.4 units, the right
+   * paw was 0.17 H higher than the left paw.
    */
   readyLift: 0.22,
   /**
@@ -92,10 +88,8 @@ export const CONDUCTOR_MOTION = {
 const LOOP_PEAK = (1 / 9) * (16 / 81);
 
 /**
- * The size of the beat by the tempo and by the density of the notes (design 5.4). A fast beat
- * travels a shorter distance than a slow beat (`conductor-technique.md`, section 1), and a beat in
- * one comes only at a fast tempo, so it is small too: the wrist and the forearm make it. More
- * note starts in each second make the beat larger and more energetic.
+ * The size of the beat by the tempo and by the density of the notes (design 5.4,
+ * `conductor-technique.md`, section 1).
  */
 export const BATON_SIZE = {
   /** A conducted beat of this length or longer keeps its full size, in seconds. */
@@ -118,42 +112,24 @@ export const BATON_SIZE = {
   denseSize: 0.25,
 } as const;
 
-/** The baton data that the pose looks up at each frame. */
 export interface BatonTrack {
   /** The times of the conducted beats, sorted. */
   readonly beats: Float64Array;
-  /** The point of each beat in the beat plane, in meters: two numbers for each beat. */
+  /** In the beat plane, in meters: two numbers for each beat. */
   readonly points: Float64Array;
-  /** The height of the arc of the baton before each beat, in meters. */
+  /** In meters, before each beat. */
   readonly arcs: Float64Array;
-  /** The staccato weight of the stroke from each beat to the next: 0 legato, 1 staccato. */
+  /** 0 is legato, and 1 is staccato, for the stroke from each beat to the next. */
   readonly snaps: Float32Array;
-  /**
-   * The energy of the stroke from each beat to the next, from 0 to 1: the larger of the loud
-   * weight and the density of the notes.
-   */
+  /** From 0 to 1, for the stroke from each beat to the next. */
   readonly energies: Float32Array;
-  /**
-   * The point of the baton before the first beat and after the last beat: the point of the last
-   * beat of the first bar, in meters.
-   */
+  /** The point before the first beat and after the last beat, in meters. */
   readonly rest: PatternPoint;
-  /**
-   * The point of the baton in the ready gesture of a count-in: above the point of beat 1, and
-   * higher than {@link BatonTrack.rest}.
-   */
+  /** The point in the ready gesture of a count-in, in meters. */
   readonly ready: PatternPoint;
 }
 
-/**
- * Gives the loudness of each beat: the highest loudness of the notes that sound in it (design
- * 5.4: the size of the gestures follows the loudness of all notes).
- *
- * @param beats The times of the beats, sorted.
- * @param notes The notes of the score, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @returns The loudness of each beat, from 0 to 1.
- */
+/** Gives the highest loudness of the notes that sound in each beat, from 0 to 1 (design 5.4). */
 function beatLoudness(
   beats: Float64Array,
   notes: readonly PlayerNote[],
@@ -162,7 +138,6 @@ function beatLoudness(
   const out = new Float32Array(beats.length);
   for (const [i, note] of notes.entries()) {
     const value = loudness[i] ?? 0;
-    // The note sounds in the beat of its start and in each later beat that starts before its end.
     for (let k = Math.max(0, lastAtOrBefore(beats, note.startSec)); k < beats.length; k++) {
       if ((beats[k] ?? Infinity) >= note.endSec) {
         break;
@@ -174,13 +149,8 @@ function beatLoudness(
 }
 
 /**
- * Gives the density of the notes at each beat (design 5.4): the rate of note starts in the time
- * of `BATON_SIZE.denseSec` before and after the beat, as a weight from `denseFrom` to `denseTo`.
- * The starts of a chord count as one start.
- *
- * @param beats The times of the beats, sorted.
- * @param notes The notes of the score, sorted by start.
- * @returns The density of each beat, from 0 to 1.
+ * Gives the density of the notes at each beat, from 0 to 1 (design 5.4). The starts of a chord
+ * count as one start.
  */
 function beatDensity(beats: Float64Array, notes: readonly PlayerNote[]): Float32Array {
   const s = BATON_SIZE;
@@ -199,15 +169,7 @@ function beatDensity(beats: Float64Array, notes: readonly PlayerNote[]): Float32
   });
 }
 
-/**
- * Gives the part of the size that a beat keeps for its tempo (design 5.4): a beat in one keeps
- * `BATON_SIZE.oneBeat`, and a beat shorter than `slowBeatSec` keeps the square root of its part.
- *
- * @param beats The conducted beats, sorted by time.
- * @param times The times of the beats.
- * @param k The index of the beat.
- * @returns The part, from `minTempo` to 1.
- */
+/** Gives the tempo scale of beat `k`, from `BATON_SIZE.minTempo` to 1 (design 5.4). */
 function tempoSize(beats: readonly Beat[], times: Float64Array, k: number): number {
   const s = BATON_SIZE;
   if (beats[k]?.pattern === 1) {
@@ -218,19 +180,7 @@ function tempoSize(beats: readonly Beat[], times: Float64Array, k: number): numb
   return Math.min(1, Math.max(s.minTempo, Math.sqrt(beatSec / s.slowBeatSec)));
 }
 
-/**
- * Calculates the baton data of a score (design 5.4). Each beat has the point of its pattern,
- * scaled by the gesture size of the loudness of the beat. A loud passage makes the pattern larger
- * and higher, and a soft passage makes it smaller and lower (`EXPRESSION_MOTION`). A fast beat
- * and a beat in one are smaller, and dense notes make the beat larger and more energetic
- * (`BATON_SIZE`). Each stroke takes the staccato weight of its beat.
- *
- * @param beats The conducted beats of the score, sorted by time.
- * @param notes The notes of the score, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @param expression The expression data of the score, with the same beats.
- * @returns The baton data.
- */
+/** Calculates the baton data of a score (design 5.4). `expression` has the same beats. */
 export function buildBatonTrack(
   beats: readonly Beat[],
   notes: readonly PlayerNote[],
@@ -281,22 +231,14 @@ export function buildBatonTrack(
 export interface BatonState {
   x: number;
   y: number;
-  /**
-   * The height of the tip in its stroke, from 0 at the ictus to 1 at the top of the rebound. The
-   * body and a baton cue follow it (design 5.4).
-   */
+  /** From 0 at the ictus to 1 at the top of the rebound (design 5.4). */
   rise: number;
 }
 
 /**
- * Gives the regularized incomplete beta function `I_x(m, n)` for whole numbers `m` and `n`: a ramp
- * from 0 to 1 whose speed is in proportion to `x^(m-1) (1-x)^(n-1)`. Its speed is 0 at both ends
- * for `m` and `n` of 2 or more, and its speed is highest at `(m-1) / (m+n-2)`.
- *
- * @param x The part of the ramp, from 0 to 1.
- * @param m The power of the start, a whole number of at least 1.
- * @param n The power of the end, a whole number of at least 1.
- * @returns The value of the ramp, from 0 to 1.
+ * Gives the regularized incomplete beta function `I_x(m, n)` for whole numbers `m` and `n` of at
+ * least 1: a ramp from 0 to 1 whose speed is 0 at both ends for `m` and `n` of 2 or more, and
+ * highest at `(m - 1) / (m + n - 2)`.
  */
 function betaRamp(x: number, m: number, n: number): number {
   const t = clamp01(x);
@@ -313,38 +255,24 @@ function betaRamp(x: number, m: number, n: number): number {
 }
 
 /**
- * Gives the part of the rebound of a stroke (design 5.4). A legato rebound speeds up and slows
- * down evenly. A staccato rebound has its highest speed at a quarter of its time, as a bounce off
- * the ictus, and slows into the top.
- *
- * @param x The part of the time of the rebound, from 0 to 1.
- * @param sharp The staccato weight of the stroke, from 0 to 1.
- * @returns The part of the height of the rebound, from 0 to 1.
+ * Gives the part of the rebound of a stroke, from 0 to 1 (design 5.4). A staccato rebound has its
+ * highest speed at a quarter of its time, as a bounce off the ictus.
  */
 function reboundOf(x: number, sharp: number): number {
   return betaRamp(x, 2, 2) + (betaRamp(x, 2, 4) - betaRamp(x, 2, 2)) * sharp;
 }
 
 /**
- * Gives the part of the fall of a stroke (design 5.4). The tip floats at the top, falls faster and
- * faster into the ictus, and stops in a short time at the ictus. A staccato fall has its highest
- * speed later, at 5/6 of its time, so that it stops more sharply: the click of the wrist.
- *
- * @param x The part of the time of the fall, from 0 to 1.
- * @param sharp The staccato weight of the stroke, from 0 to 1.
- * @returns The part of the height of the fall, from 0 to 1.
+ * Gives the part of the fall of a stroke, from 0 to 1 (design 5.4). A staccato fall has its
+ * highest speed at 5/6 of its time, so that it stops more sharply.
  */
 function fallOf(x: number, sharp: number): number {
   return betaRamp(x, 3, 2) + (betaRamp(x, 6, 2) - betaRamp(x, 3, 2)) * sharp;
 }
 
 /**
- * Gives the side move of the loop of a stroke (design 5.4): 0 at both ends with a speed of 0, and
- * 1 at a third of the stroke, before the top. So the tip goes out in the rebound and comes back
- * in over the top and in the fall, and the path is a narrow loop.
- *
- * @param x The part of the time of the stroke after the click, from 0 to 1.
- * @returns The part of the width of the loop, from 0 to 1.
+ * Gives the side move of the loop of a stroke, from 0 to 1 (design 5.4): 0 at both ends with a
+ * speed of 0, and 1 at a third of the stroke.
  */
 function loopOf(x: number): number {
   const t = clamp01(x);
@@ -352,21 +280,9 @@ function loopOf(x: number): number {
 }
 
 /**
- * Writes the point of the baton on its stroke from one ictus to the next (design 5.4). The tip
- * stops for a short time at the ictus, rebounds up to the top, floats there, and falls into the
- * next ictus faster and faster. Its speed is 0 at each ictus and at the top, so the velocity has
- * no step between two strokes. The move to the side follows a smoothstep over the stroke, and a
- * stroke with little move to the side adds a loop out to the right ({@link loopOf}).
- *
- * @param out The state to write.
- * @param from The start point: the ictus that the stroke leaves.
- * @param to The end point: the next ictus.
- * @param arc The height of the rebound above the higher of the two points.
- * @param progress The part of the time of the stroke, from 0 to 1.
- * @param strokeSec The time of the stroke, in seconds.
- * @param snap The staccato weight of the stroke: 0 legato, 1 staccato.
- * @param energy The energy of the stroke, from 0 to 1: a loud stroke is sharper
- *   (`EXPRESSION_MOTION.loudEnergy`).
+ * Writes the point of the baton on its stroke from `from` to `to` (design 5.4). Its speed is 0 at
+ * each ictus and at the top, so the velocity has no step between two strokes. `progress`, `snap`,
+ * and `energy` are from 0 to 1, and `arc` is the height of the rebound above the higher point.
  */
 function onStroke(
   out: BatonState,
@@ -402,18 +318,8 @@ function onStroke(
 }
 
 /**
- * Calculates the point of the tip of the baton at a song time (design 5.4). At each beat time,
- * the tip is at the point of the beat: the ictus. Between two beats, it rebounds, floats at the
- * top, and falls into the next point faster and faster ({@link onStroke}), with no step of its
- * velocity. It comes to the first beat in the time of the first beat:
- * the preparatory beat of the count-in. Before it, it waits at the rest point, raised to the
- * ready point by the weight of the ready gesture. After the last beat, it goes back to the rest
- * point.
- *
- * @param track The baton data.
- * @param time The song time.
- * @param out The state to write.
- * @param ready The weight of the ready gesture of the count-in, from 0 to 1 (`readyAt()`).
+ * Calculates the point of the tip of the baton at a song time (design 5.4). `ready` is the weight
+ * of the ready gesture of the count-in, from 0 to 1.
  */
 export function batonAt(track: BatonTrack, time: number, out: BatonState, ready = 0): void {
   const { beats, points, arcs, rest } = track;
@@ -459,20 +365,9 @@ export function batonAt(track: BatonTrack, time: number, out: BatonState, ready 
   );
 }
 
-/** The start point of the path of the baton in {@link batonAt}, which it writes before each use. */
 const fromPoint: [x: number, y: number] = [0, 0];
-
-/** The end point of the path of the baton in {@link batonAt}, which it writes before each use. */
 const toPoint: [x: number, y: number] = [0, 0];
 
-/**
- * Reads the point of one beat of a baton track.
- *
- * @param points The points of the beats, two numbers for each beat (`BatonTrack.points`).
- * @param i The index of the beat.
- * @param out The point to write.
- * @returns `out`.
- */
 function pointOf(points: Float64Array, i: number, out: [x: number, y: number]): PatternPoint {
   out[0] = points[2 * i] ?? 0;
   out[1] = points[2 * i + 1] ?? 0;
@@ -480,15 +375,8 @@ function pointOf(points: Float64Array, i: number, out: [x: number, y: number]): 
 }
 
 /**
- * Gives the lift of the tip of the baton in the preparatory beat of a count-in after a pause
- * (design 5.4). The pose holds the baton at its point of the pause point. In the time of the beat,
- * the tip rises in the arc of the next beat and comes down to that point with its full speed at
- * the pause point.
- *
- * @param track The baton data.
- * @param count The count-in of the last play.
- * @param time The song time.
- * @returns The lift in meters, 0 outside such a count-in.
+ * Gives the lift of the tip of the baton in the preparatory beat of a count-in after a pause, in
+ * meters, or 0 outside such a count-in (design 5.4).
  */
 export function resumeLift(track: BatonTrack, count: CountIn, time: number): number {
   if (count.readySec > 0 || !inCountIn(count, time)) {

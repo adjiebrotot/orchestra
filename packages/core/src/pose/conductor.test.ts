@@ -28,16 +28,6 @@ import {
 import type { TestScene } from './test-scene.ts';
 import type { SeatAudibility, Transport } from './types.ts';
 
-/**
- * Makes one note of a test file: a note on and its note off.
- *
- * @param start The tick of the note on.
- * @param channel The channel.
- * @param key The key.
- * @param end The tick of the note off.
- * @param velocity The velocity: soft by default.
- * @returns The two events.
- */
 function soft(start: number, channel: number, key: number, end: number, velocity = 64): SmfEvent[] {
   return [noteOn(start, channel, key, velocity), noteOff(end, channel, key)];
 }
@@ -97,15 +87,8 @@ function at(pose: PosedSkeleton, bone: BoneName): Vector3 {
   return pose.frames[boneIndex(bone)]?.position ?? new Vector3();
 }
 
-/** The bones of the left arm. */
 const LEFT_ARM = ['upperArmL', 'forearmL', 'handL', 'fingersL'] as const;
 
-/**
- * Gives the plan of the test file with a change to the note layer of the conductor.
- *
- * @param change The change: no cues, or a left hand that rests at its quiet place.
- * @returns The plan.
- */
 function planWith(change: 'no cues' | 'quiet left hand'): PosePlan {
   const conductor = ofConductor(scene.plan.conductor);
   const note = layer();
@@ -116,15 +99,6 @@ function planWith(change: 'no cues' | 'quiet left hand'): PosePlan {
   return { ...scene.plan, conductor: { ...conductor, note: changed } };
 }
 
-/**
- * Gives the local rotations of the left arm of the conductor.
- *
- * @param plan The plan.
- * @param time The song time.
- * @param transport The play state.
- * @param audibility The audibility of the seats.
- * @returns The rotations, four numbers for each bone.
- */
 function leftArmOf(
   plan: PosePlan,
   time: number,
@@ -138,13 +112,7 @@ function leftArmOf(
   });
 }
 
-/**
- * Gives the turn around +y of the front of a posed bone: positive to the left.
- *
- * @param pose The posed skeleton.
- * @param bone The bone.
- * @returns The turn, in radians.
- */
+/** Gives the turn around +y of the front of a posed bone, in radians, positive to the left. */
 function yawOf(pose: PosedSkeleton, bone: BoneName): number {
   const front = new Vector3(0, 0, -1).applyQuaternion(
     pose.frames[boneIndex(bone)]?.rotation ?? new Quaternion(),
@@ -152,14 +120,6 @@ function yawOf(pose: PosedSkeleton, bone: BoneName): number {
   return Math.atan2(-front.x, -front.z);
 }
 
-/**
- * Gives the point of the left wrist at the cue point of a cue: the hand points by the turn of
- * the cue and 30° up, at 0.85 of the reach of the arm.
- *
- * @param pose The posed skeleton at the landing.
- * @param cue The cue.
- * @returns The point.
- */
 function cuePoint(pose: PosedSkeleton, cue: Cue): Vector3 {
   const reach =
     ARM_REACH *
@@ -174,22 +134,12 @@ function cuePoint(pose: PosedSkeleton, cue: Cue): Vector3 {
   return at(pose, 'upperArmL').addScaledVector(direction, CUE_MOTION.cueReach * reach);
 }
 
-/** The number of cues of each kind. */
 interface CueCount {
   hand: number;
   baton: number;
 }
 
-/**
- * Checks each cue of a scene up to a song time (design 5.4). A cue lands within 5 ms of its
- * entry, except the downbeat of the count-in. At the landing of a hand cue, the left wrist is at
- * the cue point, and it comes down onto the point. One beat before the landing, the head and the
- * upper body have turned to the section.
- *
- * @param of The scene.
- * @param until The last song time.
- * @returns The number of cues of each kind that the check saw.
- */
+/** Checks each cue of a scene up to `until` (design 5.4), and returns the number of each kind. */
 function checkCues(of: TestScene, until: number): CueCount {
   const own = ofConductor(of.plan.conductor).note;
   const count: CueCount = { hand: 0, baton: 0 };
@@ -243,7 +193,6 @@ describe('poseConductor (design 5.4, 4.7)', () => {
   });
 
   it('bows to the orchestra after the song end, then stands up (UX audit 2026-10-05, AM2)', () => {
-    // Nothing marked the end of a piece. The pause at the song end starts the bow.
     const end = scene.score.durationSec;
     const ended = (elapsed: number): PosedSkeleton =>
       posed(end, allAudible(scene.score), {
@@ -258,7 +207,6 @@ describe('poseConductor (design 5.4, 4.7)', () => {
     expect(upright.z - bowed.z).toBeGreaterThan(0.15);
     expect(upright.y - bowed.y).toBeGreaterThan(0.03);
     expect(at(ended(4), 'head').distanceTo(upright)).toBeLessThan(1e-3);
-    // A pause before the song end gives no bow.
     const paused = (elapsed: number): Vector3 =>
       at(
         posed(end - 5, allAudible(scene.score), {
@@ -324,7 +272,6 @@ describe('poseConductor (design 5.4, 4.7)', () => {
     expect(yawOf(posed(4.89), 'head')).toBeCloseTo(0, 6);
     expect(yawOf(posed(5.2), 'head') / yaw).toBeCloseTo(0.5, 1);
     expect(yawOf(posed(5.5), 'head')).toBeCloseTo(yaw, 1);
-    // The left hand rises before the preparation, and comes down onto the cue point at 6 s.
     expect(at(posed(5.1), 'handL').y).toBeLessThan(at(posed(5.5), 'handL').y);
     expect(at(posed(5.5), 'handL').y).toBeGreaterThan(at(posed(6), 'handL').y);
   });
@@ -335,7 +282,6 @@ describe('poseConductor (design 5.4, 4.7)', () => {
       i === horns ? { audible: false, changedAtWall: 0, before: null } : a,
     );
     const pose = ofConductor(poseAt(scene.plan, 6, 10, PLAYING, muted).conductor);
-    // The left arm has the pose of a plan with no cues.
     expect(leftArmOf(scene.plan, 6, PLAYING, muted)).toEqual(leftArmOf(planWith('no cues'), 6));
     expect(leftArmOf(scene.plan, 6)).not.toEqual(leftArmOf(planWith('no cues'), 6));
     expect(yawOf(poseSkeleton(bear, pose), 'head')).toBeCloseTo(0, 6);
@@ -354,7 +300,6 @@ describe('poseConductor (design 5.4, 4.7)', () => {
   });
 
   describe('count-in from the song start (design 5.4)', () => {
-    /** The count-in of the test file: the ready pause of 1.2 s and one beat of 0.5 s. */
     const count = countInAt(scene.plan.beats, 0);
     const beatPoint = new Vector3(...CONDUCTOR_HOLD.beatPoint)
       .multiplyScalar(H)
@@ -378,7 +323,6 @@ describe('poseConductor (design 5.4, 4.7)', () => {
     });
 
     it('shows the ready gesture 0.2 s after the play, as the arms lift in 0.3 s', () => {
-      // A play at the wall time 10 s, with the song time 0.2 s into the count-in.
       const play: Transport = { ...PLAYING, changedAtWall: 10 };
       const time = -count.lengthSec + 0.2;
       const handAt = (wallTime: number, transport: Transport = play): number =>
@@ -398,7 +342,6 @@ describe('poseConductor (design 5.4, 4.7)', () => {
       // hand follows the weight of the lift within 0.01: the rest elbow of 60° puts the hand on a
       // curved path, 0.007 from the weight.
       expect(Math.abs((handAt(10.2) - rest) / (full - rest) - 20 / 27)).toBeLessThan(0.01);
-      // At the full weight, the tip of the baton waits above the point of the downbeat.
       const tip = tipOf(
         poseSkeleton(
           bear,
@@ -420,10 +363,7 @@ describe('poseConductor (design 5.4, 4.7)', () => {
     });
 
     it('ends the ready gesture of the left hand in 0.6 s after the downbeat', () => {
-      // The left paw of the ready gesture is at the height of the chin, so it can go up or down
-      // to its place of the music.
       expect(at(posed(0.3), 'handL').distanceTo(at(posed(0.6), 'handL'))).toBeGreaterThan(0.01);
-      // At 0.6 s, the left arm has the pose of a play from 0.6 s, which has no ready gesture.
       const later: Transport = { ...PLAYING, startSec: 0.6 };
       expect(leftArmOf(scene.plan, 0.6)).toEqual(leftArmOf(scene.plan, 0.6, later));
       expect(leftArmOf(scene.plan, 0.3)).not.toEqual(leftArmOf(scene.plan, 0.3, later));

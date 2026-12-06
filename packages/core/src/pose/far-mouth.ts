@@ -23,12 +23,8 @@ const mouth = new Vector3();
 const joint = new Vector3();
 
 /**
- * Gives the mouth share of a body: the mean distance from the two shoulder joints of the bind pose
- * to the mouth, as a share of the arm from the shoulder joint to the middle of the palm. A long
- * snout or a big head puts the mouth far in front of the shoulders, and the share grows.
- *
- * @param model The player model.
- * @returns The share: 0 or more.
+ * Gives the mean distance from the two shoulder joints of the bind pose to the mouth, as a share
+ * of the arm from the shoulder joint to the middle of the palm.
  */
 function mouthShare(model: PlayerModel): number {
   mouth.fromArray(model.body.mouth);
@@ -43,15 +39,9 @@ function mouthShare(model: PlayerModel): number {
 }
 
 /**
- * Gives the bow of the head of a wind player in the play by the rule of the far mouth in a shared
- * hold (design 5.3, "Far mouth in a shared hold"): {@link BOW_PER_SHARE} times the mouth share of
- * the body ({@link mouthShare}) less the share of the body that the hold fits, up to
- * {@link MAX_BOW}. The head bows around the neck and the head joints, so the mouth comes down and
- * back toward the shoulders, and the instrument turns down with the head.
- *
- * @param model The player model.
- * @param fit The mouth share of the body that the hold fits, or `null` for a hold with no rule.
- * @returns The bow, in radians: 0 or more.
+ * Gives the bow of the head of a wind player in the play, in radians, by the rule of the far
+ * mouth in a shared hold (design 5.3, "Far mouth in a shared hold"). `fit` is the mouth share
+ * that the hold fits, or `null` for a hold with no rule.
  */
 export function headBow(model: PlayerModel, fit: number | null): number {
   if (fit === null) {

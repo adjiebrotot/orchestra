@@ -9,7 +9,6 @@ import { buildExpressionTrack } from './conductor-expression.ts';
 import { BEAT_PATTERNS, CONDUCTOR_MOTION, batonAt, buildBatonTrack } from './conductor-notes.ts';
 import type { BatonState, BatonTrack, PatternPoint } from './conductor-notes.ts';
 
-/** A violin note on each beat unit of `bars` bars, at a velocity. */
 function violins(bars: number, beatsInBar: number, unit: number, velocity = 100): SmfEvent[] {
   return track(
     [programChange(0, 0, 40)],
@@ -20,7 +19,6 @@ function violins(bars: number, beatsInBar: number, unit: number, velocity = 100)
   );
 }
 
-/** Builds the score of 4 bars of a time signature at a quarter tempo. */
 function scoreIn(numerator: number, denominator: number, bpm: number, velocity = 100): Score {
   const unit = (480 * 4) / denominator;
   return scoreOf({
@@ -43,7 +41,6 @@ function at(baton: BatonTrack, time: number): BatonState {
   return out;
 }
 
-/** The size of the pattern of a score of loud notes with no controllers. */
 function sizeOf(velocity: number): number {
   // The loudness of a note is a 32-bit float.
   return CONDUCTOR_MOTION.scale * gestureSize(Math.fround((velocity / 127) * (100 / 127)), 1);
@@ -74,7 +71,6 @@ describe('buildBatonTrack (design 5.4)', () => {
   it('draws the patterns as a conductor sees them: in, out, and up', () => {
     const [b1, b2, b3, b4] = BEAT_PATTERNS[4];
     expect(b1).toEqual([0, 0]);
-    // Beat 2 goes inward (to the left), beat 3 outward (to the right), and beat 4 up.
     expect(b2?.[0]).toBeLessThan(0);
     expect(b3?.[0]).toBeGreaterThan(0);
     expect(b4?.[1]).toBeGreaterThan(Math.max(b2?.[1] ?? 0, b3?.[1] ?? 0));
@@ -99,14 +95,13 @@ describe('buildBatonTrack (design 5.4)', () => {
     const score = scoreIn(4, 4, 120);
     const baton = trackOf(score);
     const size = sizeOf(100);
-    // Beats 1 and 2 of 4/4 at 120 BPM: 0 s and 0.5 s. The middle of the arc to beat 2.
+    // The middle of the arc from beat 1 (0 s) to beat 2 (0.5 s).
     const [, b2] = BEAT_PATTERNS[4];
     expect(at(baton, 0.25).y).toBeCloseTo(((b2?.[1] ?? 0) / 2 + 0.3) * size, 9);
     // The arc from beat 4 to the downbeat of bar 2.
     const [, , , b4] = BEAT_PATTERNS[4];
     expect(at(baton, 1.75).y).toBeCloseTo(((b4?.[1] ?? 0) / 2 + 0.5) * size, 9);
     expect([CONDUCTOR_MOTION.downbeatArc, CONDUCTOR_MOTION.beatArc]).toEqual([0.5, 0.3]);
-    // Each beat is the low point of the path: the baton comes down into it and leaves upward.
     for (const time of [0.5, 1, 1.5, 2]) {
       expect(at(baton, time - 0.01).y, `${time}`).toBeGreaterThan(at(baton, time).y);
       expect(at(baton, time + 0.01).y, `${time}`).toBeGreaterThan(at(baton, time).y);

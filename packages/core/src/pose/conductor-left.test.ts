@@ -16,7 +16,6 @@ import { createCueState, cueStateAt } from './cues.ts';
 import type { ConductorLayer } from './plan.ts';
 import { allAudible, ofConductor, sceneOf } from './test-scene.ts';
 
-/** The ticks of one bar of 4/4, at 480 ticks for each quarter note. */
 const BAR = 1920;
 
 /** The channels and the programs of the seats: violins, violas, cellos, horns, trumpets. */
