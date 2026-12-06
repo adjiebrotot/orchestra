@@ -1,5 +1,5 @@
 import type { Problem } from '../library/api.ts';
-import type { FileError } from '../score/types.ts';
+import type { FileError } from '@pawchestra/core/score/types.ts';
 import { scoreLines } from './bars.ts';
 import { readScore } from './engine.ts';
 import { SCORE_LIMITS, problem, readHeader } from './profile.ts';

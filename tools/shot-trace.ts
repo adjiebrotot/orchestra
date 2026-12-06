@@ -30,7 +30,7 @@ import {
   violinPianoDuoFile,
   windQuintetFile,
 } from '../src/models/test-chamber.ts';
-import { pianoSoloFile } from '../src/score/test-audit-files.ts';
+import { pianoSoloFile } from '@pawchestra/core/score/test-audit-files.ts';
 import * as planner from '../src/shots/prepare.ts';
 import type {
   AttemptTrace,

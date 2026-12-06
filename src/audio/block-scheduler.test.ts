@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { SynthEvent } from '../score/types.ts';
+import type { SynthEvent } from '@pawchestra/core/score/types.ts';
 import {
   INITIAL_TRANSPORT,
   applyCommand,

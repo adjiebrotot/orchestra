@@ -4,7 +4,7 @@ import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import type { InstrumentId } from '../models/instruments/types.ts';
 import type { SceneLayout } from '../models/layout.ts';
 import { layoutScene } from '../models/layout-scene.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { LIGHT_POOL, defaultAim } from './light-pool.ts';
 import type { LightAim } from './light-pool.ts';
 import { SOLO_LIGHT, aimGap, easeAim, easeShare, soloAim } from './solo-light.ts';

@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { layoutScene } from '../models/layout-scene.ts';
 import { ModelCache } from '../models/model-cache.ts';
 import { PLAYING } from '../pose/test-scene.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { cameraAt, createCameraPose } from './camera-at.ts';
 import { prepareShots } from './prepare.ts';
-import { timeRatio } from '../test-speed.ts';
+import { timeRatio } from '@pawchestra/core/test-speed.ts';
 import { TEST_SEED, shotDemos } from './test-shots.ts';
 
 const DEMOS = await shotDemos();

@@ -4,7 +4,7 @@ import { createScenePose, poseAt } from '../pose/pose-at.ts';
 import type { PreparedLayout, StageScene } from '../scene/stage-scene.ts';
 import { DEFAULT_SCENE } from '../scene/venue.ts';
 import type { SceneId } from '../scene/venue.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { BuiltScore } from './piece.ts';
 import type { PlannedScore } from './scene-plan.ts';
 import { runSliced } from '../scene/slices.ts';

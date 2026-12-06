@@ -6,8 +6,8 @@ import { BLOCK_FRAMES } from '../src/audio/engine.ts';
 import type { EngineBank } from '../src/audio/engine.ts';
 import { packSynthEvents, synthChannelCount } from '../src/audio/synth-events.ts';
 import { OfflineHarness, TEST_SAMPLE_RATE, testBanks } from '../src/audio/test-banks.ts';
-import { buildScore } from '../src/score/score.ts';
-import type { Score } from '../src/score/types.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
 /** The audio render target of design 9.7: half of the block length. */

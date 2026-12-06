@@ -1,6 +1,6 @@
 import type { QualityTier } from '../scene/quality.ts';
 import type { SceneId } from '../scene/venue.ts';
-import type { SectionSize } from '../score/types.ts';
+import type { SectionSize } from '@pawchestra/core/score/types.ts';
 
 /**
  * The value of the setting "Quality": the automatic tier, or a tier of the user (design 2.6). The

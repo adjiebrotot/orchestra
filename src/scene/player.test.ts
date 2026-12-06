@@ -16,7 +16,7 @@ import { posedCorner } from '../pose/test-skin.ts';
 import { poseAt } from '../pose/pose-at.ts';
 import { PLAYING, allAudible, demoSceneOf } from '../pose/test-scene.ts';
 import type { AnimalPose } from '../pose/types.ts';
-import { runAll } from '../score/steps.ts';
+import { runAll } from '@pawchestra/core/score/steps.ts';
 import { createMaterials } from './geometry.ts';
 import {
   applyPose,

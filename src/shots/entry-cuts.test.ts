@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Score } from '../score/types.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import { demoShotScenes } from './test-shots.ts';
 import type { ShotScene } from './test-shots.ts';
 

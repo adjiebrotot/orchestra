@@ -1,7 +1,7 @@
 import { Data3DTexture, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType } from 'three';
 
-import { runAll } from '../score/steps.ts';
-import type { Steps } from '../score/steps.ts';
+import { runAll } from '@pawchestra/core/score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { clamp01, smoothstepBetween } from '@pawchestra/core/math.ts';
 
 /** A color with three channels from 0 to 1. */

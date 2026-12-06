@@ -1,5 +1,5 @@
 import type { Vec3 } from '../models/tuples.ts';
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { gestureSize } from './loudness.ts';
 import { groupChords } from './note-groups.ts';

@@ -4,7 +4,7 @@ import { layoutScene } from '../models/layout-scene.ts';
 import { ModelCache } from '../models/model-cache.ts';
 import { violinPianoDuoFile } from '../models/test-chamber.ts';
 import { writeSmf } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import {
   CLEARANCE,
   CONDUCTOR_OWNER,

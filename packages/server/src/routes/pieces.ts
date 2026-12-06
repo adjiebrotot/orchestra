@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { fileTitle } from '../../../../src/app/file-rules.ts';
 import type { PieceDetail, PieceList, PieceSummary } from '../../../../src/library/api.ts';
 import { LIMITS } from '../../../../src/library/api.ts';
-import { buildScore } from '../../../../src/score/score.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { PieceRow } from '../access.ts';
 import { ownedPiece, PIECE_COLUMNS, readablePiece } from '../access.ts';
 import type { AppEnv } from '../app-env.ts';

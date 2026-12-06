@@ -6,9 +6,9 @@ import { lastAtOrBefore } from '../pose/blend.ts';
 import type { PosePlan } from '../pose/plan.ts';
 import { decisionRandom } from '../pose/random.ts';
 import { DEG, smoothstep } from '@pawchestra/core/math.ts';
-import { runAll } from '../score/steps.ts';
-import type { Steps } from '../score/steps.ts';
-import type { Score } from '../score/types.ts';
+import { runAll } from '@pawchestra/core/score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import { FREE_BEAM_FADE } from './beam-opacity.ts';
 import { angleDifference, keyDistance, viewAngle, writeKeyPosition } from './camera-keys.ts';
 import {

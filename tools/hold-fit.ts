@@ -124,7 +124,7 @@ import type { BodyRig } from '../src/models/body-rig.ts';
 import type { Quat } from '../src/models/tuples.ts';
 import type { SpeciesId } from '../src/models/species.ts';
 import type { TestScene } from '../src/pose/test-scene.ts';
-import type { Technique } from '../src/score/types.ts';
+import type { Technique } from '@pawchestra/core/score/types.ts';
 import { INSTRUMENT_PART, SWEEP_ROLES, recastSweep } from '../src/pose/test-sweep-roles.ts';
 import { BODY_OBSTACLE, PAW_PARTS, depthLimit, pairText } from '../src/pose/test-sweep.ts';
 import type { PairDepth, RoleSweep } from '../src/pose/test-sweep.ts';

@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { controlChange, noteOff, noteOn, port, programChange } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
-import type { SectionId } from '../score/types.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import type { SectionId } from '@pawchestra/core/score/types.ts';
 import type { ClockAnchor } from './clock.ts';
 import { BLOCK_FRAMES, ROOM_REVERB, SynthEngine } from './engine.ts';
 import type { EngineBank } from './engine.ts';

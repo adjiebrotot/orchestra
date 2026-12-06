@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { shardOf } from '../test-shards.ts';
 import type { PosedSkeleton } from './test-kinematics.ts';
 import { sceneOf } from './test-scene.ts';

@@ -2,7 +2,7 @@ import { DataTexture, FloatType, NearestFilter, RedFormat } from 'three';
 import type { Object3D } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { FocusSpot } from '../lens/focus.ts';
 
 /**

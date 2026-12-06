@@ -15,7 +15,7 @@ import {
 } from '../pose/plan.ts';
 import type { PosePlan } from '../pose/plan.ts';
 import { mixHash } from '../pose/random.ts';
-import type { Beat, PlayerNote } from '../score/types.ts';
+import type { Beat, PlayerNote } from '@pawchestra/core/score/types.ts';
 import type { TestNote } from './notes.ts';
 
 /** The velocity of each test note: mezzo forte. */

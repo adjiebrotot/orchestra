@@ -2,7 +2,7 @@ import { Vector2 } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { BALCONY, balconyRuns, isBoxBay } from './hall-balcony.ts';
 import type { BalconyRun } from './hall-balcony.ts';
 import { addSconce } from './hall-lamps.ts';

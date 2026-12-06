@@ -24,7 +24,7 @@ import {
 import type { Material, Texture, WebGLRenderer } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { SHADOW_TOP } from './lights.ts';
 import { compileInto, gpuDoneSteps, programsReadySteps, setUniform } from './programs.ts';
 

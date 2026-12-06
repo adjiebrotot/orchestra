@@ -1,5 +1,5 @@
 import { fileTitle } from '../../../../src/app/file-rules.ts';
-import { buildScore } from '../../../../src/score/score.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
 import { insertPiece } from '../routes/pieces.ts';
 import type { Db } from './client.ts';
 import { user } from './schema.ts';

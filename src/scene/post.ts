@@ -23,7 +23,7 @@ import {
 import type { Object3D, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 
 import type { DepthDraw } from './beam.ts';
 import { LENS } from '../lens/focus.ts';

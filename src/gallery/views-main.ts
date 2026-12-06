@@ -32,7 +32,7 @@ import { loadBodies } from '../app/body-loads.ts';
 import { demoUrl } from '../app/demos.ts';
 import { fetchPlainBytes } from '../audio/plain-bytes.ts';
 import { layoutScene } from '../models/layout-scene.ts';
-import { buildScore } from '../score/score.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
 import { conductorPose, gripPose, playingPoses } from './view-poses.ts';
 import { VIEWS_PAGE_SIZE, VIEW_ELEVATION_DEG, VIEW_LIGHT, viewPageOf, viewTurn } from './views.ts';
 import type { ViewGroup, ViewSide } from './views.ts';

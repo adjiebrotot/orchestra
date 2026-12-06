@@ -79,7 +79,7 @@ import { SPECIES_HOLDS } from '../src/pose/bowed-rig.ts';
 import { depthLimit } from '../src/pose/test-sweep.ts';
 import type { RoleSweep } from '../src/pose/test-sweep.ts';
 import { SPECIES_WIND_HOLDS } from '../src/pose/winds.ts';
-import { scoreOf } from '../src/score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 
 /**
  * The roles of a run with no `--roles`: one role of each family. A bowed string under the chin, a

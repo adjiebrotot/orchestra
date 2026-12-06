@@ -62,7 +62,7 @@ check runs goes out of date. A change that needs a check runs one file with
   and no geometry of a look, because a deliberate change of the look would then edit the test. A
   limit leaves a clear margin, and its comment gives the reason.
 - A speed test (`*-speed.test.ts`) compares its work with a reference work in the same run
-  (`src/test-speed.ts`), and keeps the least time of many rounds, because load only adds time.
+  (`packages/core/src/test-speed.ts`), and keeps the least time of many rounds, because load only adds time.
 - The clearance sweep of each role (`SWEEP_ROLES`) measures the depth of the paws, the arms, and a
   held part in the body and the instrument. A real player touches the instrument with the body,
   and the instrument does not go into the body (`INSTRUMENT_CONTACT`). `pnpm pose-depth <role>`

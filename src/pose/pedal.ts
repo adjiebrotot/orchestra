@@ -6,7 +6,7 @@ import type { PlayerModel } from '../models/player.ts';
 import { boneIndex } from '../models/rig.ts';
 import { toVec3 } from '../models/tuples.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import type { PedalTrack } from '../score/pedal.ts';
+import type { PedalTrack } from '@pawchestra/core/score/pedal.ts';
 import { NO_TURN, X_AXIS } from './axes.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { setBoneRotation } from './frames.ts';

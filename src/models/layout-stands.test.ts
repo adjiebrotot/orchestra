@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { pianoSoloFile } from '../score/test-audit-files.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { pianoSoloFile } from '@pawchestra/core/score/test-audit-files.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { obstaclesTouch } from './footprint.ts';
 import { layoutObstacles, layoutScene } from './layout-scene.ts';
 import { ModelCache } from './model-cache.ts';

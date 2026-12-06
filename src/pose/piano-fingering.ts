@@ -1,5 +1,5 @@
 import { PIANO, PIANO_SCALE, isBlack, pianoKeyPosition } from '../models/instruments/piano.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 
 /** The keys and the times of one note of one hand that the fingering plan reads (design 5.3). */
 interface FingeringNote {

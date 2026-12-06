@@ -6,7 +6,7 @@ import { INDEX_FILE } from '../src/audio/preset-index.ts';
 import type { PresetFileEntry } from '../src/audio/preset-index.ts';
 import { presetFilePath, presetTarget, splitPreset } from '../src/audio/preset-split.ts';
 import { SOUNDFONT_PATH, loadSoundBank } from '../src/audio/test-soundfont.ts';
-import type { ScorePreset } from '../src/score/types.ts';
+import type { ScorePreset } from '@pawchestra/core/score/types.ts';
 
 /**
  * Calculates the site path of the file of a preset with a hash of its bytes in the name, such as

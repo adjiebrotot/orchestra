@@ -1,4 +1,4 @@
-import type { MidiError } from '@pawchestra/core/midi/types.ts';
+import type { MidiError } from '../midi/types.ts';
 
 /**
  * The reasons to refuse a file (design 3.3). The UI shows the message text of design 2.8 for

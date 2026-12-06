@@ -45,7 +45,7 @@ import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { ModelCache } from '../models/model-cache.ts';
 import { buildSceneProps } from '../models/props.ts';
 import { STAGE_THICKNESS, buildSheets } from '../models/stage.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { StageCamera } from './camera.ts';
 import { disposeTree } from './dispose.ts';
 import {

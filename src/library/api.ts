@@ -1,4 +1,4 @@
-import type { FileError } from '../score/types.ts';
+import type { FileError } from '@pawchestra/core/score/types.ts';
 
 /** Who can open a piece (design 10.5). */
 export type Visibility = 'private' | 'public';

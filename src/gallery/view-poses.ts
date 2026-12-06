@@ -14,7 +14,7 @@ import { solveTwoBone } from '../pose/ik.ts';
 import { preparePoses } from '../pose/plan.ts';
 import { poseAt } from '../pose/pose-at.ts';
 import type { AnimalPose, Transport } from '../pose/types.ts';
-import type { Score } from '../score/types.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 
 /** The target of one hand of a static pose, in the axes of the model. */
 interface HandTarget {

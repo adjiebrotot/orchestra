@@ -1,4 +1,4 @@
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { beatLengthAt } from './count-in.ts';
 import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 

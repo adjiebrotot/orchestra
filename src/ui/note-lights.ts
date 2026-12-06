@@ -13,7 +13,7 @@ import {
   sparkCount,
 } from '../app/note-lights.ts';
 import type { NoteTrack, RollView } from '../app/note-lights.ts';
-import type { Score } from '../score/types.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import { createElement } from './dom.ts';
 
 /** The index of the color of a silent seat, after the colors of {@link TONE_COLORS}. */

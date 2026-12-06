@@ -1,6 +1,6 @@
 import { MAX_FILE_BYTES } from '@pawchestra/core/midi/parse.ts';
-import { buildScore } from '../score/score.ts';
-import type { FileError, Score, SectionSize } from '../score/types.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
+import type { FileError, Score, SectionSize } from '@pawchestra/core/score/types.ts';
 
 /** The message text of each reason to refuse a file (design 2.8, 3.3). */
 export const FILE_ERROR_TEXTS = {

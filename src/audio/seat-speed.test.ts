@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { noteOff, noteOn, programChange, track } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { packSynthEvents } from './synth-events.ts';
 import { OfflineHarness } from './test-banks.ts';
 

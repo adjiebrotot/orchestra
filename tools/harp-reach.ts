@@ -15,7 +15,7 @@ import { toVec3 } from '../src/models/tuples.ts';
 import { splitHands } from '../src/pose/hand-notes.ts';
 import { handsRig } from '../src/pose/hands.ts';
 import { poseShoulder } from '../src/pose/ik.ts';
-import { buildScore } from '../src/score/score.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 
 /** The spare reach of one arm to the pluck point of one string. */

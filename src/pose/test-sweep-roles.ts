@@ -14,7 +14,7 @@ import type { PlayerModel } from '../models/player.ts';
 import type { BoneName } from '../models/rig.ts';
 import { SPECIES, instrumentScale } from '../models/species.ts';
 import type { SpeciesId, SpeciesParams } from '../models/species.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { countInAt } from './count-in.ts';
 import { END_BOW_SEC } from './end-bow.ts';
 import { preparePoses } from './plan.ts';

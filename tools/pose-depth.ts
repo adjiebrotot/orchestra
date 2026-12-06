@@ -22,7 +22,7 @@ import {
   withoutOptions,
 } from './ref-tree.ts';
 import type { RefRole } from './ref-tree.ts';
-import { scoreOf } from '../src/score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { CONDUCTOR } from '../src/models/cast.ts';
 import type { PlayerModel } from '../src/models/player.ts';
 import { BONE_NAMES } from '../src/models/rig.ts';

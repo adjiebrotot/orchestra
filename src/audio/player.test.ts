@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { controlChange, noteOff, noteOn, programChange } from '@pawchestra/core/midi/smf.ts';
-import { PAN_CONTROLLER, REVERB_SEND_CONTROLLER } from '../score/stage-mix.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { PAN_CONTROLLER, REVERB_SEND_CONTROLLER } from '@pawchestra/core/score/stage-mix.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { DecodeReply, DecodeRequest } from './decode-messages.ts';
 import {
   DRY_GAIN,

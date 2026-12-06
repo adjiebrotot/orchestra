@@ -1,4 +1,4 @@
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { InstrumentOf } from './family.ts';
 
 /** The bowed strings of design 4.6. */

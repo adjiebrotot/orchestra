@@ -8,7 +8,7 @@ import {
   programChange,
   track,
 } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { gestureSize, loudnessOf, noteLoudness } from './loudness.ts';
 
 describe('gestureSize (design 5.1, 5.3)', () => {

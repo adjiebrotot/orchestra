@@ -1,4 +1,4 @@
-import type { Score, SynthEvent } from '../score/types.ts';
+import type { Score, SynthEvent } from '@pawchestra/core/score/types.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The controllers that set the loudness of a gesture (design 5.3). */

@@ -1,4 +1,4 @@
-import { sustainsAfterSeek } from '../score/program-map.ts';
+import { sustainsAfterSeek } from '@pawchestra/core/score/program-map.ts';
 import type { SynthEventTable } from './synth-events.ts';
 
 /** The transport state of the processor between two blocks (design 6.4). */

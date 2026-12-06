@@ -1,5 +1,5 @@
-import { DRUM_KIT_BANK } from '../score/synth.ts';
-import type { ScorePreset } from '../score/types.ts';
+import { DRUM_KIT_BANK } from '@pawchestra/core/score/synth.ts';
+import type { ScorePreset } from '@pawchestra/core/score/types.ts';
 
 /** The path of the preset index from the site root (design 6.2). */
 export const INDEX_FILE = 'sf/index.json';

@@ -8,8 +8,8 @@ import {
   timeSignature,
   trackName,
   writeSmf,
-} from '@pawchestra/core/midi/smf.ts';
-import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
+} from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { buildScore } from './score.ts';
 import { scoreOf, timelineOf } from './test-score.ts';
 import { buildTimeline } from './timeline.ts';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, programChange, track } from '@pawchestra/core/midi/smf.ts';
-import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { patchedDemos } from '@pawchestra/core/test-demos.ts';
+import { noteOff, noteOn, programChange, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { violinConcertinoFile } from './test-audit-files.ts';
 import { scoreOf } from './test-score.ts';
 import { measureSoloists, passesSoloistRule } from './soloist.ts';

@@ -1,4 +1,4 @@
-import { buildScore } from '../score/score.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
 import { checkScoreWith } from './score-check.ts';
 import type { ScoreCheck } from './types.ts';
 

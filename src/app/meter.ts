@@ -1,4 +1,4 @@
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 
 /** The number of bars of the level meter on the row of the current demo (design 2.8). */
 export const METER_BARS = 9;

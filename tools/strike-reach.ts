@@ -14,7 +14,7 @@ import type { PercussionInstrument } from '../src/pose/percussion-rig.ts';
 import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { poseSkeleton, posedPiecePoint } from '../src/pose/test-kinematics.ts';
 import { PLAYING, allAudible, sceneOf } from '../src/pose/test-scene.ts';
-import { scoreOf } from '../src/score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { TARGET_REACH } from './pose-depth.ts';
 

@@ -1,5 +1,5 @@
-import { parseMidi } from '@pawchestra/core/midi/parse.ts';
-import type { ChannelKind, MidiChannelEvent, MidiFile } from '@pawchestra/core/midi/types.ts';
+import { parseMidi } from '../midi/parse.ts';
+import type { ChannelKind, MidiChannelEvent, MidiFile } from '../midi/types.ts';
 import { runAll } from './steps.ts';
 import type { Steps } from './steps.ts';
 import { TempoMap, eventsOfType } from './tempo-map.ts';

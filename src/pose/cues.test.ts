@@ -11,8 +11,8 @@ import {
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { CONDUCTOR } from '../models/cast.ts';
 import { boneIndex } from '../models/rig.ts';
-import { scoreOf } from '../score/test-score.ts';
-import type { SectionId } from '../score/types.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import type { SectionId } from '@pawchestra/core/score/types.ts';
 import { CUE_MOTION, CUE_RULES, findEntries, handWeight, lookWeight } from './cues.ts';
 import type { Cue, CueTrack } from './cues.ts';
 import { noteLoudness } from './loudness.ts';

@@ -1,10 +1,10 @@
 import { plainBytes } from '../audio/plain-bytes.ts';
 import type { LibraryPiece } from '../library/host.ts';
 import { MAX_FILE_BYTES } from '@pawchestra/core/midi/parse.ts';
-import { assignSeatsSteps } from '../score/seats.ts';
-import type { Steps } from '../score/steps.ts';
-import { buildTimelineSteps } from '../score/timeline.ts';
-import type { FileError } from '../score/types.ts';
+import { assignSeatsSteps } from '@pawchestra/core/score/seats.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
+import { buildTimelineSteps } from '@pawchestra/core/score/timeline.ts';
+import type { FileError } from '@pawchestra/core/score/types.ts';
 import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
 import { SPEEDS } from './bar-rules.ts';
 import type { Speed } from './bar-rules.ts';

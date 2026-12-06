@@ -1,5 +1,5 @@
-import type { Steps } from '../score/steps.ts';
-import type { PlayerNote, Technique } from '../score/types.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
+import type { PlayerNote, Technique } from '@pawchestra/core/score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import type { InstrumentOf } from './family.ts';
 import { gestureSize } from './loudness.ts';

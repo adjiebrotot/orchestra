@@ -11,7 +11,7 @@ import {
 } from '@pawchestra/core/midi/smf.ts';
 import { writeSmf } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { RHYTHM_CHANNEL } from '../src/score/drum-map.ts';
+import { RHYTHM_CHANNEL } from '@pawchestra/core/score/drum-map.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 

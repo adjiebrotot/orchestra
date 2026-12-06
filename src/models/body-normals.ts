@@ -1,5 +1,5 @@
-import { runAll } from '../score/steps.ts';
-import type { Steps } from '../score/steps.ts';
+import { runAll } from '@pawchestra/core/score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { FINISH_ORDER } from './mesh.ts';
 import type { BodyMesh } from './body-format.ts';
 

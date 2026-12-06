@@ -1,4 +1,4 @@
-import type { Score, Seat } from '../score/types.ts';
+import type { Score, Seat } from '@pawchestra/core/score/types.ts';
 import type { Orchestra, Part } from '../seating/index.ts';
 
 /** The program of the harpsichord (General MIDI 7, counted from 0). */

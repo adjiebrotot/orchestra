@@ -10,7 +10,7 @@ import type { Vec3 } from '../models/tuples.ts';
 import { boneIndex } from '../models/rig.ts';
 import { conductorBeatPoint } from '../pose/conductor.ts';
 import { headOf } from '../pose/plan.ts';
-import type { Score } from '../score/types.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import { angleDifference, azimuthOf } from './camera-keys.ts';
 import { CONDUCTOR_OWNER } from './clearance.ts';
 import type { SightPoints } from './clearance.ts';

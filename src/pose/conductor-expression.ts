@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 
-import type { Beat, PlayerNote } from '../score/types.ts';
+import type { Beat, PlayerNote } from '@pawchestra/core/score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import type { BatonState } from './conductor-notes.ts';
 import { beatLevels, limitRate, meanIn, rampOf, valueAt } from './conductor-left.ts';

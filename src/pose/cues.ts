@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
-import type { Beat, PlayerNote } from '../score/types.ts';
+import type { Beat, PlayerNote } from '@pawchestra/core/score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import type { BatonTrack } from './conductor-notes.ts';
 import { beatLengthAt } from './count-in.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { slidePositions, windFingering } from './wind-fingering.ts';
 import {
   WIND_MOTION,

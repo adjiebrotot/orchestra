@@ -10,7 +10,7 @@ import {
   violinPianoDuoFile,
   windQuintetFile,
 } from '../models/test-chamber.ts';
-import { pianoSoloFile } from '../score/test-audit-files.ts';
+import { pianoSoloFile } from '@pawchestra/core/score/test-audit-files.ts';
 import { LEADER_NOD, countInAt } from './count-in.ts';
 import { boneRotation } from './frames.ts';
 import { headOf, lookAngles } from './plan.ts';

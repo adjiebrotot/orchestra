@@ -9,9 +9,9 @@ import {
   writeSmf,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
-import { vocalSoloistsFile } from '../score/test-vocal-soloists.ts';
-import type { Score, SectionSize } from '../score/types.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import { vocalSoloistsFile } from '@pawchestra/core/score/test-vocal-soloists.ts';
+import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { seatingFormOf } from '../seating/index.ts';
 import { CONDUCTOR, castScore } from './cast.ts';
@@ -43,7 +43,7 @@ import { boneIndex } from './rig.ts';
 import { PODIUM_SIZE, STAGE_CORNER_CUT } from './stage.ts';
 import { choirFile } from './test-choir.ts';
 import { perf60File } from './test-perf-60.ts';
-import { pianoSoloFile, violinConcertinoFile } from '../score/test-audit-files.ts';
+import { pianoSoloFile, violinConcertinoFile } from '@pawchestra/core/score/test-audit-files.ts';
 import {
   stringQuartetFile,
   stringSextetFile,

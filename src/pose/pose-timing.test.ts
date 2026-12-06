@@ -19,7 +19,7 @@ import type { PlayerModel } from '../models/player.ts';
 import { boneIndex } from '../models/rig.ts';
 import { choirFile } from '../models/test-choir.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import type { PosePlan } from './plan.ts';
 import { createScenePose, poseAt } from './pose-at.ts';
 import {

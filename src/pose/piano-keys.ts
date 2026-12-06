@@ -1,5 +1,5 @@
 import { PIANO } from '../models/instruments/piano.ts';
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { CHORD_SEC } from './note-groups.ts';
 import { clamp01, smoothstep } from '@pawchestra/core/math.ts';

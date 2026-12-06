@@ -37,7 +37,7 @@ import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { midiPath } from './probe-demos.ts';
 import { PLAYING, allAudible, sceneOf } from '../src/pose/test-scene.ts';
 import type { TestScene } from '../src/pose/test-scene.ts';
-import { buildTimeline } from '../src/score/timeline.ts';
+import { buildTimeline } from '@pawchestra/core/score/timeline.ts';
 
 /** The usage text of `pnpm beat-rates`. */
 const USAGE =
@@ -48,13 +48,13 @@ const RATES_FORMAT = 1;
 
 /**
  * The default limit of the sway tempo, in sides for each minute: the limit of the felt pulse
- * (`PULSE_TEMPO` of `src/score/beats.ts`).
+ * (`PULSE_TEMPO` of `packages/core/src/score/beats.ts`).
  */
 const DEFAULT_LIMIT = 120;
 
 /**
  * The limit of the conducted beat, in beats for each minute: the beat tempo from which a bar gets
- * fewer conducted beats (`ONE_BEAT_TEMPO` of `src/score/beats.ts`). The tool keeps its own copy,
+ * fewer conducted beats (`ONE_BEAT_TEMPO` of `packages/core/src/score/beats.ts`). The tool keeps its own copy,
  * because a commit of `--base` can lack the export.
  */
 const CONDUCTED_LIMIT = 168;

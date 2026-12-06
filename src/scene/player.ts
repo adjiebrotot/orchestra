@@ -31,8 +31,8 @@ import { boneIndex } from '../models/rig.ts';
 import type { BoneName } from '../models/rig.ts';
 import { BODY_BONES } from '../models/body-format.ts';
 import { bodyRenderMeshSteps } from '../models/body.ts';
-import { runAll } from '../score/steps.ts';
-import type { Steps } from '../score/steps.ts';
+import { runAll } from '@pawchestra/core/score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import {
   CLOSED_EYE_SCALE,
   BODY_POSE_BONES,

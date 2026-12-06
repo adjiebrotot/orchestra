@@ -6,7 +6,7 @@ import { transcribeSteps } from '../notation/from-midi.ts';
 import { SCORE_LIMITS, readHeader } from '../notation/profile.ts';
 import { scoreMidi } from '../notation/to-midi.ts';
 import type { ScoreSystem } from '../notation/types.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 
 // The score code of the agent tools: the checks of a score text and the text of MIDI bytes
 // (design 12.4). It loads at the first use of `play_abc` or `get_score_text`, and it shares the

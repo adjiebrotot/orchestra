@@ -11,7 +11,7 @@ import type {
   WebGLRenderer,
 } from 'three';
 
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { compileInto, gpuDoneSteps, programsReadySteps } from './programs.ts';
 
 declare module 'three' {

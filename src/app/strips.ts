@@ -1,5 +1,5 @@
-import { assignSeatsSteps } from '../score/seats.ts';
-import { buildTimelineSteps } from '../score/timeline.ts';
+import { assignSeatsSteps } from '@pawchestra/core/score/seats.ts';
+import { buildTimelineSteps } from '@pawchestra/core/score/timeline.ts';
 import type { SheetMusic, SheetTools } from '../sheet/sheet.ts';
 import { createIcon } from '../ui/icons.ts';
 import type { NoteLights } from '../ui/note-lights.ts';

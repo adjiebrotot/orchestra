@@ -11,16 +11,16 @@ import {
   writeSmf,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
-import type { Score } from '../score/types.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import { angleDifference, viewAngle } from './camera-keys.ts';
 import { layoutScene } from '../models/layout-scene.ts';
 import type { SceneLayout } from '../models/layout.ts';
 import { ModelCache } from '../models/model-cache.ts';
 import { stringQuartetFile } from '../models/test-chamber.ts';
 import { mulberry32 } from '../pose/random.ts';
-import { firstVoiceFile } from '../score/test-first-voice.ts';
+import { firstVoiceFile } from '@pawchestra/core/score/test-first-voice.ts';
 import { musicIn, prepareMusic } from './music.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { FILM_GRAMMAR } from './grammar.ts';
 import { SHOT_TIMES, SMALL_GROUP_SEATS, WIDE_VARIANTS, prepareShots } from './prepare.ts';
 import { SECTION_GROUPS, prepareSubjects, sectionSubject, soloSubject } from './subjects.ts';

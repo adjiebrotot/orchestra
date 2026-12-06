@@ -1,5 +1,5 @@
 import { hashUnit } from '../pose/random.ts';
-import type { PlayerNote, Seat, SectionId } from '../score/types.ts';
+import type { PlayerNote, Seat, SectionId } from '@pawchestra/core/score/types.ts';
 
 /**
  * The colors of the note lights (design 2.8): one for each family of the orchestra, in the order

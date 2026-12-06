@@ -228,8 +228,11 @@ async function defaultCast(): Promise<string> {
   // SAFETY: the URLs name these two modules of the repository.
   const [loads, score] = (await Promise.all([
     import(/* @vite-ignore */ moduleUrl('src/app/body-loads.ts')),
-    import(/* @vite-ignore */ moduleUrl('src/score/score.ts')),
-  ])) as [typeof import('./src/app/body-loads.ts'), typeof import('./src/score/score.ts')];
+    import(/* @vite-ignore */ moduleUrl('packages/core/src/score/score.ts')),
+  ])) as [
+    typeof import('./src/app/body-loads.ts'),
+    typeof import('@pawchestra/core/score/score.ts'),
+  ];
   const file = `${DEFAULT_DEMO}.mid`;
   const bytes = await readFile(resolve(import.meta.dirname, 'public', 'demos', file)).catch(() =>
     readFile(resolve(import.meta.dirname, 'demos', 'src', file)),

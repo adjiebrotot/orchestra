@@ -19,7 +19,7 @@ import type { PlayerPlace, SceneLayout } from '../../src/models/layout.ts';
 import { SPECIES_IDS, isSpeciesId } from '../../src/models/species.ts';
 import type { SpeciesId } from '../../src/models/species.ts';
 import type { Vec3 } from '../../src/models/tuples.ts';
-import { buildScore } from '../../src/score/score.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
 import { INSTRUMENT_IDS } from '../../src/models/instruments/catalog.ts';
 import type { InstrumentId } from '../../src/models/instruments/types.ts';
 import { SHOT_SEED, prepareShots } from '../../src/shots/prepare.ts';

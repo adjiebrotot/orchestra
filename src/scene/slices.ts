@@ -1,4 +1,4 @@
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 
 /**
  * The time after which a slice of the main thread ends, in ms (design 7.2). Lighthouse multiplies

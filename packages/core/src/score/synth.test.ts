@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  controlChange,
-  noteOff,
-  noteOn,
-  port,
-  programChange,
-  sysEx,
-} from '@pawchestra/core/midi/smf.ts';
-import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
+import { controlChange, noteOff, noteOn, port, programChange, sysEx } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { assignSeats } from './seats.ts';
 import { buildSynthEvents, listPresets } from './synth.ts';
 import { timelineOf } from './test-score.ts';

@@ -11,7 +11,7 @@ import {
   timeSignature,
   trackName,
   writeSmf,
-} from '@pawchestra/core/midi/smf.ts';
+} from '../midi/smf.ts';
 import { timelineOf } from './test-score.ts';
 import { buildTimeline } from './timeline.ts';
 

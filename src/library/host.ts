@@ -1,6 +1,6 @@
 import type { clockText, spokenTime } from '../app/time-text.ts';
 import type { shareLink, shareStatusText } from '../app/share-link.ts';
-import type { FileError, Score, SectionSize } from '../score/types.ts';
+import type { FileError, Score, SectionSize } from '@pawchestra/core/score/types.ts';
 import type { ViewFrame } from '../shots/frame.ts';
 import type { IconName } from '../ui/icons.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';

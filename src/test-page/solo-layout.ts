@@ -5,8 +5,8 @@ import type { SceneLayout } from '../models/layout.ts';
 import type { ModelCache } from '../models/model-cache.ts';
 import type { Support } from '../models/props.ts';
 import type { SpeciesId } from '../models/species.ts';
-import type { Steps } from '../score/steps.ts';
-import type { Score } from '../score/types.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 
 /** The species and the support that a role of the test page gives to the player of a score. */
 interface SoloCast {

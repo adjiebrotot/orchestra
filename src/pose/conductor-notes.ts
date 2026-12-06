@@ -1,4 +1,4 @@
-import type { Beat, PlayerNote } from '../score/types.ts';
+import type { Beat, PlayerNote } from '@pawchestra/core/score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { rampOf } from './conductor-left.ts';
 import { EXPRESSION_MOTION } from './conductor-expression.ts';

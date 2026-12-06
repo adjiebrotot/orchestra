@@ -1,5 +1,5 @@
 import type { InstrumentId } from '../models/instruments/types.ts';
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { beatLengthAt } from './count-in.ts';
 import type { MotionFamily } from './family.ts';
 import { easeMove } from './rest.ts';

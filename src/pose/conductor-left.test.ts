@@ -10,7 +10,7 @@ import {
   track,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import {
   LEFT_HAND_RULES,
   beatLevels,

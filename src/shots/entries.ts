@@ -1,5 +1,5 @@
 import { lastAtOrBefore } from '../pose/blend.ts';
-import type { Beat, PlayerNote } from '../score/types.ts';
+import type { Beat, PlayerNote } from '@pawchestra/core/score/types.ts';
 
 /** The shortest rest before an entry of the camera, in full bars (design 5.6). */
 const ENTRY_REST_BARS = 2;

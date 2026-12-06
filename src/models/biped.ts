@@ -3,7 +3,7 @@ import type { Vec3 } from './tuples.ts';
 import type { MeshBuilder } from './mesh.ts';
 import type { BoneName } from './rig.ts';
 import type { SpeciesParams } from './species.ts';
-import type { Steps } from '../score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { buildBody, buildBodySteps } from './body.ts';
 
 /** The bones that the body places. The instrument generators place the other bones. */

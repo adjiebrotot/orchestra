@@ -12,8 +12,8 @@ import {
 import type { DataTexture } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
-import { runAll } from '../score/steps.ts';
-import type { Steps } from '../score/steps.ts';
+import { runAll } from '@pawchestra/core/score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { srgb } from '../models/mesh.ts';
 import type { Rgb } from '../models/mesh.ts';
 import { STAGE_THICKNESS } from '../models/stage.ts';

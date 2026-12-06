@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { note, port, programChange, track } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
-import type { Score, SectionSize } from '../score/types.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
 import { layoutScene } from '../models/layout-scene.ts';
 import { ModelCache } from '../models/model-cache.ts';
 import {

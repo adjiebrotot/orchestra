@@ -4,7 +4,7 @@ import { palmTurnAngle, bodyForearmTurn, twistAngle } from '../models/body-rig.t
 import type { PawBind } from '../models/body-rig.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { NO_TURN, X_AXIS, Y_AXIS, Z_AXIS } from './axes.ts';
 import { lastAtOrBefore, mixPole, mixRotation } from './blend.ts';
 import { createFrame, setBoneRotation, setFromBasis } from './frames.ts';

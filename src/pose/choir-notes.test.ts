@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PlayerNote } from '../score/types.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { CHOIR_MOTION, buildChoirTrack, choirStateAt, createChoirState } from './choir-notes.ts';
 import type { ChoirState, ChoirTrack } from './choir-notes.ts';
 import { gestureSize } from './loudness.ts';

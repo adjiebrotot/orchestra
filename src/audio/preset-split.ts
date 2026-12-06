@@ -1,8 +1,8 @@
 import { BasicSoundBank } from 'spessasynth_core';
 import type { BasicPreset } from 'spessasynth_core';
 
-import { DRUM_KIT_BANK } from '../score/synth.ts';
-import type { ScorePreset } from '../score/types.ts';
+import { DRUM_KIT_BANK } from '@pawchestra/core/score/synth.ts';
+import type { ScorePreset } from '@pawchestra/core/score/types.ts';
 
 /** The fields of a preset that select its output file. */
 type PresetPatch = Pick<BasicPreset, 'bankMSB' | 'program' | 'isGMGSDrum' | 'isDrum'>;

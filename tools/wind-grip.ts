@@ -74,7 +74,7 @@ import { boneIndex } from '../src/models/rig.ts';
 import type { BoneName } from '../src/models/rig.ts';
 import { toVec3 } from '../src/models/tuples.ts';
 import type { Vec3 } from '../src/models/tuples.ts';
-import { scoreOf } from '../src/score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import {
   closeSurface,
   closedDepth,

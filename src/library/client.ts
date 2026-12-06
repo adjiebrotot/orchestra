@@ -1,4 +1,4 @@
-import type { FileError } from '../score/types.ts';
+import type { FileError } from '@pawchestra/core/score/types.ts';
 import type {
   AiKeyInfo,
   AiKeyList,

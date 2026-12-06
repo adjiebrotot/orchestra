@@ -9,7 +9,7 @@ import {
   track,
 } from '@pawchestra/core/midi/smf.ts';
 import { noteOn, noteOff } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { barLengthAt, beatLengthAt, entriesIn, musicIn, prepareMusic } from './music.ts';
 
 /** At 120 BPM in 4/4, a quarter note is 0.5 s and a bar is 2 s. */

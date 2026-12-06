@@ -1,7 +1,7 @@
-import type { Seating } from '../score/seats.ts';
-import { runAll } from '../score/steps.ts';
-import type { Steps } from '../score/steps.ts';
-import type { Note, Timeline } from '../score/timeline.ts';
+import type { Seating } from '@pawchestra/core/score/seats.ts';
+import { runAll } from '@pawchestra/core/score/steps.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
+import type { Note, Timeline } from '@pawchestra/core/score/timeline.ts';
 import { abcAccidental, abcNoteName, estimateKey, keyInfo, signature, spellPitch } from './key.ts';
 import type { KeyInfo } from './key.ts';
 import { PAGE_BARS, SCORE_LIMITS, TEMPO_RANGE } from './profile.ts';

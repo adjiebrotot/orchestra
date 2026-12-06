@@ -3,7 +3,7 @@ import { orchestraOf } from '../models/orchestra.ts';
 import { seatingFormOf } from '../seating/index.ts';
 import { SPECIES } from '../models/species.ts';
 import type { SpeciesId } from '../models/species.ts';
-import type { Seat, SectionId } from '../score/types.ts';
+import type { Seat, SectionId } from '@pawchestra/core/score/types.ts';
 import { relativeLuminance } from '../ui/title-shade.ts';
 
 /** The name of each section in the seat list (design 2.8). */

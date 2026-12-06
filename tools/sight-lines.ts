@@ -39,7 +39,7 @@ import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { poseSkeleton } from '../src/pose/test-kinematics.ts';
 import { PLAYING, allAudible } from '../src/pose/test-scene.ts';
 import { posedCorner } from '../src/pose/test-skin.ts';
-import type { Score } from '../src/score/types.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import { cameraAt, createCameraPose } from '../src/shots/camera-at.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
 import { CINEMA_ASPECT, defaultView } from '../src/shots/view.ts';

@@ -1,6 +1,6 @@
-import { channelGainsDb, mixSynthEvents } from '../score/stage-mix.ts';
-import type { ChannelMix } from '../score/stage-mix.ts';
-import type { Score } from '../score/types.ts';
+import { channelGainsDb, mixSynthEvents } from '@pawchestra/core/score/stage-mix.ts';
+import type { ChannelMix } from '@pawchestra/core/score/stage-mix.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import {
   addScoreAnchor,
   chooseHeardTime,

@@ -16,7 +16,7 @@ import type {
   WireframeSetting,
 } from '../app/settings.ts';
 import type { SceneId } from '../scene/venue.ts';
-import type { SectionSize } from '../score/types.ts';
+import type { SectionSize } from '@pawchestra/core/score/types.ts';
 import { createButton, createElement, setAttribute, setText } from './dom.ts';
 
 /**

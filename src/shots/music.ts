@@ -1,7 +1,7 @@
 import { lastAtOrBefore } from '../pose/blend.ts';
 import { findEntries } from './entries.ts';
 import { noteLoudness } from '../pose/loudness.ts';
-import type { Score } from '../score/types.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 
 /** The values of the music rules of the shots (design 5.6). */
 const MUSIC_RULES = {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { buildScore } from '../score/score.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
 import {
   QUALITY_OPTIONS,
   SECTION_SIZE_OPTIONS,

@@ -64,7 +64,7 @@ import { posedCorner } from '../src/pose/test-skin.ts';
 import { playSample } from '../src/pose/test-sweep-roles.ts';
 import type { SampleSet, SweepSample } from '../src/pose/test-sweep.ts';
 import type { AnimalPose, Transport } from '../src/pose/types.ts';
-import { scoreOf } from '../src/score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 
 /** The usage text of `pnpm body-clip`. */
 const USAGE = `Usage: pnpm body-clip <role|species:instrument> [--demo <id>]... [--step <s>] [--limit <H share>] [--json <file>] [--set <changes>]...

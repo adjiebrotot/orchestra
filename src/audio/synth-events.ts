@@ -1,4 +1,4 @@
-import type { SynthEvent } from '../score/types.ts';
+import type { SynthEvent } from '@pawchestra/core/score/types.ts';
 
 /**
  * The synth events of a score as typed arrays, one array for each field of `SynthEvent`

@@ -10,11 +10,11 @@ import {
   track,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
-import type { SectionSize } from '../score/types.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import type { SectionSize } from '@pawchestra/core/score/types.ts';
 import { fingerboardPlace } from './fingering.ts';
 import { noteLoudness } from './loudness.ts';
-import { runAll } from '../score/steps.ts';
+import { runAll } from '@pawchestra/core/score/steps.ts';
 import { BOW_MOTION, bowStateAt, buildStrokesSteps, createBowState } from './strokes.ts';
 import type { BowState, Stroke } from './strokes.ts';
 

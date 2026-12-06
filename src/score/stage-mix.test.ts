@@ -13,10 +13,10 @@ import {
   REVERB_SEND_CONTROLLER,
   mixSynthEvents,
   stageMix,
-} from './stage-mix.ts';
-import type { ChannelMix } from './stage-mix.ts';
-import { scoreOf } from './test-score.ts';
-import type { Score, SectionId } from './types.ts';
+} from '@pawchestra/core/score/stage-mix.ts';
+import type { ChannelMix } from '@pawchestra/core/score/stage-mix.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import type { Score, SectionId } from '@pawchestra/core/score/types.ts';
 
 /** One model cache for all layouts of this file, so that each kind of player builds once. */
 const models = new ModelCache();

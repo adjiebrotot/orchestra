@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, port, programChange, tempo, track } from '@pawchestra/core/midi/smf.ts';
-import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
+import { chord, port, programChange, tempo, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { assignPlayersSteps } from './players.ts';
 import type { PlayerAssignment } from './players.ts';
 import { assignSeats } from './seats.ts';

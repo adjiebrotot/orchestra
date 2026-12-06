@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { noteOff, noteOn, note, programChange, tempo, track } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
-import type { PlayerNote } from '../score/types.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { noteLoudness } from './loudness.ts';
 import { groupChords, joinSpans, spanEnvelope } from './note-groups.ts';
 

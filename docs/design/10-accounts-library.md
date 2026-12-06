@@ -1054,7 +1054,7 @@ not change.
 - **Goal.** The pure module `notation/`, the sheet strip with the play cursor for each piece, and
   its controls (11.2 to 11.6, 11.9).
 - **Owns.** `src/notation/`, `src/sheet/`, `packages/core/src/midi/` (the writer moves to `midi/smf.ts`),
-  `src/score/timeline.ts` (the ticks of a note), and the controls in `src/app/` and `src/ui/`:
+  `packages/core/src/score/timeline.ts` (the ticks of a note), and the controls in `src/app/` and `src/ui/`:
   the bar button, the key S, the setting, and the place of the strip. It edits the design files
   02, 03, 07, and 11, and it adds `notation/` to the pure modules of `AGENTS.md`.
 - **Done when.** The key S shows the score of the default demo. During play, the gold cursor

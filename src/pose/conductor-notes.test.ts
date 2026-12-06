@@ -9,8 +9,8 @@ import {
   track,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
-import type { Beat, Score } from '../score/types.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import type { Beat, Score } from '@pawchestra/core/score/types.ts';
 import { gestureSize, noteLoudness } from './loudness.ts';
 import { buildExpressionTrack } from './conductor-expression.ts';
 import { BEAT_PATTERNS, CONDUCTOR_MOTION, batonAt, buildBatonTrack } from './conductor-notes.ts';

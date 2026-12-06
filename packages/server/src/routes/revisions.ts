@@ -14,7 +14,7 @@ import type {
 import { LIMITS } from '../../../../src/library/api.ts';
 import { normalizeScore } from '../../../../src/notation/bars.ts';
 import { checkScore } from '../../../../src/notation/check.ts';
-import { buildScore } from '../../../../src/score/score.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { PieceRow } from '../access.ts';
 import { ownedPiece, PIECE_COLUMNS, readablePiece } from '../access.ts';
 import type { AppEnv } from '../app-env.ts';

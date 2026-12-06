@@ -1,12 +1,12 @@
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { writeSmf } from '@pawchestra/core/midi/smf.ts';
 import { stringQuartetFile, violinPianoDuoFile, windQuintetFile } from '../models/test-chamber.ts';
-import { pianoSoloFile } from '../score/test-audit-files.ts';
+import { pianoSoloFile } from '@pawchestra/core/score/test-audit-files.ts';
 import { layoutScene } from '../models/layout-scene.ts';
 import type { SceneLayout } from '../models/layout.ts';
 import { ModelCache } from '../models/model-cache.ts';
-import { scoreOf } from '../score/test-score.ts';
-import type { Score } from '../score/types.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 import { prepareShots } from './prepare.ts';
 import type { ShotPlan } from './types.ts';
 

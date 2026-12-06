@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { note, noteOff, noteOn, programChange, tempo, track } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
-import { scoreOf } from '../score/test-score.ts';
+import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { noteLoudness } from './loudness.ts';
 import { PASSAGE_MOTION, activityAt, buildPassages } from './passages.ts';
 import type { Passages } from './passages.ts';

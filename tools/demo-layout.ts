@@ -1,8 +1,8 @@
 import { layoutScene } from '../src/models/layout-scene.ts';
 import type { SceneLayout } from '../src/models/layout.ts';
 import { ModelCache } from '../src/models/model-cache.ts';
-import { buildScore } from '../src/score/score.ts';
-import type { Score } from '../src/score/types.ts';
+import { buildScore } from '@pawchestra/core/score/score.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 
 /** The score and the stage layout of a MIDI file, with the models of the layout. */
 export interface DemoLayout {

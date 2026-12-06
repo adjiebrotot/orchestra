@@ -3,8 +3,8 @@ import { SPECIES } from '../models/species.ts';
 import { addBody, hasBody, isBodyName } from '../models/body.ts';
 import type { BodyName } from '../models/body.ts';
 import type { Body } from '../models/body-format.ts';
-import type { Steps } from '../score/steps.ts';
-import type { Score } from '../score/types.ts';
+import type { Steps } from '@pawchestra/core/score/steps.ts';
+import type { Score } from '@pawchestra/core/score/types.ts';
 
 /**
  * The load of the module of each body (design 7.2), by the value of `SpeciesParams.body`.
