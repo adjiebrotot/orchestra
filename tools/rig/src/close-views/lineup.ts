@@ -1,6 +1,3 @@
-/**
- * The mode `lineup` of the close views: species side by side in one row.
- */
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -14,43 +11,28 @@ import { openShot } from '@pawchestra/measure/screenshots.ts';
 import { baseGridLabels, grid, writeImage } from './images.ts';
 import type { CommitRender, TreeSite } from './site.ts';
 
-/** The size of the lineup image of one tree, in CSS pixels. */
 export const LINEUP = { width: 1440, height: 720 } as const;
 
-/** The angle of the camera of a lineup above the floor, in degrees: low, so the heights compare. */
 export const LINEUP_ELEVATION = 4;
 
-/** The floor in front of the models that the camera of a lineup shows for the labels, in meters. */
 const LABEL_FLOOR = 0.3;
 
-/** The box of the models of a gallery page on the floor: the attribute `data-row` of its canvas. */
 export interface RowBox {
-  /** The half width of the models, in meters. */
   readonly halfWidth: number;
-  /** The half depth of the models, in meters. */
   readonly halfDepth: number;
-  /** The height of the tallest model, in meters. */
   readonly height: number;
 }
 
-/** The camera of a lineup, from the front at {@link LINEUP_ELEVATION}. */
 interface LineupCamera {
-  /** The height of the point that the camera looks at, in meters. */
   readonly target: number;
-  /** The distance of the camera from that point, in meters. */
   readonly distance: number;
 }
 
 /**
- * Chooses one camera for the lineups of some trees, so that their images compare. The camera
- * shows the tallest model of all trees whole, with 5% of its height above it and the labels on
- * the floor in front of the models. It also shows the widest row whole, with a margin of 5%. It
- * looks at the middle of that height. The front of the row is nearer to the camera than the
- * target, so the distance grows by the half depth of the row.
- *
- * @param boxes The box of the models of each tree, at least one.
- * @param aspect The width of the image divided by its height.
- * @returns The camera, with the distance rounded up to centimeters.
+ * The camera shows the tallest model of all trees whole, with 5% of its height above it and the
+ * labels on the floor in front of the models. It also shows the widest row whole, with a margin of
+ * 5%. The front of the row is nearer to the camera than the target, so the distance grows by the
+ * half depth of the row.
  */
 export function lineupCamera(boxes: readonly RowBox[], aspect: number): LineupCamera {
   const height = Math.max(...boxes.map((box) => box.height));
@@ -67,14 +49,7 @@ export function lineupCamera(boxes: readonly RowBox[], aspect: number): LineupCa
   };
 }
 
-/**
- * Gives the path of the gallery page of a lineup: the species standing side by side in the rest
- * pose, low from the front.
- *
- * @param species The species, in any order. The page keeps the order of its sections.
- * @param camera The camera, or `null` for the camera that fits the models.
- * @returns The path and the query, from the root of the site.
- */
+/** The page keeps the order of the sections of the species. */
 export function lineupPath(species: readonly SpeciesId[], camera: LineupCamera | null): string {
   const query = new URLSearchParams({
     page: 'species',
@@ -90,34 +65,17 @@ export function lineupPath(species: readonly SpeciesId[], camera: LineupCamera |
   return `/gallery.html?${query.toString()}`;
 }
 
-/** The command line of a lineup. */
 export interface LineupArgs {
-  /** The species of the lineup. */
   readonly species: readonly SpeciesId[];
-  /** The output directory. */
   readonly out: string;
-  /** The URL of a running site of the working tree, or `null` for the built site. */
   readonly url: string | null;
-  /** The commit, the branch, or the tag to compare with the working tree, or `null`. */
   readonly base: string | null;
 }
 
-/**
- * Tells if a name is a species.
- *
- * @param name The name.
- * @returns True for a species.
- */
 function isSpecies(name: string): name is SpeciesId {
   return Object.keys(SPECIES).includes(name);
 }
 
-/**
- * Reads the command line of a lineup: `lineup <species,...> <dir> [--url <url>] [--base <ref>]`.
- *
- * @param args The arguments after the script.
- * @returns The command line, or `null` when it is not a correct lineup.
- */
 export function lineupArgs(args: readonly string[]): LineupArgs | null {
   const names = args[1]?.split(',') ?? [];
   const species = names.filter(isSpecies);
@@ -138,15 +96,6 @@ export function lineupArgs(args: readonly string[]): LineupArgs | null {
   return { species, out, url, base };
 }
 
-/**
- * Reads the box of the models of the lineup page of a site, with the camera that fits them.
- *
- * @param browser The browser.
- * @param site The URL of the site.
- * @param species The species.
- * @returns The box.
- * @throws Error if the page writes no box, as a gallery before the query `distance`.
- */
 async function rowBox(
   browser: Browser,
   site: string,
@@ -174,15 +123,6 @@ async function rowBox(
   }
 }
 
-/**
- * Renders the lineup page of a site at a camera, with no panel.
- *
- * @param browser The browser.
- * @param site The URL of the site.
- * @param species The species.
- * @param camera The camera.
- * @returns The PNG image.
- */
 async function renderLineup(
   browser: Browser,
   site: string,
@@ -207,18 +147,10 @@ async function renderLineup(
 }
 
 /**
- * Renders a lineup of species of the working tree into `<dir>/lineup.png` and `.webp`. With
- * `--base`, the working tree only gives the box of its models, and the renders of the commit
+ * With `--base`, the working tree only gives the box of its models, and the renders of the commit
  * write both lineups. The build of the commit takes the gallery of the working tree when the two
- * galleries differ (the overlay `apps/web/src/gallery` of {@link modeRender}). The renders of the
- * commit read the box of the models of the commit. One camera ({@link lineupCamera}) then shows the
- * tallest model of both whole. They write the lineup of the working tree, the lineup of the commit
- * as `lineup-base.png`, and the lineup of the commit above the lineup of the working tree as
- * `lineup-base-views.png` and `.webp`.
- *
- * @param args The command line.
- * @param site The site of the working tree.
- * @returns The renders of the commit.
+ * galleries differ (the overlay `apps/web/src/gallery` of {@link modeRender}). One camera ({@link
+ * lineupCamera}) shows the tallest model of both whole.
  */
 export async function lineupViews(args: LineupArgs, site: TreeSite): Promise<CommitRender> {
   const { browser } = site;

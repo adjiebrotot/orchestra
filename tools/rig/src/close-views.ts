@@ -1,17 +1,3 @@
-/**
- * Renders the close views of the animals (`pnpm close-views`, `docs/agents/commands.md`). The
- * role views show the gallery, with no hall and no post effects. The modes: `batch` writes the
- * image set of a round, `play` shows a demo from a chosen camera or seat, and `audit` writes 2x
- * crops of the arm seams. With `play`, `--quality <tier>` pins the setting "Quality", because the
- * automatic tier can drop during a capture.
- *
- * The mode `parts` frames the posed mesh of each part of `BODY_PARTS`. Its default moments are two
- * play moments, the rest, `lift50`, and `stand`. A view with the name `-cut` cuts away all that is
- * nearer to the camera than the paw. A run of all 23 roles takes about 3 minutes and 2.5 GB.
- *
- * The modules of `tools/rig/src/close-views/` hold the modes. This file holds the dispatch of the modes and
- * `main()`.
- */
 import { spawnSync } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 
@@ -49,36 +35,18 @@ import { BODY_PARTS, partsViews } from './close-views/parts.ts';
 import { batchVariant, closeModeArgs } from './close-views/modes.ts';
 import type { CloseMode, SingleMode } from './close-views/modes.ts';
 
-/** The renders of one mode of the tool: first on the working tree, then on a commit. */
 interface ModeRender {
-  /**
-   * The paths of the working tree that the build of the commit takes in place of the paths of the
-   * commit, such as `apps/web/src/gallery` (`withRefBuild()`).
-   */
   readonly overlay: readonly string[];
-  /** The plugins of the mode `play` that the build of the commit takes ({@link playPlugins}). */
   readonly plugins: readonly PlayPlugin[];
   /**
-   * Renders the mode on the site of the working tree, and writes its images.
-   *
-   * @param site The site of the working tree.
-   * @returns The renders of the commit, or `null` when the commit needs no build, such as a strip
-   *   of `--base` from its cache. The tool calls them only with `--base`.
+   * The tool calls the renders of the commit only with `--base`. A strip of `--base` from its cache
+   * needs no build of the commit, so it gives `null`.
    */
   readonly tree: (site: TreeSite) => Promise<CommitRender | null>;
 }
 
-/** The first argument that only checks the command line: the tool then builds and renders nothing. */
 const CHECK_FLAG = '--check';
 
-/**
- * Gives the renders of a mode. The lineup takes the gallery of the working tree into the build of
- * the commit, so that an older gallery gets the camera code of the query `distance`. A role with
- * `--probe` takes it for the query `probe`, and the mode `parts` for the query `part`.
- *
- * @param mode The command line of the mode.
- * @returns The renders of the mode.
- */
 function modeRender(mode: SingleMode): ModeRender {
   switch (mode.kind) {
     case 'role':
@@ -111,25 +79,11 @@ function modeRender(mode: SingleMode): ModeRender {
   }
 }
 
-/** The renders of the modes that one build of a commit serves. */
 interface CommitBuild<T> {
-  /** The paths of the working tree that the build takes in place of the paths of the commit. */
   readonly overlay: readonly string[];
-  /** The renders, in the order of the modes. */
   readonly renders: readonly T[];
 }
 
-/**
- * Groups the renders of the modes by the build of the commit that they need: one build for each
- * list of overlay paths, in the order of the first mode of each list. An overlay path that is the
- * same in the working tree and in the commit changes no file of the build, so it does not count.
- * Thus the modes of a branch that does not change `apps/web/src/gallery` share one build of the
- * commit, also with a lineup.
- *
- * @param modes The overlay paths and the renders of the commit of each mode.
- * @param same Tells if a path is the same in the working tree and in the commit.
- * @returns The builds, each with its renders and the overlay paths that differ.
- */
 function commitBuilds<T>(
   modes: readonly { readonly overlay: readonly string[]; readonly render: T }[],
   same: (path: string) => boolean,
@@ -145,15 +99,6 @@ function commitBuilds<T>(
   return [...builds.values()];
 }
 
-/**
- * Tells if a path is the same in the working tree and in a commit: git finds no change of a
- * tracked file against the commit, and no file that git does not track, ignored files included.
- * A failed git command counts as a change, so that the tool then builds with the overlay.
- *
- * @param ref The commit, the branch, or the tag.
- * @param path The path, relative to the root of the repository, such as `apps/web/src/gallery`.
- * @returns True when the overlay of the path changes no file of the build of the commit.
- */
 function sameInCommit(ref: string, path: string): boolean {
   const diff = spawnSync('git', ['diff', '--quiet', ref, '--', path], { cwd: ROOT });
   const others = spawnSync('git', ['ls-files', '--others', '--', path], {
@@ -163,16 +108,6 @@ function sameInCommit(ref: string, path: string): boolean {
   return diff.status === 0 && others.status === 0 && others.stdout.trim() === '';
 }
 
-/**
- * Renders modes on the site of the working tree, in their order. With a commit, it then builds
- * the commit one time for each list of overlay paths that differ ({@link commitBuilds}), serves it
- * ({@link withRefSite}), and runs the renders of the commit of each mode there. The site of the
- * working tree stays open, because the lineup renders the working tree again at its common
- * camera.
- *
- * @param modes The renders of each mode, each with its site of the working tree.
- * @param ref The commit, the branch, or the tag of `--base`, or `null`.
- */
 async function renderModes(
   modes: readonly { readonly mode: ModeRender; readonly site: TreeSite }[],
   ref: string | null,
@@ -211,7 +146,6 @@ async function renderModes(
   }
 }
 
-/** The usage text of the tool. */
 const USAGE = [
   `Usage: pnpm close-views <${CLOSE_ROLES.join('|')}> <output directory> [--no-fill] [--target head] [--views <view|deg,...>] [--moments <moment,...>] [--zoom <n>] [--elevation <deg>] [--aim <x>,<z>,<height>] [--scale <n>] [--probe <${GALLERY_PROBES.join('|')},...>] [--url <url>] [--glb <file>] [--set <changes>] [--lineup [--with <role,...>] [--crop <n>] [--box <x>,<y>,<w>,<h>]] [--base <ref> [--pairs <view|cell,...> [--crop <x>,<y>,<w>,<h>]] [--sheet [--box <x>,<y>,<w>,<h>]]]`,
   '       pnpm close-views lineup <species,...> <output directory> [--url <url>] [--base <ref>]',
@@ -231,17 +165,17 @@ const USAGE = [
  * ({@link playViews}), or a batch of these modes: `node tools/rig/src/close-views.ts batch <dir>`
  * ({@link batchArgs}), which builds and serves each tree one time for all its parts, or the
  * close-ups of the body parts of roles: `node tools/rig/src/close-views.ts parts <dir>`
- * ({@link partsViews}). It writes
- * the animal of the role at each moment from each view into `<dir>`, and the grid of all cells as
- * `<role>-views.png` and `<role>-views.webp`. `--zoom` and `--elevation` change the camera of the
- * role for each view, `--scale` the size of each cell, and `--probe` renders one grid for each
- * probe of the body ({@link probeViews}). With `--url`, it uses a running site,
- * such as the dev server, in place of the built site. With `--glb <file>` or `--set <changes>`, a
- * role renders a variant of the working tree from a build of its own ({@link startVariantSite}),
- * with no commit and no edit of a file. The play frames take `--set` in the same way. With `--base`, it also builds the commit in
- * a temporary folder, and writes the grid of the commit above the grid of the working tree. With
- * {@link CHECK_FLAG} first, it only checks the command line and the commit, so that the script of
- * `package.json` stops before the build on a wrong command line.
+ * ({@link partsViews}). It writes the animal of the role at each moment from each view into
+ * `<dir>`, and the grid of all cells as `<role>-views.png` and `<role>-views.webp`. `--zoom` and
+ * `--elevation` change the camera of the role for each view, `--scale` the size of each cell, and
+ * `--probe` renders one grid for each probe of the body ({@link probeViews}). With `--url`, it uses
+ * a running site, such as the dev server, in place of the built site. With `--glb <file>` or
+ * `--set <changes>`, a role renders a variant of the working tree from a build of its own
+ * ({@link startVariantSite}), with no commit and no edit of a file. The play frames take `--set` in
+ * the same way. With `--base`, it also builds the commit in a temporary folder, and writes the grid
+ * of the commit above the grid of the working tree. With {@link CHECK_FLAG} first, it only checks
+ * the command line and the commit, so that the script of `package.json` stops before the build on a
+ * wrong command line.
  */
 async function main(): Promise<void> {
   const given = process.argv.slice(2);
@@ -262,7 +196,6 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   if (mode.args.base !== null) {
-    // An unknown commit stops the tool before the first render.
     try {
       shortHash(mode.args.base);
     } catch (error) {
@@ -272,7 +205,6 @@ async function main(): Promise<void> {
   }
   let variant: SiteVariant | null = null;
   if (mode.kind === 'role') {
-    // A wrong variant stops the tool before the build.
     try {
       variant = await siteVariant(mode.args, check);
     } catch (error) {
@@ -281,16 +213,12 @@ async function main(): Promise<void> {
     }
   }
   if (mode.kind === 'play') {
-    // A subject with no shot or no player, or a wrong hold change, stops the tool before the
-    // build. The hold changes stay in memory, so that the player of --at is the player of the
-    // variant.
     const { demo, midi, time, at, holds, recast } = mode.args;
     try {
       const [only] = holds;
       if (holds.length === 1 && only !== undefined) {
         console.log(`The working tree takes the hold changes ${setHolds(only).text}.`);
       } else if (holds.length > 1) {
-        // Each variant must fit before the build. The parts apply their own changes in turn.
         for (const [index, changes] of holds.entries()) {
           const applied = setHolds(changes);
           applied.undo();
@@ -300,7 +228,6 @@ async function main(): Promise<void> {
       if (holds.length > 0) {
         variant = { body: null, holds, entry: APP_ENTRY };
       }
-      // The recast player of the working tree takes the scale of the size rule, as in the gate.
       const scale = recast
         ? (await import('./recast-scale.ts')).recastChanges([recast.name], '')
         : '';
@@ -368,13 +295,6 @@ async function main(): Promise<void> {
   }
 }
 
-/**
- * Builds the site of the working tree into `dist/` with `pnpm build`. Only a run that serves the
- * plain build calls it: a run with `--url`, a variant, or a play plugin builds its own site.
- *
- * @returns The root of the tree.
- * @throws Error if the build fails.
- */
 function buildSite(): string {
   const build = spawnSync('pnpm', ['build'], { cwd: ROOT, stdio: 'inherit' });
   if (build.status !== 0) {

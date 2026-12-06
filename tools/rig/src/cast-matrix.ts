@@ -1,7 +1,7 @@
 /**
  * Measures each pair of a species and a role: the cast matrix (design 4.4, "Cast matrix"). It
- * recasts each species into each role (`findRole()` of `tools/rig/src/fold-probe.ts`), and measures the
- * pair with the arm gate (`probeRole()` of `tools/rig/src/arm-check.ts`) and the clearance sweep
+ * recasts each species into each role (`findRole()` of `tools/rig/src/fold-probe.ts`), and measures
+ * the pair with the arm gate (`probeRole()` of `tools/rig/src/arm-check.ts`) and the clearance sweep
  * (`sweepDemos()` of `tools/rig/src/pose-depth.ts`), with its note targets, on a short sample
  * ({@link CAST_SAMPLE}). Thus the table shows which species can play which instrument.
  *
@@ -9,10 +9,9 @@
  *   of the species from `SPECIES_HOLDS` and `SPECIES_WIND_HOLDS` in memory. The own role of a
  *   species keeps its own hold and its own instrument scale.
  * - **Scale.** A recast pair takes the size rule of its instrument (`setRecastScale()` of
- *   `tools/rig/src/recast-scale.ts`): the rule of a violin shop for a violin or a viola, and the cello rule
- *   for a cello, and the size rule of the winds for a trumpet, a clarinet, or a flute
- *   (`tools/rig/src/wind-size.ts`). Each other instrument keeps the scale 1, and the cell says so
- *   (`ScaleSource`).
+ *   `tools/rig/src/recast-scale.ts`): the rule of a violin shop for a violin or a viola, the cello
+ *   rule for a cello, and the size rule of the winds for a trumpet, a clarinet, or a flute
+ *   (`tools/rig/src/wind-size.ts`). Each other instrument keeps the scale 1.
  * - **Verdict.** A value of the gate over its limit fails, a clip over the limit of its pair fails,
  *   and a note target missed by more than the limit of the role fails. A value is open when the own
  *   pair of the role is over the same limit and the value is not worse by more than the margin of
@@ -23,26 +22,23 @@
  *   (`ACCEPTED_PALMS`, `palmTurns()` of `tools/rig/src/arm-check.ts`).
  *
  * Each pair runs in a child process, with at most `--jobs` children at the same time, and its JSON
- * goes into a cache by tree (`treeCacheFile()` of `tools/site/src/ref-tree.ts`), so a second run on the same
- * tree reads it. The tool writes one table (a row for each species, a column for each role) into
- * the file of `--out`, and the JSON of all pairs beside it ({@link MatrixJson}).
+ * goes into a cache by tree (`treeCacheFile()` of `tools/site/src/ref-tree.ts`). The tool writes
+ * one table (a row for each species, a column for each role) into the file of `--out`, and the
+ * JSON of all pairs beside it ({@link MatrixJson}).
  *
  * `--quick` takes the coarse {@link QUICK_SAMPLE} in place of {@link CAST_SAMPLE}.
  *
  * `--base <ref>` runs the matrix on the code of a commit and on the working tree, each in a child
- * process (`probeBeside()` of `tools/site/src/ref-tree.ts`). The child of the commit runs the tools of the
- * commit: its matrix, its gate, and its size rule. Thus a change of a size rule or of a limit shows
- * as a change of the cells, and the column of the commit is equal to a run in a tree of the commit
- * (`tools/site/base-tree.sh`). The commit must have the `--json` of this tool (8d4f6da1 or newer). The
- * JSON of the commit goes into the cache by commit. The table gives the cell of each pair on both
- * trees with the change ({@link compareLines}). A child writes its {@link MatrixJson} into the file
- * of `--json`.
+ * process (`probeBeside()` of `tools/site/src/ref-tree.ts`). The child of the commit runs the tools
+ * of the commit: its matrix, its gate, and its size rule. The commit must have the `--json` of this
+ * tool (8d4f6da1 or newer). The table gives the cell of each pair on both trees with the change
+ * ({@link compareLines}).
  *
  * `--set <changes>` changes the holds of each pair in memory (`setHolds()` of
- * `tools/rig/src/hold-sets.ts`), before the tool takes the shared hold and the size rule, so that a try
- * needs no edit of the source. Each `--variant <name>=<changes>` adds a column of each role with
- * its changes after those of `--set`, as `pnpm pair-scan` does ({@link MatrixVariant}). A change of
- * the scale of the recast species, such as `wolf.violinScale=0.7`, takes the place of the rule.
+ * `tools/rig/src/hold-sets.ts`), before the tool takes the shared hold and the size rule. Each
+ * `--variant <name>=<changes>` adds a column of each role with its changes after those of `--set`,
+ * as `pnpm pair-scan` does ({@link MatrixVariant}). A change of the scale of the recast species,
+ * such as `wolf.violinScale=0.7`, takes the place of the rule.
  *
  * Usage: pnpm cast-matrix [--roles <list>] [--species <list>] [--out <file>] [--jobs <n>]
  * [--quick] [--set <changes>]... [--variant <name>=<changes>]... [--base <ref>]
@@ -86,10 +82,6 @@ import type { RoleSweep } from '@pawchestra/core/pose/test-sweep.ts';
 import { SPECIES_WIND_HOLDS } from '@pawchestra/core/pose/winds.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 
-/**
- * The roles of a run with no `--roles`: one role of each family. A bowed string under the chin, a
- * bowed string on the floor, a side-blown wind, a front wind, a brass instrument, and a drum.
- */
 export const CAST_ROLES = [
   'violinist',
   'cellist',
@@ -100,178 +92,104 @@ export const CAST_ROLES = [
 ] as const;
 
 /**
- * The short sample of each pair. Each pair plays the shortest demo with the role, because one demo
- * holds the rest, the lift, the play, and the lowering of the role. The arm gate takes a play
- * sample at each `step` of song time, twice the step of the gate (`GATE_STEP`), and the sweep each
- * `every`-th play sample of its role. A pair then takes less than 1 minute. The matrix finds the
- * pairs to work on, and the full gate of one pair checks a change.
+ * Each pair plays the shortest demo with the role, because one demo holds the rest, the lift, the
+ * play, and the lowering of the role. The arm gate takes a play sample at each `step` of song time,
+ * twice the step of the gate (`GATE_STEP`), and the sweep each `every`-th play sample of its role.
+ * A pair then takes less than 1 minute. The matrix finds the pairs to work on, and the full gate of
+ * one pair checks a change.
  */
 export const CAST_SAMPLE = { step: 0.5, every: 4 } as const;
 
 /**
- * The coarse sample of `--quick`: a gate step of 2 s and each 16th sweep sample. It finds the
- * faults of a pair early: a pair alone takes about half of the time of {@link CAST_SAMPLE}. A change
- * still gets its full sample before its report.
+ * A gate step of 2 s and each 16th sweep sample. A pair alone takes about half of the time of
+ * {@link CAST_SAMPLE}. A change still gets its full sample before its report.
  */
 const QUICK_SAMPLE = { step: 2, every: 16 } as const;
 
-/** The sample of each pair: {@link CAST_SAMPLE} or {@link QUICK_SAMPLE}. */
 interface CastSample {
-  /** The step of song time between two play samples of the arm gate, in seconds. */
   readonly step: number;
-  /** The sweep takes each `every`-th play sample of its role. */
   readonly every: number;
 }
 
-/**
- * The depth of a clip, or the error of a note target, past the own pair of the role above which
- * the value fails, in meters.
- */
 const CLIP_MARGIN = 0.01;
 
-/** The format version of {@link PairJson}. A new version gives new cache keys. */
 const CAST_FORMAT = 2;
 
-/** One variant of a run: a column of each role, with the hold changes of the variant. */
 interface MatrixVariant {
-  /** The name: `base` for the changes of `--set` alone, else the name of `--variant`. */
   readonly name: string;
-  /** The hold changes (`setHolds()` of `tools/rig/src/hold-sets.ts`), or `''` for no change. */
   readonly changes: string;
 }
 
-/** The deepest point of one pair of parts in one sample set of the sweep. */
 interface PairClip {
-  /** The sample set, such as `play`. */
   readonly set: string;
-  /** The moving part, such as `paws`. */
   readonly part: string;
-  /** The obstacle, such as `body`. */
   readonly into: string;
-  /** The depth, in meters. */
   readonly depth: number;
-  /** The limit of the pair in the set (`depthLimit()`), in meters. */
   readonly limit: number;
-  /** The demo and the time of the sample. */
   readonly at: string;
 }
 
-/** The JSON of one pair, as a child writes it. */
 interface PairJson {
-  /** The format version ({@link CAST_FORMAT}). */
   readonly version: number;
-  /** The species. */
   readonly species: SpeciesId;
-  /** The role of `FOLD_ROLES`. */
   readonly role: string;
-  /** The name of the pair for the role tools: the role, or `<role>@<species>`. */
   readonly name: string;
-  /** True for the own role of the species. */
   readonly own: boolean;
-  /** The demo of the sample. */
   readonly demo: string;
-  /** The instrument scale. */
   readonly scale: PairScale;
-  /** The report of the arm gate, or `null` after an error. */
   readonly arms: RoleReport | null;
-  /** The deepest point of each pair of parts of the sweep in each set. */
   readonly clips: readonly PairClip[];
-  /** The note targets of the sweep. */
   readonly targets: TargetReach;
-  /** The largest error of a note target of the role (`RoleSweep.targetError`), in meters. */
   readonly targetLimit: number;
-  /** The message of an error of the pair, or `null`. */
   readonly error: string | null;
-  /** The run time of the pair, in seconds. */
   readonly seconds: number;
 }
 
-/** One value of a cell: a value that does not pass, or the value nearest to its limit. */
 interface CellItem {
-  /** The verdict of the value. */
   readonly verdict: 'PASS' | 'OPEN' | 'FAIL';
-  /** The text, such as `grip L 62/45` or `paws>body 4.1/1.5 cm`. */
   readonly text: string;
-  /** The value as a share of its limit: above 1 is over the limit. */
   readonly ratio: number;
 }
 
-/** One cell of the matrix. */
 interface MatrixCell {
-  /** The verdict of the cell: the worst verdict of its values. */
   readonly verdict: 'PASS' | 'OPEN' | 'FAIL';
-  /** The value of the gate with the largest ratio, or `null` with no value. */
   readonly worst: CellItem | null;
-  /** The deepest clip with the largest ratio, or `null` with no clip. */
   readonly clip: CellItem | null;
-  /** The largest error of a note target, or `null` with no note target. */
   readonly targets: CellItem | null;
-  /** The values that do not pass. */
   readonly items: readonly CellItem[];
 }
 
-/** The JSON file of a run. */
 interface MatrixJson {
-  /** The format version ({@link CAST_FORMAT}). */
   readonly version: number;
-  /** The roles, in the order of the columns. */
   readonly roles: readonly string[];
-  /** The species, in the order of the rows. */
   readonly species: readonly SpeciesId[];
-  /** The sample of each pair. */
   readonly sample: CastSample;
-  /** The demo of each role. */
   readonly demos: Readonly<Record<string, string>>;
-  /** The variants, in the order of their columns. */
   readonly variants: readonly MatrixVariant[];
-  /** The run time of the matrix, in seconds. */
   readonly seconds: number;
-  /** Each pair, with its cell. */
   readonly pairs: readonly MatrixPair[];
 }
 
-/** One pair of the matrix with its cell. */
 interface MatrixPair {
-  /** The name of the variant of the pair ({@link MatrixVariant}). */
   readonly variant: string;
-  /** The JSON of the pair. */
   readonly pair: PairJson;
-  /** The cell. */
   readonly cell: MatrixCell;
 }
 
-/** The command line of the tool. */
 interface MatrixArgs {
-  /** The roles of the columns. */
   readonly roles: readonly string[];
-  /** The species of the rows. */
   readonly species: readonly SpeciesId[];
-  /** The file of the table. The JSON goes beside it, with the extension `.json`. */
   readonly out: string;
-  /** The largest number of children at the same time. */
   readonly jobs: number;
-  /** The sample of each pair: {@link QUICK_SAMPLE} with `--quick`, else {@link CAST_SAMPLE}. */
   readonly sample: CastSample;
-  /** The variants: `base`, then each `--variant`. */
   readonly variants: readonly MatrixVariant[];
-  /** The commit of `--base`, or `null`. */
   readonly base: string | null;
-  /** The JSON file of a child of `--base` (`--json`), or `null`. */
   readonly json: string | null;
 }
 
-/** The usage text. */
 const USAGE =
   'Usage: pnpm cast-matrix [--roles <role>,...] [--species <species>,...] [--out <file>] [--jobs <n>] [--quick] [--set <changes>]... [--variant <name>=<changes>]... [--base <ref>]';
 
-/**
- * Reads the command line.
- *
- * @param args The arguments.
- * @returns The options.
- * @throws Error for an unknown option, role, or species, for a variant with no name or a name
- *   that comes two times, and for a hold change that does not fit.
- */
 function parseMatrixArgs(args: readonly string[]): MatrixArgs {
   const values = new Map<string, string>();
   const sets: string[] = [];
@@ -361,13 +279,6 @@ function parseMatrixArgs(args: readonly string[]): MatrixArgs {
   };
 }
 
-/**
- * Gives the species of the own role of a role of `FOLD_ROLES`.
- *
- * @param role The role.
- * @returns The species.
- * @throws Error if the role is no player role.
- */
 function homeSpecies(role: string): readonly SpeciesId[] {
   const source = FOLD_ROLES.get(role);
   if (source?.kind !== 'player') {
@@ -376,26 +287,10 @@ function homeSpecies(role: string): readonly SpeciesId[] {
   return source.species;
 }
 
-/**
- * Gives the name of a pair for the role tools: the role for its own species, else the recast role
- * `<role>@<species>`.
- *
- * @param species The species.
- * @param role The role.
- * @returns The name.
- */
 export function pairName(species: SpeciesId, role: string): string {
   return homeSpecies(role).includes(species) ? role : `${role}@${species}`;
 }
 
-/**
- * Gives the demo of the sample of a role: the shortest demo with a player of the role
- * ({@link CAST_SAMPLE}).
- *
- * @param role The role.
- * @returns The file of the demo.
- * @throws Error if no demo has the role.
- */
 export async function roleDemo(role: string): Promise<string> {
   const sweep = findSweep(role);
   if (!sweep) {
@@ -414,14 +309,6 @@ export async function roleDemo(role: string): Promise<string> {
   return best.file;
 }
 
-/**
- * Gives a recast species the shared hold of an instrument: it removes the own hold of the species
- * from `SPECIES_HOLDS` and `SPECIES_WIND_HOLDS`, in memory. A child measures one pair and ends, so
- * the change stays.
- *
- * @param species The species.
- * @param instrument The instrument.
- */
 function useSharedHold(species: SpeciesId, instrument: InstrumentId): void {
   for (const entry of [SPECIES_HOLDS[species], SPECIES_WIND_HOLDS[species]]) {
     if (entry && Object.hasOwn(entry, instrument)) {
@@ -430,15 +317,6 @@ function useSharedHold(species: SpeciesId, instrument: InstrumentId): void {
   }
 }
 
-/**
- * Gives the scale of the instrument of a recast species that a hold change sets, such as
- * `wolf.violinScale=0.7`, or `null` when the changes set no such scale.
- *
- * @param species The species.
- * @param instrument The instrument.
- * @param changes The hold changes.
- * @returns The scale, or `null`.
- */
 function scaleOfChanges(
   species: SpeciesId,
   instrument: InstrumentId,
@@ -453,32 +331,14 @@ function scaleOfChanges(
   return named ? { value: params[SCALE_PARAMS[instrument]] ?? 1, source: 'set' } : null;
 }
 
-/** One pair of the matrix, set up in memory by {@link setPair}. */
 interface CastPair {
-  /** The name of the pair for the role tools: the role, or `<role>@<species>`. */
   readonly name: string;
-  /** True for the own role of the species. */
   readonly own: boolean;
-  /** The role of the pair (`findRole()`). */
   readonly source: Extract<RoleSource, { readonly kind: 'player' }>;
-  /** The sweep of the pair (`findSweep()`). */
   readonly sweep: RoleSweep;
-  /** The instrument scale. */
   readonly scale: PairScale;
 }
 
-/**
- * Sets up one pair of the matrix in memory, as the matrix measures it: the hold changes, then, for
- * a recast pair, the shared hold of the instrument and the size rule. The change stays, so a
- * caller measures one pair in its own process.
- *
- * @param species The species.
- * @param role The role.
- * @param changes The hold changes ({@link MatrixVariant}), before the shared hold and the size
- *   rule, or `''` for none.
- * @returns The pair.
- * @throws Error if the pair has no role or no sweep.
- */
 export function setPair(species: SpeciesId, role: string, changes: string): CastPair {
   const name = pairName(species, role);
   const own = name === role;
@@ -498,19 +358,6 @@ export function setPair(species: SpeciesId, role: string, changes: string): Cast
   return { name, own, source, sweep, scale };
 }
 
-/**
- * Measures one pair in this process: the arm gate and the sweep on the sample of the role. A fault
- * of the pair, such as a species with no body sweep, gives the JSON with its message, so that the
- * matrix shows it as a cell.
- *
- * @param species The species.
- * @param role The role.
- * @param demo The demo of the sample.
- * @param sample The sample of the pair.
- * @param changes The hold changes of the variant ({@link MatrixVariant}), before the shared hold
- *   and the size rule.
- * @returns The JSON of the pair.
- */
 async function measurePair(
   species: SpeciesId,
   role: string,
@@ -582,17 +429,6 @@ async function measurePair(
   }
 }
 
-/**
- * Gives the verdict of a value against its limit and the value of the own pair of the role: over
- * the limit fails, unless the own pair is over the limit too and the value is not worse by more
- * than the margin (a known item of the role, `OPEN`).
- *
- * @param over True when the value is over its limit.
- * @param homeOver True when the value of the own pair is over the limit.
- * @param worse The amount by which the value is worse than the value of the own pair.
- * @param margin The margin.
- * @returns The verdict.
- */
 function cellVerdict(
   over: boolean,
   homeOver: boolean,
@@ -605,7 +441,6 @@ function cellVerdict(
   return homeOver && worse <= margin ? 'OPEN' : 'FAIL';
 }
 
-/** The short names of the measures of the gate in a cell. */
 const SHORT: Readonly<Record<Measure, string>> = {
   folds: 'folds',
   twist: 'twist',
@@ -621,13 +456,6 @@ const SHORT: Readonly<Record<Measure, string>> = {
   moveTurn: 'move turn',
 };
 
-/**
- * Gives the item of one value of the gate.
- *
- * @param row The value.
- * @param home The value of the own pair of the role with the same arm and measure, or none.
- * @returns The item.
- */
 function gateItem(row: GateRow, home: GateRow | undefined): CellItem {
   const limit = ARM_LIMITS[row.measure];
   const over = (value: number): boolean => (limit.up ? value > limit.limit : value < limit.limit);
@@ -646,13 +474,6 @@ function gateItem(row: GateRow, home: GateRow | undefined): CellItem {
   };
 }
 
-/**
- * Gives the item of one clip of the sweep.
- *
- * @param clip The clip.
- * @param home The clip of the own pair of the role with the same set and parts, or none.
- * @returns The item.
- */
 function clipItem(clip: PairClip, home: PairClip | undefined): CellItem {
   const over = (c: PairClip): boolean => c.depth > c.limit;
   const worse = home ? clip.depth - home.depth : Infinity;
@@ -664,15 +485,6 @@ function clipItem(clip: PairClip, home: PairClip | undefined): CellItem {
   };
 }
 
-/**
- * Gives the item of the note targets of a pair: the largest error of a hand, or of the part that
- * it holds, from its note target. It goes over its limit when a paw misses its strings, keys, or
- * valves.
- *
- * @param pair The pair.
- * @param home The own pair of the role, or `null`.
- * @returns The item, or `null` for a pair with no note target.
- */
 function targetItem(pair: PairJson, home: PairJson | null): CellItem | null {
   if (pair.targets.samples === 0) {
     return null;
@@ -693,13 +505,6 @@ function targetItem(pair: PairJson, home: PairJson | null): CellItem | null {
   };
 }
 
-/**
- * Gives the cell of a pair against the own pair of its role.
- *
- * @param pair The pair.
- * @param home The own pair of the role, or `null` when it failed.
- * @returns The cell.
- */
 function matrixCell(pair: PairJson, home: PairJson | null): MatrixCell {
   if (pair.error !== null || !pair.arms) {
     const text = `error: ${(pair.error ?? 'no report').split('\n')[0] ?? ''}`;
@@ -714,7 +519,6 @@ function matrixCell(pair: PairJson, home: PairJson | null): MatrixCell {
   }
 
   const homeRows = home?.arms ? gateRows(home.name, home.arms, null) : [];
-  // A grip with no accepted entry has no value, and the cell has no item for it.
   const gate = gateRows(pair.name, pair.arms, null)
     .filter((row) => Number.isFinite(row.value))
     .map((row) =>
@@ -752,14 +556,6 @@ function matrixCell(pair: PairJson, home: PairJson | null): MatrixCell {
   };
 }
 
-/**
- * Writes the text of a cell: the verdict, the worst value of the gate, the deepest clip, the note
- * targets when they do not pass, and the scale.
- *
- * @param pair The pair.
- * @param cell The cell.
- * @returns The text.
- */
 function cellText(pair: PairJson, cell: MatrixCell): string {
   const scale =
     pair.scale.source === 'fixed'
@@ -776,13 +572,6 @@ function cellText(pair: PairJson, cell: MatrixCell): string {
   return `${parts.join(' · ')}${scale}`;
 }
 
-/**
- * Writes the table of the matrix: a row for each species, and a column for each role of each
- * variant, with the counts of the verdicts of each variant and the changes of each variant.
- *
- * @param json The matrix.
- * @returns The lines.
- */
 function matrixLines(json: MatrixJson): string[] {
   const named = json.variants.length > 1;
   const columns = json.variants.flatMap((variant) =>
@@ -827,30 +616,10 @@ function matrixLines(json: MatrixJson): string[] {
   return lines;
 }
 
-/**
- * Gives the cache file of a pair: the key of the tree (`treeCacheFile()`), with the pair and the
- * sample in its arguments, or `null` with `PROBE_NO_CACHE=1`.
- *
- * @param tree The key file of the tree for the run.
- * @param species The species.
- * @param role The role.
- * @returns The file, or `null`.
- */
 function pairCacheFile(tree: string | null, species: SpeciesId, role: string): string | null {
   return tree ? tree.replace(/\.json$/, `-${species}.${role}.json`) : null;
 }
 
-/**
- * Measures one pair in a child process, or reads it from the cache.
- *
- * @param tree The key file of the tree, or `null` for no cache.
- * @param species The species.
- * @param role The role.
- * @param demo The demo of the sample.
- * @param sample The sample of the pair.
- * @param changes The hold changes of the variant, or `''` for none.
- * @returns The JSON of the pair.
- */
 async function runPair(
   tree: string | null,
   species: SpeciesId,
@@ -890,24 +659,11 @@ async function runPair(
   return readPair(text);
 }
 
-/**
- * Reads the JSON text of a pair.
- *
- * @param text The text.
- * @returns The JSON.
- */
 function readPair(text: string): PairJson {
   // SAFETY: the text comes from childMain() of this tool, with the format of the cache key.
   return JSON.parse(text) as PairJson;
 }
 
-/**
- * Runs the tool as a child: it measures one pair, and writes {@link PairJson} into the file of
- * `--json`.
- *
- * @param args The arguments: `--pair <species>,<role>,<demo> --json <file> --sample <step>,<every>`,
- *   and `--set <changes>` for a variant with changes.
- */
 async function childMain(args: readonly string[]): Promise<void> {
   const [species = '', role = '', demo = ''] = (args[1] ?? '').split(',');
   const file = args[3];
@@ -932,21 +688,14 @@ async function childMain(args: readonly string[]): Promise<void> {
 }
 
 /**
- * Gives the cache file of the pairs of one variant of a run (`treeCacheFile()`), or `null` with
- * `PROBE_NO_CACHE=1` or with no index of git. The probe tree of a commit of `--base` is an empty git
- * repository with no index, so its pairs have no cache, and `probeBeside()` caches the whole JSON
- * of the commit in place of them.
- *
- * @param sample The sample of the run.
- * @param changes The hold changes of the variant, or `''` for none.
- * @returns The key file of the tree, or `null`.
+ * The probe tree of a commit of `--base` is an empty git repository with no index, so its pairs
+ * have no cache, and `probeBeside()` caches the whole JSON of the commit in place of them.
  */
 function variantCache(sample: CastSample, changes: string): string | null {
   if (process.env[PROBE_NO_CACHE] === '1') {
     return null;
   }
   try {
-    // A variant with no change keeps the key of a run with no --set.
     return treeCacheFile('cast-matrix.ts', [
       `format ${CAST_FORMAT}`,
       JSON.stringify(sample),
@@ -957,14 +706,6 @@ function variantCache(sample: CastSample, changes: string): string | null {
   }
 }
 
-/**
- * Measures each pair of a run in its child process, or reads it from the cache, and gives the
- * JSON of the run with the cell of each pair.
- *
- * @param options The command line.
- * @param progress True to print a line at the end of each pair.
- * @returns The JSON of the run.
- */
 async function runMatrix(options: MatrixArgs, progress: boolean): Promise<MatrixJson> {
   const started = performance.now();
   const demos: Record<string, string> = {};
@@ -1019,16 +760,6 @@ async function runMatrix(options: MatrixArgs, progress: boolean): Promise<Matrix
   };
 }
 
-/**
- * Writes the table of a run of `--base`: one row for each pair of each variant, with the cell of
- * the commit, the cell of the working tree, and the change: `same`, the change of the verdict, or
- * `value` for a cell with the same verdict and another text.
- *
- * @param base The JSON of the run of the commit.
- * @param tree The JSON of the run of the working tree.
- * @param ref The commit, as the command line gives it.
- * @returns The lines.
- */
 export function compareLines(base: MatrixJson, tree: MatrixJson, ref: string): string[] {
   const named = tree.variants.length > 1;
   const rows = tree.pairs
@@ -1068,22 +799,11 @@ export function compareLines(base: MatrixJson, tree: MatrixJson, ref: string): s
   ];
 }
 
-/**
- * Reads the JSON text of a run.
- *
- * @param text The text.
- * @returns The JSON.
- */
 function readMatrix(text: string): MatrixJson {
   // SAFETY: the text comes from main() of this tool with --json, and probeFormat() checked it.
   return JSON.parse(text) as MatrixJson;
 }
 
-/**
- * Runs the tool.
- *
- * @returns The exit code.
- */
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   if (args[0] === '--pair') {

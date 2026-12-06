@@ -1,6 +1,3 @@
-/**
- * The command line of the role mode of the close views, with the lineup and the crop boxes.
- */
 import { resolve } from 'node:path';
 
 import { GALLERY_PROBES } from '@pawchestra/web/gallery/items.ts';
@@ -11,117 +8,68 @@ import { CLOSE_ROLES, ROLE_VIEWS, castRoleOf, headViews, roleOf } from './roles.
 import type { CloseMoment, CloseRole, CloseViewAngle, LineAim, RoleViews } from './roles.ts';
 import { aimOf, elevationOf, roleMoment, zoomOf } from './options.ts';
 
-/**
- * Gives the close view of the role of a command line: the view of {@link ROLE_VIEWS}, with the
- * species and the recast of a recast role.
- *
- * @param args The role and its recast.
- * @returns The view.
- */
 export function viewsOf(args: Pick<CloseViewsArgs, 'role' | 'recast'>): RoleViews {
   const own = ROLE_VIEWS[args.role];
   return args.recast ? { ...own, species: args.recast.species, recast: args.recast } : own;
 }
 
-/**
- * Gives the name of the role of a command line in the file names: the role, or the recast role.
- *
- * @param args The role and its recast.
- * @returns The name, such as `violinist@wolf`.
- */
 export function roleName(args: Pick<CloseViewsArgs, 'role' | 'recast'>): string {
   return args.recast ? `${args.role}@${args.recast.species}` : args.role;
 }
 
-/** The command line of the close views. */
 export interface CloseViewsArgs {
-  /** The role. */
   readonly role: CloseRole;
-  /** The recast of a recast role `<role>@<species>` ({@link castRoleOf}), or `null`. */
   readonly recast: Recast | null;
-  /** The output directory. */
   readonly out: string;
-  /** The URL of a running site of the working tree, or `null` for the built site. */
   readonly url: string | null;
-  /** The commit, the branch, or the tag to compare with the working tree, or `null`. */
   readonly base: string | null;
-  /** The zoom of the camera of `--zoom`, 1 or more, or `null` for the zoom of the role. */
+  /** The zoom of the camera of `--zoom`, 1 or more. */
   readonly zoom: number | null;
-  /**
-   * The angle of the camera above the floor of all views (`--elevation`), in degrees, or `null`
-   * for the elevation of each view of the role.
-   */
+  /** The angle of the camera above the floor of all views (`--elevation`), in degrees. */
   readonly elevation: number | null;
-  /**
-   * The point of `--aim` at which a line camera looks ({@link aimOf}), or `null` for the point of
-   * the role.
-   */
   readonly aim: LineAim | null;
-  /** The factor of the size of each cell (`--scale`): 1 gives {@link CELL}. */
+  /** `--scale`: 1 gives {@link CELL}. */
   readonly scale: number;
-  /**
-   * The cells of `--pairs`, as `<moment>-<view>`, whose base and tree pair the tool writes, or
-   * `null` for none ({@link pairCells}).
-   */
+  /** The cells of `--pairs`, as `<moment>-<view>` ({@link pairCells}). */
   readonly pairs: readonly string[] | null;
-  /** The box of `--crop` of each pair, or `null` for the whole cell ({@link cropOf}). */
   readonly crop: CropBox | null;
   /**
-   * The GLB file of `--glb`, as an absolute path: the species of the role takes the body
-   * that the export makes from the file (`tools/rig/src/glb-swap.ts`). `null` keeps the body of the tree.
+   * The GLB file of `--glb`, as an absolute path: the species of the role takes the body that the
+   * export makes from the file (`tools/rig/src/glb-swap.ts`).
    */
   readonly glb: string | null;
-  /** The hold changes of `--set` (`setHolds()` of `tools/rig/src/hold-sets.ts`), or `null` for none. */
   readonly holds: string | null;
-  /**
-   * The probes of `--probe` ({@link probesOf}), one grid each, or `null` for the grid with no
-   * probe.
-   */
   readonly probes: readonly GalleryProbe[] | null;
-  /** The target of `--target`: `head` for the face crops ({@link headViews}), or `null`. */
   readonly target: 'head' | null;
-  /** The views of `--views` ({@link viewList}), or `null` for the views of the role. */
   readonly views: readonly CloseViewAngle[] | null;
-  /** The names of the moments of `--moments`, or `null` for the moments of the role. */
   readonly moments: readonly string[] | null;
   /**
-   * The lineup of `--lineup` ({@link writeLineups}), or `null` for none: the rows of the commit, the
-   * working tree, and each role of `--with`, one image for each moment.
+   * The lineup of `--lineup` ({@link writeLineups}): the rows of the commit, the working tree, and
+   * each role of `--with`, one image for each moment.
    */
   readonly lineup: RoleLineup | null;
   /**
-   * The box of each cell of `--sheet` ({@link cropOf}), {@link WHOLE_CELL} with no `--box`, or
-   * `null` for no sheet. A sheet is one image for each view, with the commit of `--base` above
-   * the working tree at each moment ({@link writeSheets}).
+   * The box of each cell of `--sheet` ({@link cropOf}), {@link WHOLE_CELL} with no `--box`. A sheet
+   * is one image for each view, with the commit of `--base` above the working tree at each moment
+   * ({@link writeSheets}).
    */
   readonly sheet: CropBox | null;
 }
 
-/** The lineup of the close views of a role (`--lineup`). */
 export interface RoleLineup {
-  /** The other roles of `--with`, one row each, from the working tree. */
   readonly roles: readonly CloseRole[];
-  /** The factor of `--crop <n>`: 1 for the whole cells, or 2 or 3 for crops of the box at n times. */
   readonly crop: number;
-  /** The box of the crops of `--box`, as shares of the cell ({@link cropOf}). */
   readonly box: CropBox;
-  /**
-   * The path of one sheet of the crops of all moments, with no extension (the mode `audit`), or
-   * `null` for none. The sheet needs a crop factor above 1.
-   */
+  /** The sheet needs a crop factor above 1. */
   readonly sheet?: string | null;
 }
 
-/** The views of the lineup with no `--views`: the front, the back, and each side. */
 const LINEUP_VIEWS: readonly string[] = ['front', 'back', 'left', 'right'];
 
-/** The box of the crops of the lineup with no `--box`: the arms and the upper body at zoom 1.5. */
 const LINEUP_BOX: CropBox = { x: 0.1, y: 0.25, width: 0.8, height: 0.5 };
 
-/** The box of the whole cell: a cell of `--sheet` with no `--box`, or a pair with no `--crop`. */
 export const WHOLE_CELL: CropBox = { x: 0, y: 0, width: 1, height: 1 };
 
-/** The views that each role has by name in `--views`, with their turns of the camera. */
 const NAMED_VIEWS: readonly CloseViewAngle[] = [
   { name: 'front', azimuth: 0 },
   { name: 'back', azimuth: 180 },
@@ -129,15 +77,6 @@ const NAMED_VIEWS: readonly CloseViewAngle[] = [
   { name: 'right', azimuth: 90 },
 ];
 
-/**
- * Reads the views of `--views <view,...>`: a view of the role or of {@link NAMED_VIEWS} by its
- * name, or a turn of the camera in degrees, such as `35` or `-35`, which takes the name `az35`.
- *
- * @param role The views of the role.
- * @param value The text of the option.
- * @returns The views, in their order.
- * @throws Error for an unknown name or a view that comes two times.
- */
 function viewList(role: RoleViews, value: string): CloseViewAngle[] {
   const views = value.split(',').map((name): CloseViewAngle => {
     const own = [...role.views, ...NAMED_VIEWS].find((view) => view.name === name);
@@ -160,12 +99,6 @@ function viewList(role: RoleViews, value: string): CloseViewAngle[] {
   return views;
 }
 
-/**
- * Gives the moments of the lineup with no `--moments`: the first moment of the role and its rest.
- *
- * @param role The close view of the role.
- * @returns The names of the moments.
- */
 function lineupMoments(role: RoleViews): string[] {
   const [first] = role.moments;
   const rest = role.moments.find((moment) => moment.rest);
@@ -174,14 +107,6 @@ function lineupMoments(role: RoleViews): string[] {
   );
 }
 
-/**
- * Gives the moment of another role of the lineup for a moment of the role: the moment of the same
- * name, else the rest for a rest and the first moment for each other moment.
- *
- * @param role The other role.
- * @param moment The moment of the role.
- * @returns The moment of the other role.
- */
 export function partnerMoment(role: RoleViews, moment: CloseMoment): CloseMoment {
   const same = role.moments.find((own) => own.name === moment.name);
   const rest = role.moments.find((own) => own.rest);
@@ -193,14 +118,6 @@ export function partnerMoment(role: RoleViews, moment: CloseMoment): CloseMoment
   return found;
 }
 
-/**
- * Reads the probes of `--probe <probe,...>`, such as `colors,normals`: each a probe of the
- * gallery query `probe` (design 7.1), one time each.
- *
- * @param value The text of the option.
- * @returns The probes, in their order.
- * @throws Error that lists the probes, for an unknown probe or a probe that comes two times.
- */
 function probesOf(value: string): GalleryProbe[] {
   const probes = value
     .split(',')
@@ -213,29 +130,13 @@ function probesOf(value: string): GalleryProbe[] {
   return probes;
 }
 
-/**
- * A box of a cell, as shares of the width and the height of the cell, from its top left corner:
- * the same box at each `--scale`.
- */
 export interface CropBox {
-  /** The left side, from 0 to 1. */
   readonly x: number;
-  /** The top side, from 0 to 1. */
   readonly y: number;
-  /** The width, above 0. The box ends at 1 or before. */
   readonly width: number;
-  /** The height, above 0. The box ends at 1 or before. */
   readonly height: number;
 }
 
-/**
- * Reads the box of `--crop <x>,<y>,<w>,<h>`: shares of the cell from its top left corner, such as
- * `0.25,0.2,0.5,0.45`.
- *
- * @param value The text of the option.
- * @returns The box.
- * @throws Error if the text has not four numbers, or if the box is not inside the cell.
- */
 function cropOf(value: string): CropBox {
   const parts = value.split(',').map((part) => (part.trim() === '' ? Number.NaN : Number(part)));
   const [x = Number.NaN, y = Number.NaN, width = Number.NaN, height = Number.NaN] = parts;
@@ -256,15 +157,6 @@ function cropOf(value: string): CropBox {
   return { x, y, width, height };
 }
 
-/**
- * Chooses the cells of `--pairs` of a role: a name of a view (`front`) takes the cell of the view
- * at each moment, and a name `<moment>-<view>` takes one cell.
- *
- * @param role The views and the moments of the role.
- * @param names The names of `--pairs`.
- * @returns The cells, as `<moment>-<view>`, in the order of the grid.
- * @throws Error if a name names no view and no cell of the role.
- */
 function pairCells(role: RoleViews, names: readonly string[]): string[] {
   const cells = role.moments.flatMap((moment) =>
     role.views.map((view) => ({ cell: `${moment.name}-${view.name}`, view: view.name })),
@@ -282,16 +174,8 @@ function pairCells(role: RoleViews, names: readonly string[]): string[] {
     .map(({ cell }) => cell);
 }
 
-/** The largest factor of the cell size of `--scale`: the grid of a role stays below 16,384 px. */
 const MAX_SCALE = 3;
 
-/**
- * Reads the factor of the cell size of `--scale`.
- *
- * @param value The text of the option, or `null` with no option.
- * @returns The factor: 1 with no option.
- * @throws Error if the factor is not a number above 0 and at most {@link MAX_SCALE}.
- */
 function scaleOf(value: string | null): number {
   if (value === null) {
     return 1;
@@ -306,25 +190,16 @@ function scaleOf(value: string | null): number {
 }
 
 /**
- * Reads the command line of the close views: `<role> <dir> [--target head] [--views <view|deg,...>]
- * [--moments <moment,...>] [--zoom <n>] [--elevation <deg>] [--aim <x>,<z>,<height>] [--scale <n>]
- * [--probe <probe,...>] [--url <url>] [--glb <file>] [--set <changes>] [--lineup [--with
- * <role,...>] [--crop <n>] [--box <x>,<y>,<w>,<h>]] [--base <ref> [--pairs <view|cell,...> [--crop
- * <x>,<y>,<w>,<h>]] [--sheet [--box <x>,<y>,<w>,<h>]]]`. `--aim` points the camera at a part,
- * such as a wrist of the conductor ({@link aimOf}). With `--lineup`, the views are
- * {@link LINEUP_VIEWS} and the moments {@link lineupMoments} unless `--views` and `--moments`
- * give others. `--sheet` gives one sheet for each view ({@link writeSheets}), with the cells of
- * `--scale` cut to the box of `--box`. A moment `lift<n>` or `lower<n>` gives the share n / 100 of
- * that move ({@link roleMoment}), such as `lift30`.
+ * `--aim` points the camera at a part, such as a wrist of the conductor ({@link aimOf}). With
+ * `--lineup`, the views are {@link LINEUP_VIEWS} and the moments {@link lineupMoments} unless
+ * `--views` and `--moments` give others. `--sheet` gives one sheet for each view
+ * ({@link writeSheets}), with the cells of `--scale` cut to the box of `--box`. A moment `lift<n>`
+ * or `lower<n>` gives the share n / 100 of that move ({@link roleMoment}), such as `lift30`.
  *
- * @param args The arguments after the script.
- * @returns The command line, or `null` when it is not correct.
- * @throws Error if a target, a zoom, an elevation, a scale, a probe, a pair, a view, a moment, a
- *   role of `--with`, or a crop does not fit, if `--pairs` or `--sheet` comes with no `--base`,
- *   `--crop` with no `--pairs` or `--lineup`, `--with` or a factor of `--crop` with no
- *   `--lineup`, or `--box` with no `--lineup` or `--sheet`, if `--lineup` comes with `--probe`,
- *   `--target`, `--pairs`, or `--sheet`, if `--set` comes more than one time, or if `--glb` or
- *   `--set` comes with `--url`.
+ * @throws Error if `--pairs` or `--sheet` comes with no `--base`, `--crop` with no `--pairs` or
+ *   `--lineup`, `--with` or a factor of `--crop` with no `--lineup`, or `--box` with no `--lineup`
+ *   or `--sheet`, if `--lineup` comes with `--probe`, `--target`, `--pairs`, or `--sheet`, if
+ *   `--set` comes more than one time, or if `--glb` or `--set` comes with `--url`.
  */
 export function closeViewsArgs(args: readonly string[]): CloseViewsArgs | null {
   const cast = castRoleOf(args[0]);

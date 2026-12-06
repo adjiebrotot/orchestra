@@ -1,7 +1,3 @@
-/**
- * The modes of the close views: the union of the modes, the args of the modes `batch` and
- * `audit`, the parse of each mode, and the variant site of a batch.
- */
 import { join } from 'node:path';
 
 import { setHolds } from '../hold-sets.ts';
@@ -21,13 +17,10 @@ import { partsArgs } from './parts.ts';
 import type { PartsArgs } from './parts.ts';
 
 /**
- * Gives the variant of the recast roles `<role>@<species>` of a batch: the scale of the size rule
- * of each recast role (`recastChanges()` of `tools/rig/src/recast-scale.ts`), as the close view of one
- * recast role takes it ({@link siteVariant}). The parts of these roles render on a site of their
- * own, because a scale such as `fox-red.violinScale` also changes a player of the cast. The build
- * of `--base` keeps the scale of its commit, as for one recast role.
+ * The parts of these roles render on a site of their own, because a scale such as
+ * `fox-red.violinScale` also changes a player of the cast. The build of `--base` keeps the scale of
+ * its commit, as for one recast role.
  *
- * @param parts The parts of the batch.
  * @returns The variant, or `null` when no recast role of the batch has a scaled instrument.
  */
 export async function batchVariant(parts: readonly SingleMode[]): Promise<SiteVariant | null> {
@@ -47,75 +40,44 @@ export async function batchVariant(parts: readonly SingleMode[]): Promise<SiteVa
   return { body: null, holds: [holds], entry: GALLERY_ENTRY };
 }
 
-/**
- * The command line of one mode of the tool that renders images: a role, a lineup, a view, play
- * frames, or the body parts of roles.
- */
 export type SingleMode =
   | {
-      /** The close view of a role. */
       readonly kind: 'role';
-      /** The command line of the role. */
       readonly args: CloseViewsArgs;
     }
   | {
-      /** A lineup of species. */
       readonly kind: 'lineup';
-      /** The command line of the lineup. */
       readonly args: LineupArgs;
     }
   | {
-      /** Species alone on their supports, at named views. */
       readonly kind: 'species';
-      /** The command line of the mode. */
       readonly args: SpeciesArgs;
     }
   | {
-      /** Play frames of a demo at named cameras. */
       readonly kind: 'play';
-      /** The command line of the mode. */
       readonly args: PlayArgs;
     }
   | {
-      /** Close-ups of the body parts of roles. */
       readonly kind: 'parts';
-      /** The command line of the mode. */
       readonly args: PartsArgs;
     };
 
-/** The command line of the mode `batch`: single modes that share one build of each tree. */
 interface BatchArgs {
-  /** The single modes, in their order, each with its own folder under the output directory. */
   readonly parts: readonly SingleMode[];
-  /** The output directory. */
   readonly out: string;
-  /** The URL of a running site of the working tree, or `null` for the built site. */
   readonly url: string | null;
-  /** The commit, the branch, or the tag to compare with the working tree, or `null`. */
   readonly base: string | null;
 }
 
-/** The command line of the tool: one single mode, or a batch of single modes. */
 export type CloseMode =
   | SingleMode
   | {
-      /** Single modes that share one build of each tree. */
       readonly kind: 'batch';
-      /** The command line of the batch. */
       readonly args: BatchArgs;
     };
 
-/** The moments of the species of a batch with no `--moments`: the playing pose and the rest pose. */
 const DEFAULT_BATCH_MOMENTS: readonly string[] = ['play', 'rest'];
 
-/**
- * Reads the command line of one part of a batch with the reader of its single mode.
- *
- * @param args The command line of the single mode, such as `species cat dir/species-play`.
- * @returns The single mode.
- * @throws Error that lists the correct names, from the reader of the mode, and an error when no
- *   single mode matches.
- */
 function partMode(args: readonly string[]): SingleMode {
   const mode = closeModeArgs(args);
   if (!mode || mode.kind === 'batch') {
@@ -140,12 +102,6 @@ function partMode(args: readonly string[]): SingleMode {
  * - `--camera`: the mode `play` at each camera, with `--demo` and `--time`, into `play/`.
  *
  * `--url` and `--base` go to each part.
- *
- * @param args The arguments after the script.
- * @returns The command line, or `null` when the first argument is not `batch`.
- * @throws Error that lists the correct names, for an unknown species, view, moment, role, demo,
- *   or camera, and an error for a wrong option, a name or a zoom that comes two times, an option
- *   with no part, a batch with no part, or a missing word.
  */
 function batchArgs(args: readonly string[]): BatchArgs | null {
   if (args[0] !== 'batch') {
@@ -244,19 +200,12 @@ function batchArgs(args: readonly string[]): BatchArgs | null {
   return { parts, out, url, base };
 }
 
-/** The views of the mode `audit`: the back and 30° to each side of it first, then the four sides. */
 const AUDIT_VIEWS: readonly string[] = ['back', '150', '-150', 'front', 'left', 'right'];
 
-/**
- * The camera heights of the mode `audit`, in degrees above the floor: a dent at the root of the
- * arm shows best from above.
- */
 const AUDIT_ELEVATIONS: readonly number[] = [20, 40];
 
-/** The box of the crops of the mode `audit`: the arms, the shoulders, and the upper trunk. */
 const AUDIT_BOX = '0.05,0.2,0.9,0.55';
 
-/** The crop factor of the mode `audit`. */
 const AUDIT_CROP = 2;
 
 /**
@@ -267,11 +216,6 @@ const AUDIT_CROP = 2;
  * of `--base` above the working tree. Each role and height writes its cells into
  * `<dir>/<role>/e<height>/` and one sheet of all its moments as `<dir>/<role>-e<height>.png`.
  * Both trees build one time for all roles.
- *
- * @param args The arguments after the script.
- * @returns The batch, or `null` when the first argument is not `audit`.
- * @throws Error that lists the roles, for an unknown role, and an error for a wrong option or a
- *   missing word.
  */
 function auditArgs(args: readonly string[]): BatchArgs | null {
   if (args[0] !== 'audit') {
@@ -325,14 +269,6 @@ function auditArgs(args: readonly string[]): BatchArgs | null {
   return { parts, out, url, base };
 }
 
-/**
- * Reads the command line of one mode of the tool, or of a batch of modes.
- *
- * @param args The arguments after the script, with no {@link CHECK_FLAG}.
- * @returns The mode, or `null` when no mode matches.
- * @throws Error that lists the correct names, for a wrong value of the mode `species`, `play`,
- *   `batch`, `audit`, or `parts`.
- */
 export function closeModeArgs(args: readonly string[]): CloseMode | null {
   const batch = batchArgs(args) ?? auditArgs(args);
   if (batch) {

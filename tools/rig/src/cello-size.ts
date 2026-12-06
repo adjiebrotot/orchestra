@@ -56,14 +56,10 @@ const CELLO_ELBOW = 65 * MathUtils.DEG2RAD;
 const FIRST_POSITION =
   (1 - 2 ** (-2 / 12)) / ((VIOLIN.nut - VIOLIN.fingerboardEnd) / (VIOLIN.nut - VIOLIN.bridge));
 
-/** The source of the size of the rule: the limit that sets it, or the clamp. */
 type CelloSizeSource = 'reach' | 'chest' | 'knees' | 'smallest' | 'largest';
 
-/** The size of a cello for a body. */
 interface CelloRule {
-  /** The scale, as a factor of the cello of the app, clamped to {@link REAL_CELLOS}. */
   readonly scale: number;
-  /** The limit or the clamp that sets the scale. */
   readonly source: CelloSizeSource;
   /** The largest scale of each limit, before the clamp. */
   readonly limits: Readonly<Record<'reach' | 'chest' | 'knees', number>>;
@@ -71,17 +67,8 @@ interface CelloRule {
   readonly elbow: number;
 }
 
-/** The scales of the search, from the smallest real cello to above the largest. */
 const SEARCH = { low: 0.4, high: 1.3, steps: 18 } as const;
 
-/**
- * Builds a cellist of a species with a cello of a scale, in memory. The source files do not
- * change.
- *
- * @param species The species.
- * @param scale The scale of the cello.
- * @returns The player.
- */
 function cellistAt(species: SpeciesId, scale: number): PlayerModel {
   const params: SpeciesParams = SPECIES[species];
   const had = Object.hasOwn(params, 'celloScale');
@@ -98,14 +85,7 @@ function cellistAt(species: SpeciesId, scale: number): PlayerModel {
   }
 }
 
-/**
- * Gives the bend of the left elbow when the left paw stops the first position, in the playing pose
- * of the shared hold: the angle between the upper arm and the forearm, π for a straight arm. A
- * place out of reach gives π.
- *
- * @param model The cellist.
- * @returns The angle, in radians.
- */
+/** A place out of reach gives π. */
 function firstPositionElbow(model: PlayerModel): number {
   const rig = bowedRig(model, 'cello', BOWED_HOLDS.cello);
   const frames = playingFrames(rig);
@@ -129,14 +109,6 @@ function firstPositionElbow(model: PlayerModel): number {
   return Math.acos(MathUtils.clamp(cos, -1, 1));
 }
 
-/**
- * Gives the height of the middle of the lower bout above the knees, in the place of the shared
- * hold: a quarter of the body from the tail end.
- *
- * @param model The cellist.
- * @param scale The scale of its cello.
- * @returns The height over the higher knee, in meters. Below 0, the lower bout is below the knees.
- */
 function lowerBoutOverKnees(model: PlayerModel, scale: number): number {
   const size = STRING_SCALES.cello * scale;
   const pin = celloPinOf(model.body, scale);
@@ -147,13 +119,6 @@ function lowerBoutOverKnees(model: PlayerModel, scale: number): number {
   return bout - Math.max(knee('L'), knee('R'));
 }
 
-/**
- * Finds the largest scale of the search at which a test passes, with a bisection after the first
- * step that fails. The test passes at small scales and fails at large ones.
- *
- * @param pass The test.
- * @returns The largest passing scale, `SEARCH.low` if none passes, or `SEARCH.high` if all pass.
- */
 function largestPassing(pass: (scale: number) => boolean): number {
   const { low, high, steps } = SEARCH;
   let good: number = low;
@@ -176,12 +141,6 @@ function largestPassing(pass: (scale: number) => boolean): number {
   return high;
 }
 
-/**
- * Gives the cello size of the rule for a species (design 4.6).
- *
- * @param species The species.
- * @returns The size.
- */
 export function celloRule(species: SpeciesId): CelloRule {
   const models = new Map<number, PlayerModel>();
   const at = (scale: number): PlayerModel => {
@@ -207,9 +166,6 @@ export function celloRule(species: SpeciesId): CelloRule {
   return { scale, source, limits, elbow: firstPositionElbow(cellistAt(species, scale)) };
 }
 
-/**
- * Prints the rule for each species of the command line, or for each species.
- */
 async function main(): Promise<void> {
   const asked = (process.argv[2] ?? '').split(',').filter((id) => id !== '');
   const species = asked.length > 0 ? asked.filter(isSpeciesId) : [...SPECIES_IDS];

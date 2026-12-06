@@ -1,8 +1,7 @@
 /**
  * The warning of the probe tools about a bowed player whose bow arm reaches no part of the bow
- * hair, or only a short part (`bowRangeOf()` of `packages/core/src/pose/bowed-rig.ts`, design 5.3). Such a
- * player shows nearly no bow stroke. `pnpm pose-depth`, `pnpm hold-fit`, `pnpm hold-scan`, and
- * `pnpm pair-scan` print it.
+ * hair, or only a short part (`bowRangeOf()` of `packages/core/src/pose/bowed-rig.ts`, design
+ * 5.3). Such a player shows nearly no bow stroke.
  */
 import type { BowedRig } from '@pawchestra/core/pose/bowed-rig.ts';
 import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
@@ -15,16 +14,8 @@ import type { RoleSweep } from '@pawchestra/core/pose/test-sweep.ts';
  */
 const SHORT_BOW = 0.1;
 
-/** The values of a rig that the warning reads. */
 type BowReach = Pick<BowedRig, 'bowRange' | 'bowReached' | 'hairLength'>;
 
-/**
- * Gives the mark of the reached part of the bow hair of a rig.
- *
- * @param rig The rig.
- * @returns `no reach` when the bow arm reaches no place of the hair, `short` for a part below
- *   {@link SHORT_BOW}, else `null`.
- */
 export function bowMark(rig: BowReach): 'no reach' | 'short' | null {
   if (!rig.bowReached) {
     return 'no reach';
@@ -32,13 +23,6 @@ export function bowMark(rig: BowReach): 'no reach' | 'short' | null {
   return rig.bowRange[1] - rig.bowRange[0] < SHORT_BOW ? 'short' : null;
 }
 
-/**
- * Writes the warning of a rig with a mark ({@link bowMark}).
- *
- * @param rig The rig.
- * @param name The name of the player.
- * @returns The warning, or `null` for a rig with no mark.
- */
 export function bowWarning(rig: BowReach, name: string): string | null {
   const mark = bowMark(rig);
   if (mark === null) {
@@ -51,13 +35,7 @@ export function bowWarning(rig: BowReach, name: string): string | null {
     : `WARNING: the bow arm of the ${name} reaches only ${(high - low).toFixed(3)} m of the bow hair (${part}, less than ${SHORT_BOW} m), and the player shows nearly no bow stroke.`;
 }
 
-/**
- * Gives the warnings of the bowed players of a role in a scene, one for each different rig.
- *
- * @param scene The scene.
- * @param role The role.
- * @returns The warnings: none for a role with no bowed player and for rigs with no mark.
- */
+/** One for each different rig. */
 export function bowWarnings(scene: TestScene, role: RoleSweep): string[] {
   const seen = new Set<BowedRig>();
   const lines: string[] = [];

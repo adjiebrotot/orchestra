@@ -1,6 +1,3 @@
-/**
- * The mode `parts` of the close views: the posed mesh of each body part of a role.
- */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -15,53 +12,29 @@ import type { CellSize } from './images.ts';
 import { modeLine, namedItem, onceEach, roleMoment } from './options.ts';
 import type { CommitRender, TreeSite } from './site.ts';
 
-/** A body part of the mode `parts`. */
 type BodyPartName = 'arm-L' | 'arm-R' | 'paw-L' | 'paw-R' | 'seat' | 'ankle-L' | 'ankle-R';
 
-/** One view of a body part: the turn and the height of the camera around the part. */
 interface PartViewAngle extends CloseViewAngle {
-  /** The angle of the camera above the part, in degrees. A negative angle looks from below. */
   readonly elevation: number;
-  /**
-   * True to cut away all that is nearer to the camera than the part (the gallery query `cut`),
-   * such as the trunk between the camera and a paw in front of the chest.
-   */
   readonly cut?: true;
 }
 
-/**
- * A body part of the mode `parts`: the camera of each view looks at the middle of the part in its
- * pose, and the frame holds the mesh on its bones (the gallery query `part`, design 7.1). Thus a
- * part needs no point for a role or a moment, and it fills its cell on each species.
- */
 interface BodyPart {
-  /** The name of the part in the file names and the labels. */
   readonly name: BodyPartName;
-  /** The bones of the player whose mesh the frame must hold, such as the hand and the fingers. */
   readonly bones: readonly BoneName[];
-  /** The margin around the mesh on the bones, as a share of the radius of the part. */
   readonly margin: number;
-  /** The views around the part. */
   readonly views: readonly PartViewAngle[];
 }
 
 /**
- * Gives the parts of one side of the body:
- *
- * - The arm: the arm root, the armpit, the upper arm, the elbow, the forearm, and the wrist, from
- *   the front, the outer side, the back, and 30° to the outer side of the back, each at the
- *   elevations 20° and 40°. A dent of an arm root shows from behind and above.
- * - The paw: the wrist, the palm, the digits, and the thing that the paw holds, from the front, the
- *   outer side, the back, and above at 60°. Two more views look from the sides that the body, the
- *   seat, or the instrument hides: below at 45°, which shows a palm that faces down, and the inner
- *   side. These two views cut away all that is nearer to the camera than the paw (`-cut`), so a
- *   cut body or prop in them is no fault of the mesh. The back has no cut, because a cut removes
- *   the forearm of an arm that points forward, and the open wrist then hides the paw.
- * - The ankle: the shin end, the ankle, and the foot on the floor, from the front, the outer side,
- *   and the back, at the elevation 10°.
- *
- * @param side The side.
- * @returns The arm, the paw, and the ankle of the side.
+ * The parts of one side of the body: the arm (from the front, the outer side, the back, and 30° to
+ * the outer side of the back, each at the elevations 20° and 40°), the paw (from the front, the
+ * outer side, the back, and above at 60°), and the ankle (from the front, the outer side, and the
+ * back, at the elevation 10°). Two more views of the paw look from the sides that the body, the
+ * seat, or the instrument hides: below at 45°, which shows a palm that faces down, and the inner
+ * side. These two views cut away all that is nearer to the camera than the paw (`-cut`), so a cut
+ * body or prop in them is no fault of the mesh. The back has no cut, because a cut removes the
+ * forearm of an arm that points forward, and the open wrist then hides the paw.
  */
 function sideParts(side: 'L' | 'R'): [arm: BodyPart, paw: BodyPart, ankle: BodyPart] {
   const outer = side === 'R' ? 90 : -90;
@@ -101,12 +74,6 @@ function sideParts(side: 'L' | 'R'): [arm: BodyPart, paw: BodyPart, ankle: BodyP
   ];
 }
 
-/**
- * The body parts of the mode `parts`, in the order of the usage text: each arm, each paw, the seat,
- * and each ankle ({@link sideParts}). The seat is the haunch, the tail root, and the thighs on the
- * seat prop, or of a player who stands, from the back and both sides, and low from 30° to each
- * side of the back.
- */
 export const BODY_PARTS: readonly BodyPart[] = ((): BodyPart[] => {
   const [armL, pawL, ankleL] = sideParts('L');
   const [armR, pawR, ankleR] = sideParts('R');
@@ -125,62 +92,25 @@ export const BODY_PARTS: readonly BodyPart[] = ((): BodyPart[] => {
   return [armL, armR, pawL, pawR, seat, ankleL, ankleR];
 })();
 
-/** The size of one cell of the mode `parts`, in CSS pixels: the page renders each cell at it. */
 const PART_CELL: CellSize = { width: 720, height: 720 };
 
-/**
- * The size of a cell in a sheet of the mode `parts`, in CSS pixels: half of {@link PART_CELL}, so
- * that a sheet of eight views stays a small file. The cell files keep the full size.
- */
 const PART_SHEET_CELL: CellSize = { width: 360, height: 360 };
 
-/**
- * The fixed wall clock time of the poses of the mode `parts` (the gallery query `wall`), in
- * seconds: the idle motion stops, so the cells of the commit and of the working tree show the
- * same instant, and a second run gives the same cells.
- */
 const PART_WALL_SEC = 10;
 
-/** The number of gallery pages that the mode `parts` renders at the same time, one role each. */
 const PART_PAGES = 6;
 
-/**
- * The bones whose posed heads choose the second play moment of a role ({@link farPlayMoment}):
- * each elbow and each wrist.
- */
 const ARM_BONES: readonly BoneName[] = ['forearmL', 'handL', 'forearmR', 'handR'];
 
-/** The command line of the mode `parts`. */
 export interface PartsArgs {
-  /** The roles, in their order. */
   readonly roles: readonly CloseRole[];
-  /** The body parts, in their order. */
   readonly parts: readonly BodyPart[];
-  /**
-   * The names of the moments of `--moments`, or `null` for the moments of
-   * {@link defaultPartMoments}. A role renders each moment of the list that it has.
-   */
   readonly moments: readonly string[] | null;
-  /** The output directory. */
   readonly out: string;
-  /** The URL of a running site of the working tree, or `null` for the built site. */
   readonly url: string | null;
-  /** The commit, the branch, or the tag to compare with the working tree, or `null`. */
   readonly base: string | null;
 }
 
-/**
- * Reads the command line of the mode `parts`: `parts <dir> [--roles <role,...>] [--parts
- * <part,...>] [--moments <moment,...>] [--url <url>] [--base <ref>]`. With no `--roles`, it takes
- * each role, and with no `--parts`, each part of {@link BODY_PARTS}. A name of `--moments` is a
- * moment of a role, or a share of a move such as `lift30` ({@link roleMoment}).
- *
- * @param args The arguments after the script.
- * @returns The command line, or `null` when the first argument is not `parts`.
- * @throws Error that lists the correct names, for an unknown role or part, and an error for a
- *   moment that no role of the command line has, a wrong option, a name that comes two times, or
- *   a missing word.
- */
 export function partsArgs(args: readonly string[]): PartsArgs | null {
   if (args[0] !== 'parts') {
     return null;
@@ -215,13 +145,6 @@ export function partsArgs(args: readonly string[]): PartsArgs | null {
   return { roles, parts, moments, out, url: one('--url'), base: one('--base') };
 }
 
-/**
- * Finds a moment of a role by its name, as {@link roleMoment} does.
- *
- * @param role The close view of the role.
- * @param name The name of the moment.
- * @returns The moment, or `null` when the role does not have it.
- */
 function momentOf(role: RoleViews, name: string): CloseMoment | null {
   try {
     return roleMoment(role, name);
@@ -230,27 +153,10 @@ function momentOf(role: RoleViews, name: string): CloseMoment | null {
   }
 }
 
-/**
- * Tells if a moment is a play moment: the player plays a note or waits between two notes on its
- * seat, with no rest, no move of the instrument, and no stand.
- *
- * @param moment The moment.
- * @returns True for a play moment.
- */
 function isPlayMoment(moment: CloseMoment): boolean {
   return !moment.rest && !moment.move && !moment.stand;
 }
 
-/**
- * Gives the moments of a role in the mode `parts` with no `--moments`: the first play moment, the
- * play moment whose arms differ most from it ({@link farPlayMoment}), the rest pose, and, where
- * the role has them, the middle of the lift and the standing soloist.
- *
- * @param role The close view of the role.
- * @param far The play moment whose arms differ most from the first, or `null` for a role with one
- *   play moment.
- * @returns The moments, in their order.
- */
 function defaultPartMoments(role: RoleViews, far: CloseMoment | null): CloseMoment[] {
   const first = role.moments.find(isPlayMoment);
   const rest = role.moments.find((moment) => moment.rest);
@@ -259,16 +165,6 @@ function defaultPartMoments(role: RoleViews, far: CloseMoment | null): CloseMome
   return [first, far, rest, lift, stand].flatMap((moment) => moment ?? []);
 }
 
-/**
- * Gives the query of the gallery page of one cell of the mode `parts`: the animal of the role
- * alone, at the transport of the moment, with the camera of the view on the bones of the part.
- *
- * @param role The close view of the role.
- * @param moment The moment.
- * @param part The body part.
- * @param view The view.
- * @returns The query, with no `?`.
- */
 function partQuery(
   role: RoleViews,
   moment: CloseMoment,
@@ -300,37 +196,18 @@ function partQuery(
   return query.toString();
 }
 
-/** The id of the hidden image of the page background on a page of the mode `parts`. */
 const PART_BACKDROP_ID = 'part-backdrop';
 
-/** One cell of the mode `parts`, as the gallery page shows it. */
 interface ShownPart {
-  /**
-   * The numbers of the attribute `data-part` of the canvas: the middle and the radius of the ball
-   * of the part, then the posed head of each bone of the part, in meters.
-   */
   readonly numbers: readonly number[];
-  /** The PNG image of the cell, or `null` when the caller takes no image. */
   readonly image: Buffer | null;
 }
 
 /**
- * Shows one cell of the mode `parts` on an open gallery page, with no load: the page takes the
- * query of the cell and reads it again (the event `popstate`, design 7.1), the slider goes to the
- * time of the moment, and two frames pass, so that the canvas shows the pose and the camera of the
- * cell. The image is the canvas of the second frame over the page background
- * ({@link PART_BACKDROP_ID}), read in the page in the frame callback after the render of the
- * gallery, while the canvas still holds the frame. A screenshot of the page gives the same
- * pixels, but it took about 105 ms for each cell, and the pages of one browser took their
- * screenshots in turn.
- *
- * @param page The gallery page of the role ({@link openPartPage}).
- * @param query The query of the cell ({@link partQuery}).
- * @param time The time of the slider, in seconds.
- * @param shot True to take the image of the cell.
- * @returns The numbers of the part, and the image.
- * @throws Error if the page shows no part, as a gallery with no query `part` does, or if it
- *   gives no image.
+ * A screenshot of the page gives the same pixels, but it took about 105 ms for each cell, and the
+ * pages of one browser took their screenshots in turn. So the image is the canvas of the second
+ * frame over the page background ({@link PART_BACKDROP_ID}), read in the page in the frame callback
+ * after the render of the gallery, while the canvas still holds the frame.
  */
 async function showPart(
   page: Page,
@@ -388,18 +265,6 @@ async function showPart(
   };
 }
 
-/**
- * Opens the gallery page of a role for the cells of the mode `parts`, with the test notes of the
- * role and with no panel and no labels. One screenshot with no canvas gives the page background,
- * which the page keeps as a hidden image for the image of each cell ({@link showPart}).
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @param role The close view of the role.
- * @param query The query of the first cell of the page ({@link partQuery}). The query `stand` of
- *   the page holds for each later cell, because the page builds its models one time.
- * @returns The page.
- */
 async function openPartPage(
   browser: Browser,
   base: string,
@@ -445,16 +310,6 @@ async function openPartPage(
   return page;
 }
 
-/**
- * Finds the play moment of a role whose arms differ most from the first play moment: the largest
- * sum of the distances of the posed heads of {@link ARM_BONES} between the two moments. Thus the
- * second play moment of {@link defaultPartMoments} is the tip of a bow, the far end of a keyboard,
- * or the far reach of a slide, with no list of names.
- *
- * @param page The gallery page of the role on its seat.
- * @param role The close view of the role.
- * @returns The moment, or `null` for a role with one play moment.
- */
 async function farPlayMoment(page: Page, role: RoleViews): Promise<CloseMoment | null> {
   const part = { bones: ARM_BONES, margin: 0 };
   const view: PartViewAngle = { name: 'front', azimuth: 0, elevation: 20 };
@@ -463,7 +318,6 @@ async function farPlayMoment(page: Page, role: RoleViews): Promise<CloseMoment |
   for (const moment of plays) {
     const query = partQuery(role, moment, part, view);
     const { numbers } = await showPart(page, query, moment.time, false);
-    // The heads come after the middle and the radius of the ball.
     heads.push(numbers.slice(4));
   }
 
@@ -488,19 +342,6 @@ async function farPlayMoment(page: Page, role: RoleViews): Promise<CloseMoment |
   return far;
 }
 
-/**
- * Gives the path of one cell of the mode `parts`:
- * `<dir>/<role>/<part>/<role>-<moment>-<part>-<view>.png`, with `base-` before the moment for a
- * cell of the commit of `--base`.
- *
- * @param out The output directory.
- * @param role The role.
- * @param tree `base-` for the commit, or an empty text for the working tree.
- * @param moment The name of the moment.
- * @param part The name of the part.
- * @param view The name of the view.
- * @returns The path.
- */
 function partCellPath(
   out: string,
   role: CloseRole,
@@ -513,19 +354,8 @@ function partCellPath(
 }
 
 /**
- * Renders the cells of one role of the mode `parts`, and writes each cell as a PNG file
- * ({@link partCellPath}). One page shows each moment on the seat, and a second page each moment
- * of the standing soloist, because the gallery builds a standing body at its load. The parts and
- * the views of a page change with no load ({@link showPart}).
- *
- * @param browser The browser.
- * @param base The URL of the site.
- * @param args The command line.
- * @param name The role.
- * @param tree `base-` for the commit, or an empty text for the working tree.
- * @param chosen The moments that the working tree chose, for the commit, or `null` to choose
- *   them: the moments of `--moments` that the role has, or {@link defaultPartMoments}.
- * @returns The moments, in their order.
+ * One page shows each moment on the seat, and a second page each moment of the standing soloist,
+ * because the gallery builds a standing body at its load.
  */
 async function rolePartCells(
   browser: Browser,
@@ -582,19 +412,6 @@ async function rolePartCells(
   return moments ?? [];
 }
 
-/**
- * Writes the sheets of one role of the mode `parts` from its cell files: one sheet for each part,
- * as `<dir>/<role>-<part>.png`, with a row for each moment and a column for each view, at the
- * cell size {@link PART_SHEET_CELL}. Each label gives the role, the moment, the part, and the
- * view. With a commit, the row of the commit (`base`) comes above the row of the working tree
- * (`round`) at each moment.
- *
- * @param browser The browser.
- * @param args The command line.
- * @param role The role.
- * @param moments The moments of the role.
- * @param withBase True when the commit of `--base` has its cells.
- */
 async function writePartSheets(
   browser: Browser,
   args: PartsArgs,
@@ -627,14 +444,6 @@ async function writePartSheets(
   }
 }
 
-/**
- * Runs a task for each item of a list, with at most a number of tasks at the same time.
- *
- * @param items The items.
- * @param size The largest number of tasks at the same time.
- * @param run The task of an item.
- * @returns The result of each item, in the order of the items.
- */
 async function inPool<T, R>(
   items: readonly T[],
   size: number,
@@ -657,17 +466,8 @@ async function inPool<T, R>(
 }
 
 /**
- * Renders the mode `parts`: the close-ups of the body parts of each role, so that an audit or a
- * fix round can check each arm, each paw with its palm, the haunch on the seat, and each ankle.
- * Each cell is a file ({@link partCellPath}), and each role and part gets one sheet
- * ({@link writePartSheets}). {@link PART_PAGES} roles render at the same time. With `--base`, the
- * renders of the commit take the moments of the working tree, and each sheet shows the commit
- * above the working tree. The build of the commit takes the gallery of the working tree when the
- * two galleries differ, so that an older commit gets the query `part` ({@link modeRender}).
- *
- * @param args The command line.
- * @param site The site of the working tree.
- * @returns The renders of the commit.
+ * The build of the commit takes the gallery of the working tree when the two galleries differ, so
+ * that an older commit gets the query `part` ({@link modeRender}).
  */
 export async function partsViews(args: PartsArgs, site: TreeSite): Promise<CommitRender> {
   const { browser } = site;

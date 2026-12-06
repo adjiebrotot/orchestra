@@ -1,6 +1,3 @@
-/**
- * The renders of the role mode of the close views: the cells, the lineups, and the sheets.
- */
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -17,16 +14,6 @@ import { WHOLE_CELL, partnerMoment, roleName, viewsOf } from './role-args.ts';
 import type { CloseViewsArgs, CropBox, RoleLineup } from './role-args.ts';
 import type { CommitRender, TreeSite } from './site.ts';
 
-/**
- * Puts the crop of a cell of the base beside the same crop of the cell of the working tree, with
- * the name of each tree in white on a dark box above its crop.
- *
- * @param browser The browser.
- * @param cells The PNG image of the cell of the base and of the working tree.
- * @param labels The label of each crop.
- * @param crop The box of the crop, or `null` for the whole cell.
- * @returns The PNG image.
- */
 async function pairImage(
   browser: Browser,
   cells: readonly [Buffer, Buffer],
@@ -85,17 +72,6 @@ async function pairImage(
   }
 }
 
-/**
- * Gives the close view of a role with the camera of the command line: the face crops of
- * `--target head` ({@link headViews}), the views of `--views` and the moments of `--moments`,
- * then the zoom of `--zoom` and the elevation of `--elevation` for each view, in place of the
- * values of the role. The camera then looks at the point of `--aim`.
- *
- * @param role The close view of the role.
- * @param args The zoom, the elevation, the target, the views, the moments, and the point of the
- *   command line.
- * @returns The close view.
- */
 function roleCamera(
   role: RoleViews,
   args: Pick<CloseViewsArgs, 'zoom' | 'elevation' | 'target'> &
@@ -122,13 +98,8 @@ function roleCamera(
 }
 
 /**
- * Gives a camera that looks at the point of `--aim`. A body camera becomes a line camera with its
- * zoom and its elevation, so that a close view can look at a part of a small body, such as the
- * paws of the mouse.
- *
- * @param camera The camera of the role.
- * @param aim The point, or `null` to keep the camera.
- * @returns The camera.
+ * A body camera becomes a line camera with its zoom and its elevation, so that a close view can
+ * look at a part of a small body, such as the paws of the mouse.
  */
 function aimCamera(camera: BodyCamera | LineCamera, aim: LineAim | null): BodyCamera | LineCamera {
   if (aim === null) {
@@ -137,24 +108,10 @@ function aimCamera(camera: BodyCamera | LineCamera, aim: LineAim | null): BodyCa
   return { kind: 'line', zoom: camera.zoom, elevation: camera.elevation, ...aim };
 }
 
-/**
- * Gives the size of one cell of the close view of a role.
- *
- * @param scale The factor of `--scale`.
- * @returns The size, in CSS pixels: {@link CELL} at the factor 1.
- */
 function roleCell(scale: number): CellSize {
   return { width: Math.round(CELL.width * scale), height: Math.round(CELL.height * scale) };
 }
 
-/**
- * Renders the close view of a role into `<dir>` ({@link probeViews}): one time with no `--probe`,
- * or one time for each probe of `--probe`, all on one site.
- *
- * @param args The command line.
- * @param site The site of the working tree.
- * @returns The renders of the commit.
- */
 export async function roleViews(args: CloseViewsArgs, site: TreeSite): Promise<CommitRender> {
   const renders: CommitRender[] = [];
   for (const probe of args.probes ?? [null]) {
@@ -167,22 +124,11 @@ export async function roleViews(args: CloseViewsArgs, site: TreeSite): Promise<C
   };
 }
 
-/** One row of a lineup: the name of its tree or role, and its cells, moment by moment. */
 interface LineupRow {
-  /** The name of the row, such as `working tree`. */
   readonly label: string;
-  /** The cells, row by row of the role: the views of each moment. */
   readonly cells: readonly Buffer[];
 }
 
-/**
- * Cuts a box out of each cell, at the pixels of the cell.
- *
- * @param browser The browser.
- * @param cells The PNG image of each cell.
- * @param box The box, as shares of the cell.
- * @returns The PNG image of each crop.
- */
 async function cropCells(
   browser: Browser,
   cells: readonly Buffer[],
@@ -219,20 +165,6 @@ async function cropCells(
   }
 }
 
-/**
- * Writes the lineup of a role (`--lineup`): for each moment, one image with a row for each tree
- * or role and a column for each view, as `<prefix>-<moment>.png` and `.webp` with the cells of
- * {@link CELL}. With `--crop <n>` above 1, the cells of the factor n also give
- * `<prefix>-<moment>-crop<n>.png` and `.webp`: the box of `--box` of each cell at its pixels,
- * which is n times the box at the factor 1.
- *
- * @param browser The browser.
- * @param role The views and the moments of the role.
- * @param rows The rows, each with the cells of all moments of the role.
- * @param lineup The lineup of the command line.
- * @param size The size of the cells of the rows, in CSS pixels.
- * @param prefix The start of the file paths, such as `out/violinist-lineup`.
- */
 async function writeLineups(
   browser: Browser,
   role: RoleViews,
@@ -279,21 +211,6 @@ async function writeLineups(
   }
 }
 
-/**
- * Writes the contact sheets of `--sheet`: one image for each view, as `<prefix>-<view>.png` and
- * `.webp`. The columns are the moments in their order. The top row is the commit of `--base`, and
- * the bottom row is the working tree. Each cell shows the box of `--sheet` at the pixels of the
- * cell, with a label of its row (`base` or `round`), its moment, and its view.
- *
- * @param browser The browser.
- * @param role The views and the moments of the role.
- * @param rows The cells of the commit and of the working tree, each in the order of the grid: the
- *   views of each moment.
- * @param box The box of each cell, as shares of the cell.
- * @param size The size of the cells, in CSS pixels.
- * @param prefix The start of the file paths, such as `out/violist-sheet`.
- * @throws Error if a row has fewer cells than the grid.
- */
 async function writeSheets(
   browser: Browser,
   role: RoleViews,
@@ -331,24 +248,10 @@ async function writeSheets(
 }
 
 /**
- * Renders the close view of a role into `<dir>`: each cell as `<role>-<moment>-<view>.png`, and
- * the grid of all cells as `<role>-views.png` and `.webp`. The renders of the commit write each
- * cell of the commit as `<role>-base-<moment>-<view>.png`, and the grid of the commit above the
- * grid of the working tree as `<role>-base-views.png` and `.webp`. Both trees take the camera of
- * `--zoom` and `--elevation` ({@link roleCamera}) and the cell size of `--scale`
- * ({@link roleCell}). Each WebP grid has the cells of {@link CELL}, so that it keeps its byte
- * limit at each scale. Each cell of `--pairs` then gets `<role>-pair-<moment>-<view>.webp`: the
- * crop of `--crop` of the cell of the commit beside the same crop of the working tree
- * ({@link pairImage}). `--sheet` then gives `<role>-sheet-<view>.png` and `.webp` for each view
- * ({@link writeSheets}). A probe of `--probe` renders the cells with the gallery query `probe`,
- * and puts the probe after the role in each file name, such as `timpanist-normals-views.png`. The
- * face crops of `--target head` ({@link headViews}) put `head` after the role, such as
- * `clarinetist-head-views.png`.
- *
- * @param args The command line.
- * @param site The site of the working tree.
- * @param probe The probe of the body, or `null` for none.
- * @returns The renders of the commit.
+ * Each WebP grid has the cells of {@link CELL}, so that it keeps its byte limit at each scale. A
+ * probe of `--probe` puts the probe after the role in each file name, such as
+ * `timpanist-normals-views.png`. The face crops of `--target head` ({@link headViews}) put `head`
+ * after the role, such as `clarinetist-head-views.png`.
  */
 async function probeViews(
   args: CloseViewsArgs,

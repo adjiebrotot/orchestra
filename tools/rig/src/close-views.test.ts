@@ -171,13 +171,6 @@ describe('SERVER_PORT', () => {
 });
 
 describe('lineupCamera', () => {
-  /**
-   * Projects a point with the camera of a lineup, as the gallery places it from the front.
-   *
-   * @param boxes The boxes of the trees.
-   * @param point The point, in meters.
-   * @returns The point in the image, from -1 to 1 on each axis inside the image.
-   */
   function project(boxes: readonly RowBox[], point: Vector3): Vector3 {
     const aspect = LINEUP.width / LINEUP.height;
     const { target, distance } = lineupCamera(boxes, aspect);

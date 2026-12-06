@@ -50,14 +50,11 @@ import { grid } from './close-views/images.ts';
 import { devServerConfig } from '@pawchestra/site/dev-server.ts';
 import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';
 
-/** The usage line. */
 const USAGE =
   'Usage: pnpm clip-views <dir> --clip <file>[:<animation>] [--species wolf,rabbit] [--times a,b,c] [--elevation <deg>] [--aim pawL|pawR] [--clips <folder>] [--no-images]';
 
-/** The distance of the camera from an aimed paw, in head heights. */
 const AIM_DISTANCE = 1.6;
 
-/** The four views of a mesh check (`docs/agents/rig-rounds.md`, "Images of a mesh"): azimuths in degrees. */
 const VIEWS = [
   { name: 'front', azimuth: 0 },
   { name: 'back', azimuth: 180 },
@@ -65,35 +62,19 @@ const VIEWS = [
   { name: 'right', azimuth: 90 },
 ] as const;
 
-/** The size of one cell of the grid, in CSS pixels. */
 const CELL = { width: 400, height: 480 } as const;
 
-/** The arguments of the tool. */
 interface ClipViewsArgs {
-  /** The output folder. */
   readonly out: string;
-  /** The clip query: `<file>` or `<file>:<animation>`. */
   readonly clip: string;
-  /** The species to show. */
   readonly species: readonly SpeciesId[];
-  /** The times of the rows, in seconds, or `null` for the quarters of the clip. */
   readonly times: readonly number[] | null;
-  /** The angle of the camera above the floor, in degrees. */
   readonly elevation: number;
-  /** The folder of the clip files. */
   readonly clips: string;
-  /** The paw that each view aims at, or `null` for the whole body. */
   readonly aim: 'pawL' | 'pawR' | null;
-  /** False with `--no-images`: only the measures. */
   readonly images: boolean;
 }
 
-/**
- * Reads the arguments.
- *
- * @param args The command line after the tool name.
- * @returns The arguments, or `null` for a wrong command line.
- */
 function readArgs(args: readonly string[]): ClipViewsArgs | null {
   const out = args[0];
   const clip = optionValue(args, '--clip');
@@ -121,37 +102,16 @@ function readArgs(args: readonly string[]): ClipViewsArgs | null {
   };
 }
 
-/**
- * Gives the gallery item name of a species: `<instrument>@<species>` with the first instrument of
- * the species, so that the gallery shows one model.
- *
- * @param species The species.
- * @returns The name for the query `only`.
- */
 function itemName(species: SpeciesId): string {
   const item = speciesItems().find((i) => i.species === species);
   return `${item?.instrument ?? 'violin'}@${species}`;
 }
 
-/**
- * Builds the standing model of a species, as the gallery shows it with a clip.
- *
- * @param species The species.
- * @returns The model.
- */
 function standingModel(species: SpeciesId): PlayerModel {
   const item = speciesItems().find((i) => i.species === species);
   return buildPlayer(species, item?.instrument ?? 'violin', 4, 'stand');
 }
 
-/**
- * Retargets the clip onto a model, as the gallery does.
- *
- * @param args The arguments.
- * @param model The model.
- * @returns The clip on the model.
- * @throws Error if the file has no animation of the name.
- */
 function modelClip(args: ClipViewsArgs, model: PlayerModel): PlayerClip {
   const [file = '', ...rest] = args.clip.split(':');
   const source = readSourceFile(new Uint8Array(readFileSync(join(args.clips, `${file}.glb`))));
@@ -163,7 +123,6 @@ function modelClip(args: ClipViewsArgs, model: PlayerModel): PlayerClip {
   return retargetClip(source, clip, clipTarget(model));
 }
 
-/** The arm parts whose depth in the body the tool measures, with their bones. */
 const ARM_PARTS = [
   { name: 'paw L', bones: ['handL', 'fingersL'] },
   { name: 'paw R', bones: ['handR', 'fingersR'] },
@@ -173,15 +132,7 @@ const ARM_PARTS = [
   { name: 'upper R', bones: ['upperArmR'] },
 ] as const satisfies readonly { readonly name: string; readonly bones: readonly BoneName[] }[];
 
-/**
- * Finds the closed surface of the body of a model: the body obstacle of the role sweeps
- * (`SWEEP_ROLES`) whose cuts match the mesh. Each body has its own number of open loops, and the
- * surface of another body refuses the mesh.
- *
- * @param posed The model in its bind pose.
- * @returns The obstacle.
- * @throws Error if no sweep fits the mesh.
- */
+/** Each body has its own number of open loops, and the surface of another body refuses the mesh. */
 function bodyObstacle(posed: PosedSkeleton): SweepObstacle {
   for (const sweep of Object.values(SWEEP_ROLES)) {
     const body = sweep.obstacles.find((obstacle) => obstacle.name === BODY_OBSTACLE);
@@ -190,22 +141,11 @@ function bodyObstacle(posed: PosedSkeleton): SweepObstacle {
         body.surface(posed);
         return body;
       }
-    } catch {
-      // The cuts of this body differ from the mesh: try the next role.
-    }
+    } catch {}
   }
   throw new Error('No role sweep has a body surface that fits the mesh.');
 }
 
-/**
- * Measures the depths of a clip on a model at each frame, and prints one line: the floor depth
- * before the floor rule, and the deepest point of each arm part in the closed body (the body
- * obstacle of the sweeps of design 9.3), in head heights.
- *
- * @param species The species.
- * @param model The model.
- * @param clip The clip on the model.
- */
 function printDepths(species: SpeciesId, model: PlayerModel, clip: PlayerClip): void {
   const h = model.body.headHeight;
   const pose = createClipPose();
@@ -247,24 +187,12 @@ function printDepths(species: SpeciesId, model: PlayerModel, clip: PlayerClip): 
   );
 }
 
-/** The place of the first model of the gallery: x and z in meters, and the turn around y. */
 interface FirstPlace {
-  /** The x of the model origin, in meters. */
   readonly x: number;
-  /** The z of the model origin, in meters. */
   readonly z: number;
-  /** The turn of the model around y, in radians. */
   readonly facing: number;
 }
 
-/**
- * Reads the place of the first model of the gallery of one species (`data-first` of the canvas).
- *
- * @param browser The browser.
- * @param base The URL of the dev server.
- * @param species The species.
- * @returns The place.
- */
 async function firstPlace(browser: Browser, base: string, species: SpeciesId): Promise<FirstPlace> {
   const page = await browser.newPage({ viewport: CELL });
   try {
@@ -279,17 +207,6 @@ async function firstPlace(browser: Browser, base: string, species: SpeciesId): P
   }
 }
 
-/**
- * Gives the posed place of a paw in the axes of the gallery: the middle of the wrist and of the
- * finger joint.
- *
- * @param model The model.
- * @param clip The clip on the model.
- * @param time The time in the clip.
- * @param aim The paw.
- * @param place The place of the model in the gallery.
- * @returns The point, in meters.
- */
 function aimedPaw(
   model: PlayerModel,
   clip: PlayerClip,
@@ -308,18 +225,6 @@ function aimedPaw(
     .add(new Vector3(place.x, 0, place.z));
 }
 
-/**
- * Takes the cells of one species: each time in a row, each view in a column.
- *
- * @param browser The browser.
- * @param base The URL of the dev server.
- * @param args The arguments.
- * @param species The species.
- * @param model The standing model.
- * @param clip The clip on the model.
- * @param times The times of the rows.
- * @returns The cells, row by row, and their labels.
- */
 async function speciesCells(
   browser: Browser,
   base: string,
