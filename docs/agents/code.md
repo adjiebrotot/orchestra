@@ -29,7 +29,8 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
   `sort()`. `.oxlintrc.json` lists each rule that is off, and the commit that turned it off gives
   the reason. The anti-slop plugin adds the rules of `tools/oxlint-plugin/src/anti-slop/rules/`. For
   example, a symbol name must not contain "shape", and only an I/O boundary may use a `typeof`
-  check.
+  check. The plugin `pawchestra` of `tools/oxlint-plugin/src/pawchestra/` refuses a relative
+  import of a script across the root of a package (design 10.12).
 - **Record types.** Give the exact keys when you know them. When the keys are dynamic, type the
   values. Use a specific value type in place of `Record<string, unknown>`.
 - **Casts.** Narrow a type with a `value is T` type guard or a generic. The anti-slop rules
@@ -49,7 +50,7 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
 
 - **Format.** oxfmt formats TypeScript with `.oxfmtrc.json`: a print width of 100, 2 spaces,
   semicolons, and single quotes. CI checks the format. It checks `tools/` with its subfolders,
-  except the plugin code of `tools/oxlint-plugin/src/`. Format a Python script of `tools/` with
+  except the plugin code of `tools/oxlint-plugin/src/anti-slop/`. Format a Python script of `tools/rig/` with
   `uvx ruff format <file>`, and lint it with `uvx ruff check <file>`. `tools/rig/ruff.toml` holds the
   options. Do not run
   oxfmt on a Markdown file: it reflows the tables and the lines of the whole file.

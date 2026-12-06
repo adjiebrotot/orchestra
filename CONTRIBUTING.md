@@ -36,8 +36,8 @@ the other checks do not need it.
 | `pnpm dev` | Prepares the SoundFont parts and the demo files, then starts the local server and the Vite dev server. |
 | `pnpm dev:static` | The same with no server: the player with no account control. |
 | `pnpm build` | Makes the static site of `apps/web/` in `dist/` and writes the third-party license file. |
-| `pnpm typecheck` | Runs `tsc` with the strict options of `tsconfig.base.json`, then the check of each package (`packages/*/tsconfig.json` and `apps/*/tsconfig.json`): the pure core with no DOM lib, render, audio, and the app with the DOM lib, and the server with the Node types and no DOM lib. |
-| `pnpm lint` | Runs `oxlint --type-aware .` with the anti-slop rules of `tools/oxlint-plugin/src/`. |
+| `pnpm typecheck` | Runs `tsc` with the strict options of `tsconfig.base.json`, then the check of each package (`packages/*/tsconfig.json`, `apps/*/tsconfig.json`, and `tools/*/tsconfig.json`): the pure core with no DOM lib, render, audio, and the app with the DOM lib, the server with the Node types and no DOM lib, and the tools with both. |
+| `pnpm lint` | Runs `oxlint --type-aware .` with the anti-slop rules and the rules of the workspace of `tools/oxlint-plugin/src/`. |
 | `pnpm format` | Formats the TypeScript and the configs with oxfmt. |
 | `pnpm format:check` | Checks the format. CI runs it. |
 | `pnpm size` | Sums the gzip size of the first download, and fails above 1 MB. Run it after `pnpm build`. |
@@ -51,8 +51,9 @@ with their options and their outputs.
 ## Workspace
 
 The repository is a pnpm workspace. `apps/web/` (`@pawchestra/web`) is the player, with its
-HTML entries, `public/`, and `vite.config.ts`. The root holds the tools, the e2e tests, and the
-configs of the workspace, and the build writes `dist/` at the root. `packages/core/`
+HTML entries, `public/`, and `vite.config.ts`. The root holds the configs of the workspace, and
+the build writes `dist/` at the root. The tools are the packages `tools/site/`, `tools/measure/`
+(with the e2e tests), `tools/rig/`, and `tools/oxlint-plugin/`. `packages/core/`
 (`@pawchestra/core`) holds the pure modules that the player, the server, and the tools share
 (design 7.1). `packages/render/` (`@pawchestra/render`) holds the Three.js scene, and
 `packages/audio/` (`@pawchestra/audio`) holds the audio code. `apps/server/`

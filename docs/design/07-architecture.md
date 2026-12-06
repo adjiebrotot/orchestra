@@ -43,14 +43,15 @@ first download                                lazy, after the first frame
 | `agent/` | The WebMCP tools of section 12, the agent chip, and their dialogs (12.6). | no (`input.ts`, `limits.ts`, `midi-url.ts`, and `specs.ts` read no clock and no DOM) | lazy: only in a browser with `document.modelContext`, after the first piece |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
-| `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`). | no | build only |
+| `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`), in the packages `@pawchestra/site`, `@pawchestra/measure`, `@pawchestra/rig`, and `@pawchestra/oxlint-plugin` (10.12). | no | build only |
 
 The pure modules (the column "Pure" says yes) and `math.ts` are the package `@pawchestra/core`
 in `packages/core/src/` (10.12). `scene/` is the package `@pawchestra/render` in
 `packages/render/src/`, and `audio/` is the package `@pawchestra/audio` in
 `packages/audio/src/`. The other modules are the app `@pawchestra/web` in `apps/web/src/`, with
 the HTML entries, `public/`, and `vite.config.ts` in `apps/web/`. The root of the repository
-holds `tools/`, the e2e tests, and the configs of the workspace (10.12). A module path in the
+holds `tools/` and the configs of the workspace (10.12). Each folder of `tools/`, except
+`git-hooks/`, is a package, and the e2e tests are in `tools/measure/e2e/`. A module path in the
 design, such as
 `score/score.ts`, starts at the `src/` folder of its package. `scene/` and `audio/` each name a
 whole package, so `scene/stage-scene.ts` is `packages/render/src/stage-scene.ts`, and

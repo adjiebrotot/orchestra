@@ -963,14 +963,18 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 
 | Package | Folder | Holds |
 |---|---|---|
-| `pawchestra` | the root | The tools, the e2e tests, and the configs of the workspace. |
+| `pawchestra` | the root | The root scripts and the configs of the workspace. |
 | `@pawchestra/web` | `apps/web/` | The player: the app modules of 7.1, the HTML entries, `public/`, and `vite.config.ts`. |
 | `@pawchestra/core` | `packages/core/` | The pure core of 7.1: `midi/`, `score/`, `notation/`, `seating/`, `models/`, `pose/`, `shots/`, `lens/`, `contract/`, and `math.ts`. |
 | `@pawchestra/render` | `packages/render/` | The Three.js scene of 7.1 (`scene/`): the stage, the venues, the lights, the camera, the quality tiers, and the post passes. |
 | `@pawchestra/audio` | `packages/audio/` | The audio of 7.1 (`audio/`): the `Player`, the decode Worker, the worklet processor, and the output chain (6.8). |
 | `@pawchestra/server` | `apps/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
+| `@pawchestra/site` | `tools/site/` | The site tools: the dev server, the build steps of the site, the deploy, and the trees of a commit (`ref-tree.ts`, `base-tree.sh`, `link-modules.sh`). |
+| `@pawchestra/measure` | `tools/measure/` | The checks and the measures: the frame rate, the frozen shots, the smoke test, the size, Lighthouse, the screenshots, the e2e tests of `e2e/`, and the round checks. |
+| `@pawchestra/rig` | `tools/rig/` | The tools of a body (4.4): the rig and pose probes, the body module, the close views, the Blender and Python scripts, and `ruff.toml`. |
+| `@pawchestra/oxlint-plugin` | `tools/oxlint-plugin/` | The lint plugins: the anti-slop rules and the rules of the workspace. |
 
-- **A thin root.** The root holds `tools/`, `tools/measure/e2e/`, `demos/`, `assets/`, `docs/`, and the
+- **A thin root.** The root holds `tools/`, `demos/`, `assets/`, `docs/`, and the
   configs of the workspace. Each root script keeps its name: `pnpm build` and `pnpm dev:static`
   forward to `@pawchestra/web`, and `pnpm dev` starts the server and the Vite dev server of the
   app (`tools/site/src/dev.ts`). The Vite config sets the root of the app to `apps/web/` and reads
@@ -980,7 +984,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   the app at its root, still works. A path of the app in the design, such as `index.html` or
   `vite.config.ts`, starts at `apps/web/`.
 - **One set of checks.** `tsconfig.json` includes `packages/` and `apps/`, and the lint and
-  the format scripts read them too. Thus `tools/measure/round-checks.sh` checks the workspace with no change
+  the format scripts read them and `tools/` too. Each package of `tools/` has its own
+  `tsconfig.json`, which `pnpm typecheck` runs. Thus `tools/measure/round-checks.sh` checks the workspace with no change
   of its steps. `tsconfig.base.json` holds the shared compiler options, and each `tsconfig.json`
   extends it. `pnpm typecheck` also runs `packages/core/tsconfig.json`, which has no DOM lib and
   no Node types, so the compiler refuses a DOM call or a Node global in the pure core (7.1). It
@@ -990,18 +995,33 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   `tsconfig.json` of the app has the DOM lib and the client types of Vite.
 - **Source packages.** A package of the workspace has `"exports": { "./*": "./src/*" }`, no
   build step, and no barrel file. An import names the file, such as
-  `@pawchestra/core/score/score.ts`, and no relative import goes across the root of a package.
-  Node runs the TypeScript file through the link in `node_modules`, and Vite bundles it. pnpm
+  `@pawchestra/core/score/score.ts`, and no relative import goes across the root of a package:
+  the rule `pawchestra/no-relative-import-across-packages` of `@pawchestra/oxlint-plugin`
+  refuses one. The rule reads only the imports of a script, so an asset import with `?url` can
+  go up to `assets/`. Node runs the TypeScript file through the link in `node_modules`, and Vite bundles it. pnpm
   links a workspace package with a relative link, so `tools/site/link-modules.sh` gives the tree of
   a commit a folder of links: there, `@pawchestra/core` is the core of that commit. The user
   asked for the restructure on 2026-12-05, and the compiler now enforces the pure core.
 - **Dependencies by package.** Each server package is a dependency of `@pawchestra/server`, so
   the build of the player cannot import one. Each package lists only the outside packages that it
   imports: the core lists abcjs and three, render lists three, audio lists spessasynth_core, and
-  the app lists abcjs, three, and `@vercel/analytics`. The root lists the packages that the
-  tools import. Each internal dependency uses `workspace:*`: render, audio, the app, the root, and
-  the server depend on the core, the app and the root depend on render and audio, and the root
-  depends on the app and the server.
+  the app lists abcjs, three, and `@vercel/analytics`. Each package of `tools/` lists the
+  packages that its scripts import. The root lists the tools of the checks (oxlint, oxfmt,
+  TypeScript, Vite, and Vitest), each package of the workspace, three, and Playwright, so that a
+  probe in `scratch/` and `pnpm exec playwright` work. Each internal dependency uses
+  `workspace:*`: render, audio, the app, and the server depend on the core, and the app depends
+  on render and audio.
+- **The tools packages.** Each tools package keeps its TypeScript in `src/`, and its shell
+  scripts, Python scripts, and configs at its root. A root script runs the file of the package,
+  such as `node tools/measure/src/frame.ts`, and keeps its name and its options. The packages
+  form layers, so that they make no cycle: `site` imports no other tools package, `measure`
+  imports `site`, and `rig` imports both. The Vite config of the app imports the build steps of
+  `@pawchestra/site`, and these read data of the app, such as the specs of the agent tools. pnpm
+  warns about that cycle, so `pnpm-workspace.yaml` sets `ignoreWorkspaceCycles`. A tool finds a
+  script in the tree of a commit with `toolPath()` of `tools/site/src/ref-tree.ts`: the path in
+  its package, or `tools/<name>` in an older tree. In an older tree, `link-modules.sh` also
+  links the packages of the tools of the working tree and gives `@pawchestra/site`,
+  `@pawchestra/measure`, and `@pawchestra/rig` with `src` at `tools/`, so a new script runs there.
 - **Shared code.** The server imports these parts of `@pawchestra/core`: `score/`, `notation/`
   (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), `pageTitle()` and
   `SHARE_IMAGE` of `contract/page-title.ts` (10.4), and `escapeHtml()` of `contract/html.ts`.
