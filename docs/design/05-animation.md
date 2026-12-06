@@ -740,192 +740,127 @@ The rest of each family follows these rules:
 
 **Percussion** (`pose/strikes.ts`, `pose/percussion.ts`, percussion 10):
 
-- Each paw holds its mallet in the closed fingers, with the head out of the front of the fist,
-  and keeps one roll on the shaft through the stroke (`MalletSpot`, `gripRoll()`). The roll of a
-  mallet across the forearm comes from the arm of a body that only leans over the instrument
+- **Grip.** Each paw holds its mallet in the closed fingers, with the head out of the front of the
+  fist, and keeps one roll on the shaft through the stroke (`MalletSpot`, `gripRoll()`). The roll
+  of a mallet across the forearm comes from the arm of a body that only leans over the instrument
   (`steadyRoll()`, `PercussionRig.steadyChest`), so the sway and the breath do not turn the paw
-  around the shaft. Reason: the forearm of the elephant stands where the two solutions of the
-  roll meet, and the roll of the posed arm changed by up to 20° in one frame. The palm of
-  each stump paw of the timpanist faces down, as in the German grip, and the shaft runs along the
-  stump and leaves its end below the nails, as a stick leaves the front of a fist
-  (`TIMPANI.malletTilt`, `malletSpotL`, `malletButt`). The timpanist has no roll rule
-  (`PercussionHold.strikeRoll`). Reason: with the shaft across the sole, the mallet read as a
-  stick on the sole and not in the paw. With the shaft along the stump, the roll rule turned the
-  stump around its own axis and twisted the paw on its forearm.
+  around the shaft. The palm of each stump paw of the timpanist faces down, as in the German grip,
+  and the shaft runs along the stump and leaves its end below the nails, as a stick leaves the
+  front of a fist (`TIMPANI.malletTilt`, `malletSpotL`, `malletButt`). The timpanist has no roll
+  rule (`PercussionHold.strikeRoll`), because it turns the stump around its own axis.
 - **Kept paws.** A hold with `PercussionHold.keepPaw` keeps each paw that holds a piece on the
   hand of the player: the pose gives the paw the turn 0 in the plane of its palm (`pawTurnL`,
-  `pawTurnR`, design 4.4). Reason: the piece follows the hand of the player, and the turn of the
-  retarget toward the forearm moved the claws of the badger off its sticks.
-- A mallet lifts before a strike, comes down at full speed at the note start, and rebounds
-  (`STRIKE_MOTION`). A strike within `legatoSec` of the strike before it of the same hand is a
-  legato stroke: the mallet lifts at once after the strike before, to the top of the new strike,
-  and waits there. Reason: a real player lifts the mallet at once after the attack (percussion 3,
-  4), and with a rebound to the low rest height, the mallets stood still near the heads between
-  the notes of a passage. The mallet gets over the new target before the down stroke: a lift from
-  rest moves in its last `upSec` before it, and a legato stroke in the first `upSec` of its rise.
-  Then the head comes straight down. Reason: a real player is over the bar first and then
-  strikes, and a move that ended at the note start brought the head down on a diagonal. At the
-  note start, the head touches the struck surface: each strike
-  point rises by the radius of the head (`PercussionHold.ballLift`, or the offsets of the snare
-  drum, the cymbal, and the bass drum). Reason: with the middle of the head on the surface, half
-  of a felt ball went into the timpani head. Another strike lifts from the rest height one beat
-  before the note (`leadSec`), at least `upSec` before it and in at most `upShare` of the gap. Reason: a real
-  player brings the mallets up a beat before an entry, and a lift of 0.25 s read as a start with
-  no preparation. A rebound starts no faster than its stroke came down, so it takes more than
-  `reboundSec` after a stroke with a top below the rest height (`reboundMaxSec`). Reason: the
-  beater of the triangle left a soft stroke four times faster than it came. A stroke with a top
-  above the rest height bounces higher by `bounce` of the difference, and settles to the rest
-  height at the end of the rebound, with no change of the speed at the strike. Reason: with one
-  rebound curve, each loudness rebounded to one height, and a real stroke is a toss with a natural
-  rebound (percussion 3, 4). A lift from rest starts at the height of the rebound before. A chord
-  takes both hands, a fast repeat takes the other hand, and a hand does not cross the other.
-- **Timpani hands** (`sideHands()`). Each paw of the elephant strikes only the front kettle on
-  its side, because the short arms and the trunk do not let a paw cross (`PercussionHold.pair`).
-  A note takes the kettle of its pitch. A note within `sideAlternateSec` of the strike before it
-  takes the paw that did not strike last, on the kettle of that paw, so that a roll and a fast
-  run alternate the paws, as a real timpanist plays single strokes from hand to hand (percussion
-  4). The sound plays the pitch of each note. Reason: with one paw for each kettle, a run of 9
-  notes each second showed 4 strikes each second of one paw, and the other paw did not move.
+  `pawTurnR`, 4.4), so that the claws stay on the sticks.
+- **Strokes.** A mallet lifts before a strike, comes down at full speed at the note start, and
+  rebounds (`STRIKE_MOTION`). A strike within `legatoSec` of the strike before it of the same hand
+  is a legato stroke: the mallet lifts at once after the strike before, to the top of the new
+  strike, and waits there, as a real player lifts the mallet at once after the attack (percussion
+  3, 4). The mallet gets over the new target before the down stroke (`upSec`), and the head then
+  comes straight down. At the note start, the head touches the struck surface: each strike point
+  rises by the radius of the head (`PercussionHold.ballLift`, or the offsets of the snare drum, the
+  cymbal, and the bass drum). Another strike lifts from the rest height one beat before the note
+  (`leadSec`), at least `upSec` before it and in at most `upShare` of the gap, as a real player
+  brings the mallets up a beat before an entry. A rebound starts no faster than its stroke came
+  down (`reboundSec`, `reboundMaxSec`). A stroke with a top above the rest height bounces higher by
+  `bounce` of the difference, and settles to the rest height at the end of the rebound, as a real
+  stroke is a toss with a natural rebound (percussion 3, 4). A chord takes both hands, a fast
+  repeat takes the other hand, and a hand does not cross the other.
+- **Timpani hands** (`sideHands()`). Each paw of the elephant strikes only the front kettle on its
+  side, because the short arms and the trunk do not let a paw cross (`PercussionHold.pair`). A note
+  takes the kettle of its pitch. A note within `sideAlternateSec` of the strike before it takes the
+  paw that did not strike last, on the kettle of that paw, so that a roll and a fast run alternate
+  the paws, as a real timpanist plays single strokes from hand to hand (percussion 4). The sound
+  plays the pitch of each note. The paws rest above the near rims, as in the reference images, so
+  the mallets strike further in than a real timpanist (`PercussionHold.rim`).
 - **Damps.** A note is damped at its end when the silence to the next note is at least
   `DampRule.restSec`, as a real player stops the sound in a rest (percussion 5, 7). The windows
-  come from the score alone (`dampTrack()` of `pose/damps.ts`): the move ends at the contact,
-  stays for at most the hold, and ends before the next lift or note. The hand cymbals go against
-  the chest (`ChestDamp`). While the bass drummer plays, its free left paw rests on the near top of
-  the hoop of the far head (`HOOP_PAW`), and at rest the arm hangs. At a damp, the paw lays its palm
-  on the near part of the far head, and the upper body turns to bring the left shoulder forward,
-  with the head turned back (`PalmDamp`). Reason: the far head stands out of the reach of the short
-  arm. With no turn, the left upper arm went into the body, and a drum moved or turned to the
-  left put an upper arm into the body or the beater off its spot. The paw of the suspended cymbal
-  that did not strike
-  the note takes its grip to the near rim, so that the closed paw lies on the edge with its claws
-  over the plate, and the spine leans further over the cymbal (`EdgeDamp`). The wrist lifts the mallet, so that it points a
-  little up over the plate and its ball stays away from the bell (`EdgeDamp.share`), as a real
-  player stops the cymbal with the hand on the edge. Reason: a steeper mallet pointed up to the
-  chest, and a lower one put its ball near the bell. The move takes the time of `EdgeDamp.speed`
-  for its length, because a move in 0.06 s after a short note moved the head of the mallet 7 cm
-  in one frame. The plate of the suspended cymbal is a piece on the `slide`
-  bone with its pivot at the bell, and it rocks after each strike: the sum of a damped sine of the
-  time since each strike (`cymbalSwingAt()`, `CYMBAL_SWING`), with a limit for a roll. The damp
-  stops it. The window ends before the next lift of each paw. Reason
-  of the lean: with no lean, the arm stretched past the margin of the arm gate. The paw of the
-  timpanist that struck the note moves toward the player with its mallet in the strike direction,
-  as far toward the playing spot as the short arm reaches, and the lowest point of the paw goes to
-  the head, while the spine leans (`FingersDamp`). The paw keeps the roll of the mallet of its
-  playing spot (`steadyRoll()`), and on the way, a paw under the head goes up to it at once, and the
-  paw lifts in the middle of its move (`FingersDamp.arc`), so that it passes over the hoop. The move
-  takes the time of `FingersDamp.speed` for its length (`DampWish.minInSec`), so a short rest has
-  no muffle. Reason: a move in 0.06 s jumped the paw 25 cm, the turn of the upper body twisted the
-  chest, and the roll of the posed forearm turned the paw over on the way. The muffle does not
-  follow the lift and the lowering. Reason: from an upright
-  body, the paw stayed over the head, and higher, nearer kettles that the paw reached moved the
-  left arm past the margins of the arm gate. A muffle that grew with a lift turned a paw too fast.
-  The stump paws of the Tripo elephant reach farther, so its spine leans less at the muffle, and
-  the rigid low point of the paw stays over the head, so that only the skin touches it. Reason:
-  with the lean of the old elephant, the stump and the forearm went into the kettles, the trunk
-  into a head, and the center of mass far in front of the middle of the soles.
-- **Hand cymbals** (`CRASH_MOTION`, `plateHand()`). The plates tilt from vertical, so the right
-  plate comes down onto the left plate at the angle of a flam (`CRASH_MOTION.flam`), so that the
-  top rims meet first. The rims meet at the crash point, a little offset, and the
-  plates slide on past each other, the right plate down and the left plate up by a share
-  (`StrikeState.slide`). A louder crash meets higher. After a crash, each plate turns out to the
-  front and up, parts, and rises, by the loudness, until the damp or the next
-  lift (`ringTrack()`). A crash with no time for it goes to the chest at once. Reason: a real crash
-  is a glancing blow as a flam, and a long crash turns out to the hall (percussion 7). The target
-  is the plane of the rim, because the rims of two plates meet first.
-- The paws of the elephant rest above the near rims, as in the reference images, so its mallets
-  strike further in than a real timpanist (`PercussionHold.rim`). The short arms of the badger
-  cannot hold hand cymbals out of the round body, so it plays a suspended cymbal
-  (`SpeciesParams.cymbalForm`). Only a recast body plays the hand cymbals. The xylophone bars are smaller than real bars, so the short arms
-  reach each one. At the xylophone, each mallet of the badger points from a place out from its
-  shoulder (`PercussionHold.home`), and the spine leans further over the bars, so that the
-  forearms stay out of the leaning belly. The elbows point down and back (`poleL`, `poleR`). A
-  home further in puts the forearms into the belly, and less lean misses the far bars. The grip
-  stays at most a few cm over its bar (`PercussionHold.gripRise`), so that the wrists stay low and
-  the forearms near level at the end bars, as a real player keeps them (percussion 9). Reason: a
-  bar far out from the home turned the mallet steeply down, and the wrists came up to the
-  shoulders. A home moved out to the end bars spread the arms out to the sides as wings.
+  come from the score alone (`dampTrack()` of `pose/damps.ts`): the move ends at the contact, stays
+  for at most the hold, and ends before the next lift or note. A damp move takes a least time for
+  its length (`EdgeDamp.speed`, `FingersDamp.speed`, `DampWish.minInSec`), so that a short rest has
+  no damp and no paw jumps. A damp does not follow the lift and the lowering.
+  - The hand cymbals go against the chest (`ChestDamp`).
+  - While the bass drummer plays, its free left paw rests on the near top of the hoop of the far
+    head (`HOOP_PAW`). At a damp, the paw lays its palm on the near part of the far head, and the
+    upper body turns to bring the left shoulder forward, with the head turned back (`PalmDamp`,
+    `PalmDamp.turn`), because the far head stands out of the reach of the short arm.
+  - The paw of the suspended cymbal that did not strike the note takes its grip to the near rim,
+    with its claws over the plate, and the spine leans further over the cymbal (`EdgeDamp`). The
+    wrist lifts the mallet a little over the plate, with its ball away from the bell
+    (`EdgeDamp.share`), as a real player stops the cymbal with the hand on the edge. The plate is a
+    piece on the `slide` bone with its pivot at the bell, and it rocks after each strike: the sum of
+    a damped sine of the time since each strike (`cymbalSwingAt()`, `CYMBAL_SWING`), with a limit
+    for a roll. The damp stops it.
+  - The paw of the timpanist that struck the note moves toward the player with its mallet, and the
+    lowest point of the paw goes to the head, while the spine leans (`FingersDamp`). The paw keeps
+    the roll of its playing spot (`steadyRoll()`), and lifts in the middle of its move
+    (`FingersDamp.arc`), so that it passes over the hoop. The spine leans only as far as the stump
+    and the trunk stay out of the kettles and the center of mass stays over the soles.
+- **Hand cymbals** (`CRASH_MOTION`, `plateHand()`). The right plate comes down onto the left plate
+  at the angle of a flam (`CRASH_MOTION.flam`), so that the top rims meet first, at the crash
+  point, and the plates slide on past each other (`StrikeState.slide`). A louder crash meets
+  higher. After a crash, each plate turns out to the front and up, parts, and rises, by the
+  loudness, until the damp or the next lift (`ringTrack()`), as a real crash is a glancing blow
+  and a long crash turns out to the hall (percussion 7). The short arms of the badger cannot hold
+  hand cymbals out of the round body, so it plays a suspended cymbal (`SpeciesParams.cymbalForm`).
+  Only a recast body plays the hand cymbals.
 - **Fast rolls.** A roll is a run of single strikes on one target, faster than the visible stroke
   rate. It keeps its first strike and then each `k`-th strike (`thinRolls()`), so the kept strikes
-  stay on the note grid and follow the tempo. Two hands in turn strike at most 12 times each
-  second (`STRIKE_MOTION.rollSec`), also the two paws of the timpanist, and one hand at most 6
-  times (`handRollSec`). The sound plays
-  each note. Reason: a hand that struck each note of a roll of 20 notes each second moved as a
-  buzz, and a real roll of 32nd notes at 80 beats each minute has about 11 strokes each second
-  (percussion 4). A stroke in a roll of one hand lifts by `StrikeSizes.roll`.
+  stay on the note grid. Two hands in turn strike at most once in each `STRIKE_MOTION.rollSec`, and
+  one hand at most once in each `handRollSec`, as a real roll of 32nd notes at 80 beats each minute has about 11
+  strokes each second (percussion 4). The sound plays each note. A stroke in a roll of one hand
+  lifts by `StrikeSizes.roll`.
 - **Triangle.** A single note strikes the outer face of the right side. The beater turns past its
   rest direction before a louder note (`MalletAcross.peak` above 1). The lift of the loudest note
-  is the peak share of the rest height (`StrikeSizes.lift`), so the beater turns through the
-  whole down stroke. Reason: with a higher lift, the beater waited at its peak and made the whole
-  turn in the last part of the stroke, 46° in one frame. A roll, a run of notes each
-  within `TRIANGLE_ROLL.rollSec`, strikes the two sides of the closed lower corner in turn from
-  inside, with a small lift (`triangleRolls()`), as a real player rolls in a closed corner
-  (percussion 8). The roll targets lift toward the player, so the beater goes in and out in front
-  of the rods.
-- **Tambourine** (`percussion-switch.ts`, `TAMBOURINE_HOLD`). A run of tambourine notes with a
-  rest of at least `switchRestSec()` before and after it is held in the left paw. In the rests
+  is the peak share of the rest height (`StrikeSizes.lift`), so the beater turns through the whole
+  down stroke. A roll, a run of notes each within `TRIANGLE_ROLL.rollSec`, strikes the two sides
+  of the closed lower corner in turn from inside, with a small lift (`triangleRolls()`), as a real
+  player rolls in a closed corner (percussion 8).
+- **Tambourine** (`pose/percussion-switch.ts`, `TAMBOURINE_HOLD`). A run of tambourine notes with
+  a rest of at least `switchRestSec()` before and after it is held in the left paw. In the rests
   around it, the paws go to the trap table: the left paw hangs the triangle on its stand and takes
   the tambourine, and the right paw puts down the beater, and the reverse after the run. The pose
   shows one copy of each switched piece, on the table or in a paw (`AnimalPose.held`), from the
   score alone. The turn of each paw on its forearm mixes in the frame of the body forearm
-  (`tablePaw()`): the twist goes on a straight line between the places, and the bend of the wrist
-  mixes on its own. The left paw also gives the turn in the plane of its palm (`pawTurnL`), so the
-  body paw takes exactly the mixed turn. The right wrist goes on an arc in front of the belly
-  (`TAMBOURINE_HOLD.beaterArc`). Reason: a mix in the frame of `acrossAxes()` twisted the left paw
-  through 180° in 0.05 s, and on a straight line the beater went into the belly. The right paw strikes the held head with the fingers, nearer to the rim and with
-  less curl for a softer note. A roll of the held tambourine is a shake of the left forearm when
-  it is loud, and a thumb along the rim when it is soft. A shorter rest keeps the triangle in the
-  left paw, and the beater strikes the tambourine on the table. Reason: a real player holds the
-  tambourine and lays the other instruments on a trap table (percussion 8), and each piece follows
-  one bone, so a piece that moves between a paw and the table has a copy at each place.
+  (`tablePaw()`), and the right wrist goes on an arc in front of the belly
+  (`TAMBOURINE_HOLD.beaterArc`). The right paw strikes the held head with the fingers, nearer to the
+  rim and with less curl for a softer note. A roll is a shake of the left forearm when it is loud,
+  and a thumb along the rim when it is soft. A shorter rest keeps the triangle in the left paw, and
+  the beater strikes the tambourine on the table. A real player holds the tambourine and lays the
+  other instruments on a trap table (percussion 8).
 - **Xylophone.** The heads stay a few cm over the bars between strikes, and lift higher by the
   loudness before a strike. A fast strike that would pass the other paw takes a double stroke
   (`PercussionHold.pass` 0), as a real player puts in a double stroke where alternate strokes cross
-  the hands (percussion 9). Reason: with low heads, a pass of one bar put one shaft on the other
-  head, and a higher passing stroke did not clear it. A run on adjacent bars thus stays in one
-  paw.
+  the hands (percussion 9). Each mallet of the badger points from a place out from its shoulder
+  (`PercussionHold.home`), the spine leans over the bars, and the elbows point down and back
+  (`poleL`, `poleR`), so that the forearms stay out of the leaning belly. The grip stays at most a
+  few cm over its bar (`PercussionHold.gripRise`), so that the wrists stay low and the forearms
+  near level, as a real player keeps them (percussion 9). A bar past `reach` of one shoulder goes
+  to the other paw. The xylophone bars are smaller than real bars, so the short arms reach each one.
 - **Sticks and mallets between strikes.** Each snare stick and each mallet of the suspended
   cymbal keeps its strike direction, and the wrist holds the tip a few cm above the head with the
   stick almost level (`MalletAcross.pitch`), as the ready position of a real player (percussion
-  6). Before a strike, the wrist lifts the tip
-  higher by the loudness of the note (`StrikeSizes.lift`, `MalletAcross.peak`), and the tip comes
-  back to the ready height after the rebound. Reason: with a large pitch and no higher lift, the
-  tips stood high above the head between strikes, and the stroke did not grow with the loudness.
+  6). Before a strike, the wrist lifts the tip higher by the loudness of the note
+  (`StrikeSizes.lift`, `MalletAcross.peak`), so the stroke grows with the loudness.
 - **Reach of the badger.** The spine of the badger leans over each instrument, and the homes of
   the sticks and the mallets stand near the shoulders (`PercussionHold.lean`,
-  `PercussionHold.home`). At the suspended cymbal, the mallets are shorter than the snare sticks
-  (`SUSPENDED_CYMBAL.mallet`), and they point forward to the two spots. Reason: with long mallets
-  that pointed in to the spots, the upper arms stood out from the body as wings. Reason: with an upright spine and the homes further out, the sticks, the
-  beater, and the mallets missed their strike spots. At the bass drum, the neck and the head turn
-  back up by the whole lean (`PercussionHold.headUp`), so that the badger looks ahead to the
-  conductor, as a real player does. Reason: with the head on the leaned spine, the snout came
-  within 1 cm of the top hoop. At the xylophone, a bar past `reach` of one
-  shoulder goes to the other paw, so that each paw strikes only the bars near its side. At the bass
-  drum, the upper body turns further at a muffle (`PalmDamp.turn`), so that the left forearm stays
-  out of the belly. The left paw that holds the triangle stays in line with its forearm
+  `PercussionHold.home`), so that the short arms reach the strike spots. The mallets of the
+  suspended cymbal are short (`SUSPENDED_CYMBAL.mallet`) and point forward, so that the upper arms
+  do not stand out as wings. At the bass drum, the neck and the head turn back up by the whole lean
+  (`PercussionHold.headUp`), so that the badger looks ahead to the conductor, and the roll of the
+  beater comes from the steady arm of the leaning chest (`malletHand()`).
+- **Triangle grip.** The left paw that holds the triangle stays in line with its forearm
   (`trianglePaw()`), and the triangle turns back around the pinch of the clip, so that it keeps its
-  hang (`PercussionSide.piece`). The fist closes on the clip as on the shaft of a mallet, with the
-  clip in the palm under the curled fingers (`TRIANGLE_PINCH`), and the paw turns around its
-  forearm until the clip hangs along that grip (`TRIANGLE_GRIP_LINE`). The clip leaves the heel of
-  the fist, and the triangle hangs below it. Reason: the triangle followed the hand of the player,
-  whose turn made the visible paw turn 70° in the plane of its palm, off the clip and up to the
-  snout, and a paw with the palm down twisted at the wrist until its skin stood up as a fin. A clip
-  in the hook of the claws needed a curl of 118°, which folded the knuckle rows into one flap. The
-  clip stays in front of the upper chest and below the snout (`triangleClip`), with the left elbow
-  down, because a higher clip puts the claws into the snout, and a clip nearer to the body puts the
-  right forearm into the belly. At the bass drum, the roll of the beater around its shaft comes
-  from the steady arm of the leaning chest (`malletHand()`), so that the turn of the body at a
-  damp does not turn the paw. Reason: the forearm stands where the two rolls of `gripRoll()` meet,
-  and the posed arm turned the right paw 54° in one frame.
+  hang (`PercussionSide.piece`). The fist closes on the clip as on the shaft of a mallet
+  (`TRIANGLE_PINCH`), and the paw turns around its forearm until the clip hangs along that grip
+  (`TRIANGLE_GRIP_LINE`). The clip stays in front of the upper chest and below the snout
+  (`triangleClip`), with the left elbow down.
 - **Snare drum from the body.** The shared snare drum hold takes the place of the drum from the
   body (`PercussionHold.fit`, `fitDrumPlace()`). The drum goes forward until its near rim stands a
-  room in front of the trunk on the middle line, from the head up to the shoulder joints. A deep
-  body also sets the head higher, toward a drop below the elbows of the hanging upper arms, as a
-  real player sets the head below the elbows (percussion 6). The raise grows with the move that
-  the bind place needs, and it is full at a move of one room. The targets and the mallet homes
-  move with the drum. The drum does not go down or back, so the badger and each thin body keep
-  the bind place. Reason: at the bind place, the forearms and the paws of a deep body went into
-  the belly. A move forward alone put the targets further out of the reach of the short arms, and
-  a full raise for each body put the sticks of thin bodies into the drum in the lowering.
+  room in front of the trunk on the middle line. A deep body also sets the head higher, toward a
+  drop below the elbows of the hanging upper arms, as a real player sets the head below the elbows
+  (percussion 6). The raise grows with the move that the bind place needs. The targets and the
+  mallet homes move with the drum. The drum does not go down or back, so the badger and each thin
+  body keep the bind place.
 
 **Piano** (`pose/hands.ts`, `pose/piano-keys.ts`, piano):
 
