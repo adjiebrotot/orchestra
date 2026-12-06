@@ -83,7 +83,7 @@ function castPlan(casts: readonly Cast[]): CastPlan {
 describe('the players on the floor (design 5.2)', () => {
   it('keeps each player and its instrument above the floor at rest and while it plays', () => {
     // The violin and the viola of a soloist who stands can hang below the hanging left hand,
-    // 0.05 m to 0.12 m into the floor.
+    // into the floor.
     const { players, plan } = castPlan(CASTS);
     const buffer = createScenePose(plan);
 
