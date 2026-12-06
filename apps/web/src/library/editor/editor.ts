@@ -302,8 +302,7 @@ export class ScoreEditor {
       ['ai', EDITOR_TEXTS.ai],
     ];
     for (const [tab, name] of names) {
-      const button = createButton(tab === 'ai' ? 'tab only-phone' : 'tab', '');
-      button.textContent = name;
+      const button = textButton(tab === 'ai' ? 'tab only-phone' : 'tab', name);
       button.setAttribute('role', 'tab');
       button.addEventListener('click', () => {
         this.#showTab(tab);

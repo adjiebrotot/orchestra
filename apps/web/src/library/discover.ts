@@ -254,17 +254,10 @@ export class DiscoverPanel {
     });
     const more = createButton('more', moreText(piece.title));
     more.append(libraryIcon('more', 'fill'));
-    more.setAttribute('aria-haspopup', 'menu');
-    more.setAttribute('aria-expanded', 'false');
-    more.addEventListener('click', () => {
-      if (this.#menu.open && this.#menuPiece?.id === piece.id) {
-        this.#menu.close(true);
-        return;
-      }
+    this.#menu.attach(more, () => {
       this.#menuPiece = piece;
       this.#reportItem.hidden = !this.#actions.canReport(piece);
       this.#menu.element.setAttribute('aria-label', moreText(piece.title));
-      this.#menu.show(more);
     });
     item.append(row, more);
     return item;

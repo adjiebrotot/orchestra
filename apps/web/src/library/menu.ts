@@ -35,10 +35,6 @@ export class Menu {
     document.body.append(this.element);
   }
 
-  get open(): boolean {
-    return !this.element.hidden;
-  }
-
   addHead(...parts: readonly HTMLElement[]): void {
     const head = createElement('div', 'menu-head');
     head.append(...parts);
@@ -73,13 +69,14 @@ export class Menu {
     return item;
   }
 
-  attach(button: HTMLButtonElement): void {
+  attach(button: HTMLButtonElement, beforeShow?: () => void): void {
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
     button.addEventListener('click', () => {
       if (this.#button === button) {
         this.close(true);
       } else {
+        beforeShow?.();
         this.show(button);
       }
     });

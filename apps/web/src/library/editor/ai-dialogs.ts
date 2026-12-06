@@ -1,4 +1,4 @@
-import { createButton, createElement, setAttribute, setText } from '../../ui/dom.ts';
+import { createElement, setAttribute, setText } from '../../ui/dom.ts';
 import type { ModalDialog } from '../../ui/modal-dialog.ts';
 import {
   AI_BAR_COUNTS,
@@ -73,8 +73,7 @@ export function createRunProgress(onStop: () => void, hint: string | null): RunP
 export function createKeyLine(context: EditorContext): KeyLine {
   const element = createElement('p', 'hint key-line');
   const text = createElement('span', '');
-  const link = createButton('link-button', '');
-  link.textContent = EDITOR_TEXTS.keysHeading;
+  const link = textButton('link-button', EDITOR_TEXTS.keysHeading);
   link.setAttribute('aria-haspopup', 'dialog');
   link.addEventListener('click', () => {
     context.openKeys(link);
@@ -153,8 +152,7 @@ export class GenerateForm {
     ideas.setAttribute('aria-label', EDITOR_TEXTS.ideas);
     ideas.append(createElement('span', 'ideas-label', EDITOR_TEXTS.ideas));
     for (const idea of AI_IDEAS) {
-      const button = createButton('idea', '');
-      button.textContent = idea.label;
+      const button = textButton('idea', idea.label);
       button.addEventListener('click', () => {
         this.#prompt.value = idea.prompt;
         this.#error.hidden = true;
@@ -172,8 +170,7 @@ export class GenerateForm {
     lengths.setAttribute('role', 'group');
     lengths.setAttribute('aria-labelledby', lengthLabel.id);
     for (const bars of AI_BAR_COUNTS) {
-      const button = createButton('', '');
-      button.textContent = LENGTH_TEXTS[bars].label;
+      const button = textButton('', LENGTH_TEXTS[bars].label);
       button.addEventListener('click', () => {
         this.#showLength(bars);
       });

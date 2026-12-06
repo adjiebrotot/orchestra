@@ -1,5 +1,5 @@
 import type { AiEvent, EditRequest, GenerateRequest } from '@pawchestra/core/contract/api.ts';
-import { ApiFailure, request } from '../client.ts';
+import { ApiFailure, postJson } from '../client.ts';
 
 /** Sends an AI request and reads its event stream, returning the last event or `null` (design 11.8). */
 export async function runAiRequest(
@@ -8,10 +8,8 @@ export async function runAiRequest(
   signal: AbortSignal,
   onEvent: (event: AiEvent) => void,
 ): Promise<AiEvent | null> {
-  const answer = await request(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-    body: JSON.stringify(body),
+  const answer = await postJson(path, body, {
+    headers: { Accept: 'text/event-stream' },
     signal,
   });
   const reader = answer.body?.pipeThrough(new TextDecoderStream()).getReader();

@@ -12,10 +12,8 @@ import type {
 import { shareImageUrl } from './client.ts';
 import type { LibraryTools } from './host.ts';
 import { googleMark, libraryIcon } from './icons.ts';
+import { StatusLine } from './status-line.ts';
 import { DISCOVER_TEXTS, LIBRARY_TEXTS, REPORT_TEXTS, reportText } from './texts.ts';
-
-/** In milliseconds (design 2.8). */
-const LINK_STATUS_MS = 4000;
 
 const PRIVACY_PATH = '/privacy';
 
@@ -41,16 +39,20 @@ function keepKeys(input: HTMLElement): void {
   });
 }
 
-function showStatus(
-  line: HTMLElement,
-  text: string,
-  timer: ReturnType<typeof setTimeout> | undefined,
-): ReturnType<typeof setTimeout> {
-  clearTimeout(timer);
-  setText(line, text);
-  return setTimeout(() => {
-    setText(line, '');
-  }, LINK_STATUS_MS);
+/** Copies or shares a piece link and shows the result in `status` (design 10.2). */
+export function copyPieceLink(
+  tools: LibraryTools,
+  url: string,
+  title: string,
+  status: StatusLine,
+): void {
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  tools
+    .shareLink(navigator, url, title, touch)
+    .then((result) => {
+      status.show(tools.shareStatusText(result));
+    })
+    .catch(reportError);
 }
 
 export function textButton(kind: string, text: string): HTMLButtonElement {
@@ -228,21 +230,19 @@ export function nameField(
   input.id = id;
   input.maxLength = LIMITS.nameChars;
   input.autocomplete = 'off';
-  const status = createElement('span', 'status-text');
-  status.setAttribute('role', 'status');
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const status = new StatusLine('span', 'status-text');
   input.addEventListener('change', () => {
     onSave(input.value.trim() || null)
       .then((saved) => {
         if (saved) {
-          timer = showStatus(status, LIBRARY_TEXTS.saved, timer);
+          status.show(LIBRARY_TEXTS.saved);
         }
       })
       .catch(reportError);
   });
   keepKeys(input);
   const help = paragraph(LIBRARY_TEXTS.nameHelp);
-  return { element: field(label, input, help, status), input };
+  return { element: field(label, input, help, status.element), input };
 }
 
 interface ShareActions {
@@ -265,16 +265,14 @@ export class ShareDialog {
   readonly #publicParts: HTMLElement;
   readonly #link: HTMLInputElement;
   readonly #copy: HTMLButtonElement;
-  readonly #linkStatus: HTMLElement;
+  readonly #linkStatus = new StatusLine('span', 'status-text');
   readonly #listed: HTMLInputElement;
-  readonly #listedStatus: HTMLElement;
+  readonly #listedStatus = new StatusLine('span', 'status-text');
   readonly #name: HTMLInputElement;
   readonly #preview: HTMLImageElement;
   readonly #useView: HTMLButtonElement;
   readonly #makePrivate: HTMLButtonElement;
   #previewUrl: string | null = null;
-  #linkTimer: ReturnType<typeof setTimeout> | undefined;
-  #listedTimer: ReturnType<typeof setTimeout> | undefined;
   #piece: PieceSummary | null = null;
 
   constructor(tools: LibraryTools, actions: ShareActions) {
@@ -314,9 +312,7 @@ export class ShareDialog {
     this.#copy.prepend(libraryIcon('link'));
     const linkRow = createElement('div', 'input-row');
     linkRow.append(this.#link, this.#copy);
-    this.#linkStatus = createElement('span', 'status-text');
-    this.#linkStatus.setAttribute('role', 'status');
-    const link = field(linkLabel, linkRow, this.#linkStatus);
+    const link = field(linkLabel, linkRow, this.#linkStatus.element);
 
     const listedLabel = createElement('label', 'check');
     this.#listed = createElement('input');
@@ -325,10 +321,8 @@ export class ShareDialog {
     listedLabel.append(this.#listed, ` ${LIBRARY_TEXTS.listed}`);
     const listedHelp = paragraph(LIBRARY_TEXTS.listedHelp);
     listedHelp.id = 'share-listed-help';
-    this.#listedStatus = createElement('span', 'status-text');
-    this.#listedStatus.setAttribute('role', 'status');
     const listed = createElement('div', 'field');
-    listed.append(listedLabel, listedHelp, this.#listedStatus);
+    listed.append(listedLabel, listedHelp, this.#listedStatus.element);
 
     const name = nameField('share-name', (value) => actions.onName(value));
     this.#name = name.input;
@@ -392,8 +386,8 @@ export class ShareDialog {
   show(piece: PieceSummary, publicName: string | null, opener: HTMLElement): void {
     this.#piece = piece;
     this.#name.value = publicName ?? '';
-    setText(this.#linkStatus, '');
-    setText(this.#listedStatus, '');
+    this.#linkStatus.keep('');
+    this.#listedStatus.keep('');
     this.#link.value = new URL(piecePath(piece.id), window.location.href).href;
     this.#showPiece(piece);
     this.#showImage(piece);
@@ -457,7 +451,7 @@ export class ShareDialog {
         }
         if (update.listed !== undefined) {
           const text = changed.listed ? LIBRARY_TEXTS.nowListed : LIBRARY_TEXTS.notListed;
-          this.#listedTimer = showStatus(this.#listedStatus, text, this.#listedTimer);
+          this.#listedStatus.show(text);
           this.#listed.focus();
         }
         if (changed.visibility === 'public' && !changed.hasShareImage) {
@@ -468,15 +462,8 @@ export class ShareDialog {
   }
 
   #copyLink(): void {
-    const touch = window.matchMedia('(pointer: coarse)').matches;
     const title = this.#piece?.title ?? document.title;
-    this.#tools
-      .shareLink(navigator, this.#link.value, title, touch)
-      .then((result) => {
-        const text = this.#tools.shareStatusText(result);
-        this.#linkTimer = showStatus(this.#linkStatus, text, this.#linkTimer);
-      })
-      .catch(reportError);
+    copyPieceLink(this.#tools, this.#link.value, title, this.#linkStatus);
   }
 
   #makeImage(): void {

@@ -22,8 +22,9 @@ export interface CreateParts {
 
 export type CreateView = 'status' | 'signed-out' | 'signed-in';
 
-function createImage(src: string, alt: string): HTMLImageElement {
-  const image = createElement('img', '');
+/** Creates a lazy, asynchronously decoded page image element. */
+export function createImage(src: string, alt: string, className = ''): HTMLImageElement {
+  const image = createElement('img', className);
   image.src = src;
   image.alt = alt;
   image.loading = 'lazy';

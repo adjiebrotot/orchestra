@@ -1,4 +1,6 @@
 import { createButton, createElement, setAttribute } from '../ui/dom.ts';
+import { createImage } from './create-page.ts';
+import { textButton } from './dialogs.ts';
 import type { DiscoverPanel } from './discover.ts';
 import type { LibraryHost, PageDemo } from './host.ts';
 import { libraryIcon } from './icons.ts';
@@ -30,15 +32,6 @@ function createSection(id: string, heading: string, note: string): PageSection {
   head.append(title, noteElement);
   section.append(head);
   return { section, note: noteElement };
-}
-
-function createImage(src: string, alt: string, className: string): HTMLImageElement {
-  const image = createElement('img', className);
-  image.src = src;
-  image.alt = alt;
-  image.loading = 'lazy';
-  image.decoding = 'async';
-  return image;
 }
 
 /** The page "Discover" of the top nav (design 2.3, 10.2). */
@@ -202,8 +195,7 @@ export class DiscoverPage {
     source.href = pages.repositoryUrl;
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
-    const credits = createButton('', '');
-    credits.textContent = PAGE_TEXTS.credits;
+    const credits = textButton('', PAGE_TEXTS.credits);
     credits.setAttribute('aria-haspopup', 'dialog');
     credits.addEventListener('click', () => {
       pages.openCredits(credits);

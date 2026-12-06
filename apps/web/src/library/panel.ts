@@ -1,4 +1,5 @@
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
+import type { ModalDialog } from '../ui/modal-dialog.ts';
 import { LIMITS, PIECE_EVENT, SESSION_EVENT, piecePath } from '@pawchestra/core/contract/api.ts';
 import type {
   AuthProvider,
@@ -35,6 +36,7 @@ import {
   ReportDialog,
   ShareDialog,
   SignInDialog,
+  copyPieceLink,
   libraryDialog,
   nameField,
   textButton,
@@ -156,7 +158,7 @@ export class LibraryPanel {
   readonly #shareDialog: ShareDialog;
   readonly #detailsDialog: DetailsDialog;
   readonly #reportDialog: ReportDialog;
-  readonly #nameDialog: { readonly show: (opener: HTMLElement) => void };
+  readonly #nameDialog: ModalDialog;
   readonly #nameInput: HTMLInputElement;
   #signInDialog: SignInDialog | null = null;
   #signInIntent: SignInIntent = 'library';
@@ -363,19 +365,14 @@ export class LibraryPanel {
     this.#reportDialog = new ReportDialog(tools, (piece, reason) => this.#report(piece, reason));
     const name = nameField('account-name', (value) => this.#saveName(value));
     this.#nameInput = name.input;
-    const nameDialog = libraryDialog(tools, 'name-dialog', LIBRARY_TEXTS.publicName, name.element);
-    this.#nameDialog = {
-      show: (opener) => {
-        nameDialog.show(opener);
-      },
-    };
+    this.#nameDialog = libraryDialog(tools, 'name-dialog', LIBRARY_TEXTS.publicName, name.element);
     document.body.append(
       this.#deleteDialog.element,
       this.#deleteAccountDialog.element,
       this.#shareDialog.element,
       this.#detailsDialog.element,
       this.#reportDialog.element,
-      nameDialog.element,
+      this.#nameDialog.element,
     );
 
     this.#discover = new DiscoverPanel(host, {
@@ -432,29 +429,22 @@ export class LibraryPanel {
       this.#host.showSaveError(LIBRARY_TEXTS.uploadTooLarge);
       return;
     }
-    const save = async (): Promise<void> => {
-      const id = await this.#upload(file, checked);
-      if (id !== null) {
-        this.#host.showSavedFile();
-        this.#rows.get(id)?.querySelector<HTMLElement>('.demo')?.focus();
-      }
-    };
     this.#loaded
       .then(async () => {
         if (this.#state === 'signed-out') {
           this.#saveLater = { file, checked };
           this.#openSignIn(opener, 'save', () => {
-            save().catch(reportError);
+            this.#saveKept(file, checked).catch(reportError);
           });
           return;
         }
-        await save();
+        await this.#saveKept(file, checked);
       })
       .catch(reportError);
   }
 
-  async #saveKept(file: File): Promise<void> {
-    const id = await this.#upload(file, null);
+  async #saveKept(file: File, checked: CheckedFile | null = null): Promise<void> {
+    const id = await this.#upload(file, checked);
     if (id !== null) {
       this.#host.showSavedFile();
       this.#rows.get(id)?.querySelector<HTMLElement>('.demo')?.focus();
@@ -529,7 +519,7 @@ export class LibraryPanel {
         this.#replace(piece);
       },
       onNewPiece: (piece) => {
-        this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
+        this.#putFirst(piece);
         this.#clearSearch();
         this.#renderRows();
         // The user sees where the new music is before the piece plays on the stage.
@@ -710,16 +700,9 @@ export class LibraryPanel {
     });
     const more = createButton('more', moreText(piece.title));
     more.append(libraryIcon('more', 'fill'));
-    more.setAttribute('aria-haspopup', 'menu');
-    more.setAttribute('aria-expanded', 'false');
-    more.addEventListener('click', () => {
-      if (this.#rowMenu.open && this.#menuPiece?.id === piece.id) {
-        this.#rowMenu.close(true);
-        return;
-      }
+    this.#rowMenu.attach(more, () => {
       this.#menuPiece = piece;
       this.#rowMenu.element.setAttribute('aria-label', moreText(piece.title));
-      this.#rowMenu.show(more);
     });
     const actions = createElement('span', 'row-actions');
     actions.append(edit, more);
@@ -766,14 +749,7 @@ export class LibraryPanel {
   }
 
   #copyLink(id: string, title: string, status: StatusLine): void {
-    const { tools } = this.#host;
-    const touch = window.matchMedia('(pointer: coarse)').matches;
-    tools
-      .shareLink(navigator, pieceUrl(id), title, touch)
-      .then((result) => {
-        status.show(tools.shareStatusText(result));
-      })
-      .catch(reportError);
+    copyPieceLink(this.#host.tools, pieceUrl(id), title, status);
   }
 
   #askReport(piece: DiscoverPiece, opener: HTMLElement): void {
@@ -840,17 +816,21 @@ export class LibraryPanel {
       this.#renderRows();
       return null;
     }
-    this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
+    this.#putFirst(piece);
     this.#renderRows();
     await host.openPiece(libraryPiece(piece, ready.bytes, ready), true);
     return piece.id;
+  }
+
+  #putFirst(piece: PieceSummary): void {
+    this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
   }
 
   #showPiece(piece: PieceSummary): void {
     if (this.#state !== 'signed-in') {
       return;
     }
-    this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
+    this.#putFirst(piece);
     this.#discover.markStale();
     this.#renderRows();
   }

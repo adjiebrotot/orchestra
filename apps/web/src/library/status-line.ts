@@ -8,8 +8,8 @@ export class StatusLine {
   readonly element: HTMLElement;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor() {
-    this.element = createElement('p', 'list-status');
+  constructor(tag: 'p' | 'span' = 'p', className = 'list-status') {
+    this.element = createElement(tag, className);
     this.element.setAttribute('role', 'status');
   }
 

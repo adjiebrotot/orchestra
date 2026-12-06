@@ -75,17 +75,31 @@ async function readJson<T>(answer: Response): Promise<T> {
   }
 }
 
+interface JsonInit {
+  readonly method?: string;
+  readonly headers?: Readonly<Record<string, string>>;
+  readonly signal?: AbortSignal;
+}
+
+/** Sends a JSON request (POST by default) to the server under `/api`. */
+export function postJson<T>(path: string, body: T, init: JsonInit = {}): Promise<Response> {
+  const options: RequestInit = {
+    method: init.method ?? 'POST',
+    headers: { 'Content-Type': 'application/json', ...init.headers },
+    body: JSON.stringify(body),
+  };
+  if (init.signal) {
+    options.signal = init.signal;
+  }
+  return request(path, options);
+}
+
 async function sendJson<T>(
   path: string,
   method: string,
   body: PieceUpload | PieceUpdate | MeUpdate | SaveRequest | AiKeySave,
 ): Promise<T> {
-  const answer = await request(path, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return readJson<T>(answer);
+  return readJson<T>(await postJson(path, body, { method }));
 }
 
 /** Reads one page of "Discover" (design 10.6). `fresh` reads past the browser cache. */
@@ -108,11 +122,7 @@ export async function listDiscover(
 
 export async function reportPiece(id: string, reason: ReportReason): Promise<void> {
   const body: PieceReport = { reason };
-  await request(`/pieces/${id}/report`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  await postJson(`/pieces/${id}/report`, body);
 }
 
 export async function getConfig(): Promise<ServerConfig> {
