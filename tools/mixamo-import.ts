@@ -25,8 +25,8 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { readSourceFile } from '@pawchestra/core/models/source-clips.ts';
 import type { SourceFile } from '@pawchestra/core/models/source-clips.ts';
 import { MIXAMO_BONES, isMixamoBone } from '@pawchestra/core/pose/mixamo-bones.ts';
-import { ROOT, optionValue } from './ref-tree.ts';
-import { trackChild } from './stop-cleanup.ts';
+import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';
+import { trackChild } from '@pawchestra/site/stop-cleanup.ts';
 
 /** The Blender script of the conversion. */
 const SCRIPT = join(ROOT, 'tools', 'blender', 'mixamo_import.py');

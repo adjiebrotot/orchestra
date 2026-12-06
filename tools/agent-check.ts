@@ -19,8 +19,8 @@ import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { FIRST_PLAY } from '@pawchestra/web/app/dev-hook.ts';
 import { MODEL_CONTEXT_STUB } from './agent-stub.ts';
 import { chromiumArgs } from './chromium-args.ts';
-import { webRoot } from './dev-server.ts';
-import { optionValue } from './ref-tree.ts';
+import { webRoot } from '@pawchestra/site/dev-server.ts';
+import { optionValue } from '@pawchestra/site/ref-tree.ts';
 
 /** The budgets of Chrome for a tool (design 12.2). */
 const BUDGETS = { name: 30, description: 500, parameter: 150 } as const;

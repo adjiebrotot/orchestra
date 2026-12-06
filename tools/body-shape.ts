@@ -22,7 +22,7 @@
  * the neck joint), and the back bulge of the posed mesh with the arms.
  *
  * With `--base <ref>`, the commit and the working tree run at the same time, each in a child
- * process (`probeBeside()` of `tools/ref-tree.ts`), and the table gives the ratio commit / tree.
+ * process (`probeBeside()` of `tools/site/src/ref-tree.ts`), and the table gives the ratio commit / tree.
  * A star marks a ratio outside 15 %, or a bulge that differs by more than 1 cm.
  *
  * Usage: pnpm body-shape <role> [--demo <id>] [--base <ref>] [--json <file>]
@@ -32,7 +32,7 @@ import { writeFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 
 import { roleDemos } from './pose-depth.ts';
-import { optionValue, probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
+import { optionValue, probeBeside, shortHash, withoutOptions } from '@pawchestra/site/ref-tree.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';

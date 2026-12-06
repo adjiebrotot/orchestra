@@ -148,7 +148,7 @@ stop_checks() {
 }
 
 # Adds the temporary worktree at HEAD, and gives it the dependencies: links to the node_modules
-# of the caller (tools/link-modules.sh) when its installed lockfile is the lockfile of HEAD, else
+# of the caller (tools/site/link-modules.sh) when its installed lockfile is the lockfile of HEAD, else
 # an offline install from the store of pnpm. A tree with no lockfile takes the node_modules of the
 # caller, if it has one.
 # Sets DEPS to the way.
@@ -160,7 +160,7 @@ make_worktree() {
   fi
   if [ -d "$TOP/node_modules" ] &&
     { [ -z "$lock" ] || cmp -s "$TOP/node_modules/.pnpm/lock.yaml" "$lock"; }; then
-    "$TOP/tools/link-modules.sh" "$TOP" "$CHECK_WT"
+    "$TOP/tools/site/link-modules.sh" "$TOP" "$CHECK_WT"
     DEPS="links to $TOP/node_modules"
   elif [ -n "$lock" ]; then
     if ! (cd "$CHECK_WT" && pnpm install --frozen-lockfile --offline) \

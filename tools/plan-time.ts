@@ -29,7 +29,7 @@ import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
 import type { ShotPlan } from '@pawchestra/core/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { ROOT, runChild, shortHash, withProbeTree } from './ref-tree.ts';
+import { ROOT, runChild, shortHash, withProbeTree } from '@pawchestra/site/ref-tree.ts';
 
 /** The owner name of the measure lock. */
 const OWNER = 'plan-time';

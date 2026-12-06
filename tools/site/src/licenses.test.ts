@@ -35,7 +35,7 @@ describe('licenseDocument', () => {
 });
 
 describe('packageEntries', () => {
-  const root = join(import.meta.dirname, '..');
+  const root = join(import.meta.dirname, '..', '..', '..');
 
   it('reads the license entry of an installed package', async () => {
     const [entry] = await packageEntries(root, ['three']);
@@ -64,7 +64,7 @@ describe('hallEntry (design 7.3)', () => {
 
 describe('githubMarkEntry (design 2.8, 7.3)', () => {
   it('gives the MIT license of Primer Octicons for the GitHub mark', async () => {
-    const entry = await githubMarkEntry(join(import.meta.dirname, '..'));
+    const entry = await githubMarkEntry(join(import.meta.dirname, '..', '..', '..'));
 
     expect(entry.license).toBe('MIT');
     expect(entry.source).toBe('https://github.com/primer/octicons');
@@ -75,7 +75,7 @@ describe('githubMarkEntry (design 2.8, 7.3)', () => {
 
 describe('soundFontEntries', () => {
   it('gives the license of each source of the SoundFont (design 6.2)', async () => {
-    const entries = await soundFontEntries(join(import.meta.dirname, '..'));
+    const entries = await soundFontEntries(join(import.meta.dirname, '..', '..', '..'));
 
     expect(entries.map((entry) => entry.license)).toEqual([
       'GeneralUser GS License v2.0',

@@ -30,7 +30,7 @@ import { join } from 'node:path';
 
 import { computeMedianRun } from 'lighthouse/core/lib/median-run.js';
 
-import { ROOT, optionValue } from './ref-tree.ts';
+import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';
 import { startSiteServer } from './site-server.ts';
 import type { Network, RunningSite } from './site-server.ts';
 

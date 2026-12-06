@@ -1,4 +1,4 @@
-// Usage: node tools/dev.ts [<vite option>...]   (pnpm dev runs it after prepare-site)
+// Usage: node tools/site/src/dev.ts [<vite option>...]   (pnpm dev runs it after prepare-site)
 //
 // Starts the local server of the accounts (apps/server/src/dev.ts) and the Vite dev server
 // with PAWCHESTRA_API, the URL of the server (design 10.11). Vite then proxies /api/ and /m/ to
@@ -16,7 +16,7 @@ import { DEFAULT_PORT, DEFAULT_SITE_URL, DEV_HOST } from '@pawchestra/server/env
 import { webRoot } from './dev-server.ts';
 
 /** The root of the repository. */
-const ROOT = join(import.meta.dirname, '..');
+const ROOT = join(import.meta.dirname, '..', '..', '..');
 
 /**
  * Gives the port of the Vite dev server: the port of the origin of the site.

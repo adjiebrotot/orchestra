@@ -14,7 +14,7 @@ const SEED_USER = {
 
 /**
  * Stores one public piece of a MIDI file, as an upload of {@link SEED_USER} that is then shared
- * (design 10.11). `tools/serve-output.ts` gives the bundle of the function a database with this
+ * (design 10.11). `tools/site/src/serve-output.ts` gives the bundle of the function a database with this
  * piece, because the bundle refuses the dev sign-in.
  *
  * @param db The database, with its migrations.

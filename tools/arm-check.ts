@@ -44,7 +44,7 @@
  * the gate comes from the worst sample set.
  *
  * With `--base <ref>`, the commit runs beside the working tree, each role in a child process
- * (`probeBeside()` of `tools/ref-tree.ts`), with the gate of the working tree in place of its own
+ * (`probeBeside()` of `tools/site/src/ref-tree.ts`), with the gate of the working tree in place of its own
  * ({@link GATE_SCRIPTS}), so that both trees have the same measures. The JSON of the commit goes
  * into the cache by tree.
  * Each value then has a verdict ({@link verdictOf}): `FAIL` when it is over its limit and the base
@@ -159,7 +159,7 @@ import {
   runChild,
   withProbeTree,
   withTempFolder,
-} from './ref-tree.ts';
+} from '@pawchestra/site/ref-tree.ts';
 import { sideSegmentBones } from './arm-segments.ts';
 import { faceEdges, narrowAxis, ringBind } from './arm-shape.ts';
 import type { ArmRing, RingBind } from './arm-shape.ts';
@@ -1246,7 +1246,7 @@ export interface RoleReport {
 
 /** The JSON text of a run of the tool for one tree (`--json`). */
 interface ArmJson {
-  /** The format version (`probeFormat()` of `tools/ref-tree.ts`). */
+  /** The format version (`probeFormat()` of `tools/site/src/ref-tree.ts`). */
   readonly version: number;
   /** The oldest version that this version only adds fields to. */
   readonly since: number;
@@ -3495,7 +3495,7 @@ function readArmJson(text: string): ArmJson {
 
 /**
  * Gives the cache file of the JSON text of a role of the working tree (`treeCacheFile()` of
- * `tools/ref-tree.ts`). The key holds the tree of `src/`, `tools/`, and the demos of the working
+ * `tools/site/src/ref-tree.ts`). The key holds the tree of `src/`, `tools/`, and the demos of the working
  * tree, which holds the code of the gate, {@link ARM_FORMAT}, and the arguments of the role. A run
  * with `--glb`, whose file is outside the tree, or with `PROBE_NO_CACHE=1` has no cache. The
  * function of the key loads only here, because an older tree does not export it, and a probe of
@@ -3508,7 +3508,7 @@ async function armCacheFile(args: readonly string[]): Promise<string | null> {
   if (args.includes('--glb') || process.env[PROBE_NO_CACHE] === '1') {
     return null;
   }
-  const { treeCacheFile } = await import('./ref-tree.ts');
+  const { treeCacheFile } = await import('@pawchestra/site/ref-tree.ts');
   return treeCacheFile('arm-check.ts', [`format ${ARM_FORMAT}`, ...args]);
 }
 
@@ -3556,7 +3556,7 @@ async function measureRole(
     { prefix: 'arm-check-' },
   );
   if (treeCache) {
-    const { storeBase } = await import('./ref-tree.ts');
+    const { storeBase } = await import('@pawchestra/site/ref-tree.ts');
     storeBase(treeCache, text);
   }
   return { tree: readArmJson(text).roles[role] ?? null, base: null };
@@ -3598,7 +3598,7 @@ export async function eachLimited<T, R>(
 const GATE_SCRIPTS: readonly string[] = ['arm-check.ts', 'recast-scale.ts'];
 
 /**
- * Opens the probe tree of each commit (`withProbeTree()` of `tools/ref-tree.ts`), with the gate of
+ * Opens the probe tree of each commit (`withProbeTree()` of `tools/site/src/ref-tree.ts`), with the gate of
  * the working tree in place of the gate of the commit, and gives the folders to a function. Each
  * folder goes away at the end, also after a failure or a stop.
  *

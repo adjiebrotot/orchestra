@@ -10,7 +10,7 @@ import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
 import { farPlane } from '@pawchestra/core/shots/view.ts';
 
 import type { TraceCell } from './gpu-trace.ts';
-import { perf60Bytes } from './write-perf-60.ts';
+import { perf60Bytes } from '@pawchestra/site/write-perf-60.ts';
 import {
   CHROME_SEEK_SEC,
   MAX_CPU,

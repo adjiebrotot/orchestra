@@ -21,7 +21,7 @@ import {
   sweepDemos,
 } from './pose-depth.ts';
 import type { DemoResult } from './pose-depth.ts';
-import { ROOT, formatVersion, refRoleKeys } from './ref-tree.ts';
+import { ROOT, formatVersion, refRoleKeys } from '@pawchestra/site/ref-tree.ts';
 
 /**
  * Gives the bytes of a demo with its patches, as the sweep reads it.

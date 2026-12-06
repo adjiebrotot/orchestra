@@ -13,7 +13,7 @@ const PERF_60_CHORDS = 60;
  * The folder of `perf-60.mid`. Only the Vite dev server serves it, at `/perf/perf-60.mid`. The
  * build does not copy it into `dist/` (design 9.5).
  */
-const PERF_60_DIR = join(webRoot(join(import.meta.dirname, '..')), 'perf');
+const PERF_60_DIR = join(webRoot(join(import.meta.dirname, '..', '..', '..')), 'perf');
 
 /**
  * Writes the bytes of `perf-60.mid` from the seats of `perf60File()`, so that the tests and the

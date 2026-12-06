@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
-import { devServerConfig } from './dev-server.ts';
+import { devServerConfig } from '@pawchestra/site/dev-server.ts';
 import { firstPaintFailures, readFirstPaint } from './first-paint.ts';
 import type { FirstPaint } from './first-paint.ts';
 

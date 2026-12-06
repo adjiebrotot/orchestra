@@ -298,6 +298,9 @@ importers:
       '@pawchestra/server':
         specifier: workspace:*
         version: link:apps/server
+      '@pawchestra/site':
+        specifier: workspace:*
+        version: link:tools/site
       '@pawchestra/web':
         specifier: workspace:*
         version: link:apps/web
@@ -331,9 +334,6 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
-      wasm-media-encoders:
-        specifier: 'catalog:'
-        version: 0.7.0
 
   apps/server:
     dependencies:
@@ -408,6 +408,9 @@ importers:
         specifier: 'catalog:'
         version: 0.187.0
     devDependencies:
+      '@pawchestra/site':
+        specifier: workspace:*
+        version: link:../../tools/site
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.1
@@ -490,6 +493,40 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.1
+
+  tools/site:
+    dependencies:
+      '@pawchestra/audio':
+        specifier: workspace:*
+        version: link:../../packages/audio
+      '@pawchestra/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@pawchestra/server':
+        specifier: workspace:*
+        version: link:../../apps/server
+      '@pawchestra/web':
+        specifier: workspace:*
+        version: link:../../apps/web
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.63.0
+      spessasynth_core:
+        specifier: 4.3.22
+        version: 4.3.22
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15)
+      wasm-media-encoders:
+        specifier: 'catalog:'
+        version: 0.7.0
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
 
 packages:
 

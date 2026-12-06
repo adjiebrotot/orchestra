@@ -12,7 +12,7 @@ export const CLOSE_CREDITS_LABEL = 'Close the credits';
 /** The text of the link to the third-party license file (design 2.8, 7.3). */
 export const LICENSES_TEXT = 'Third-party licenses';
 
-/** The third-party license file in the site. `tools/licenses.ts` writes it (design 7.3). */
+/** The third-party license file in the site. `tools/site/src/licenses.ts` writes it (design 7.3). */
 export const LICENSES_FILE = 'third-party-licenses.txt';
 
 /**

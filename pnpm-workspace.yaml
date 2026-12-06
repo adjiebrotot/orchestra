@@ -61,3 +61,9 @@ blockExoticSubdeps: true
 # binary of its platform package, so its install script stays off, as with pnpm 10.
 allowBuilds:
   esbuild: false
+
+# The one known cycle of the workspace: the Vite config of @pawchestra/web imports the build steps
+# of @pawchestra/site (a dev dependency), and those steps read the data of the app, such as the
+# specs of the agent tools (design 10.12). No package has a build step that pnpm runs, so the order
+# of the cycle has no effect, and pnpm does not warn about it.
+ignoreWorkspaceCycles: true

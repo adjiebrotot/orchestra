@@ -53,7 +53,7 @@ import {
   shortHash,
   withTempFolder,
   withoutOptions,
-} from './ref-tree.ts';
+} from '@pawchestra/site/ref-tree.ts';
 import { obstaclesTouch } from '@pawchestra/core/models/footprint.ts';
 import type { Obstacle } from '@pawchestra/core/models/footprint.ts';
 import { layoutObstacles } from '@pawchestra/core/models/layout-scene.ts';
@@ -81,7 +81,7 @@ import { pianoCase, playSample } from '@pawchestra/core/pose/test-sweep-roles.ts
 const USAGE =
   'Usage: pnpm clip-probe [--midi <path>]... [--demo <id>]... [--step <s>] [--jobs <n>] [--set <changes>]... [--variant <name> [--set <changes>]...]... [--base <ref>] [--json <file>]';
 
-/** The format version of the JSON of `--json` (`formatVersion()` of `tools/ref-tree.ts`). */
+/** The format version of the JSON of `--json` (`formatVersion()` of `tools/site/src/ref-tree.ts`). */
 const FORMAT = 1;
 
 /**

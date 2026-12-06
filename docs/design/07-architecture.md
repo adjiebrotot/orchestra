@@ -445,7 +445,7 @@ holds the two hall impulse responses (CC BY 4.0, 6.8), the GitHub mark (MIT, Pri
 
 The packages of sections 10 and 11 get their entries with the rules of 10.12.
 
-`tools/licenses.ts` writes the file after the Vite build, and the plugin `DEV_LICENSES` of
+`tools/site/src/licenses.ts` writes the file after the Vite build, and the plugin `DEV_LICENSES` of
 `apps/web/vite.config.ts` serves the same text on the dev server. The script fails when a package in
 `dependencies` is not in its list, and when a package of the list is not installed. Thus a new
 dependency that the site ships gets an entry in the same commit. A tool that the site does not
@@ -520,7 +520,7 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
   crawlers, because a visible text block covers the stage and a hidden one breaks this rule.
   An agent reads the Markdown copy and the site pages. An agent in the browser of the user gets
   the tools of section 12, and the page `/agents` tells them (12.7).
-- **Site pages**: `tools/site-pages.ts` writes them from one source into the build. `/about`,
+- **Site pages**: `tools/site/src/site-pages.ts` writes them from one source into the build. `/about`,
   `/contact`, `/privacy`, and `/agents` (12.7) are static HTML pages in the colors of the UI, with all text in the
   HTML, because an agent checks such pages before it names a site. The contact page sends each
   message to the issues of the repository, so no page holds an email address.

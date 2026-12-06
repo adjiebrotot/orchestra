@@ -44,7 +44,7 @@ import type {
 } from '@pawchestra/core/models/body-format.ts';
 import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { bodyBudget, gzipSize } from '@pawchestra/core/models/test-body-budgets.ts';
-import { ROOT, sha256 } from './ref-tree.ts';
+import { ROOT, sha256 } from '@pawchestra/site/ref-tree.ts';
 import { paletteMap } from './body-palette.ts';
 import type { PaletteMap } from './body-palette.ts';
 

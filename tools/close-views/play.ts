@@ -14,7 +14,13 @@ import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { LOWER_MAX_SEC, REST_TIMES } from '@pawchestra/core/pose/rest.ts';
 import { startCinematic } from '../cinematic-mode.ts';
 import { setHolds } from '../hold-sets.ts';
-import { PROBE_NO_CACHE, ROOT, probeCacheDir, sha256, shortHash } from '../ref-tree.ts';
+import {
+  PROBE_NO_CACHE,
+  ROOT,
+  probeCacheDir,
+  sha256,
+  shortHash,
+} from '@pawchestra/site/ref-tree.ts';
 import { openShot } from '../screenshots.ts';
 import { baseGridLabels, grid, writeImage } from './images.ts';
 import type { CellSize, RenderedViews } from './images.ts';

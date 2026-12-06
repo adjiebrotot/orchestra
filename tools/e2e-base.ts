@@ -32,7 +32,7 @@ import {
   shortHash,
   storeBase,
   withRefTree,
-} from './ref-tree.ts';
+} from '@pawchestra/site/ref-tree.ts';
 
 /** The usage text of the tool, which `--help` prints. */
 export const USAGE = `Usage: pnpm e2e-base <ref> [--no-cache] [-- <args of playwright test>]

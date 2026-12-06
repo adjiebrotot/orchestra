@@ -8,8 +8,8 @@ import type { Manifest } from 'vite';
 import { castBodies } from '@pawchestra/web/app/body-loads.ts';
 import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
-import { isGzip } from './gzip-site.ts';
-import { ROOT, optionValue, shortHash, withRefBuild } from './ref-tree.ts';
+import { isGzip } from '@pawchestra/site/gzip-site.ts';
+import { ROOT, optionValue, shortHash, withRefBuild } from '@pawchestra/site/ref-tree.ts';
 
 /** Limit of the first download after gzip, in bytes (design 7.2). */
 const SIZE_LIMIT_BYTES = 1_000_000;
@@ -173,7 +173,7 @@ export function baseLines(
 }
 
 /**
- * Measures one file as the host sends it. The build gzips the demo files (`tools/gzip-site.ts`),
+ * Measures one file as the host sends it. The build gzips the demo files (`tools/site/src/gzip-site.ts`),
  * and GitHub Pages sends them with no second gzip. Thus a file that is gzip data counts with its
  * own size, and each other file counts with the size of its gzip.
  *

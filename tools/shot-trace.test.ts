@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CameraTrace, CutTrace, SearchTrace } from '@pawchestra/core/shots/trace.ts';
 import type { Shot } from '@pawchestra/core/shots/types.ts';
-import { formatVersion } from './ref-tree.ts';
+import { formatVersion } from '@pawchestra/site/ref-tree.ts';
 import {
   TRACE_FORMAT,
   cutLines,

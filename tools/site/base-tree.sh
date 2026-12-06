@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Extracts the paths of a commit into a new temporary folder with links to the installed packages
-# of the repository (tools/link-modules.sh), and prints the folder. Thus a tool with no --base
+# of the repository (tools/site/link-modules.sh), and prints the folder. Thus a tool with no --base
 # runs on the code of the commit: copy a newer tool into the folder if the commit does not have
 # it, and run it there. The default paths are the paths of a probe of a commit (PROBE_PATHS of
-# tools/ref-tree.ts), each one only when the commit holds it. A tool that reads a model or a
+# tools/site/src/ref-tree.ts), each one only when the commit holds it. A tool that reads a model or a
 # reference file needs its path too, such as assets/models/wolf.
 #
-# Usage: tools/base-tree.sh <ref> [<path>...]
-#        tools/base-tree.sh --remove <folder>...
+# Usage: tools/site/base-tree.sh <ref> [<path>...]
+#        tools/site/base-tree.sh --remove <folder>...
 #
 # The folder is outside the repository and is an empty git repository, so that a git command of a
 # tool stays in it. It has no index, so run a tool with a cache by tree with PROBE_NO_CACHE=1.
@@ -22,10 +22,10 @@
 # temporary folder (TMPDIR, or /tmp) that holds a .git folder. It refuses each other path, and
 # then it removes no folder. It does not follow the links in node_modules.
 #
-#   dir=$(tools/base-tree.sh 4fca86e5)
+#   dir=$(tools/site/base-tree.sh 4fca86e5)
 #   cp tools/bind-supination.ts "$dir/tools/"
 #   (cd "$dir" && PROBE_NO_CACHE=1 node tools/bind-supination.ts wolf)
-#   tools/base-tree.sh --remove "$dir"
+#   tools/site/base-tree.sh --remove "$dir"
 #
 # Remove only the folders that you made, because another agent can use its folder at the same time.
 #
@@ -34,8 +34,8 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: tools/base-tree.sh <ref> [<path>...]" >&2
-  echo "       tools/base-tree.sh --remove <folder>..." >&2
+  echo "Usage: tools/site/base-tree.sh <ref> [<path>...]" >&2
+  echo "       tools/site/base-tree.sh --remove <folder>..." >&2
   exit 2
 }
 
@@ -123,7 +123,7 @@ if ! git -C "$top" archive "$ref" -- "$@" | tar -x -C "$dir"; then
   echo "base-tree: git archive of $ref failed." >&2
   exit 2
 fi
-"$top/tools/link-modules.sh" "$top" "$dir"
+"$top/tools/site/link-modules.sh" "$top" "$dir"
 git -C "$dir" init --quiet
 echo "$main" >"$dir/.main-checkout"
 if [ -d "$dir/tools" ]; then

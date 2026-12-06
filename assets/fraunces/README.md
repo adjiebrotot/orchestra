@@ -19,7 +19,7 @@ does not copy it.
 
 ## How the path was made
 
-`node tools/wordmark.ts --write` makes the path from `APP_NAME` and writes it into the two files.
+`node tools/site/src/wordmark.ts --write` makes the path from `APP_NAME` and writes it into the two files.
 
 1. HarfBuzz 11.0.0 shapes the word at the instance `wght=600,SOFT=100,WONK=1,opsz=72`, with
    kerning, in font units (`hb-view --font-size=upem --margin=0`).

@@ -27,7 +27,7 @@ import { chromium } from '@playwright/test';
 
 import { chromiumArgs } from './chromium-args.ts';
 import { SHOT_NAMES, comparePngs, diffLine } from './frozen.ts';
-import { ROOT, linkModules, run, shortHash, withRefTree } from './ref-tree.ts';
+import { ROOT, linkModules, run, shortHash, withRefTree } from '@pawchestra/site/ref-tree.ts';
 
 /** The owner name of the measure lock. */
 const OWNER = 'frame-compare';

@@ -23,17 +23,17 @@
  *   (`ACCEPTED_PALMS`, `palmTurns()` of `tools/arm-check.ts`).
  *
  * Each pair runs in a child process, with at most `--jobs` children at the same time, and its JSON
- * goes into a cache by tree (`treeCacheFile()` of `tools/ref-tree.ts`), so a second run on the same
+ * goes into a cache by tree (`treeCacheFile()` of `tools/site/src/ref-tree.ts`), so a second run on the same
  * tree reads it. The tool writes one table (a row for each species, a column for each role) into
  * the file of `--out`, and the JSON of all pairs beside it ({@link MatrixJson}).
  *
  * `--quick` takes the coarse {@link QUICK_SAMPLE} in place of {@link CAST_SAMPLE}.
  *
  * `--base <ref>` runs the matrix on the code of a commit and on the working tree, each in a child
- * process (`probeBeside()` of `tools/ref-tree.ts`). The child of the commit runs the tools of the
+ * process (`probeBeside()` of `tools/site/src/ref-tree.ts`). The child of the commit runs the tools of the
  * commit: its matrix, its gate, and its size rule. Thus a change of a size rule or of a limit shows
  * as a change of the cells, and the column of the commit is equal to a run in a tree of the commit
- * (`tools/base-tree.sh`). The commit must have the `--json` of this tool (8d4f6da1 or newer). The
+ * (`tools/site/base-tree.sh`). The commit must have the `--json` of this tool (8d4f6da1 or newer). The
  * JSON of the commit goes into the cache by commit. The table gives the cell of each pair on both
  * trees with the change ({@link compareLines}). A child writes its {@link MatrixJson} into the file
  * of `--json`.
@@ -70,7 +70,7 @@ import {
   treeCacheFile,
   withTempFolder,
   withoutOptions,
-} from './ref-tree.ts';
+} from '@pawchestra/site/ref-tree.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import { isScaledInstrument } from '@pawchestra/core/models/instruments/types.ts';
 import {

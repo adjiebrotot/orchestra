@@ -1,6 +1,6 @@
 // The demo inputs as the site serves them, for the tests and the tools in Node (design 8.3):
 // each file of demos/src/, checked against the SHA-256 table of demos/README.md, with the program
-// changes of demos/patches.json. `tools/patch-demos.ts` writes these files into
+// changes of demos/patches.json. `tools/site/src/patch-demos.ts` writes these files into
 // apps/web/public/demos/.
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';

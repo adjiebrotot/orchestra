@@ -106,7 +106,7 @@ function titleText(description: string): PropertySchema {
 
 /**
  * Gives the tools of the page (design 12.4): the 12 tools of the player group, then the 4 tools of
- * the library group. It is plain data with no DOM, so `tools/site-pages.ts` writes the page
+ * the library group. It is plain data with no DOM, so `tools/site/src/site-pages.ts` writes the page
  * `/agents` from it too (design 12.7).
  *
  * @param values The ids of the demos and the speeds.

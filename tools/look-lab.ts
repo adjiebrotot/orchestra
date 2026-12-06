@@ -28,7 +28,7 @@ import { demoLayout } from './demo-layout.ts';
 import { defaultRegions } from './look-regions.ts';
 import type { DefaultRegion } from './look-regions.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
-import { ROOT } from './ref-tree.ts';
+import { ROOT } from '@pawchestra/site/ref-tree.ts';
 
 /**
  * Reads the RGBA pixels of a PNG image with the canvas of the browser.

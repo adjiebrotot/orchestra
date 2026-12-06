@@ -52,7 +52,7 @@ function closed(child: ChildProcess): Promise<number | null> {
   return new Promise((done) => child.once('close', (code) => done(code)));
 }
 
-describe('the cleanup after a stop (tools/stop-cleanup.ts)', () => {
+describe('the cleanup after a stop (tools/site/src/stop-cleanup.ts)', () => {
   const parent = mkdtempSync(join(tmpdir(), 'stop-cleanup-test-'));
   afterAll(() => rmSync(parent, { recursive: true, force: true }));
 

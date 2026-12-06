@@ -779,7 +779,7 @@ never has a password sign-in.
 ## 10.9 Privacy
 
 2.7 stays true for a visitor who does not sign in: no cookie, and no request with personal data.
-An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
+An account adds these facts, and `PRIVACY` of `tools/site/src/site-pages.ts` tells them.
 
 | Data | Where | Why |
 |---|---|---|
@@ -856,7 +856,7 @@ The server is one Hono app (`createApp()` of `apps/server/src/app.ts`) with two 
 | `src/vercel.ts` | The function on Vercel | `DATABASE_URL` (PostgreSQL) | refused |
 
 **Local run with no secret.** `pnpm dev` starts the server and the dev server of Vite
-(`tools/dev.ts`), and stops both at its end.
+(`tools/site/src/dev.ts`), and stops both at its end.
 
 - The server listens on `127.0.0.1` at `PAWCHESTRA_PORT`. With no `DATABASE_URL`, it opens
   PGlite, the embedded PostgreSQL (`openDatabase()` of `db/client.ts`). It applies the migrations
@@ -866,7 +866,7 @@ The server is one Hono app (`createApp()` of `apps/server/src/app.ts`) with two 
   offline AI model (11.8). Thus a clean clone runs each screen with no account at Google, GitHub,
   or an AI service. The offline model serves the free requests as a key of the server does, so
   `ServerConfig.ai.serverKey` is true with it.
-- `tools/dev.ts` reads `.env` when it exists, and gives Vite `PAWCHESTRA_API`, the URL of the
+- `tools/site/src/dev.ts` reads `.env` when it exists, and gives Vite `PAWCHESTRA_API`, the URL of the
   server. `apps/web/vite.config.ts` then sets the build constant `PAWCHESTRA_ACCOUNTS` (`ACCOUNTS`
   of `app/accounts.ts`) and proxies `/api/` and `/m/` to the server, in the dev server and in `vite
   preview`. The browser sees one origin, so the cookie and the origin check work as in
@@ -932,7 +932,7 @@ no server: no top nav, no "Sign in", no "Discover" or "Create", no library, and 
 **Deploy.** No deploy happens until the project owner starts one (9.1). `src/vercel.ts` is
 built, and the deploy changes in these ways:
 
-- `tools/vercel-output.ts` (`pnpm vercel-output`) writes `.vercel/output/` in the Build Output
+- `tools/site/src/vercel-output.ts` (`pnpm vercel-output`) writes `.vercel/output/` in the Build Output
   API of Vercel, version 3. `static/` holds `dist/`. `functions/api.func/` holds one bundle of
   `src/vercel.ts`, which Vite builds, with `dist/index.html` as the template. The bundle leaves
   out PGlite through dynamic imports. `config.json` holds the routes of `vercel.json`, and the
@@ -942,7 +942,7 @@ built, and the deploy changes in these ways:
   `maxDuration: 300` (`MAX_DURATION_SEC`). One deadline of `AI_LIMITS.taskSeconds` ends each
   AI task with all its calls (11.8), so its stream ends with `done` or `error` before the
   function stops. The output tool refuses a deadline at or above the function limit.
-- `tools/deploy-vercel.sh --accounts` builds with `PAWCHESTRA_ACCOUNTS=1`, runs the output tool,
+- `tools/site/deploy-vercel.sh --accounts` builds with `PAWCHESTRA_ACCOUNTS=1`, runs the output tool,
   and deploys the function with `vercel deploy --prebuilt`. With no option, it deploys the static
   site as before. Vercel runs no build.
 - The function exports the listener of `getRequestListener(app.fetch)` of `@hono/node-server`,
@@ -950,7 +950,7 @@ built, and the deploy changes in these ways:
 - The Vercel project needs a PostgreSQL database, the variables of the table, and the flag
   `server-features` (`vercel flags`).
   `pnpm --filter @pawchestra/server db:migrate` applies the migrations before a deploy.
-- `tools/serve-output.ts` (`pnpm serve-output`) serves `.vercel/output/` on one local port, 4190
+- `tools/site/src/serve-output.ts` (`pnpm serve-output`) serves `.vercel/output/` on one local port, 4190
   by default, so that a person checks the bundle with no deploy. The bundle refuses each dev
   flag, so the tool gives it a database with one public piece (`seedPiece()` of `db/seed.ts`) and
   prints the link. The database is PGlite behind the PostgreSQL socket of
@@ -973,10 +973,10 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 - **A thin root.** The root holds `tools/`, `e2e/`, `demos/`, `assets/`, `docs/`, and the
   configs of the workspace. Each root script keeps its name: `pnpm build` and `pnpm dev:static`
   forward to `@pawchestra/web`, and `pnpm dev` starts the server and the Vite dev server of the
-  app (`tools/dev.ts`). The Vite config sets the root of the app to `apps/web/` and reads
+  app (`tools/site/src/dev.ts`). The Vite config sets the root of the app to `apps/web/` and reads
   `.env` of the repository. The build writes `dist/` at the root of the repository, because the
   deploy, `pnpm vercel-output`, and the tools read that folder. A tool finds the folder of the
-  app of a tree with `webRoot()` of `tools/dev-server.ts`, so a tree of an older commit, with
+  app of a tree with `webRoot()` of `tools/site/src/dev-server.ts`, so a tree of an older commit, with
   the app at its root, still works. A path of the app in the design, such as `index.html` or
   `vite.config.ts`, starts at `apps/web/`.
 - **One set of checks.** `tsconfig.json` includes `packages/` and `apps/`, and the lint and
@@ -992,7 +992,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   build step, and no barrel file. An import names the file, such as
   `@pawchestra/core/score/score.ts`, and no relative import goes across the root of a package.
   Node runs the TypeScript file through the link in `node_modules`, and Vite bundles it. pnpm
-  links a workspace package with a relative link, so `tools/link-modules.sh` gives the tree of
+  links a workspace package with a relative link, so `tools/site/link-modules.sh` gives the tree of
   a commit a folder of links: there, `@pawchestra/core` is the core of that commit. The user
   asked for the restructure on 2026-12-05, and the compiler now enforces the pure core.
 - **Dependencies by package.** Each server package is a dependency of `@pawchestra/server`, so
@@ -1033,11 +1033,11 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 | `flags` | 4.6.1 | MIT | The overrides and the discovery of the Vercel Toolbar |
 | `@vercel/flags-core` | 1.12.0 | MIT | The launch flag of Vercel Flags |
 | `@electric-sql/pglite` (dev) | 0.5.16 | Apache-2.0 | The local database |
-| `@electric-sql/pglite-socket` (dev) | 0.2.19 | Apache-2.0 | The database of `tools/serve-output.ts` |
+| `@electric-sql/pglite-socket` (dev) | 0.2.19 | Apache-2.0 | The database of `tools/site/src/serve-output.ts` |
 | `drizzle-kit` (dev) | 0.31.11 | MIT | The migration files |
 | `@types/pg` (dev) | 8.23.1 | MIT | The types of `pg` for the typecheck |
 
-Each license permits the use in this project (7.3). `tools/licenses.ts` adds abcjs to
+Each license permits the use in this project (7.3). `tools/site/src/licenses.ts` adds abcjs to
 `BUNDLED_PACKAGES`, and lists the dependencies of the server in a second group, "Server". It
 fails when a dependency of the app, of a package that the app bundles, or of the server has no
 entry. A package of the workspace
@@ -1068,7 +1068,7 @@ which the web round does not change.
   the sign-in, and the local run.
 - **Owns.** `pnpm-workspace.yaml`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json`,
   `.gitignore`, `.env.example`, `apps/web/vite.config.ts` (the constant and the proxy),
-  `tools/dev.ts`, `tools/licenses.ts`, `assets/google-g/README.md`, `docs/agents/commands.md`,
+  `tools/site/src/dev.ts`, `tools/site/src/licenses.ts`, `assets/google-g/README.md`, `docs/agents/commands.md`,
   `CONTRIBUTING.md`, and `apps/server/` with `env.ts`, `app.ts`, `dev.ts`, `auth.ts`, `db/`,
   `drizzle/`, and the routes `config`, `me`, and `dev-sign-in`. It also makes
   `packages/core/src/contract/api.ts` with the types of 10.6.
@@ -1108,7 +1108,7 @@ which the web round does not change.
   page (10.9).
 - **Owns.** `apps/web/src/library/` (with no `editor/`), `apps/web/src/app/piece-link.ts`, the
   changes of `apps/web/src/app/app.ts`, `apps/web/src/main.ts`, `apps/web/src/ui/drawer.ts`,
-  `apps/web/src/ui/demo-list.ts`, and `apps/web/src/ui/ui.ts`, `tools/site-pages.ts`, and
+  `apps/web/src/ui/demo-list.ts`, and `apps/web/src/ui/ui.ts`, `tools/site/src/site-pages.ts`, and
   `tools/size.ts` when the size report needs the new chunks. It edits the design files 02, 07, and
   10.
 - **Done when.** In the browser: "Library", "Sign in", and "Dev sign-in: Fox" show the library. An
@@ -1122,15 +1122,15 @@ which the web round does not change.
 - **Goal.** The routes of the revisions, the AI routes with the offline model, the AI keys, and
   the usage limits (11.7, 11.8). The deploy build of 10.11, with no deploy.
 - **Owns.** `apps/server/src/` (`routes/revisions.ts`, `routes/ai.ts`, `routes/keys.ts`,
-  `ai/`), a migration, `tools/vercel-output.ts`, `tools/serve-output.ts`,
-  `tools/deploy-vercel.sh`, `vercel.json`, `packages/core/src/contract/api.ts`, and the scripts of
+  `ai/`), a migration, `tools/site/src/vercel-output.ts`, `tools/site/src/serve-output.ts`,
+  `tools/site/deploy-vercel.sh`, `vercel.json`, `packages/core/src/contract/api.ts`, and the scripts of
   `package.json`. It imports `packages/core/src/notation/` and changes no other file of `apps/web/`
   or `packages/`. It edits the design files 09 and 11, and its report gives each needed change of
   10.11, because round 4 owns the design file 10.
 - **Done when.** From the console: `POST /api/ai/generate` streams its events and ends with a
   piece that `GET /api/pieces` lists. A prompt with the word "broken" shows one repair. A save of
   a changed score text gives revision 2, and its MIDI route gives new bytes. A text with a short
-  bar gives 422 with the problem. A saved AI key shows only `last4`. `tools/serve-output.ts`
+  bar gives 422 with the problem. A saved AI key shows only `last4`. `tools/site/src/serve-output.ts`
   serves the built site, and the link of its piece plays there and has its tags.
 
 **Round 6: editor and AI screens.** After rounds 4 and 5, beside the agent tools of section 12.
@@ -1157,7 +1157,7 @@ built.
 - **Owns.** `apps/web/src/library/`, `apps/web/src/ui/music-switch.ts`,
   `apps/web/src/ui/first-screen.ts`, `apps/web/src/ui/file-picker.ts`, the hooks of
   `apps/web/src/app/app.ts` and `apps/web/src/ui/ui.ts`, `apps/server/src/routes/discover.ts`,
-  `admin.ts`, a migration, and `tools/site-pages.ts`. It edits the design files 02, 10, and 11.
+  `admin.ts`, a migration, and `tools/site/src/site-pages.ts`. It edits the design files 02, 10, and 11.
 - **Done when.** In the browser, with no session: "Make music with AI" of the first screen opens
   the sign-in dialog with its reason. After "Dev sign-in: Fox", the AI dialog opens, and the new
   piece plays and shows in "Library". "Share" makes it public, and "Show in Discover" puts it

@@ -1029,7 +1029,7 @@ async function build(options: BuildOptions): Promise<void> {
     ...out.soundBankInfo,
     name: 'Zoophony Orchestra',
     creationDate: CREATION_DATE,
-    engineer: 'Zoophony build (tools/build-soundfont.ts)',
+    engineer: 'Zoophony build (tools/site/src/build-soundfont.ts)',
     copyright:
       'GeneralUser GS 2.0.3 by S. Christian Collins (GeneralUser GS License v2.0). Samples of VSCO 2 CE and VCSL by Versilian Studios (CC0 1.0).',
     comment: `${headroomComment(headroom)} See assets/soundfont/README.md of the Zoophony repository.`,

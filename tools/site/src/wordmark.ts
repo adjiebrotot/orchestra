@@ -1,5 +1,5 @@
 // Makes the wordmark of the logo (design 2.8): the name of the app in the font Fraunces, as one
-// SVG path with relative integer commands. Run it with `node tools/wordmark.ts [--write]`.
+// SVG path with relative integer commands. Run it with `node tools/site/src/wordmark.ts [--write]`.
 //
 // HarfBuzz (`hb-view`) shapes the name at the instance of `INSTANCE`, with kerning, in font units.
 // The tool moves each glyph to its place, scales the em of 2000 units to 200 units, and rounds

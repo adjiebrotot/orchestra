@@ -1,7 +1,7 @@
 # SoundFont
 
 `Pawchestra.sf3` is the SoundFont of the app, an SF3 file (Ogg Vorbis samples). The build splits it
-into one file for each preset (design 6.2). `tools/build-soundfont.ts` makes it from three
+into one file for each preset (design 6.2). `tools/site/src/build-soundfont.ts` makes it from three
 sources:
 
 - GeneralUser GS 2.0.3 by S. Christian Collins gives the base: every preset that the table below
@@ -15,8 +15,8 @@ sources:
 |---|---|
 | File | `Pawchestra.sf3`, 21,967,054 bytes |
 | SHA-256 | `cbe84ed015583bfe7cff32dd951668236a1f2e4fe45a330d5cb1dbc2905b6260` |
-| Build | `node tools/build-soundfont.ts`, Node 24 |
-| Source checksums | `tools/soundfont-lock.json` (SHA-256 and size of each file) |
+| Build | `node tools/site/src/build-soundfont.ts`, Node 24 |
+| Source checksums | `tools/site/src/soundfont-lock.json` (SHA-256 and size of each file) |
 
 To check the file:
 
@@ -78,20 +78,20 @@ that holds the given velocity.
 | 79 | Ocarina | VCSL | `Ocarina, Typical - Sus.sfz` | 100 |
 | Kit 48 | Orchestra Kit | VSCO 2 CE and VCSL | `GM-StylePerc.sfz` for keys 35, 36, 38, 40, 49, 51, 54, 56, 57, 59, 75, 80, 81. `Timpani 2 - Scale.sfz` for keys 41 to 53 | 45, 110 |
 
-`tools/soundfont-recipes.ts` holds these choices, the cut of each part, and the key ranges.
+`tools/site/src/soundfont-recipes.ts` holds these choices, the cut of each part, and the key ranges.
 
 ## Build
 
 The build needs Node 24 and the packages of `pnpm install`. It downloads 783 source files
-(1.42 GB) from GitHub into a cache folder, checks each file with `tools/soundfont-lock.json`,
+(1.42 GB) from GitHub into a cache folder, checks each file with `tools/site/src/soundfont-lock.json`,
 and writes `assets/soundfont/Pawchestra.sf3`. Two builds with the same sources write the same
 bytes.
 
 ```bash
-node tools/build-soundfont.ts                    # cache: <os tmpdir>/pawchestra-soundfont
-node tools/build-soundfont.ts --cache <folder>   # another cache folder
-node tools/build-soundfont.ts --fetch-only       # only the downloads
-node tools/build-soundfont.ts --update-lock      # after a change of the recipes
+node tools/site/src/build-soundfont.ts                    # cache: <os tmpdir>/pawchestra-soundfont
+node tools/site/src/build-soundfont.ts --cache <folder>   # another cache folder
+node tools/site/src/build-soundfont.ts --fetch-only       # only the downloads
+node tools/site/src/build-soundfont.ts --update-lock      # after a change of the recipes
 ```
 
 The build prints the level of each new preset against GeneralUser GS and the headroom. When the headroom changes, change

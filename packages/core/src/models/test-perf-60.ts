@@ -31,7 +31,7 @@ const PERF_60_SEATS: readonly (readonly [program: number, keys: readonly number[
  * Builds the seats of `perf-60.mid` as a test file: one track for each seat. Each second of the
  * file starts one chord on each seat, and each chord sounds for half a second, at the default
  * tempo of 120 BPM. Port 0 holds 15 melodic channels and the rhythm channel. Port 1 holds the
- * last two seats. The tests use two chords, and `tools/write-perf-60.ts` writes 60 chords: 60 s
+ * last two seats. The tests use two chords, and `tools/site/src/write-perf-60.ts` writes 60 chords: 60 s
  * of notes (design 9.5).
  *
  * @param chords The number of chords of each seat.

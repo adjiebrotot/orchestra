@@ -137,7 +137,7 @@ describe('withProbeTree', () => {
 
   it('stops before the probe when the commit has no role of the probe', async () => {
     const parent = await mkdtemp(join(tmpdir(), 'probe-tree-test-'));
-    const role = { module: 'tools/fold-probe.ts', table: 'FOLD_ROLES' };
+    const role = { module: 'fold-probe.ts', table: 'FOLD_ROLES' };
     try {
       let ran = false;
       const missing = withProbeTree(
@@ -164,10 +164,8 @@ describe('withProbeTree', () => {
   }, 20_000);
 
   it('gives no keys of a module or a table that the tree does not have', () => {
-    expect(refRoleKeys(ROOT, { name: 'x', module: 'tools/no-such.ts', table: 'X' })).toBeNull();
-    expect(
-      refRoleKeys(ROOT, { name: 'x', module: 'tools/fold-probe.ts', table: 'NO_SUCH' }),
-    ).toBeNull();
+    expect(refRoleKeys(ROOT, { name: 'x', module: 'no-such.ts', table: 'X' })).toBeNull();
+    expect(refRoleKeys(ROOT, { name: 'x', module: 'fold-probe.ts', table: 'NO_SUCH' })).toBeNull();
   });
 });
 
@@ -206,7 +204,7 @@ describe('withRefBuild', () => {
         (dir) =>
           Promise.resolve({
             items: readFileSync(join(dir, items), 'utf8'),
-            // tools/link-modules.sh makes a folder of links, with a link for .pnpm.
+            // tools/site/link-modules.sh makes a folder of links, with a link for .pnpm.
             linked: lstatSync(join(dir, 'node_modules', '.pnpm')).isSymbolicLink(),
           }),
         parent,
@@ -419,7 +417,7 @@ function hold(script: string, parent: string, path = process.env['PATH'] ?? ''):
   const module = JSON.stringify(join(import.meta.dirname, 'ref-tree.ts'));
   const code = `import { refRoleKeys, runChild, runChildren, withRefTree } from ${module};\n${script}`;
   const child = spawn(process.execPath, ['--input-type=module', '-e', code], {
-    cwd: join(import.meta.dirname, '..'),
+    cwd: join(import.meta.dirname, '..', '..', '..'),
     env: { ...process.env, PATH: path, REF_TREE_PARENT: parent },
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],

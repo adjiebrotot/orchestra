@@ -13,10 +13,10 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from '@pawchestra/core/contract/page-title.ts';
-import { unwatchedPaths } from '../../tools/dev-server.ts';
-import { gzipSiteAudio } from '../../tools/gzip-site.ts';
-import { licenseDocument, licenseEntries } from '../../tools/licenses.ts';
-import { sitePages } from '../../tools/site-pages.ts';
+import { unwatchedPaths } from '@pawchestra/site/dev-server.ts';
+import { gzipSiteAudio } from '@pawchestra/site/gzip-site.ts';
+import { licenseDocument, licenseEntries } from '@pawchestra/site/licenses.ts';
+import { sitePages } from '@pawchestra/site/site-pages.ts';
 import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 import { defineConfig } from 'vite';
 
@@ -41,7 +41,7 @@ const ANALYTICS = process.env['PAWCHESTRA_ANALYTICS'] === '1';
 
 /**
  * The URL of the local server of the accounts (design 10.11), or `undefined`. `pnpm dev`
- * (`tools/dev.ts`) sets `PAWCHESTRA_API`. Then the dev server and the preview server send `/api/`
+ * (`tools/site/src/dev.ts`) sets `PAWCHESTRA_API`. Then the dev server and the preview server send `/api/`
  * and `/m/` to the server, so the browser sees one origin, and the cookie and the origin check
  * work as in production.
  */
@@ -320,7 +320,7 @@ const INLINE_CSS: Plugin = {
 
 /**
  * The plugin that gzips the preset files and the demo files of the build in place, after Vite
- * writes `dist/` (design 6.2, 7.2, `tools/gzip-site.ts`). GitHub Pages sends these types with no
+ * writes `dist/` (design 6.2, 7.2, `tools/site/src/gzip-site.ts`). GitHub Pages sends these types with no
  * gzip. The dev server and the Node tools keep the plain files of `public/`.
  */
 const GZIP_AUDIO: Plugin = {
@@ -338,7 +338,7 @@ const GZIP_AUDIO: Plugin = {
 
 /**
  * The plugin that serves the third-party license file in the dev server (design 7.3). The build
- * writes the file into `dist/` after Vite (`tools/licenses.ts`), so the dev server has no file at
+ * writes the file into `dist/` after Vite (`tools/site/src/licenses.ts`), so the dev server has no file at
  * its path, and its HTML fallback sent the app for the link "Third-party licenses" of the credits.
  * The plugin makes the same text for each request.
  */

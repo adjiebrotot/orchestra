@@ -28,5 +28,5 @@ its own and no part of the logo of the app.
 
 ## Third-party license file
 
-`githubMarkEntry()` of `tools/licenses.ts` adds this license to the third-party license file
+`githubMarkEntry()` of `tools/site/src/licenses.ts` adds this license to the third-party license file
 (design 7.3).

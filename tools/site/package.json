@@ -1,0 +1,24 @@
+{
+  "name": "@pawchestra/site",
+  "version": "0.0.0",
+  "private": true,
+  "license": "(Apache-2.0 AND CC-BY-NC-4.0)",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@pawchestra/audio": "workspace:*",
+    "@pawchestra/core": "workspace:*",
+    "@pawchestra/server": "workspace:*",
+    "@pawchestra/web": "workspace:*",
+    "@playwright/test": "catalog:",
+    "spessasynth_core": "catalog:",
+    "vite": "catalog:",
+    "wasm-media-encoders": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  }
+}

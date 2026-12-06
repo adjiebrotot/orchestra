@@ -46,7 +46,7 @@ export function sortIndex(entries: readonly PresetFileEntry[]): PresetFileEntry[
 }
 
 async function main(): Promise<void> {
-  const root = join(import.meta.dirname, '..');
+  const root = join(import.meta.dirname, '..', '..', '..');
   const site = join(webRoot(root), 'public');
   const source = await loadSoundBank(SOUNDFONT_PATH);
   await rm(join(site, 'sf'), { recursive: true, force: true });

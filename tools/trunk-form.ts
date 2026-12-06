@@ -19,7 +19,7 @@ import { writeFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 
 import { roleDemos } from './pose-depth.ts';
-import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
+import { probeBeside, shortHash, withoutOptions } from '@pawchestra/site/ref-tree.ts';
 import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import type { BodyMesh } from '@pawchestra/core/models/body-format.ts';
 import {

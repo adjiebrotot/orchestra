@@ -157,7 +157,7 @@ describe('the recipes', () => {
   });
 
   it('read only SFZ files that the lock holds', async () => {
-    // SAFETY: tools/build-soundfont.ts writes the lock as an object of LockEntry values.
+    // SAFETY: tools/site/src/build-soundfont.ts writes the lock as an object of LockEntry values.
     const lock = JSON.parse(await readFile(LOCK_PATH, 'utf8')) as SourceLock;
     const keys = new Set(Object.keys(lock).map((key) => key.toLowerCase()));
     for (const recipe of PRESET_RECIPES) {

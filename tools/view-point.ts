@@ -21,7 +21,7 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { demoLayout } from './demo-layout.ts';
 import { defaultCamera } from './look-regions.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
-import { optionValue } from './ref-tree.ts';
+import { optionValue } from '@pawchestra/site/ref-tree.ts';
 
 /** The canvas of the default view with no `--size`, in CSS pixels. */
 const DEFAULT_SIZE = [1600, 1000] as const;

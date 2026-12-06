@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: tools/deploy-vercel.sh [--preview] [--accounts]
+# Usage: tools/site/deploy-vercel.sh [--preview] [--accounts]
 #
 # Builds the site at the base path `/`, and deploys it to the Vercel project `pawchestra` (design
 # 9.2). Only this build counts the page views with Vercel Web Analytics (`PAWCHESTRA_ANALYTICS=1`,
@@ -9,7 +9,7 @@
 #
 # Without --accounts, the deploy is the static site: `dist/` with the routes of `vercel.json`.
 # With --accounts, the build has the account controls (`PAWCHESTRA_ACCOUNTS=1`), and
-# tools/vercel-output.ts writes the Build Output with the function of the server (design 10.11).
+# tools/site/src/vercel-output.ts writes the Build Output with the function of the server (design 10.11).
 # The script then deploys it with `vercel deploy --prebuilt`. The Vercel project needs the
 # PostgreSQL database and the variables of design 10.11 first, and
 # `pnpm --filter @pawchestra/server db:migrate` with its DATABASE_URL must run before the deploy.
@@ -29,7 +29,7 @@ for arg in "$@"; do
     --preview) target=() ;;
     --accounts) accounts=1 ;;
     *)
-      echo "Usage: tools/deploy-vercel.sh [--preview] [--accounts]" >&2
+      echo "Usage: tools/site/deploy-vercel.sh [--preview] [--accounts]" >&2
       exit 2
       ;;
   esac
@@ -46,7 +46,7 @@ mkdir "$stage/pawchestra"
 prebuilt=()
 if [[ "$accounts" == 1 ]]; then
   PAWCHESTRA_BASE=/ PAWCHESTRA_ANALYTICS=1 PAWCHESTRA_ACCOUNTS=1 pnpm build
-  node tools/vercel-output.ts
+  node tools/site/src/vercel-output.ts
   mkdir "$stage/pawchestra/.vercel"
   cp -R .vercel/output "$stage/pawchestra/.vercel/"
   prebuilt=(--prebuilt)

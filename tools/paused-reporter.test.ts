@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { messageLine } from './paused-reporter.ts';
-import { ROOT } from './ref-tree.ts';
+import { ROOT } from '@pawchestra/site/ref-tree.ts';
 import { readReport } from './test-paused.ts';
 
 describe('messageLine', () => {

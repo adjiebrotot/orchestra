@@ -1,6 +1,6 @@
 // Writes the demo files of the site into apps/web/public/demos/ (design 8.3): each demo input after
 // the checks and the program changes of `patchedDemos()` of `packages/core/src/test-demos.ts`.
-// Usage: node tools/patch-demos.ts (`pnpm prepare-site` runs it)
+// Usage: node tools/site/src/patch-demos.ts (`pnpm prepare-site` runs it)
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -9,7 +9,7 @@ import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { webRoot } from './dev-server.ts';
 
 async function main(): Promise<void> {
-  const out = join(webRoot(join(import.meta.dirname, '..')), 'public', 'demos');
+  const out = join(webRoot(join(import.meta.dirname, '..', '..', '..')), 'public', 'demos');
   const demos = await patchedDemos();
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });

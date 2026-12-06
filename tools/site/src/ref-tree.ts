@@ -34,7 +34,7 @@ import {
 } from 'node:path';
 
 /** The repository root. */
-export const ROOT = join(import.meta.dirname, '..');
+export const ROOT = join(import.meta.dirname, '..', '..', '..');
 
 /**
  * Gives the cause of a failure from the error output of a command: the lines before the first
@@ -430,11 +430,90 @@ export function probeScripts(files: readonly string[], own: readonly string[]): 
   );
 }
 
+/** The packages of `tools/` that hold the scripts, in the order of the search (design 10.12). */
+const TOOL_PACKAGES: readonly string[] = ['site', 'measure', 'rig'];
+
+/**
+ * The path of a script of `tools/`, relative to a tree: `tools/<package>/src/<name>`, or
+ * `tools/<name>` in a tree of a commit before the packages of `tools/` (design 10.12).
+ */
+const SCRIPT_PATH = /^tools\/(?:(?:site|measure|rig)\/src\/)?([^/]+)$/u;
+
+/**
+ * Gives the path of a script of `tools/` in a tree, relative to the tree: the file of a package of
+ * `tools/` that holds it, else `tools/<name>`, the place of each script in a tree of a commit
+ * before the packages of `tools/` (design 10.12).
+ *
+ * @param tree The folder of the tree, such as {@link ROOT} or the folder of a commit.
+ * @param name The name of the script, such as `fold-probe.ts`.
+ * @returns The path, such as `tools/rig/src/fold-probe.ts`.
+ */
+export function toolPath(tree: string, name: string): string {
+  for (const tools of TOOL_PACKAGES) {
+    const path = join('tools', tools, 'src', name);
+    if (existsSync(join(tree, path))) {
+      return path;
+    }
+  }
+  return join('tools', name);
+}
+
+/**
+ * Gives the scripts of `tools/` of a tree by their names: the files of the `src/` folder of each
+ * package of `tools/`, and the files of `tools/` itself in a tree of an older commit.
+ *
+ * @param tree The folder of the tree.
+ * @returns The path of each script relative to the tree, by its name.
+ */
+function scriptsOf(tree: string): Map<string, string> {
+  const folders = [
+    'tools',
+    ...TOOL_PACKAGES.map((tools) => join('tools', tools, 'src')).filter((folder) =>
+      existsSync(join(tree, folder)),
+    ),
+  ];
+  const scripts = new Map<string, string>();
+  for (const folder of folders) {
+    for (const entry of readdirSync(join(tree, folder), { withFileTypes: true })) {
+      if (entry.isFile()) {
+        scripts.set(entry.name, join(folder, entry.name));
+      }
+    }
+  }
+  return scripts;
+}
+
+/**
+ * Copies each script of the working tree that a probe of a commit needs into the tree of the
+ * commit: each script that the commit does not have ({@link probeScripts}), and each script of
+ * `replace`. A copy goes to the same path in a tree with the packages of `tools/`, and to
+ * `tools/<name>` in a tree of an older commit, where `tools/link-modules.sh` gives the names of
+ * the packages of `tools/`.
+ *
+ * @param dir The folder of the tree of the commit.
+ * @param replace The scripts that replace the scripts of the commit.
+ */
+function copyScripts(dir: string, replace: readonly string[]): void {
+  const own = scriptsOf(dir);
+  const working = scriptsOf(ROOT);
+  const names = [...probeScripts([...working.keys()], [...own.keys()]), ...replace];
+  const packages = existsSync(join(dir, 'tools', 'site', 'package.json'));
+  for (const name of names) {
+    const from = working.get(name);
+    if (from) {
+      const to = own.get(name) ?? (packages ? from : join('tools', name));
+      copyFileSync(join(ROOT, from), join(dir, to));
+    }
+  }
+}
+
 /** A table of roles of a tool, which a probe of a commit checks for its role. */
 export interface RefRole {
   /** The role of the probe, such as `flutist`. */
   readonly name: string;
-  /** The module of the table, relative to the tree, such as `tools/fold-probe.ts`. */
+  /**
+   * The script of the table, such as `fold-probe.ts`. {@link toolPath} finds it in the tree.
+   */
   readonly module: string;
   /** The exported table of the roles: a `Map` or an object with a key for each role. */
   readonly table: string;
@@ -477,7 +556,7 @@ interface ProbeTreeOptions {
  */
 export function refRoleKeys(dir: string, role: RefRole): string[] | null {
   const code = [
-    `const table = (await import(${JSON.stringify(`./${role.module}`)}))[${JSON.stringify(role.table)}];`,
+    `const table = (await import(${JSON.stringify(`./${toolPath(dir, role.module)}`)}))[${JSON.stringify(role.table)}];`,
     'if (!table) { process.exit(2); }',
     'process.stdout.write(JSON.stringify(table instanceof Map ? [...table.keys()] : Object.keys(table)));',
   ].join('\n');
@@ -547,13 +626,7 @@ export function withProbeTree<T>(
   return withRefTree(
     ref,
     (dir) => {
-      const own = readdirSync(join(dir, 'tools'));
-      for (const file of probeScripts(readdirSync(join(ROOT, 'tools')), own)) {
-        copyFileSync(join(ROOT, 'tools', file), join(dir, 'tools', file));
-      }
-      for (const file of options.scripts ?? []) {
-        copyFileSync(join(ROOT, 'tools', file), join(dir, 'tools', file));
-      }
+      copyScripts(dir, options.scripts ?? []);
       linkModules(dir);
       run('git', ['init', '--quiet'], dir);
       if (options.role) {
@@ -837,14 +910,16 @@ function baseCacheFile(
   scripts: readonly string[] = [],
 ): string {
   const commit = `${ref}^{commit}`;
-  const own = gitText(['ls-tree', '--name-only', commit, 'tools/'])
+  const own = gitText(['ls-tree', '-r', '--name-only', commit, 'tools/'])
     .split('\n')
-    .map((path) => path.slice('tools/'.length));
-  const added = probeScripts(readdirSync(join(ROOT, 'tools')), own);
+    .map((path) => SCRIPT_PATH.exec(path)?.[1])
+    .filter((name) => name !== undefined);
+  const working = scriptsOf(ROOT);
+  const added = probeScripts([...working.keys()], own);
   const copied = [...added, ...scripts.filter((name) => !added.includes(name))];
   const copies = copied.map((name): readonly [string, string] => [
     name,
-    fileHash(join(ROOT, 'tools', name)),
+    fileHash(join(ROOT, working.get(name) ?? toolPath(ROOT, name))),
   ]);
   const lock = join(ROOT, 'node_modules', '.pnpm', 'lock.yaml');
   const key = baseCacheKey({
@@ -956,12 +1031,12 @@ function probeBoth(
       const children = {
         base: startChild(
           process.execPath,
-          [join('tools', script), ...args.base, '--json', files.base],
+          [toolPath(dir, script), ...args.base, '--json', files.base],
           dir,
         ),
         tree: startChild(
           process.execPath,
-          [join('tools', script), ...args.tree, '--json', files.tree],
+          [toolPath(ROOT, script), ...args.tree, '--json', files.tree],
           ROOT,
         ),
       };
@@ -1021,7 +1096,7 @@ function probeTree(
     : { prefix: options.prefix };
   return withTempFolder(async (dir) => {
     const file = join(dir, 'tree.json');
-    await runChild(process.execPath, [join('tools', script), ...args, '--json', file], ROOT);
+    await runChild(process.execPath, [toolPath(ROOT, script), ...args, '--json', file], ROOT);
     return await readFile(file, 'utf8');
   }, folder);
 }
@@ -1048,7 +1123,7 @@ export function probeRef(
     async (dir) => {
       const file = join(dir, 'base.json');
       try {
-        await runChild(process.execPath, [join('tools', script), ...args, '--json', file], dir);
+        await runChild(process.execPath, [toolPath(dir, script), ...args, '--json', file], dir);
       } catch (error) {
         throw new Error(
           `The probe of ${ref} failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -1254,17 +1329,17 @@ export function withRefBuild<T>(
  * `apps/*`, and `tools/*`) that the tree holds. pnpm installs the dependencies of a workspace
  * package into its own folder, so a build of the tree, such as the server bundle and the license
  * file (design 10.12), needs both.
- * `tools/link-modules.sh` makes each folder of links, so that a link to a workspace package, such
+ * `tools/site/link-modules.sh` makes each folder of links, so that a link to a workspace package, such
  * as `@pawchestra/core`, goes to the package of the tree and not to the package of the checkout.
  *
  * @param dir The folder of the tree, with no `node_modules` yet.
  */
 export function linkModules(dir: string): void {
-  const result = spawnSync(join(ROOT, 'tools', 'link-modules.sh'), [ROOT, dir], {
+  const result = spawnSync(join(import.meta.dirname, '..', 'link-modules.sh'), [ROOT, dir], {
     encoding: 'utf8',
   });
   if (result.status !== 0) {
-    throw new Error(`tools/link-modules.sh failed for ${dir}: ${result.stderr}`);
+    throw new Error(`tools/site/link-modules.sh failed for ${dir}: ${result.stderr}`);
   }
 }
 

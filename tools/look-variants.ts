@@ -49,9 +49,9 @@ import { demoLayout } from './demo-layout.ts';
 import { defaultSummary, lookRegions, lookSummary, readLookFrames } from './look-lab.ts';
 import type { LookFrame, SummaryRow } from './look-lab.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
-import { webRoot } from './dev-server.ts';
-import { ROOT, optionValue } from './ref-tree.ts';
-import { stopChildren, trackChild } from './stop-cleanup.ts';
+import { webRoot } from '@pawchestra/site/dev-server.ts';
+import { ROOT, optionValue, toolPath } from '@pawchestra/site/ref-tree.ts';
+import { stopChildren, trackChild } from '@pawchestra/site/stop-cleanup.ts';
 
 /** The host of the dev server. A fixed address keeps the server off a port of another host. */
 const HOST = '127.0.0.1';
@@ -347,7 +347,10 @@ async function main(): Promise<void> {
 
   // The files of `pnpm dev`: the presets of the SoundFont, the changed demos, and perf-60.mid.
   for (const tool of ['split-soundfont.ts', 'patch-demos.ts', 'write-perf-60.ts']) {
-    execFileSync(process.execPath, [join(ROOT, 'tools', tool)], { cwd: ROOT, stdio: 'ignore' });
+    execFileSync(process.execPath, [join(ROOT, toolPath(ROOT, tool))], {
+      cwd: ROOT,
+      stdio: 'ignore',
+    });
   }
 
   const failed: string[] = [];

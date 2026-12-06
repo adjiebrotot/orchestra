@@ -31,7 +31,7 @@ import type { HoldReach } from './hold-reach.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { NO_TARGETS } from './pose-depth.ts';
 import type { DemoResult } from './pose-depth.ts';
-import { formatVersion } from './ref-tree.ts';
+import { formatVersion } from '@pawchestra/site/ref-tree.ts';
 
 /**
  * Gives a role of `FOLD_ROLES`.

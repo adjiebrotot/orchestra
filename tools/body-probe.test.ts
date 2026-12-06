@@ -33,7 +33,7 @@ import {
   summarize,
 } from './body-probe.ts';
 import type { DemoPoses, Probe } from './body-probe.ts';
-import { formatVersion } from './ref-tree.ts';
+import { formatVersion } from '@pawchestra/site/ref-tree.ts';
 
 /**
  * Builds a mesh of one triangle.

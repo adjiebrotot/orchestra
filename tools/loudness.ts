@@ -75,7 +75,7 @@ import {
 } from './loudness-meter.ts';
 import type { GainReduction, Loudness, Stereo } from './loudness-meter.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { ROOT } from './ref-tree.ts';
+import { ROOT } from '@pawchestra/site/ref-tree.ts';
 
 /** The tail after the song end in seconds, for the release of the notes and the hall. */
 const TAIL_SEC = 3;

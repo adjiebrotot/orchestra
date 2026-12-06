@@ -35,7 +35,7 @@ import { findRole, roleBodies, roleScene } from './fold-probe.ts';
 import { runTool, speciesAnimal, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
 import { probeDemos } from './probe-demos.ts';
-import { ROOT, sha256 } from './ref-tree.ts';
+import { ROOT, sha256 } from '@pawchestra/site/ref-tree.ts';
 import {
   CORRECTIVE_NAMES,
   LEG_CORRECTIVE_NAMES,

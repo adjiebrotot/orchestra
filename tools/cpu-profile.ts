@@ -24,8 +24,8 @@ import { createServer } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
-import { devServerConfig } from './dev-server.ts';
-import { ROOT, optionValue } from './ref-tree.ts';
+import { devServerConfig } from '@pawchestra/site/dev-server.ts';
+import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';
 
 /** The frame rate that the times of each frame assume. */
 const FRAME_RATE = 60;

@@ -7,7 +7,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { checkFormat, formatVersion, runChild, withProbeTree } from './ref-tree.ts';
+import { checkFormat, formatVersion, runChild, withProbeTree } from '@pawchestra/site/ref-tree.ts';
 
 /** The result of a compare of two probes. */
 export interface ProbeComparison {
@@ -29,7 +29,7 @@ interface ProbeFile<P> {
  * Writes a probe as the JSON of `--out`, with its format version first. The JSON of the same code
  * is the same, byte for byte.
  *
- * @param version The format version (`formatVersion()` of `tools/ref-tree.ts`).
+ * @param version The format version (`formatVersion()` of `tools/site/src/ref-tree.ts`).
  * @param probe The probe.
  * @returns The text, with a line end at the end.
  */

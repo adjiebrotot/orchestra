@@ -321,7 +321,7 @@ The chunk `agent` holds `apps/web/src/agent/`. `app/agent-controls.ts` holds the
 | File of `agent/` | Job |
 |---|---|
 | `main.ts`, `register.ts` | The entry `startAgentTools()`, the call wrapper, the session, and `registerGroup()`. |
-| `specs.ts` | `toolSpecs()`: plain data with no DOM, so `tools/site-pages.ts` reads it too (12.7). |
+| `specs.ts` | `toolSpecs()`: plain data with no DOM, so `tools/site/src/site-pages.ts` reads it too (12.7). |
 | `input.ts`, `limits.ts`, `midi-url.ts` | `checkInput()`, `allowCall()`, and `midiUrlProblem()`, which read no clock and no DOM, and `fetchMidi()`. |
 | `result.ts` | The result form of 12.3, and `pageOf()` for a list in pages. |
 | `context.ts` | `AgentContext`: the facade, the chip, the texts of the pieces, `AgentState`, and the wait for a gesture. |
@@ -387,7 +387,7 @@ the tools: `AgentContext` makes `AgentState`, the links, and the seat list.
 The draft defines no way to find the tools of a site before a visit (12.2). Thus the page adds no
 `<meta>`, no link, and no manifest entry for WebMCP. The text for agents of 7.4 tells the tools.
 
-- **Page `/agents`.** `tools/site-pages.ts` writes the page and its Markdown copy `agents.md`
+- **Page `/agents`.** `tools/site/src/site-pages.ts` writes the page and its Markdown copy `agents.md`
   from `toolSpecs()` and `SCORE_GUIDE`. The page gives each tool with its description and its
   input, and the result form of 12.3. One source keeps the page and the tools the same. The
   site map lists the page.
@@ -419,7 +419,7 @@ ended with `tools/round-checks.sh`.
 - **Owns.** `apps/web/src/agent/`, `apps/web/src/app/agent-controls.ts`,
   `packages/core/src/notation/guide.ts`, and the changes of `apps/web/src/app/app.ts`,
   `apps/web/src/main.ts`, and `apps/server/src/ai/prompts.ts`. It also owns `tools/agent-check.ts`,
-  `tools/agent-stub.ts`, `tools/site-pages.ts`, `apps/web/public/sitemap.xml`, `vercel.json`, the
+  `tools/agent-stub.ts`, `tools/site/src/site-pages.ts`, `apps/web/public/sitemap.xml`, `vercel.json`, the
   script of `package.json`, and `docs/agents/commands.md`. It edits the design files 02, 07, 09, and
   12. It also changed `Bar.showSpeed()` of `ui/bar.ts`, the test parser of `midi/` (12.6), and the
   import of `PROMPT_INSTRUMENTS` in `ai/fake.ts`, which now comes from `notation/guide.ts`. The

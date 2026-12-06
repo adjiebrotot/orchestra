@@ -30,7 +30,7 @@ import { demoLayout } from '../demo-layout.ts';
 import type { DemoLayout } from '../demo-layout.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { midiPath } from '../probe-demos.ts';
-import { sha256 } from '../ref-tree.ts';
+import { sha256 } from '@pawchestra/site/ref-tree.ts';
 import { castRoleOf } from './roles.ts';
 import type { CellSize } from './images.ts';
 import { elevationOf, modeLine, namedItem, onceEach } from './options.ts';

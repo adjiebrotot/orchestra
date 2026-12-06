@@ -16,8 +16,8 @@ import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.t
 import { isBodyName } from '@pawchestra/core/models/body.ts';
 import type { BodyName } from '@pawchestra/core/models/body.ts';
 import type { Body } from '@pawchestra/core/models/body-format.ts';
-import { ROOT } from './ref-tree.ts';
-import { trackChild, trackFolder } from './stop-cleanup.ts';
+import { ROOT } from '@pawchestra/site/ref-tree.ts';
+import { trackChild, trackFolder } from '@pawchestra/site/stop-cleanup.ts';
 import { ANIMALS, glbBody, bodyModule, bodyUvsModule } from './body-module.ts';
 import type { AnimalEntry } from './body-module.ts';
 
@@ -210,9 +210,9 @@ export function glbModule(
  * folder of {@link NOT_COPIED}, `package.json`, and the scripts of `tools/` ({@link copiedTool}),
  * with links to `node_modules/`
  * and `demos/`. The copy is also an empty git repository, as the probe tree of
- * `withProbeTree()` of `tools/ref-tree.ts` is, so that a git command of a tool works there, such as
+ * `withProbeTree()` of `tools/site/src/ref-tree.ts` is, so that a git command of a tool works there, such as
  * `probeCacheDir()`. The caches and the times that a tool writes there go away with the folder.
- * Its module of the animal and the module of its texture points are the export of the file. The folder goes away at the end, also after a failure. After a stop (INT or TERM), `tools/stop-cleanup.ts`
+ * Its module of the animal and the module of its texture points are the export of the file. The folder goes away at the end, also after a failure. After a stop (INT or TERM), `tools/site/src/stop-cleanup.ts`
  * stops the children of {@link runTool} first, then removes the folder.
  *
  * @param animal The animal of `ANIMALS`.
@@ -268,7 +268,7 @@ export async function withGlbBody<T>(
  * @param script The script, such as `hold-reach.ts`.
  * @param args The arguments of the script.
  * @param env The environment of the child, by default the environment of the caller. A probe
- *   with a cache by tree gives `PROBE_NO_CACHE=1` (`tools/ref-tree.ts`), because the empty git
+ *   with a cache by tree gives `PROBE_NO_CACHE=1` (`tools/site/src/ref-tree.ts`), because the empty git
  *   repository of the copy has no index to key on.
  * @returns The exit code of the child.
  */

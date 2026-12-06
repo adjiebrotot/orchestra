@@ -9,7 +9,7 @@
 #
 # The lock is scratch/measure.lock/ in the main checkout, and the queue is scratch/measure.queue/
 # there. The script finds the main checkout from `git rev-parse --git-common-dir`, so each worktree
-# uses the same lock. A folder of tools/base-tree.sh is a git repository of its own, so the script
+# uses the same lock. A folder of tools/site/base-tree.sh is a git repository of its own, so the script
 # reads the main checkout from the file .main-checkout at the top of that folder.
 #
 # `run` writes a ticket with the next number into the queue, and waits until its ticket is the

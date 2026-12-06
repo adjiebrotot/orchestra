@@ -24,7 +24,7 @@
  *   the longest time of one move with such a point.
  *
  * With `--base <ref>`, the commit and the working tree run at the same time, each in a child
- * process (`probeBeside()` of `tools/ref-tree.ts`), and each value of the commit follows in
+ * process (`probeBeside()` of `tools/site/src/ref-tree.ts`), and each value of the commit follows in
  * parentheses. The cache by tree keeps the JSON text of the commit. `--set` changes the holds of
  * the working tree only.
  *
@@ -42,7 +42,7 @@ import { setHolds } from './hold-sets.ts';
 import { edgePoints } from './lap-rest.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
-import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
+import { probeBeside, shortHash, withoutOptions } from '@pawchestra/site/ref-tree.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
@@ -84,7 +84,7 @@ const FAST_TURN = 20;
  */
 const OPPOSED_ANGLE = 90;
 
-/** The format version of the JSON text of `--json` (`probeFormat()` of `tools/ref-tree.ts`). */
+/** The format version of the JSON text of `--json` (`probeFormat()` of `tools/site/src/ref-tree.ts`). */
 const CARRY_FORMAT = 3;
 
 /**

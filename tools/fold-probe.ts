@@ -35,8 +35,8 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { faceList } from './face-shares.ts';
 import { runTool, speciesAnimal, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
-import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
-import type { RefRole } from './ref-tree.ts';
+import { probeBeside, shortHash, withoutOptions } from '@pawchestra/site/ref-tree.ts';
+import type { RefRole } from '@pawchestra/site/ref-tree.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
 import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from '@pawchestra/core/models/cast.ts';
@@ -126,10 +126,10 @@ export const FOLD_ROLES: ReadonlyMap<string, RoleSource> = new Map<string, RoleS
 
 /**
  * The table of {@link FOLD_ROLES}, which the commit of `--base` must hold with the role of the
- * probe (`checkRefRole()` of `tools/ref-tree.ts`). `pnpm hold-fit --base` checks it too.
+ * probe (`checkRefRole()` of `tools/site/src/ref-tree.ts`). `pnpm hold-fit --base` checks it too.
  */
 export const FOLD_ROLE_TABLE: Omit<RefRole, 'name'> = {
-  module: 'tools/fold-probe.ts',
+  module: 'fold-probe.ts',
   table: 'FOLD_ROLES',
 };
 
@@ -1604,14 +1604,14 @@ export interface FaceJson {
 }
 
 /**
- * The format version of the JSON text of `--json` (`ProbeFormat` of `tools/ref-tree.ts`). A
+ * The format version of the JSON text of `--json` (`ProbeFormat` of `tools/site/src/ref-tree.ts`). A
  * change of the format takes the next version. Version 3 added the middles of `--middles`.
  */
 export const FOLD_FORMAT = 3;
 
 /**
  * The oldest format version that {@link FOLD_FORMAT} only adds fields to (`ProbeFormat.since` of
- * `tools/ref-tree.ts`): a compare with `--base` reads a text of each version from it to
+ * `tools/site/src/ref-tree.ts`): a compare with `--base` reads a text of each version from it to
  * {@link FOLD_FORMAT}. A change that only adds fields keeps it, and a change of a field sets it to
  * the new version.
  */

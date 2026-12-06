@@ -21,6 +21,7 @@
     "three": "catalog:"
   },
   "devDependencies": {
+    "@pawchestra/site": "workspace:*",
     "@types/node": "catalog:",
     "@types/three": "catalog:",
     "vite": "catalog:",

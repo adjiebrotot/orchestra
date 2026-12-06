@@ -14,7 +14,7 @@ import {
   REPOSITORY_URL,
 } from '@pawchestra/core/contract/page-title.ts';
 import { chromiumArgs } from './chromium-args.ts';
-import { webRoot } from './dev-server.ts';
+import { webRoot } from '@pawchestra/site/dev-server.ts';
 
 /**
  * The accessible name of the link to GitHub, as `apps/web/src/ui/title.ts` writes it (design 2.8).

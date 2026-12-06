@@ -17,7 +17,7 @@
  *
  * With no `--all`, the tool prints only the blocked players ({@link isBlocked}) and the players
  * that the audience does not see ({@link isHidden}). To probe a commit, run the tool in
- * the folder of `tools/base-tree.sh <ref>`.
+ * the folder of `tools/site/base-tree.sh <ref>`.
  */
 import { writeFile } from 'node:fs/promises';
 

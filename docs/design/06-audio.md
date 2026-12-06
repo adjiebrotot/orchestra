@@ -48,15 +48,15 @@ The sound is full and professional, in the room of a concert hall, and never dry
 The SoundFont has high quality, and a larger download is acceptable for it: about 10 MB of
 preset files for one piece, after the first frame. The first download stays below 1 MB (7.2).
 
-- `tools/build-soundfont.ts` makes `assets/soundfont/Pawchestra.sf3` from locked sources
-  (`tools/soundfont-lock.json`), so two builds write the same bytes.
+- `tools/site/src/build-soundfont.ts` makes `assets/soundfont/Pawchestra.sf3` from locked sources
+  (`tools/site/src/soundfont-lock.json`), so two builds write the same bytes.
 - The base is GeneralUser GS. Its license asks us not to link to the files of the author, so the
   site serves its own copy. The orchestral presets come from the CC0 libraries VSCO 2 CE and VCSL
-  (`tools/soundfont-recipes.ts`). No source with a usable license has a choir, a celesta, or a
+  (`tools/site/src/soundfont-recipes.ts`). No source with a usable license has a choir, a celesta, or a
   section of basses.
 - Each new preset matches the level of the GeneralUser GS preset that it replaces. Every preset
   gets the headroom `SOUNDFONT_HEADROOM_DB`, which the output chain adds back.
-- `tools/split-soundfont.ts` writes one file for each preset at
+- `tools/site/src/split-soundfont.ts` writes one file for each preset at
   `sf/<bank>/<program>.<hash>.sf3`, and `sf/index.json` with the path and the size of each file.
   The hash is the first 10 hex digits of the SHA-256 of the file, so a host can keep each preset
   file in the cache for a long time and check only the index. The app finds a preset or its fallback in the index

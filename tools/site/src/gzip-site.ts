@@ -74,7 +74,7 @@ async function gzipInPlace(path: string): Promise<FileSizes> {
  */
 export async function gzipSiteAudio(outDir: string): Promise<GzipSummary> {
   const indexPath = join(outDir, INDEX_FILE);
-  // SAFETY: tools/split-soundfont.ts writes this file as an array of PresetFileEntry.
+  // SAFETY: tools/site/src/split-soundfont.ts writes this file as an array of PresetFileEntry.
   const index = JSON.parse(await readFile(indexPath, 'utf8')) as PresetFileEntry[];
   const demos = (await readdir(join(outDir, DEMOS_DIR)))
     .filter((name) => name.endsWith('.mid'))

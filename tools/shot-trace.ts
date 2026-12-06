@@ -21,7 +21,7 @@ import { writeFileSync } from 'node:fs';
 
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
+import { probeBeside, shortHash, withoutOptions } from '@pawchestra/site/ref-tree.ts';
 import { rulesMain } from './shot-rules.ts';
 import { writeSmf } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
@@ -345,7 +345,7 @@ export function cutLines(cuts: readonly CutTrace[], cameras: boolean): string[] 
 }
 
 /**
- * The format version of the JSON text of `--json` (`formatVersion()` of `tools/ref-tree.ts`). A
+ * The format version of the JSON text of `--json` (`formatVersion()` of `tools/site/src/ref-tree.ts`). A
  * change of the format takes the next version, so that a compare with `--base` stops on two
  * formats.
  */

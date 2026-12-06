@@ -247,7 +247,7 @@ export function compareProbes(base: CameraProbe, next: CameraProbe): ProbeCompar
 }
 
 /**
- * The format version of the JSON of `--out` (`formatVersion()` of `tools/ref-tree.ts`). A change
+ * The format version of the JSON of `--out` (`formatVersion()` of `tools/site/src/ref-tree.ts`). A change
  * of the format takes the next version, so that a compare stops on two formats. Version 2 adds
  * the CRC-32 of each sample ({@link DemoCamera.marks}).
  */

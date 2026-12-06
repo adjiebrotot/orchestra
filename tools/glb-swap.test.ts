@@ -23,7 +23,7 @@ import {
   takeGlb,
   withGlbBody,
 } from './glb-swap.ts';
-import { ROOT } from './ref-tree.ts';
+import { ROOT } from '@pawchestra/site/ref-tree.ts';
 import { ANIMALS, rigMeshSettings, bodyGlbPath } from './body-module.ts';
 
 describe('takeGlb', () => {

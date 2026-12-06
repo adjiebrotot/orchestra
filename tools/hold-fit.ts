@@ -118,7 +118,7 @@ import {
 import type { DemoResult, GapsOf, StoredDepth, StoredResult } from './pose-depth.ts';
 import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import type { Side } from '@pawchestra/core/models/body-format.ts';
-import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
+import { probeBeside, shortHash, withoutOptions } from '@pawchestra/site/ref-tree.ts';
 import { twistAngle } from '@pawchestra/core/models/body-rig.ts';
 import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import type { Quat } from '@pawchestra/core/models/tuples.ts';
@@ -1211,7 +1211,7 @@ interface FitRun {
 }
 
 /**
- * The format version of the JSON text of `--json` (`ProbeFormat` of `tools/ref-tree.ts`). A
+ * The format version of the JSON text of `--json` (`ProbeFormat` of `tools/site/src/ref-tree.ts`). A
  * change of the format takes the next version. Version 2 added the rest faces by side, version 3
  * the instrument in the body, the rest gaps, and the reach shares of the free paws, version 4 the
  * rest samples of the folds, version 5 the lap rest, version 6 the upright rest of the violin,
@@ -1227,7 +1227,7 @@ export const FIT_FORMAT = 14;
 
 /**
  * The oldest format version that {@link FIT_FORMAT} only adds fields to (`ProbeFormat.since` of
- * `tools/ref-tree.ts`), so that a compare with `--base` reads a text of each version from it to
+ * `tools/site/src/ref-tree.ts`), so that a compare with `--base` reads a text of each version from it to
  * {@link FIT_FORMAT}. Version 6 removed the measures of the bow tip and changed the gap of the
  * lower end of a violin, and version 7 only added the right arm ({@link AddedLaps}). A change of a
  * field sets it to the new version. An added field that the reader gives as `-` on an older text

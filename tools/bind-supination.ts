@@ -17,7 +17,7 @@
  * its values only in its `.blend`, so the last line then says to key the values in its Action
  * `bind`.
  *
- * The JSON of each pair goes into a cache by tree (`treeCacheFile()` of `tools/ref-tree.ts`). With
+ * The JSON of each pair goes into a cache by tree (`treeCacheFile()` of `tools/site/src/ref-tree.ts`). With
  * `--glb <file>`, the tool runs again in a copy of `src/` with the body of the file
  * (`tools/glb-swap.ts`), with no cache.
  *
@@ -48,7 +48,7 @@ import {
   storeBase,
   treeCacheFile,
   withTempFolder,
-} from './ref-tree.ts';
+} from '@pawchestra/site/ref-tree.ts';
 import { isSpeciesId } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { Side } from '@pawchestra/core/models/body-format.ts';

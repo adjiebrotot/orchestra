@@ -28,8 +28,16 @@ import type { InlineConfig } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
-import { devServerConfig, webRoot } from './dev-server.ts';
-import { ROOT, linkModules, optionValue, runChild, shortHash, withRefTree } from './ref-tree.ts';
+import { devServerConfig, webRoot } from '@pawchestra/site/dev-server.ts';
+import {
+  ROOT,
+  linkModules,
+  optionValue,
+  runChild,
+  shortHash,
+  toolPath,
+  withRefTree,
+} from '@pawchestra/site/ref-tree.ts';
 
 /**
  * The frozen shots: the demo, the song time of the pause, and Free mode at the default view. The
@@ -61,11 +69,7 @@ export const SHOT_NAMES: readonly FrozenShot[] = [
  * The scripts that write the files of the dev server that git does not hold: the presets of the
  * SoundFont, the demos, and `perf-60.mid`. `pnpm frame` runs them too.
  */
-const ASSET_SCRIPTS = [
-  'tools/split-soundfont.ts',
-  'tools/patch-demos.ts',
-  'tools/write-perf-60.ts',
-] as const;
+const ASSET_SCRIPTS = ['split-soundfont.ts', 'patch-demos.ts', 'write-perf-60.ts'] as const;
 
 /** The default port of the dev server (`--port`). 4182 is the port of the end-to-end tests. */
 const PORT = 4192;
@@ -372,7 +376,8 @@ export function diffLine(shot: FrozenShot, diff: PixelDiff): string {
  * @param dir The root of the tree.
  */
 async function writeAssets(dir: string): Promise<void> {
-  for (const script of ASSET_SCRIPTS) {
+  for (const name of ASSET_SCRIPTS) {
+    const script = toolPath(dir, name);
     if (existsSync(join(dir, script))) {
       await runChild('node', [script], dir);
     }

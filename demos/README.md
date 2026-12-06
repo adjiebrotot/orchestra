@@ -4,7 +4,7 @@ This folder holds the demo pieces of the app (design section 8).
 
 - `src/` holds the input files of the build. The Mutopia files are unchanged downloads.
 - `patches.json` holds the program changes that the build applies by track (design 8.3).
-  `tools/patch-demos.ts` checks the checksums below, applies the changes, and writes each demo
+  `tools/site/src/patch-demos.ts` checks the checksums below, applies the changes, and writes each demo
   file into `apps/web/public/demos/`. `pnpm dev` and `pnpm build` run it first.
 - `boulanger/` holds the source score of the Boulanger file.
 - `groups/` holds the group maps of the other OpenScore files.

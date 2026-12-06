@@ -41,7 +41,7 @@ export const BASE_SOUNDFONT = {
   bytes: 8_423_728,
 } as const;
 
-/** The cut of a sustained sound: the attack and one loop (`tools/sample-cut.ts`). */
+/** The cut of a sustained sound: the attack and one loop (`tools/site/src/sample-cut.ts`). */
 interface SustainCut {
   readonly mode: 'sustain';
   readonly loopSec: number;
@@ -50,7 +50,7 @@ interface SustainCut {
   readonly startDb: number;
 }
 
-/** The cut of a decaying sound (`tools/sample-cut.ts`). */
+/** The cut of a decaying sound (`tools/site/src/sample-cut.ts`). */
 interface DecayCut {
   readonly mode: 'decay';
   /** The level below the peak at which the sample ends, in dB. */

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 /**
  * The file of the template in the folder of the function (design 10.11): the built
- * `index.html`, which `tools/vercel-output.ts` copies beside the bundle.
+ * `index.html`, which `tools/site/src/vercel-output.ts` copies beside the bundle.
  */
 export const TEMPLATE_FILE = 'index.html';
 

@@ -1,11 +1,11 @@
-// Usage: node tools/vercel-output.ts   (pnpm vercel-output, after a build with PAWCHESTRA_ACCOUNTS=1)
+// Usage: node tools/site/src/vercel-output.ts   (pnpm vercel-output, after a build with PAWCHESTRA_ACCOUNTS=1)
 //
 // Writes .vercel/output/ in the Build Output API of Vercel, version 3 (design 10.11): static/ holds
 // dist/, functions/api.func/ holds one bundle of apps/server/src/vercel.ts with dist/index.html
 // as the template of a link page, and config.json holds the routes of vercel.json and three routes
 // that send /api/, /m/, and the flag discovery of the Vercel Toolbar to the function. Vite bundles the function with each package of the
 // server, and leaves out PGlite, which only the local server opens. The tool deploys nothing:
-// tools/deploy-vercel.sh --accounts deploys the folder, and tools/serve-output.ts serves it here.
+// tools/site/deploy-vercel.sh --accounts deploys the folder, and tools/site/src/serve-output.ts serves it here.
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -16,7 +16,7 @@ import { TEMPLATE_FILE } from '@pawchestra/server/page/template.ts';
 import { AI_LIMITS } from '@pawchestra/core/contract/api.ts';
 
 /** The root of the repository. */
-const ROOT = join(import.meta.dirname, '..');
+const ROOT = join(import.meta.dirname, '..', '..', '..');
 
 /** The built site of `pnpm build`. */
 const DIST = join(ROOT, 'dist');

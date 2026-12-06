@@ -42,7 +42,7 @@ import type {
   TurnSample,
   WorstSample,
 } from './fold-probe.ts';
-import { ROOT, formatVersion, refRoleKeys } from './ref-tree.ts';
+import { ROOT, formatVersion, refRoleKeys } from '@pawchestra/site/ref-tree.ts';
 import { ANIMALS } from './body-module.ts';
 import type { Quat } from '@pawchestra/core/models/tuples.ts';
 

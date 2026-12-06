@@ -1,7 +1,7 @@
 /**
  * Runs the paused tests of the project `paused` of `vitest.config.ts` (design 9.3). With no
  * `--base`, it runs Vitest with the output of Vitest, and exits with its exit code. With `--base <ref>`, it runs the paused tests on a temporary copy of a
- * commit, a branch, or a tag (`withRefTree()` of `tools/ref-tree.ts`) and on the working tree at
+ * commit, a branch, or a tag (`withRefTree()` of `tools/site/src/ref-tree.ts`) and on the working tree at
  * the same time, and prints only the tests that fail on the working tree alone. The copy goes away
  * at the end, also after a failure and after Ctrl-C.
  *
@@ -12,8 +12,14 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { ROOT, linkModules, runChildren, shortHash, withRefTree } from './ref-tree.ts';
-import type { ChildEnd } from './ref-tree.ts';
+import {
+  ROOT,
+  linkModules,
+  runChildren,
+  shortHash,
+  withRefTree,
+} from '@pawchestra/site/ref-tree.ts';
+import type { ChildEnd } from '@pawchestra/site/ref-tree.ts';
 import type { PausedReport } from './paused-reporter.ts';
 
 /** The usage text of `pnpm test:paused`. */

@@ -30,7 +30,7 @@ import { basename } from 'node:path';
 import { Quaternion, Vector3 } from 'three';
 
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
+import { probeBeside, shortHash, withoutOptions } from '@pawchestra/site/ref-tree.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { countInAt } from '@pawchestra/core/pose/count-in.ts';
 import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
@@ -43,7 +43,7 @@ import { buildTimeline } from '@pawchestra/core/score/timeline.ts';
 const USAGE =
   'Usage: pnpm beat-rates [--midi <path>]... [--demo <id>]... [--limit <bpm>] [--step <s>] [--base <ref>] [--json <file>], or pnpm beat-rates --midi <path> | --demo <id> --trace <from>-<to> [--player <n>] [--base <ref>]';
 
-/** The format version of the JSON text of `--json` (`formatVersion()` of `tools/ref-tree.ts`). */
+/** The format version of the JSON text of `--json` (`formatVersion()` of `tools/site/src/ref-tree.ts`). */
 const RATES_FORMAT = 1;
 
 /**

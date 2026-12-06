@@ -17,7 +17,7 @@ export interface DemoLayout {
 /**
  * Builds the score and the stage layout of a MIDI file, as the app does: the section size "Auto"
  * and a new model cache. A probe of `--base` copies this file into the tree of an older commit
- * (`probeScripts()` of `tools/ref-tree.ts`), so it imports only exports that old commits have.
+ * (`probeScripts()` of `tools/site/src/ref-tree.ts`), so it imports only exports that old commits have.
  *
  * @param bytes The MIDI file. For a demo, the file after the changes of `demos/patches.json`.
  * @param refusal The start of the error message when `buildScore()` refuses the file.

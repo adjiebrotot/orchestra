@@ -18,7 +18,7 @@ import type { Http2ServerRequest, Http2ServerResponse } from 'node:http2';
 import { extname, join, normalize } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
-import { ROOT } from './ref-tree.ts';
+import { ROOT } from '@pawchestra/site/ref-tree.ts';
 
 /** The text types that the server compresses, as GitHub Pages and Vercel do. */
 const TEXT_TYPES = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.xml']);

@@ -327,7 +327,7 @@ export async function licenseEntries(root: string): Promise<LicenseEntry[]> {
   }
   if (unlisted.size > 0) {
     throw new Error(
-      `Add these dependencies to BUNDLED_PACKAGES in tools/licenses.ts: ${[...unlisted].join(', ')}.`,
+      `Add these dependencies to BUNDLED_PACKAGES in tools/site/src/licenses.ts: ${[...unlisted].join(', ')}.`,
     );
   }
   const serverRoot = join(root, SERVER_DIR);
@@ -337,7 +337,7 @@ export async function licenseEntries(root: string): Promise<LicenseEntry[]> {
   );
   if (unlistedServer.length > 0) {
     throw new Error(
-      `Add these dependencies to SERVER_PACKAGES in tools/licenses.ts: ${unlistedServer.join(', ')}.`,
+      `Add these dependencies to SERVER_PACKAGES in tools/site/src/licenses.ts: ${unlistedServer.join(', ')}.`,
     );
   }
 
@@ -361,7 +361,7 @@ export async function licenseEntries(root: string): Promise<LicenseEntry[]> {
 }
 
 async function main(): Promise<void> {
-  const root = join(import.meta.dirname, '..');
+  const root = join(import.meta.dirname, '..', '..', '..');
   const entries = await licenseEntries(root);
   const out = join(root, 'dist', LICENSES_FILE);
   await writeFile(out, licenseDocument(entries));

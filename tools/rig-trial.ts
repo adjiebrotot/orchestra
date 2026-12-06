@@ -44,7 +44,7 @@ import {
 } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
-import { ROOT, sha256 } from './ref-tree.ts';
+import { ROOT, sha256 } from '@pawchestra/site/ref-tree.ts';
 
 /** The headless Blender of the rig tools: the variable `BLENDER`, or `blender` on the path. */
 const BLENDER = process.env['BLENDER'] ?? 'blender';

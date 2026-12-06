@@ -356,7 +356,7 @@ The link to the repository on GitHub (2.8) is a plain link. The page loads nothi
 and the link sends no referrer (`rel="noopener noreferrer"`).
 
 The page `/privacy` (7.4) gives these facts to the visitors, from `PRIVACY` of
-`tools/site-pages.ts`. A change of this section updates that page in the same commit.
+`tools/site/src/site-pages.ts`. A change of this section updates that page in the same commit.
 
 These facts hold for a visitor who does not sign in. A sign-in (section 10) sets a session cookie,
 and the server then stores the data of the account. 10.9 lists that data and the changes of

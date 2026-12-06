@@ -12,7 +12,7 @@ A row gives the main options. The head comment of `tools/<name>.ts` gives each o
   as `piano.lean=16deg`. The root `<instrument>@<species>` changes the own hold of one species, and
   the root `<species>` an instrument scale, a cymbal form, or a tuba pipe. Code:
   `tools/hold-sets.ts`.
-- **`--base <ref>`.** Runs a commit in a child process (`tools/ref-tree.ts`), and compares it with
+- **`--base <ref>`.** Runs a commit in a child process (`tools/site/src/ref-tree.ts`), and compares it with
   the working tree. A cache by tree keeps the result. `PROBE_NO_CACHE=1` runs the commit again.
 - **`--glb <file>`.** Gives the animal the body of another GLB file, in a copy of `packages/`
   (`tools/glb-swap.ts`), with no `pnpm body-module`. With `--base`, only the working tree takes it.
@@ -31,12 +31,12 @@ A row gives the main options. The head comment of `tools/<name>.ts` gives each o
 |---|---|
 | `pnpm install` | Installs the dependencies. `prepare` sets the git hooks of `tools/git-hooks/`. |
 | `pnpm prepare-site` | Writes the SF3 presets into `apps/web/public/sf/` and the changed demos into `apps/web/public/demos/` (design 8.3). `dev`, `build`, `smoke`, `frame`, and `frozen` run it first. |
-| `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (`tools/dev.ts`, design 10.11) on the port of `BETTER_AUTH_URL` (5173) with `--strictPort`. No `.env` is needed. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
+| `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (`tools/site/src/dev.ts`, design 10.11) on the port of `BETTER_AUTH_URL` (5173) with `--strictPort`. No `.env` is needed. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
 | `pnpm dev:static` | Starts only the Vite dev server, with no account control. |
 | `pnpm --filter @pawchestra/server <script>` | `dev` (the server alone), `db:generate` (`drizzle-kit generate` after a change of `db/schema.ts`), and `db:migrate` (on `DATABASE_URL`, or on PGlite). `PAWCHESTRA_DB_DIR=memory` gives a database in memory. |
 | `pnpm build` | Builds the site into `dist/` with the license file (design 7.3) and the gzipped presets and demos (design 7.2). A second pass (`--mode side-pages`) adds the test page. `PAWCHESTRA_ANALYTICS=1` adds Vercel Web Analytics (design 2.7). |
 | `pnpm size [--base <ref>]` | Prints the gzip size of the first download after `pnpm build`, and fails above 1 MB (design 7.2). |
-| `pnpm deploy:vercel [--preview] [--accounts]` | Builds the site with analytics, and deploys `dist/` to the Vercel project `pawchestra` (design 9.2). `--preview` adds the preview alias. `--accounts` deploys `vercel-output` (`--prebuilt`). Production only with the approval of the user. Code: `tools/deploy-vercel.sh`. |
+| `pnpm deploy:vercel [--preview] [--accounts]` | Builds the site with analytics, and deploys `dist/` to the Vercel project `pawchestra` (design 9.2). `--preview` adds the preview alias. `--accounts` deploys `vercel-output` (`--prebuilt`). Production only with the approval of the user. Code: `tools/site/deploy-vercel.sh`. |
 | `pnpm vercel-output` | Writes `.vercel/output/` (design 10.11): `dist/` and one bundle of the function. Run `PAWCHESTRA_ACCOUNTS=1 pnpm build` first. It deploys nothing. |
 | `pnpm serve-output [--port <n>]` | Serves `.vercel/output/` with its routes and the function, and prints the link of a public piece. |
 | `pnpm load-probe [--phone] [--base <ref>]` | Measures the load of the default demo after `pnpm build`. |
@@ -70,7 +70,7 @@ curl -sN -b jar -H 'Origin: http://localhost:5173' -H 'Content-Type: application
 |---|---|
 | `pnpm screenshots <dir> [--sheet] [--play] [--ui]` | Writes the review screenshots of design 9.8: each demo at 1440 × 900 and 390 × 844, the gallery, and the animal views. |
 | `pnpm share-image` | Writes `apps/web/public/share.jpg` (design 7.4) from `SHARE_CAMERA`. Run it after a change of the look. |
-| `node tools/wordmark.ts [--write]` | Makes the wordmark of the logo from `APP_NAME` with HarfBuzz (`hb-view`, design 2.8). `--write` puts it into `apps/web/src/ui/icons.ts` and `index.html`. |
+| `node tools/site/src/wordmark.ts [--write]` | Makes the wordmark of the logo from `APP_NAME` with HarfBuzz (`hb-view`, design 2.8). `--write` puts it into `apps/web/src/ui/icons.ts` and `index.html`. |
 | `pnpm snapshot` | Saves the play frame of the default demo and a close view of each gallery model into `scratch/snapshots/<date>-<hash>/`. |
 | `pnpm choir-check <dir>` | Puts the gallery penguin beside a penguin of each of the two newest reference images. |
 | `pnpm close-views <role> <dir> [--lineup] [--base <ref>] [--set <changes>]... [--no-fill]`, or `<mode> <dir>` | Writes the moments and the views of `ROLE_VIEWS` of a role, and a grid. `--no-fill` turns off the fill light. Only `play --at <species>` shows the light of the app. Only the role mode takes `--glb`. Modes: `lineup`, `species`, `batch`, `play`, `audit`, and `parts` (next row). `play --quality <tier>` pins "Quality", and `play --scene <id>` opens a venue, such as `christmas-town`. |
@@ -162,7 +162,7 @@ All tests are paused ([`workflow.md`](workflow.md), "Tests").
 | `tools/check-commits.sh <base>` | Checks each commit of `<base>..HEAD` ([`workflow.md`](workflow.md), "The check script"): the lint, the typecheck, the format, and the tests that a commit reaches. |
 | `tools/measure-lock.sh run --owner <name> -- <cmd>`, or `status` | The fair lock of the timed measures ([`workflow.md`](workflow.md), "Performance rounds"). |
 | `tools/merge-worktree.sh [--into <path>] [--resume] <name> [<base>]` | Merges the round of `.claude/worktrees/<name>` into the main checkout with cherry-picks ([`workflow.md`](workflow.md), "Where to work"). Its head comment gives the steps and the exit codes. |
-| `tools/base-tree.sh <ref>`, or `--remove <folder>...` | Extracts a commit into a temporary folder for a base run of a tool with no `--base`. There, `measure-lock.sh` uses the lock of the main checkout. `--remove` removes only `base-tree-*` temporary folders. |
+| `tools/site/base-tree.sh <ref>`, or `--remove <folder>...` | Extracts a commit into a temporary folder for a base run of a tool with no `--base`. There, `measure-lock.sh` uses the lock of the main checkout. `--remove` removes only `base-tree-*` temporary folders. |
 | `tools/break-test.sh '<perl expr>' <file> <test files>...` | Applies one temporary break to a tracked file, and prints each test that fails. |
 
 ## CI

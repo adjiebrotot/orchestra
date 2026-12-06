@@ -20,8 +20,8 @@ import {
   storeBase,
   treeCacheFile,
   withoutOptions,
-} from './ref-tree.ts';
-import type { RefRole } from './ref-tree.ts';
+} from '@pawchestra/site/ref-tree.ts';
+import type { RefRole } from '@pawchestra/site/ref-tree.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
 import type { PlayerModel } from '@pawchestra/core/models/player.ts';
@@ -1340,7 +1340,7 @@ interface StoredRows {
 }
 
 /**
- * The format version of the JSON text of `--json` (`ProbeFormat` of `tools/ref-tree.ts`). A
+ * The format version of the JSON text of `--json` (`ProbeFormat` of `tools/site/src/ref-tree.ts`). A
  * change of the format takes the next version. Version 2 added the reach of the note targets,
  * version 3 the samples over the goal of each pair, version 4 the phase of the sample of each
  * deepest point ({@link PairPhase}), and version 5 the places of each deepest point
@@ -1350,7 +1350,7 @@ export const ROWS_FORMAT = 5;
 
 /**
  * The oldest format version that {@link ROWS_FORMAT} only adds fields to (`ProbeFormat.since` of
- * `tools/ref-tree.ts`): a compare with `--base` reads a text of each version from it to
+ * `tools/site/src/ref-tree.ts`): a compare with `--base` reads a text of each version from it to
  * {@link ROWS_FORMAT}. A change that only adds fields keeps it, and a change of a field sets it to
  * the new version.
  */
@@ -1642,7 +1642,7 @@ async function sweepRows(options: Options, role: RoleSweep): Promise<SweepRow[]>
 
 /**
  * The table of the sweep roles, which the commit of `--base` must hold with the role of the sweep
- * (`checkRefRole()` of `tools/ref-tree.ts`).
+ * (`checkRefRole()` of `tools/site/src/ref-tree.ts`).
  */
 export const SWEEP_ROLE_TABLE: Omit<RefRole, 'name'> = {
   module: 'packages/core/src/pose/test-sweep-roles.ts',
