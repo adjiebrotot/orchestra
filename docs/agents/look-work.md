@@ -34,9 +34,9 @@ steps of a new venue, and their traps. The head comment or the `USAGE` text of e
 The wood hall is the model of these steps. `git diff --stat edbebe7c0 f0a69eddd` lists its
 files.
 
-1. Put the venue in its own modules, `packages/render/src/<venue>*.ts`. `stage-scene.ts` loads the
-   main module only when a layout needs it, so the first download does not hold it. Only a small
-   module, such as the camera room, can be a static import.
+1. Put the modules of the venue in its own folder, `packages/render/src/<venue>/`. `stage-scene.ts`
+   loads the main module only when a layout needs it, so the first download does not hold it. Only
+   a small module, such as the camera room, can be a static import.
 2. In `packages/render/src/venue.ts`, add the id to `SCENE_IDS`, the look values, and the camera
    room of a venue with walls (design 5.6). Add the look values to `LOOK_ROOTS` of
    `look-values.ts`.
