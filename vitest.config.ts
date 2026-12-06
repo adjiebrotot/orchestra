@@ -24,7 +24,6 @@ const PAUSED_TESTS = [
   'packages/core/src/pose/choir.test.ts',
   'apps/web/src/gallery/seated-feet.test.ts',
   'packages/core/src/models/player.test.ts',
-  'apps/web/src/gallery/sheet-poses.test.ts',
   'apps/web/src/gallery/view-poses.test.ts',
   // The look and the geometry of a body and of its seat: the forms, the sizes, the colors, the
   // faces, the eyes, and the triangle budgets.
