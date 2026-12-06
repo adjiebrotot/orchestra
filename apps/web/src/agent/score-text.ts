@@ -8,15 +8,11 @@ import { scoreMidi } from '@pawchestra/core/notation/to-midi.ts';
 import type { ScoreSystem } from '@pawchestra/core/notation/types.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 
-// The score code of the agent tools: the checks of a score text and the text of MIDI bytes
-// (design 12.4). It loads at the first use of `play_abc` or `get_score_text`, and it shares the
-// modules of `notation/` and abcjs with the chunk `sheet` (design 10.10).
+// Lazy score code for `play_abc` and `get_score_text` (design 12.4, 10.10).
 
-/** The result of {@link checkText}: the text that plays with its bytes, or the problems. */
 export type TextCheck =
   | {
       readonly ok: true;
-      /** The text in the layout of the profile, which plays. */
       readonly text: string;
       readonly title: string;
       readonly bytes: Uint8Array;
@@ -24,12 +20,8 @@ export type TextCheck =
   | { readonly ok: false; readonly problems: readonly Problem[] };
 
 /**
- * Runs the checks of `checkScore()` (design 11.4) up to the MIDI bytes: the size, the profile,
- * the syntax, and the bars. The file rules of the last step run when the page shows the bytes, as
- * for each file (`openFile()`), so that the chunk imports no module of the first download.
- *
- * @param text The score text.
- * @returns The bytes, or the problems.
+ * Runs the checks of `checkScore()` up to the MIDI bytes (design 11.4). The file rules run when
+ * the page shows the bytes, so that this chunk imports no module of the first download.
  */
 function checkUpToBytes(text: string): TextCheck {
   if (text.length > SCORE_LIMITS.chars) {
@@ -51,12 +43,9 @@ function checkUpToBytes(text: string): TextCheck {
 }
 
 /**
- * Checks a score text of an agent and makes its MIDI bytes (design 12.4). The text runs through
- * the checks as it is, so that each problem names a line of the text of the agent. A text whose
- * only problems are of the layout runs again after `normalizeScore()`, as on the server (11.8).
- *
- * @param text The score text.
- * @returns The text that plays with its bytes, or the problems.
+ * Checks a score text of an agent as it is so each problem names a line of the text of the
+ * agent, and runs again after `normalizeScore()` when only layout problems remain (design 12.4,
+ * 11.8).
  */
 export function checkText(text: string): TextCheck {
   const first = checkUpToBytes(text);
@@ -66,16 +55,6 @@ export function checkText(text: string): TextCheck {
   return checkUpToBytes(normalizeScore(text));
 }
 
-/**
- * Writes the score text of MIDI bytes with `transcribe()` (design 11.3), in slices of the main
- * thread.
- *
- * @param bytes The MIDI bytes.
- * @param names The name of each seat, as in the seat list (2.8).
- * @param tools The functions of the first download.
- * @returns The steps, which give the text, or `null` for a file above `SCORE_LIMITS` or bytes
- *   that the file rules refuse.
- */
 export function* transcribeBytes(
   bytes: Uint8Array,
   names: readonly string[],
@@ -90,30 +69,18 @@ export function* transcribeBytes(
   return transcript?.text ?? null;
 }
 
-/** A range of bars of a score text that fits one result (design 12.4). */
 interface BarPage {
-  /** The header and the systems of the range: a valid score text. */
   readonly text: string;
-  /** The first bar of the range, from 1. */
+  /** From 1. */
   readonly fromBar: number;
-  /** The last bar of the range. */
   readonly toBar: number;
-  /** The number of bars of the piece. */
   readonly barCount: number;
-  /** The first bar that did not fit, or `null`. */
   readonly nextBar: number | null;
 }
 
 /**
- * Gives the header and the whole systems of a score text that hold a bar range, as
- * `sliceBars()` does, and stops at the last system that fits a number of characters. The page
+ * Slices whole systems for `fromBar` to `toBar` (from 1) up to `maxChars` (design 12.4). A page
  * has at least one system.
- *
- * @param text The score text.
- * @param fromBar The first bar, from 1.
- * @param toBar The last bar.
- * @param maxChars The largest text.
- * @returns The page, or `null` for a bar after the end.
  */
 export function barPage(
   text: string,
@@ -152,13 +119,7 @@ export function barPage(
   };
 }
 
-/**
- * Gives the last bar of a system, from 1.
- *
- * @param systems The systems.
- * @param index The index of the system.
- * @returns The bar.
- */
+/** Gives the last bar of a system, from 1. */
 function barsTo(systems: readonly ScoreSystem[], index: number): number {
   const system = systems[Math.min(index, systems.length - 1)];
   return system ? system.firstBar + (system.lines[0]?.bars.length ?? 0) : 0;

@@ -25,10 +25,6 @@ import { failure, pageOf } from './result.ts';
 import type { ToolFailure } from './result.ts';
 import type { ToolName } from './specs.ts';
 
-// The library tools (design 12.4): the music of the signed-in user. They use the client of the
-// chunk `library` (10.10), and the server gets no new route (12.1).
-
-/** One piece of a library tool: the `PieceSummary` of design 10.6 with its link. */
 interface AgentPiece {
   readonly id: string;
   readonly title: string;
@@ -39,12 +35,6 @@ interface AgentPiece {
   readonly link: string;
 }
 
-/**
- * Gives the piece of a result.
- *
- * @param piece The piece of the server.
- * @returns The piece with its link.
- */
 function agentPiece(piece: PieceSummary): AgentPiece {
   return {
     id: piece.id,
@@ -57,22 +47,11 @@ function agentPiece(piece: PieceSummary): AgentPiece {
   };
 }
 
-/**
- * Tells the library panel about a piece that a tool added or changed (design 12.6), so that its
- * list shows the piece at once.
- *
- * @param piece The piece of the server.
- */
+/** Tells the library panel about a piece that a tool added or changed (design 12.6). */
 function tellPiece(piece: PieceSummary): void {
   document.dispatchEvent(new CustomEvent(PIECE_EVENT, { detail: piece }));
 }
 
-/**
- * Gives the id of a piece from its id or its link `/m/<id>` (design 10.3).
- *
- * @param text The id or the link.
- * @returns The id, or `null` for a text with no id.
- */
 function pieceId(text: string): string | null {
   if (PIECE_ID_PATTERN.test(text)) {
     return text;
@@ -85,25 +64,13 @@ function pieceId(text: string): string | null {
   }
 }
 
-/**
- * Makes the `execute()` function of each tool of the library group (design 12.4).
- *
- * @param context The agent context.
- * @param signedOut Follows an ended session: it removes the library group (design 12.6).
- * @returns The function of each tool by its name.
- */
+/** Makes the `execute()` function of each tool of the library group (design 12.4). */
 export function libraryTools(
   context: AgentContext,
   signedOut: () => void,
 ): ReadonlyMap<ToolName, ToolRun> {
   const { controls, indicator } = context;
 
-  /**
-   * Gives the failed result of a request to the server (design 10.6).
-   *
-   * @param error The error of the request.
-   * @returns The result.
-   */
   const apiFailure = (error: Error): ToolFailure => {
     if (!(error instanceof ApiFailure)) {
       console.error(error);
@@ -143,12 +110,6 @@ export function libraryTools(
     }
   };
 
-  /**
-   * Runs a request, and gives its failed result.
-   *
-   * @param work The request.
-   * @returns The value, or the failed result.
-   */
   const attempt = async <T>(work: Promise<T>): Promise<{ readonly value: T } | ToolFailure> => {
     try {
       return { value: await work };

@@ -17,13 +17,9 @@ import { failure } from './result.ts';
 import { toolSpecs } from './specs.ts';
 import type { ToolGroup, ToolSpec } from './specs.ts';
 
-/** The path of the user of the session (design 10.6). */
 const ME_PATH = '/api/me';
 
-/**
- * The agent tools of one page (design 12.6): the groups, the calls, and the session that the
- * library group follows.
- */
+/** The agent tools of one page (design 12.6). */
 class AgentTools {
   readonly #modelContext: ModelContext;
   readonly #context: AgentContext;
@@ -31,18 +27,10 @@ class AgentTools {
   readonly #groups = new Map<ToolGroup, AbortController>();
   #calls: CallWindow = NO_CALLS;
   #stopped = false;
-  /** The first check of the session, at the first call (design 12.6), or `null` before it. */
   #session: Promise<void> | null = null;
-  /** The number of session events of the library panel. A check after the first one is stale. */
+  /** A session check that finishes after a session event of the library panel is stale. */
   #sessionEvents = 0;
 
-  /**
-   * Creates the tools and the hidden chip.
-   *
-   * @param modelContext The `document.modelContext` of the page.
-   * @param controls The facade of the app.
-   * @param loaders The loads of the lazy parts.
-   */
   constructor(modelContext: ModelContext, controls: AgentControls, loaders: AgentLoaders) {
     this.#modelContext = modelContext;
     const indicator = new AgentIndicator(controls.tools, controls.firstScreen, () => {
@@ -53,10 +41,6 @@ class AgentTools {
     this.#specs = toolSpecs({ demoIds, speeds, maxFileBytes });
   }
 
-  /**
-   * Registers the player group, and follows the session event of the library panel (design
-   * 12.6).
-   */
   start(): void {
     this.#register('player', playerTools(this.#context)).catch(reportError);
     if (ACCOUNTS) {
@@ -69,12 +53,6 @@ class AgentTools {
     }
   }
 
-  /**
-   * Registers the tools of a group.
-   *
-   * @param group The group.
-   * @param runs The function of each tool.
-   */
   async #register(group: ToolGroup, runs: ReadonlyMap<string, ToolRun>): Promise<void> {
     if (this.#stopped || this.#groups.has(group)) {
       return;
@@ -91,17 +69,11 @@ class AgentTools {
     this.#groups.set(group, controller);
   }
 
-  /**
-   * Removes the tools of a group.
-   *
-   * @param group The group.
-   */
   #unregister(group: ToolGroup): void {
     this.#groups.get(group)?.abort();
     this.#groups.delete(group);
   }
 
-  /** Removes each tool until the next load of the page: "Stop the agent" (design 12.5). */
   #stop(): void {
     this.#stopped = true;
     this.#unregister('player');
@@ -109,10 +81,7 @@ class AgentTools {
     this.#context.indicator.remove();
   }
 
-  /**
-   * Calls a tool (design 12.6): it checks the rate and the input, shows the chip, and runs the
-   * tool. A thrown error also gives a result, because a rejection hides its message (12.2).
-   */
+  /** A thrown error gives a result, because a rejection hides its message (design 12.2, 12.6). */
   readonly #call: ToolCall = async (spec, run, input) => {
     try {
       const counted = allowCall(this.#calls, performance.now(), spec.kind);
@@ -139,11 +108,7 @@ class AgentTools {
     }
   };
 
-  /**
-   * Reads the user of the session at the first call (design 12.6), and registers or removes the
-   * library group. A visitor with no agent makes no request. The check does nothing after a
-   * session event of the library panel, which knows the session already.
-   */
+  /** Runs at the first call so a visitor with no agent makes no request (design 12.6). */
   async #checkSession(): Promise<void> {
     if (!ACCOUNTS || this.#sessionEvents > 0) {
       return;
@@ -163,11 +128,6 @@ class AgentTools {
     this.#setSignedIn(me.user !== null);
   }
 
-  /**
-   * Registers the library group at a sign-in, and removes it at a sign-out.
-   *
-   * @param signedIn True while a user is signed in.
-   */
   #setSignedIn(signedIn: boolean): void {
     this.#context.library = signedIn ? 'signed-in' : 'signed-out';
     if (!signedIn) {
@@ -189,15 +149,7 @@ class AgentTools {
   }
 }
 
-/**
- * Starts the agent tools of WebMCP (design 12.6): the chip, and the player group. The library
- * group follows the session event of the library panel, and a check of the session at the first
- * call. The page calls it only in a browser with
- * `document.modelContext`.
- *
- * @param controls The facade of the app.
- * @param loaders The loads of the lazy parts.
- */
+/** Starts the agent tools of WebMCP in a browser with `document.modelContext` (design 12.6). */
 export function startAgentTools(controls: AgentControls, loaders: AgentLoaders): void {
   const modelContext = document.modelContext;
   if (modelContext) {

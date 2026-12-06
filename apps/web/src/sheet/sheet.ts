@@ -20,121 +20,82 @@ import type { Onset } from './pages.ts';
 import './sheet.css';
 
 declare module 'abcjs' {
-  /** The fields of a drawn note of abcjs that its types do not list (design 11.6). */
+  /** Fields of a drawn note that the types of abcjs do not list (design 11.6). */
   interface VoiceItemNote {
-    /** The drawn element, after `renderAbc()`. */
     abselem?: AbsoluteElement;
   }
 
-  /** The fields of a drawn bar line of abcjs that its types do not list. */
   interface VoiceItemBar {
-    /** The drawn element, after `renderAbc()`. */
     abselem?: AbsoluteElement;
   }
 }
 
-/**
- * The values of the strip (design 11.6): the time before a page turn at which the strip draws
- * the next page in a hidden element, in song seconds, the least width of a page in CSS pixels,
- * and the scale of the drawing of abcjs.
- */
+/** `aheadSec` is in song seconds, and `minWidth` is in CSS pixels (design 11.6). */
 export const SHEET = { aheadSec: 1.5, minWidth: 820, scale: 0.85 } as const;
 
-/** The text of a file above `SCORE_LIMITS` (design 11.6). */
 const SHEET_TOO_LONG_TEXT = 'This music is too long for the score.';
 
-/** The text of the chip of a score that the app made from a MIDI file (design 11.6). */
 const CHIP_TEXT = 'From the MIDI file';
 
-/** The tooltip of the chip (design 11.6). */
 const CHIP_TITLE =
   'The app made this score from the MIDI file. It can differ from the printed score.';
 
-/** The text of the button that opens the score editor for the owner (design 11.6). */
 const EDIT_TEXT = 'Edit the score';
 
-/** Where the score text of a piece comes from (design 11.6). */
 interface SheetSource {
-  /**
-   * The score text of the bytes, from the server or from the editor, or `null` to make it with
-   * `transcribe()`. A failed load also makes it with `transcribe()`.
-   */
+  /** `null` or a failed load makes the score with `transcribe()`. */
   readonly text: Promise<string | null> | null;
-  /** True if the user owns the piece of a library: the head line shows "Edit the score". */
   readonly editable: boolean;
 }
 
 /**
- * The functions of the first download that the strip uses. The app gives them, so that the chunk
- * `sheet` imports no module of the first download: such an import makes common chunks, and the
- * first download grew by about 1.2 kB (design 7.2, 10.10).
+ * The app gives these functions so that the chunk `sheet` imports no module of the first
+ * download: such an import makes common chunks, and the first download grew by about 1.2 kB
+ * (design 7.2, 10.10).
  */
 export interface SheetTools {
-  /** Runs steps in slices of the main thread: `runSliced()` of `scene/slices.ts`. */
   readonly run: <T>(steps: Steps<T>, live: () => boolean) => Promise<T | null>;
-  /** Builds the timeline of MIDI bytes in steps: `buildTimelineSteps()` of `score/timeline.ts`. */
   readonly timelineSteps: typeof buildTimelineSteps;
-  /** Gives the seats of a timeline in steps: `assignSeatsSteps()` of `score/seats.ts`. */
   readonly seatSteps: typeof assignSeatsSteps;
-  /** Makes the icon of the button "Close the score": `createIcon('close')` of `ui/icons.ts`. */
   readonly closeIcon: () => SVGSVGElement;
 }
 
-/** The score of the current piece, ready to draw. */
 interface PreparedScore {
   readonly text: string;
   readonly layout: ScoreLayout;
   readonly systems: readonly ScoreSystem[];
   readonly table: readonly CursorEntry[];
   readonly timeline: Timeline;
-  /** The seat of each voice. */
   readonly seats: readonly number[];
-  /** True for a text of `transcribe()`: the head line shows the chip "From the MIDI file". */
   readonly fromMidi: boolean;
 }
 
-/** One drawn note or rest of a page. */
 export interface DrawnElement {
-  /** The SVG groups of the element, which get the class `is-now`. */
   readonly nodes: readonly SVGElement[];
-  /** The x of the element in the page, in CSS pixels. */
+  /** In CSS pixels. */
   readonly x: number;
 }
 
-/** One drawn page: a system of the shown voices. */
 interface DrawnPage {
-  /** The page, the shown voices, and the width: a change of one draws the page again. */
   readonly key: string;
   readonly page: number;
-  /** The element that holds the SVG and the play line. */
   readonly host: HTMLElement;
   readonly line: HTMLElement;
-  /** The drawn elements by their place in the score text. */
+  /** By character index in the score text. */
   readonly elements: ReadonlyMap<number, DrawnElement>;
-  /** The onsets of the page, with the x of each, sorted by time. */
   readonly onsets: readonly Onset[];
-  /** The text of the head line. */
   readonly barsText: string;
-  /** The start of the bar after the page, or the end of the piece, in song seconds. */
+  /** In song seconds. */
   readonly endSec: number;
 }
 
-/** The state of the page that one frame of the strip shows. */
 interface SheetFrame {
-  /** The song time of `Player.now()`, in seconds. */
+  /** In seconds. */
   readonly songSec: number;
-  /** The solo flag of each seat (design 6.6). A missing entry has no solo. */
   readonly flags: readonly { readonly soloed: boolean }[];
 }
 
-/**
- * Prepares the score of a piece in steps (design 7.2): the timeline and the seats of the bytes,
- * the score text, its layout, and the cursor table. A given text gives the seat of each voice
- * from its channel (design 11.4). With no text, `transcribe()` makes the text and the seats.
- *
- * @returns The steps, which return the score, `too-long` above `SCORE_LIMITS`, or `null` for
- *   bytes that the file rules refuse.
- */
+/** Prepares the score of a piece in slices of the main thread (design 7.2, 11.4). */
 function* prepareSteps(
   bytes: Uint8Array,
   names: readonly string[],
@@ -171,15 +132,7 @@ function* prepareSteps(
   };
 }
 
-/**
- * Makes the score text of MIDI bytes with `transcribe()`, in slices of the main thread (design
- * 7.2, 11.3). The score editor opens a revision of the kind `midi` with it (11.5).
- *
- * @param bytes The MIDI bytes.
- * @param names The name of each seat, as in the seat list.
- * @param tools The functions of the first download.
- * @returns The text, or `null` above `SCORE_LIMITS` and for bytes that the file rules refuse.
- */
+/** Makes the score text of MIDI bytes in slices of the main thread (design 7.2, 11.3, 11.5). */
 export async function transcribeBytes(
   bytes: Uint8Array,
   names: readonly string[],
@@ -189,13 +142,6 @@ export async function transcribeBytes(
   return prepared && prepared !== 'too-long' ? prepared.text : null;
 }
 
-/**
- * Maps a place of a page text to its place in the score text.
- *
- * @param page The page text.
- * @param char The place in the page text.
- * @returns The place in the score text, or -1 for a line that the page made.
- */
 function textPlace(page: PageText, char: number): number {
   for (const line of page.lines) {
     if (char >= line.pageStart && char < line.pageStart + line.length) {
@@ -206,48 +152,30 @@ function textPlace(page: PageText, char: number): number {
 }
 
 /**
- * The sheet music (design 11.6): a strip above the bar that shows one system of the score of the
- * current piece, with a play cursor. abcjs draws a page at a time. In each frame, the notes that
- * sound get the class `is-now`, and a play line moves between the onsets with the song time.
- * The song time alone gives each frame, so a seek, a pause, and the speed are always correct.
+ * The sheet music strip above the bar (design 11.6). The song time alone gives each frame, so a
+ * seek, a pause, and the speed are always correct.
  */
 export class SheetMusic {
-  /** The strip, which the app puts on the page. */
   readonly element: HTMLElement;
   readonly #barsText: HTMLElement;
   readonly #chip: HTMLElement;
-  /** The button "Edit the score", which only the owner of a piece of a library sees. */
   readonly #edit: HTMLButtonElement;
   readonly #message: HTMLElement;
-  /** The scroll area of the pages. */
   readonly #view: HTMLElement;
-  /** The two hosts of the pages: one shows, and one draws the next page out of view. */
+  /** One host shows, and one draws the next page out of view. */
   readonly #hosts: readonly [HTMLElement, HTMLElement];
-  /** The media query of reduced motion. */
   readonly #still: MediaQueryList;
   readonly #tools: SheetTools;
-  /** The score of the piece, `too-long`, or `null` while it is not ready. */
   #score: PreparedScore | 'too-long' | null = null;
-  /** The ticket of the last preparation: a new piece replaces an older one. */
   #ticket = 0;
-  /** The page that shows, and the page in the hidden host. */
   #shown: DrawnPage | null = null;
   #ahead: DrawnPage | null = null;
-  /** The places of the elements with the class `is-now`. */
   readonly #lit = new Set<number>();
-  /** The width of the scroll area, in CSS pixels, from a `ResizeObserver`. */
+  /** In CSS pixels, from a `ResizeObserver`. */
   #width = 0;
-  /** The height of the strip, in CSS pixels, from a `ResizeObserver`. */
+  /** In CSS pixels, from a `ResizeObserver`. */
   #height = 0;
 
-  /**
-   * Creates the hidden strip.
-   *
-   * @param target The window of the page.
-   * @param onClose The action of the button "Close the score".
-   * @param onEdit The action of the button "Edit the score".
-   * @param tools The functions of the first download that the strip uses.
-   */
   constructor(target: Window, onClose: () => void, onEdit: () => void, tools: SheetTools) {
     this.#tools = tools;
     this.element = createElement('section', 'sheet');
@@ -288,30 +216,16 @@ export class SheetMusic {
     }).observe(this.element);
   }
 
-  /** The height of the strip, in CSS pixels, or 0 while it hides. It reads no layout. */
+  /** In CSS pixels, or 0 while hidden. It reads no layout. */
   get height(): number {
     return this.element.hidden ? 0 : this.#height;
   }
 
-  /**
-   * Shows or hides the strip.
-   *
-   * @param shown True to show it.
-   */
   setShown(shown: boolean): void {
     this.element.hidden = !shown;
   }
 
-  /**
-   * Prepares the score of a new piece in slices of the main thread (design 7.2). The text of a
-   * `score` revision comes from the server, and each other text from `transcribe()` of the bytes
-   * that play (design 11.6).
-   *
-   * @param bytes The bytes of the piece.
-   * @param names The name of each seat, as in the seat list.
-   * @param source The text of the bytes, or `null` for none, and the owner flag.
-   * @returns A promise that ends when the score is ready, or when a later piece replaced it.
-   */
+  /** Prepares the score of a new piece in slices of the main thread (design 7.2, 11.6). */
   async setPiece(bytes: Uint8Array, names: readonly string[], source: SheetSource): Promise<void> {
     const ticket = ++this.#ticket;
     this.#score = null;
@@ -336,7 +250,6 @@ export class SheetMusic {
     this.#chip.hidden = !prepared || tooLong || !prepared.fromMidi;
   }
 
-  /** Removes the drawn pages of the old piece. */
   #clearPages(): void {
     this.#shown = null;
     this.#ahead = null;
@@ -350,11 +263,6 @@ export class SheetMusic {
     this.#message.hidden = true;
   }
 
-  /**
-   * Draws the frame of a song time. A hidden strip draws nothing.
-   *
-   * @param frame The song time and the solo flags of the seats.
-   */
   draw(frame: SheetFrame): void {
     const score = this.#score;
     if (this.element.hidden || !score || score === 'too-long' || this.#width === 0) {
@@ -386,15 +294,11 @@ export class SheetMusic {
     this.#follow(x);
   }
 
-  /** Gives the host that does not show. */
   #hiddenHost(): HTMLElement {
     const [first, second] = this.#hosts;
     return this.#shown?.host === first ? second : first;
   }
 
-  /**
-   * Shows a page: the page that the hidden host drew before the turn, or a new drawing.
-   */
   #turnTo(
     score: PreparedScore,
     page: number,
@@ -418,10 +322,6 @@ export class SheetMusic {
     this.#view.scrollLeft = 0;
   }
 
-  /**
-   * Draws one page with `renderAbc()` of abcjs (design 11.6), and maps each drawn element to its
-   * place in the score text and its time.
-   */
   #drawPage(
     score: PreparedScore,
     page: number,
@@ -463,7 +363,6 @@ export class SheetMusic {
     };
   }
 
-  /** Marks the drawn elements that sound at a song time, and unmarks the others. */
   #light(
     table: readonly CursorEntry[],
     first: number,
@@ -496,7 +395,6 @@ export class SheetMusic {
     }
   }
 
-  /** Scrolls a page that is wider than the strip, so that the play line stays in view. */
   #follow(x: number): void {
     const view = this.#view;
     const width = this.#width;
@@ -511,12 +409,9 @@ export class SheetMusic {
 }
 
 /**
- * Scales the SVG of abcjs by {@link SHEET} with a view box, so that its layout box has the size of
- * the drawing. The option `scale` of abcjs scales with a CSS transform and keeps the large box.
- * abcjs also gives its element the height of the drawing and no overflow, so the element loses
- * that style: it takes the size of the scaled drawing, and a wide page scrolls sideways.
- *
- * @param canvas The element of the drawing.
+ * Scales the SVG with a view box so its layout box matches the drawing: the `scale` option of
+ * abcjs uses a CSS transform and keeps the large box. Removes abcjs inline styles so a wide page
+ * scrolls sideways.
  */
 export function scaleDrawing(canvas: HTMLElement): void {
   canvas.removeAttribute('style');
@@ -533,13 +428,6 @@ export function scaleDrawing(canvas: HTMLElement): void {
   svg.setAttribute('aria-hidden', 'true');
 }
 
-/**
- * Gives the drawn notes and rests of a page by their place in the score text.
- *
- * @param tune The tune of `renderAbc()`.
- * @param page The page text.
- * @returns The drawn elements.
- */
 export function drawnElements(
   tune: TuneObject | undefined,
   page: PageText,
@@ -564,10 +452,6 @@ export function drawnElements(
   return elements;
 }
 
-/**
- * Gives the onsets of a page with their x, and an onset at the end of the page: the x of the last
- * bar line and the start of the next bar.
- */
 function pageOnsets(
   table: readonly CursorEntry[],
   elements: ReadonlyMap<number, DrawnElement>,
@@ -604,7 +488,7 @@ function pageOnsets(
   return onsets;
 }
 
-/** Gives the x of the last bar line of a drawn page, in CSS pixels, or `null` for none. */
+/** In CSS pixels, or `null` for none. */
 function lastBarX(tune: TuneObject | undefined): number | null {
   let x: number | null = null;
   for (const line of tune?.lines ?? []) {

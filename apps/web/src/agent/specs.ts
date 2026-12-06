@@ -4,10 +4,6 @@ import { AGENT_LIMITS } from './limits.ts';
 import type { CallKind } from './limits.ts';
 import type { InputSchema, PropertySchema, ToolAnnotations } from './model-context.ts';
 
-/**
- * The group of a tool (design 12.4). The player group is always registered, and the library group
- * only while a user is signed in.
- */
 export type ToolGroup = 'player' | 'library';
 
 /** The name of each tool (design 12.4). */
@@ -29,44 +25,27 @@ export type ToolName =
   | 'save_piece'
   | 'set_piece_visibility';
 
-/**
- * What a tool does, for the default text of the agent chip (design 12.5): it reads the page, or
- * it controls the player. A tool with a title in its text sets its own text after its act.
- */
 type ToolAct = 'read' | 'control';
 
-/** One tool: the data that the agent reads and the rules of the page (design 12.4). */
 export interface ToolSpec {
   readonly name: ToolName;
   readonly title: string;
-  /** The text that the agent reads, at most 500 characters (design 12.2). */
+  /** At most 500 characters (design 12.2). */
   readonly description: string;
   readonly group: ToolGroup;
   readonly inputSchema: InputSchema;
   readonly annotations: ToolAnnotations;
-  /** The kind of the call for the limits of design 12.5. */
   readonly kind: CallKind;
   readonly act: ToolAct;
 }
 
-/** The values of the first download that the schemas name. The app or a tool gives them. */
 interface SpecValues {
-  /** The ids of the demos (design 8.2). */
   readonly demoIds: readonly string[];
-  /** The speeds of the speed menu (design 2.4). */
   readonly speeds: readonly number[];
-  /** The largest MIDI file, in bytes (design 3.3). */
+  /** In bytes (design 3.3). */
   readonly maxFileBytes: number;
 }
 
-/**
- * Makes the schema of an input (design 12.4): an object with no other property. A property with
- * no `?` in `ToolInputs` is in `required`.
- *
- * @param properties The properties.
- * @param required The names of the required properties.
- * @returns The schema.
- */
 function input(
   properties: Readonly<Record<string, PropertySchema>> = {},
   required: readonly string[] = [],
@@ -74,18 +53,11 @@ function input(
   return { type: 'object', properties, required, additionalProperties: false };
 }
 
-/** The property `play`, with the default true. */
 const PLAY: PropertySchema = {
   type: 'boolean',
   description: 'True (the default) plays the music when it is ready. False only shows it.',
 };
 
-/**
- * Makes the property of the first row of a page of a list.
- *
- * @param what The rows, such as "seats".
- * @returns The property.
- */
 function offset(what: string): PropertySchema {
   return {
     type: 'integer',
@@ -94,23 +66,13 @@ function offset(what: string): PropertySchema {
   };
 }
 
-/**
- * Makes the property of a title, a composer, or a file name.
- *
- * @param description The description of the property.
- * @returns The property.
- */
 function titleText(description: string): PropertySchema {
   return { type: 'string', minLength: 1, maxLength: LIMITS.titleChars, description };
 }
 
 /**
- * Gives the tools of the page (design 12.4): the 12 tools of the player group, then the 4 tools of
- * the library group. It is plain data with no DOM, so `tools/site/src/site-pages.ts` writes the page
- * `/agents` from it too (design 12.7).
- *
- * @param values The ids of the demos and the speeds.
- * @returns The tools, in the order of the page `/agents`.
+ * Gives the tools of the page in the order of `/agents` (design 12.4, 12.7). It is plain data
+ * with no DOM, so `tools/site/src/site-pages.ts` writes `/agents` from it too.
  */
 export function toolSpecs(values: SpecValues): readonly ToolSpec[] {
   const read: ToolAnnotations = { readOnlyHint: true };

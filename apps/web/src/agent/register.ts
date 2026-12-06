@@ -2,22 +2,12 @@ import type { JsonObject, ModelContext, ToolOutput } from './model-context.ts';
 import type { ToolRun } from './player-tools.ts';
 import type { ToolSpec } from './specs.ts';
 
-/**
- * Calls a tool for the browser: the wrapper of design 12.6 checks the rate and the input, shows
- * the chip, runs the tool, and gives a result also for a thrown error.
- */
 export type ToolCall = (spec: ToolSpec, run: ToolRun, input: JsonObject) => Promise<ToolOutput>;
 
 /**
  * Registers the tools of one group with one `AbortController` (design 12.6). A tool that the
- * browser refuses aborts the group, with one warning in the console, because a half group lets an
- * agent start a task that it cannot end.
- *
- * @param context The `document.modelContext` of the page.
- * @param specs The tools of the group.
- * @param runs The function of each tool by its name.
- * @param call The wrapper of each call.
- * @returns The controller whose abort removes the group, or `null` after a refusal.
+ * browser refuses aborts the group, because a half group lets an agent start a task that it
+ * cannot end.
  */
 export async function registerGroup(
   context: ModelContext,

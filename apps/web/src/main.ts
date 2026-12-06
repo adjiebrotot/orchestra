@@ -23,20 +23,12 @@ import { showFullPageMessage } from './ui/full-page-message.ts';
 /** True in the build of `pnpm deploy:vercel` (`vite.config.ts`, design 2.7). */
 declare const PAWCHESTRA_ANALYTICS: boolean;
 
-/**
- * The time after the first piece shows until the chunk `library` loads for the top nav, in ms
- * (design 2.3, 10.10). The first frames of the stage run before it.
- */
+/** In milliseconds (design 2.3, 10.10). The first frames of the stage run before it. */
 const LIBRARY_PRELOAD_MS = 2000;
 
 /**
- * Makes the scene of the stage, or gives `null` for a browser with no WebGL2 (design 2.6). The
- * renderer can also fail to make its context, for example with no GPU. The probe, the renderer,
- * and the app each start in a later task, so that no task of the load blocks the page (design
- * 7.2).
- *
- * @param canvas The canvas of the stage.
- * @returns The scene, or `null` with no WebGL2.
+ * Makes the scene of the stage, or gives `null` with no WebGL2 (design 2.6). Each step starts
+ * in a later task, so that no task of the load blocks the page (design 7.2).
  */
 async function createScene(canvas: HTMLCanvasElement): Promise<StageScene | null> {
   await yieldToMain();
@@ -62,12 +54,7 @@ async function createScene(canvas: HTMLCanvasElement): Promise<StageScene | null
   return scene;
 }
 
-/**
- * Gives the smoke test the values of the page. Only the dev server calls it.
- *
- * @param app The app.
- * @param scene The 3D scene of the app.
- */
+/** Gives the smoke test the values of the page. Only the dev server calls it. */
 function installDevHook(app: App, scene: StageScene): void {
   const hook: DevHook = {
     get songTime() {
@@ -97,18 +84,11 @@ function installDevHook(app: App, scene: StageScene): void {
   window.pawchestra = hook;
 }
 
-/**
- * Starts the app on the canvas of the stage, and runs its frames.
- *
- * @param canvas The canvas of the stage.
- * @param scene The 3D scene on the canvas.
- */
 function start(canvas: HTMLCanvasElement, scene: StageScene): void {
   const app = new App(canvas, scene);
   const resize = (): void => {
     scene.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio);
   };
-  // The setting "Frame rate" can skip some frames of the browser (design 2.6).
   const frame = (nowMs: number): void => {
     if (app.frameDue(nowMs)) {
       app.frame();
@@ -128,9 +108,6 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
     installDevHook(app, scene);
     soloFromQuery(app, scene);
   }
-  // The path `/m/<id>` opens a piece of a library, and the URL hash `#demo=<id>` a demo (design
-  // 2.2, 10.3). A change of the address shows its piece. It is no user gesture, so the first
-  // screen waits for a click.
   window.addEventListener('popstate', () => {
     // A path of a page shows the page, and the piece stays (design 2.3).
     if (ACCOUNTS && app.followPath(location.pathname)) {
@@ -141,7 +118,6 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
       openAddress(app).catch(reportError);
     }
   });
-  // The paths `/discover` and `/create` open their pages over the stage (design 2.3).
   if (ACCOUNTS) {
     app.showPage(pageOfPath(location.pathname, import.meta.env.BASE_URL, ACCOUNTS), false);
   }
@@ -152,8 +128,6 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
     .then(() => {
       if (ACCOUNTS) {
         app.showHashPanel(hash);
-        // The top nav shows "Sign in" or the account, so the chunk `library` loads soon after the
-        // first piece shows, also on the stage (design 2.3, 10.10).
         setTimeout(() => {
           app.preloadLibrary();
         }, LIBRARY_PRELOAD_MS);
@@ -177,14 +151,7 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
   requestAnimationFrame(frame);
 }
 
-/**
- * Shows the piece of the address of the page (design 2.2, 10.3). `film=1` starts the piece in
- * Cinematic mode at the first play. The first screen waits for a click, because the browser
- * needs a user gesture.
- *
- * @param app The app.
- * @returns A promise that resolves when the piece shows, or when its load stops.
- */
+/** Shows the piece of the address of the page (design 2.2, 10.3). */
 async function openAddress(app: App): Promise<void> {
   app.setFilmAtPlay(filmFromHash(location.hash));
   app.setScene(sceneFromHash(location.hash));
@@ -214,11 +181,8 @@ const canvas = document.querySelector<HTMLCanvasElement>('#stage');
 if (!canvas) {
   throw new Error('The page has no canvas with the id "stage".');
 }
-// The bodies of the default demo start to load at once, beside the start of the scene and the
-// score build, so that the layout of the first piece does not wait for them (design 7.2). The
-// attribute `data-cast` of the canvas names them (`INDEX_VALUES` of vite.config.ts). The build
-// step of the bodies loads each body again and reports a failed load, so this load drops its
-// errors.
+// The bodies of the default demo start to load at once, so that the layout does not wait for
+// them (design 7.2). The build step loads them again and reports errors, so this load drops them.
 const opened = linkTarget(location.pathname, location.hash, import.meta.env.DEV, ACCOUNTS);
 if ('file' in opened && opened.file === DEFAULT_DEMO) {
   loadBodies((canvas.dataset['cast'] ?? '').split(' ').filter(isBodyName)).catch(() => undefined);

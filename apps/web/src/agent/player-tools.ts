@@ -13,22 +13,13 @@ import { failure, pageOf } from './result.ts';
 import type { ResultProblem, ToolFailure, ToolResult } from './result.ts';
 import type { ToolName } from './specs.ts';
 
-/** The result of a tool that changes the piece, the playback, or the view. */
 type StateResult = ToolResult<{ readonly state: AgentState }>;
 
-/** The `execute()` function of a tool after the checks of the wrapper (design 12.6). */
 export type ToolRun = (values: InputValues) => Promise<ToolResult<object>>;
 
-/** The message of the code `busy` while the score editor holds a changed draft (design 12.5). */
 const EDITING_MESSAGE =
   'The user edits a score with changes that are not saved. Wait, and ask the user to save or close the editor.';
 
-/**
- * Gives the failed result of a piece that did not show.
- *
- * @param reason The reason.
- * @returns The result.
- */
 function openFailure(reason: OpenFailure): ToolFailure {
   if (reason === 'load') {
     return failure('fetch', 'The file of the demo did not load. Check the network, and try again.');
@@ -46,14 +37,8 @@ function openFailure(reason: OpenFailure): ToolFailure {
 }
 
 /**
- * Shows a new piece for an agent (design 12.5). A play first resumes the audio context. A context
- * that stays suspended starts no transport: the piece shows, and the first screen asks the user
- * for a click.
- *
- * @param context The agent context.
- * @param play True if the agent asks to play the piece.
- * @param open Shows the piece, with the play flag of the app.
- * @returns The state, or the failure.
+ * Shows a new piece for an agent (design 12.5). A suspended audio context starts no transport:
+ * the piece shows, and the first screen asks the user for a click.
  */
 async function startPiece(
   context: AgentContext,
@@ -79,12 +64,6 @@ async function startPiece(
   return { ok: true, state };
 }
 
-/**
- * Gives the result of a score text with problems (design 12.3).
- *
- * @param problems The problems.
- * @returns The result with the first `AGENT_LIMITS.problems` problems.
- */
 function scoreFailure(problems: readonly Problem[]): ToolFailure {
   const shown: ResultProblem[] = problems
     .slice(0, AGENT_LIMITS.problems)
@@ -100,12 +79,6 @@ function scoreFailure(problems: readonly Problem[]): ToolFailure {
   };
 }
 
-/**
- * Gives a name of a file from a title: the letters, the digits, and `-`, with `.mid`.
- *
- * @param title The title.
- * @returns The file name.
- */
 export function midiFileName(title: string): string {
   const base = title
     .normalize('NFKD')
@@ -116,13 +89,7 @@ export function midiFileName(title: string): string {
   return `${base || 'music'}.mid`;
 }
 
-/**
- * Decodes base64 text, with the size check before the decode (design 12.4).
- *
- * @param text The base64 text.
- * @param maxBytes The largest file, in bytes.
- * @returns The bytes, or the failure.
- */
+/** Checks the size before the decode (design 12.4). `maxBytes` is in bytes. */
 function decodeBase64(text: string, maxBytes: number): Uint8Array | ToolFailure {
   const clean = text.replace(/\s+/gu, '');
   if (Math.floor((clean.length * 3) / 4) > maxBytes + 2) {
@@ -136,13 +103,6 @@ function decodeBase64(text: string, maxBytes: number): Uint8Array | ToolFailure 
   }
 }
 
-/**
- * Gives the bytes of the input of `play_midi`: the decoded base64 text, or the file of the URL.
- *
- * @param context The agent context.
- * @param values The input.
- * @returns The bytes and the file name, or the failure.
- */
 async function midiInput(
   context: AgentContext,
   values: InputValues,
@@ -175,14 +135,7 @@ async function midiInput(
   return { bytes: loaded.bytes, name: given ?? (last || 'music.mid') };
 }
 
-/**
- * Gives the score text of the piece on the stage (design 12.4): the text of an agent or of a
- * `score` revision, else the text of `transcribe()`.
- *
- * @param context The agent context.
- * @param bytes The bytes that play.
- * @returns The text and its origin, or `null` above `SCORE_LIMITS`.
- */
+/** Gives the score text of the piece on the stage, or `null` above `SCORE_LIMITS` (design 12.4). */
 async function pieceText(
   context: AgentContext,
   bytes: Uint8Array,
@@ -206,42 +159,19 @@ async function pieceText(
   return { origin: 'from-midi', text };
 }
 
-/**
- * Tells if a text names a part of the score guide.
- *
- * @param topic The text.
- * @returns True for a topic of `SCORE_GUIDE`.
- */
 function isGuideTopic(topic: string): topic is GuideTopic {
   return Object.hasOwn(SCORE_GUIDE, topic);
 }
 
-/**
- * Tells if a text names a camera mode.
- *
- * @param mode The text.
- * @returns True for `free` or `cinematic`.
- */
 function isCameraMode(mode: string): mode is CameraMode {
   return mode === 'free' || mode === 'cinematic';
 }
 
-/**
- * Tells if a text names a strip.
- *
- * @param strip The text.
- * @returns True for `none`, `note-lights`, or `sheet`.
- */
 function isStrip(strip: string): strip is Strip {
   return strip === 'none' || strip === 'note-lights' || strip === 'sheet';
 }
 
-/**
- * Makes the `execute()` function of each tool of the player group (design 12.4).
- *
- * @param context The agent context.
- * @returns The function of each tool by its name.
- */
+/** Makes the `execute()` function of each tool of the player group (design 12.4). */
 export function playerTools(context: AgentContext): ReadonlyMap<ToolName, ToolRun> {
   const { controls, indicator } = context;
   const { tools } = controls;

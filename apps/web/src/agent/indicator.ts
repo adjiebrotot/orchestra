@@ -15,75 +15,36 @@ export const AGENT_TEXTS = {
   shareLine: 'An agent asks to make this music public.',
 } as const;
 
-/**
- * Gives the chip text of a piece that an agent started.
- *
- * @param title The title of the piece.
- * @returns The text.
- */
 export function startedText(title: string): string {
   return `An agent started "${title}".`;
 }
 
-/**
- * Gives the chip text of a download of an agent.
- *
- * @param title The title of the piece.
- * @returns The text.
- */
 export function downloadedText(title: string): string {
   return `An agent saved "${title}" to your downloads.`;
 }
 
-/**
- * Gives the chip text of a save of an agent into the library.
- *
- * @param title The title of the piece.
- * @returns The text.
- */
 export function savedText(title: string): string {
   return `An agent saved "${title}" to your library.`;
 }
 
-/**
- * Gives the chip text of a visibility change of an agent.
- *
- * @param title The title of the piece.
- * @param visibility `private` or `public`.
- * @returns The text.
- */
 export function visibilityText(title: string, visibility: string): string {
   return `An agent made "${title}" ${visibility}.`;
 }
 
-/**
- * Gives the question of the save dialog of a file of the user (design 12.5).
- *
- * @param title The title of the piece.
- * @returns The text.
- */
 export function saveQuestion(title: string): string {
   return `An agent asks to save "${title}" to your library. The file goes to the server.`;
 }
 
-/** The content of a dialog that asks the user (design 12.5). */
 interface Question {
-  /** The class of the dialog, which also starts the id of its heading. */
   readonly className: string;
   readonly heading: string;
-  /** The lines of the text. */
   readonly lines: readonly string[];
   /** The label of a checkbox that the user must set, or `null` for none. */
   readonly check: string | null;
-  /** The label of the button that agrees. */
   readonly yes: string;
 }
 
-/**
- * The agent chip: a pill at the top center of the window with the text of the last act and the
- * button "Stop the agent" (design 12.5). It is a polite live region. It also shows the line of a
- * play that waits for a click on the first screen, and the dialogs that ask the user.
- */
+/** The agent chip, the waiting line on the first screen, and the confirmation dialogs (design 12.5). */
 export class AgentIndicator {
   readonly #chip: HTMLElement;
   readonly #text: HTMLElement;
@@ -92,13 +53,6 @@ export class AgentIndicator {
   readonly #tools: AgentTools;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
-  /**
-   * Creates the hidden chip, and the hidden line of the first screen.
-   *
-   * @param tools The functions of the first download.
-   * @param firstScreen The first screen of the page.
-   * @param onStop Removes the tools: the action of "Stop the agent".
-   */
   constructor(tools: AgentTools, firstScreen: HTMLElement, onStop: () => void) {
     this.#tools = tools;
     this.#chip = createElement('div', 'agent-chip');
@@ -127,11 +81,6 @@ export class AgentIndicator {
     }
   }
 
-  /**
-   * Shows the chip with a text for `AGENT_LIMITS.chipSeconds`.
-   *
-   * @param text The text of the act.
-   */
   show(text: string): void {
     setText(this.#text, text);
     this.#chip.hidden = false;
@@ -141,22 +90,11 @@ export class AgentIndicator {
     }, AGENT_LIMITS.chipSeconds * 1000);
   }
 
-  /**
-   * Shows or hides the line of a play that waits for a click on the play button (design 12.5).
-   *
-   * @param shown True to show it.
-   */
   showWaiting(shown: boolean): void {
     this.#waiting.hidden = !shown;
   }
 
-  /**
-   * Asks the user in a modal dialog (design 12.5). No answer in `AGENT_LIMITS.confirmSeconds`, a
-   * close, and "Cancel" give false.
-   *
-   * @param question The content of the dialog.
-   * @returns True if the user agreed.
-   */
+  /** Asks the user in a modal dialog (design 12.5). A timeout, a close, and "Cancel" give false. */
   ask(question: Question): Promise<boolean> {
     const lines = question.lines.map((line) => createElement('p', '', line));
     const yes = createElement('button', 'agent-button agent-yes', question.yes);

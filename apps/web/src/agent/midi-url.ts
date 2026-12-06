@@ -1,12 +1,4 @@
-/**
- * Gives the problem of the URL of a MIDI file for the tool `play_midi` (design 12.5), with no
- * request. The URL has the scheme `https:`, or the origin of the page. A path such as
- * `/demos/x.mid` is on the origin of the page. It reads no clock and no DOM.
- *
- * @param text The URL that the agent gives.
- * @param pageOrigin The origin of the page, such as `https://www.pawchestra.com`.
- * @returns The URL, or the message of its problem.
- */
+/** Checks the URL of a MIDI file for `play_midi`, with no request (design 12.5). */
 export function midiUrlProblem(
   text: string,
   pageOrigin: string,
@@ -28,23 +20,15 @@ export function midiUrlProblem(
   return { url };
 }
 
-/** The functions and the limits of a load of a MIDI file. */
 interface MidiFetch {
-  /** Removes a gzip layer: `plainBytes()` of `audio/plain-bytes.ts` (design 7.2). */
+  /** Removes a gzip layer (design 7.2). */
   readonly plainBytes: (buffer: ArrayBuffer) => Promise<ArrayBuffer>;
-  /** The largest file, in bytes (design 3.3). */
+  /** In bytes (design 3.3). */
   readonly maxBytes: number;
-  /** The longest load, in milliseconds. */
+  /** In milliseconds. */
   readonly timeoutMs: number;
 }
 
-/**
- * Reads the body of an answer, and stops above a size.
- *
- * @param answer The answer.
- * @param maxBytes The largest size, in bytes.
- * @returns The bytes, or `null` above the size.
- */
 async function readCapped(answer: Response, maxBytes: number): Promise<Uint8Array | null> {
   const reader = answer.body?.getReader();
   if (!reader) {
@@ -76,14 +60,8 @@ async function readCapped(answer: Response, maxBytes: number): Promise<Uint8Arra
 }
 
 /**
- * Loads a MIDI file from a URL that {@link midiUrlProblem} accepted (design 12.5). The request
- * sends no cookie and no referrer. The read stops above the size limit and after the time limit,
- * and it removes a gzip layer. A browser hides the cause of a failed read, so the message names
- * the network and CORS.
- *
- * @param url The URL.
- * @param limits The functions and the limits.
- * @returns The bytes, or the message of the failure for the agent.
+ * Loads a MIDI file from a URL (design 12.5). A browser hides the cause of a failed read, so the
+ * message names the network and CORS.
  */
 export async function fetchMidi(
   url: URL,
