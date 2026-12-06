@@ -120,7 +120,8 @@ These rules hold for each test:
 - Read the text of a PDF with `uv run --no-project --with pypdf python -I <script>`, because the
   machine has no `pdftotext`.
 - Start each long job in the background: a render, a measure, a sweep, or a check script. Wait for
-  its exit notice, and write the docs during the wait.
+  its exit notice, and write the docs during the wait. A subagent runs each command in the
+  foreground with a Bash timeout of 600000, because its background command can fail to start.
 - Never wait in a loop such as `until ! pgrep -f '<name>'`. The shell of the loop has `<name>` in
   its own command line, so `pgrep` always finds it, and the loop never ends.
 - A sweep, such as `pnpm pose-depth` or `pnpm fold-probe`, reads the modules at its start. Do not

@@ -89,8 +89,6 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
 - Work where the brief says: alone on `main` in the main checkout, or in the detached worktree
   `.claude/worktrees/<name>` from `main`. Read `AGENTS.md` first. Give the start commit to each
   `--base`.
-- Run each command in the foreground with a Bash timeout of 600000. A background command of a
-  subagent can fail to start.
 - Make very fine-grained Conventional Commits, and stage each path by its name. Add no
   attribution line, such as `Co-Authored-By`.
 - Remove only named files. Never run `rm -rf`.
