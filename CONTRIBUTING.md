@@ -36,7 +36,7 @@ the other checks do not need it.
 | `pnpm dev` | Prepares the SoundFont parts and the demo files, then starts the local server and the Vite dev server. |
 | `pnpm dev:static` | The same with no server: the player with no account control. |
 | `pnpm build` | Makes the static site in `dist/` and writes the third-party license file. |
-| `pnpm typecheck` | Runs `tsc` with the strict options of `tsconfig.base.json`, then the check of each package (`packages/*/tsconfig.json`): the pure core with no DOM lib, and render and audio with the DOM lib. |
+| `pnpm typecheck` | Runs `tsc` with the strict options of `tsconfig.base.json`, then the check of each package (`packages/*/tsconfig.json` and `apps/server/tsconfig.json`): the pure core with no DOM lib, render and audio with the DOM lib, and the server with the Node types and no DOM lib. |
 | `pnpm lint` | Runs `oxlint --type-aware .` with the anti-slop rules of `tools/oxlint/`. |
 | `pnpm format` | Formats the TypeScript and the configs with oxfmt. |
 | `pnpm format:check` | Checks the format. CI runs it. |

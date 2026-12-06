@@ -41,7 +41,7 @@ A row gives the main options. The head comment of `tools/<name>.ts` gives each o
 | `pnpm serve-output [--port <n>]` | Serves `.vercel/output/` with its routes and the function, and prints the link of a public piece. |
 | `pnpm load-probe [--phone] [--base <ref>]` | Measures the load of the default demo after `pnpm build`. |
 | `pnpm lighthouse [--quick]` | Audits the page with the pinned Lighthouse after `pnpm build`. |
-| `pnpm typecheck`, `pnpm lint` | Runs `tsc` with no output files (the root, then `packages/core`, `packages/render`, and `packages/audio`), or `oxlint --type-aware .` with the anti-slop plugin. |
+| `pnpm typecheck`, `pnpm lint` | Runs `tsc` with no output files (the root, then `packages/core`, `packages/render`, `packages/audio`, and `apps/server`), or `oxlint --type-aware .` with the anti-slop plugin. |
 | `pnpm format`, `pnpm format:check` | Formats the source paths with oxfmt, or checks their format. |
 
 ## Sign-in from the console

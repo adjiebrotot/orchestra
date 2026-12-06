@@ -978,7 +978,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   extends it. `pnpm typecheck` also runs `packages/core/tsconfig.json`, which has no DOM lib and
   no Node types, so the compiler refuses a DOM call or a Node global in the pure core (7.1). It
   runs the `tsconfig.json` of render and of audio too, with the DOM lib and the client types of
-  Vite, so a Node global in the browser code does not compile.
+  Vite, so a Node global in the browser code does not compile. The `tsconfig.json` of the server
+  has the Node types and no DOM lib, so a browser global in the server does not compile.
 - **Source packages.** A package of the workspace has `"exports": { "./*": "./src/*" }`, no
   build step, and no barrel file. An import names the file, such as
   `@pawchestra/core/score/score.ts`, and no relative import goes across the root of a package.

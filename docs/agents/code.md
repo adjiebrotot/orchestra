@@ -13,7 +13,8 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
   `packages/core/types/web.d.ts` declares the four web globals that the core uses. Add a global
   there only if the browser, the worklet, and Node all have it. A test file and a `test-*.ts`
   helper can use Node, so the root check reads them. The `tsconfig.json` of render and of audio
-  has the DOM lib and the client types of Vite, and it skips the tests in the same way.
+  has the DOM lib and the client types of Vite, and it skips the tests in the same way. The
+  `tsconfig.json` of the server has the ES2023 lib and the Node types, and no DOM lib.
 - **Imports.** Import a file of another package by the package name and the file name, such as
   `@pawchestra/core/score/score.ts`. No relative import goes across the root of a package, and
   a package has no barrel file.
