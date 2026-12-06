@@ -963,23 +963,31 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 
 | Package | Folder | Holds |
 |---|---|---|
-| `pawchestra` | the root | The player, the tools, and the modules of `src/`. |
+| `pawchestra` | the root | The tools, the e2e tests, and the configs of the workspace. |
+| `@pawchestra/web` | `apps/web/` | The player: the app modules of 7.1, the HTML entries, `public/`, and `vite.config.ts`. |
 | `@pawchestra/core` | `packages/core/` | The pure core of 7.1: `midi/`, `score/`, `notation/`, `seating/`, `models/`, `pose/`, `shots/`, `lens/`, `contract/`, and `math.ts`. |
 | `@pawchestra/render` | `packages/render/` | The Three.js scene of 7.1 (`scene/`): the stage, the venues, the lights, the camera, the quality tiers, and the post passes. |
 | `@pawchestra/audio` | `packages/audio/` | The audio of 7.1 (`audio/`): the `Player`, the decode Worker, the worklet processor, and the output chain (6.8). |
 | `@pawchestra/server` | `apps/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
 
-- **The player stays at the root.** The root of a pnpm workspace is a package of the workspace.
-  More than 100 tools, the docs, and the checks name `src/` and `tools/`. A move into a
-  subfolder changes each of them and gives the user nothing.
-- **One set of checks.** `tsconfig.json` includes `packages/`, and the lint and the format
-  scripts read it too. Thus `tools/round-checks.sh` checks the workspace with no change of its
-  steps. `tsconfig.base.json` holds the shared compiler options, and each `tsconfig.json`
+- **A thin root.** The root holds `tools/`, `e2e/`, `demos/`, `assets/`, `docs/`, and the
+  configs of the workspace. Each root script keeps its name: `pnpm build` and `pnpm dev:static`
+  forward to `@pawchestra/web`, and `pnpm dev` starts the server and the Vite dev server of the
+  app (`tools/dev.ts`). The Vite config sets the root of the app to `apps/web/` and reads
+  `.env` of the repository. The build writes `dist/` at the root of the repository, because the
+  deploy, `pnpm vercel-output`, and the tools read that folder. A tool finds the folder of the
+  app of a tree with `webRoot()` of `tools/dev-server.ts`, so a tree of an older commit, with
+  the app at its root, still works. A path of the app in the design, such as `index.html` or
+  `vite.config.ts`, starts at `apps/web/`.
+- **One set of checks.** `tsconfig.json` includes `packages/` and `apps/`, and the lint and
+  the format scripts read them too. Thus `tools/round-checks.sh` checks the workspace with no change
+  of its steps. `tsconfig.base.json` holds the shared compiler options, and each `tsconfig.json`
   extends it. `pnpm typecheck` also runs `packages/core/tsconfig.json`, which has no DOM lib and
   no Node types, so the compiler refuses a DOM call or a Node global in the pure core (7.1). It
   runs the `tsconfig.json` of render and of audio too, with the DOM lib and the client types of
   Vite, so a Node global in the browser code does not compile. The `tsconfig.json` of the server
-  has the Node types and no DOM lib, so a browser global in the server does not compile.
+  has the Node types and no DOM lib, so a browser global in the server does not compile. The
+  `tsconfig.json` of the app has the DOM lib and the client types of Vite.
 - **Source packages.** A package of the workspace has `"exports": { "./*": "./src/*" }`, no
   build step, and no barrel file. An import names the file, such as
   `@pawchestra/core/score/score.ts`, and no relative import goes across the root of a package.
@@ -987,17 +995,18 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   links a workspace package with a relative link, so `tools/link-modules.sh` gives the tree of
   a commit a folder of links: there, `@pawchestra/core` is the core of that commit. The user
   asked for the restructure on 2026-12-05, and the compiler now enforces the pure core.
-- **Dependencies by package.** A package that the browser loads is a dependency of the root:
-  only abcjs is new. Each server package is a dependency of `@pawchestra/server`, so the build of
-  the player cannot import one. Each package lists only the outside packages that it imports: the
-  core lists abcjs and three, render lists three, and audio lists spessasynth_core. Each internal
-  dependency uses `workspace:*`: render, audio, the root, and the server depend on the core, and
-  the root depends on render and audio.
+- **Dependencies by package.** Each server package is a dependency of `@pawchestra/server`, so
+  the build of the player cannot import one. Each package lists only the outside packages that it
+  imports: the core lists abcjs and three, render lists three, audio lists spessasynth_core, and
+  the app lists abcjs, three, and `@vercel/analytics`. The root lists the packages that the
+  tools import. Each internal dependency uses `workspace:*`: render, audio, the app, the root, and
+  the server depend on the core, the app and the root depend on render and audio, and the root
+  depends on the app and the server.
 - **Shared code.** The server imports these parts of `@pawchestra/core`: `score/`, `notation/`
   (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), `pageTitle()` and
   `SHARE_IMAGE` of `contract/page-title.ts` (10.4), and `escapeHtml()` of `contract/html.ts`.
   Each one is pure or holds only types and constants, so one function gives each text on both
-  sides. The server imports no file of `src/` or `tools/`.
+  sides. The server imports no file of `apps/web/` or `tools/`.
 - **Node runs the server from its TypeScript files**, as it runs the tools. The server code
   follows `docs/agents/code.md`.
 - **pnpm.** `packageManager` and `devEngines.packageManager` of `package.json` pin pnpm 12. pnpm
@@ -1030,7 +1039,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 
 Each license permits the use in this project (7.3). `tools/licenses.ts` adds abcjs to
 `BUNDLED_PACKAGES`, and lists the dependencies of the server in a second group, "Server". It
-fails when a dependency of either `package.json` has no entry. A package of the workspace
+fails when a dependency of the app, of a package that the app bundles, or of the server has no
+entry. A package of the workspace
 (`@pawchestra/*`) is code of this repository and gets no entry. `drizzle-orm` ships no license
 file, so its entry gives the Apache-2.0 text of `LICENSE` of the root (`NO_LICENSE_FILE`). The
 four dev packages get no entry, as each tool that the site does not ship (7.3). The mark of Google is a trademark, with
@@ -1048,9 +1058,9 @@ design text. A "done" check needs only `pnpm dev` and a browser, with no secret.
 ```
 
 Rounds 2 and 3 can run at the same time in two worktrees, and so can rounds 4 and 5. In each
-pair, the two rounds change different files. The web round owns `src/`, and the server round
-changes only one file of `src/`: the API types of `packages/core/src/contract/api.ts`, which the web round does
-not change.
+pair, the two rounds change different files. The web round owns `apps/web/`, and the server round
+changes only one file outside `apps/server/`: the API types of `packages/core/src/contract/api.ts`,
+which the web round does not change.
 
 **Round 1: base.** It runs alone. It is built.
 
@@ -1114,9 +1124,9 @@ not change.
 - **Owns.** `apps/server/src/` (`routes/revisions.ts`, `routes/ai.ts`, `routes/keys.ts`,
   `ai/`), a migration, `tools/vercel-output.ts`, `tools/serve-output.ts`,
   `tools/deploy-vercel.sh`, `vercel.json`, `packages/core/src/contract/api.ts`, and the scripts of
-  `package.json`. It imports `packages/core/src/notation/` and changes no other file of `src/`. It edits the
-  design files 09 and 11, and its report gives each needed change of 10.11, because round 4 owns
-  the design file 10.
+  `package.json`. It imports `packages/core/src/notation/` and changes no other file of `apps/web/`
+  or `packages/`. It edits the design files 09 and 11, and its report gives each needed change of
+  10.11, because round 4 owns the design file 10.
 - **Done when.** From the console: `POST /api/ai/generate` streams its events and ends with a
   piece that `GET /api/pieces` lists. A prompt with the word "broken" shows one repair. A save of
   a changed score text gives revision 2, and its MIDI route gives new bytes. A text with a short

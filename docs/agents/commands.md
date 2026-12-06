@@ -14,7 +14,7 @@ A row gives the main options. The head comment of `tools/<name>.ts` gives each o
   `tools/hold-sets.ts`.
 - **`--base <ref>`.** Runs a commit in a child process (`tools/ref-tree.ts`), and compares it with
   the working tree. A cache by tree keeps the result. `PROBE_NO_CACHE=1` runs the commit again.
-- **`--glb <file>`.** Gives the animal the body of another GLB file, in a copy of `src/`
+- **`--glb <file>`.** Gives the animal the body of another GLB file, in a copy of `packages/`
   (`tools/glb-swap.ts`), with no `pnpm body-module`. With `--base`, only the working tree takes it.
 - **Recast role `<role>@<species>`.** The role tools take a role with another species, such as
   `violinist@wolf`, with the size rule of `tools/recast-scale.ts`. `close-views play --recast`
@@ -41,7 +41,7 @@ A row gives the main options. The head comment of `tools/<name>.ts` gives each o
 | `pnpm serve-output [--port <n>]` | Serves `.vercel/output/` with its routes and the function, and prints the link of a public piece. |
 | `pnpm load-probe [--phone] [--base <ref>]` | Measures the load of the default demo after `pnpm build`. |
 | `pnpm lighthouse [--quick]` | Audits the page with the pinned Lighthouse after `pnpm build`. |
-| `pnpm typecheck`, `pnpm lint` | Runs `tsc` with no output files (the root, then `packages/core`, `packages/render`, `packages/audio`, and `apps/server`), or `oxlint --type-aware .` with the anti-slop plugin. |
+| `pnpm typecheck`, `pnpm lint` | Runs `tsc` with no output files (the root, then `packages/core`, `packages/render`, `packages/audio`, `apps/server`, and `apps/web`), or `oxlint --type-aware .` with the anti-slop plugin. |
 | `pnpm format`, `pnpm format:check` | Formats the source paths with oxfmt, or checks their format. |
 
 ## Sign-in from the console

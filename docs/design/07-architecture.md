@@ -48,13 +48,18 @@ first download                                lazy, after the first frame
 The pure modules (the column "Pure" says yes) and `math.ts` are the package `@pawchestra/core`
 in `packages/core/src/` (10.12). `scene/` is the package `@pawchestra/render` in
 `packages/render/src/`, and `audio/` is the package `@pawchestra/audio` in
-`packages/audio/src/`. The other modules stay in `src/`. A module path in the design, such as
+`packages/audio/src/`. The other modules are the app `@pawchestra/web` in `apps/web/src/`, with
+the HTML entries, `public/`, and `vite.config.ts` in `apps/web/`. The root of the repository
+holds `tools/`, the e2e tests, and the configs of the workspace (10.12). A module path in the
+design, such as
 `score/score.ts`, starts at the `src/` folder of its package. `scene/` and `audio/` each name a
 whole package, so `scene/stage-scene.ts` is `packages/render/src/stage-scene.ts`, and
 `audio/player.ts` is `packages/audio/src/player.ts`. Code outside a package imports its files
 by the package name, such as `@pawchestra/core/score/score.ts` or
-`@pawchestra/render/stage-scene.ts`. The server
-package `apps/server/` (10.12) imports the pure modules and `contract/` of the core (11.9).
+`@pawchestra/render/stage-scene.ts`. A path of the app, such as `index.html` or `public/`, starts
+at `apps/web/`. The server package `apps/server/` (10.12) imports the pure modules and
+`contract/` of the core (11.9). The user asked for the restructure on 2026-12-05, and the
+compiler now enforces the pure core.
 
 ### Pure modules
 

@@ -30,13 +30,14 @@ This file holds the rules of each round. The modules in `docs/agents/` hold the 
 
 - **Pure core.** The package `@pawchestra/core` (`packages/core/src/`: `midi/`, `score/`,
   `seating/`, `pose/`, `models/`, `shots/`, `lens/`, `contract/`, `notation/`, and `math.ts`) and
-  the block scheduler of the worklet get all inputs as arguments, read no clock, use only seeded
-  randomness, and touch no DOM. They can use the math classes of `three/src/math/`, such as
-  `Vector3` and `Quaternion`, and `notation/` can use `parseOnly()` and `setUpAudio()` of abcjs.
-  They use no scene-graph object, such as `Object3D`, `Mesh`, `Bone`, a geometry, or a material.
-  Their results stay plain: typed arrays, tuples, or plain objects. A point or a rotation at a
-  module boundary is a `Vec3` or a `Quat` of `models/tuples.ts` (design 7.1). A module scratch
-  object holds no state. `pnpm typecheck` refuses a DOM or Node global in the core (design 7.1).
+  the block scheduler of the worklet (`packages/audio/src/`) get all inputs as arguments, read no
+  clock, use only seeded randomness, and touch no DOM. They can use the math classes of
+  `three/src/math/`, such as `Vector3` and `Quaternion`, and `notation/` can use `parseOnly()` and
+  `setUpAudio()` of abcjs. They use no scene-graph object, such as `Object3D`, `Mesh`, `Bone`, a
+  geometry, or a material. Their results stay plain: typed arrays, tuples, or plain objects. A point
+  or a rotation at a module boundary is a `Vec3` or a `Quat` of `models/tuples.ts` (design 7.1). A
+  module scratch object holds no state. `pnpm typecheck` refuses a DOM or Node global in the core
+  (design 7.1).
 - **Stateless poses.** `poseAt()` calculates each pose only from the score, the scene layout, the
   song time, the wall time, the transport, the audibility of the seats, and the seed. Thus seek,
   pause, speed, mute, and solo changes are always correct. `cameraAt()` calculates the camera only
