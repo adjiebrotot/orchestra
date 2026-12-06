@@ -1099,146 +1099,109 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 | others, such as 5/4 | `generic`: one down-up motion for each beat unit, or from `ONE_BEAT_TEMPO` one for each group of 2 units, with 3 in the last group of an odd meter (7/8 in 2 + 2 + 3) |
 
 - **Triple bar in one.** A triple bar gets one beat from a lower tempo than a bar of two beats
-  (`ONE_BEAT_TRIPLE_TEMPO`). Reason: a conductor beats a fast waltz and a scherzo in 3/8 in one
+  (`ONE_BEAT_TRIPLE_TEMPO`), as a conductor beats a fast waltz and a scherzo in 3/8 in one
   ([conductor technique](../reference/conductor-technique.md) 7b). Three beats in a fast bar look
-  busy before two beats do. At 140 beats for each minute, a Presto in 3/8 got three beats of
-  0.43 s in each bar, and the baton looked frantic.
-
+  busy before two beats do.
 - **Tempo change in a bar.** The tempo at the downbeat selects the pattern. When a tempo change
   makes a beat of the bar faster, the bar takes the pattern of the tempo of its fastest beat
-  (`fittedPattern()`). Reason: in a stringendo of `beethoven-1`, a bar of 2/4 started in 2 and
-  its second beat came at 176 beats for each minute.
+  (`fittedPattern()`).
 - **Short pickup bar.** A first bar that is shorter than the last conducted beat of the second bar
-  gets no conducted beat (`buildBeats()`). The grid of the second bar continues back to one beat
-  before the song start, and the pickup sounds in that beat. The preparatory beat of the count-in
-  has the length of that beat and comes down on it (`CountIn.ictusSec`), and the leader nod
-  follows it. The count-in still ends at the first sound (6.5). A pickup of one conducted beat or
-  more keeps its beats. Reason: a conductor beats an eighth pickup inside the beat before the
-  downbeat. In `bach-bwv1048`, the pickup bar of 1/8 at 0 s gave a beat at 200 beats for each
-  minute. Now the preparatory beat comes down at -0.3 s, the pickup sounds at 0 s, and the first
-  downbeat is at 0.3 s.
-
-- At each beat, the baton tip is at the point of the beat (`BEAT_PATTERNS`): the ictus. Between
-  two beats, the tip stops at the ictus for a short time, rebounds up, floats at the top, and
-  falls into the next ictus faster and faster (`onStroke()`). The speed of the tip is 0 at each
-  ictus and at the top, so its velocity has no step from one stroke to the next. The size follows
-  the loudness and the level of the passage (Expression). Reason: players see the beat at the
-  peak of the acceleration of the baton. A sine arc turned the vertical speed of the tip in one
-  frame at each beat, by up to 14 m/s in a Presto, and a staccato stroke stood still at the top
-  for 60% of each beat and then moved in about 5 frames, so the baton ticked as a machine.
+  gets no conducted beat (`buildBeats()`), as a conductor beats an eighth pickup inside the beat
+  before the downbeat. The grid of the second bar continues back to one beat before the song
+  start, and the pickup sounds in that beat. The preparatory beat of the count-in has the length of
+  that beat and comes down on it (`CountIn.ictusSec`), and the leader nod follows it. The count-in
+  still ends at the first sound (6.5). A pickup of one conducted beat or more keeps its beats.
+- **Stroke.** At each beat, the baton tip is at the point of the beat (`BEAT_PATTERNS`): the ictus.
+  Between two beats, the tip stops at the ictus for a short time, rebounds up, floats at the top,
+  and falls into the next ictus faster and faster (`onStroke()`). The speed of the tip is 0 at each
+  ictus and at the top, so its velocity has no step from one stroke to the next. Players see the
+  beat at the peak of the acceleration of the baton. The size follows the loudness and the level of
+  the passage ("Expression").
 - **Size by tempo and density.** A beat shorter than `BATON_SIZE.slowBeatSec` is smaller, by the
   square root of its part of that time (at least `minTempo`), and a beat in one keeps `oneBeat` of
-  its size. The rate of note starts around a beat (`denseSec`, a chord counts as one start) gives
-  a density from `denseFrom` to `denseTo`: a dense passage makes the beat `denseSize` larger, and
-  its stroke takes the energy of a loud stroke (`loudEnergy`). Reason: a fast beat travels a
-  shorter distance than a slow beat, and a conductor beats in one only at a fast tempo, with the
-  wrist and the forearm. With one size for each tempo, the tip of a Presto in one rose 0.53 m
-  (p2 to p98) in each bar.
+  its size, because a fast beat travels a shorter distance, and a conductor beats in one with the
+  wrist and the forearm. The rate of note starts around a beat (`denseSec`, a chord counts as one
+  start) gives a density from `denseFrom` to `denseTo`: a dense passage makes the beat `denseSize`
+  larger, and its stroke takes the energy of a loud stroke (`loudEnergy`).
 - **Loop.** A stroke with little move to the side, such as each stroke of a beat in one, makes a
   narrow loop (`CONDUCTOR_MOTION.loop`, `loopOf()`): the tip rebounds up and out, crosses the top
-  inward, and falls into the ictus. Reason: a conductor beats a triple groove in one as a circle
-  ([conductor technique](../reference/conductor-technique.md) 7b), and the points of a beat in
-  one are all at (0, 0), so the tip moved on one vertical line.
-- **Beat height.** At beat 1 the right wrist is in front of the lower chest, about 0.4 H below
-  the shoulder joint, with a bent elbow (`CONDUCTOR_HOLD.beatPoint`, `batonPivot`). In the
-  Presto of Vivaldi "Summer" III, the median wrist is 0.27 H below the shoulder joint, and the
-  upper arm hangs about 50° from down. The left hand rests and mirrors at the same height
-  (`LEFT_HAND_PLACES.quiet`, `mirror`), and its raised palms stay below the chin (`swell`,
-  `hold`). Reason: a real conductor beats between the waist and the chest, and keeps most
-  gestures below the chin. With beat 1 0.29 H below the shoulder joint and the larger beats of
-  that time, the median wrist of that Presto was above the shoulder joint, the upper arms stood
-  71° from down, and the paws stood at the height of the face. A wrist nearer to the body put
-  the forearm into the belly, and a lower wrist stretched the skin of the right paw in the lift
-  (`pnpm arm-check conductor`).
-- **Body with the beat.** The upper body comes up a little with the rebound of the baton and
-  sinks into each ictus, the head nods into each ictus, and the right clavicle rises with the arm
+  inward, and falls into the ictus, as a conductor beats a triple groove in one as a circle
+  ([conductor technique](../reference/conductor-technique.md) 7b).
+- **Beat height.** At beat 1 the right wrist is in front of the lower chest, below the shoulder
+  joint, with a bent elbow (`CONDUCTOR_HOLD.beatPoint`, `batonPivot`). The left hand rests and
+  mirrors at the same height (`LEFT_HAND_PLACES.quiet`, `mirror`), and its raised palms stay below
+  the chin (`swell`, `hold`), as a real conductor beats between the waist and the chest and keeps
+  most gestures below the chin. A higher beat puts the paws at the height of the face in a loud
+  fast passage, a wrist nearer to the body puts the forearm into the belly, and a lower wrist
+  stretches the skin of the right paw in the lift (`pnpm arm-check conductor`).
+- **Body with the beat.** The upper body comes up a little with the rebound of the baton and sinks
+  into each ictus, the head nods into each ictus, and the right clavicle rises with the arm
   (`BEAT_BODY`, `beatFollowAt()`). Each turn is a few degrees at the top of the rebound, scaled by
   the rise of the stroke, so it is 0 at each ictus and has no step. A beat shorter than
-  `BEAT_BODY.toSec` has less of it, and a beat of `fromSec` or shorter has none. The body does
-  not sway to the side, and the knees do not bob. Reason: the arm of a person moves the shoulder
-  and the chest a little, and with no follow only the arm moved on each beat, as on a puppet.
-  A nod on each beat of a fast tempo reads as the bob of the metre of conductor technique 6.
-- **Beat plane in a lean.** The beat plane follows only a part of the forward lean of the
-  expression (`BATON_LEAN`). Reason: the tip of the baton is far in front of the spine, so a full
-  lean of a soft passage moved it down onto the desk of the conductor stand.
+  `BEAT_BODY.toSec` has less of it, and a beat of `fromSec` or shorter has none, because a nod on
+  each beat of a fast tempo reads as the bob of the metre (conductor technique 6). The body does
+  not sway to the side, and the knees do not bob.
+- **Beat plane.** The beat plane follows only a part of the forward lean of the expression
+  (`BATON_LEAN`), so that the baton tip stays above the desk of the stand. It turns with the whole
+  turn of the upper body, so that the paw beats in front of the turned chest.
 - **Elbows.** Both elbows point down and out (`poleL`, `poleR`), so that they hang a little away
-  from the body. The left elbow points a little more out than down, for the low places of the
-  left hand. Reason: an elbow further out stood the upper arm out to the side and twisted it,
-  and an elbow forward went into the side of the round belly.
-- **Beat plane in a cue.** The beat plane turns with the whole turn of the upper body, so that
-  the paw beats in front of the turned chest. Reason: with half of a turn to the left, the low
-  right paw reached out to the side of the chest, and the upper arm twisted.
+  from the body. The left elbow points a little more out than down, for the low places of the left
+  hand. An elbow further out twists the upper arm, and an elbow forward goes into the round belly.
 - **Baton in the lift.** In the lift and in the lowering (5.2), the right paw turns from the
-  hanging paw to the paw of the beat on an ease (`LIFT_HAND_EASE`), so that the tip points
-  forward from about a third of the lift, and forward and up from the middle, as a conductor
-  raises the baton. The tip passes the height of the desk out at the right of the desk. Reason:
-  a swing out and down pointed the baton down and in across the belly.
+  hanging paw to the paw of the beat on an ease (`LIFT_HAND_EASE`), so that the tip points forward
+  from about a third of the lift, and forward and up from the middle, as a conductor raises the
+  baton. The tip passes the height of the desk out at the right of the desk.
 - **Count-in.** A click on play does not start the music at once: the conductor first signals the
-  players to get ready. The transport starts before the start point (6.5), so the count-in is a
-  set of poses at those song times (`COUNT_IN`): a ready pause, then one preparatory beat.
-  A seek during play ends the count-in, and the sound starts at once. Thus a start point
-  that a seek sets (`Transport.seekStart`) gets `NO_COUNT_IN`: no ready gesture, no leader
-  nod, and no lift of the baton.
-- **Baton.** The bear holds one baton, in the right paw, with the palm down and tilted a little
-  in, as a conductor holds it ([conductor technique](../reference/conductor-technique.md) 7a,
+  players to get ready. The transport starts before the start point (6.5), so the count-in is a set
+  of poses at those song times (`COUNT_IN`): a ready pause, then one preparatory beat. A seek during
+  play ends the count-in, and the sound starts at once. Thus a start point that a seek sets
+  (`Transport.seekStart`) gets `NO_COUNT_IN`: no ready gesture, no leader nod, and no lift of the
+  baton.
+- **Baton.** The bear holds one baton, in the right paw, with the palm down and tilted a little in,
+  as a conductor holds it ([conductor technique](../reference/conductor-technique.md) 7a,
   `CONDUCTOR_HOLD.batonRoll`). The roll is right for a body whose `palm` is the true palm of its
-  paw. The handle lies in the closed paw, out of view. The stick comes out at the fold between
-  the palm and the digits, and it lies between the second and the third digit from the thumb
-  side (`BATON_GRIP`, `STICK_TO_PALM` of `models/instruments/baton.ts`). Reason: a conductor
-  holds the stick between the thumb and the first finger, with the handle in the closed hand. A
-  bear paw has no thumb opposite to its fingers, so two digits and their claws hold the stick.
-  With the stick out of the middle of the palm, the paw lay on the stick and did not hold it.
-  The digits curl around the baton in each pose, also at rest and in the bow (`batonCurl`). The
-  right paw of the body keeps one turn in the plane of its palm in each pose
-  (`CONDUCTOR_HOLD.pawTurn`, `pawTurnR`, design 4.4), so the stick stays between the same two
-  digits, and the wrist bends in the beat. Reason: with the turn of the body toward the forearm
-  (`PAW_TURN`), the stick moved 20° in the paw in the play. `pnpm wind-grip conductor` measures
-  the stick in the paw.
+  paw. The handle lies in the closed paw, out of view. A bear paw has no thumb opposite to its
+  fingers, so the stick comes out at the fold between the palm and the digits, between the second
+  and the third digit from the thumb side (`BATON_GRIP`, `STICK_TO_PALM` of
+  `models/instruments/baton.ts`), and two digits and their claws hold it. The digits curl around the
+  baton in each pose, also at rest and in the bow (`batonCurl`). The right paw of the body keeps one
+  turn in the plane of its palm in each pose (`CONDUCTOR_HOLD.pawTurn`, `pawTurnR`, 4.4), so the
+  stick stays between the same two digits, and the wrist bends in the beat. `pnpm wind-grip
+  conductor` measures the stick in the paw.
 - **Baton line.** In the beat, the baton is a longer line of the forearm, a little in
   ([conductor technique](../reference/conductor-technique.md) 7a). The baton points a little in at
-  beat 1 (`batonPivot`), the tip is far enough forward that the arm reaches out (`beatPoint`),
-  and the right elbow points out to the side (`poleR`), so the forearm points forward and a
-  little out. Reason: with the baton 20° in and the elbow down, the baton stood about 50° off the
-  forearm. A baton that points straight forward touched the desk of the stand when the arms came
-  down after a final chord. The wrist leads the tip: it goes to the point of the baton on the beat
-  curve `BATON_LEAD.wristSec` later (`ConductorState.batonLead`), and the hand turns the baton
-  back toward the tip of the song time, so the tip follows through behind the wrist. Reason: with
-  the wrist and the tip on one curve, the baton moved as a rigid pointer. The lead is a time offset
-  on the beat curve, so it is correct only while the song time runs. `leadWeightAt()` scales it:
-  0 in the rest pose, the lift, and the count-in, with a smoothstep over the conducted beat after
-  the first sound, and out in `BATON_LEAD.outSec` of wall time after a pause. Reason: the baton
-  has its full speed at the downbeat. With a full lead in the preparatory beat, the right paw
-  turned more than twice as fast as with no lead at the end of the lift (`move turn max` of
-  `pnpm arm-check`).
+  beat 1 (`batonPivot`), the tip is far enough forward that the arm reaches out (`beatPoint`), and
+  the right elbow points out to the side (`poleR`), so the forearm points forward and a little out.
+  A baton that points straight forward touches the desk when the arms come down after a final
+  chord. The wrist leads the tip: it goes to the point of the baton on the beat curve
+  `BATON_LEAD.wristSec` later (`ConductorState.batonLead`), and the hand turns the baton back toward
+  the tip of the song time, so the tip follows through behind the wrist and the baton does not move
+  as a rigid pointer. The lead is a time offset on the beat curve, so it is correct only while the
+  song time runs. `leadWeightAt()` scales it: 0 in the rest pose, the lift, and the count-in, with a
+  smoothstep over the conducted beat after the first sound, and out in `BATON_LEAD.outSec` of wall
+  time after a pause.
 - **Paws of the arm gate.** In the ready gesture the left palm faces in and down, as in the quiet
-  place (`readyRoll`), so the left forearm does not twist from the one to the other. In the rest
-  pose the arms hang relaxed beside the round belly, a little forward, with a small bend of the
-  elbows and the elbows down and back (`restArm`, `restPoleL`, `restPoleR`). The hanging right
-  paw keeps the grip of the play, with the thumb forward, and bends off its forearm toward the
-  little finger (`restBend`). The baton leaves the paw between the same two digits as in the
-  play, and its tip points down and forward in front of the leg. The paw of the body keeps the
-  turn of the play (`pawTurn`), so the visible paw keeps a part of the bend. The bend fades out
-  with the turn of the paw in the lift. Reason: the forearm of the round bear points forward at
-  rest, so with no bend the baton pointed forward. With the turn of the body toward the forearm
-  (`PAW_TURN`, design 4.4), the visible paw lost the bend, and the baton left the fist at the
-  little finger. A turn of the paw on its forearm with the palm down twisted the skin of the
-  forearm past the stretch limit of the arm gate. In the ready
-  gesture the left paw points level (`readyLift`), so that it waits at the height of the right
-  paw. The ready gesture keeps a loose left fist below the curl at which the knuckle crease folds
-  (`readyCurl`), and a nearly straight arm (`readyReach`). The elbow of a nearly straight hanging
-  arm is ill defined, so the conductor gives it a fixed direction. The search of
-  the swing out to the side sees the body only along x, so the rest arm adds an extra swing
-  (`restArm.extraOut`). Reason: with the swing of the search alone, both elbows go into the round
-  belly, and the full upper arms of the Tripo bear go into the sides of its chest.
+  place (`readyRoll`), so the left forearm does not twist from the one to the other. The left paw
+  points level (`readyLift`), so that it waits at the height of the right paw, and keeps a loose
+  fist below the curl at which the knuckle crease folds (`readyCurl`), with a nearly straight arm
+  (`readyReach`). The elbow of a nearly straight hanging arm is ill defined, so the conductor gives
+  it a fixed direction. In the rest pose the arms hang relaxed beside the round belly, a little
+  forward, with a small bend of the elbows and the elbows down and back (`restArm`, `restPoleL`,
+  `restPoleR`). The search of the swing out to the side sees the body only along x, so the rest arm
+  adds an extra swing (`restArm.extraOut`), so that the elbows and the full upper arms stay out of
+  the body. The hanging right paw keeps the grip of the play, with the thumb forward, and bends off
+  its forearm toward the little finger (`restBend`), so that the baton points down and forward in
+  front of the leg. The paw of the body keeps the turn of the play (`pawTurn`), and the bend fades
+  out with the turn of the paw in the lift.
 - **Bow** (`pose/end-bow.ts`, `END_BOW`). At the song end, the bear ends the concert as a real
   conductor does ([conductor technique](../reference/conductor-technique.md) 8). It holds the
   release in the silence, lowers the arms to the sides, and stands still. Then it turns on the
-  podium to the audience with steps, bows from the waist with the eyes down, faces the
-  audience a moment, and turns back to the orchestra. The arms come down before the turn, so the
-  bow does not need the hold of `transport.holdSec` (5.2). `endMotionAt()` gives the motion from
-  the wall seconds after the stop at the song end (`Transport.endedAtSong`), so the pose keeps no
-  state. A seek while paused keeps the transport, so the bow continues. After `END_BOW_SEC`, the
-  bear stands in the rest pose that faces the orchestra, as after each other pause.
+  podium to the audience with steps, bows from the waist with the eyes down, faces the audience a
+  moment, and turns back to the orchestra. The arms come down before the turn, so the bow does not
+  need the hold of `transport.holdSec` (5.2). `endMotionAt()` gives the motion from the wall
+  seconds after the stop at the song end (`Transport.endedAtSong`), so the pose keeps no state. A
+  seek while paused keeps the transport, so the bow continues. After `END_BOW_SEC`, the bear stands
+  in the rest pose that faces the orchestra, as after each other pause.
 
   ```text
   wall s  0     silence  lowerSec  stillSec  turnSec  down,hold,up  faceSec  turnSec  END_BOW_SEC
@@ -1252,27 +1215,24 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
     weight moves over the right foot, and the feet step in turn: the left foot first, then the
     right foot, then the left foot, and a small step of the right foot closes the feet. Each step
     turns one foot at most `gap` past the other foot. A foot turns and moves on its circle around
-    the root only in the air (`swingSec`, `lift` in `H`). The planted foot keeps its place and its
-    turn, and the hips turn smoothly over it. The hips move toward the foot that carries the
-    weight (`weight`), and the knees bend (`knees`). The turn back takes the same steps with the
-    right foot first. Reason: with a turn of the root alone, the feet slid on circles over the
-    podium while they carried the weight.
-  - The legs solve from the stance (`stanceOffset()`, `stepFeet()`): each ankle at its place,
-    each foot flat with its turn, and each knee toward its toes. The root offset puts the hips
-    over the middle of the feet, and drops them so that no leg is longer than in the bind pose.
-    Outside the steps, the legs keep the solve of the hip move (`plantFeet()`). A body of another
-    species takes the same motion.
-  - The bow faces away from the conductor stand. Reason: the bow to the orchestra bent the head
-    and the baton toward the desk, and the stand checks of two demos failed.
-  - The bow turns back to the orchestra. Reason: a conductor turns back to the players after the
-    bow, and the rest pose after the bow is then the same as after each other pause.
-  - A play during the bow turns the bear back from where it is (`transportEndMotion()`). Each
-    change after the pause at the song end plans new steps from the motion at the change back to
-    the orchestra, in `returnSec`. A foot in the air at the change steps first, at once. The arms
-    lift only when the bear nearly faces the orchestra (`armsTurn`). Reason: with no steps, a play
-    during the bow turns the bear to the orchestra and lifts the arms in one frame. A playing arm
-    of a turned body reaches across the body to the beat point. `returnSec` is at most
-    `LIFT_FIT_SEC`, because `changeTransport()` cuts the transport before a play after that time.
+    the root only in the air (`swingSec`, `lift` in `H`), so no foot slides while it carries the
+    weight. The planted foot keeps its place and its turn, and the hips turn smoothly over it. The
+    hips move toward the foot that carries the weight (`weight`), and the knees bend (`knees`). The
+    turn back takes the same steps with the right foot first.
+  - The legs solve from the stance (`stanceOffset()`, `stepFeet()`): each ankle at its place, each
+    foot flat with its turn, and each knee toward its toes. The root offset puts the hips over the
+    middle of the feet, and drops them so that no leg is longer than in the bind pose. Outside the
+    steps, the legs keep the solve of the hip move (`plantFeet()`). A body of another species takes
+    the same motion.
+  - The bow faces away from the conductor stand, so that the head and the baton stay off the desk.
+    The bear then turns back to the orchestra, as a conductor turns back to the players, so the rest
+    pose after the bow is the same as after each other pause.
+  - A play during the bow turns the bear back from where it is (`transportEndMotion()`). Each change
+    after the pause at the song end plans new steps from the motion at the change back to the
+    orchestra, in `returnSec`. A foot in the air at the change steps first, at once. The arms lift
+    only when the bear nearly faces the orchestra (`armsTurn`), because a playing arm of a turned
+    body reaches across the body. `returnSec` is at most `LIFT_FIT_SEC`, because
+    `changeTransport()` cuts the transport before a play after that time.
   - The end card shows after `END_BOW_SEC` (2.8), because the card stands over the podium.
 
   ```typescript
@@ -1302,18 +1262,13 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 - **Cues.** The conductor cues each section entry, as a real conductor does (`findCues()`,
   `cueStateAt()`). A strong entry gets the baton, and each other entry the left hand. A baton cue
   makes the rebound into its entry `CUE_MOTION.batonBoost` higher, by the rise of the stroke
-  (`BatonState.rise`), so the lift is 0 at each ictus. Reason: a sine bump over the beat stepped
-  the velocity of the tip at both ictus points of the stroke. A cue to
-  silent seats does not show (5.5). A body with a high head and a long muzzle gives the facts
-  `cueHeadLeft`, `cueHeadRight`, and `cueLift` (4.4, "Hand rig"): the head turns less to each
-  side, and the left hand rises less at the cue point. The Tripo bear takes 35°, 30°, and 12°.
-  Reason: with the head turn of 50° and the hand 30° up, the right forearm of an earlier Tripo bear
-  went 3.3 cm into the cheek in a turn to the right, and its left paw 5.6 cm into the head in a cue
-  to the left. With these facts, no paw and no forearm of the bear goes into its head. At the cue
-  point, the left arm is nearly straight (`CUE_MOTION.cueReach`), as a conductor extends the arm
-  to the section. Reason: the bent elbow of the Tripo bear folds at its inner side. The head leads
-  the upper body by `CUE_MOTION.headLeadSec`: it takes the aim of the head and the upper body of
-  that later time, on the upper body of the song time, so the eyes find the section first. The
+  (`BatonState.rise`), so the lift is 0 at each ictus. A cue to silent seats does not show (5.5). A
+  body with a high head and a long muzzle gives the facts `cueHeadLeft`, `cueHeadRight`, and
+  `cueLift` (4.4, "Hand rig"): the head turns less to each side, and the left hand rises less at the
+  cue point, so that no paw and no forearm goes into the head. At the cue point, the left arm is
+  nearly straight (`CUE_MOTION.cueReach`), as a conductor extends the arm to the section. The head
+  leads the upper body by `CUE_MOTION.headLeadSec`: it takes the aim of the head and the upper body
+  of that later time, on the upper body of the song time, so the eyes find the section first. The
   weight of the leads (`leadWeightAt()`) scales this time, as the lead of the wrist.
 
   ```text
@@ -1362,10 +1317,10 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   - A soft passage makes the beat small and low, leans the body toward the players, lowers the
     head, bends the knees, and puts the left palm down. A left cue takes away a part of the lean
     (`cueUpright`), so the body comes up for the cue and the head stays clear of the paw.
-  - A legato stroke rebounds and falls evenly and comes to rest softly at the ictus, with no
-    click. A staccato or accented stroke stops at the ictus for `clickSec`, rebounds fast to its
-    top at `staccatoTop` of the stroke, floats, and falls into a sharp stop: the click
-    (`onStroke()`, `CONDUCTOR_MOTION`).
+  - A legato stroke rebounds and falls evenly and comes to rest softly at the ictus, with no click.
+    A staccato or accented stroke stops at the ictus for `clickSec`, rebounds fast to its top at
+    `staccatoTop` of the stroke, floats, and falls into a sharp stop: the click (`onStroke()`,
+    `CONDUCTOR_MOTION`).
 
     ```text
     height  top  .-''''-.               legato: top at legatoTop, soft stop
@@ -1375,45 +1330,35 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
     ```
   - The knees dip only on accents, because knees that bob with each beat are a fault of a
     conductor. Two accents are at least `accentGapSec` apart.
-  - The upper body does not sway to the side with the beat or the bar, and the hips stay over
-    the feet. Reason: a real conductor keeps a grounded stance, and a side sway that changed its
-    side every bar or two read as a metronome. The chest twists further toward a cued section
-    (`cueTwist`), and the head keeps its aim.
-  - A climax is rare: it needs `climaxStartSec` of music before it, and only the largest rises
-    stay, one for each `climaxEverySec`, at least `climaxGapSec` apart.
-  - The left paw turns its palm up or down with the dynamics (`LEFT_HAND_PLACES`, `palm`): it
-    twists on the forearm toward the twist of the side (`PALM_TWIST`), by the weights of the
-    places, and the twist stops at `MAX_TWIST_L` (`twist` and `maxTwist` of `writeArm()`). The
-    turn goes from the twist of the paw with no wrap. Reason: a roll toward the palm of the place
-    asked for a twist near 180°, and the limit turned the paw 90° in one frame, from +45° to -45°.
-  - The places of the hands lean, move, and drop with the body (`followBody()`), so the
-    paws keep their clearance to the head. The beat plane takes only a part of the lean
-    (`BATON_LEAN`), so that the baton stays above the desk of the stand.
-  - On a held final chord, the baton leaves the beat, holds, makes one circle before the end of
-    the sound, and stops a little lower. The left palm holds the chord and closes at the end. On a
-    short final chord, the baton stops at its beat with no rebound. The bow follows.
+  - The upper body does not sway to the side with the beat or the bar, and the hips stay over the
+    feet, as a real conductor keeps a grounded stance. The chest twists further toward a cued
+    section (`cueTwist`), and the head keeps its aim.
+  - A climax is rare: it needs `climaxStartSec` of music before it, and only the largest rises stay,
+    one for each `climaxEverySec`, at least `climaxGapSec` apart.
+  - The left paw turns its palm up or down with the dynamics (`LEFT_HAND_PLACES`, `palm`): it twists
+    on the forearm toward the twist of the side (`PALM_TWIST`), by the weights of the places, and
+    the twist stops at `MAX_TWIST_L` (`twist` and `maxTwist` of `writeArm()`). The turn goes from
+    the twist of the paw with no wrap.
+  - The places of the hands lean, move, and drop with the body (`followBody()`), so the paws keep
+    their clearance to the head.
+  - On a held final chord, the baton leaves the beat, holds, makes one circle before the end of the
+    sound, and stops a little lower. The left palm holds the chord and closes at the end. On a short
+    final chord, the baton stops at its beat with no rebound. The bow follows.
 
-- **Left hand between the cues** (`pose/conductor-left.ts`). A real conductor uses the left hand
-  for the dynamics, for held notes, and for a mirror of the beat (`LEFT_HAND_PLACES`). The mirror
-  stays outside of the torso (`MIRROR_IN`), and starts at the mirror point of the right wrist at
-  beat 1. A mirror comes only in short bursts: it lasts at most `LEFT_HAND_RULES.mirrorMaxSec`,
-  and the next mirror starts at least `mirrorRestSec` after the last one (`mirrorBursts()`).
-  Reason: a real conductor mirrors to make a loud passage stronger, and uses the left hand
-  between the mirrors to rest, cue, and shape the sound. In a loud Presto of Vivaldi "Summer"
-  III, the left hand mirrored the beat 91% of the time (median weight), and the two paws moved
-  as one machine. When the track and the expression both ask for the lowered, the held, or the
-  closed palm, the two weights mix as a union (`eitherWeight()`: the sum less the product).
-  Reason: the larger of the two weights stepped the speed of the left wrist where one weight
-  took over from the other. The quiet place rests low at the left of the lower chest with a relaxed elbow, and the
-  lowered palm of a soft passage is at the chest, as a real conductor rests the left hand between
-  its gestures. The places turn with the upper
-  body to each side. Reason: places that stayed in a turn to the right made the left arm reach
-  back across the turned chest, and the left forearm stretched past the limit of the arm gate.
-  The paw of each place stays near the line of its forearm, and the left elbow points down and
-  out (`CONDUCTOR_HOLD.poleL`). Reason: a paw bent far on its forearm stretched the forearm skin
-  of the Tripo bear, and an elbow nearer the body put the upper arm into the shoulder. In the
-  lift, the left wrist keeps its distance from the shoulder (`mixWrist()`), because a straight
-  mix bent the elbow more than at both ends and folded the inner elbow.
+- **Left hand between the cues** (`pose/conductor-left.ts`). A real conductor uses the left hand for
+  the dynamics, for held notes, and for a mirror of the beat (`LEFT_HAND_PLACES`). The mirror stays
+  outside of the torso (`MIRROR_IN`), and starts at the mirror point of the right wrist at beat 1.
+  A mirror comes only in short bursts: it lasts at most `LEFT_HAND_RULES.mirrorMaxSec`, and the
+  next mirror starts at least `mirrorRestSec` after the last one (`mirrorBursts()`), as a real
+  conductor mirrors to make a loud passage stronger, and uses the left hand between the mirrors to
+  rest, cue, and shape the sound. When the track and the expression both ask for the lowered, the
+  held, or the closed palm, the two weights mix as a union (`eitherWeight()`: the sum less the
+  product), so the speed of the wrist has no step. The quiet place rests low at the left of the
+  lower chest with a relaxed elbow, and the lowered palm of a soft passage is at the chest. The
+  places turn with the upper body to each side, so the left arm does not reach back across the
+  turned chest. The paw of each place stays near the line of its forearm, and the left elbow points
+  down and out (`CONDUCTOR_HOLD.poleL`). In the lift, the left wrist keeps its distance from the
+  shoulder (`mixWrist()`), because a straight mix bends the elbow more than at both ends.
 
   ```text
   quiet --mirror--> --swell--> --fade--> --hold--> --open--> --cue or ready--> wrist, fingers
