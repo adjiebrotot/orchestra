@@ -7,7 +7,9 @@ section of an area before you change it. A pointer "design X.Y" in the code name
 
 ## Setup
 
-1. Install [Node.js](https://nodejs.org/) 24 or newer and [pnpm](https://pnpm.io/) 10.
+1. Install [Node.js](https://nodejs.org/) 24 or newer and [pnpm](https://pnpm.io/) 12. The fields
+   `packageManager` and `devEngines` of `package.json` pin the version. If Corepack gives you
+   pnpm, use Corepack 0.37 or later: Corepack 0.34 cannot start pnpm 12.
 2. Install the dependencies:
 
    ```bash

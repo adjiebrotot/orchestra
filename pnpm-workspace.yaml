@@ -11,3 +11,8 @@ packages:
 overrides:
   spessasynth_core: 4.3.22
   stb-vorbis: 0.0.6
+
+# The build scripts that pnpm can run. esbuild (from drizzle-kit and the dev tools) works with the
+# binary of its platform package, so its install script stays off, as with pnpm 10.
+allowBuilds:
+  esbuild: false
