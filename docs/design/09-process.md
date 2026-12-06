@@ -187,7 +187,7 @@ The development Mac is an Apple M1 Max with Chrome.
 
 No round gets a review agent. The manager reviews each round from the report and the images, and
 the project owner judges the look from the images. The implementation agent or a fix agent makes
-each requested change as a commit in the same worktree. `tools/rig/merge-worktree.sh` merges the
+each requested change as a commit in the same worktree. `tools/measure/merge-worktree.sh` merges the
 round and runs `tools/measure/round-checks.sh`. `AGENTS.md` ("Checks") lists the gates that stay
 on. Each other gate, such as the arm gate (`pnpm arm-check`, 4.4), runs on request.
 

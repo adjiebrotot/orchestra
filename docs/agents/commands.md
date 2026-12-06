@@ -176,7 +176,7 @@ All tests are paused ([`workflow.md`](workflow.md), "Tests").
 | `pnpm frame-compare <ref\|patch>...` | Measures `pnpm frame` in turns on each commit, or on `HEAD` with each `.patch` file, and compares the frozen shots. |
 | `tools/measure/check-commits.sh <base>` | Checks each commit of `<base>..HEAD` ([`workflow.md`](workflow.md), "The check script"): the lint, the typecheck, the format, and the tests that a commit reaches. |
 | `tools/measure/measure-lock.sh run --owner <name> -- <cmd>`, or `status` | The fair lock of the timed measures ([`perf-work.md`](perf-work.md)). |
-| `tools/rig/merge-worktree.sh [--into <path>] [--resume] <name> [<base>]` | Merges the round of `.claude/worktrees/<name>` into the main checkout with cherry-picks ([`workflow.md`](workflow.md), "Where to work"). Its head comment gives the steps and the exit codes. |
+| `tools/measure/merge-worktree.sh [--into <path>] [--resume] <name> [<base>]` | Merges the round of `.claude/worktrees/<name>` into the main checkout with cherry-picks ([`workflow.md`](workflow.md), "Where to work"). Its head comment gives the steps and the exit codes. |
 | `tools/site/base-tree.sh <ref>`, or `--remove <folder>...` | Extracts a commit into a temporary folder for a base run of a tool with no `--base`. There, `measure-lock.sh` uses the lock of the main checkout. `--remove` removes only `base-tree-*` temporary folders. |
 | `tools/measure/break-test.sh '<perl expr>' <file> <test files>...` | Applies one temporary break to a tracked file, and prints each test that fails. |
 

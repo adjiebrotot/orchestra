@@ -70,8 +70,8 @@ at the same time. Then these rules hold:
   run `git reset --hard main` before your first change.
 - Give the start commit of your worktree to each `--base` option. The other agent commits on `main`
   during your round, so `--base main` also shows its changes as false differences.
-- The manager merges a round with `tools/rig/merge-worktree.sh <name>` from the main checkout. Its
-  head comment gives the steps. It stops before the cherry-pick when the main checkout has an
+- The manager merges a round with `tools/measure/merge-worktree.sh <name>` from the main checkout.
+  Its head comment gives the steps. It stops before the cherry-pick when the main checkout has an
   uncommitted edit of a file that the commits touch: wait, and run it again.
 - Never merge a conflict in a generated file by hand. The merge script writes a body module or
   `packages/core/src/models/body-heights.ts` again. Write a fitted table, such as `DEMO_LOUDNESS`

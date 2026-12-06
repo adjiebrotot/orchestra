@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: tools/rig/merge-worktree.sh [--into <path>] [--resume] <name> [<base>]
+# Usage: tools/measure/merge-worktree.sh [--into <path>] [--resume] <name> [<base>]
 #
 # Merges the commits of the worktree .claude/worktrees/<name> of the main checkout into the
 # checkout <path> (default: the main checkout) with cherry-picks, and removes the worktree. It
@@ -25,7 +25,7 @@
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-USAGE="Usage: tools/rig/merge-worktree.sh [--into <path>] [--resume] <name> [<base>]"
+USAGE="Usage: tools/measure/merge-worktree.sh [--into <path>] [--resume] <name> [<base>]"
 
 INTO=
 RESUME=0
@@ -128,7 +128,7 @@ regen_modules() {
         ;;
     esac
   done
-  "$SCRIPT_DIR/regen-bodies.sh" "${animals[@]}"
+  "$SCRIPT_DIR/../rig/regen-bodies.sh" "${animals[@]}"
 }
 
 # Prints the body modules among the paths of the arguments that exist in the target.
@@ -250,7 +250,7 @@ if printf '%s\n' "${TOUCHED[@]}" | grep -E "$APP_FILES" >/dev/null; then
   CHECK_ARGS=()
 fi
 STATUS=0
-"$SCRIPT_DIR/../measure/round-checks.sh" ${CHECK_ARGS[@]+"${CHECK_ARGS[@]}"} "scratch/checks/merge-$NAME" || STATUS=$?
+"$SCRIPT_DIR/round-checks.sh" ${CHECK_ARGS[@]+"${CHECK_ARGS[@]}"} "scratch/checks/merge-$NAME" || STATUS=$?
 if [ "$STATUS" -ne 0 ]; then
   echo "A round check failed after the merge of $NAME."
   exit 5
