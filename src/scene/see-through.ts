@@ -302,11 +302,10 @@ function meetsBox(
 ): boolean {
   let near = 0;
   let far = 1;
-  const origin = [ox, oy, oz] as const;
-  const step = [dx, dy, dz] as const;
+  // The test runs for each object and each segment in each frame, so it makes no array.
   for (let axis = 0; axis < 3; axis++) {
-    const o = origin[axis] ?? 0;
-    const d = step[axis] ?? 0;
+    const o = axis === 0 ? ox : axis === 1 ? oy : oz;
+    const d = axis === 0 ? dx : axis === 1 ? dy : dz;
     const low = (boxes[at + axis] ?? 0) - margin;
     const high = (boxes[at + 3 + axis] ?? 0) + margin;
     if (Math.abs(d) < 1e-9) {
@@ -321,6 +320,45 @@ function meetsBox(
     near = Math.max(near, Math.min(a, b));
     far = Math.min(far, Math.max(a, b));
     if (near > far) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * The slack of the boxes of {@link overlapsBox}, in meters. The slab test of {@link meetsBox} can
+ * round a meeting at an end of a segment to a point a little outside the box of the segment. The
+ * slack is much larger than this error, so the pre-test rejects only boxes that the slab test
+ * rejects too.
+ */
+const BOX_SLACK = 1e-3;
+
+/**
+ * Tells if a box, with a margin, overlaps another box. A segment lies inside the box of its two
+ * ends, so a box that does not overlap it cannot meet the segment: a fast exact pre-test of
+ * {@link meetsBox}.
+ *
+ * @param boxes The array of the boxes.
+ * @param at The index of the first value of the box.
+ * @param margin The margin around the box.
+ * @param other The other box: the low corner, and then the high corner. It includes
+ *   {@link BOX_SLACK}.
+ * @param from The index of the first value of the other box.
+ * @returns False if the boxes are apart.
+ */
+function overlapsBox(
+  boxes: Float32Array,
+  at: number,
+  margin: number,
+  other: Float64Array,
+  from: number,
+): boolean {
+  for (let axis = 0; axis < 3; axis++) {
+    if (
+      (boxes[at + axis] ?? 0) - margin > (other[from + 3 + axis] ?? 0) ||
+      (boxes[at + 3 + axis] ?? 0) + margin < (other[from + axis] ?? 0)
+    ) {
       return false;
     }
   }
@@ -345,6 +383,11 @@ export class SeeThrough {
   readonly #spheres: Float32Array;
   /** The ends of the test segments: x, y, z of each. */
   #ends = new Float32Array(0);
+  /**
+   * The box of each test segment, from the camera to its end, and then the box of all segments:
+   * the low corner and the high corner of each, with {@link BOX_SLACK}.
+   */
+  #boxes = new Float64Array(0);
   #lastSec = Number.NaN;
   readonly #lastCamera = new Float32Array(3);
 
@@ -478,7 +521,33 @@ export class SeeThrough {
         ends[at++] = spot.z + (dx / length) * SEE.radius * side;
       }
     }
-    return at / 3;
+    const count = at / 3;
+    this.#fillBoxes(camera, count);
+    return count;
+  }
+
+  /** Fills the box of each test segment and the box of all segments. */
+  #fillBoxes(camera: Vec3, count: number): void {
+    if (this.#boxes.length < (count + 1) * 6) {
+      this.#boxes = new Float64Array((count + 1) * 6);
+    }
+    const boxes = this.#boxes;
+    const ends = this.#ends;
+    const all = count * 6;
+    for (let axis = 0; axis < 3; axis++) {
+      const c = camera[axis] ?? 0;
+      let low = c;
+      let high = c;
+      for (let k = 0; k < count; k++) {
+        const e = ends[k * 3 + axis] ?? 0;
+        boxes[k * 6 + axis] = Math.min(c, e) - BOX_SLACK;
+        boxes[k * 6 + 3 + axis] = Math.max(c, e) + BOX_SLACK;
+        low = Math.min(low, e);
+        high = Math.max(high, e);
+      }
+      boxes[all + axis] = low - BOX_SLACK;
+      boxes[all + 3 + axis] = high + BOX_SLACK;
+    }
   }
 
   /** The sphere around all players: x, y, z, radius. */
@@ -513,6 +582,12 @@ export class SeeThrough {
     }
 
     const parts = this.#parts;
+    // Most objects of a venue are far from all segments: one test against the box of all
+    // segments rejects them.
+    const boxes = this.#boxes;
+    if (!overlapsBox(parts.bounds, id * 6, SEE.margin, boxes, segments * 6)) {
+      return false;
+    }
     const [cx, cy, cz] = camera;
     const [gx, gy, gz, gr] = group;
     const sx = spheres[id * 4] ?? 0;
@@ -539,6 +614,9 @@ export class SeeThrough {
     const first = parts.start[id] ?? 0;
     const last = parts.start[id + 1] ?? 0;
     for (let k = 0; k < segments; k++) {
+      if (!overlapsBox(parts.bounds, id * 6, SEE.margin, boxes, k * 6)) {
+        continue;
+      }
       const dx = (ends[k * 3] ?? 0) - cx;
       const dy = (ends[k * 3 + 1] ?? 0) - cy;
       const dz = (ends[k * 3 + 2] ?? 0) - cz;
