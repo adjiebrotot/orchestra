@@ -486,6 +486,10 @@ importers:
       '@oxlint/plugins':
         specifier: 'catalog:'
         version: 1.86.0
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
 
 packages:
 

@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "@oxlint/plugins": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
   }
 }

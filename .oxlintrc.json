@@ -6,7 +6,8 @@
     "perf": "error"
   },
   "jsPlugins": [
-    { "name": "anti-slop", "specifier": "./tools/oxlint-plugin/src/anti-slop/index.ts" }
+    { "name": "anti-slop", "specifier": "./tools/oxlint-plugin/src/anti-slop/index.ts" },
+    { "name": "pawchestra", "specifier": "./tools/oxlint-plugin/src/pawchestra/index.ts" }
   ],
   "rules": {
     "eslint/no-unused-vars": "error",
