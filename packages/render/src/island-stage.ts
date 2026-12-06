@@ -16,18 +16,11 @@ import type { StageStyle, StageSurface } from './stage.ts';
 
 /**
  * The stage of the sunny island (design 4.5, venues): a deck on posts in the sand, of the
- * weathered brown wood of the pier. The top is wide boards with no finish: dry and rough, with
- * no gloss.
- * The edge is the ends of the boards over a skirt of two boards that goes down to the sand, with
- * posts that go into the sand. The podium takes the color of the boards. The values are in meters.
+ * weathered brown wood of the pier. The values are in meters.
  */
 export const DECK = {
-  /**
-   * The width of a board of the top, as a plank of the pier. The boards run from the left to the
-   * right.
-   */
+  /** The boards run from the left to the right. */
   board: ISLAND_BUILDINGS.pier.plank,
-  /** The distance from one joist under the boards to the next. Each joist has a row of nails. */
   joist: 0.6,
   /** The length of the shortest board, in joists, and the number of joists that a board can add. */
   length: [4, 3],
@@ -35,22 +28,12 @@ export const DECK = {
   gap: 0.009,
   /** The thickness of the boards at the edge, and how far they stand out of the fascia beam. */
   nosing: [0.035, 0.03],
-  /**
-   * The height of the fascia below the boards: a skirt of two boards that goes down to the sand,
-   * as in `island-target.webp`.
-   */
+  /** The height of the fascia below the boards, as in `island-target.webp`. */
   fascia: 0.33,
-  /**
-   * A post: its side, the height of its head above the top, the height of the point of its cap
-   * above the head, its depth below the floor, and the largest distance from one post to the next.
-   */
+  /** `head` is above the top, `cap` is above the head, and `foot` is below the floor. */
   post: { side: 0.14, head: 0.045, cap: 0.028, foot: 0.12, spacing: 2.2 },
   /** The distance from the outline in to the dark wall under the deck. */
   under: 0.32,
-  /**
-   * The steps from the boardwalk to the middle of the front edge: their width, the depth of a
-   * tread, and their number. A post stands at each side of the steps.
-   */
   steps: { width: 1.9, depth: 0.3, count: 2 },
   /**
    * The distance from the edge at which the layer of blown sand ends, and that of the sand in the
@@ -58,69 +41,41 @@ export const DECK = {
    */
   sand: [0.2, 0.7],
   /**
-   * The share of the color of the sand in a gap of the outer boards. The sand lies deep in the
-   * gap, in the shade. With the full color, the pale lines looked as glints on the edges of the
-   * boards.
+   * The share of the color of the sand in a gap of the outer boards. With the full color, the pale
+   * lines looked as glints on the edges of the boards.
    */
   gapSand: 0.45,
-  /**
-   * The part of the light that the front edge of a board adds: the edge is worn round, and it
-   * looks at the sun.
-   */
+  /** The part of the light that the front edge of a board adds. */
   arris: 0.16,
-  /** The factor of the color of the end of a board: the end grain is darker than the top. */
+  /** The factor of the color of the end of a board. */
   endGrain: 0.62,
-  /** The factor of the color of the wood of the frame at the sand, where it is damp. */
+  /** The factor of the color of the wood of the frame at the sand. */
   damp: 0.7,
-  /**
-   * The finish of the conductor stand and the score: their roughness, and the factor of the direct
-   * gloss of the lights on them. The wood of the deck has no gloss, as the wood of the pier.
-   */
+  /** The roughness and the direct gloss factor of the conductor stand and the score. */
   stand: { roughness: 0.93, gloss: 0.16 },
 } as const;
 
-/**
- * The colors of the deck, in linear values. The wood takes the colors of the pier
- * (`BUILDING_COLORS` of `scene/island-buildings.ts`), so that the deck and the pier are one wood.
- */
+/** In linear values. The surface knows the parts of the frame by these exact colors. */
 const DECK_COLORS = {
-  /**
-   * The mean color of a board: the middle of the two colors of a plank of the pier. The surface
-   * gives each board its own tone between the two.
-   */
   board: mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, 0.5),
-  /** The sand that the wind leaves on the boards and at the feet of the posts. */
   sand: [0.5, 0.4, 0.235],
-  /**
-   * The ends of the boards at the edge. The surface knows them by this color, and it gives each
-   * end the tone of its board.
-   */
   nosing: mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, 0.25),
-  /**
-   * The fascia beam: between the wood of a post and of a dark plank of the pier. The surface knows
-   * it by this color.
-   */
   fascia: mix(BUILDING_COLORS.post, BUILDING_COLORS.plank, 0.5),
-  /** A post: the wood of the posts of the pier. The surface knows it by this color. */
   post: BUILDING_COLORS.post,
-  /** The shade under the deck. The surface knows it by this color. */
   under: [0.011, 0.01, 0.01],
 } as const satisfies Record<string, Rgb>;
 
-/** The uniforms of the shadow map of the island in the surface of the deck. */
 interface DeckShadowUniforms {
-  /** The shadow map of the island (`bakeShadowMap()` of `scene/island-shadow.ts`). */
   readonly uShadow: { value: Texture | null };
   /** The least x and z of the map, one divided by its side, and the height of its plane. */
   readonly uShadowFrame: { value: Vector4 };
-  /** The effect time of the island, in seconds, for the sway of the shadows of the leaves. */
+  /** In seconds. */
   readonly uIslandTime: { value: number };
 }
 
 /**
- * The uniforms of the shadow map of the island in the surface of the deck. The build of the island
- * sets the map (`createSunnyIslandSteps()` of `scene/island.ts`), and each frame sets the time. Thus
- * the shadows of the fronds of the palms fall on the deck as on the sand.
+ * The build of the island sets the map (`createSunnyIslandSteps()` of `scene/island.ts`), and each
+ * frame sets the time.
  */
 export const DECK_SHADOW: DeckShadowUniforms = {
   uShadow: { value: null },
@@ -128,28 +83,16 @@ export const DECK_SHADOW: DeckShadowUniforms = {
   uIslandTime: { value: 0 },
 };
 
-/** The place of one post: its point on the outline, and the unit direction out of the stage. */
 interface PostSpot {
-  /** The point on the outline, as x and z. */
   readonly at: FloorPoint;
-  /** The unit direction out of the stage, as x and z. */
+  /** The unit direction out of the stage. */
   readonly out: FloorPoint;
-  /** True for a post at a corner of the outline. */
   readonly corner: boolean;
 }
 
-/**
- * Gives the places of the posts of the deck: one at each corner of the outline, and posts along
- * each side at most {@link DECK}.post.spacing apart. On the front side, a post stands at each
- * side of the steps.
- *
- * @param side The stage side `S`, in meters.
- * @returns The places.
- */
 function deckPosts(side: number): PostSpot[] {
   const outline = stageOutline(side);
   const count = outline.length;
-  // The unit direction out of each side of the outline.
   const normals = outline.map(([x, z], k): FloorPoint => {
     const [nx, nz] = outline[(k + 1) % count] ?? [0, 0];
     const length = Math.hypot(nx - x, nz - z);
@@ -161,14 +104,12 @@ function deckPosts(side: number): PostSpot[] {
     const out = normals[k] ?? [0, 1];
     const before = normals[(k + count - 1) % count] ?? [0, 1];
     const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    // The post of the corner looks along the middle of the directions of its two sides.
     const turn = Math.hypot(out[0] + before[0], out[1] + before[1]);
     spots.push({
       at: from,
       out: [(out[0] + before[0]) / turn, (out[1] + before[1]) / turn],
       corner: true,
     });
-    // The front side has two spans, one at each side of the steps. Each other side has one span.
     const gate = (DECK.steps.width / 2 + DECK.post.side / 2 + 0.02) / length;
     const spans: (readonly [number, number])[] =
       k === 0 && gate < 0.4
@@ -193,23 +134,13 @@ function deckPosts(side: number): PostSpot[] {
 }
 
 /**
- * Gives how deep a post stands in the fascia beam. A post of a corner stands deeper, because the
- * two beams of the corner go back from its inner face.
- *
- * @param spot The place of the post.
- * @returns The depth, in meters.
+ * A post of a corner stands deeper in the fascia beam, because the two beams of the corner go back
+ * from its inner face.
  */
 function postSink(spot: PostSpot): number {
   return spot.corner ? 0.035 : 0.012;
 }
 
-/**
- * Gives the places of the lanterns of the deck (`addLantern()` of `scene/island-buildings.ts`):
- * the middle of the head of each corner post.
- *
- * @param side The stage side `S`, in meters.
- * @returns The places.
- */
 export function deckLanternSpots(side: number): Vec3[] {
   const { side: width, head } = DECK.post;
   return deckPosts(side)
@@ -220,13 +151,6 @@ export function deckLanternSpots(side: number): Vec3[] {
     });
 }
 
-/**
- * Adds one post of the deck: a square post from below the sand to its head above the top, with a
- * cap of four faces. The inner face of the post is in the fascia beam ({@link postSink}).
- *
- * @param builder The builder.
- * @param spot The place of the post.
- */
 function addPost(builder: MeshBuilder, spot: PostSpot): void {
   const { side, head, cap, foot } = DECK.post;
   const sink = postSink(spot);
@@ -256,25 +180,10 @@ function addPost(builder: MeshBuilder, spot: PostSpot): void {
   builder.add(faces, { color: DECK_COLORS.post });
 }
 
-/**
- * Adds the top of the deck: one flat face at y = 0 over the outline and the ends of the boards.
- * The surface draws the boards.
- *
- * @param builder The builder.
- * @param side The stage side `S`, in meters.
- */
 function addBoards(builder: MeshBuilder, side: number): void {
   addCap(builder, stageOutline(side, -DECK.nosing[1]), 0, true, DECK_COLORS.board);
 }
 
-/**
- * Adds the edge of the deck: the ends of the boards, which stand out of the fascia beam, the
- * beam, the posts, and the dark wall and the dark underside behind the beam. The beam is a skirt
- * that ends a little above the floor, and the drift of the sand hides the space below it.
- *
- * @param builder The builder.
- * @param side The stage side `S`, in meters.
- */
 function addFrame(builder: MeshBuilder, side: number): void {
   const outline = stageOutline(side);
   const [thickness, out] = DECK.nosing;
@@ -302,11 +211,8 @@ function addFrame(builder: MeshBuilder, side: number): void {
   }
 }
 
-/** The parts of the mesh of the deck: the boards and the frame. */
 const DECK_PARTS: StageParts = { addTop: addBoards, addEdge: addFrame };
 
-// The functions of the surface of the deck. The wood of the island gives the weathered wood of a
-// board and of a post, and the nails, as on the pier.
 const DECK_GLSL = /* glsl */ `
 uniform float uIslandTime;
 ${SUN_GLSL}
@@ -328,10 +234,8 @@ const FLOOR = (-STAGE_THICKNESS).toFixed(3);
 const PLANK = glslVector(BUILDING_COLORS.plank);
 const PLANK_LIGHT = glslVector(BUILDING_COLORS.plankLight);
 
-// The color of the deck after the vertex colors. The top is the face that points up at y = 0.
-// The frame is each face with the color of a part of the frame, and the rest is the podium with
-// the conductor stand. Each pattern runs for each pixel, with no branch, because a branch gives no
-// valid width of a pixel to the lines at its border.
+// Each pattern runs for each pixel, with no branch, because a branch gives no valid width of a
+// pixel to the lines at its border.
 const DECK_COLOR_GLSL = /* glsl */ `
 vec3 deckNormal = normalize(vStageNormal);
 float deckTop = step(0.99, deckNormal.y) * step(abs(vStagePosition.y), 0.001);
@@ -436,16 +340,9 @@ vec3 deckStand = mix(diffuseColor.rgb, deckTimber, deckIsWood);
 diffuseColor.rgb = deckTop * deckBoards + deckFrame * deckFrameColor + deckPodium * deckStand;
 `;
 
-// All of the deck takes the light of the island (`islandLightAt()` of `scene/island-mesh.ts`) in
-// place of the stage lights and the rim lights: the sun, the sky, and the bounce of the sand. Thus
-// a board has the light of a plank of the pier, and a post the light of a post of the pier. The
-// pool of the stage lights ends at the outline, so the stage lights gave the deck a dark and uneven
-// light. On the boards and the podium, the share of the key light is the share of the sun: the
-// shadows of the players and the props. The shadow map of the island adds the shadows of the
-// leaves and of the tall parts. It leaves out the shadows of the low parts, because the deck is one
-// of them. The bake of the props gives their part of the open sky.
-// The shade under the deck has its color with no light. The wood has no gloss, as the wood of the
-// pier. Only the conductor stand and the score keep a gloss of the stage lights.
+// The deck takes the light of the island (`islandLightAt()` of `scene/island-mesh.ts`) in place of
+// the stage lights. The pool of the stage lights ends at the outline, so they gave the deck a dark
+// and uneven light. It leaves out the shadows of the low parts, because the deck is one of them.
 const DECK_LIGHT_GLSL = /* glsl */ `
 float deckOpen = 1.0 - deckFrame;
 vec4 deckShadows = shadowsAt(vStagePosition, uIslandTime);
@@ -461,7 +358,6 @@ reflectedLight.indirectSpecular *= deckGloss;
 reflectedLight.directSpecular *= deckGloss * ${DECK.stand.gloss.toFixed(3)};
 `;
 
-/** The surface of the deck: the boards, the frame, and the podium. */
 const DECK_SURFACE: StageSurface = {
   name: 'deck',
   roughness: DECK.stand.roughness,
@@ -476,5 +372,4 @@ const DECK_SURFACE: StageSurface = {
   gloss: DECK_LIGHT_GLSL,
 };
 
-/** The style of the stage of the sunny island: the deck on posts, of the wood of the pier. */
 export const ISLAND_STAGE: StageStyle = { parts: DECK_PARTS, surface: DECK_SURFACE };

@@ -13,13 +13,12 @@ import {
 import type { Caster, IslandFaces, IslandSurface, SurfaceUv } from './island-mesh.ts';
 
 /**
- * The plants of the sunny island (design 4.5, venues): leaning coconut palms with fronds that sway
- * in the wind, bushes with flowers, ferns, banana plants, and tufts of beach grass. A frond and a
- * leaf are strips of a few triangles, and the shader cuts their leaflets and outlines
- * (`ISLAND_SURFACES` of `scene/island-mesh.ts`).
+ * The plants of the sunny island (design 4.5, venues). A frond and a leaf are strips of a few
+ * triangles, and the shader cuts their leaflets and outlines (`ISLAND_SURFACES` of
+ * `scene/island-mesh.ts`).
  */
 
-/** The colors of the plants, as base colors in linear values. */
+/** In linear values. */
 export const PLANT_COLORS = {
   bark: [0.2, 0.14, 0.085],
   barkLight: [0.36, 0.29, 0.2],
@@ -41,7 +40,7 @@ export const PLANT_COLORS = {
   stem: [0.04, 0.12, 0.02],
 } as const satisfies Readonly<Record<string, Rgb>>;
 
-/** The colors of the flowers: red, pink, yellow, coral, and white. */
+/** In linear values. */
 export const FLOWER_COLORS: readonly Rgb[] = [
   [0.75, 0.012, 0.02],
   [0.85, 0.08, 0.32],
@@ -50,28 +49,18 @@ export const FLOWER_COLORS: readonly Rgb[] = [
   [0.95, 0.9, 0.8],
 ];
 
-/** One coconut palm. */
 export interface Palm {
-  /** The foot of the trunk on the ground. */
   readonly base: Vec3;
-  /** The height of the crown above the foot, in meters. */
+  /** In meters. */
   readonly height: number;
   /** The direction of the lean on the ground, a unit x and z. */
   readonly lean: readonly [number, number];
   /** The share of the height that the crown moves out in the direction of the lean. */
   readonly bend: number;
-  /** The seed of the details. */
   readonly seed: number;
 }
 
-/**
- * Gives the point of the trunk of a palm at a share of its height. The trunk leans most near the
- * foot and turns up near the crown, as a coconut palm that grows toward the light over the sea.
- *
- * @param palm The palm.
- * @param t The share of the height, from 0 at the foot to 1 at the crown.
- * @returns The point.
- */
+/** `t` is the share of the height, from 0 at the foot to 1 at the crown. */
 export function trunkAt(palm: Palm, t: number): Vec3 {
   const out = palm.bend * palm.height * (2 * t - t * t);
   return [
@@ -81,13 +70,6 @@ export function trunkAt(palm: Palm, t: number): Vec3 {
   ];
 }
 
-/**
- * Gives the shadow casters of a palm for the bake of the near parts: its crown, and two thin
- * balls on its trunk.
- *
- * @param palm The palm.
- * @returns The casters.
- */
 export function palmCasters(palm: Palm): Caster[] {
   const top = trunkAt(palm, 1);
   const reach = palm.height * 0.33;
@@ -98,32 +80,19 @@ export function palmCasters(palm: Palm): Caster[] {
   ];
 }
 
-/** One corner of a leaf: its place, its base color, the weight of its sway, and its `uv`. */
 interface LeafCorner {
-  /** The place. */
   readonly at: Vec3;
-  /** The linear base color. */
+  /** In linear values. */
   readonly color: Rgb;
-  /** The weight of the sway. */
   readonly sway: number;
-  /** The place on the pattern of the leaf. */
   readonly uv: SurfaceUv;
-  /**
-   * The unit normal of the leaf at the corner, toward the sky. With a normal at each corner, the
-   * light changes smoothly along the leaf.
-   */
+  /** The unit normal toward the sky. */
   readonly normal?: Vec3;
 }
 
 /**
- * Adds one triangle of a leaf with its normal toward the sky, so that the bake lights its upper
- * side, and the shader lets the light through its back. A corner with a normal takes its own
- * light.
- *
- * @param list The triangles.
- * @param a The first corner.
- * @param b The second corner.
- * @param c The third corner.
+ * Adds a triangle of a leaf with its normal toward the sky, so that the bake lights its upper side
+ * and the shader lets the light through its back.
  */
 function addLeaf(list: IslandFaces, a: LeafCorner, b: LeafCorner, c: LeafCorner): void {
   const [p, q, r] = normalOf(a.at, b.at, c.at)[1] < 0 ? [a, c, b] : [a, b, c];
@@ -152,39 +121,27 @@ function addLeaf(list: IslandFaces, a: LeafCorner, b: LeafCorner, c: LeafCorner)
   );
 }
 
-/** The form of a strip that a leaf pattern cuts: a frond, a long leaf, or a banana leaf. */
 interface Strip {
-  /** The kind of surface that cuts the strip. */
   readonly surface: IslandSurface;
-  /** The foot of the strip. */
   readonly foot: Vec3;
-  /** The direction of the strip on the ground, in radians. */
+  /** In radians. */
   readonly around: number;
-  /** The angle of the strip at its foot above the horizontal, in radians. */
+  /** Above the horizontal, in radians. */
   readonly rise: number;
-  /** The length, in meters. */
+  /** In meters. */
   readonly length: number;
-  /** The share of the length that the tip hangs down from a straight strip. */
+  /** As a share of the length. */
   readonly droop: number;
-  /** The number of parts along the strip. */
   readonly steps: number;
-  /** The half width at a share of the length, in meters. */
+  /** In meters, for a share of the length. */
   readonly halfWidth: (s: number) => number;
-  /** The share of the half width that each edge lies below the middle line. */
+  /** As a share of the half width below the middle line. */
   readonly hang: number;
   /** The linear base color at the foot and at the tip. */
   readonly colors: readonly [Rgb, Rgb];
-  /** The weight of the sway at the foot and at the tip. */
   readonly sway: readonly [number, number];
 }
 
-/**
- * Adds a strip of a leaf: a middle line that rises and arches down, with a row of quads at each
- * side that hang below it. The shader cuts the outline of the leaf from the strip.
- *
- * @param list The triangles.
- * @param strip The form of the strip.
- */
 function addStrip(list: IslandFaces, strip: Strip): void {
   const { foot, around, rise, length, droop, steps, halfWidth, hang, colors, sway } = strip;
   const out: Vec3 = [Math.sin(around), 0, Math.cos(around)];
@@ -198,8 +155,6 @@ function addStrip(list: IslandFaces, strip: Strip): void {
     const color = mix(colors[0], colors[1], s);
     const weight = sway[0] + (sway[1] - sway[0]) * s;
     const middle: Vec3 = [foot[0] + out[0] * flat, foot[1] + up, foot[2] + out[2] * flat];
-    // The normal of the strip at this row: across its middle line, and toward the sky. At an
-    // edge, the normal leans out, because the edge hangs below the middle line.
     const run = Math.cos(rise) * (1 - 0.75 * droop * s * s);
     const climb = Math.sin(rise) - 2 * droop * s;
     const normalOut = (lean: number): Vec3 => {
@@ -240,28 +195,12 @@ function addStrip(list: IslandFaces, strip: Strip): void {
   list.cast = cast;
 }
 
-/**
- * Adds a coconut: a round ball that is a little taller than wide, with smooth light
- * (`addBoulder()` with no lumps), and a darker underside.
- *
- * @param list The triangles.
- * @param c The middle.
- * @param color The linear base color.
- * @param splits The splits of each face of the ball: 1 gives 32 faces for a coconut in a crown,
- *   and 2 gives 128 faces for a coconut on the sand near a camera.
- */
+/** `color` is in linear values. `splits` is 1 (32 faces) for a crown and 2 (128 faces) on the sand. */
 export function addCoconut(list: IslandFaces, c: Vec3, color: Rgb, splits = 1): void {
   const size: Vec3 = [0.12, 0.14, 0.12];
   addBoulder(list, c, size, color, mulberry32(7), 0, c[1] - size[1], splits);
 }
 
-/**
- * Adds a coconut palm: a ringed trunk that leans and curves up, a crown of arching fronds in
- * three rows, from young upright fronds to old fronds that hang, and a cluster of coconuts.
- *
- * @param list The triangles.
- * @param palm The palm.
- */
 export function addPalm(list: IslandFaces, palm: Palm): void {
   const random = mulberry32(palm.seed);
   const h = palm.height;
@@ -272,7 +211,6 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
     const c = trunkAt(palm, t);
-    // The foot flares, and the trunk gets a little thicker again under the crown.
     const flare = 1 + 0.5 * Math.max(0, 1 - t * 6) ** 2 + 0.12 * Math.max(0, t - 0.85) * 6;
     // The radius is 2% less than that of a trunk of six sides, so that the mean width stays the same.
     const r = (0.2 - 0.075 * t) * (h / 9) ** 0.5 * flare * 0.98;
@@ -283,14 +221,12 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
     for (let i = 0; i < segments; i++) {
       const t0 = i / segments;
       const t1 = (i + 1) / segments;
-      // The bark is gray and light in the sun, and darker in the shade under the crown.
       const tone = (t: number): Rgb =>
         mix(mix(PLANT_COLORS.bark, PLANT_COLORS.barkLight, t), [0, 0, 0], 0.5 * t ** 6);
       const low = rings[i]!;
       const high = rings[i + 1]!;
       const w0 = t0 ** 3 * 0.25;
       const w1 = t1 ** 3 * 0.25;
-      // Each corner takes the light of the normal out of the trunk, so the trunk shades round.
       const c0 = trunkAt(palm, t0);
       const c1 = trunkAt(palm, t1);
       const lit = (p: Vec3, c: Vec3, t: number): Rgb => {
@@ -332,7 +268,6 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
     }
   });
 
-  // The crown: a dark sheath where the fronds meet the trunk, and the coconuts below it.
   const top = trunkAt(palm, 1);
   const sheathTop: Vec3 = [top[0], top[1] + 0.25, top[2]];
   const sheath = ring(top, 0.2 * (h / 9) ** 0.5, 5, turn);
@@ -348,8 +283,6 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
     );
   }
 
-  // The fronds, in three rows: the young fronds stand up, the middle ones arch out, and the old
-  // ones hang. A frond in the shade of the fronds above it is darker.
   const length = h * (0.4 + 0.06 * random());
   const rows: readonly FrondRow[] = [
     [4, 1.0, 0.5, 1],
@@ -359,39 +292,27 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
   addFronds(list, sheathTop, length, rows, random, PALM.dryFronds);
 }
 
-/** One row of the fronds of a palm: the count, the rise, the droop, and the share of light. */
 type FrondRow = readonly [count: number, rise: number, droop: number, shade: number];
 
-/** The form of a coconut palm ({@link addPalm}, {@link addPalmDetail}). */
 export const PALM = {
-  /** The number of sides of the trunk. */
   sides: 8,
   /** The half width of a frond at its widest, as a share of its length. */
   frondWidth: 0.21,
-  /**
-   * The rows of the fronds of the detail of a crown (the count, the rise, the droop, and the share
-   * of light). They stand between the fronds of the rows of {@link addPalm}.
-   */
   detailRows: [
     [3, 0.75, 0.55, 0.95],
     [4, 0.28, 0.62, 0.82],
   ] satisfies readonly FrondRow[],
-  /** The length of a frond of the detail, as a share of the length of a frond of {@link addPalm}. */
+  /** As a share of the length of a frond of {@link addPalm}. */
   detailLength: 0.85,
-  /** The most dry fronds of a crown. A dry frond is in the lowest row. */
+  /** The most dry fronds of a crown, in the lowest row. */
   dryFronds: 1,
-  /** The rise that a dry frond loses, in radians. A dry frond also droops by half of it more. */
+  /** The rise that a dry frond loses, in radians. It also droops by half of it more. */
   dryHang: 0.5,
 } as const;
 
 /**
- * Adds the detail of the crown of a coconut palm: more fronds between the fronds of
- * {@link addPalm}, so that the crown is full. The near parts hold the detail at their end, so
- * that a lower quality tier draws the crowns with no detail (`setSunnyIslandTier()` of
- * `scene/island.ts`).
- *
- * @param list The triangles.
- * @param palm The palm.
+ * The near parts hold the detail at their end, so that a lower quality tier draws the crowns with
+ * no detail (`setSunnyIslandTier()` of `scene/island.ts`).
  */
 export function addPalmDetail(list: IslandFaces, palm: Palm): void {
   const random = mulberry32(palm.seed + 7919);
@@ -401,17 +322,6 @@ export function addPalmDetail(list: IslandFaces, palm: Palm): void {
   addFronds(list, sheathTop, length, PALM.detailRows, random, 0);
 }
 
-/**
- * Adds rows of fronds of a palm around the top of its sheath. The lowest row holds the old
- * fronds. A dry frond of the lowest row hangs down below the green fronds.
- *
- * @param list The triangles.
- * @param sheathTop The top of the sheath, where the fronds start.
- * @param length The mean length of a frond, in meters.
- * @param rows The rows, from the top row down.
- * @param random The random source.
- * @param dryFronds The most dry fronds.
- */
 function addFronds(
   list: IslandFaces,
   sheathTop: Vec3,
@@ -456,16 +366,7 @@ function addFronds(
   }
 }
 
-/**
- * Adds a tropical bush: a clump of long pointed leaves that arch out from its middle, in green or
- * in the dark red of a ti plant, with flowers on its top.
- *
- * @param list The triangles.
- * @param at The middle of its foot on the ground.
- * @param size The height, in meters.
- * @param seed The seed.
- * @param flowers The number of flowers.
- */
+/** `size` is the height, in meters. */
 export function addBush(
   list: IslandFaces,
   at: Vec3,
@@ -499,7 +400,6 @@ export function addBush(
   const flowerRandom = mulberry32(seed + 5);
   const tint = FLOWER_COLORS[Math.floor(flowerRandom() * FLOWER_COLORS.length)]!;
   for (let k = 0; k < flowers; k++) {
-    // A flower stands among the upper leaves: at a point of a leaf that stands up.
     const a = flowerRandom() * Math.PI * 2;
     const s = 0.55 + 0.25 * flowerRandom();
     const r = size * s * 0.42;
@@ -508,14 +408,7 @@ export function addBush(
   }
 }
 
-/**
- * Adds a fern: a low rosette of small fronds that arch out over the ground.
- *
- * @param list The triangles.
- * @param at The middle of its foot on the ground.
- * @param size The length of a frond, in meters.
- * @param seed The seed.
- */
+/** `size` is the length of a frond, in meters. */
 export function addFern(list: IslandFaces, at: Vec3, size: number, seed: number): void {
   const random = mulberry32(seed);
   const count = 7 + Math.floor(random() * 3);
@@ -539,20 +432,12 @@ export function addFern(list: IslandFaces, at: Vec3, size: number, seed: number)
   }
 }
 
-/**
- * Adds a small flower of five narrow pointed petals with a light middle, which faces up.
- *
- * @param list The triangles.
- * @param at The middle of the flower.
- * @param size The radius, in meters.
- * @param color The linear color of the petals.
- */
+/** `size` is the radius in meters, and `color` is in linear values. */
 function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb): void {
   const petals = 5;
   const foot = 0.35;
   const cast = list.cast;
   list.cast = ISLAND_CASTS.none;
-  // A point of the flower is across (x and z) and up (y).
   const point = facePoints(at, [0, 1, 0]);
   const corner = (p: Vec3, tone: Rgb, sway: number): LeafCorner => ({
     at: p,
@@ -586,14 +471,7 @@ function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb): void 
   list.cast = cast;
 }
 
-/**
- * Gives the points of a frame around a direction: a point is across the direction (x and z) and
- * along it (y), from a middle.
- *
- * @param at The middle.
- * @param face The unit direction.
- * @returns The function that gives a point of the frame.
- */
+/** Returns a function for points across the unit direction `face` (x and z) and along it (y). */
 function facePoints(at: Vec3, face: Vec3): (x: number, y: number, z: number) => Vec3 {
   const flat = Math.hypot(face[0], face[1]);
   const u: Vec3 = flat > 1e-3 ? [face[1] / flat, -face[0] / flat, 0] : [1, 0, 0];
@@ -609,17 +487,7 @@ function facePoints(at: Vec3, face: Vec3): (x: number, y: number, z: number) => 
   ];
 }
 
-/**
- * Adds the large flower of a hibiscus: five wide round petals that overlap and curve up to a cup,
- * deep red at the throat, and a long column of stamens with a yellow tip.
- *
- * @param list The triangles.
- * @param at The middle of the flower.
- * @param size The radius, in meters.
- * @param color The linear color of the petals.
- * @param face The unit direction that the flower faces.
- * @param turn The turn of the first petal, in radians.
- */
+/** `size` is the radius in meters, `color` is in linear values, `face` is a unit direction, and `turn` is in radians. */
 function addHibiscusFlower(
   list: IslandFaces,
   at: Vec3,
@@ -656,7 +524,6 @@ function addHibiscusFlower(
     addLeaf(list, corner(center, throat), corner(tip, rim), corner(outRight, rim));
     addLeaf(list, corner(center, throat), corner(outRight, rim), corner(midRight, middle));
   }
-  // The column of stamens: a thin blade that stands out of the throat, with a yellow tip.
   const stem: Rgb = [0.85, 0.55, 0.45];
   const pollen: Rgb = [0.95, 0.65, 0.05];
   const top = at2(0, 0.12, 0.85);
@@ -673,34 +540,21 @@ function addHibiscusFlower(
   list.cast = cast;
 }
 
-/** The form of a clump of tropical plants ({@link addClump}). */
 export const CLUMP = {
-  /** The least number of broad leaves of a clump. A clump adds up to 8 more. */
+  /** The least number of broad leaves. A clump adds up to 8 more. */
   leaves: 44,
-  /** The length of a leaf, as a share of the height of the clump: the least and the most. */
+  /** The least and the most, as a share of the height of the clump. */
   leafLength: [0.5, 0.78],
-  /** The half width of a leaf, as a share of its length. */
+  /** The half width, as a share of the length. */
   leafWidth: 0.3,
-  /** The number of long arching leaves that stand out of the mound. */
   blades: 6,
-  /** The radius of a flower, as a share of the height of the clump. */
+  /** The radius, as a share of the height of the clump. */
   flower: 0.16,
 } as const;
 
 /**
- * Adds a clump of tropical plants: a dense mound of broad leaves that face out and up from short
- * stalks, a few long arching leaves, and large hibiscus flowers on the outside of the mound. The
- * inner leaves stand higher and are younger and lighter, and the outer leaves lie low over the
- * sand.
- *
- * @param list The triangles.
- * @param at The middle of its foot on the ground.
- * @param size The height of the mound, in meters.
- * @param seed The seed.
- * @param flowers The number of flowers.
- * @param tint The linear color of the petals.
- * @param spread The width of the clump, as a share of the width of a round clump. A clump with a
- *   spread more than 1 has longer leaves that lie lower, and it keeps its height.
+ * `size` is the height in meters, `tint` is in linear values, and `spread` is the width as a share
+ * of the width of a round clump.
  */
 export function addClump(
   list: IslandFaces,
@@ -764,7 +618,6 @@ export function addClump(
     });
   }
   for (let k = 0; k < flowers; k++) {
-    // A flower stands on the outside of the mound and faces out of it.
     const a = (k / Math.max(flowers, 1)) * Math.PI * 2 + random() * 1.2;
     const lift = 0.6 + 0.5 * random();
     const out: Vec3 = [Math.sin(a) * Math.cos(lift), Math.sin(lift), Math.cos(a) * Math.cos(lift)];
@@ -784,15 +637,7 @@ export function addClump(
   }
 }
 
-/**
- * Adds a banana plant: a short stem with a few long wide leaves. The inner leaves stand up, and
- * the outer leaves arch out and down, with tears along their side veins.
- *
- * @param list The triangles.
- * @param at The foot on the ground.
- * @param size The height, in meters.
- * @param seed The seed.
- */
+/** `size` is the height, in meters. */
 export function addBanana(list: IslandFaces, at: Vec3, size: number, seed: number): void {
   const random = mulberry32(seed);
   const stemTop: Vec3 = [at[0], at[1] + size * 0.3, at[2]];
@@ -819,14 +664,7 @@ export function addBanana(list: IslandFaces, at: Vec3, size: number, seed: numbe
   }
 }
 
-/**
- * Adds a tuft of beach grass: thin blades that lean out from one point.
- *
- * @param list The triangles.
- * @param at The foot on the ground.
- * @param size The height, in meters.
- * @param seed The seed.
- */
+/** `size` is the height, in meters. */
 export function addGrass(list: IslandFaces, at: Vec3, size: number, seed: number): void {
   const random = mulberry32(seed);
   const blades = 7;

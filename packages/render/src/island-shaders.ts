@@ -12,55 +12,35 @@ import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-throu
  * blue or green has almost no red.
  */
 export const ISLAND_WATER = {
-  /** The largest lift of the water at the shore, in meters: the water runs up the sand and back. */
+  /** The largest lift of the water at the shore, in meters. */
   swash: 0.1,
-  /** The speed of the phase of the swash, in radians each second: one run in about 10 seconds. */
+  /** In radians each second. */
   swashRate: 0.6,
-  /**
-   * The width of the band of wet sand at the foot of the beach that stays wet in a lull, as a share
-   * of the reach of the swash.
-   */
+  /** The width of the band of wet sand that stays wet in a lull, as a share of the reach of the swash. */
   wetFoot: 0.85,
   /** The cover of the thin line of old foam at the top of the last runs of the swash. */
   oldFoam: 0.5,
-  /**
-   * The distance between two rollers that come in to the shore, in meters. One roller reaches the
-   * shore at the start of each run of the swash.
-   */
+  /** The distance between two rollers, in meters. */
   rollerLength: 5,
   /** The depth of the middle of the lagoon, in meters. */
   lagoon: 4.6,
-  /**
-   * The reef around the lagoon: the distance of its crest from the shore as a part of the island
-   * unit `u`, the width of its flat, and the depth of the water over its crest, in meters.
-   */
+  /** `distance` is a part of the island unit `u`. `width` and `depth` are in meters. */
   reef: { distance: 5, width: 6, depth: 0.7 },
   /** The share of the light that one meter of water takes, for red, green, and blue. */
   absorb: [0.9, 0.15, 0.075],
-  /** The color that deep water scatters back, in linear values. */
+  /** In linear values. */
   scatter: [0.0, 0.2, 0.72],
-  /** The color of the open sea far from the shore, in linear values. */
+  /** In linear values. */
   deep: [0.003, 0.085, 0.5],
 } as const;
 
-/**
- * Gives a GLSL number.
- *
- * @param x The number.
- * @returns The GLSL text, with a decimal point.
- */
 function floatOf(x: number): string {
   return x.toFixed(5);
 }
 
-/** The height of the top of the beach above the still water, in meters. */
 const BEACH_HEIGHT = ISLAND_LAND.waterDrop + ISLAND_LAND.beach.top;
 
-/**
- * Calculates the distance that the water runs up the beach at its largest lift.
- *
- * @returns The distance from the still shore, in meters.
- */
+/** In meters from the still shore. */
 function swashReach(): number {
   let low = 0;
   let high = 8;
@@ -75,10 +55,6 @@ function swashReach(): number {
   return (low + high) / 2;
 }
 
-/**
- * The GLSL constants of the sun of the island, which all parts share: its direction, its light, the
- * light of the sky, and the wind.
- */
 export const SUN_GLSL = /* glsl */ `
 const vec3 SUN_DIR = ${glslVector(SUN_DIRECTION)};
 const vec3 SUN_LIGHT = ${glslVector(SUN.light)};
@@ -88,16 +64,8 @@ const vec2 SUN_RUN = ${glslVector([SUN_DIRECTION[0] / SUN_DIRECTION[1], SUN_DIRE
 const vec2 WIND = vec2(0.35, 0.94);
 `;
 
-/**
- * The GLSL of a hash and of a value noise, which the ground, the sea, the near parts, and the deck
- * of the stage share, with `noiseSlope()` for the ripples of the water and the heaps of the sand.
- */
 export const NOISE_GLSL = `${VALUE_NOISE_GLSL}${NOISE_SLOPE_GLSL}`;
 
-/**
- * The GLSL of the color of the sky in a direction: a deep blue at the zenith, a thin band of bright
- * haze at the horizon, and a warm glow around the sun. Below the horizon, the far sea.
- */
 const SKY_GLSL = /* glsl */ `
 const vec3 ZENITH = vec3(0.002, 0.04, 0.82);
 const vec3 UPPER = vec3(0.006, 0.15, 1.12);
@@ -120,10 +88,8 @@ vec3 skyColor(vec3 d) {
 `;
 
 /**
- * The GLSL of the shadow map (`scene/island-shadow.ts`). The uniform uShadowFrame holds the least
- * x and z of the map, one divided by its side, and the height of its plane. A point above or below
- * the plane reads the map where the ray of the sun through the point meets the plane. The shadow
- * of the leaves moves with the wind, as the leaves do.
+ * `uShadowFrame` holds the least x and z of the map, one divided by its side, and the height of
+ * its plane (`scene/island-shadow.ts`).
  */
 export const SHADOW_GLSL = /* glsl */ `
 uniform sampler2D uShadow;
@@ -149,10 +115,6 @@ float sunShare(vec4 shadows) {
 }
 `;
 
-/**
- * The GLSL of the sand, which the ground and the bed of the sea share. `sandNoise()` gives two
- * soft noises at a point, and the color and the tilt of the sand use them again.
- */
 const SAND_GLSL = /* glsl */ `
 const vec3 SAND_DARK = vec3(0.42, 0.315, 0.185);
 const vec3 SAND_LIGHT = vec3(0.56, 0.44, 0.275);
@@ -207,10 +169,8 @@ vec2 sandTilt(vec2 p, float px, vec2 soft) {
 `;
 
 /**
- * The GLSL of the shore: the distance to the shore (`shoreDistance()` of `scene/island-land.ts`),
- * the height of the beach at a distance from the still shore (`beachRise()`), the swash, its
- * foam, and the net of light on the bed. The ground and the sea calculate the swash at a point
- * with the same rules, so the edge of the water is the same line on both.
+ * Mirrors `shoreDistance()` and `beachRise()` of `scene/island-land.ts` so that the ground and
+ * the sea share the same swash line.
  */
 const SHORE_GLSL = /* glsl */ `
 const float BEACH_HEIGHT = ${floatOf(BEACH_HEIGHT)};
@@ -357,10 +317,6 @@ float swashFoam(float line, float film, float rise, float px) {
 }
 `;
 
-/**
- * The GLSL of the waves of the sea, which its vertex shader and its fragment shader share. The
- * vertex shader lifts the faces, and the fragment shader takes the slope for the light.
- */
 const WAVES_GLSL = /* glsl */ `
 // Gives the swell at a point: its slope (x, y) and its height (z). Five waves of other directions
 // and lengths add up. The small ones have sharp crests and wide troughs, as the waves of the wind.
@@ -398,11 +354,7 @@ vec3 rollerAt(float s, float phase, float peak) {
 }
 `;
 
-/**
- * The GLSL of the leaf patterns: the same rules as `frondCover()`, `bladeCover()`, and
- * `bananaCover()` of `scene/island-mesh.ts`, so that the shadow of a leaf has its outline. Each
- * function gives a positive value inside the leaf.
- */
+/** Mirrors `frondCover()`, `bladeCover()`, `bananaCover()`, and `broadCover()` of `scene/island-mesh.ts`. */
 const LEAF_GLSL = /* glsl */ `
 float wave(float x) {
   return 1.0 - abs(fract(x) * 2.0 - 1.0);
@@ -443,9 +395,7 @@ float broadCover(vec2 uv) {
 }
 `;
 
-// The sky and the far clouds stand at the far plane: the view turns the direction, with no move,
-// and the depth of each point is 1. They draw first, with no depth test and no depth write. The
-// clouds turn slowly about the vertical axis (uDrift, radians each second).
+// The sky and the clouds stand at the far plane with no depth write. `uDrift` is in radians each second.
 export const FAR_VERTEX = /* glsl */ `
 uniform float uTime;
 uniform float uDrift;
@@ -490,9 +440,6 @@ void main() {
 }
 `;
 
-// The clouds and the far islands: the baked color, with the light of the sky toward the horizon,
-// so that a far part melts into the haze. The mist over the far sea covers the lowest part, up to
-// the height uMist.
 export const FAR_FRAGMENT = /* glsl */ `
 ${SUN_GLSL}
 ${NOISE_GLSL}
@@ -530,9 +477,7 @@ void main() {
 }
 `;
 
-// The near parts: the plants, the buildings, the rocks, and the boats on the beach. The wind bends
-// each part by the weight of its sway, with a gust and a flutter of its own phase. A point past the
-// far plane stays at the far plane, so the far parts are not cut.
+// A point past the far plane stays at the far plane, so the far parts are not cut.
 export const NEAR_VERTEX = /* glsl */ `
 ${SEE_VERTEX_HEAD}
 attribute vec2 sway;
@@ -563,12 +508,8 @@ void main() {
 }
 `;
 
-// Each kind of surface draws its pattern (ISLAND_SURFACES of island-mesh.ts). The thatch, the
-// bamboo, the rock, the paint, and the timber draw it in world space: a face has the coordinates p,
-// along the face on the ground and up. A leaf, a trunk, and the top of a plank draw it in their uv. Far from
-// the camera, each pattern fades to its mean, so it does not shimmer. The alpha of a leaf holds its
-// cover, for the alpha to coverage of the multisample target. The back of a leaf lets the light of
-// the sun through, and the back of a sail is darker and a little warmer.
+// Draws the surface kinds of `ISLAND_SURFACES` (`island-mesh.ts`). The alpha of a leaf holds its
+// cover for alpha to coverage.
 export const NEAR_FRAGMENT = /* glsl */ `
 ${SEE_FRAGMENT_HEAD}
 ${SUN_GLSL}
@@ -751,7 +692,6 @@ void main() {
 }
 `;
 
-// The boats and the gulls: the baked color, with the back of a sail or a wing darker.
 export const FLAT_FRAGMENT = /* glsl */ `
 varying vec3 vColor;
 void main() {
@@ -761,8 +701,7 @@ void main() {
 }
 `;
 
-// The boats on the sea: each rocks on the waves about its own pivot (attribute pivot: x, y, z, and
-// the phase).
+// The attribute `pivot` holds x, y, z, and the phase.
 export const FLOAT_VERTEX = /* glsl */ `
 attribute vec4 pivot;
 uniform float uTime;
@@ -781,9 +720,7 @@ void main() {
 }
 `;
 
-// The ground: the light of each face from its own normal, so the dunes and the rocks show their
-// facets. The attribute land holds the distance inland, the grass, and the rock. The shadow map
-// gives the shadows of the sun and the contact shade.
+// The attribute `land` holds the distance inland, the grass, and the rock.
 export const GROUND_VERTEX = /* glsl */ `
 attribute vec3 land;
 varying vec3 vLand;
@@ -933,14 +870,6 @@ void main() {
 }
 `;
 
-// The sea: a swell that fades far out, so that the far sea does not shimmer, and low rollers that
-// come in to the shore. At the shore, the water runs up the sand and back. The fragment shader
-// takes the slope of the waves and of fine ripples for the light. The water is clear: the sand, the
-// coral, and the net of light of the bed show through it, and the water takes their red light
-// first with the depth. The lagoon is shallow and turquoise as far as the reef, and the sea is deep
-// blue past it. On top lie the reflection of the sky at a grazing view, the glints of the sun, and
-// the foam: a lace at the edge of the swash, a line on the roller that breaks at the sand, breakers
-// on the reef, and rings around the posts and the rocks.
 export const SEA_VERTEX = /* glsl */ `
 attribute float shore;
 uniform float uTime;
@@ -1197,9 +1126,8 @@ void main() {
 }
 `;
 
-// The gulls: each glides on its own circle high over the island and beats its wings now and then.
-// The attribute gull holds the middle of its circle (x, z), its radius, and its phase. The position
-// holds the corner in the frame of the bird: across, up, and along its path.
+// The attribute `gull` holds the middle of the circle (x, z), its radius, and its phase.
+// `position` is in the frame of the bird: across, up, and along its path.
 export const GULL_VERTEX = /* glsl */ `
 attribute vec4 gull;
 attribute float height;

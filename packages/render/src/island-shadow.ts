@@ -5,44 +5,33 @@ import type { IslandFaces } from './island-mesh.ts';
 
 /**
  * The shadow map of the sunny island (design 4.5, venues): the shadows of the sun on a level
- * plane, as a texture that the build of the island draws one time. The ground, the sea, and the
- * planks read it, so the shadow of each frond, post, and roof has a clear edge.
+ * plane, as a texture that the build of the island draws one time.
  */
 const ISLAND_SHADOW = {
-  /** The side of the map, in texels. */
+  /** In texels. */
   size: 1024,
   /**
    * The largest height above the plane of the lowest corner of a triangle that gives a contact
-   * shade, in meters: only a part that stands on the ground or in the water gives one.
+   * shade, in meters.
    */
   contactHeight: 0.2,
-  /**
-   * The radius of one blur of the contact shade, in texels of its channel. The channel has half
-   * the side of the map, because the shade is soft. Two blurs give a soft edge.
-   */
+  /** The radius of one blur, in texels of the contact channel (half the side of the map). */
   contactBlur: 2,
 } as const;
 
-/** The square of the ground that a shadow map covers, and the height of its plane. */
+/** The square of the ground that a shadow map covers, and the height of its plane, in meters. */
 export interface ShadowFrame {
-  /** The least x of the square, in meters. */
+  /** The least x of the square. */
   readonly x: number;
-  /** The least z of the square, in meters. */
+  /** The least z of the square. */
   readonly z: number;
-  /** The side of the square, in meters. */
   readonly span: number;
-  /** The height of the plane that takes the shadows, in meters. */
   readonly y: number;
 }
 
 /**
- * Fills the texels of one channel that a triangle covers.
- *
- * @param plane The channel, a square of `size` texels.
- * @param size The side of the channel, in texels.
- * @param p The three corners on the channel: x and y, in texels.
- * @param solid A function that tells if a point of the triangle is solid, from its three
- *   weights, or `null` for a solid triangle.
+ * `p` holds the three corners in texels. `solid` takes the three weights, or is `null` for a solid
+ * triangle.
  */
 function fill(
   plane: Uint8Array,
@@ -81,14 +70,7 @@ function fill(
   }
 }
 
-/**
- * Marks the texels of one channel on the edges of a triangle, so that a face that stands upright
- * leaves a line on the ground.
- *
- * @param plane The channel, a square of `size` texels.
- * @param size The side of the channel, in texels.
- * @param p The three corners on the channel: x and y, in texels.
- */
+/** Marks the edges of a triangle, so that a face that stands upright leaves a line on the ground. */
 function trace(
   plane: Uint8Array,
   size: number,
@@ -110,13 +92,6 @@ function trace(
   }
 }
 
-/**
- * Blurs a channel in place with a box of a radius, along x and then along y.
- *
- * @param plane The channel, a square of `size` texels.
- * @param size The side of the channel, in texels.
- * @param radius The radius of the box, in texels.
- */
 function blur(plane: Uint8Array, size: number, radius: number): void {
   const line = new Float32Array(size);
   const width = radius * 2 + 1;
@@ -140,13 +115,6 @@ function blur(plane: Uint8Array, size: number, radius: number): void {
   }
 }
 
-/**
- * Softens a channel in place with a box of 3 by 3 texels, so that the edge of a shadow has no
- * steps.
- *
- * @param plane The channel, a square of `size` texels.
- * @param size The side of the channel, in texels.
- */
 function soften(plane: Uint8Array, size: number): void {
   for (let y = 0; y < size; y++) {
     const row = y * size;
@@ -173,16 +141,8 @@ function soften(plane: Uint8Array, size: number): void {
 }
 
 /**
- * Draws the shadow map of the island. Each triangle of the lists falls along the rays of the sun
- * onto the plane of the frame. The red channel holds the shadows of the still low parts, the
- * green channel the shadows of the parts that sway, and the blue channel the shadows of the still
- * parts above the deck of the pier. The alpha channel holds a soft shade around the foot of each
- * low part, straight below it. A frond, a long leaf, and a banana leaf cast the shadow of their
- * pattern ({@link surfaceCover}).
- *
- * @param frame The square of the ground and the plane of the map.
- * @param lists The triangles that cast the shadows.
- * @returns The texture.
+ * Red holds the shadows of the still low parts, green the parts that sway, blue the still parts
+ * above the deck of the pier, and alpha the contact shade around the foot of each low part.
  */
 export function bakeShadowMap(frame: ShadowFrame, lists: readonly IslandFaces[]): DataTexture {
   const { size, contactHeight, contactBlur } = ISLAND_SHADOW;

@@ -5,24 +5,19 @@ import type { Rgb } from '@pawchestra/core/models/mesh.ts';
  * salt weathered, as the boards of a pier. The values are in meters, and the colors are linear.
  */
 export const ISLAND_WOOD = {
-  /**
-   * The tint of wood that the sun bleached, as a factor of its brightness: a pale warm gray. The
-   * bleach takes the orange out of the brown.
-   */
+  /** The tint of wood that the sun bleached, as a factor of its brightness. */
   bleach: [1.24, 1.0, 0.8],
-  /** The largest share of the bleached color in a board. */
   bleachShare: 0.46,
   /** The part of the light that the open furrows of the grain lose. */
   furrow: 0.34,
-  /** The part of the light that a board loses at its edge, where it is worn, damp, and dirty. */
+  /** The part of the light that a board loses at its edge. */
   edge: 0.34,
-  /** The half width of a check, a thin split along the grain. */
+  /** The half width of a thin split along the grain. */
   check: 0.0014,
   /** The radius of the head of a nail. */
   nail: 0.0055,
-  /** The color of the head of a nail: dark iron with rust. */
   nailColor: [0.022, 0.014, 0.01],
-  /** The distance from one joist under the planks of the pier and the walk to the next. */
+  /** The distance from one joist to the next under the pier and the walk. */
   joist: 0.5,
 } as const satisfies Record<string, number | Rgb>;
 
@@ -30,14 +25,7 @@ const BLEACH = `vec3(${ISLAND_WOOD.bleach.map((value) => value.toFixed(3)).join(
 const NAIL_COLOR = `vec3(${ISLAND_WOOD.nailColor.map((value) => value.toFixed(3)).join(', ')})`;
 const NAIL = ISLAND_WOOD.nail.toFixed(4);
 
-/**
- * The GLSL of the wood of the sunny island (design 4.5, venues, {@link ISLAND_WOOD}): the color of
- * a board of dry, weathered timber, and its nails. The near parts (`NEAR_FRAGMENT` of
- * `scene/island-shaders.ts`) and the deck of the stage (`scene/island-stage.ts`) share it, so the
- * pier, the walk, the steps, the posts, and the deck have one wood. It needs `noise()` and
- * `hash2()` of `NOISE_GLSL`. Each pattern fades to its mean where it is smaller than a pixel, so
- * it does not shimmer.
- */
+/** Needs `noise()` and `hash2()` of `NOISE_GLSL`. */
 export const ISLAND_WOOD_GLSL = /* glsl */ `
 // The share of a pattern of a size, in meters, that shows at a pixel of the width px.
 float woodShow(float px, float size) {

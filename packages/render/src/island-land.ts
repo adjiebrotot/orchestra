@@ -4,14 +4,13 @@ import { STAGE_CORNER_CUT, STAGE_THICKNESS } from '@pawchestra/core/models/stage
 import { smoothstepBetween } from '@pawchestra/core/math.ts';
 
 /**
- * The land and the sea of the sunny island (design 4.5, venues): the plan of the shore, the height
- * of the ground, and the meshes of the ground and of the sea. The values are in meters, unless a
- * comment gives parts of the island unit `u`, the stage side with a minimum ({@link islandUnit}).
+ * The land and the sea of the sunny island (design 4.5, venues). The values are in meters, unless a
+ * comment gives parts of the island unit `u` ({@link islandUnit}).
  */
 export const ISLAND_LAND = {
   /** The smallest island unit, in meters, so that a small stage still stands on a wide beach. */
   minUnit: 9,
-  /** The height of the water below the floor of the stage, in meters. */
+  /** The height of the water below the floor of the stage. */
   waterDrop: 0.42,
   /** The distance from the back edge of the stage to the shore, as a part of `u`. */
   back: 0.62,
@@ -29,39 +28,31 @@ export const ISLAND_LAND = {
    * edge and past the back edge of the stage, and its half width, as parts of `u`.
    */
   spit: { x: 0.35, z: 0.1, width: 0.2 },
-  /** The number of rays from the middle of the island, for the ground and the sea. */
   rays: 150,
   /**
-   * The beach: the height of its top above the floor of the stage, the length over which it
-   * rises, and the two lengths that make its foot at the water nearly flat, in meters. On the
-   * flat foot, the water runs far up the sand and back.
+   * The height of the top of the beach above the floor of the stage, the length over which it
+   * rises, and the two lengths that make its foot at the water nearly flat, so the water runs far
+   * up the sand and back.
    */
   beach: { top: 0.08, run: 2.1, flat: [0.4, 1.6] },
   /**
-   * The sand that the wind piles against the posts of the deck of the stage: its largest height at
-   * the posts, and the distance from the posts at which it ends, in meters. The drift is low, so
-   * that the space under the deck stays open.
+   * The sand that the wind piles against the posts of the deck. The drift is low, so that the
+   * space under the deck stays open.
    */
   drift: { height: 0.08, reach: 1.1 },
-  /** The slope of the sand under the water, and its largest depth, in meters. */
   seabed: { slope: 0.32, depth: 3.5 },
-  /** The radius of the sea from the shore, in meters: it reaches the horizon. */
   seaReach: 2400,
 } as const;
 
-/** The plan of the land of one island. */
 export interface IslandPlan {
-  /** The island unit `u`. */
   readonly unit: number;
   /** The half of the stage side. */
   readonly half: number;
-  /** The height of the floor around the stage: the foot of the stage. */
+  /** The height of the foot of the stage. */
   readonly floor: number;
   /** The height of the still water. */
   readonly water: number;
-  /** The middle of the island, x and z. */
   readonly center: readonly [number, number];
-  /** The radii of the ellipse of the island, in x and in z. */
   readonly radii: readonly [number, number];
   /** The rocky point: x, z, and radius. */
   readonly point: readonly [number, number, number];
@@ -76,39 +67,18 @@ export interface IslandPlan {
   readonly landEnd: readonly number[];
 }
 
-/**
- * Gives the island unit: the stage side, with {@link ISLAND_LAND}.minUnit as its minimum.
- *
- * @param stageSide The stage side `S`, in meters.
- * @returns The unit, in meters.
- */
 export function islandUnit(stageSide: number): number {
   return Math.max(stageSide, ISLAND_LAND.minUnit);
 }
 
-/**
- * Gives the smooth minimum of two distances, so that two shapes of land join with a soft curve.
- *
- * @param a The first distance.
- * @param b The second distance.
- * @param k The width of the join, in meters.
- * @returns The joined distance.
- */
 function smoothMin(a: number, b: number, k: number): number {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.min(a, b) - (h * h * k) / 4;
 }
 
 /**
- * Gives the signed distance from a point to the shore: negative on the land, positive in the sea.
- * The land is an ellipse with a soft wave in its outline, joined with a spit of sand and the rocky
- * point at its end. `shoreAt()` of `SHORE_GLSL` (`scene/island-shaders.ts`) holds the same rule
- * for the swash.
- *
- * @param plan The plan, with no need of its shore.
- * @param x The x of the point.
- * @param z The z of the point.
- * @returns The distance, in meters. It is exact near the shore of the ellipse.
+ * Returns a negative distance on the land and a positive distance in the sea, in meters.
+ * `shoreAt()` of `SHORE_GLSL` (`scene/island-shaders.ts`) holds the same rule for the swash.
  */
 export function shoreDistance(
   plan: Omit<IslandPlan, 'shore' | 'landEnd'>,
@@ -134,7 +104,6 @@ export function shoreDistance(
   const [px, pz, pr] = plan.point;
   const point =
     Math.hypot(x - px, z - pz) - pr - 0.4 * k * Math.sin(Math.atan2(x - px, z - pz) * 4);
-  // The spit: a band of sand from the beach out to the point, a little narrower in its middle.
   const [sx, sz, sw] = plan.spit;
   const ax = px - sx;
   const az = pz - sz;
@@ -144,12 +113,6 @@ export function shoreDistance(
   return smoothMin(smoothMin(ellipse, spit, 4 * k), point, 3 * k);
 }
 
-/**
- * Plans the land of the island around a stage.
- *
- * @param stageSide The stage side `S`, in meters.
- * @returns The plan.
- */
 export function planIsland(stageSide: number): IslandPlan {
   const unit = islandUnit(stageSide);
   const half = stageSide / 2;
@@ -224,30 +187,21 @@ export function planIsland(stageSide: number): IslandPlan {
 }
 
 /**
- * Gives the distance from a point to the outline of the stage, an octagon with cut corners.
- *
- * @param half The half of the stage side.
- * @param x The x of the point.
- * @param z The z of the point.
- * @returns The distance outside the outline, in meters, or a negative value inside it.
+ * Returns a positive distance outside the octagon outline of the stage and a negative distance
+ * inside, in meters.
  */
 export function stageDistance(half: number, x: number, z: number): number {
   const ax = Math.abs(x);
   const az = Math.abs(z);
   const cut = STAGE_CORNER_CUT * 2 * half;
   const square = Math.max(ax, az) - half;
-  // The cut of a corner is a line at 45° through the two points at the cut from the corner.
   const corner = (ax + az - (2 * half - cut)) / Math.SQRT2;
   return Math.max(square, corner);
 }
 
 /**
- * Gives the height of the beach above the still water at a distance from the shore: a nearly flat
- * foot at the water, then a rise that levels out at the top of the beach. `beachHeight()` of
+ * Returns a value from 0 at the shore to 1 at the top of the beach. `beachHeight()` of
  * `SHORE_GLSL` (`scene/island-shaders.ts`) holds the same rule for the swash.
- *
- * @param inland The distance from the shore, in meters.
- * @returns The height as a part of the height of the top of the beach, from 0 to 1.
  */
 export function beachRise(inland: number): number {
   const { run, flat } = ISLAND_LAND.beach;
@@ -255,13 +209,7 @@ export function beachRise(inland: number): number {
   return 1 - Math.exp(-reach / run);
 }
 
-/**
- * Gives the noise of the dunes: a soft value from -1 to 1 that changes over a few meters.
- *
- * @param x The x of the point.
- * @param z The z of the point.
- * @returns The value.
- */
+/** From -1 to 1. */
 function duneNoise(x: number, z: number): number {
   return (
     0.55 * Math.sin(x * 0.23 + Math.sin(z * 0.17) * 1.3) * Math.cos(z * 0.19 - 0.6) +
@@ -270,27 +218,16 @@ function duneNoise(x: number, z: number): number {
   );
 }
 
-/** The kind of the ground at a point: its height, its distance inland, and its cover. */
 interface GroundAt {
-  /** The height, in meters. */
   readonly y: number;
-  /** The distance from the shore, in meters: positive on the land. */
+  /** In meters, positive on the land. */
   readonly inland: number;
-  /** The share of grass, from 0 (sand) to 1. */
+  /** From 0 to 1. */
   readonly grass: number;
-  /** The share of dark rock, from 0 to 1. */
+  /** From 0 to 1. */
   readonly rock: number;
 }
 
-/**
- * Gives the ground of the island at a point: a beach that rises from the water to the floor of the
- * stage, flat around the stage, low dunes with grass inland, and the dark rock of the point.
- *
- * @param plan The plan.
- * @param x The x of the point.
- * @param z The z of the point.
- * @returns The ground.
- */
 export function groundAt(
   plan: Omit<IslandPlan, 'shore' | 'landEnd'>,
   x: number,
@@ -306,7 +243,6 @@ export function groundAt(
   const noise = duneNoise(x, z);
   const dunes = smoothstepBetween(6, 18, inland);
   y += dunes * (0.55 + 0.45 * noise) * 1.1;
-  // The ground around the stage is flat at the floor, and it joins the beach over a few meters.
   const foot = stageDistance(plan.half, x, z);
   // In front of the stage, under the steps and the start of the boardwalk, the ground rises over a
   // longer distance. With the short rise, the faces of the ground stood above the planks of the
@@ -314,50 +250,30 @@ export function groundAt(
   const open = z > 0 ? smoothstepBetween(0.9, 3.6, Math.abs(x)) : 1;
   const near = smoothstepBetween(0.35 + 0.3 * (1 - open), 3.2 + 1.6 * (1 - open), foot);
   y = plan.floor + (y - plan.floor) * near;
-  // The sand lies in a low drift against the posts of the deck of the stage, higher at some places.
   const { drift } = ISLAND_LAND;
   const pile = 0.35 + 0.65 * (0.5 + 0.5 * duneNoise(x * 2.3 + 7, z * 2.3));
-  // The drift stays out of the way of the steps and the boardwalk.
   y += drift.height * pile * open * (1 - smoothstepBetween(0, drift.reach, foot));
   const clear = foot - plan.unit * 0.75;
-  // A wide path of sand stays open in front of the stage, along the boardwalk.
   const path = Math.abs(x) - 2.2 - 0.1 * Math.max(0, z - plan.half);
   const grass = smoothstepBetween(5, 9, Math.min(inland, clear * 2, path * 2 + 5) + noise * 3);
   const [px, pz, pr] = plan.point;
   const rock = 1 - smoothstepBetween(pr * 0.45, pr * 1.05, Math.hypot(x - px, z - pz));
-  // The rocky point rises a little above the beach.
   y += rock * 0.6 * plan.unit * 0.09 * Math.max(0, inland + 1) ** 0.5;
   return { y, inland, grass, rock };
 }
 
-/**
- * Gives the point of a ray of the plan at a distance from the middle of the island.
- *
- * @param plan The plan.
- * @param ray The index of the ray.
- * @param r The distance from the middle.
- * @returns The x and the z.
- */
 function rayPoint(plan: IslandPlan, ray: number, r: number): [number, number] {
   const phi = (ray / plan.shore.length) * Math.PI * 2;
   return [plan.center[0] + Math.sin(phi) * r, plan.center[1] + Math.cos(phi) * r];
 }
 
 /**
- * Builds the ground of the island: rings at the same distances on each ray from its middle, so
- * that no face shears between two rays with shores at other distances. A ray ends a few meters
- * past its shore, under the water. Each vertex holds the attribute `land`: its distance inland,
- * its grass, and its rock. The shader gives the sand, the grass, the rock, the light of each
- * face, and the shadows of the shadow map.
- *
- * @param plan The plan.
- * @returns The geometry, with an index.
+ * Uses rings at the same distances on each ray, so that no face shears between two rays with
+ * shores at other distances. The attribute `land` holds distance inland, grass, and rock.
  */
 export function groundGeometry(plan: IslandPlan): BufferGeometry {
   const rays = plan.shore.length;
   const reach = Math.max(...plan.landEnd) + 7;
-  // The rings: wide apart near the middle, where the dunes are soft, 0.9 m apart from the stage to
-  // the far shore of the beach behind it, then wider.
   const near = plan.center[1] - plan.half - plan.unit * 0.4;
   const far = plan.center[1] + plan.half + plan.unit * 1.2;
   const rings: number[] = [];
@@ -396,7 +312,6 @@ export function groundGeometry(plan: IslandPlan): BufferGeometry {
       index.push(a, c, b, b, c, d);
     }
   }
-  // A fan closes the middle.
   const middle = positions.length / 3;
   push(plan.center[0], plan.center[1]);
   for (let k = 0; k < rays; k++) {
@@ -411,13 +326,8 @@ export function groundGeometry(plan: IslandPlan): BufferGeometry {
 }
 
 /**
- * Builds the sea: rings along the rays from the middle of the island, from under the sand at the
- * shore out to the horizon. Each vertex holds its distance from the shore in the attribute
- * `shore`, for the color of the depth, the foam, and the size of the waves. The sea stays out from
- * under the land, so that it does not cover the far beach where both lie past the far plane.
- *
- * @param plan The plan.
- * @returns The geometry, with an index.
+ * The sea stays out from under the land, so that it does not cover the far beach where both lie
+ * past the far plane.
  */
 export function seaGeometry(plan: IslandPlan): BufferGeometry {
   const rays = plan.shore.length;

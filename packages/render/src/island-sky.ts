@@ -6,43 +6,31 @@ import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { mix, normalOf } from './christmas-town-mesh.ts';
 import { IslandFaces, OCTAHEDRON_AXES, OCTAHEDRON_FACES, SUN_DIRECTION } from './island-mesh.ts';
 
-/**
- * The sky and the far parts of the sunny island (design 4.5, venues): the dome of the sky, the
- * clouds, the far islands on the horizon, and the gulls.
- */
+/** The sky, the clouds, the far islands, and the gulls of the sunny island (design 4.5, venues). */
 const ISLAND_SKY = {
   /**
-   * The rows of the clouds: a bank of heaped clouds over the horizon, and larger clouds above it.
-   * Each row gives the number of its clouds, the lowest and the highest elevation of a cloud, in
-   * radians, the smallest and the largest radius of a puff, as an angle in radians, and the number
-   * of puffs that stand on the first row of a cloud. No cloud stands high in the sky, because a
-   * view from below shows its flat bottom.
+   * `elevation` and `size` are in radians. No cloud stands high in the sky, because a view from
+   * below shows its flat bottom.
    */
   clouds: [
     { count: 18, elevation: [0.03, 0.085], size: [0.026, 0.05], towers: 7 },
     { count: 8, elevation: [0.16, 0.4], size: [0.045, 0.08], towers: 2 },
     { count: 16, elevation: [0.1, 0.32], size: [0.018, 0.034], towers: 2 },
   ],
-  /**
-   * The far volcanic island: its direction from the stage, as a turn from the back of the stage
-   * axis toward the left, its distance, its radius, and its height, in meters.
-   */
+  /** `turn` is from the back of the stage axis toward the left, in radians. The rest are in meters. */
   volcano: { turn: 0.02, distance: 640, radius: 185, height: 37 },
-  /** The low shoulder of hills that rises behind the volcano at its left: the same values. */
   hills: { turn: 0.17, distance: 700, radius: 120, height: 24 },
-  /** The small far islet: its turn toward the left (negative: the right), its distance, its radius, and its height. */
   islet: { turn: -0.36, distance: 720, radius: 80, height: 12 },
   /**
-   * The long far island behind the rocky point at the left, in the blue haze: the same values. A
-   * camera at the front right of the stage sees it behind the lighthouse, so the horizon there has
-   * a second plane of depth. The default view does not reach it.
+   * A camera at the front right of the stage sees it behind the lighthouse, so the horizon there
+   * has a second plane of depth. The default view does not reach it.
    */
   cape: { turn: 0.55, distance: 900, radius: 170, height: 26 },
-  /** The gulls: their number, and the lowest and the highest height of their flight. */
+  /** `height` is in meters above the water. */
   gulls: { count: 12, height: [4.5, 14] },
 } as const;
 
-/** The colors of the far parts, in linear values. */
+/** In linear values. */
 const SKY_COLORS = {
   cloudTop: [2.75, 2.72, 2.72],
   cloudSun: [3.5, 3.1, 2.55],
@@ -57,26 +45,12 @@ const SKY_COLORS = {
   gullTip: [0.04, 0.04, 0.05],
 } as const satisfies Readonly<Record<string, Rgb>>;
 
-/**
- * Makes the dome of the sky: a box around the camera. The shader gives each pixel the color of
- * its direction, so the form of the box does not show.
- *
- * @returns The geometry, with an index.
- */
+/** A box around the camera. The shader gives each pixel the color of its direction. */
 export function skyGeometry(): BufferGeometry {
   return new BoxGeometry(2, 2, 2);
 }
 
-/**
- * Gives the color of a point of a cloud from its normal and its height in the cloud: white on
- * top, warm toward the sun, and a soft blue gray at the sides near the flat bottom, below, and at
- * the edge of each puff.
- *
- * @param n The unit normal of the point.
- * @param height The height of the point in its cloud, from 0 at the bottom to 1 at the top.
- * @param view The unit direction from the stage to the middle of the puff.
- * @returns The linear color.
- */
+/** `n` and `view` are unit vectors, and `height` is from 0 at the bottom to 1 at the top. */
 function cloudColor(n: Vec3, height: number, view: Vec3): Rgb {
   const up = n[1];
   const sun = Math.max(
@@ -95,19 +69,7 @@ function cloudColor(n: Vec3, height: number, view: Vec3): Rgb {
   return mix(SKY_COLORS.cloudUnder, rimmed, Math.min(1, 0.25 + height * 1.6));
 }
 
-/**
- * Adds one puff of a cloud in the space of directions: a ball with a flat bottom. Each corner takes
- * the color of its own normal, so the puff is round and soft.
- *
- * @param list The triangles.
- * @param c The middle.
- * @param size The radius in x, y, and z.
- * @param bottom The height of the flat bottom.
- * @param tint A color that the puff mixes with, such as the haze of a far cloud.
- * @param share The share of the tint.
- * @param fine True for a ball of 128 faces, for a large puff with a round outline. Else the ball
- *   has 32 faces.
- */
+/** `size` is the radius in x, y, and z. `fine` gives 128 faces instead of 32. */
 function addPuff(
   list: IslandFaces,
   c: Vec3,
@@ -131,7 +93,6 @@ function addPuff(
     ];
   };
   const half = (a: Vec3, b: Vec3): Vec3 => unit([a[0] + b[0], a[1] + b[1], a[2] + b[2]]);
-  // Splits a face of the ball in four, down to the last level.
   const split = (a: Vec3, b: Vec3, d: Vec3, levels: number): void => {
     if (levels === 0) {
       const [pa, ca] = corner(a);
@@ -153,13 +114,7 @@ function addPuff(
   }
 }
 
-/**
- * Builds the clouds in directions from the camera: soft heaps of puffs with flat bottoms, in the
- * rows of {@link ISLAND_SKY}. The farther puffs of a cloud draw first, because the far parts draw
- * with no depth test.
- *
- * @returns The geometry, with no index.
- */
+/** The farther puffs of a cloud draw first, because the far parts draw with no depth test. */
 export function cloudGeometry(): BufferGeometry {
   const list = new IslandFaces();
   const random = mulberry32(808);
@@ -171,7 +126,6 @@ export function cloudGeometry(): BufferGeometry {
       const azimuth = first + (k / row.count) * Math.PI * 2 + (random() - 0.5) * 0.3;
       const elevation = low + (high - low) * random();
       const scale = small + (large - small) * random();
-      // A cloud of a low row is far, so it is wide and flat.
       const width = scale * (2.2 + random() * 2.6);
       const puffs = 5 + Math.floor(random() * 3);
       const middle: Vec3 = [
@@ -193,7 +147,6 @@ export function cloudGeometry(): BufferGeometry {
         ];
         parts.push({ c, size: [r * 1.2, r * 0.85, r * 1.2], depth });
       }
-      // A heap: smaller puffs stand on the middle of the first row, as the towers of a cumulus.
       for (let i = 0; i < row.towers; i++) {
         const t = (random() - 0.5) * 0.9;
         const r = scale * (0.42 + 0.3 * random()) * (1 - 0.4 * Math.abs(t));
@@ -216,38 +169,24 @@ export function cloudGeometry(): BufferGeometry {
   return geometry;
 }
 
-/** One far island: its foot on the water, its radius, its height, and its seed. */
+/** In meters, except `crater` as a part of the height. */
 interface FarIsland {
-  /** The middle of its foot, a little below the horizon. */
   readonly at: Vec3;
-  /** The radius of its foot, in meters. */
   readonly radius: number;
-  /** The height of its top above its foot, in meters. */
   readonly height: number;
-  /** The seed of the wobble of its slopes. */
   readonly seed: number;
-  /** The depth of the crater at the top, as a part of the height. */
   readonly crater: number;
-  /** The number of ridges that run down its slopes. */
   readonly ridges: number;
 }
 
 /**
- * Adds a far island: a cone of rings from a thin beach up to its top, with ridges and valleys
- * down its slopes, green jungle low and rock high, in the blue haze of the distance. A slope that
- * faces the sun is light, and a valley is dark. The rows go from the foot up, because the far
- * parts draw with no depth test.
- *
- * @param list The triangles.
- * @param island The island.
- * @param haze The share of the haze, from 0 to 1.
+ * The rows go from the foot up, because the far parts draw with no depth test. `haze` is from 0
+ * to 1.
  */
 function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void {
   const random = mulberry32(island.seed);
   const sides = 40;
-  // The profile of a volcano: the share of the height and of the radius of each ring, from a thin
-  // beach at the water up long low slopes that get steep toward the rim of the crater. The foot
-  // stands below the horizon, so the first ring holds the drop of the foot.
+  // The share of the height and of the radius of each ring. The foot stands below the horizon.
   const drop = -island.at[1];
   const profile: readonly (readonly [number, number])[] = [
     [0, 1],
@@ -265,7 +204,6 @@ function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void 
   const rings = profile.map(([h, r], i) =>
     Array.from({ length: sides }, (_, k): Vec3 => {
       const a = (k / sides) * Math.PI * 2;
-      // The ridges are deepest at the middle height, and the top leans a little to one side.
       const ridge =
         1 + 0.16 * Math.sin(a * island.ridges + phase) * Math.sin(Math.PI * Math.min(1, h * 1.3));
       const wobble = i < 2 ? 1 : offsets[k]! * ridge * (0.95 + 0.1 * random());
@@ -318,11 +256,8 @@ function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void 
 }
 
 /**
- * Gives the tops of the volcano and of the hills as directions, for the ridges of the jungle in
- * `FAR_FRAGMENT`.
- *
- * @returns The turn and the elevation of the volcano, then those of the hills, in radians. The
- *   turn is that of the shader: toward the right of the back axis.
+ * Returns the turn and the elevation of the volcano, then those of the hills, in radians, for
+ * `FAR_FRAGMENT`. The turn is toward the right of the back axis.
  */
 export function farPeaks(): Vector4 {
   const { volcano, hills } = ISLAND_SKY;
@@ -336,14 +271,6 @@ export function farPeaks(): Vector4 {
   return new Vector4(vt, ve, ht, he);
 }
 
-/**
- * Builds the far islands on the horizon in directions from the camera: a green volcano behind the
- * stage, a little to the left, with a cap of cloud at its side, a low islet at the right, and a long
- * island in the haze behind the rocky point at the left.
- * They draw at the far plane after the clouds, and the mist of the far sea covers their foot.
- *
- * @returns The geometry, with no index.
- */
 export function farIslandGeometry(): BufferGeometry {
   const list = new IslandFaces();
   const { volcano, hills, islet, cape } = ISLAND_SKY;
@@ -403,14 +330,8 @@ export function farIslandGeometry(): BufferGeometry {
 }
 
 /**
- * Builds the gulls: a body and two bent wings for each gull, in the frame of the bird, with its
- * circle and its phase in the attribute `gull`, and its height in the attribute `height`
- * (`GULL_VERTEX` of `scene/island-shaders.ts`).
- *
- * @param center The middle of the island on the ground (x, z).
- * @param unit The island unit.
- * @param water The height of the still water.
- * @returns The geometry, with no index.
+ * Sets the attributes `gull` (the middle of the circle x and z, its radius, and its phase) and
+ * `height` for `GULL_VERTEX`.
  */
 export function gullGeometry(
   center: readonly [number, number],
@@ -450,7 +371,6 @@ export function gullGeometry(
     };
     wing(-1);
     wing(1);
-    // The body: a thin diamond along the path.
     const body: [Vec3, Vec3, Vec3][] = [
       [
         [0, 0.02, 0.28],
