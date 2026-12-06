@@ -81,7 +81,10 @@ export const CHOIR_MOTION = {
   swayFadeSec: 1,
 } as const;
 
-/** The note data of a singer. Times are in seconds, openings are in radians, and `openStarts` is sorted. */
+/**
+ * The note data of a singer. Times are in seconds, openings are in radians, and `openStarts` is
+ * sorted.
+ */
 export interface ChoirTrack {
   readonly openStarts: Float64Array;
   /** It can be after the note start. */
@@ -213,7 +216,10 @@ function exhale(time: number, end: number, start: number): number {
 
 const swayMix = createSpanMix(1);
 
-/** Calculates the jaw, the sway, the breath, and the head lift of a singer at a song time (design 5.3). */
+/**
+ * Calculates the jaw, the sway, the breath, and the head lift of a singer at a song time (design
+ * 5.3).
+ */
 export function choirStateAt(track: ChoirTrack, time: number, out: ChoirState): void {
   const i = lastAtOrBefore(track.openStarts, time);
   const openStart = track.openStarts[i];

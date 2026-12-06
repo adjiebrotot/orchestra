@@ -25,7 +25,9 @@ export interface HoldBody {
   readonly mouth: Vec3;
   readonly palmL: Vec3;
   readonly palmR: Vec3;
-  /** Under the seat point of a seated body, so a forward body takes its floor instruments with it. */
+  /**
+   * Under the seat point of a seated body, so a forward body takes its floor instruments with it.
+   */
   readonly floor: Vec3;
 }
 
@@ -118,7 +120,10 @@ function bodyPoint(anchor: Exclude<HoldAnchor, 'instrument'>, body: HoldBody): V
   }
 }
 
-/** Places each piece of `model` in the bind pose of `body`, in the order of `model.pieces` (design 4.6). */
+/**
+ * Places each piece of `model` in the bind pose of `body`, in the order of `model.pieces` (design
+ * 4.6).
+ */
 export function holdInstrument(model: InstrumentModel, body: HoldBody): PlacedPiece[] {
   const onBody = (piece: InstrumentPiece): Transform => {
     const h = piece.hold;

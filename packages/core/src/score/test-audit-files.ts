@@ -53,7 +53,10 @@ function soloMelody(): [number, number, readonly number[]][] {
   return steps;
 }
 
-/** A 50 s violin concertino with no sequence name, where the soloist rule gives the solo violin one player. */
+/**
+ * A 50 s violin concertino with no sequence name, where the soloist rule gives the solo violin one
+ * player.
+ */
 export function violinConcertinoFile(): SmfFile {
   return {
     tracks: [

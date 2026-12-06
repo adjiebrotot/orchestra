@@ -101,10 +101,14 @@ const BATON_SIZE = {
   minTempo: 0.6,
   /** A beat in one (pattern 1) keeps this part of its size. */
   oneBeat: 0.45,
-  /** The density of the notes is 0 at this rate of note starts in each second, and 1 at `denseTo`. */
+  /**
+   * The density of the notes is 0 at this rate of note starts in each second, and 1 at `denseTo`.
+   */
   denseFrom: 3,
   denseTo: 10,
-  /** The rate of note starts at a beat counts this time before the beat and after it, in seconds. */
+  /**
+   * The rate of note starts at a beat counts this time before the beat and after it, in seconds.
+   */
   denseSec: 1,
   /** Two note starts closer than this time count as one start, in seconds: a chord. */
   chordSec: 0.02,

@@ -46,7 +46,10 @@ const SCALED_INSTRUMENTS = [
   'harp',
 ] as const satisfies readonly InstrumentId[];
 
-/** `hand` is a pair of crash cymbals; `suspended` is one cymbal on a stand with mallets (design 4.6). */
+/**
+ * `hand` is a pair of crash cymbals; `suspended` is one cymbal on a stand with mallets (design
+ * 4.6).
+ */
 export type CymbalForm = 'hand' | 'suspended';
 
 export type ScaledInstrument = (typeof SCALED_INSTRUMENTS)[number];
@@ -111,7 +114,9 @@ export interface PieceHold {
   readonly rotation: Quat;
 }
 
-/** One rigid piece following one bone, whose origin is the bind position of that bone (design 4.4). */
+/**
+ * One rigid piece following one bone, whose origin is the bind position of that bone (design 4.4).
+ */
 export interface InstrumentPiece {
   readonly bone: InstrumentBone;
   readonly parts: readonly InstrumentPart[];

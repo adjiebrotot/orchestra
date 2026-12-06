@@ -96,7 +96,10 @@ export interface PlayerModel {
   readonly bodyMap: string | null;
 }
 
-/** Supplies default bind positions for unused instrument bones so every skeleton has all bones (design 4.7). */
+/**
+ * Supplies default bind positions for unused instrument bones so every skeleton has all bones
+ * (design 4.7).
+ */
 function instrumentBones(body: BodyBones, placed: ReadonlyMap<InstrumentBone, Vec3>) {
   const instrument = placed.get('instrument') ?? body.positions.chest;
   return {

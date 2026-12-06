@@ -66,7 +66,9 @@ export interface PianoFingering {
 const PIANO_FINGERING_COSTS = {
   /** Rule 1: the points for each semitone past MaxComf or below MinComf. */
   stretch: 2,
-  /** Rules 2 and 3: the points for each semitone past the relaxed span, for a pair with the thumb. */
+  /**
+   * Rules 2 and 3: the points for each semitone past the relaxed span, for a pair with the thumb.
+   */
   relaxedThumb: 1,
   /** Rules 2 and 3: the points for each semitone past the relaxed span, for other pairs. */
   relaxed: 2,
@@ -116,7 +118,9 @@ const PIANO_FINGERING_COSTS = {
   room: 4,
   /** The points of a pair past MinPrac or MaxPrac in legato: a hard limit. */
   hard: 1000,
-  /** The points of the same finger on the same key within {@link PIANO_FINGERING_COSTS.repeatSec}. */
+  /**
+   * The points of the same finger on the same key within {@link PIANO_FINGERING_COSTS.repeatSec}.
+   */
   repeat: 3,
   /** A repeat with less time than this between the starts changes fingers, such as 3-2-1. */
   repeatSec: 0.2,

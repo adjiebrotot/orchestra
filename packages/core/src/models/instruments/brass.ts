@@ -104,7 +104,9 @@ function mouthpiece(piece: PieceBuilder, along: Vec3, rim: number, length: numbe
   );
 }
 
-/** The share of the widening from the throat to the rim, and the share of the length of the flare. */
+/**
+ * The share of the widening from the throat to the rim, and the share of the length of the flare.
+ */
 type BellStep = readonly [widening: number, length: number];
 
 const BELL_FLARE: readonly BellStep[] = [
@@ -746,7 +748,9 @@ const TUBA_FLARE: readonly (readonly [radius: number, below: number])[] = [
 /** The steps of {@link TUBA_FLARE} of the garland of nickel silver. */
 const TUBA_GARLAND = [2, 3] as const;
 
-/** Adds the bell above the bend of the bell branch. The bands share their rings for a closed solid. */
+/**
+ * Adds the bell above the bend of the bell branch. The bands share their rings for a closed solid.
+ */
 function tubaBell(piece: PieceBuilder, bend: Vec3, axis: Vec3, top: number, radius: number): void {
   const flare = TUBA_FLARE.map(([r, below]): ProfilePoint => [r, top - below]);
   const [from, to] = TUBA_GARLAND;

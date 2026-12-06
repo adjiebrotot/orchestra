@@ -43,7 +43,9 @@ export const FINISH_ORDER: readonly Finish[] = Object.keys(FINISHES).filter(
   (key): key is Finish => key in FINISHES,
 );
 
-/** Non-indexed triangle geometry so each corner can hold its own normal at a hard edge (design 4.5). */
+/**
+ * Non-indexed triangle geometry so each corner can hold its own normal at a hard edge (design 4.5).
+ */
 export interface MeshData {
   /** In meters, counterclockwise from outside. */
   readonly positions: Float32Array;
@@ -126,7 +128,10 @@ export function triangleNormal(corners: readonly number[], triangle: number): Ve
   return toVec3(new Vector3().crossVectors(at(1).sub(a), at(2).sub(a)));
 }
 
-/** Splits triangles into those whose normal dot `direction` (unit) is at least `minDot`, and the rest. */
+/**
+ * Splits triangles into those whose normal dot `direction` (unit) is at least `minDot`, and the
+ * rest.
+ */
 export function splitByFacing(
   corners: readonly number[],
   direction: Vec3,
@@ -171,7 +176,9 @@ export class MeshBuilder {
     }
   }
 
-  /** Adds triangles with per-corner colors and skins and per-triangle finish indices (design 4.4). */
+  /**
+   * Adds triangles with per-corner colors and skins and per-triangle finish indices (design 4.4).
+   */
   addFaces(
     positions: ArrayLike<number>,
     colors: ArrayLike<number>,

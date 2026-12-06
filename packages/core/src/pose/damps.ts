@@ -43,7 +43,10 @@ export interface DampTrack {
   readonly keys: Float64Array;
 }
 
-/** Makes the windows of the moves of one hand after its strikes (design 5.3). `wishes` is sorted by contact. */
+/**
+ * Makes the windows of the moves of one hand after its strikes (design 5.3). `wishes` is sorted by
+ * contact.
+ */
 export function dampTrack(wishes: readonly DampWish[]): DampTrack {
   const m = DAMP_MOTION;
   const rows: [number, number, number, number, number][] = [];

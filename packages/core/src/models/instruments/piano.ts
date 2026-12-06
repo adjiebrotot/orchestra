@@ -163,7 +163,10 @@ function smoothCurve(
   return out;
 }
 
-/** The outline of the rim around {@link CASE_CENTER}, counterclockwise from +y. The last edge is the front. */
+/**
+ * The outline of the rim around {@link CASE_CENTER}, counterclockwise from +y. The last edge is the
+ * front.
+ */
 const CASE_OUTLINE: readonly OutlinePoint[] = (() => {
   const plan = CASE_PLAN;
   const curve = smoothCurve(

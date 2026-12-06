@@ -64,7 +64,9 @@ export interface MalletAcross {
    * the out side of the hand, in radians.
    */
   readonly rest: number;
-  /** The turn of the mallet up from `rest` at the rest height, in radians, with no twist of the paw. */
+  /**
+   * The turn of the mallet up from `rest` at the rest height, in radians, with no twist of the paw.
+   */
   readonly lift: number;
   /**
    * The turn of the mallet up from its strike direction at the rest height, in radians, or `null`.
@@ -185,7 +187,9 @@ interface PalmDamp {
    * along its normal, up, and toward the player.
    */
   readonly wrist: Vec3;
-  /** The angle of the fingers down from the line along the head away from the player, in radians. */
+  /**
+   * The angle of the fingers down from the line along the head away from the player, in radians.
+   */
   readonly fingers: number;
   /** The turn of the paw around the vertical from flat on the head, in radians. */
   readonly yaw: number;
@@ -232,9 +236,15 @@ interface PercussionHold {
    * takes the place of `top`.
    */
   readonly across: MalletAcross | null;
-  /** The share of `MalletAcross.pitch` that the right mallet takes, so the two heads keep two heights. */
+  /**
+   * The share of `MalletAcross.pitch` that the right mallet takes, so the two heads keep two
+   * heights.
+   */
   readonly pitchR: number;
-  /** True: the mallets stay over the instrument and the spine keeps {@link lean} at rest (design 5.2). */
+  /**
+   * True: the mallets stay over the instrument and the spine keeps {@link lean} at rest (design
+   * 5.2).
+   */
   readonly ready: boolean;
   /** The share of `MalletAcross.pitch` that a ready hold keeps in the rest pose. */
   readonly restPitch: number;
@@ -245,11 +255,20 @@ interface PercussionHold {
    * the key range, because short arms cannot reach the outer kettles. Only a timpani hold sets it.
    */
   readonly pair: boolean;
-  /** The least distance along x from a strike to the last target of the other hand, in meters (`alternateHands()`). */
+  /**
+   * The least distance along x from a strike to the last target of the other hand, in meters
+   * (`alternateHands()`).
+   */
   readonly gap: number;
-  /** The farthest distance along x by which a fast strike can pass the other hand, in meters (`alternateHands()`). */
+  /**
+   * The farthest distance along x by which a fast strike can pass the other hand, in meters
+   * (`alternateHands()`).
+   */
   readonly pass: number;
-  /** The farthest distance on the floor plane from a shoulder joint to its target, in head heights `H` (`alternateHands()`). */
+  /**
+   * The farthest distance on the floor plane from a shoulder joint to its target, in head heights
+   * `H` (`alternateHands()`).
+   */
   readonly reach: number;
   /** The forward lean of the spine while playing, in radians. */
   readonly lean: number;
@@ -262,7 +281,9 @@ interface PercussionHold {
    * False: the forearm lies in the plane of the palm.
    */
   readonly strikeRoll: boolean;
-  /** True: each holding paw skips the retarget turn (`PAW_TURN`), so the claws stay on the piece. */
+  /**
+   * True: each holding paw skips the retarget turn (`PAW_TURN`), so the claws stay on the piece.
+   */
   readonly keepPaw: boolean;
   readonly side: SideMove | null;
   readonly fit: DrumFit | null;
@@ -680,9 +701,15 @@ export const TAMBOURINE_HOLD = {
   face: [0.15, 0.9, 0.35],
   /** The direction on the head from its middle to the grip of the left paw on the frame. */
   grip: [-0.8, 0, 0.6],
-  /** The distance of the spot of a soft note from the middle of the head toward the right paw, in meters. */
+  /**
+   * The distance of the spot of a soft note from the middle of the head toward the right paw, in
+   * meters.
+   */
   rimSpot: 0.07,
-  /** The distance of the spot of a louder note from the middle of the head toward the right paw, in meters. */
+  /**
+   * The distance of the spot of a louder note from the middle of the head toward the right paw, in
+   * meters.
+   */
   middleSpot: 0.035,
   /** A note below this loudness is soft: the fingertips strike near the rim. */
   soft: 0.4,
@@ -694,7 +721,10 @@ export const TAMBOURINE_HOLD = {
   thumbRadius: 0.085,
   /** The arc of the thumb along the rim in a thumb roll, in radians. */
   thumbArc: 0.8,
-  /** The middle of the thumb roll arc, in radians around the head from the direction to the right paw. */
+  /**
+   * The middle of the thumb roll arc, in radians around the head from the direction to the right
+   * paw.
+   */
   thumbAt: 0.5,
   /** The turn of the left forearm to each side in a shake roll, in radians. */
   shake: 12 * MathUtils.DEG2RAD,
@@ -839,7 +869,10 @@ interface SwitchRig {
   readonly fingerHand: Quat;
   /** The tip of the middle claw of the right paw in the bind pose, from the bind wrist. */
   readonly tip: Vec3;
-  /** The bind of each body paw (`bodyForearmTurn()`): a switch mixes paw turns in the frame of the body forearm. */
+  /**
+   * The bind of each body paw (`bodyForearmTurn()`): a switch mixes paw turns in the frame of the
+   * body forearm.
+   */
   readonly pawBinds: Readonly<Record<'L' | 'R', PawBind>>;
 }
 
@@ -1409,7 +1442,10 @@ function switchRig(
   };
 }
 
-/** Gives `[normal, up, toward]` for a drum head that stands on its side; the player faces -z (design 5.3). */
+/**
+ * Gives `[normal, up, toward]` for a drum head that stands on its side; the player faces -z (design
+ * 5.3).
+ */
 function headAxes(normal: Vec3): readonly [normal: Vector3, up: Vector3, toward: Vector3] {
   const n = new Vector3(...normal);
   const toward = new Vector3().crossVectors(n, Y_AXIS).normalize();
@@ -1419,7 +1455,10 @@ function headAxes(normal: Vec3): readonly [normal: Vector3, up: Vector3, toward:
   return [n, Y_AXIS.clone(), toward];
 }
 
-/** Gives the free paw on the far head of the bass drum (`h` is the head height in meters, design 5.3). */
+/**
+ * Gives the free paw on the far head of the bass drum (`h` is the head height in meters, design
+ * 5.3).
+ */
 function palmOnFarHead(
   near: StrikeTarget,
   rule: Pick<PalmDamp, 'wrist' | 'fingers' | 'yaw'>,
@@ -1453,7 +1492,10 @@ function gripAtStrike(target: StrikeTarget, side: PercussionSide): Vector3 {
   return struck;
 }
 
-/** Gives the damp grips at the rim of the suspended cymbal (`h` is the head height in meters, design 5.3). */
+/**
+ * Gives the damp grips at the rim of the suspended cymbal (`h` is the head height in meters, design
+ * 5.3).
+ */
 function pawsOnRim(
   middle: Vec3,
   rule: EdgeDamp,
@@ -1486,7 +1528,10 @@ function pawsOnRim(
   return [paw(arms[0], struck[0]), paw(arms[1], struck[1])];
 }
 
-/** Gives the corners of the hand bone in the bind pose, from the bind wrist, with no two equal corners (three numbers for each). */
+/**
+ * Gives the corners of the hand bone in the bind pose, from the bind wrist, with no two equal
+ * corners (three numbers for each).
+ */
 function pawCorners(model: PlayerModel, arm: ArmRig): Float32Array {
   const { positions, bones } = model.mesh;
   const hand = boneIndex(arm.side === 'L' ? 'handL' : 'handR');

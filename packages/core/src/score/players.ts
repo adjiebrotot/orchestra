@@ -45,7 +45,9 @@ const BASE_SIZES: ReadonlyMap<SectionId, number> = new Map<SectionId, number>([
   ['choir', 8],
 ]);
 
-/** Sections that make a file orchestral; timpani counts only via {@link hasTimpani} (design 3.8). */
+/**
+ * Sections that make a file orchestral; timpani counts only via {@link hasTimpani} (design 3.8).
+ */
 const ORCHESTRAL_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>([
   'flute',
   'oboe',
@@ -325,7 +327,9 @@ function byPitch(notes: readonly Note[], indices: readonly number[]): number[] {
   return indices.toSorted((a, b) => (notes[b]?.pitch ?? 0) - (notes[a]?.pitch ?? 0));
 }
 
-/** Picks the player nearest to `rank` that is not in `busy`, preferring the higher player on ties. */
+/**
+ * Picks the player nearest to `rank` that is not in `busy`, preferring the higher player on ties.
+ */
 function freePlayer(
   rank: number,
   notes: number,

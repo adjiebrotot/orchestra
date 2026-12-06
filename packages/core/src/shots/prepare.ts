@@ -454,7 +454,9 @@ const SHOT_KEYS = {
   high: { fov: WIDE_FOV, zoom: 0.75, azimuth: [0, 12], elevation: [24, 28], arc: 8, rise: 3 },
   /** View 05 of `scene.png`: the conductor from behind, close. */
   conductor: { fov: 26, offset: [6, 18], elevation: 8, pushIn: 0.92 },
-  /** View 02 of `scene.png`: the orchestra over the shoulder of the bear, from the audience side. */
+  /**
+   * View 02 of `scene.png`: the orchestra over the shoulder of the bear, from the audience side.
+   */
   conductorBack: { fov: 30, offset: [0, 8], elevation: 19, pushIn: 0.95 },
   /** Views 03 and 04 of `scene.png`: one side of the stage, from the front of that side and low. */
   side: { fov: 30, offset: [0, 12], elevation: 11, pushIn: 0.95, arc: 6 },

@@ -26,7 +26,10 @@ export function roomExcess(room: ShotRoom, point: Vec3): number {
   return worst;
 }
 
-/** Gives the height of the lowest plane that faces straight up, in meters, or `Infinity` (design 5.6). */
+/**
+ * Gives the height of the lowest plane that faces straight up, in meters, or `Infinity` (design
+ * 5.6).
+ */
 export function roomTop(room: ShotRoom): number {
   let top = Infinity;
   for (const [nx, ny, nz, d] of room.planes) {

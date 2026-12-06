@@ -63,8 +63,8 @@ function frontDepth(u: number, v: number): number {
 }
 
 /**
- * The share of the inward shift toward the visible middle of a side-facing eye ({@link lightAcross}).
- * The full shift misaligned the bear eyes and no shift misaligned the pig eyes.
+ * The share of the inward shift toward the visible middle of a side-facing eye ({@link
+ * lightAcross}). The full shift misaligned the bear eyes and no shift misaligned the pig eyes.
  */
 const EYE_LIGHT_INNER = 0.5;
 
@@ -140,7 +140,9 @@ export function eyeAxes(normal: Vec3): EyeAxes {
 /** In radians. */
 const EYE_ROLL_LIMIT = (35 * Math.PI) / 180;
 
-/** The lean of the long axis of an oval in the front view, in radians; positive puts the top on +x. */
+/**
+ * The lean of the long axis of an oval in the front view, in radians; positive puts the top on +x.
+ */
 function frontLean(across: Vector3, up: Vector3): number {
   const a2 = (0.5 * EYE[0]) ** 2;
   const b2 = (0.5 * EYE[1]) ** 2;

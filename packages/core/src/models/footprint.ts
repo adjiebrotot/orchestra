@@ -5,7 +5,10 @@ import type { PlayerModel } from './player.ts';
 import { buildMusicStand, buildSupport } from './props.ts';
 import { boneIndex } from './rig.ts';
 
-/** Local-axis boxes of an item on the stage; for a player, it faces -z from the floor under the seat. */
+/**
+ * Local-axis boxes of an item on the stage; for a player, it faces -z from the floor under the
+ * seat.
+ */
 export interface Footprint {
   readonly boxes: readonly Bounds[];
   readonly bounds: Bounds;
@@ -138,7 +141,8 @@ export function standFootprint(deskHeight: number): Footprint {
   if (known) {
     return known;
   }
-  // `buildMusicStand()` emits three legs, the post, and the desk as 12-triangle boxes, then the sheet.
+  // `buildMusicStand()` emits three legs, the post, and the desk as 12-triangle boxes, then the
+  // sheet.
   const parts = 4;
   const footprint = footprintOf(
     groupBoxes(buildMusicStand(deskHeight).positions, (t) => Math.min(Math.floor(t / 12), parts)),
@@ -227,7 +231,10 @@ export interface Obstacle {
 
 const BOUND_BOXES = 4;
 
-/** In meters; larger than box-test rounding errors so missing the bound guarantees missing every box. */
+/**
+ * In meters; larger than box-test rounding errors so missing the bound guarantees missing every
+ * box.
+ */
 const BOUND_MARGIN = 1e-6;
 
 function placedBound(boxes: readonly PlacedBox[]): Bounds {

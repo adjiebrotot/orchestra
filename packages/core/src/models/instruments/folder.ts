@@ -9,7 +9,8 @@ import type { InstrumentModel } from './types.ts';
 
 /**
  * Sizes and hold of the choir folder (design 4.6). The spine runs along y through the origin and
- * the covers open toward +z. Tunable via `--set folder.<key>=<value>` (`tools/rig/src/hold-sets.ts`).
+ * the covers open toward +z. Tunable via `--set folder.<key>=<value>`
+ * (`tools/rig/src/hold-sets.ts`).
  */
 export const CHOIR_FOLDER = {
   /**
@@ -21,7 +22,9 @@ export const CHOIR_FOLDER = {
   height: 0.27,
   /** Angle of each cover from the x-y plane, in radians. */
   open: 15 * MathUtils.DEG2RAD,
-  /** Below the head center, in head heights, as low as the penguin flippers reach past the belly. */
+  /**
+   * Below the head center, in head heights, as low as the penguin flippers reach past the belly.
+   */
   drop: 1.25,
   /**
    * Forward of the head center, in head heights. At 1.1 H, the palms missed the grips by 74 mm; at

@@ -138,10 +138,14 @@ const SIGHT_LEAF = 8;
 
 const sightMeshes = new WeakMap<PlayerModel, SightMesh>();
 
-/** Sight lines test the mesh triangles because footprint boxes are much larger than ears and paws. */
+/**
+ * Sight lines test the mesh triangles because footprint boxes are much larger than ears and paws.
+ */
 const meshPlaces = new WeakMap<Obstacle, MeshPlace>();
 
-/** Links an obstacle to its player model so sight lines test triangles in place of footprint boxes. */
+/**
+ * Links an obstacle to its player model so sight lines test triangles in place of footprint boxes.
+ */
 export function attachSightMesh(
   obstacle: Obstacle,
   model: PlayerModel,
@@ -181,7 +185,9 @@ function trianglesBounds(p: Float32Array, ids: Uint32Array, lo: number, hi: numb
   return { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] };
 }
 
-/** Partitions `ids` from `lo` to `hi` around slot `k` by Hoare selection so no full sort is needed. */
+/**
+ * Partitions `ids` from `lo` to `hi` around slot `k` by Hoare selection so no full sort is needed.
+ */
 function selectMiddle(
   ids: Uint32Array,
   middles: Float64Array,
@@ -284,7 +290,10 @@ export function rayHitsBox(o: Vec3, d: Vec3, min: Vec3, max: Vec3): boolean {
   );
 }
 
-/** Tests segment `(o, o + d)` against triangle `i` by Moller and Trumbore, matching the `sight-lines` probe. */
+/**
+ * Tests segment `(o, o + d)` against triangle `i` by Moller and Trumbore, matching the
+ * `sight-lines` probe.
+ */
 export function rayHitsTriangle(
   o: Vec3,
   d: Vec3,
@@ -407,7 +416,10 @@ export interface SightBlockers {
   readonly stands: readonly Obstacle[];
 }
 
-/** 0: all targets clear; 1: head and baton clear, left paw blocked; 2: head or baton blocked (design 4.5). */
+/**
+ * 0: all targets clear; 1: head and baton clear, left paw blocked; 2: head or baton blocked (design
+ * 4.5).
+ */
 type Sight = 0 | 1 | 2;
 
 export interface SightResult {
@@ -505,7 +517,10 @@ export function audienceShare(
   return hidden / (AUDIENCE.cameras.length * points.length);
 }
 
-/** Returns true if `o` can affect {@link sightOf} or (when `side` is non-null) {@link audienceShare}. */
+/**
+ * Returns true if `o` can affect {@link sightOf} or (when `side` is non-null) {@link
+ * audienceShare}.
+ */
 export function sightNear(
   eyes: Vec3,
   place: PlayerPlace,
@@ -524,7 +539,10 @@ export function sightNear(
   );
 }
 
-/** Blocked outweighs partial sight, partial outweighs 1° nudges, and `hidden` guides blocked seats toward a gap. */
+/**
+ * Blocked outweighs partial sight, partial outweighs 1° nudges, and `hidden` guides blocked seats
+ * toward a gap.
+ */
 export function sightCost(result: SightResult): number {
   return ([0, 1000, 1_000_000][result.sight] ?? 0) + 300 * result.hidden;
 }

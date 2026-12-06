@@ -412,7 +412,10 @@ interface ModelBody {
 
 const modelBodies = new WeakMap<PlayerModel, ModelBody>();
 
-/** Gives the body of a model in the model axes (design 5.6), with no repeats and no instrument bones. */
+/**
+ * Gives the body of a model in the model axes (design 5.6), with no repeats and no instrument
+ * bones.
+ */
 function modelBodyOf(model: PlayerModel): ModelBody {
   const known = modelBodies.get(model);
   if (known) {
@@ -694,7 +697,10 @@ export function prepareSubjects(
   };
 }
 
-/** Prepares the body of each animal in the bind pose (design 5.6). The conductor gets the podium as its base. */
+/**
+ * Prepares the body of each animal in the bind pose (design 5.6). The conductor gets the podium as
+ * its base.
+ */
 export function prepareBodies(layout: SceneLayout, models: ModelCache): StageBody[] {
   const bodies = layout.players.map((place, index) => {
     const { species, instrument, kettles, support } = place.cast;
@@ -726,7 +732,10 @@ interface PlayerSphere {
   readonly radius: number;
 }
 
-/** Calculates the sphere of a section shot around `players` (design 5.6). `players` has at least one entry. */
+/**
+ * Calculates the sphere of a section shot around `players` (design 5.6). `players` has at least one
+ * entry.
+ */
 function sphereOf(players: readonly SubjectPlayer[], margin: number): PlayerSphere {
   let x = 0;
   let y = 0;

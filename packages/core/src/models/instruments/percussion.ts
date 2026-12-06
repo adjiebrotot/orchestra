@@ -77,13 +77,18 @@ export const TIMPANI = {
  */
 export const XYLOPHONE = {
   keys: [72, 101],
-  /** Below the shoulders of the badger (0.64 m). At 0.40 m, the mallets missed the far bars by 1.2 cm; at 0.72 m, they struck from below. */
+  /**
+   * Below the shoulders of the badger (0.64 m). At 0.40 m, the mallets missed the far bars by 1.2
+   * cm; at 0.72 m, they struck from below.
+   */
   barHeight: 0.44,
   pitch: 0.03,
   /** With 12 cm to 8 cm, 88% of right strikes land within 5 mm; with 11 cm to 7 cm, 93%. */
   longest: 0.11,
   shortest: 0.07,
-  /** At 0.40 m, the left wrist bent 64° at the lowest bars and the paws went 2.9 cm into the belly. */
+  /**
+   * At 0.40 m, the left wrist bent 64° at the lowest bars and the paws went 2.9 cm into the belly.
+   */
   front: 0.42,
   rowGap: 0.005,
   head: 0.012,
@@ -180,7 +185,10 @@ const TRAP_TABLE = {
   max: [0.26, -0.2],
   /** Keeps the lower side of the hanging triangle 0.8 cm over the pad. */
   hook: [-0.25, 0.65, -0.12],
-  /** The distance of the stand post to the left of the hook. At 0.04 m, the empty post stood close beside the left arm. */
+  /**
+   * The distance of the stand post to the left of the hook. At 0.04 m, the empty post stood close
+   * beside the left arm.
+   */
   post: 0.12,
 } as const;
 
@@ -350,7 +358,10 @@ function openBox(
   );
 }
 
-/** Adds a box strut with only its outer face and two sides (`size` is width, depth toward `outward`). */
+/**
+ * Adds a box strut with only its outer face and two sides (`size` is width, depth toward
+ * `outward`).
+ */
 function strut(
   piece: PieceBuilder,
   from: Vec3,
@@ -373,7 +384,9 @@ const ALONG_X = toQuat(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -
 /** In meters. */
 const SHAFT = 0.0055;
 
-/** A small head with 6 faces showed a hexagon in its outline, so larger heads use more `segments`. */
+/**
+ * A small head with 6 faces showed a hexagon in its outline, so larger heads use more `segments`.
+ */
 function roundMallet(
   head: number,
   headColor: Rgb,
@@ -850,7 +863,9 @@ function tripodSpace(piece: PartSink, base: Vec3, top: Vec3, spread: number): vo
   }
 }
 
-/** 20 faces around the axis: 16 faces showed corners on the large head in close shots (design 4.6). */
+/**
+ * 20 faces around the axis: 16 faces showed corners on the large head in close shots (design 4.6).
+ */
 const BASS_DRUM_LOOK: DrumLook = {
   segments: 20,
   shell: INSTRUMENT_COLORS.drumShell,

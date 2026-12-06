@@ -9,7 +9,9 @@ import { buildSceneProps } from './props.ts';
 import { shadeMesh } from './shading.ts';
 import { perf60File } from './test-perf-60.ts';
 
-/** Twice the baseline ratio of 17.5 (about 45 ms on the development Mac) for `perf-60.mid` shading. */
+/**
+ * Twice the baseline ratio of 17.5 (about 45 ms on the development Mac) for `perf-60.mid` shading.
+ */
 const LIMIT = 35;
 
 const ROUNDS = 7;

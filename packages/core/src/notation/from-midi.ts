@@ -428,7 +428,9 @@ interface WriteState {
   mark: string;
 }
 
-/** Writes the bars of one voice with a space at each beat so abcjs beams each beat (design 11.3). */
+/**
+ * Writes the bars of one voice with a space at each beat so abcjs beams each beat (design 11.3).
+ */
 function writeBars(
   notes: readonly GridNote[],
   bars: readonly TextBar[],

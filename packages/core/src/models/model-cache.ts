@@ -11,7 +11,9 @@ import type { InstrumentId } from './instruments/types.ts';
 export class ModelCache {
   readonly #models = new Map<string, PlayerModel>();
 
-  /** `kettles` applies only to timpani; `support` defaults to the instrument support (design 4.5). */
+  /**
+   * `kettles` applies only to timpani; `support` defaults to the instrument support (design 4.5).
+   */
   get(
     species: SpeciesId,
     instrument: InstrumentId,

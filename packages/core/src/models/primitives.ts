@@ -1,6 +1,7 @@
 import type { Vec3 } from './tuples.ts';
 
-// Simple solids as flat corner lists: 9 numbers per triangle, counterclockwise from outside (design 4.5).
+// Simple solids as flat corner lists: 9 numbers per triangle, counterclockwise from outside (design
+// 4.5).
 
 export type ProfilePoint = readonly [radius: number, y: number];
 

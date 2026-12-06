@@ -50,7 +50,9 @@ const LIP_PROFILE: readonly (readonly [number, number])[] = [
 /** `[x, z]` on the stage top. */
 export type FloorPoint = readonly [number, number];
 
-/** Counterclockwise from above: front, right, back, and left sides, each followed by its corner cut. */
+/**
+ * Counterclockwise from above: front, right, back, and left sides, each followed by its corner cut.
+ */
 function octagon(half: number, cut: number): FloorPoint[] {
   const h = half;
   const c = cut;
@@ -78,7 +80,9 @@ function moved(points: readonly FloorPoint[], x: number, z: number): FloorPoint[
   return points.map(([px, pz]) => [px + x, pz + z]);
 }
 
-/** Tests whether `(x, z)` from the stage center keeps `margin` from all eight edges (design 4.5). */
+/**
+ * Tests whether `(x, z)` from the stage center keeps `margin` from all eight edges (design 4.5).
+ */
 export function keepsStageMargin(x: number, z: number, side: number, margin: number): boolean {
   const half = side / 2;
   return (
@@ -90,7 +94,10 @@ export function keepsStageMargin(x: number, z: number, side: number, margin: num
 
 const SKIRT = { panel: 0.5, groove: 0.03 } as const;
 
-/** The distance from the front edge of the stage to the podium center with no piano, in meters (design 4.5). */
+/**
+ * The distance from the front edge of the stage to the podium center with no piano, in meters
+ * (design 4.5).
+ */
 export const PODIUM_FROM_FRONT = 1.0;
 
 /** Width, height, and depth in meters (design 4.5). */
@@ -473,10 +480,16 @@ export function buildSheets(layout: SceneLayout, models: ModelCache): Float32Arr
   return new Float32Array(corners);
 }
 
-/** The venue-supplied top and edge of the stage; the outline, y = 0 top, and podium stay fixed (design 4.5). */
+/**
+ * The venue-supplied top and edge of the stage; the outline, y = 0 top, and podium stay fixed
+ * (design 4.5).
+ */
 export interface StageParts {
   readonly addTop: (builder: MeshBuilder, side: number) => void;
-  /** Must stay inside the outline and within the stage edge margin (0.3 m) so it touches no player or prop. */
+  /**
+   * Must stay inside the outline and within the stage edge margin (0.3 m) so it touches no player
+   * or prop.
+   */
   readonly addEdge: (builder: MeshBuilder, side: number) => void;
 }
 

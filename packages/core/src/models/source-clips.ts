@@ -151,7 +151,10 @@ function splitGlb(bytes: Uint8Array): GlbParts {
   return { gltf, bin: bytes.subarray(binAt + 8, binAt + 8 + binLength) };
 }
 
-/** Reads a Mixamo GLB skeleton (rooted at `Hips`) and its translation and rotation clips (design 4.4). */
+/**
+ * Reads a Mixamo GLB skeleton (rooted at `Hips`) and its translation and rotation clips (design
+ * 4.4).
+ */
 export function readSourceFile(bytes: Uint8Array): SourceFile {
   const { gltf, bin } = splitGlb(bytes);
   const nodes = gltf.nodes ?? [];

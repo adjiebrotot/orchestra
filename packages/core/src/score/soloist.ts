@@ -70,7 +70,10 @@ const WIND_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>([
   'tuba',
 ]);
 
-/** GM programs 0 to 5 are pianos; 6 to 8 and 16 to 23 are harpsichord, celesta, and organs (design 3.5). */
+/**
+ * GM programs 0 to 5 are pianos; 6 to 8 and 16 to 23 are harpsichord, celesta, and organs (design
+ * 3.5).
+ */
 const LAST_PIANO_PROGRAM = 5;
 
 function isPianoSeat(seat: Seat): boolean {

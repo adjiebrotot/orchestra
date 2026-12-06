@@ -87,7 +87,9 @@ interface DigitPresses {
   readonly ends: Float64Array;
   /** The bend at the start of the drop, in radians: the lift, or less after a short gap. */
   readonly froms: Float64Array;
-  /** The press time of the key of each press, from the touch to the key bottom (`keyPressSec()`). */
+  /**
+   * The press time of the key of each press, from the touch to the key bottom (`keyPressSec()`).
+   */
   readonly keySecs: Float64Array;
 }
 

@@ -101,7 +101,10 @@ function hanging(angle: number): Quat {
   return pointing([0, -Math.cos(angle), -Math.sin(angle)], [0, 0, 1]);
 }
 
-/** Boehm flute with embouchure hole at the origin facing +y and tube along +x (`wind-technique.md` 6.2). */
+/**
+ * Boehm flute with embouchure hole at the origin facing +y and tube along +x (`wind-technique.md`
+ * 6.2).
+ */
 function fluteParts(piece: PieceBuilder): void {
   const f = WOODWINDS.flute;
   const metal = INSTRUMENT_COLORS.silver;
@@ -282,7 +285,10 @@ function clarinetParts(piece: PieceBuilder): void {
   piece.add(box(0.012, 0.006, 0.01), metal, transform([0.345, 0.0135, 0]), 'metal');
 }
 
-/** Heckel bassoon with reed tip at the origin and tube along +y (`wind-technique.md` 6.2, design 4.6). */
+/**
+ * Heckel bassoon with reed tip at the origin and tube along +y (`wind-technique.md` 6.2, design
+ * 4.6).
+ */
 function bassoonParts(piece: PieceBuilder): void {
   const b = WOODWINDS.bassoon;
   const wood = INSTRUMENT_COLORS.bassoonStain;
@@ -352,7 +358,8 @@ function bassoonParts(piece: PieceBuilder): void {
   ] as const) {
     piece.rod(at([0, y - 0.008, z]), at([0, y + 0.008, z]), radius, TUBE_SEGMENTS, metal, 'metal');
   }
-  // Each cup sits on the wood; at (0.03, 0.27) between the two joints, the upper cup floated 1.8 cm off both.
+  // Each cup sits on the wood; at (0.03, 0.27) between the two joints, the upper cup floated 1.8 cm
+  // off both.
   for (const [x, from, to] of [
     [0.027, 0.07, 0.62],
     [0.02, 0.1, 0.78],
@@ -426,7 +433,9 @@ function stadium(radius: number, half: number, steps: number): OutlinePoint[] {
   return out;
 }
 
-/** Explicit grip axis along the bassoon body, because the reed sits off the tube at the bocal end. */
+/**
+ * Explicit grip axis along the bassoon body, because the reed sits off the tube at the bocal end.
+ */
 function bassoonTubes(scale: number): Record<'tubeL' | 'tubeR', GripTube> {
   const reed = BASSOON_REED;
   const at = (y: number): Vec3 => [

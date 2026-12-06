@@ -35,14 +35,18 @@ const EXPRESSION_RULES = {
    */
   legatoFrom: 0.7,
   staccatoTo: 0.35,
-  /** The stroke of a beat is the mean of the beats within one beat, and at least this time, of it. */
+  /**
+   * The stroke of a beat is the mean of the beats within one beat, and at least this time, of it.
+   */
   snapSec: 0.5,
   /** A note is on a beat when it starts this long before the beat or `onBeatAfterSec` after it. */
   onBeatBeforeSec: 0.03,
   onBeatAfterSec: 0.06,
   /** The onsets of a beat compare with the mean onsets of the beats in this time before it. */
   accentWindowSec: 2,
-  /** An accent starts to show at this ratio to the onsets before it, and shows fully at `accentTo`. */
+  /**
+   * An accent starts to show at this ratio to the onsets before it, and shows fully at `accentTo`.
+   */
   accentFrom: 1.3,
   accentTo: 2.2,
   /**
@@ -77,7 +81,9 @@ const EXPRESSION_RULES = {
   climaxStartSec: 15,
   /** A piece has one climax for each this time of music, and at least one. */
   climaxEverySec: 80,
-  /** Two climaxes are at least this far apart, and the last one is this far before the final chord. */
+  /**
+   * Two climaxes are at least this far apart, and the last one is this far before the final chord.
+   */
   climaxGapSec: 20,
   /**
    * The final chord: the last start of notes in at least this part of the seats that sound until
@@ -124,7 +130,9 @@ export const EXPRESSION_MOTION = {
   loudLean: 2.25 * MathUtils.DEG2RAD,
   /** The head comes up this far in a loud passage. */
   loudHead: 3 * MathUtils.DEG2RAD,
-  /** In a crescendo, the chest opens back by this angle, the head comes up, and the shoulders rise. */
+  /**
+   * In a crescendo, the chest opens back by this angle, the head comes up, and the shoulders rise.
+   */
   riseLean: 1.5 * MathUtils.DEG2RAD,
   riseHead: 3 * MathUtils.DEG2RAD,
   riseShrug: 5 * MathUtils.DEG2RAD,

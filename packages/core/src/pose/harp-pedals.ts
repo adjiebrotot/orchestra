@@ -70,7 +70,10 @@ export interface PedalPlan {
   readonly to: Int8Array;
   /** The foot of each change: 0 for the left foot, 1 for the right foot. */
   readonly feet: Uint8Array;
-  /** The number of changes with less time than {@link PEDAL_MOTION.footGapSec} after the change before of the foot. */
+  /**
+   * The number of changes with less time than {@link PEDAL_MOTION.footGapSec} after the change
+   * before of the foot.
+   */
   readonly rushed: number;
 }
 
@@ -170,7 +173,10 @@ interface FootState {
   pedal: number;
   /** The pedal that the foot comes from in a move between two pedals, or -1 from the rest. */
   fromPedal: number;
-  /** The share of the way from the place before ({@link FootState.fromPedal}, or the rest) to the pedal, from 0 to 1. */
+  /**
+   * The share of the way from the place before ({@link FootState.fromPedal}, or the rest) to the
+   * pedal, from 0 to 1.
+   */
   share: number;
   /** The share of the foot that is still at the place before, at the start of the move. */
   fromShare: number;
@@ -182,7 +188,10 @@ export function createFootState(): FootState {
   return { pedal: -1, fromPedal: -1, share: 0, fromShare: 0, lift: 0 };
 }
 
-/** Gives the share of the foot on the pedal of `change` at `time`, from 0 (at the rest) to 1 (on the pedal). */
+/**
+ * Gives the share of the foot on the pedal of `change` at `time`, from 0 (at the rest) to 1 (on the
+ * pedal).
+ */
 function onPedal(change: number, time: number): number {
   const m = PEDAL_MOTION;
   const arrive = smoothstep((time - (change - m.pressSec - m.reachSec)) / m.reachSec);

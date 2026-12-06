@@ -123,7 +123,9 @@ export const BOW_MOTION = {
 const LEFT_HAND = {
   /** The finger of a new note lands this long before the note, and a shift ends then. */
   landSec: 0.03,
-  /** A shift starts at the earliest after this share of the time from the note before to the note. */
+  /**
+   * A shift starts at the earliest after this share of the time from the note before to the note.
+   */
   shiftShare: 0.5,
   /** The most time of a shift. Six professional violinists took 0.29 s to 0.46 s. */
   shiftSec: 0.35,
@@ -216,7 +218,10 @@ export interface Stroke {
   readonly tremoloHz: number;
   /** Whether the bow moves to `bowFrom` in the rest before the stroke, off the strings. */
   readonly retake: boolean;
-  /** Whether the right hand plucks in the stroke: the technique of the hand ({@link handTechniques}). */
+  /**
+   * Whether the right hand plucks in the stroke: the technique of the hand ({@link
+   * handTechniques}).
+   */
   readonly plucked: boolean;
   /**
    * The start of the change of the right hand to the other technique after the stroke, in song

@@ -102,7 +102,9 @@ function shadeShare(azimuth: number, elevation: number): number {
   return (1 - cosine) / 2;
 }
 
-/** `azimuth` is in radians from +z to +x, `elevation` is in radians, and `distance` is in meters. */
+/**
+ * `azimuth` is in radians from +z to +x, `elevation` is in radians, and `distance` is in meters.
+ */
 function around(target: Vec3, azimuth: number, elevation: number, distance: number): Vec3 {
   const flat = distance * Math.cos(elevation);
   return [

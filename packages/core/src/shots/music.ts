@@ -429,7 +429,10 @@ export function restingIn(music: ScoreMusic, time: number, from: number, to: num
   return seats.toReversed();
 }
 
-/** `time` is in song seconds. Returns the bar length in seconds, or 2 s with fewer than two downbeats. */
+/**
+ * `time` is in song seconds. Returns the bar length in seconds, or 2 s with fewer than two
+ * downbeats.
+ */
 export function barLengthAt(music: ScoreMusic, time: number): number {
   const { downbeats } = music;
   const i = Math.max(0, Math.min(lastAtOrBefore(downbeats, time), downbeats.length - 2));
@@ -438,7 +441,10 @@ export function barLengthAt(music: ScoreMusic, time: number): number {
   return start !== undefined && next !== undefined ? next - start : 2;
 }
 
-/** `time` is in song seconds. Returns the beat length in seconds, or 0.5 s with fewer than two beats. */
+/**
+ * `time` is in song seconds. Returns the beat length in seconds, or 0.5 s with fewer than two
+ * beats.
+ */
 export function beatLengthAt(music: ScoreMusic, time: number): number {
   const { beats } = music;
   const i = Math.max(0, Math.min(lastAtOrBefore(beats, time + 1e-6), beats.length - 2));

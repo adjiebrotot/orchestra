@@ -72,7 +72,9 @@ function endPinLength(id: 'cello' | 'contrabass', scale: number): number {
   return CELLO_END_PIN + body * (1 - scale);
 }
 
-/** The scale of the bow of the cello and the contrabass, as a factor of the bow model (design 4.6). */
+/**
+ * The scale of the bow of the cello and the contrabass, as a factor of the bow model (design 4.6).
+ */
 const LOW_BOW_SCALE = INSTRUMENT_SCALE * 1.1;
 
 /** Design 4.6. */
@@ -113,7 +115,10 @@ const UPRIGHT_HOLDS = {
 /** The control points of the -z half from the neck (+x) to the tail (-x). */
 interface BodyOutline {
   readonly half: readonly OutlinePoint[];
-  /** The indices of the corner tips and C-bout starts; segments between consecutive sharp indices stay straight. */
+  /**
+   * The indices of the corner tips and C-bout starts; segments between consecutive sharp indices
+   * stay straight.
+   */
   readonly sharp: readonly number[];
 }
 
@@ -174,7 +179,10 @@ function catmullRom(
   return mix(b1, b2, t1, t2);
 }
 
-/** Smooths a half outline with Catmull-Rom segments between sharp indices, with `count` points in the full outline. */
+/**
+ * Smooths a half outline with Catmull-Rom segments between sharp indices, with `count` points in
+ * the full outline.
+ */
 function smoothHalf(outline: BodyOutline, count: number): OutlinePoint[] {
   const { half, sharp } = outline;
   const last = half.length - 1;
@@ -428,7 +436,10 @@ export const FINGERBOARD = {
     under: [0.0578, 0.062],
     bassDrop: [0.0038, 0.0018],
   },
-  /** The underside width as a share of the top width. With the cello sides, the violin underside read as a gap. */
+  /**
+   * The underside width as a share of the top width. With the cello sides, the violin underside
+   * read as a gap.
+   */
   sides: { violin: 0.96, cello: 0.72, contrabass: 0.72 },
   crown: 0.0018,
   nutLength: 0.0035,
@@ -448,7 +459,10 @@ const NECK_RINGS: readonly (readonly [x: number, halfWidth: number, bottom: numb
   [VIOLIN.nut, 0.008, 0.0478],
 ];
 
-/** The x range over which the violin neck rises with its higher board while the heel keeps its curve. */
+/**
+ * The x range over which the violin neck rises with its higher board while the heel keeps its
+ * curve.
+ */
 const NECK_LIFT = { from: 0.252, to: 0.278 } as const;
 
 function alongBoard(x: number, atEnd: number, atNut: number): number {
@@ -565,7 +579,9 @@ const PEG_FLAT = 0.45;
 const MACHINES = {
   /** The center x, the length, the height, and the thickness. */
   plate: [0.354, 0.03, 0.016, 0.0012],
-  /** The key x positions on the -z side and on the +z side, staggered so the rollers do not touch. */
+  /**
+   * The key x positions on the -z side and on the +z side, staggered so the rollers do not touch.
+   */
   keys: [
     [0.343, 0.357],
     [0.35, 0.364],
@@ -700,7 +716,10 @@ function tailRing([x, width, under, thick]: (typeof TAILPIECE)[number]): Vec3[] 
   ];
 }
 
-/** In meters in the violin axes. The violin and the viola omit the outer tailgut, which lies at the neck. */
+/**
+ * In meters in the violin axes. The violin and the viola omit the outer tailgut, which lies at the
+ * neck.
+ */
 const TAIL_END = {
   /** The start x, the end x, the height above the edge, and the width. */
   saddle: [0.0005, 0.0035, 0.0016, 0.017],
@@ -773,7 +792,10 @@ const CHIN_REST = {
   /** The height is before {@link NECK_SET}. */
   foot: [0.01, 0.0325, -0.026],
   crest: 0.82,
-  /** The barrels stay off the middle of the tail end so the rest pose beside the thigh does not push them into the body (design 5.2). */
+  /**
+   * The barrels stay off the middle of the tail end so the rest pose beside the thigh does not push
+   * them into the body (design 5.2).
+   */
   barrels: [
     [0.0098, -0.03],
     [0.0135, -0.04],
@@ -850,7 +872,10 @@ function shoulderRest(): number[] {
   return sweep(rings);
 }
 
-/** In meters in the violin axes. Drops are below `VIOLIN.stringHeight` for the outer and inner strings. */
+/**
+ * In meters in the violin axes. Drops are below `VIOLIN.stringHeight` for the outer and inner
+ * strings.
+ */
 const STRINGS = {
   tailSpan: 0.015,
   nutSpan: 0.0115,
@@ -1110,7 +1135,8 @@ function addLayoutSpace(piece: PieceBuilder, frame: Transform, upright: boolean)
     space(box(...size), center);
   }
   if (!upright) {
-    // Stays on +z to preserve the layout footprint of the demos, even though the chin rest is on -z.
+    // Stays on +z to preserve the layout footprint of the demos, even though the chin rest is on
+    // -z.
     space(box(0.04, 0.012, 0.05), [0.018, v.bodyThickness + 0.006, 0.03]);
   }
 }

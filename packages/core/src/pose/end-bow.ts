@@ -6,8 +6,8 @@ import type { Transport } from './types.ts';
 /**
  * The end of a concert for the conductor (design 5.4, `conductor-technique.md` 8). The times are
  * wall seconds after the stop at the song end, so the pose stays a function of the transport. The
- * end card shows after the turn back (`END_CARD` of `apps/web/src/app/end-card.ts`), because the card stands
- * over the podium.
+ * end card shows after the turn back (`END_CARD` of `apps/web/src/app/end-card.ts`), because the
+ * card stands over the podium.
  *
  * ```text
  * wall s  0    0.4        1.4   1.7          3.4               5.3  5.7         7.4

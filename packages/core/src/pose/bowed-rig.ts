@@ -993,9 +993,9 @@ const HIPPO_HOLD = {
  *
  * At rest, `restArms.L` stays `null` because the hanging left wrist hung the violin 4 cm off the
  * thigh; at 0.5 along the thigh, the lower bout went 1.6 cm into the belly; at `restPlace` 0.45,
- * the large paw went 1.7 cm into the upper bout in the lift. With the -8 ring steps of `pawTurn`
- * of the rabbit rig, the lift turns the left paw through 0. With `restGapL` -0.08 H, the paw went 1.6 cm
- * into the violin in the lift, and with `restCurlL` 85° or more, the paw faces fold at rest. For
+ * the large paw went 1.7 cm into the upper bout in the lift. With the -8 ring steps of `pawTurn` of
+ * the rabbit rig, the lift turns the left paw through 0. With `restGapL` -0.08 H, the paw went 1.6
+ * cm into the violin in the lift, and with `restCurlL` 85° or more, the paw faces fold at rest. For
  * the bow, a tip of `(0.2, 1, 0.1)` stood in front of the right cheek, a tip down twists the right
  * forearm up to 175°, and `hair` `(1, 0, 1)` flipped the paw early in each lift.
  *
@@ -1132,7 +1132,10 @@ export interface BowedRig {
   readonly bowAlign: Quat;
   readonly armL: ArmRig;
   readonly armR: ArmRig;
-  /** The lift of a violin or a viola keeps the twist of the left paw between -π and π from this bind. */
+  /**
+   * The lift of a violin or a viola keeps the twist of the left paw between -π and π from this
+   * bind.
+   */
   readonly pawBindL: PawBind;
   /** The rotation of the `instrument` bone in the rest pose, relative to its parent. */
   readonly restRotation: Quat;
@@ -1167,7 +1170,10 @@ export interface BowedRig {
     readonly grip: Vec3;
     /** From the bind pose. */
     readonly rotation: Quat;
-    /** `reach` is in meters, in the model axes. `null` mixes the rest bow and the playing bow directly. */
+    /**
+     * `reach` is in meters, in the model axes. `null` mixes the rest bow and the playing bow
+     * directly.
+     */
     readonly via: { readonly rotation: Quat; readonly reach: Vec3 } | null;
   };
   /** The part of the bow hair that the bow arm reaches on all strings (design 5.3). */

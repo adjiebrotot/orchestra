@@ -287,7 +287,9 @@ function writeLength(whole: number, unitLength: number): string {
   return `${count === 1 ? '' : count}/${denominator}`;
 }
 
-/** Gives the power of two (0 for a whole note) and the dot of `whole` in whole notes (design 11.7). */
+/**
+ * Gives the power of two (0 for a whole note) and the dot of `whole` in whole notes (design 11.7).
+ */
 function noteValue(whole: number): { readonly power: number; readonly dotted: boolean } | null {
   for (const [power] of VALUE_NAMES) {
     const plain = 2 ** -power;

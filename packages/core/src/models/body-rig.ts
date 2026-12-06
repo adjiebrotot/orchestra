@@ -150,18 +150,30 @@ interface BodyArm {
   readonly hinge: Vec3;
   /** The part of the way from the elbow to the wrist at the head of the twist bone. */
   readonly twistAt: number;
-  /** The rotation from the paw of the body in its bind pose to the paw of the player in its bind pose. */
+  /**
+   * The rotation from the paw of the body in its bind pose to the paw of the player in its bind
+   * pose.
+   */
   readonly paw: Quat;
-  /** The unit axis around which the fingers curl toward the palm in the bind pose: paw axis × palm normal. */
+  /**
+   * The unit axis around which the fingers curl toward the palm in the bind pose: paw axis × palm
+   * normal.
+   */
   readonly curl: Vec3;
   /** The direction of the upper arm in the axes of the chest in the pose of the sheet. */
   readonly sheet: Vec3;
   readonly segments: BodyArmSegments | null;
-  /** The indices in `BODY_BONES` and the bind heads from the thumb side, or `null` (`DIGIT_BONES` of `models/body-format.ts`). */
+  /**
+   * The indices in `BODY_BONES` and the bind heads from the thumb side, or `null` (`DIGIT_BONES` of
+   * `models/body-format.ts`).
+   */
   readonly digits: readonly { readonly index: number; readonly head: Vec3 }[] | null;
 }
 
-/** The indices of the arm segments and helpers in `BODY_BONES` (`ARM_SEGMENT_BONES` of `models/body-format.ts`). */
+/**
+ * The indices of the arm segments and helpers in `BODY_BONES` (`ARM_SEGMENT_BONES` of
+ * `models/body-format.ts`).
+ */
 interface BodyArmSegments {
   /** From the shoulder out. */
   readonly upper: readonly number[];
@@ -310,7 +322,9 @@ export function twistAngle(q: Quaternion, axis: Vector3): number {
   return ((((angle + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
 }
 
-/** The arms hang straight down, because the pose code reads a hanging bind arm (design 4.7, 5.2). */
+/**
+ * The arms hang straight down, because the pose code reads a hanging bind arm (design 4.7, 5.2).
+ */
 function playerPositions(body: Body): Record<BodyBoneName, Vec3> {
   const h = body.heads;
   const below = (from: Vec3, length: number): Vec3 => [from[0], from[1] - length, from[2]];
@@ -743,7 +757,10 @@ function segmentIndices(part: 'upper_arm' | 'forearm', side: Side): number[] {
   });
 }
 
-/** The twist share at the middle of segment `k`, from 0 to 1 (`segment_share()` of `tools/rig/blender/rig_mesh.py`). */
+/**
+ * The twist share at the middle of segment `k`, from 0 to 1 (`segment_share()` of
+ * `tools/rig/blender/rig_mesh.py`).
+ */
 function segmentShare(k: number): number {
   return (k + 0.5) / ARM_SEGMENTS;
 }
@@ -840,7 +857,10 @@ function writeMatrix(
   matrix.toArray(out, index * 16);
 }
 
-/** Gives the roll of an upper arm from the chest around its unit bind axis, in radians, from -π to π. */
+/**
+ * Gives the roll of an upper arm from the chest around its unit bind axis, in radians, from -π to
+ * π.
+ */
 function upperRoll(armTurn: Quaternion, chestTurn: Quaternion, armBind: Vector3): number {
   rollAxis.copy(armBind).applyQuaternion(chestTurn);
   rollFrame.setFromUnitVectors(rollAxis, rollEnd.copy(armBind).applyQuaternion(armTurn));
@@ -850,7 +870,8 @@ function upperRoll(armTurn: Quaternion, chestTurn: Quaternion, armBind: Vector3)
 
 /**
  * Retargets a player pose onto the bones of a body (design 4.4, 5.1). `pose` holds four quaternion
- * numbers for each player bone, and `eyeScale` is 1 when open and {@link CLOSED_EYE_SCALE} when shut.
+ * numbers for each player bone, and `eyeScale` is 1 when open and {@link CLOSED_EYE_SCALE} when
+ * shut.
  */
 export function poseBodyBones(
   rig: BodyRig,
@@ -995,7 +1016,9 @@ const twistFrame = new Quaternion();
 const twistHand = new Quaternion();
 const twistPaw = new Quaternion();
 
-/** Gives the turn of the forearm bone of a body arm from its bind, matching {@link poseBodyBones}. */
+/**
+ * Gives the turn of the forearm bone of a body arm from its bind, matching {@link poseBodyBones}.
+ */
 export function bodyForearmTurn(
   pawBind: PawBind,
   shoulderAt: Vector3,
@@ -1039,7 +1062,9 @@ export function bodyPawTwist(
   return twistAngle(twistFrame.invert().multiply(twistHand), twistForeBind);
 }
 
-/** Writes one arm of a body and leaves the module vector `upper` at the posed upper arm direction. */
+/**
+ * Writes one arm of a body and leaves the module vector `upper` at the posed upper arm direction.
+ */
 function poseArm(
   rig: BodyRig,
   arm: BodyArm,

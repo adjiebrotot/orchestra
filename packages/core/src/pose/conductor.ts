@@ -167,7 +167,9 @@ interface LeftHandPlace {
   readonly palm?: keyof typeof PALM_TWIST;
 }
 
-/** The places of the left hand between its cues (design 5.4). The bear faces -z, and its left is -x. */
+/**
+ * The places of the left hand between its cues (design 5.4). The bear faces -z, and its left is -x.
+ */
 export const LEFT_HAND_PLACES = {
   /**
    * The quiet hand rests low in front of the left side of the lower chest
@@ -181,8 +183,8 @@ export const LEFT_HAND_PLACES = {
     curl: 25 * MathUtils.DEG2RAD,
   },
   /**
-   * The wrist is at the mirror point of the right wrist at beat 1 ({@link CONDUCTOR_HOLD.beatPoint}),
-   * so that the two paws beat in one plane.
+   * The wrist is at the mirror point of the right wrist at beat 1 ({@link
+   * CONDUCTOR_HOLD.beatPoint}), so that the two paws beat in one plane.
    */
   mirror: { wrist: [-0.54, -0.4, -0.68], fingers: [0.1, 0, -1], curl: 15 * MathUtils.DEG2RAD },
   /**
@@ -279,7 +281,10 @@ export interface ConductorRig {
   /** The point of beat 1, and the pivot of the baton, in the model axes. */
   readonly beatPoint: Vec3;
   readonly pivot: Vec3;
-  /** The level unit axis of the beat plane to the right, in the model axes, square to the baton at beat 1. */
+  /**
+   * The level unit axis of the beat plane to the right, in the model axes, square to the baton at
+   * beat 1.
+   */
   readonly beatRight: Vec3;
   /** The unit axis of the beat plane up and back, in the model axes, square to the baton. */
   readonly beatUp: Vec3;
@@ -358,7 +363,10 @@ export interface ConductorState {
   climax: number;
   /** The turn of each clavicle, in radians. */
   shrug: number;
-  /** The follow of the body with the beat ({@link beatFollowAt}), scaled by the playing pose, from 0 to 1. */
+  /**
+   * The follow of the body with the beat ({@link beatFollowAt}), scaled by the playing pose, from 0
+   * to 1.
+   */
   follow: number;
   /** The move of the hips along +x in the steps of the turn at the song end, in meters. */
   shift: number;
@@ -414,7 +422,10 @@ export const BEAT_BODY = {
   head: 3 * MathUtils.DEG2RAD,
   /** The rise of the right clavicle, in radians. */
   shoulder: 3 * MathUtils.DEG2RAD,
-  /** A conducted beat of this length or shorter has no follow, so that the head does not bob at a fast tempo. */
+  /**
+   * A conducted beat of this length or shorter has no follow, so that the head does not bob at a
+   * fast tempo.
+   */
   fromSec: 0.35,
   /** A conducted beat of this length or longer has the full follow. */
   toSec: 0.7,

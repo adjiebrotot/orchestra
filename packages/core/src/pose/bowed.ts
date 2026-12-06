@@ -65,7 +65,9 @@ export const BOWED_HANDS = {
    * target is 165 mm long.
    */
   neckDepth: 0.18,
-  /** The curl of the right fingers around the bow stick (design 4.6), for a hold with no own curl. */
+  /**
+   * The curl of the right fingers around the bow stick (design 4.6), for a hold with no own curl.
+   */
   curlR: 45 * MathUtils.DEG2RAD,
 } as const;
 
@@ -82,7 +84,9 @@ interface InstrumentPlace {
   readonly rotation: Quaternion;
   /** The posed place of the `instrument` bone. */
   readonly pivot: Vector3;
-  /** The move of the `instrument` bone from its bind place, in the axes of its parent (design 5.1). */
+  /**
+   * The move of the `instrument` bone from its bind place, in the axes of its parent (design 5.1).
+   */
   readonly offset: Vector3;
 }
 
@@ -243,7 +247,10 @@ export function heldBowAt(
   return turn;
 }
 
-/** Places the bow on `string` with `tilt` (in radians), and returns the signed turn around the stick. */
+/**
+ * Places the bow on `string` with `tilt` (in radians), and returns the signed turn around the
+ * stick.
+ */
 function placeBow(
   rig: RigPoints,
   strings: StringsPlace,
@@ -334,7 +341,9 @@ export function rollToward(rig: RigPoints, bow: BowPlace, aim: Vector3): number 
   return limited * smoothstep(Math.min(1, side / distance / CLEAR_AIM));
 }
 
-/** Places the right hand around `bow` with roll `angle` (in radians from the bind hold, design 4.6). */
+/**
+ * Places the right hand around `bow` with roll `angle` (in radians from the bind hold, design 4.6).
+ */
 export function gripHand(rig: RigPoints, bow: BowPlace, angle: number, out: BowHand): BowHand {
   stick.fromArray(rig.stick).applyQuaternion(bow.rotation);
   out.rotation.multiplyQuaternions(roll.setFromAxisAngle(stick, angle), bow.rotation);
@@ -425,7 +434,10 @@ const rollPivot = new Vector3();
 const rollAxis = new Vector3();
 const seenTurn = new Quaternion();
 
-/** Gives the curl of the left finger block that lays its pads on the strings, in radians (design 5.3). */
+/**
+ * Gives the curl of the left finger block that lays its pads on the strings, in radians (design
+ * 5.3).
+ */
 export function stopCurl(hold: BowedHold, tilt: number, high: number): number {
   const dip = hold.dipL + ((hold.highDipL ?? hold.dipL) - hold.dipL) * high;
   return Math.PI / 2 - hold.tiltL - tilt + dip;
@@ -728,7 +740,10 @@ const ROLL_SPREAD = 30 * MathUtils.DEG2RAD;
  */
 const MOVE_LIFT = 0.1;
 
-/** The share of the move next to the play over which the bow rises to {@link MOVE_LIFT} (design 5.2). */
+/**
+ * The share of the move next to the play over which the bow rises to {@link MOVE_LIFT} (design
+ * 5.2).
+ */
 const MOVE_LIFT_SPAN = 0.1;
 
 /**
@@ -789,7 +804,10 @@ function shortTurn(q: Quaternion): Quaternion {
   return q.w < 0 ? q.set(-q.x, -q.y, -q.z, -q.w) : q;
 }
 
-/** Writes {@link toPlay}: the turn from the posed instrument to its playing place, in the model axes. */
+/**
+ * Writes {@link toPlay}: the turn from the posed instrument to its playing place, in the model
+ * axes.
+ */
 function turnToPlay(rig: RigPoints, frames: TorsoFrames, place: InstrumentPlace): void {
   const parent = rig.parent === BONES.chest ? frames.chest : frames.root;
   placeInverse.copy(place.rotation).invert();
@@ -999,7 +1017,10 @@ function handInArm(
 
 const pawTurn = new Quaternion();
 
-/** Gives the left paw that the viewer sees: turned in the plane of its palm by `angle` radians (design 4.4). */
+/**
+ * Gives the left paw that the viewer sees: turned in the plane of its palm by `angle` radians
+ * (design 4.4).
+ */
 function turnedPaw(hand: Quaternion, angle: number, out: Quaternion): Quaternion {
   return out.copy(hand).multiply(pawTurn.setFromAxisAngle(X_AXIS, angle));
 }
@@ -1172,7 +1193,9 @@ const twistPlay = new Quaternion();
 const swingRest = new Quaternion();
 const swingPlay = new Quaternion();
 
-/** Gives the twist angle around unit `axis`, from -π to π, with `q` as the swing after the twist. */
+/**
+ * Gives the twist angle around unit `axis`, from -π to π, with `q` as the swing after the twist.
+ */
 function twistOf(q: Quaternion, axis: Vector3): number {
   const angle = 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w);
   return Math.atan2(Math.sin(angle), Math.cos(angle));

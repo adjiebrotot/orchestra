@@ -71,7 +71,9 @@ type TimelineResult =
   | { readonly ok: true; readonly timeline: Timeline }
   | { readonly ok: false; readonly error: FileError };
 
-/** Parses a Standard MIDI File, merges tracks in song seconds, and pairs notes (design 3.1, 3.3). */
+/**
+ * Parses a Standard MIDI File, merges tracks in song seconds, and pairs notes (design 3.1, 3.3).
+ */
 export function buildTimeline(bytes: Uint8Array): TimelineResult {
   return runAll(buildTimelineSteps(bytes));
 }
@@ -141,7 +143,10 @@ export function* buildTimelineSteps(bytes: Uint8Array): Steps<TimelineResult> {
   };
 }
 
-/** Dense port index of each track, ordered by port number of tracks with channel events (design 3.4). */
+/**
+ * Dense port index of each track, ordered by port number of tracks with channel events (design
+ * 3.4).
+ */
 function portIndices(file: MidiFile): number[] {
   const used = file.tracks.filter((track) =>
     track.events.some((event) => event.type === 'channel'),
@@ -216,7 +221,9 @@ interface OpenNote {
   readonly bank: number;
 }
 
-/** Pairs note ons with note offs FIFO per `(synthChannel, pitch)` to match the synth (design 3.3). */
+/**
+ * Pairs note ons with note offs FIFO per `(synthChannel, pitch)` to match the synth (design 3.3).
+ */
 class NotePairing {
   readonly events: TimedEvent[] = [];
   readonly notes: OpenNote[] = [];

@@ -131,9 +131,9 @@ const BODY_MOTION = {
 } as const;
 
 /**
- * The overlap of the ears and the tail (design 5.1): a loose part lags behind the motion of the head
- * and the trunk. The drag is the change of the angle of the head, or of the side sway of the spine,
- * in the last `lagSec`, so the pose stays a function of the times.
+ * The overlap of the ears and the tail (design 5.1): a loose part lags behind the motion of the
+ * head and the trunk. The drag is the change of the angle of the head, or of the side sway of the
+ * spine, in the last `lagSec`, so the pose stays a function of the times.
  */
 const OVERLAP = {
   lagSec: 0.08,
@@ -260,7 +260,9 @@ interface BodyAngles {
   level: number;
   /** In radians. */
   sway: number;
-  /** The change of {@link BodyAngles.sway} in the last `OVERLAP.lagSec`, for the drag of the tail. */
+  /**
+   * The change of {@link BodyAngles.sway} in the last `OVERLAP.lagSec`, for the drag of the tail.
+   */
   swayStep: number;
   /**
    * The change of the sway in the `OVERLAP.lagSec` before that, for the drag of the second tail
@@ -511,7 +513,9 @@ function sideForm(plan: PosePlan, player: PlayerPlan, note: HandsLayer, side: nu
   return (Math.abs(lean) >= swaySize(player, 1, sideActivity) ? SIDE_HELD : SIDE_AWAY) * leanSign;
 }
 
-/** A sway side away from the lean, in which the spine sways across the middle ({@link sideForm}). */
+/**
+ * A sway side away from the lean, in which the spine sways across the middle ({@link sideForm}).
+ */
 const SIDE_AWAY = 1;
 /** A sway side away from the lean, in which the lean holds ({@link sideForm}). */
 const SIDE_HELD = 2;

@@ -26,7 +26,10 @@ export interface BodyBones {
   readonly fingerBlockL: Vec3;
 }
 
-/** Builds the body in its bind pose, facing -z with the left side at -x and the floor at y = 0 (design 4.4). */
+/**
+ * Builds the body in its bind pose, facing -z with the left side at -x and the floor at y = 0
+ * (design 4.4).
+ */
 export function buildBiped(
   builder: MeshBuilder,
   species: SpeciesParams,

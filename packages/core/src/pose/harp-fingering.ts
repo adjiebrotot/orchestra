@@ -156,7 +156,10 @@ function positionFingers(strings: readonly number[]): number[] {
   return fingers;
 }
 
-/** Tells if a note joins `group` (section 7.4), so a scale goes in groups of four: 4321 up and 1234 down. */
+/**
+ * Tells if a note joins `group` (section 7.4), so a scale goes in groups of four: 4321 up and 1234
+ * down.
+ */
 function joins(group: GroupDraft, strings: readonly number[], start: number): boolean {
   const all = new Set([...group.strings, ...strings]);
   const low = Math.min(...all);

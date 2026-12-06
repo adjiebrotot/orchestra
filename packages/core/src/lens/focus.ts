@@ -26,7 +26,9 @@ export const LENS = {
    * the bear is only a little soft.
    */
   maxNearBlur: 0.0035,
-  /** Below this part of the image height (about 1 px at 900 px), the frame skips the blur passes. */
+  /**
+   * Below this part of the image height (about 1 px at 900 px), the frame skips the blur passes.
+   */
   sharpBlur: 0.0012,
 } as const;
 
@@ -264,7 +266,9 @@ export const HOLD_LENS = {
   farBlur: 0.002,
   /** In meters. */
   nearRamp: 3,
-  /** In meters. The stage wall, about 1.5 m behind the back row, gets about half of the far blur. */
+  /**
+   * In meters. The stage wall, about 1.5 m behind the back row, gets about half of the far blur.
+   */
   farRamp: 3,
   /** The radius of the column of a player around the middle of its head, in meters. */
   radius: 0.3,

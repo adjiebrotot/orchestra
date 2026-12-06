@@ -36,7 +36,10 @@ import type { Steps } from '../score/steps.ts';
 /** The name of a body of a species (design 4.4). */
 export type BodyName = keyof typeof BODY_HEIGHTS;
 
-/** In Node all bodies of `BODIES`, and in the browser the bodies loaded with {@link addBody} (design 7.2). */
+/**
+ * In Node all bodies of `BODIES`, and in the browser the bodies loaded with {@link addBody} (design
+ * 7.2).
+ */
 const loaded = new Map<BodyName, Body>();
 
 /**
@@ -101,7 +104,10 @@ export function bodyOf(name: BodyName): Body {
   return body;
 }
 
-/** Gives the web copy path of the color map relative to the repository, or `null` for no map (design 4.5). */
+/**
+ * Gives the web copy path of the color map relative to the repository, or `null` for no map (design
+ * 4.5).
+ */
 export function bodyMapOf(name: BodyName, palette?: BodyPalette): string | null {
   const texture = bodyOf(name).texture;
   if (!texture) {
@@ -279,7 +285,10 @@ export function* buildBodySteps(
  */
 export interface BodyRenderMesh {
   readonly data: MeshData;
-  /** Four bone indices in `BodyPose.matrices` for each corner: the body bones, then the player bones. */
+  /**
+   * Four bone indices in `BodyPose.matrices` for each corner: the body bones, then the player
+   * bones.
+   */
   readonly joints: Uint16Array;
   /** Four weights for each corner. */
   readonly weights: Float32Array;
@@ -337,7 +346,9 @@ export function bodyUvsOf(body: Body): Float32Array | null {
   return uvs;
 }
 
-/** Gives the `u` and `v` for all `total` player corners (body first, then {@link NO_UV}), or `null`. */
+/**
+ * Gives the `u` and `v` for all `total` player corners (body first, then {@link NO_UV}), or `null`.
+ */
 export function playerUvs(body: Body, total: number): Float32Array | null {
   const corners = bodyUvsOf(body);
   if (!corners) {
@@ -375,7 +386,10 @@ function bodyTextureOf(body: Body, total: number): PlayerTexture | null {
 export interface SmoothNormals {
   /** The unit normal of each body corner. */
   readonly corners: Float32Array;
-  /** The normal delta of each mesh corner for each corrective shape at full weight, in the order of {@link BodyRenderMesh.correctives}. */
+  /**
+   * The normal delta of each mesh corner for each corrective shape at full weight, in the order of
+   * {@link BodyRenderMesh.correctives}.
+   */
   readonly moves: readonly Float32Array[];
 }
 

@@ -124,7 +124,10 @@ interface NoteKeys {
   readonly sections: readonly SectionId[];
 }
 
-/** Moves the smallest seats above {@link MAX_PLAYERS} to `sound-only` (later seat first on ties, design 3.7). */
+/**
+ * Moves the smallest seats above {@link MAX_PLAYERS} to `sound-only` (later seat first on ties,
+ * design 3.7).
+ */
 function limitSeats(
   notes: readonly Note[],
   sections: readonly SectionId[],
@@ -159,7 +162,9 @@ const ONE_SEAT: ReadonlySet<SectionId> = new Set<SectionId>([
   'sound-only',
 ]);
 
-/** Encodes `(port, channel, section)` as one number; {@link ONE_SEAT} sections get negative keys. */
+/**
+ * Encodes `(port, channel, section)` as one number; {@link ONE_SEAT} sections get negative keys.
+ */
 function seatKey(note: Note, section: SectionId): number {
   const index = SECTION_ORDER.indexOf(section);
   if (ONE_SEAT.has(section)) {

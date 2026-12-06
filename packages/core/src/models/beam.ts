@@ -53,7 +53,9 @@ export function rimLightPlace(stageSide: number, x = 0): Vec3 {
   ];
 }
 
-/** Overhead lamps and their beams (design 4.5). Distances are in stage sides except `lens` (meters). */
+/**
+ * Overhead lamps and their beams (design 4.5). Distances are in stage sides except `lens` (meters).
+ */
 export const LAMP_RIG = {
   count: 3,
   spread: 0.45,

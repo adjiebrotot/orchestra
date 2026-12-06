@@ -439,7 +439,10 @@ const KEY_DEPTH = {
    * or after the note, in seconds.
    */
   holdSec: 0.3,
-  /** Past {@link KEY_DEPTH.holdSec}, the paw moves out from a black key at most this fast, in meters per second. */
+  /**
+   * Past {@link KEY_DEPTH.holdSec}, the paw moves out from a black key at most this fast, in meters
+   * per second.
+   */
   outSpeed: 0.3,
 } as const;
 
@@ -675,7 +678,10 @@ function* sideMeansSteps(track: HandTrack): Steps<PalmMeans> {
   return { start: from + SIDE_LEAN_WINDOW, step: SIDE_LEAN_BAKE_STEPS * dt, values };
 }
 
-/** Gives the mean side place of the palm over the window of the side lean, along x in the model axes. */
+/**
+ * Gives the mean side place of the palm over the window of the side lean, along x in the model
+ * axes.
+ */
 function meanSideAt(track: HandTrack, time: number): number {
   const means = track.sideMeans;
   if (means) {

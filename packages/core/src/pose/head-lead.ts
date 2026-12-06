@@ -35,7 +35,10 @@ export const NO_HEAD_LEAD: HeadLead = {
 
 const LEAD_SLOT = 9;
 
-/** Plans the lead of the head of a keyboard, harp, or percussion player (design 5.1). `beats` is sorted. */
+/**
+ * Plans the lead of the head of a keyboard, harp, or percussion player (design 5.1). `beats` is
+ * sorted.
+ */
 export function planHeadLead(
   passages: Passages,
   beats: Float64Array,

@@ -246,7 +246,9 @@ interface Spans {
   readonly ends: Float64Array;
 }
 
-/** Merges the notes of each seat into spans in which the seat sounds. `notes` is sorted by start. */
+/**
+ * Merges the notes of each seat into spans in which the seat sounds. `notes` is sorted by start.
+ */
 function seatSpans(notes: readonly PlayerNote[], seats: number): Spans[] {
   const starts: number[][] = Array.from({ length: seats }, () => []);
   const ends: number[][] = Array.from({ length: seats }, () => []);
@@ -479,7 +481,9 @@ export function prepOf(cue: Cue): number {
   return Math.min(CUE_MOTION.prepMaxSec, Math.max(CUE_MOTION.prepMinSec, cue.beatSec));
 }
 
-/** Gives the weight of the turn of the head and the upper body of a cue, from 0 to 1 (design 5.4). */
+/**
+ * Gives the weight of the turn of the head and the upper body of a cue, from 0 to 1 (design 5.4).
+ */
 export function lookWeight(cue: Cue, time: number): number {
   const m = CUE_MOTION;
   const turned = cue.landSec - prepOf(cue);

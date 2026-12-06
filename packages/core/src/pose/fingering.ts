@@ -41,7 +41,9 @@ interface HandFrame {
   readonly thumbReach: number;
   /** The finger of each semitone of the thumb position, from the thumb (0). */
   readonly thumbFingers: readonly number[];
-  /** The highest position: the semitones of the first finger (or the thumb) above the open string. */
+  /**
+   * The highest position: the semitones of the first finger (or the thumb) above the open string.
+   */
   readonly top: number;
 }
 

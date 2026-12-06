@@ -121,7 +121,10 @@ export interface CameraPose {
    * the open drawer (design 4.5, 5.6).
    */
   readonly close: boolean;
-  /** The weight of the light of a close shot, from 0 (the light of the stage) to 1 (design 4.5, 5.6). */
+  /**
+   * The weight of the light of a close shot, from 0 (the light of the stage) to 1 (design 4.5,
+   * 5.6).
+   */
   readonly light: number;
   /** The weight of the follow-spot of a solo shot, from 0 to 1. */
   readonly spot: number;
@@ -141,7 +144,9 @@ export interface CameraPose {
    * focus goes from its eye to the eye of the hero over the blend.
    */
   readonly heroFrom?: number | null;
-  /** The weight of the eye of {@link CameraPose.hero} against the eye of `heroFrom`, from 0 to 1. */
+  /**
+   * The weight of the eye of {@link CameraPose.hero} against the eye of `heroFrom`, from 0 to 1.
+   */
   readonly heroShare?: number;
   /**
    * True in a detail insert (design 5.6): with no eye of the hero in the frame, the focus stays

@@ -60,7 +60,10 @@ const CHAMBER_FILES: readonly (readonly [name: string, file: SmfFile])[] = [
   ['string sextet', stringSextetFile()],
 ];
 
-/** Shared across all layouts in this file because building a fresh cache per layout dominates runtime. */
+/**
+ * Shared across all layouts in this file because building a fresh cache per layout dominates
+ * runtime.
+ */
 const MODELS = new ModelCache();
 
 const LAYOUTS: readonly { name: string; score: Score; layout: SceneLayout }[] = await (async () => {
@@ -467,7 +470,8 @@ describe('layoutScene', () => {
   });
 
   it('hides no first desk of the violins behind the soloist or a keyboard (audit 2, N1)', () => {
-    // Checks non-piano soloists and orchestral keyboards; a concerto piano case sits in front of the violins.
+    // Checks non-piano soloists and orchestral keyboards; a concerto piano case sits in front of
+    // the violins.
     const found: string[] = [];
     for (const { name, score, layout } of LAYOUTS) {
       const first = score.seats.findIndex((s, i) => s.section === 'violin' && i !== score.soloist);

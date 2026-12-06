@@ -15,7 +15,10 @@ export const HAND_MOTION = {
   strikeMove: 0.6,
   /** A piano hand lifts this high in its move, in meters, at a gesture size of 1. */
   lift: 0.03,
-  /** A piano hand lifts its full height for a note at least this long after the note before, in seconds. */
+  /**
+   * A piano hand lifts its full height for a note at least this long after the note before, in
+   * seconds.
+   */
   liftGapSec: 0.4,
   /**
    * A piano hand lifts its full height for a move of at least this length, in meters (about 4
@@ -115,7 +118,9 @@ export const HAND_MOTION = {
   startKeys: [48, 72],
 } as const;
 
-/** The keys that each hand of a player reaches when it crosses over to the side of the other hand. */
+/**
+ * The keys that each hand of a player reaches when it crosses over to the side of the other hand.
+ */
 export interface HandReach {
   readonly leftHighest: number;
   readonly rightLowest: number;
@@ -487,7 +492,9 @@ export interface HandTrack {
   readonly pluckTimes: Float64Array;
   /** In the model axes: three numbers for each note. */
   readonly points: Float64Array;
-  /** The gesture size of each note (design 5.3). For a strike, it also includes the lift factors. */
+  /**
+   * The gesture size of each note (design 5.3). For a strike, it also includes the lift factors.
+   */
   readonly gestures: Float64Array;
   /**
    * The start of the lift of a piano hand before each note: the start of the move, or the release

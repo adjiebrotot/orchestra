@@ -5,7 +5,9 @@ import type { ScorePreset, SynthEvent } from './types.ts';
 /** The bank of the drum kits in the preset list and in the split SoundFont (design 3.2, 6.2). */
 export const DRUM_KIT_BANK = 128;
 
-/** Maps timeline events to synth events, preserving order (design 3.2). Non-note events get seat -1. */
+/**
+ * Maps timeline events to synth events, preserving order (design 3.2). Non-note events get seat -1.
+ */
 export function buildSynthEvents(timeline: Timeline, noteSeats: readonly number[]): SynthEvent[] {
   return timeline.events.map((event) => ({
     timeSec: event.timeSec,

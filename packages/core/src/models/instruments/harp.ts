@@ -350,7 +350,9 @@ function fan(center: Vec3, loop: readonly Vec3[]): number[] {
   ]);
 }
 
-/** Gives a point of the soundbox in the harp axes, with `t` from 0 to 1 and `v` toward the strings. */
+/**
+ * Gives a point of the soundbox in the harp axes, with `t` from 0 to 1 and `v` toward the strings.
+ */
 function soundboxPoint(t: number, x: number, v: number): Vec3 {
   const [[y0, z0], [y1, z1]] = HARP.soundbox;
   const [ny, nz] = boardNormal();

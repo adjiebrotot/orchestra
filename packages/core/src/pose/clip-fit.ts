@@ -92,7 +92,9 @@ export function meetShare(distance: number): number {
  */
 const FRONT_FADE = { none: 1, full: 1.5 } as const;
 
-/** Gives the share of the lift of the clearance rule, from 0 to 1. `distance` is in head heights. */
+/**
+ * Gives the share of the lift of the clearance rule, from 0 to 1. `distance` is in head heights.
+ */
 export function frontShare(distance: number): number {
   return MathUtils.smoothstep(distance, FRONT_FADE.none, FRONT_FADE.full);
 }
@@ -258,7 +260,10 @@ export interface PawMeets {
 interface PawMeet {
   /** The share from {@link meetShare}. */
   share: number;
-  /** The wanted signed distance of the wrist from the middle plane, in meters, along +x of the chest. */
+  /**
+   * The wanted signed distance of the wrist from the middle plane, in meters, along +x of the
+   * chest.
+   */
   distance: number;
 }
 

@@ -3,7 +3,9 @@ import type { NoteGroup } from './note-groups.ts';
 import { smoothstep } from '../math.ts';
 import { STRIKE_MOTION } from './strikes.ts';
 
-/** The MIDI key of the tambourine (design 4.6). The other keys of the player strike the triangle. */
+/**
+ * The MIDI key of the tambourine (design 4.6). The other keys of the player strike the triangle.
+ */
 export const TAMBOURINE_KEY = 54;
 
 /**
@@ -35,7 +37,9 @@ export interface SwitchTrack {
   readonly first: boolean;
 }
 
-/** A chord with the triangle strikes the triangle, because the triangle sounds over the tambourine. */
+/**
+ * A chord with the triangle strikes the triangle, because the triangle sounds over the tambourine.
+ */
 export function onlyTambourine(group: NoteGroup): boolean {
   return group.low === TAMBOURINE_KEY && group.high === TAMBOURINE_KEY;
 }

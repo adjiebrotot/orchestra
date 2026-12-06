@@ -42,9 +42,15 @@ export interface ConductorPlace {
 export interface SceneLayout {
   /** In meters (design 4.5). */
   readonly stageSide: number;
-  /** The center of the seat arcs; the podium stands here only when {@link conductor} is present (design 4.5). */
+  /**
+   * The center of the seat arcs; the podium stands here only when {@link conductor} is present
+   * (design 4.5).
+   */
   readonly podium: Vec3;
-  /** `null` for a chamber group, which has no conductor or podium (design 4.2). Not in {@link players}. */
+  /**
+   * `null` for a chamber group, which has no conductor or podium (design 4.2). Not in {@link
+   * players}.
+   */
   readonly conductor: ConductorPlace | null;
   readonly players: readonly PlayerPlace[];
   readonly stands: readonly StandPlace[];
@@ -57,10 +63,15 @@ export const SEATED_ARC = ROW_GEOMETRY.seatArc;
 /** Design 4.5. */
 export const FIRST_ROW_RADIUS = ROW_GEOMETRY.firstRowRadius;
 
-/** In meters; keeps 0.1 m from the chair back of the row in front at a 1.2 m row step (design 4.5). */
+/**
+ * In meters; keeps 0.1 m from the chair back of the row in front at a 1.2 m row step (design 4.5).
+ */
 export const STAND_DISTANCE = 0.65;
 
-/** Places a player on an arc around `podium` (design 4.5); `angle` 0 points to -z and negative is left. */
+/**
+ * Places a player on an arc around `podium` (design 4.5); `angle` 0 points to -z and negative is
+ * left.
+ */
 export function seatAt(
   podium: Vec3,
   angle: number,

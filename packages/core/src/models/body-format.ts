@@ -236,7 +236,10 @@ export interface BodyStanding {
   readonly turns: Readonly<Record<BodyLegBone, Quat>>;
   readonly tailTurns?: Readonly<Record<BodyTailBone, Quat>>;
   readonly trunkTurns?: Readonly<Partial<Record<BodyTrunkBone | 'tail', Quat>>>;
-  /** Used by `standingBody()` to solve the arm correctives again when the seated rig reclined the trunk. */
+  /**
+   * Used by `standingBody()` to solve the arm correctives again when the seated rig reclined the
+   * trunk.
+   */
   readonly armTurns?: Readonly<Record<BodyArmBone, Quat>>;
 }
 
@@ -252,7 +255,10 @@ export interface BodyRaise {
   readonly side: Side;
   /** Defaults to the upper arm when omitted. */
   readonly bone?: 'forearm' | 'hand';
-  /** The full-weight turn from the bind pose, in the axes of the chest, the upper arm, or the forearm. */
+  /**
+   * The full-weight turn from the bind pose, in the axes of the chest, the upper arm, or the
+   * forearm.
+   */
   readonly turn: Quat;
   /** In radians from `turn`: full weight up to `full`, zero from `none`. */
   readonly fade: readonly [full: number, none: number];
@@ -282,7 +288,10 @@ interface BodyLids {
 export interface BodyTexture {
   /** The path to the web copy of the color map, relative to the repository. */
   readonly file: string;
-  /** The packed corner codes (`PackedBodyUvs.corners`); the UV points load later from `bodies/<name>-uvs.ts`. */
+  /**
+   * The packed corner codes (`PackedBodyUvs.corners`); the UV points load later from
+   * `bodies/<name>-uvs.ts`.
+   */
   readonly corners: string;
   readonly palettes?: Readonly<Partial<Record<BodyPalette, string>>>;
 }
@@ -300,7 +309,10 @@ export interface Body {
   /** The unit palm normal in the bind pose. */
   readonly palms: Readonly<Record<Side, Vec3>>;
   readonly fingerTips: Readonly<Record<Side, Vec3>>;
-  /** The upper-arm direction in the pose of the sheet (chest axes), where arm correctives reach full weight. */
+  /**
+   * The upper-arm direction in the pose of the sheet (chest axes), where arm correctives reach full
+   * weight.
+   */
   readonly sheetArms: Readonly<Record<Side, Vec3>>;
   /** The head height `H` before any rig head scaling, so holds in `H` keep their places. */
   readonly headHeight: number;
@@ -318,7 +330,10 @@ export interface Body {
   readonly chairDepth: number | null;
   readonly chairWidth?: number;
   readonly benchDepth?: number;
-  /** `null` when the body never switches stance; otherwise the leg correctives follow the arm correctives. */
+  /**
+   * `null` when the body never switches stance; otherwise the leg correctives follow the arm
+   * correctives.
+   */
   readonly standing: BodyStanding | null;
   /** Up to {@link BODY_RAISES}; packed after the two arm-down shapes and before the leg shapes. */
   readonly raises?: readonly BodyRaise[];
@@ -330,7 +345,9 @@ export interface Body {
   readonly cueHeadLeft?: number;
   readonly cueHeadRight?: number;
   readonly cueLift?: number;
-  /** The fold triangles that smooth across all `matte` neighbors with no crease limit (design 4.4). */
+  /**
+   * The fold triangles that smooth across all `matte` neighbors with no crease limit (design 4.4).
+   */
   readonly rim?: readonly number[];
   /** The mesh eyeball triangles that smooth with no crease limit (design 4.4). */
   readonly eyeballs?: readonly number[];
@@ -392,7 +409,10 @@ export interface BodyMesh {
   readonly correctives: readonly Float32Array[];
 }
 
-/** Quantizes normalized weights into integers summing to {@link BODY_WEIGHT_STEPS} by largest remainder. */
+/**
+ * Quantizes normalized weights into integers summing to {@link BODY_WEIGHT_STEPS} by largest
+ * remainder.
+ */
 export function weightSteps(weights: readonly number[]): number[] {
   const total = weights.reduce((sum, w) => sum + w, 0);
   const exact = weights.map((w) => (w / total) * BODY_WEIGHT_STEPS);
@@ -705,7 +725,10 @@ type UvFrame = Pick<BodyMesh, 'positions' | 'corners'>;
 /** In steps of {@link UV_STEPS}. */
 type UvSteps = readonly [u: number, v: number];
 
-/** Predicts a corner UV from two known corners of the triangle by angle-preserving projection (v from top). */
+/**
+ * Predicts a corner UV from two known corners of the triangle by angle-preserving projection (v
+ * from top).
+ */
 function predictUv(
   frame: UvFrame,
   t: number,
@@ -758,7 +781,10 @@ function noteUv<T>(lists: Map<number, T[]>, vertex: number, place: number, point
   list.unshift(point);
 }
 
-/** Split into `corners` (bundled with the body) and `points` (loaded after the first frame, design 7.2). */
+/**
+ * Split into `corners` (bundled with the body) and `points` (loaded after the first frame, design
+ * 7.2).
+ */
 export interface PackedBodyUvs {
   readonly corners: string;
   readonly points: string;

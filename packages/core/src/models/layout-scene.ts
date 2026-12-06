@@ -62,7 +62,10 @@ export const FOOTPRINT_GAP = 0.05;
  */
 const PIANO_REACH_GAP = 0.15;
 
-/** The reserved band for back string desks so they can slide along the arc after the spread (design 4.5). */
+/**
+ * The reserved band for back string desks so they can slide along the arc after the spread (design
+ * 4.5).
+ */
 const BACK_DESK_BAND = {
   /** In meters above the stage top. */
   height: 1.2,
@@ -269,7 +272,8 @@ function* spacingSteps(left: Member, right: Member, radius: number): Steps<numbe
       const alone = (yield* aloneStandArcSteps(left, radius)) / radius;
       stands.push(placeStand(alone, radius - STAND_DISTANCE, left.index, [left]));
     }
-    // Without the next desk stand here, the second violin and viola stands in a string quartet collide.
+    // Without the next desk stand here, the second violin and viola stands in a string quartet
+    // collide.
     const next =
       right.stand === 'shared' && right.cast.player % 2 === 0 && !sharesWith(left, right)
         ? [
@@ -338,7 +342,9 @@ interface Arrangement {
   readonly radius: number;
 }
 
-/** Places a row on its arc (design 4.5, 7.2). Split rows put 0° between violins and other strings. */
+/**
+ * Places a row on its arc (design 4.5, 7.2). Split rows put 0° between violins and other strings.
+ */
 function* arrangeSteps(
   members: readonly Member[],
   split: boolean,
@@ -449,7 +455,10 @@ function rowClear(row: RowPlacement, clearance: RowClearance): boolean {
   );
 }
 
-/** Places a row at the smallest radius that stays within its span and clear of items in front (design 4.5). */
+/**
+ * Places a row at the smallest radius that stays within its span and clear of items in front
+ * (design 4.5).
+ */
 function* fitRowSteps(
   members: readonly Member[],
   row: number,
@@ -504,7 +513,10 @@ function rowExtent(row: RowPlacement): RowExtent {
   return { inner, outer, from, to };
 }
 
-/** Gives the reserved arc band of a back string desk row so it can move along its arc after the spread (design 4.5). */
+/**
+ * Gives the reserved arc band of a back string desk row so it can move along its arc after the
+ * spread (design 4.5).
+ */
 function backDeskBand(row: RowPlacement): ArcBlock {
   const { inner, outer } = rowExtent(row);
   const end = SPREAD_LIMITS.maxAngle + (CHAIR_ROOM + BACK_DESK_BAND.lip) / inner;
@@ -638,7 +650,10 @@ function fitChoir(
 
 const WING_STEP = 0.02;
 
-/** Extends the risers past the outermost singers up to `RISER.wing` without changing the stage size (design 4.5). */
+/**
+ * Extends the risers past the outermost singers up to `RISER.wing` without changing the stage size
+ * (design 4.5).
+ */
 export function widenRisers(
   risers: readonly RiserLevel[],
   others: readonly Obstacle[],
@@ -806,7 +821,10 @@ function stageOf(draft: Draft): StageSize {
   };
 }
 
-/** Places a pianist facing +x with the case centered at `center` relative to the podium (design 4.5). */
+/**
+ * Places a pianist facing +x with the case centered at `center` relative to the podium (design
+ * 4.5).
+ */
 function placePiano(
   member: Member,
   center: readonly [x: number, z: number] = PIANO_CENTER,
@@ -965,7 +983,10 @@ export const SPREAD_LIMITS: SpreadLimits = {
 
 const SPREAD_STEP = 0.02;
 
-/** Tests whether every corner of `b` (relative to the podium) keeps `EDGE_MARGIN` on `stage` (design 4.5). */
+/**
+ * Tests whether every corner of `b` (relative to the podium) keeps `EDGE_MARGIN` on `stage` (design
+ * 4.5).
+ */
 export function boxOnStage(b: PlacedBox, stage: StageSize): boolean {
   const center = stage.front - stage.side / 2;
   return boxCorners(b).every(([x, z]) => keepsStageMargin(x, z - center, stage.side, EDGE_MARGIN));
@@ -1144,7 +1165,10 @@ function widenGapSteps(
   return firstFitSteps(row, tries, clearance, stage);
 }
 
-/** Spreads each row inside the fixed stage, widens the desk row 0 gap, and aligns back wedges (design 4.5). */
+/**
+ * Spreads each row inside the fixed stage, widens the desk row 0 gap, and aligns back wedges
+ * (design 4.5).
+ */
 function* spreadRowsSteps(
   rows: readonly FittedRow[],
   fixed: readonly Obstacle[],
@@ -1194,7 +1218,10 @@ interface SightMemo {
   readonly set: (i: number, angle: number, result: SightResult) => void;
 }
 
-/** Nudges players along a row to minimize blocked conductor sight while keeping arcs and bonds (design 4.5). */
+/**
+ * Nudges players along a row to minimize blocked conductor sight while keeping arcs and bonds
+ * (design 4.5).
+ */
 function* sightSweepSteps(search: RowSearch, fit = false): Steps<number[]> {
   const { row, arcs, bonds, blockers, view, inner: innerLimit, memo } = search;
   const { targets } = search.pass;
@@ -1269,7 +1296,10 @@ function* sightSweepSteps(search: RowSearch, fit = false): Steps<number[]> {
   return next;
 }
 
-/** Tests whether one player and its own stand fit at `angle`; shared stands still need {@link rowFits}. */
+/**
+ * Tests whether one player and its own stand fit at `angle`; shared stands still need {@link
+ * rowFits}.
+ */
 function fitsAt(member: Member | undefined, angle: number, search: RowSearch): boolean {
   if (!member) {
     return false;
@@ -1713,7 +1743,10 @@ interface LaneSight {
   readonly cost: number;
 }
 
-/** Skips the audience view when the sight cost already reaches `bound`, because the view only adds cost. */
+/**
+ * Skips the audience view when the sight cost already reaches `bound`, because the view only adds
+ * cost.
+ */
 function laneSightOf(
   pass: SightPass,
   rows: readonly FittedRow[],
@@ -1862,7 +1895,10 @@ function laneOwners(rows: readonly FittedRow[]): Map<Obstacle, readonly [n: numb
   return owners;
 }
 
-/** Shifts runs across all rows to open sight lanes for players still blocked after the row pass (design 4.5). */
+/**
+ * Shifts runs across all rows to open sight lanes for players still blocked after the row pass
+ * (design 4.5).
+ */
 function* laneSearchSteps(
   pass: SightPass,
   seen: readonly FittedRow[],
@@ -2065,7 +2101,10 @@ function choirLift(
   return best.lift;
 }
 
-/** Verifies every player in `cast` was placed so `SceneLayout.players` stays in cast order (design 5.1). */
+/**
+ * Verifies every player in `cast` was placed so `SceneLayout.players` stays in cast order (design
+ * 5.1).
+ */
 export function placesOfCast(
   places: readonly (PlayerPlace | undefined)[],
   cast: readonly PlayerCast[],
@@ -2101,7 +2140,10 @@ function onStage(
   };
 }
 
-/** Places the stage, players, music stands, and choir risers in `castScore()` order (design 4.5, 5.1). */
+/**
+ * Places the stage, players, music stands, and choir risers in `castScore()` order (design 4.5,
+ * 5.1).
+ */
 export function layoutScene(score: Score, models = new ModelCache()): SceneLayout {
   return runAll(layoutSceneSteps(score, models));
 }

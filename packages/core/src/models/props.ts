@@ -62,7 +62,9 @@ const STOOL = {
   seatSize: 0.36,
 } as const;
 
-/** Design 4.5, in meters. The lowest level stands 1.0 m high so no back-row animal hides a singer. */
+/**
+ * Design 4.5, in meters. The lowest level stands 1.0 m high so no back-row animal hides a singer.
+ */
 export const RISER = {
   depth: 0.8,
   base: 1.0,
@@ -270,7 +272,9 @@ export function buildMusicStand(deskHeight: number = MUSIC_STAND.deskHeight): Me
   return builder.build();
 }
 
-/** Gives the lower-left, lower-right, upper-right, and upper-left corners seen from +z (design 4.5). */
+/**
+ * Gives the lower-left, lower-right, upper-right, and upper-left corners seen from +z (design 4.5).
+ */
 export function deskSheetCorners(
   deskCenter: Vec3,
   tilt: number,

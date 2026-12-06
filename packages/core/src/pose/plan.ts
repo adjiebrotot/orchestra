@@ -339,7 +339,9 @@ interface RigCache {
   readonly handsRigs: Map<PlayerModel, HandsRig>;
   readonly choirRigs: Map<PlayerModel, ChoirRig>;
   readonly percussionRigs: Map<PlayerModel, PercussionRig>;
-  /** The plans of the left hand of the bowed players, which a section with the same notes shares. */
+  /**
+   * The plans of the left hand of the bowed players, which a section with the same notes shares.
+   */
   readonly handPlans: HandPlans;
 }
 
@@ -354,7 +356,9 @@ export function createRigCache(): RigCache {
   };
 }
 
-/** The inputs of the plan of one player. A page with no `Score`, such as the gallery, gives them. */
+/**
+ * The inputs of the plan of one player. A page with no `Score`, such as the gallery, gives them.
+ */
 interface PlayerInputs {
   readonly model: PlayerModel;
   readonly place: PlayerPlace;

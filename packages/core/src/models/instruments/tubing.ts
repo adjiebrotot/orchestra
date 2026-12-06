@@ -67,7 +67,10 @@ export function tubeAlong(
 /** Corners gentler than this, in radians, stay one point without a curve. */
 const GENTLE_TURN = 35 * (Math.PI / 180);
 
-/** Rounds each inner corner sharper than {@link GENTLE_TURN} with a quadratic bend of `radius` meters. */
+/**
+ * Rounds each inner corner sharper than {@link GENTLE_TURN} with a quadratic bend of `radius`
+ * meters.
+ */
 export function rounded(points: readonly Vec3[], radius: number, steps: number): Vec3[] {
   const out: Vec3[] = [];
   const first = points[0];
@@ -108,7 +111,10 @@ export function rounded(points: readonly Vec3[], radius: number, steps: number):
   return out;
 }
 
-/** `steps + 1` points on an arc in the plane of unit vectors `u` (0) and `v` (π/2); angles in radians. */
+/**
+ * `steps + 1` points on an arc in the plane of unit vectors `u` (0) and `v` (π/2); angles in
+ * radians.
+ */
 export function arc(
   center: Vec3,
   u: Vec3,

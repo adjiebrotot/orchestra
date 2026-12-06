@@ -29,7 +29,10 @@ export interface SpeciesParams {
   readonly harpScale?: number;
   /** Defaults to `hand` (design 4.6). */
   readonly cymbalForm?: CymbalForm;
-  /** The extra reach of the tuba lead pipe back and to the left from the mouthpiece, in meters (design 4.6). */
+  /**
+   * The extra reach of the tuba lead pipe back and to the left from the mouthpiece, in meters
+   * (design 4.6).
+   */
   readonly tubaPipe?: readonly [back: number, left: number];
   /** Keeps the seated pose without building a chair under the player (design 4.5). */
   readonly noChair?: true;
@@ -37,9 +40,14 @@ export interface SpeciesParams {
   readonly bowGrip?: BowGrip;
   readonly body: BodyName;
   readonly palette?: BodyPalette;
-  /** Disables idle tail sway on a seat so a curled tail does not clip the haunch or chair (design 5.1). */
+  /**
+   * Disables idle tail sway on a seat so a curled tail does not clip the haunch or chair (design
+   * 5.1).
+   */
   readonly seatedTail?: 'curl';
-  /** Disables idle side ear twitch because it pushes hanging dog ears into the cheeks (design 5.1). */
+  /**
+   * Disables idle side ear twitch because it pushes hanging dog ears into the cheeks (design 5.1).
+   */
   readonly hangingEars?: true;
 }
 
@@ -146,7 +154,10 @@ const SPECIES_ENTRIES = {
     body: 'fox',
     palette: 'tan',
   },
-  /** `violinScale` is only for the recast role `violinist@wolf` (`pnpm hold-reach wolf --instrument violin`). */
+  /**
+   * `violinScale` is only for the recast role `violinist@wolf`
+   * (`pnpm hold-reach wolf --instrument violin`).
+   */
   wolf: {
     body: 'wolf',
     violinScale: 0.75,
@@ -172,7 +183,8 @@ const SPECIES_ENTRIES = {
   },
   /**
    * At 0.8 with a 0.2 m end pin, the left arm went 7 cm through the upper bout (`HIPPO_HOLD` of
-   * `pose/bowed-rig.ts`). The bow grip keeps the paw within 0.2 cm of the stick (`pnpm wind-grip bassist`).
+   * `pose/bowed-rig.ts`). The bow grip keeps the paw within 0.2 cm of the stick
+   * (`pnpm wind-grip bassist`).
    */
   hippo: {
     body: 'hippo',
@@ -180,9 +192,9 @@ const SPECIES_ENTRIES = {
     bowGrip: { at: [-0.0061, 0.0257, -0.0894], turn: 23 * (Math.PI / 180) },
   },
   /**
-   * The top of the soundbox rests against the chest (`docs/reference/harp-technique.md`, section 6).
-   * At 0.85 the harp read as a child harp, and placing a larger harp at the right of the chest put
-   * the right upper arm 6.5 cm through the strings from 0.875.
+   * The top of the soundbox rests against the chest (`docs/reference/harp-technique.md`, section
+   * 6). At 0.85 the harp read as a child harp, and placing a larger harp at the right of the chest
+   * put the right upper arm 6.5 cm through the strings from 0.875.
    */
   deer: {
     body: 'deer',
@@ -191,7 +203,10 @@ const SPECIES_ENTRIES = {
   panda: {
     body: 'panda',
   },
-  /** At 0.5, the right paw reaches its grip with 1.1 cm to spare (0.2 cm at 0.55, `pnpm hold-fit oboist`). */
+  /**
+   * At 0.5, the right paw reaches its grip with 1.1 cm to spare (0.2 cm at 0.55,
+   * `pnpm hold-fit oboist`).
+   */
   mouse: {
     body: 'mouse',
     oboeScale: 0.5,
@@ -204,9 +219,9 @@ const SPECIES_ENTRIES = {
     noChair: true,
   },
   /**
-   * Matches the 1/10 body share scaled to the beagle `H` (`node tools/rig/src/cello-size.ts dog`). With `BOW_GRIP`,
-   * the tips stayed 5.2 cm from the stick; a grip through the middle of the paw needed a 105° curl
-   * that folded the knuckles (`DOG_HOLD.curlR` of `pose/bowed-rig.ts`).
+   * Matches the 1/10 body share scaled to the beagle `H` (`node tools/rig/src/cello-size.ts dog`).
+   * With `BOW_GRIP`, the tips stayed 5.2 cm from the stick; a grip through the middle of the paw
+   * needed a 105° curl that folded the knuckles (`DOG_HOLD.curlR` of `pose/bowed-rig.ts`).
    */
   dog: {
     body: 'dog',
@@ -214,7 +229,10 @@ const SPECIES_ENTRIES = {
     bowGrip: { at: [-0.0858, -0.0999, -0.0953], turn: 0 },
     hangingEars: true,
   },
-  /** At 0.75, the arms reach the valves of a level trumpet with 4.6 cm (left) and 1.7 cm (right) to spare (`MONKEY_TRUMPET` of `pose/winds.ts`). */
+  /**
+   * At 0.75, the arms reach the valves of a level trumpet with 4.6 cm (left) and 1.7 cm (right) to
+   * spare (`MONKEY_TRUMPET` of `pose/winds.ts`).
+   */
   monkey: {
     body: 'monkey',
     noChair: true,
@@ -223,7 +241,10 @@ const SPECIES_ENTRIES = {
   pig: {
     body: 'pig',
   },
-  /** Extends the lead pipe so the tuba stands under the long muzzle and the bell clears the horn and head. */
+  /**
+   * Extends the lead pipe so the tuba stands under the long muzzle and the bell clears the horn and
+   * head.
+   */
   rhino: {
     body: 'rhino',
     tubaPipe: [0.25, 0.1],
@@ -239,7 +260,10 @@ const SPECIES_ENTRIES = {
   'polar-bear': {
     body: 'polar-bear',
   },
-  /** Test body only (design 4.4, `tools/rig/blender/mannequin.py`); no section casts it and the app does not load it. */
+  /**
+   * Test body only (design 4.4, `tools/rig/blender/mannequin.py`); no section casts it and the app
+   * does not load it.
+   */
   mannequin: {
     body: 'mannequin',
     violinScale: 0.7,
@@ -255,5 +279,8 @@ export const EYE_COLOR = '#15110e';
 /** Design 4.5. */
 export const EYE_LIGHT_COLOR = '#f6f2ea';
 
-/** The base head height `H`, in meters, for `INSTRUMENT_SCALE` (`instruments/strings.ts`, design 4.6). */
+/**
+ * The base head height `H`, in meters, for `INSTRUMENT_SCALE` (`instruments/strings.ts`, design
+ * 4.6).
+ */
 export const DEFAULT_HEAD_HEIGHT = 0.38;

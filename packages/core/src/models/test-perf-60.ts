@@ -1,7 +1,9 @@
 import { chord, port, programChange, track } from '../midi/smf.ts';
 import type { SmfFile } from '../midi/smf.ts';
 
-/** Program (-1 for rhythm) and chord keys for the 60-player `perf-60.mid` benchmark (design 9.5). */
+/**
+ * Program (-1 for rhythm) and chord keys for the 60-player `perf-60.mid` benchmark (design 9.5).
+ */
 const PERF_60_SEATS: readonly (readonly [program: number, keys: readonly number[]])[] = [
   [40, [67, 69, 71, 72, 74, 76]],
   [40, [60, 62, 64, 65, 67, 69]],
@@ -23,7 +25,10 @@ const PERF_60_SEATS: readonly (readonly [program: number, keys: readonly number[
   [52, [55, 59, 62, 64, 67, 71, 74]],
 ];
 
-/** Builds `perf-60.mid` across ports 0 and 1, one chord per second (`tools/site/src/write-perf-60.ts`, design 9.5). */
+/**
+ * Builds `perf-60.mid` across ports 0 and 1, one chord per second
+ * (`tools/site/src/write-perf-60.ts`, design 9.5).
+ */
 export function perf60File(chords = 2): SmfFile {
   const ticks = Array.from({ length: chords }, (_, i) => i * 960);
   let next = 0;
