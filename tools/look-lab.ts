@@ -11,7 +11,7 @@
  *
  * - `--base <ref>` also renders a commit (the frames `play-base-*.png`), as `pnpm close-views`.
  * - `--url <url>` renders a running site, such as the dev server of `pnpm look-variants` with a
- *   look override (`src/app/look-override.ts`). It builds no site.
+ *   look override (`apps/web/src/app/look-override.ts`). It builds no site.
  * - `--measure` renders nothing, and measures the frames that `<dir>` holds.
  */
 import { execFileSync } from 'node:child_process';

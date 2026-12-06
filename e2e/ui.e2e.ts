@@ -3,11 +3,16 @@ import type { Page } from '@playwright/test';
 
 import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
-import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
-import { ABOUT_TEXT, NO_WEBGL2_TEXT } from '../src/app/messages.ts';
-import { SETTING_HELP } from '../src/app/settings.ts';
+import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
+import { ABOUT_TEXT, NO_WEBGL2_TEXT } from '@pawchestra/web/app/messages.ts';
+import { SETTING_HELP } from '@pawchestra/web/app/settings.ts';
 import { note, writeSmf } from '@pawchestra/core/midi/smf.ts';
-import { INTRO_TEXT, LOADING_TEXT, SELECT_PIECE_TEXT, WAIT_TEXT } from '../src/app/play-control.ts';
+import {
+  INTRO_TEXT,
+  LOADING_TEXT,
+  SELECT_PIECE_TEXT,
+  WAIT_TEXT,
+} from '@pawchestra/web/app/play-control.ts';
 
 /**
  * Gets the last demo of the demo list. A test that clicks the last row of the list waits for it.

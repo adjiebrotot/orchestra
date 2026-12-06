@@ -138,12 +138,12 @@ produces the right pose.
 - `packages/audio/src/`: Plays the SoundFont in an AudioWorklet. A Worker decodes the SoundFont files
   before playback.
 - `packages/core/src/notation/`: Converts between MIDI and score text, and checks score text.
-- `src/sheet/`: Displays the sheet music drawn by abcjs along with the play line.
-- `src/app/`, `src/ui/`: Handles the load flow, transport, seat list, URL hash, and settings.
-- `src/agent/`: Browser tools for an AI agent via WebMCP, letting the agent play ABC notation text
+- `apps/web/src/sheet/`: Displays the sheet music drawn by abcjs along with the play line.
+- `apps/web/src/app/`, `apps/web/src/ui/`: Handles the load flow, transport, seat list, URL hash, and settings.
+- `apps/web/src/agent/`: Browser tools for an AI agent via WebMCP, letting the agent play ABC notation text
   or a MIDI file on the stage.
-- `src/gallery/`: Development pages `gallery.html` and `views.html`.
-- `src/test-page/`: Development page `test.html` at `/test`, where one animal plays or conducts a
+- `apps/web/src/gallery/`: Development pages `gallery.html` and `views.html`.
+- `apps/web/src/test-page/`: Development page `test.html` at `/test`, where one animal plays or conducts a
   test phrase for its role on the app's stage.
 - `tools/`: Build scripts, probes, and image tools
   ([`docs/agents/commands.md`](docs/agents/commands.md)).

@@ -9,7 +9,7 @@
 // box, and the CSS of the logo does not change when the name changes.
 //
 // Without `--write`, the tool prints the view box and the path. With `--write`, it also writes
-// them into `src/ui/icons.ts` and into the load state of `index.html`.
+// them into `apps/web/src/ui/icons.ts` and into the load state of `index.html`.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -180,7 +180,7 @@ function wordmark(name: string): Wordmark {
  * @param mark The view box and the path.
  */
 function write(mark: Wordmark): void {
-  const icons = join(ROOT, 'src', 'ui', 'icons.ts');
+  const icons = join(ROOT, 'apps', 'web', 'src', 'ui', 'icons.ts');
   writeFileSync(
     icons,
     readFileSync(icons, 'utf8')
@@ -188,7 +188,7 @@ function write(mark: Wordmark): void {
       .replace(/(export const WORDMARK_VIEW_BOX = ')[^']*'/, `$1${mark.viewBox}'`),
   );
 
-  const page = join(ROOT, 'index.html');
+  const page = join(ROOT, 'apps', 'web', 'index.html');
   writeFileSync(
     page,
     readFileSync(page, 'utf8').replace(

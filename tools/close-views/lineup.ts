@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 import type { Browser } from '@playwright/test';
 
-import { GALLERY_FOV_DEG } from '../../src/gallery/items.ts';
+import { GALLERY_FOV_DEG } from '@pawchestra/web/gallery/items.ts';
 import { SPECIES } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { optionValue } from '../ref-tree.ts';
@@ -210,11 +210,11 @@ async function renderLineup(
  * Renders a lineup of species of the working tree into `<dir>/lineup.png` and `.webp`. With
  * `--base`, the working tree only gives the box of its models, and the renders of the commit
  * write both lineups. The build of the commit takes the gallery of the working tree when the two
- * galleries differ (the overlay `src/gallery` of {@link modeRender}). The renders of the commit read the box of the models of
- * the commit. One camera ({@link lineupCamera}) then shows the tallest model of both whole. They
- * write the lineup of the working tree, the lineup of the commit as `lineup-base.png`, and the
- * lineup of the commit above the lineup of the working tree as `lineup-base-views.png` and
- * `.webp`.
+ * galleries differ (the overlay `apps/web/src/gallery` of {@link modeRender}). The renders of the
+ * commit read the box of the models of the commit. One camera ({@link lineupCamera}) then shows the
+ * tallest model of both whole. They write the lineup of the working tree, the lineup of the commit
+ * as `lineup-base.png`, and the lineup of the commit above the lineup of the working tree as
+ * `lineup-base-views.png` and `.webp`.
  *
  * @param args The command line.
  * @param site The site of the working tree.

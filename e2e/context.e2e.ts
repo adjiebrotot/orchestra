@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { SAMPLES_READY } from '../src/app/dev-hook.ts';
+import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 
 /** A box of the stage in the first screen at 1440 × 900, in CSS pixels. */
 const STAGE_BOX = { x: 200, y: 300, width: 650, height: 220 } as const;

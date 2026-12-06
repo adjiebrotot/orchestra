@@ -95,7 +95,7 @@ its index, because two tracks with one program can need different programs.
 
 - `patchedDemos()` of `packages/core/src/test-demos.ts` checks the SHA-256 of each file in `demos/src/` and
   applies the changes. The tests and the tools read the demos with it. `tools/patch-demos.ts`
-  writes each file into `public/demos/`. `pnpm dev` and `pnpm build` run it first.
+  writes each file into `apps/web/public/demos/`. `pnpm dev` and `pnpm build` run it first.
 - The build gzips each demo file of `dist/demos/` in place, because GitHub Pages sends a MIDI
   file with no gzip (7.2). `fetchPlainBytes()` of `audio/plain-bytes.ts` removes the gzip layer.
 

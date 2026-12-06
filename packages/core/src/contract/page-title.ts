@@ -16,7 +16,7 @@ export const SITE_URL = 'https://www.pawchestra.com/';
  */
 export const SITE_TITLE = `${APP_NAME}: 3D animal orchestra MIDI player in the browser`;
 
-/** The share image of the start page, a file of `public/` (design 7.4). */
+/** The share image of the start page, a file of `apps/web/public/` (design 7.4). */
 interface ShareImage {
   /** The path of the file from the root of the site. */
   readonly path: string;

@@ -65,9 +65,9 @@ the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is 
   stage (`TopNav` of `ui/top-nav.ts`). It holds the logo with the pill "Open source", the links
   "Stage", "Discover", and "Create", and "Share" with "Sign in" or the account button at the right
   (10.2). It has no panel over the stage, so it blends into the hall. An inline script sets the
-  class `has-nav` on `body` from the stored flag (`navScript()` of `vite.config.ts`), so the title
-  takes its place below the nav at the first paint. A build with no server, or a visitor with the
-  flag off, has no nav, and the logo stays in the title.
+  class `has-nav` on `body` from the stored flag (`navScript()` of `apps/web/vite.config.ts`), so
+  the title takes its place below the nav at the first paint. A build with no server, or a visitor
+  with the flag off, has no nav, and the logo stays in the title.
 - "Discover" and "Create" are full-width pages over the stage, at the paths `/discover` and
   `/create` (`pageOfPath()` of `app/pages.ts`, 10.2). A link of the nav writes its path with
   `history.pushState()`, and Back and Forward follow the path (`App.followPath()`). A page covers
@@ -333,9 +333,10 @@ of the project needs the number of visits, and Web Analytics gives it with no co
 identifier that follows a visitor to other sites.
 
 - Only the build of `pnpm deploy:vercel` loads the analytics. The script sets
-  `PAWCHESTRA_ANALYTICS=1`, and `vite.config.ts` gives the constant `PAWCHESTRA_ANALYTICS` to
-  `src/main.ts`. The dev server and the local builds load no analytics. Thus the local probes get
-  no request for a missing script, and the dev server sends no request to a host of Vercel.
+  `PAWCHESTRA_ANALYTICS=1`, and `apps/web/vite.config.ts` gives the constant `PAWCHESTRA_ANALYTICS`
+  to `apps/web/src/main.ts`. The dev server and the local builds load no analytics. Thus the local
+  probes get no request for a missing script, and the dev server sends no request to a host of
+  Vercel.
 - `inject()` loads `/_vercel/insights/script.js` from the site itself, and the script sends the
   page views to the same site.
 - The app page gives one page view at each load. A demo selection changes only the hash with
@@ -426,8 +427,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   hides the pill "Open source" (the footer of "Discover" holds the link), the account shows only its
   disc, and a window narrower than 480 px shows only the paw of the logo.
 - **Pages**: one column of at most 1200 px on `--page`, with serif headings and panels of
-  `--panel` (10.2). The renders of the pages are frames of the app in `public/pages/`, and they
-  load lazily with the page, so the first download does not hold them.
+  `--panel` (10.2). The renders of the pages are frames of the app in `apps/web/public/pages/`, and
+  they load lazily with the page, so the first download does not hold them.
 - **Title shade**: one fixed gradient in `--title-shade` from the top-left corner of the frame
   covers the title and fades out below it and right of it (`.title::before` of `ui/ui.css`), with
   a tight text shadow on the letters. It keeps 4.5:1 for each line over a white animal, and it has
@@ -518,8 +519,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - **Scene pictures**: each button of "Scene" is a card with a picture of its venue above its
     name, and the current scene has a gold line around its picture. A picture shows the venue
     with no stage and no players, because the scene changes only the place around the stage. The
-    pictures are frames of the app at 192 × 120 px in `public/scenes/` (`pnpm scene-pictures`),
-    and they load lazily, so the first download does not hold them (7.2).
+    pictures are frames of the app at 192 × 120 px in `apps/web/public/scenes/` (`pnpm
+    scene-pictures`), and they load lazily, so the first download does not hold them (7.2).
   - **Credits**: the link "Credits" at the end of the tab "Settings" is a `button` with
     `aria-haspopup="dialog"`, because it opens a native `<dialog>` and goes to no page. The dialog
     has the layout of the end credits of a film: a title card with the author, then "Now playing"
@@ -578,8 +579,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     and fades into the live view.
   - The steps animate only the transform and the opacity, so the compositor runs them while a
     build blocks the page. The card stands over the canvas and below the UI.
-  - The pictures are frames of the app at 1280 × 800 px in `public/scenes/postcards/` (`pnpm
-    scene-pictures`). They load at the first pointer or focus on the setting "Scene", so the
+  - The pictures are frames of the app at 1280 × 800 px in `apps/web/public/scenes/postcards/`
+    (`pnpm scene-pictures`). They load at the first pointer or focus on the setting "Scene", so the
     first download does not hold them (7.2). The small picture of the setting shows until the
     large picture loads.
   - The fade stays for each other build, with reduced motion (2.5), when the stage draws no frame

@@ -17,7 +17,7 @@ import { mkdir } from 'node:fs/promises';
 
 import { chromium } from '@playwright/test';
 
-import { GALLERY_PROBES } from '../src/gallery/items.ts';
+import { GALLERY_PROBES } from '@pawchestra/web/gallery/items.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { setHolds } from './hold-sets.ts';
 import { ROOT, shortHash } from './ref-tree.ts';
@@ -53,7 +53,7 @@ import type { CloseMode, SingleMode } from './close-views/modes.ts';
 interface ModeRender {
   /**
    * The paths of the working tree that the build of the commit takes in place of the paths of the
-   * commit, such as `src/gallery` (`withRefBuild()`).
+   * commit, such as `apps/web/src/gallery` (`withRefBuild()`).
    */
   readonly overlay: readonly string[];
   /** The plugins of the mode `play` that the build of the commit takes ({@link playPlugins}). */
@@ -83,13 +83,13 @@ function modeRender(mode: SingleMode): ModeRender {
   switch (mode.kind) {
     case 'role':
       return {
-        overlay: mode.args.probes ? ['src/gallery'] : [],
+        overlay: mode.args.probes ? ['apps/web/src/gallery'] : [],
         plugins: [],
         tree: (site) => roleViews(mode.args, site),
       };
     case 'lineup':
       return {
-        overlay: ['src/gallery'],
+        overlay: ['apps/web/src/gallery'],
         plugins: [],
         tree: (site) => lineupViews(mode.args, site),
       };
@@ -104,7 +104,7 @@ function modeRender(mode: SingleMode): ModeRender {
       };
     case 'parts':
       return {
-        overlay: ['src/gallery'],
+        overlay: ['apps/web/src/gallery'],
         plugins: [],
         tree: (site) => partsViews(mode.args, site),
       };
@@ -123,8 +123,8 @@ interface CommitBuild<T> {
  * Groups the renders of the modes by the build of the commit that they need: one build for each
  * list of overlay paths, in the order of the first mode of each list. An overlay path that is the
  * same in the working tree and in the commit changes no file of the build, so it does not count.
- * Thus the modes of a branch that does not change `src/gallery` share one build of the commit,
- * also with a lineup.
+ * Thus the modes of a branch that does not change `apps/web/src/gallery` share one build of the
+ * commit, also with a lineup.
  *
  * @param modes The overlay paths and the renders of the commit of each mode.
  * @param same Tells if a path is the same in the working tree and in the commit.
@@ -151,7 +151,7 @@ function commitBuilds<T>(
  * A failed git command counts as a change, so that the tool then builds with the overlay.
  *
  * @param ref The commit, the branch, or the tag.
- * @param path The path, relative to the root of the repository, such as `src/gallery`.
+ * @param path The path, relative to the root of the repository, such as `apps/web/src/gallery`.
  * @returns True when the overlay of the path changes no file of the build of the commit.
  */
 function sameInCommit(ref: string, path: string): boolean {

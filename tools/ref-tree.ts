@@ -1157,7 +1157,7 @@ export function withoutOptions(
  * another path could reach a file next to the folder, or the real `node_modules` through its link.
  *
  * @param dir The folder of the tree of the commit.
- * @param paths The paths, such as `src/gallery`.
+ * @param paths The paths, such as `apps/web/src/gallery`.
  * @returns The paths, relative to the folder, with no `.` or `..` part.
  * @throws Error for the first path that breaks a rule.
  */
@@ -1183,7 +1183,7 @@ export function overlayPaths(dir: string, paths: readonly string[]): string[] {
  * first removal, and the tree must have no `node_modules` yet.
  *
  * @param dir The folder of the tree of the commit.
- * @param paths The paths, such as `src/gallery`.
+ * @param paths The paths, such as `apps/web/src/gallery`.
  * @throws Error if a path breaks a rule of {@link overlayPaths}, or if the tree already has
  *   `node_modules`, such as the link of {@link withRefBuild}. Then nothing goes away.
  */
@@ -1220,7 +1220,8 @@ const BUILD_EXCLUDES: readonly string[] = [
  * @param ref The commit, a branch, or a tag.
  * @param use The function that reads the folder and its `dist/`.
  * @param parent The folder that holds the temporary folder.
- * @param overlay The paths of the working tree, such as `src/gallery`, that replace the paths of
+ * @param overlay The paths of the working tree, such as `apps/web/src/gallery`, that replace the
+ * paths of
  *   the commit.
  * @returns The result of the function.
  * @throws Error if git does not know the ref, the build fails, or the function fails.

@@ -822,9 +822,9 @@ before it. A failure of this load shows no message, and the first use loads the 
 
 | Chunk | Holds | Loads at |
 |---|---|---|
-| `library` | `src/library/`: the chunk `panel` (the panel, the pages "Discover" and "Create", the list "Discover", the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | `LIBRARY_PRELOAD_MS` after the first piece shows, or before it at the first show of a page, `#library`, or "Save to the library". A `/m/` path loads `piece-client` and the common chunk first. |
-| `sheet` | `src/sheet/`, `packages/core/src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
-| `editor` | `src/library/editor/`: the score editor with the versions and the AI panel, the form "Make music with AI", the dialog "AI keys", and `editor.css`. It shares `sheet/sheet.ts`, `notation/`, and abcjs with the chunk `sheet` through a common chunk. | "Create" for a user, "Edit", "Edit the score", or "AI keys" (11.7, 11.8) |
+| `library` | `apps/web/src/library/`: the chunk `panel` (the panel, the pages "Discover" and "Create", the list "Discover", the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | `LIBRARY_PRELOAD_MS` after the first piece shows, or before it at the first show of a page, `#library`, or "Save to the library". A `/m/` path loads `piece-client` and the common chunk first. |
+| `sheet` | `apps/web/src/sheet/`, `packages/core/src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
+| `editor` | `apps/web/src/library/editor/`: the score editor with the versions and the AI panel, the form "Make music with AI", the dialog "AI keys", and `editor.css`. It shares `sheet/sheet.ts`, `notation/`, and abcjs with the chunk `sheet` through a common chunk. | "Create" for a user, "Edit", "Edit the score", or "AI keys" (11.7, 11.8) |
 
 - A `/m/` path loads only `library/piece-client.ts` before the first frame of the piece: two
   requests at the same time give the piece and its MIDI bytes. The panel loads when the drawer
@@ -867,8 +867,8 @@ The server is one Hono app (`createApp()` of `apps/server/src/app.ts`) with two 
   or an AI service. The offline model serves the free requests as a key of the server does, so
   `ServerConfig.ai.serverKey` is true with it.
 - `tools/dev.ts` reads `.env` when it exists, and gives Vite `PAWCHESTRA_API`, the URL of the
-  server. `vite.config.ts` then sets the build constant `PAWCHESTRA_ACCOUNTS` (`ACCOUNTS` of
-  `app/accounts.ts`) and proxies `/api/` and `/m/` to the server, in the dev server and in `vite
+  server. `apps/web/vite.config.ts` then sets the build constant `PAWCHESTRA_ACCOUNTS` (`ACCOUNTS`
+  of `app/accounts.ts`) and proxies `/api/` and `/m/` to the server, in the dev server and in `vite
   preview`. The browser sees one origin, so the cookie and the origin check work as in
   production. Vite takes the port of `BETTER_AUTH_URL` with `--strictPort`, because a different
   port is a different origin.
@@ -923,10 +923,10 @@ no server: no top nav, no "Sign in", no "Discover" or "Create", no library, and 
   only for a request that Vercel signed (`verifyAccess()`). There a team member turns the flag on
   for one browser on the production site.
 - `ACCOUNTS` of `app/accounts.ts` comes from the stored answer, so each module gets one value from
-  the first paint. An inline script of `index.html` (`navScript()` of `vite.config.ts`) sets the
-  class `has-nav` from the same value. `checkFeatureFlags()` asks `GET /api/flags` at the start,
-  and when the answer differs, it stores it and loads the page again one time. A browser with no
-  stored value shows no server feature, so nothing moves for a visitor with the flag off.
+  the first paint. An inline script of `index.html` (`navScript()` of `apps/web/vite.config.ts`)
+  sets the class `has-nav` from the same value. `checkFeatureFlags()` asks `GET /api/flags` at the
+  start, and when the answer differs, it stores it and loads the page again one time. A browser with
+  no stored value shows no server feature, so nothing moves for a visitor with the flag off.
 - Each visit makes one request to the function and one flag request, which Vercel bills.
 
 **Deploy.** No deploy happens until the project owner starts one (9.1). `src/vercel.ts` is
@@ -1057,11 +1057,11 @@ not change.
 - **Goal.** The workspace, each new dependency of all rounds, the server with the database and
   the sign-in, and the local run.
 - **Owns.** `pnpm-workspace.yaml`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json`,
-  `.gitignore`, `.env.example`, `vite.config.ts` (the constant and the proxy), `tools/dev.ts`,
-  `tools/licenses.ts`, `assets/google-g/README.md`, `docs/agents/commands.md`, `CONTRIBUTING.md`,
-  and `apps/server/` with `env.ts`, `app.ts`, `dev.ts`, `auth.ts`, `db/`, `drizzle/`, and the
-  routes `config`, `me`, and `dev-sign-in`. It also makes `packages/core/src/contract/api.ts` with the types of
-  10.6.
+  `.gitignore`, `.env.example`, `apps/web/vite.config.ts` (the constant and the proxy),
+  `tools/dev.ts`, `tools/licenses.ts`, `assets/google-g/README.md`, `docs/agents/commands.md`,
+  `CONTRIBUTING.md`, and `apps/server/` with `env.ts`, `app.ts`, `dev.ts`, `auth.ts`, `db/`,
+  `drizzle/`, and the routes `config`, `me`, and `dev-sign-in`. It also makes
+  `packages/core/src/contract/api.ts` with the types of 10.6.
 - **Done when.** `pnpm dev` runs with no `.env` file. `http://localhost:5173/api/config` shows
   `devSignIn: true`. In the console of the page, `POST /api/dev/sign-in` with the user `fox` and
   then `GET /api/me` give "Dev Fox". The default demo plays as before, and
@@ -1071,10 +1071,11 @@ not change.
 
 - **Goal.** The pure module `notation/`, the sheet strip with the play cursor for each piece, and
   its controls (11.2 to 11.6, 11.9).
-- **Owns.** `packages/core/src/notation/`, `src/sheet/`, `packages/core/src/midi/` (the writer moves to `midi/smf.ts`),
-  `packages/core/src/score/timeline.ts` (the ticks of a note), and the controls in `src/app/` and `src/ui/`:
-  the bar button, the key S, the setting, and the place of the strip. It edits the design files
-  02, 03, 07, and 11, and it adds `notation/` to the pure modules of `AGENTS.md`.
+- **Owns.** `packages/core/src/notation/`, `apps/web/src/sheet/`, `packages/core/src/midi/` (the
+  writer moves to `midi/smf.ts`), `packages/core/src/score/timeline.ts` (the ticks of a note), and
+  the controls in `apps/web/src/app/` and `apps/web/src/ui/`: the bar button, the key S, the
+  setting, and the place of the strip. It edits the design files 02, 03, 07, and 11, and it adds
+  `notation/` to the pure modules of `AGENTS.md`.
 - **Done when.** The key S shows the score of the default demo. During play, the gold cursor
   stays on the notes that sound, also after a seek and at the speed 0.5×. A solo of a seat shows
   only its staff. A dropped MIDI file shows its score.
@@ -1095,10 +1096,11 @@ not change.
 
 - **Goal.** Each screen of 10.2, the links of 10.3 in the app, the share image, and the privacy
   page (10.9).
-- **Owns.** `src/library/` (with no `editor/`), `src/app/piece-link.ts`, the changes of
-  `src/app/app.ts`, `src/main.ts`, `src/ui/drawer.ts`, `src/ui/demo-list.ts`, and `src/ui/ui.ts`,
-  `tools/site-pages.ts`, and `tools/size.ts` when the size report needs the new chunks. It edits
-  the design files 02, 07, and 10.
+- **Owns.** `apps/web/src/library/` (with no `editor/`), `apps/web/src/app/piece-link.ts`, the
+  changes of `apps/web/src/app/app.ts`, `apps/web/src/main.ts`, `apps/web/src/ui/drawer.ts`,
+  `apps/web/src/ui/demo-list.ts`, and `apps/web/src/ui/ui.ts`, `tools/site-pages.ts`, and
+  `tools/size.ts` when the size report needs the new chunks. It edits the design files 02, 07, and
+  10.
 - **Done when.** In the browser: "Library", "Sign in", and "Dev sign-in: Fox" show the library. An
   uploaded file plays and has a row. "Share" makes it public, and the copied link plays the
   piece in a private window with its title. After a change to private, that window shows "No
@@ -1125,9 +1127,11 @@ not change.
 It is built, with no menu "Score" (11.7).
 
 - **Goal.** The score editor, the versions, and the AI screens (11.7, 11.8).
-- **Owns.** `src/library/`, `packages/core/src/notation/edit.ts`, `packages/core/src/notation/score-check.ts`, `src/sheet/`,
-  `packages/core/src/midi/test-file.ts`, and small hooks in `src/app/app.ts`: the host functions of the editor
-  and the source of the score text of the strip. It edits the design files 10 and 11.
+- **Owns.** `apps/web/src/library/`, `packages/core/src/notation/edit.ts`,
+  `packages/core/src/notation/score-check.ts`, `apps/web/src/sheet/`,
+  `packages/core/src/midi/test-file.ts`, and small hooks in `apps/web/src/app/app.ts`: the host
+  functions of the editor and the source of the score text of the strip. It edits the design files
+  10 and 11.
 - **Done when.** In the browser: "Edit the score" opens the editor of an uploaded piece. A
   selected note moves up with the arrow key, Space plays the change, and "Save" makes version 2.
   "Restore" of version 1 makes version 3 with the first sound. "Change the score" with the
@@ -1140,10 +1144,10 @@ built.
 - **Goal.** The list "Discover" with its reports, and screens that a new user reads with no help:
   the ways to the AI, the sign-in that continues the action, the library, and the dialog "Share"
   (10.2, 10.8, 11.8).
-- **Owns.** `src/library/`, `src/ui/music-switch.ts`, `src/ui/first-screen.ts`,
-  `src/ui/file-picker.ts`, the hooks of `src/app/app.ts` and `src/ui/ui.ts`,
-  `apps/server/src/routes/discover.ts`, `admin.ts`, a migration, and `tools/site-pages.ts`.
-  It edits the design files 02, 10, and 11.
+- **Owns.** `apps/web/src/library/`, `apps/web/src/ui/music-switch.ts`,
+  `apps/web/src/ui/first-screen.ts`, `apps/web/src/ui/file-picker.ts`, the hooks of
+  `apps/web/src/app/app.ts` and `apps/web/src/ui/ui.ts`, `apps/server/src/routes/discover.ts`,
+  `admin.ts`, a migration, and `tools/site-pages.ts`. It edits the design files 02, 10, and 11.
 - **Done when.** In the browser, with no session: "Make music with AI" of the first screen opens
   the sign-in dialog with its reason. After "Dev sign-in: Fox", the AI dialog opens, and the new
   piece plays and shows in "Library". "Share" makes it public, and "Show in Discover" puts it

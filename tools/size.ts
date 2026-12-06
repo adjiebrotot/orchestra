@@ -5,7 +5,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 
 import type { Manifest } from 'vite';
 
-import { castBodies } from '../src/app/body-loads.ts';
+import { castBodies } from '@pawchestra/web/app/body-loads.ts';
 import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import { isGzip } from './gzip-site.ts';
@@ -138,9 +138,11 @@ function castBodyFiles(manifest: Manifest, demo: Uint8Array): string[] {
   if (!result.ok) {
     throw new Error(`The default demo ${DEFAULT_DEMO} is not valid: ${result.error}.`);
   }
+  // A key of the manifest is the path from the root of the app, which is `apps/web/` or, in an
+  // older commit, the root of the repository. The end of the path is the same in each layout.
+  const keys = Object.keys(manifest);
   return castBodies(result.score)
-    .map((name) => `packages/core/src/models/bodies/${name}.ts`)
-    .filter((key) => manifest[key] !== undefined)
+    .flatMap((name) => keys.filter((key) => key.endsWith(`src/models/bodies/${name}.ts`)))
     .flatMap((key) => staticChunkFiles(manifest, key));
 }
 

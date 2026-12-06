@@ -57,11 +57,11 @@ import {
   moveTransport,
   selectItems,
   speciesItems,
-} from '../src/gallery/items.ts';
-import type { GalleryItem } from '../src/gallery/items.ts';
-import { DEFAULT_TEST_NOTES, parseTestNotes } from '../src/gallery/notes.ts';
-import { galleryPlan } from '../src/gallery/plan.ts';
-import type { GalleryAnimal } from '../src/gallery/plan.ts';
+} from '@pawchestra/web/gallery/items.ts';
+import type { GalleryItem } from '@pawchestra/web/gallery/items.ts';
+import { DEFAULT_TEST_NOTES, parseTestNotes } from '@pawchestra/web/gallery/notes.ts';
+import { galleryPlan } from '@pawchestra/web/gallery/plan.ts';
+import type { GalleryAnimal } from '@pawchestra/web/gallery/plan.ts';
 import { keyLightPlace } from '@pawchestra/core/models/beam.ts';
 import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
 import { buildPlayer } from '@pawchestra/core/models/player.ts';
@@ -314,8 +314,8 @@ function optionsOf(args: readonly string[]): Options {
 }
 
 /**
- * Gives the turn of a model of the gallery around y (`facingOf()` of `src/gallery/main.ts`): the
- * pianist faces +x, and each other model faces the camera.
+ * Gives the turn of a model of the gallery around y (`facingOf()` of
+ * `apps/web/src/gallery/main.ts`): the pianist faces +x, and each other model faces the camera.
  *
  * @param item The item.
  * @returns The turn, in radians.
@@ -325,9 +325,10 @@ function galleryFacing(item: GalleryItem): number {
 }
 
 /**
- * Poses the gallery page of each moment of a role as `src/gallery/main.ts` does: the models of
- * the query `only`, each player in its own seat, the plan of the test notes, and the transport of
- * the query (`rest`, `lift`, `lower`, or the play). The subject is the first model of the page.
+ * Poses the gallery page of each moment of a role as `apps/web/src/gallery/main.ts` does: the
+ * models of the query `only`, each player in its own seat, the plan of the test notes, and the
+ * transport of the query (`rest`, `lift`, `lower`, or the play). The subject is the first model of
+ * the page.
  *
  * @param views The close view of the role.
  * @param names The moments, or `null` for each moment of the role.
@@ -404,8 +405,8 @@ function galleryPoses(views: RoleViews, names: readonly string[] | null, wall: n
 }
 
 /**
- * Poses the subject of a gallery page as `galleryPose()` of `src/gallery/main.ts` does: with no
- * move, the transport of the query poses the plan of all animals. With the query `lift` or
+ * Poses the subject of a gallery page as `galleryPose()` of `apps/web/src/gallery/main.ts` does:
+ * with no move, the transport of the query poses the plan of all animals. With the query `lift` or
  * `lower`, the subject alone has the transport at the share of its own move (`aloneOf()`).
  *
  * @param plan The plan of the page.

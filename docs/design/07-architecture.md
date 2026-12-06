@@ -97,7 +97,7 @@ no MIDI file. A separate entry adds nothing to the first download.
 
 A line of the test note list holds a start and a length in seconds, and a key (`1.5 0.5 C5`).
 Each player plays the notes with `poseAt()` in a seat of its own, and the bear conducts them in
-4/4. `galleryPlan()` of `src/gallery/plan.ts` makes the plan with `preparePlayer()` and
+4/4. `galleryPlan()` of `apps/web/src/gallery/plan.ts` makes the plan with `preparePlayer()` and
 `prepareConductor()`, because the gallery has no `Score`. Each animal gets a transport of its own,
 because each animal has its own seeded delay of a move.
 
@@ -107,11 +107,12 @@ front of a row grows with the height of the next row (`GAP`, `LABEL_DEPTH`). The
 +x, as on the stage, so that the camera sees it beside the piano.
 
 The gallery captures its lit floor in the room environment as its environment light
-(`captureEnvironment()` of `src/gallery/main.ts`), with the values of the stage (`ENVIRONMENT`,
-`CAPTURE`, 4.5). The diffuse light of the capture reaches each fold of a body that the key light
-and the fill light miss, so a fold shows the soft shade of the app. With no environment, each
-such fold is a black band. The gallery has no hall, no back-row lights, and no post effects, so
-a frame of the app (`pnpm close-views play --at <species>`) is the proof of a fault of the light.
+(`captureEnvironment()` of `apps/web/src/gallery/main.ts`), with the values of the stage
+(`ENVIRONMENT`, `CAPTURE`, 4.5). The diffuse light of the capture reaches each fold of a body that
+the key light and the fill light miss, so a fold shows the soft shade of the app. With no
+environment, each such fold is a black band. The gallery has no hall, no back-row lights, and no
+post effects, so a frame of the app (`pnpm close-views play --at <species>`) is the proof of a fault
+of the light.
 
 | Query | Effect |
 |---|---|
@@ -119,7 +120,7 @@ a frame of the app (`pnpm close-views play --at <species>`) is the proof of a fa
 | `only=<list>` | Keeps the named species and instruments. The badger takes the instrument of a role. |
 | `zoom`, `target`, `azimuth`, `elevation`, `x`, `z`, `distance` | Move the camera from the fit view, or to a fixed distance. |
 | `body`, `head` | Turn the camera around the body of the first animal, or aim at its head. A close view of a new role thus needs no camera values. |
-| `part=<bone,...>`, `margin`, `cut` | Aim the camera at a body part of the first animal in its pose, such as `part=handL,fingersL`. The frame holds the mesh on the bones (`partFrame()` of `src/gallery/parts.ts`), from `azimuth` and `elevation`. `cut` cuts away all that is nearer than the part. |
+| `part=<bone,...>`, `margin`, `cut` | Aim the camera at a body part of the first animal in its pose, such as `part=handL,fingersL`. The frame holds the mesh on the bones (`partFrame()` of `apps/web/src/gallery/parts.ts`), from `azimuth` and `elevation`. `cut` cuts away all that is nearer than the part. |
 | `stand`, `rest` | Give each player the support `stand` (4.5), or the rest pose (5.2). |
 | `lift=<share>`, `lower=<share>` | Show each animal at a share (0 to 1) of its lift or of its lowering, after its seeded delay (`moveTransport()`). |
 | `wall=<seconds>` | Stop the idle motion at a wall clock time, so that two renders of a moment show the same pose. |
@@ -223,11 +224,12 @@ check the real motion and the sound of one role with no MIDI file.
   `/test#rabbit-violin&rest`, so a reload or a shared link shows the same role in the same mode.
 
 `pnpm build` builds the test page in a second pass (`SIDE_PAGES_MODE` of
-`vite.config.ts`). As a fourth entry of one build, the test page put the modules that it shares
-with the start page into common chunks, and the first download grew. The pass adds its files to
-`dist/` and keeps the manifest of the first pass. `vercel.json` routes `/test` to `test.html`. The
-html fallback of Vite serves `/test` in dev and in preview. `vercel.json` also routes `/discover`
-and `/create` to `index.html`, so that a link to a page of the top nav loads the app (2.3).
+`apps/web/vite.config.ts`). As a fourth entry of one build, the test page put the modules that it
+shares with the start page into common chunks, and the first download grew. The pass adds its files
+to `dist/` and keeps the manifest of the first pass. `vercel.json` routes `/test` to `test.html`.
+The html fallback of Vite serves `/test` in dev and in preview. `vercel.json` also routes
+`/discover` and `/create` to `index.html`, so that a link to a page of the top nav loads the app
+(2.3).
 
 ```typescript
 /** One role of the test page: a player, or the conductor. */
@@ -281,19 +283,19 @@ The packed meshes of the bodies are the largest part of the app. Thus each body 
 is a chunk of its own, and the app loads only the bodies that a piece casts. The first step of
 the scene plan loads the bodies of the score (`castBodiesSteps()` of `app/body-loads.ts`): the
 bear conductor and the species of each seat with players. A body loads one time, so a piece
-change loads only its new species. When the address opens the default demo, `src/main.ts` starts
-the load of its bodies at once, beside the start of the scene and the score build. The attribute
-`data-cast` of the canvas names them, and the plugin `INDEX_VALUES` of `vite.config.ts` writes it
-from the score of `DEFAULT_DEMO`. On the phone probe, the layout waited about 0.3 s for the
-bodies after the score build. The layout needs the head height and the seat height of each
-species before the load, so `pnpm body-module` writes these two values into
+change loads only its new species. When the address opens the default demo, `apps/web/src/main.ts`
+starts the load of its bodies at once, beside the start of the scene and the score build. The
+attribute `data-cast` of the canvas names them, and the plugin `INDEX_VALUES` of
+`apps/web/vite.config.ts` writes it from the score of `DEFAULT_DEMO`. On the phone probe, the layout
+waited about 0.3 s for the bodies after the score build. The layout needs the head height and the
+seat height of each species before the load, so `pnpm body-module` writes these two values into
 `models/body-heights.ts`, and `species.ts` reads them from there.
 
 The pure core reads each body from a registry (`bodyOf()` of `models/body.ts`). In
 Node, the registry holds all bodies and all texture points of `models/bodies.ts`, so the tools
-and the tests load nothing. The plugin `BROWSER_BODIES` of `vite.config.ts` gives the browser
-code empty records in place of that module, in the dev server and in the build. The app and the
-gallery thus fill the registry with `loadBodies()`, which loads each module with `import()`, and
+and the tests load nothing. The plugin `BROWSER_BODIES` of `apps/web/vite.config.ts` gives the
+browser code empty records in place of that module, in the dev server and in the build. The app and
+the gallery thus fill the registry with `loadBodies()`, which loads each module with `import()`, and
 the scene adds the texture points (`addBodyUvs()`).
 
 ```typescript
@@ -359,13 +361,14 @@ and so do the agent tools (`AgentTools` of `app/agent-controls.ts`). A lazy chun
 download, so the entry gives such loads to the chunk (12.6).
 Only `ui/dom.ts` is in a common chunk already, so both chunks import it.
 
-The plugin `INDEX_VALUES` of `vite.config.ts` writes the URL and the title lines from
+The plugin `INDEX_VALUES` of `apps/web/vite.config.ts` writes the URL and the title lines from
 `DEFAULT_DEMO` into the placeholders of `index.html`, so that the page and the app cannot differ.
 
-The build puts the CSS of `index.html` inline in its head (`INLINE_CSS` of `vite.config.ts`),
-because a linked style sheet blocks the first paint for one more request. The CSS is about 6 kB
-after compression. Only a new deploy loads it again, because a repeat visit gets the page from
-its ETag. The dev server keeps the links. `pnpm size` counts the CSS in `index.html`.
+The build puts the CSS of `index.html` inline in its head (`INLINE_CSS` of
+`apps/web/vite.config.ts`), because a linked style sheet blocks the first paint for one more
+request. The CSS is about 6 kB after compression. Only a new deploy loads it again, because a repeat
+visit gets the page from its ETag. The dev server keeps the links. `pnpm size` counts the CSS in
+`index.html`.
 
 ### Short tasks during the load
 
@@ -421,8 +424,8 @@ time, above the limit of the first download. A plan also holds instances of the 
 which a message to a Worker gives back as plain objects.
 
 GitHub Pages gzips only the text types. Thus the build gzips the demo files and the preset files
-in place, with the same names (`GZIP_AUDIO` of `vite.config.ts`). The client removes the gzip
-layer with `DecompressionStream` when the first two bytes are `1f 8b` (`plainBytes()`), so the
+in place, with the same names (`GZIP_AUDIO` of `apps/web/vite.config.ts`). The client removes the
+gzip layer with `DecompressionStream` when the first two bytes are `1f 8b` (`plainBytes()`), so the
 plain files of the dev server also load. A browser with no `DecompressionStream` cannot load the
 presets and the demos, and the app adds no fallback for it.
 
@@ -438,7 +441,7 @@ holds the two hall impulse responses (CC BY 4.0, 6.8), the GitHub mark (MIT, Pri
 The packages of sections 10 and 11 get their entries with the rules of 10.12.
 
 `tools/licenses.ts` writes the file after the Vite build, and the plugin `DEV_LICENSES` of
-`vite.config.ts` serves the same text on the dev server. The script fails when a package in
+`apps/web/vite.config.ts` serves the same text on the dev server. The script fails when a package in
 `dependencies` is not in its list, and when a package of the list is not installed. Thus a new
 dependency that the site ships gets an entry in the same commit. A tool that the site does not
 ship gets no entry, such as `wasm-media-encoders` and the FLAC writer of `tools/hall-flac.py`.
@@ -459,7 +462,7 @@ rights, so they need no entry.
 The main URL of the site is `https://www.pawchestra.com/` (`SITE_URL` of `contract/page-title.ts`).
 The Vercel project `pawchestra` sends `pawchestra.com`, `zoophony.com`, and `www.zoophony.com` to
 it with the status 308, so that the old links stay good. The plugin `INDEX_VALUES` of
-`vite.config.ts` writes the texts of this section into `index.html` from the constants of
+`apps/web/vite.config.ts` writes the texts of this section into `index.html` from the constants of
 `contract/page-title.ts`, so that the page and the app cannot differ.
 
 - **Title**: the start page has the title `SITE_TITLE`: the name and the words that people search
@@ -472,10 +475,10 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
 - **Canonical URL**: `<link rel="canonical">` and `og:url` name `SITE_URL` in each build. The
   same build also deploys to GitHub Pages (9.2), so the copy there points to the main URL.
 - **Share card**: Open Graph (`og:site_name`, `og:title`, `og:description`, `og:image` with its
-  size and alt text) and `twitter:card` `summary_large_image`. The image is `public/share.jpg`
-  (`SHARE_IMAGE`), 1200 × 630, which `pnpm share-image` writes. No element of the page loads it,
-  so the first download (7.2) does not hold it. `theme-color` is the dark edge of the page
-  background.
+  size and alt text) and `twitter:card` `summary_large_image`. The image is
+  `apps/web/public/share.jpg` (`SHARE_IMAGE`), 1200 × 630, which `pnpm share-image` writes. No
+  element of the page loads it, so the first download (7.2) does not hold it. `theme-color` is the
+  dark edge of the page background.
 - **Share image**: a card shows small in a feed, so the image tells what the app is and shows the
   animals. It is a frame of the default demo during play from `SHARE_CAMERA` of
   `tools/share-image.ts`: above and behind the conductor, so that the players fill most of the width
@@ -501,10 +504,10 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
 - **Structured data**: a JSON-LD `WebApplication` with the name, the URL, the description, the
   image, the category, the need for WebGL2 (2.6), and a free offer. It holds no personal data, so
   it has no `Organization` with a contact point and a postal address.
-- **Crawlers**: `public/robots.txt` lets each crawler read each path, and names
-  `public/sitemap.xml`, which lists the start page and the site pages. Both name `SITE_URL`. The
-  development pages keep their `noindex` (7.1) and stay open in `robots.txt`, because a crawler
-  that may not read a page does not see its `noindex`.
+- **Crawlers**: `apps/web/public/robots.txt` lets each crawler read each path, and names
+  `apps/web/public/sitemap.xml`, which lists the start page and the site pages. Both name
+  `SITE_URL`. The development pages keep their `noindex` (7.1) and stay open in `robots.txt`,
+  because a crawler that may not read a page does not see its `noindex`.
 - **Text of the page**: Google renders the page, maybe with no WebGL2. With WebGL2, the page shows
   the wordmark as its `h1` (2.8), the piece title, and the intro line about the app. With no
   WebGL2, the full-page message shows the name as its `h1`, `ABOUT_TEXT`, and the message (2.6).

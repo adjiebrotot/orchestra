@@ -10,7 +10,7 @@ const UI_CSS = readFileSync(join(import.meta.dirname, 'ui.css'), 'utf8');
 
 /** The UI prototype of design 2.8, with its stylesheet. */
 const PROTOTYPE = readFileSync(
-  join(import.meta.dirname, '..', '..', 'docs', 'prototype', 'ui.html'),
+  join(import.meta.dirname, '..', '..', '..', '..', 'docs', 'prototype', 'ui.html'),
   'utf8',
 );
 

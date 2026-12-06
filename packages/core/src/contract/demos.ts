@@ -182,7 +182,7 @@ export const DEMOS = {
 /**
  * The id of `perf-60.mid`, the file of the frame target (design 9.5, 9.7). Only the dev server
  * shows it, with the section size "One per part". `tools/write-perf-60.ts` writes it into
- * `perf/`, which the build does not copy into `dist/`.
+ * `apps/web/perf/`, which the build does not copy into `dist/`.
  */
 export const PERF_60 = 'perf-60';
 

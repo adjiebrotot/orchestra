@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   await mkdir(PERF_60_DIR, { recursive: true });
   const bytes = perf60Bytes();
   await writeFile(join(PERF_60_DIR, 'perf-60.mid'), bytes);
-  console.log(`perf/perf-60.mid: ${bytes.byteLength} B`);
+  console.log(`apps/web/perf/perf-60.mid: ${bytes.byteLength} B`);
 }
 
 if (import.meta.main) {

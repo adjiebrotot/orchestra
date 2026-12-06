@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { LICENSES_FILE } from '../src/app/credits.ts';
+import { LICENSES_FILE } from '@pawchestra/web/app/credits.ts';
 import { HALL_CREDIT, KONZERTHAUS_CREDIT } from '@pawchestra/audio/hall-credit.ts';
 import type { AssetCredit } from '@pawchestra/audio/hall-credit.ts';
 
@@ -37,6 +37,17 @@ const SERVER_GROUP = 'Server';
 
 /** The folder of the server package, relative to the root. */
 const SERVER_DIR = join('apps', 'server');
+
+/**
+ * The folders of the packages of the workspace whose code the site bundles, relative to the root:
+ * the app and the packages that it imports (design 10.12).
+ */
+const SITE_DIRS: readonly string[] = [
+  join('apps', 'web'),
+  join('packages', 'core'),
+  join('packages', 'render'),
+  join('packages', 'audio'),
+];
 
 /** The scope of the packages of the workspace, which are code of this repository. */
 const WORKSPACE_SCOPE = '@pawchestra/';
@@ -106,10 +117,13 @@ async function readManifest(path: string): Promise<PackageManifest> {
   return JSON.parse(await readFile(path, 'utf8')) as PackageManifest;
 }
 
-function packageDir(root: string, name: string): string | undefined {
-  const direct = join(root, 'node_modules', name);
-  if (existsSync(direct)) {
-    return direct;
+function packageDir(root: string, name: string, packageRoot: string): string | undefined {
+  // pnpm links each dependency into the node_modules folder of the package that names it.
+  for (const dir of [packageRoot, root, ...SITE_DIRS.map((site) => join(root, site))]) {
+    const direct = join(dir, 'node_modules', name);
+    if (existsSync(direct)) {
+      return direct;
+    }
   }
   // A transitive dependency is only in the pnpm store, in a folder such as `stb-vorbis@1.0.0`.
   const store = join(root, 'node_modules', '.pnpm');
@@ -170,7 +184,7 @@ export async function packageEntries(
 ): Promise<LicenseEntry[]> {
   const entries: LicenseEntry[] = [];
   for (const name of names) {
-    const dir = packageDir(packageRoot, name);
+    const dir = packageDir(root, name, packageRoot);
     if (!dir) {
       throw new Error(`${name} is not installed, so the license file cannot include it.`);
     }
@@ -298,14 +312,22 @@ export async function soundFontEntries(root: string): Promise<LicenseEntry[]> {
  *
  * @param root The folder of the root package.json.
  * @returns The entries, in the order of the file.
- * @throws Error if a dependency of the root is not in `BUNDLED_PACKAGES`, if a dependency of the
- *   server is not in `SERVER_PACKAGES`, or if a license file is missing.
+ * @throws Error if a dependency of a package of {@link SITE_DIRS} is not in `BUNDLED_PACKAGES`,
+ *   if a dependency of the server is not in `SERVER_PACKAGES`, or if a license file is missing.
  */
 export async function licenseEntries(root: string): Promise<LicenseEntry[]> {
-  const unlisted = await unlistedDependencies(join(root, 'package.json'), BUNDLED_PACKAGES);
-  if (unlisted.length > 0) {
+  const unlisted = new Set<string>();
+  for (const site of SITE_DIRS) {
+    for (const name of await unlistedDependencies(
+      join(root, site, 'package.json'),
+      BUNDLED_PACKAGES,
+    )) {
+      unlisted.add(name);
+    }
+  }
+  if (unlisted.size > 0) {
     throw new Error(
-      `Add these dependencies to BUNDLED_PACKAGES in tools/licenses.ts: ${unlisted.join(', ')}.`,
+      `Add these dependencies to BUNDLED_PACKAGES in tools/licenses.ts: ${[...unlisted].join(', ')}.`,
     );
   }
   const serverRoot = join(root, SERVER_DIR);

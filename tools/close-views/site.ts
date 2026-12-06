@@ -202,7 +202,7 @@ export async function startVariantSite(plugins: readonly Plugin[]): Promise<Site
  * @param label The name of the commit in the messages, such as `main (cc83899c)`.
  * @param use The function that reads the site.
  * @param overlay The paths of the working tree that replace the paths of the commit, such as
- *   `src/gallery`.
+ *   `apps/web/src/gallery`.
  * @param plugins The plugins of the mode `play` ({@link playPlugins}). With one or more, the tool
  *   serves a second build of the commit with them, in `dist-tool/`.
  * @returns The result of the function.
@@ -287,14 +287,17 @@ export function playPlugins(root: string, kinds: readonly PlayPlugin[]): Plugin[
 /** The query of the page that gives the recast of `--recast` as JSON ({@link recastPlugin}). */
 export const RECAST_QUERY = 'recast';
 
-/** The code of `planSceneSteps()` of `src/app/scene-plan.ts` that {@link recastPlugin} changes. */
+/**
+ * The code of `planSceneSteps()` of `apps/web/src/app/scene-plan.ts` that {@link recastPlugin}
+ * changes.
+ */
 const RECAST_ANCHOR = 'const layout = yield* layoutSceneSteps(score, models);';
 
 /**
  * Gives the plugin of a build of the app whose layout takes the recast of the query
  * {@link RECAST_QUERY}: JSON of a `Recast`. The plugin changes the source of
- * `src/app/scene-plan.ts` before the compile, so that each player with the instrument of the
- * recast and a species of the role gets the new species and keeps its place, as
+ * `apps/web/src/app/scene-plan.ts` before the compile, so that each player with the instrument of
+ * the recast and a species of the role gets the new species and keeps its place, as
  * {@link recastLayout} does in the tool. The pose plan and the shot plan then take the new cast. A
  * page with no query is the page of the app.
  *
@@ -353,8 +356,8 @@ export const FREEZE_KEY = '__closeViewsFreeze';
 export const FREEZE_WALL = 1000;
 
 /**
- * The code of `frame()` of `src/app/app.ts` that {@link freezePlugin} changes: the read of the
- * song time from the `Player`, and the call of `poseAt()`. The call has two forms: the call of
+ * The code of `frame()` of `apps/web/src/app/app.ts` that {@link freezePlugin} changes: the read of
+ * the song time from the `Player`, and the call of `poseAt()`. The call has two forms: the call of
  * each frame before the cull of the poses (design 9.7), and the call in the `FramePoser` of the
  * frame. A tree with no such code stops the build.
  */
@@ -369,8 +372,8 @@ const FREEZE_ANCHORS = {
 /**
  * Gives the plugin of a build of the app whose song time and pose wall time follow the property
  * {@link FREEZE_KEY} of `window`: `{ song, wall }` in seconds. The plugin changes the source of
- * `src/app/app.ts` before the compile: each frame then takes the song time of the property in
- * place of the time of the `Player`, and poses the players at its wall time. The audio, the UI,
+ * `apps/web/src/app/app.ts` before the compile: each frame then takes the song time of the property
+ * in place of the time of the `Player`, and poses the players at its wall time. The audio, the UI,
  * and the camera keep the real clock. A page with no property is the page of the app.
  *
  * @param root The root of the tree to build.
@@ -414,10 +417,11 @@ const AIM_MODULE = 'virtual:close-views-aim';
 
 /**
  * Gives the plugin of a build of the app whose stage camera follows the camera of the query `aim`:
- * JSON of a `CameraPose` ({@link aimPose}). The last import of `src/main.ts` replaces `follow()`
- * and `update()` of `StageCamera` with a call of the original `follow()` with that camera. Thus
- * each frame takes that camera, in Free mode and in Cinematic mode. A page with no query `aim` is
- * the page of the app. `pnpm share-image` sets the camera of the share image with it.
+ * JSON of a `CameraPose` ({@link aimPose}). The last import of `apps/web/src/main.ts` replaces
+ * `follow()` and `update()` of `StageCamera` with a call of the original `follow()` with that
+ * camera. Thus each frame takes that camera, in Free mode and in Cinematic mode. A page with no
+ * query `aim` is the page of the app. `pnpm share-image` sets the camera of the share image with
+ * it.
  *
  * @param root The root of the tree to build.
  * @returns The plugin.

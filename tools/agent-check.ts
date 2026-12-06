@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 
-import { FIRST_PLAY } from '../src/app/dev-hook.ts';
+import { FIRST_PLAY } from '@pawchestra/web/app/dev-hook.ts';
 import { MODEL_CONTEXT_STUB } from './agent-stub.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { webRoot } from './dev-server.ts';

@@ -4,11 +4,11 @@
 //
 // The clip file is `<folder>/<file>.glb`, a file of `pnpm mixamo-import` (`scratch/clips/` by
 // default). The tool starts a dev server of the working tree, whose plugin serves the folder at
-// `clips/` (`vite.config.ts`), and opens the gallery with the query `clip` (design 7.1) for each
-// species. It writes `<dir>/<clip>-<species>.png`: one row for each time (the quarter, the half,
-// and three quarters of the clip by default), and one column for each view (the front, the back,
-// the left, and the right). `--aim pawL` aims each view at the posed left paw from a distance of
-// `AIM_DISTANCE` head heights, so that a wrong roll of the forearm shows at once.
+// `clips/` (`apps/web/vite.config.ts`), and opens the gallery with the query `clip` (design 7.1)
+// for each species. It writes `<dir>/<clip>-<species>.png`: one row for each time (the quarter, the
+// half, and three quarters of the clip by default), and one column for each view (the front, the
+// back, the left, and the right). `--aim pawL` aims each view at the posed left paw from a distance
+// of `AIM_DISTANCE` head heights, so that a wrong roll of the forearm shows at once.
 //
 // The measures come from the same retarget in Node, at each frame of the clip, on the standing
 // body that the gallery shows:
@@ -27,7 +27,7 @@ import type { Browser } from '@playwright/test';
 import { Vector3 } from 'three';
 import { createServer } from 'vite';
 
-import { speciesItems } from '../src/gallery/items.ts';
+import { speciesItems } from '@pawchestra/web/gallery/items.ts';
 import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';

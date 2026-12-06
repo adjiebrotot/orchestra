@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
 import { createServer } from 'vite';
 
-import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
+import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
 import { devServerConfig } from './dev-server.ts';
@@ -232,7 +232,7 @@ export function smokeFailures(run: SmokeRun): string[] {
 }
 
 /**
- * Reads one sample of the page through the hook of the dev server (`src/app/dev-hook.ts`).
+ * Reads one sample of the page through the hook of the dev server (`apps/web/src/app/dev-hook.ts`).
  *
  * @param page The page.
  * @param violin The index of the first violin in the poses.

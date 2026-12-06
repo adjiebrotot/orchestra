@@ -41,7 +41,7 @@ import { BODY_WOLF_UVS } from './bodies/wolf-uvs.ts';
 /**
  * All bodies (design 4.4), by the value of `SpeciesParams.body`, for the tools and the
  * tests in Node. The browser code gets an empty record in place of this module
- * (`BROWSER_BODIES` of `vite.config.ts`), so the first download holds no body. The app
+ * (`BROWSER_BODIES` of `apps/web/vite.config.ts`), so the first download holds no body. The app
  * loads the bodies of a piece before its layout, and the gallery loads all bodies
  * (`loadBodies()` of `app/body-loads.ts`, design 7.2).
  */
@@ -70,8 +70,8 @@ export const BODIES: Readonly<Partial<Record<BodyName, Body>>> = {
 /**
  * The packed new texture points of each body with a color map (`PackedBodyUvs.points`, design
  * 4.5, 7.2), for the tools and the tests in Node. The browser code gets an empty record here
- * too (`BROWSER_BODIES` of `vite.config.ts`). The scene loads the module of the points of a body
- * after the first frame, with its color map (`loadBodyUvs()` of `scene/body-uvs.ts`).
+ * too (`BROWSER_BODIES` of `apps/web/vite.config.ts`). The scene loads the module of the points of
+ * a body after the first frame, with its color map (`loadBodyUvs()` of `scene/body-uvs.ts`).
  */
 export const BODY_UVS: Readonly<Partial<Record<BodyName, string>>> = {
   badger: BODY_BADGER_UVS,

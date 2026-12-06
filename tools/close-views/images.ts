@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 import type { Browser } from '@playwright/test';
 
-import type { GalleryProbe } from '../../src/gallery/items.ts';
+import type { GalleryProbe } from '@pawchestra/web/gallery/items.ts';
 import { MAX_WEBP_BYTES, openShot, toWebp } from '../screenshots.ts';
 import { closeViewPath } from './roles.ts';
 import type { CloseMoment, CloseViewAngle, RoleViews } from './roles.ts';

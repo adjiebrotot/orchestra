@@ -58,7 +58,7 @@ import { HALL_AIR, TOWN_BACKDROP, TOWN_GLOW, TOWN_LOOK } from './venue.ts';
  * The roots of the look paths: each exported light, pool, color, grade, tone, finish, haze, lens,
  * beam, and string swing constant of the scene (design 4.5). A look path starts with a root and
  * names a value in it, such as `BACK_ROW_LIGHT.illuminance` or `BACK_ROW_LIGHT.position.1`. The
- * look override of the dev server (`src/app/look-override.ts`), `pnpm look-variants`, and
+ * look override of the dev server (`apps/web/src/app/look-override.ts`), `pnpm look-variants`, and
  * `pnpm light-probe` read this list. A new constant of the look goes into it.
  */
 const LOOK_ROOTS = {
@@ -131,9 +131,10 @@ const LOOK_ROOTS = {
  * The look paths that a module reads at its load, by the code that reads them. The override acts
  * after the load of the modules of {@link LOOK_ROOTS} and of their imports, so it refuses these
  * paths. `*` stands for one key. The other modules read the roots at use time, or they load after
- * the override, because `src/app/look-override.ts` is the first import of `src/main.ts`, such as
- * `CLOSE_DISTANCE_SHARE` of `shots/prepare.ts`. To change a refused value, read it at use time,
- * as `gradeLutDataSteps()` of `scene/grade.ts` reads the tone curve, and remove it from the list.
+ * the override, because `apps/web/src/app/look-override.ts` is the first import of
+ * `apps/web/src/main.ts`, such as `CLOSE_DISTANCE_SHARE` of `shots/prepare.ts`. To change a refused
+ * value, read it at use time, as `gradeLutDataSteps()` of `scene/grade.ts` reads the tone curve,
+ * and remove it from the list.
  */
 const LOAD_TIME_PATHS: ReadonlyMap<string, string> = new Map([
   ['STAGE_BAKE.offset', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
@@ -483,7 +484,7 @@ export function applyLook(changes: LookChanges): LookChange[] {
 
 /**
  * Gives the seats of a solo of the look tools: the query `solo` of the dev server
- * (`src/app/look-override.ts`) and the key `solo` of `pnpm look-variants`.
+ * (`apps/web/src/app/look-override.ts`) and the key `solo` of `pnpm look-variants`.
  *
  * @param text Seat indices of `Score.seats` and species, separated by commas, such as `13` or
  *   `panda,0`. A species gives each seat with a player of that species.

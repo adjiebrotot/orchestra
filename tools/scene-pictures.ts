@@ -1,8 +1,9 @@
 /**
  * Makes the pictures of the venues (design 2.8): a frame of each venue with no stage, no props, no
  * players, and no light effects, cropped to the part above the stage. Each venue gets a picture of
- * 192 × 120 px for the setting "Scene" in `public/scenes/`, and a picture of 1280 × 800 px for the
- * back of the postcard of a scene change in `public/scenes/postcards/`. Both are WebP.
+ * 192 × 120 px for the setting "Scene" in `apps/web/public/scenes/`, and a picture of 1280 × 800 px
+ * for the back of the postcard of a scene change in `apps/web/public/scenes/postcards/`. Both are
+ * WebP.
  *
  * The tool opens the dev server of `--base` in Google Chrome with the GPU, because the software
  * renderer of a headless browser builds a venue too slowly. In the page, it wraps
@@ -71,7 +72,7 @@ const HIDE_UI =
 const { values } = parseArgs({
   options: {
     base: { type: 'string', default: 'http://localhost:5173/' },
-    out: { type: 'string', default: 'public/scenes' },
+    out: { type: 'string', default: 'apps/web/public/scenes' },
     settle: { type: 'string', default: '9000' },
   },
 });

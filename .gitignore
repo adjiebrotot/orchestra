@@ -15,14 +15,14 @@ test-results/
 playwright-report/
 
 # Output of tools/split-soundfont.ts. Vite serves it in dev and copies it into dist/.
-public/sf/
+apps/web/public/sf/
 
 # Output of tools/patch-demos.ts: the demo files after demos/patches.json (design 8.3).
-public/demos/
+apps/web/public/demos/
 
 # Output of tools/write-perf-60.ts: the file of the frame target (design 9.5). Only the dev
 # server serves it.
-perf/
+apps/web/perf/
 
 # Probe scripts of an agent. A script here imports `three` and the source modules through the
 # node_modules of its worktree: `node scratch/<name>.ts`.

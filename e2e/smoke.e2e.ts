@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
+import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { SMOKE, playFailures } from '../tools/smoke.ts';
 import type { PlaySample } from '../tools/smoke.ts';
 

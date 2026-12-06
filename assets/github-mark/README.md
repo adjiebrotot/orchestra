@@ -1,7 +1,7 @@
 # GitHub mark
 
 The link to the repository after the logo shows the GitHub mark, the Invertocat (design 2.8).
-`GITHUB_MARKUP` in `src/ui/icons.ts` holds the path of the file below, with no change.
+`GITHUB_MARKUP` in `apps/web/src/ui/icons.ts` holds the path of the file below, with no change.
 
 | Item | Value |
 |---|---|

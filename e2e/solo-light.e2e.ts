@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { SAMPLES_READY } from '../src/app/dev-hook.ts';
+import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { SCENE_ONLY, stillFrame } from './stage-frame.ts';
 import type { FrameOnPage } from './stage-frame.ts';
 

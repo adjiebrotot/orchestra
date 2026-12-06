@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { SAMPLES_READY } from '../src/app/dev-hook.ts';
-import { LOAD_FAILURE_TEXT } from '../src/app/messages.ts';
+import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
+import { LOAD_FAILURE_TEXT } from '@pawchestra/web/app/messages.ts';
 import { firstPaintFailures, readFirstPaint } from '../tools/first-paint.ts';
 
 /** A box on the page, in CSS pixels. */

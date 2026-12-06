@@ -181,7 +181,7 @@ export const GRADE_LUT_SIZE = 33;
 function* gradeLutDataSteps(size: number): Steps<Uint8Array> {
   const data = new Uint8Array(size * size * size * 4);
   // The curve reads `GRADE.curve` at the call, so that the look override of the dev server
-  // (`src/app/look-override.ts`) reaches it.
+  // (`apps/web/src/app/look-override.ts`) reaches it.
   const curve = monotoneCurve(GRADE.curve.map(([x, y]) => [x / 255, y / 255]));
   for (let b = 0; b < size; b++) {
     yield;

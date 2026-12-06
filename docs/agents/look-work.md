@@ -20,8 +20,8 @@ their traps. The head comment of each tool file gives its options.
 ## The look override
 
 - The dev server reads the query `look`: JSON of look paths, such as `BACK_ROW_LIGHT.position.1`,
-  and their values (`src/app/look-override.ts`). Add a new constant of the look to `LOOK_ROOTS` of
-  `packages/render/src/look-values.ts`.
+  and their values (`apps/web/src/app/look-override.ts`). Add a new constant of the look to
+  `LOOK_ROOTS` of `packages/render/src/look-values.ts`.
 - A value that a module reads at its load needs a read at use time, as `gradeLutDataSteps()` reads the
   tone curve. Until then, `LOAD_TIME_PATHS` refuses its path.
 - The query `solo` takes seats or species, such as `panda` or `13,14`. It clicks the solo buttons

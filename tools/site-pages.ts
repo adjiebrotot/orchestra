@@ -1,7 +1,7 @@
-import { toolSpecs } from '../src/agent/specs.ts';
-import type { ToolSpec } from '../src/agent/specs.ts';
-import { SPEEDS } from '../src/app/bar-rules.ts';
-import { AUTHOR_LINK, LICENSES_FILE } from '../src/app/credits.ts';
+import { toolSpecs } from '@pawchestra/web/agent/specs.ts';
+import type { ToolSpec } from '@pawchestra/web/agent/specs.ts';
+import { SPEEDS } from '@pawchestra/web/app/bar-rules.ts';
+import { AUTHOR_LINK, LICENSES_FILE } from '@pawchestra/web/app/credits.ts';
 import { DEMO_IDS, DEMOS } from '@pawchestra/core/contract/demos.ts';
 import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 import {
@@ -226,7 +226,9 @@ const ABOUT: SitePage = {
   ],
 };
 
-/** The page "Contact" (design 7.4). It gives no email address, so the site holds no personal data. */
+/**
+ * The page "Contact" (design 7.4). It gives no email address, so the site holds no personal data.
+ */
 const CONTACT: SitePage = {
   path: 'contact',
   title: 'Contact',
@@ -371,7 +373,9 @@ const RESULT_FORM = `{ "ok": true, "hint"?: "One sentence when you must act", ..
   | "server", "message": "One sentence with the next step", "problems"?: [{ "line", "column",
   "message" }], "fileError"?: "...", "retryAfterSec"?: 60 } }`;
 
-/** The page "Agent tools" (design 12.7), written from the specs of the tools and the score guide. */
+/**
+ * The page "Agent tools" (design 12.7), written from the specs of the tools and the score guide.
+ */
 const AGENTS: SitePage = {
   path: 'agents',
   title: 'Agent tools',
@@ -506,7 +510,10 @@ function pageMarkdown(page: SitePage): string {
   return `${parts.join('\n\n')}\n`;
 }
 
-/** The style sheet of the HTML pages, with the colors of the UI (`src/ui/ui.css`, design 2.8). */
+/**
+ * The style sheet of the HTML pages, with the colors of the UI (`apps/web/src/ui/ui.css`, design
+ * 2.8).
+ */
 const PAGE_STYLE = `
 :root { color-scheme: dark; background: #0b0908; color: #efe8dc;
   font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }

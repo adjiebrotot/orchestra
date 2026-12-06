@@ -2,7 +2,7 @@
  * The role table of the close views: the views and the moments of each role, the head views,
  * the fill light, and the gallery path of a view.
  */
-import type { GalleryMove, GalleryProbe } from '../../src/gallery/items.ts';
+import type { GalleryMove, GalleryProbe } from '@pawchestra/web/gallery/items.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import type { Recast } from '@pawchestra/core/pose/test-scene.ts';

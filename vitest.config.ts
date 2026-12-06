@@ -13,7 +13,7 @@ const PAUSED_TESTS = [
   // The clearance of the bodies: the sweeps of the roles and the other clearance tests.
   'packages/core/src/pose/*-clearance-*.test.ts',
   'packages/core/src/pose/violinist-standing-clearance.test.ts',
-  'src/gallery/rest-clearance.test.ts',
+  'apps/web/src/gallery/rest-clearance.test.ts',
   // The fit of a pose to a body: the bow on the strings, the reach, the holds, the paws on the
   // keys, the feet on the floor, and the poses of the sheet pages and of the gallery.
   'packages/core/src/pose/bowed.test.ts',
@@ -22,10 +22,10 @@ const PAUSED_TESTS = [
   'packages/core/src/pose/winds.test.ts',
   'packages/core/src/pose/percussion.test.ts',
   'packages/core/src/pose/choir.test.ts',
-  'src/gallery/seated-feet.test.ts',
+  'apps/web/src/gallery/seated-feet.test.ts',
   'packages/core/src/models/player.test.ts',
-  'src/gallery/sheet-poses.test.ts',
-  'src/gallery/view-poses.test.ts',
+  'apps/web/src/gallery/sheet-poses.test.ts',
+  'apps/web/src/gallery/view-poses.test.ts',
   // The look and the geometry of a body and of its seat: the forms, the sizes, the colors, the
   // faces, the eyes, and the triangle budgets.
   'packages/core/src/models/species.test.ts',
@@ -51,7 +51,8 @@ const ALL_TESTS_PAUSED: boolean = true;
 const PAUSED_FILES = ALL_TESTS_PAUSED ? ['**/*.test.ts'] : PAUSED_TESTS;
 
 /**
- * True in a run with the server of the accounts: the same rule as `ACCOUNTS` of `vite.config.ts`,
+ * True in a run with the server of the accounts: the same rule as `ACCOUNTS` of
+ * `apps/web/vite.config.ts`,
  * so that a test of the app sees the same `PAWCHESTRA_ACCOUNTS` as before.
  */
 const ACCOUNTS =
@@ -59,7 +60,8 @@ const ACCOUNTS =
 
 /**
  * The config of Vitest for each package of the workspace (design 9.3). The app config of Vite
- * (`vite.config.ts`) holds the build and the dev server. The tests need only its two constants.
+ * (`apps/web/vite.config.ts`) holds the build and the dev server. The tests need only its two
+ * constants.
  */
 export default defineConfig({
   define: {

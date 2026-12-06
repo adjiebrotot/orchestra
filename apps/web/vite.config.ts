@@ -13,12 +13,18 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from '@pawchestra/core/contract/page-title.ts';
-import { unwatchedPaths } from './tools/dev-server.ts';
-import { gzipSiteAudio } from './tools/gzip-site.ts';
-import { licenseDocument, licenseEntries } from './tools/licenses.ts';
-import { sitePages } from './tools/site-pages.ts';
+import { unwatchedPaths } from '../../tools/dev-server.ts';
+import { gzipSiteAudio } from '../../tools/gzip-site.ts';
+import { licenseDocument, licenseEntries } from '../../tools/licenses.ts';
+import { sitePages } from '../../tools/site-pages.ts';
 import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 import { defineConfig } from 'vite';
+
+/**
+ * The root of the repository: the root of the workspace, with `dist/`, `demos/`, `scratch/`, and
+ * `.env`. This folder, `apps/web/`, is the root of the app.
+ */
+const REPO = resolve(import.meta.dirname, '..', '..');
 
 /**
  * The base path of the site. `PAWCHESTRA_BASE` sets it for the build and for `vite preview` (design
@@ -174,11 +180,10 @@ function indexValues(base: string): ReadonlyMap<string, string> {
  * @throws Error if the default demo is not a valid file.
  */
 async function defaultCast(): Promise<string> {
-  const moduleUrl = (path: string): string =>
-    pathToFileURL(resolve(import.meta.dirname, path)).href;
+  const moduleUrl = (path: string): string => pathToFileURL(resolve(REPO, path)).href;
   // SAFETY: the URLs name these two modules of the repository.
   const [loads, score] = (await Promise.all([
-    import(/* @vite-ignore */ moduleUrl('src/app/body-loads.ts')),
+    import(/* @vite-ignore */ moduleUrl('apps/web/src/app/body-loads.ts')),
     import(/* @vite-ignore */ moduleUrl('packages/core/src/score/score.ts')),
   ])) as [
     typeof import('./src/app/body-loads.ts'),
@@ -186,7 +191,7 @@ async function defaultCast(): Promise<string> {
   ];
   const file = `${DEFAULT_DEMO}.mid`;
   const bytes = await readFile(resolve(import.meta.dirname, 'public', 'demos', file)).catch(() =>
-    readFile(resolve(import.meta.dirname, 'demos', 'src', file)),
+    readFile(resolve(REPO, 'demos', 'src', file)),
   );
   const result = score.buildScore(new Uint8Array(bytes), 'auto');
   if (!result.ok) {
@@ -347,7 +352,7 @@ const DEV_LICENSES: Plugin = {
         next();
         return;
       }
-      licenseEntries(server.config.root).then((entries) => {
+      licenseEntries(REPO).then((entries) => {
         response.setHeader('Content-Type', 'text/plain; charset=utf-8');
         response.end(licenseDocument(entries));
       }, next);
@@ -361,7 +366,7 @@ const DEV_LICENSES: Plugin = {
  * Mixamo file there stays out of git. A name holds only letters, digits, `.`, `_`, and `-`.
  *
  * @param base The base path of the site.
- * @param root The root of the project.
+ * @param root The root of the repository.
  * @returns The handler of the server.
  */
 function clipFiles(base: string, root: string): Connect.NextHandleFunction {
@@ -395,14 +400,19 @@ function clipFiles(base: string, root: string): Connect.NextHandleFunction {
 const LOCAL_CLIPS: Plugin = {
   name: 'pawchestra:local-clips',
   configureServer(server) {
-    server.middlewares.use(clipFiles(server.config.base, server.config.root));
+    server.middlewares.use(clipFiles(server.config.base, REPO));
   },
   configurePreviewServer(server) {
-    server.middlewares.use(clipFiles(server.config.base, server.config.root));
+    server.middlewares.use(clipFiles(server.config.base, REPO));
   },
 };
 
 export default defineConfig({
+  // The root of the app is this folder, so that a run from any folder, such as `vite preview
+  // --config apps/web/vite.config.ts` of the Playwright tests, gives the same app. Vite reads
+  // `.env` of the repository, as before the move of the app into `apps/web/`.
+  root: import.meta.dirname,
+  envDir: REPO,
   base: BASE,
   // `src/main.ts` reads the constant. A build with no analytics drops the code of the package.
   // `src/app/accounts.ts` reads `PAWCHESTRA_ACCOUNTS`, so a build with no server drops the code
@@ -413,7 +423,7 @@ export default defineConfig({
   },
   // An agent worktree in `.claude/worktrees/` writes a `tsconfig.json`, and Vite then reloads each
   // page. The dev server does not watch the folders of `UNWATCHED_FOLDERS`.
-  server: { proxy: apiProxy(), watch: { ignored: unwatchedPaths(import.meta.dirname) } },
+  server: { proxy: apiProxy(), watch: { ignored: unwatchedPaths(REPO) } },
   preview: { proxy: apiProxy() },
   plugins: [
     DEV_LOOK_OVERRIDE,
@@ -427,6 +437,10 @@ export default defineConfig({
     SIDE_PAGES_BUILD,
   ],
   build: {
+    // The build writes `dist/` at the root of the repository: the folder that the tools, the
+    // deploy, and `pnpm vercel-output` read.
+    outDir: resolve(REPO, 'dist'),
+    emptyOutDir: true,
     // tools/size.ts reads the manifest to find the static imports of the entry chunk.
     manifest: true,
     // The largest chunk, `renderer`, holds three.js and the scene code: about 941 kB, or 275 kB

@@ -78,7 +78,7 @@ const lampLight = new Vector3();
 /**
  * Writes one lamp into the uniforms: its place, its cone, and an illuminance at its target. It
  * reads the color at each call, so that the look override of the dev server
- * (`src/app/look-override.ts`) reaches the colors of {@link SHOT_LOOK}.
+ * (`apps/web/src/app/look-override.ts`) reaches the colors of {@link SHOT_LOOK}.
  *
  * @param uniforms The uniforms.
  * @param i The lamp: 0 for the key, 1 for the kicker.

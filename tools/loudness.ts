@@ -53,9 +53,9 @@ import type { Browser } from '@playwright/test';
 import { audioToWav } from 'spessasynth_core';
 
 import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
-import { isDemoId } from '../src/app/demos.ts';
+import { isDemoId } from '@pawchestra/web/app/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
-import { DEFAULT_MIX, isMixName } from '../src/app/mix-query.ts';
+import { DEFAULT_MIX, isMixName } from '@pawchestra/web/app/mix-query.ts';
 import { TARGET_LOUDNESS, pieceGainDb } from '@pawchestra/audio/demo-loudness.ts';
 import type { MixName } from '@pawchestra/audio/output-chain.ts';
 import { SOUNDFONT_HEADROOM_DB } from '@pawchestra/audio/soundfont-info.ts';

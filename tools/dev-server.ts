@@ -4,11 +4,11 @@ import { join, relative, resolve, sep } from 'node:path';
 import type { InlineConfig } from 'vite';
 
 /**
- * The folders of a tree that the Vite dev server does not watch, in `pnpm dev` (`vite.config.ts`)
- * and in the browser tools ({@link devServerConfig}). They change during a
- * round, but they hold no source of the app. An agent worktree in `.claude/worktrees/` writes a
- * `tsconfig.json` when it starts or when it checks out a commit, and Vite then reloads each page.
- * A reload in the middle of a browser tool stops the tool. Vite itself ignores `.git/`,
+ * The folders of a tree that the Vite dev server does not watch, in `pnpm dev`
+ * (`apps/web/vite.config.ts`) and in the browser tools ({@link devServerConfig}). They change
+ * during a round, but they hold no source of the app. An agent worktree in `.claude/worktrees/`
+ * writes a `tsconfig.json` when it starts or when it checks out a commit, and Vite then reloads
+ * each page. A reload in the middle of a browser tool stops the tool. Vite itself ignores `.git/`,
  * `node_modules/`, `test-results/`, its cache folder, and `dist/`.
  */
 export const UNWATCHED_FOLDERS = [

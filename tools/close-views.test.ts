@@ -6,8 +6,8 @@ import {
   closeView,
   gallerySupport,
   galleryTransport,
-} from '../src/gallery/items.ts';
-import { parseTestNotes } from '../src/gallery/notes.ts';
+} from '@pawchestra/web/gallery/items.ts';
+import { parseTestNotes } from '@pawchestra/web/gallery/notes.ts';
 import { baseGridLabels } from './close-views/images.ts';
 import {
   LINEUP,

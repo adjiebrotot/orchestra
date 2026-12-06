@@ -30,7 +30,7 @@ A row gives the main options. The head comment of `tools/<name>.ts` gives each o
 | Command | Action |
 |---|---|
 | `pnpm install` | Installs the dependencies. `prepare` sets the git hooks of `tools/git-hooks/`. |
-| `pnpm prepare-site` | Writes the SF3 presets into `public/sf/` and the changed demos into `public/demos/` (design 8.3). `dev`, `build`, `smoke`, `frame`, and `frozen` run it first. |
+| `pnpm prepare-site` | Writes the SF3 presets into `apps/web/public/sf/` and the changed demos into `apps/web/public/demos/` (design 8.3). `dev`, `build`, `smoke`, `frame`, and `frozen` run it first. |
 | `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (`tools/dev.ts`, design 10.11) on the port of `BETTER_AUTH_URL` (5173) with `--strictPort`. No `.env` is needed. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
 | `pnpm dev:static` | Starts only the Vite dev server, with no account control. |
 | `pnpm --filter @pawchestra/server <script>` | `dev` (the server alone), `db:generate` (`drizzle-kit generate` after a change of `db/schema.ts`), and `db:migrate` (on `DATABASE_URL`, or on PGlite). `PAWCHESTRA_DB_DIR=memory` gives a database in memory. |
@@ -69,8 +69,8 @@ curl -sN -b jar -H 'Origin: http://localhost:5173' -H 'Content-Type: application
 | Command | Action |
 |---|---|
 | `pnpm screenshots <dir> [--sheet] [--play] [--ui]` | Writes the review screenshots of design 9.8: each demo at 1440 × 900 and 390 × 844, the gallery, and the animal views. |
-| `pnpm share-image` | Writes `public/share.jpg` (design 7.4) from `SHARE_CAMERA`. Run it after a change of the look. |
-| `node tools/wordmark.ts [--write]` | Makes the wordmark of the logo from `APP_NAME` with HarfBuzz (`hb-view`, design 2.8). `--write` puts it into `src/ui/icons.ts` and `index.html`. |
+| `pnpm share-image` | Writes `apps/web/public/share.jpg` (design 7.4) from `SHARE_CAMERA`. Run it after a change of the look. |
+| `node tools/wordmark.ts [--write]` | Makes the wordmark of the logo from `APP_NAME` with HarfBuzz (`hb-view`, design 2.8). `--write` puts it into `apps/web/src/ui/icons.ts` and `index.html`. |
 | `pnpm snapshot` | Saves the play frame of the default demo and a close view of each gallery model into `scratch/snapshots/<date>-<hash>/`. |
 | `pnpm choir-check <dir>` | Puts the gallery penguin beside a penguin of each of the two newest reference images. |
 | `pnpm close-views <role> <dir> [--lineup] [--base <ref>] [--set <changes>]... [--no-fill]`, or `<mode> <dir>` | Writes the moments and the views of `ROLE_VIEWS` of a role, and a grid. `--no-fill` turns off the fill light. Only `play --at <species>` shows the light of the app. Only the role mode takes `--glb`. Modes: `lineup`, `species`, `batch`, `play`, `audit`, and `parts` (next row). `play --quality <tier>` pins "Quality", and `play --scene <id>` opens a venue, such as `christmas-town`. |
@@ -118,7 +118,7 @@ variants as `--set` options of one run.
 | `pnpm clip-probe [--demo <id>]... [--base <ref>]` | Finds the clips of all players over the whole song. Of the body, it tests the paws only: use `body-clip` for the trunk, the arms, and the legs. |
 | `pnpm body-clip <role\|<species>:<instrument>> [--demo <id>]... [--limit <H share>] [--set <changes>]...`, or `--demo <id>...` | Measures the depth of each body region in each closed part of the instrument and in the seat. A row clips (exit code 1) over the limit (default 0.045 H). Only closed shells count: a tube with no end caps drops out. |
 | `pnpm shot-trace <demo> [--from <s>] [--to <s>]`, or `--rules` | Prints the choice of the shot planner at each cut (design 5.6). |
-| `pnpm scene-pictures [--base <url>] [--out <dir>] [--settle <ms>]` | Makes the pictures of the venues (design 2.8): each venue with no stage and no players, cropped above the stage, in WebP. It writes 192 × 120 px for the setting "Scene" in `public/scenes/`, and 1280 × 800 px for the postcard of a scene change in `public/scenes/postcards/`. It needs a running dev server at `--base`, Google Chrome, `ffmpeg`, and `cwebp`. Run it after a change of a venue. |
+| `pnpm scene-pictures [--base <url>] [--out <dir>] [--settle <ms>]` | Makes the pictures of the venues (design 2.8): each venue with no stage and no players, cropped above the stage, in WebP. It writes 192 × 120 px for the setting "Scene" in `apps/web/public/scenes/`, and 1280 × 800 px for the postcard of a scene change in `apps/web/public/scenes/postcards/`. It needs a running dev server at `--base`, Google Chrome, `ffmpeg`, and `cwebp`. Run it after a change of a venue. |
 | `pnpm plan-time [--base <ref>]...` | Times `prepareShots()` on each demo (design 5.6) on each tree, in turns. |
 | `pnpm light-probe [--look <JSON>]` | Prints the light on the players by row, and the lux for a goal. |
 

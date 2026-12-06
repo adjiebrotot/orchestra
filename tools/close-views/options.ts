@@ -115,7 +115,7 @@ export function namedItem<T extends { readonly name: string }>(
 
 /**
  * The largest elevation of `--elevation`, in degrees: the gallery limits the elevation of a close
- * view to 0° to 89° (`closeView()` of `src/gallery/items.ts`).
+ * view to 0° to 89° (`closeView()` of `apps/web/src/gallery/items.ts`).
  */
 const MAX_ELEVATION = 89;
 

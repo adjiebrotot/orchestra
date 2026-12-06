@@ -53,7 +53,7 @@ import { ROOT, runChild } from './ref-tree.ts';
 import { toWebp } from './screenshots.ts';
 import { DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
-import { bodyBoundsOf, speciesItems } from '../src/gallery/items.ts';
+import { bodyBoundsOf, speciesItems } from '@pawchestra/web/gallery/items.ts';
 import type { Side } from '@pawchestra/core/models/body-format.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import {

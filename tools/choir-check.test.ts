@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { closeView } from '../src/gallery/items.ts';
+import { closeView } from '@pawchestra/web/gallery/items.ts';
 import { CHOIR_VIEWS, choirPath } from './choir-check.ts';
 
 describe('choirPath', () => {

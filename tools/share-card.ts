@@ -15,14 +15,14 @@
 //   title     the paw and the wordmark in gold, and one line in Fraunces
 //
 // The line uses `assets/fraunces/fraunces.ttf` through `@font-face`. The logo uses the paw and
-// the wordmark path of `src/ui/icons.ts`, so it is the logo of the app.
+// the wordmark path of `apps/web/src/ui/icons.ts`, so it is the logo of the app.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { Browser } from '@playwright/test';
 
 import { APP_NAME } from '@pawchestra/core/contract/page-title.ts';
-import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX } from '../src/ui/icons.ts';
+import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX } from '@pawchestra/web/ui/icons.ts';
 
 /** The one line of the share card under the logo, in Fraunces. */
 const SHARE_LINE = 'A web-based MIDI player with an animal orchestra.';

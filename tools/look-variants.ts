@@ -6,8 +6,9 @@
  *
  * `<variants.json>` holds one object: the name of each variant, a folder name, and its changes.
  * The changes are look paths and values, as the query `look` of the dev server
- * (`src/app/look-override.ts`, `LOOK_ROOTS` of `packages/render/src/look-values.ts`), and the optional key
- * `solo`, as the query `solo` (`soloSeats()`). An empty object renders the working tree:
+ * (`apps/web/src/app/look-override.ts`, `LOOK_ROOTS` of `packages/render/src/look-values.ts`), and
+ * the optional key `solo`, as the query `solo` (`soloSeats()`). An empty object renders the working
+ * tree:
  *
  * ```json
  * { "main": { "BACK_ROW_LIGHT.illuminance": 0, "LIGHT_POOL.reachBack": 0.42 }, "tree": {} }

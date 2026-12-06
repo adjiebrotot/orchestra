@@ -288,12 +288,6 @@ importers:
       '@pawchestra/render':
         specifier: workspace:*
         version: link:packages/render
-      '@vercel/analytics':
-        specifier: 'catalog:'
-        version: 2.0.1
-      abcjs:
-        specifier: 'catalog:'
-        version: 6.7.2
       spessasynth_core:
         specifier: 4.3.22
         version: 4.3.22
@@ -307,6 +301,9 @@ importers:
       '@pawchestra/server':
         specifier: workspace:*
         version: link:apps/server
+      '@pawchestra/web':
+        specifier: workspace:*
+        version: link:apps/web
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.63.0
@@ -392,6 +389,40 @@ importers:
       drizzle-kit:
         specifier: 'catalog:'
         version: 0.31.11
+
+  apps/web:
+    dependencies:
+      '@pawchestra/audio':
+        specifier: workspace:*
+        version: link:../../packages/audio
+      '@pawchestra/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@pawchestra/render':
+        specifier: workspace:*
+        version: link:../../packages/render
+      '@vercel/analytics':
+        specifier: 'catalog:'
+        version: 2.0.1
+      abcjs:
+        specifier: 'catalog:'
+        version: 6.7.2
+      three:
+        specifier: 'catalog:'
+        version: 0.187.0
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
+      '@types/three':
+        specifier: 'catalog:'
+        version: 0.187.0
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
 
   packages/audio:
     dependencies:

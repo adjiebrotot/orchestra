@@ -12,8 +12,8 @@ import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.t
 import { DEFAULT_SCENE, SCENE_IDS } from '@pawchestra/render/venue.ts';
 import type { SceneId } from '@pawchestra/render/venue.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
-import { BAR_HIDE_SEC } from '../../src/app/bar-rules.ts';
-import { bodyBoundsOf } from '../../src/gallery/items.ts';
+import { BAR_HIDE_SEC } from '@pawchestra/web/app/bar-rules.ts';
+import { bodyBoundsOf } from '@pawchestra/web/gallery/items.ts';
 import type { Bounds } from '@pawchestra/core/models/bounds.ts';
 import type { PlayerPlace, SceneLayout } from '@pawchestra/core/models/layout.ts';
 import { SPECIES_IDS, isSpeciesId } from '@pawchestra/core/models/species.ts';
@@ -1163,7 +1163,7 @@ function speciesOfSeat(players: readonly PlayerPlace[], seat: number): SpeciesId
 /**
  * Gives the score and the layout of a demo as the app plans them: the demo after
  * `demos/patches.json`, or the file of `--midi` with no patch, the section size "Auto", and the
- * layout of `planSceneSteps()` of `src/app/scene-plan.ts`.
+ * layout of `planSceneSteps()` of `apps/web/src/app/scene-plan.ts`.
  *
  * @param demo The demo.
  * @param midi The path of the file of `--midi`, which replaces the demo, or `null`.
@@ -1184,9 +1184,9 @@ async function playLayout(
 
 /**
  * Chooses the shot of `--shot` as the app plans it: the layout of the demo ({@link playLayout}),
- * the shots of `planSceneSteps()` of `src/app/scene-plan.ts`, and the seed of the app. It is the first solo or
- * section shot of the subject with a frame time ({@link shotFrameSec}), because a detail insert
- * can fill the whole middle of a short shot.
+ * the shots of `planSceneSteps()` of `apps/web/src/app/scene-plan.ts`, and the seed of the app. It
+ * is the first solo or section shot of the subject with a frame time ({@link shotFrameSec}),
+ * because a detail insert can fill the whole middle of a short shot.
  *
  * @param demo The demo.
  * @param subject The subject.

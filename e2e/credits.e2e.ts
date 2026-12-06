@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
-import { SAMPLES_READY } from '../src/app/dev-hook.ts';
+import { SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 
 /**
  * Shows the link "Credits" at the end of the tab "Settings". A narrow window opens the drawer

@@ -2,7 +2,7 @@
 // during play, from a camera above and behind the conductor, with the light effects and the title
 // of `tools/share-card.ts`. The meta tags `og:image` of `index.html` name it. Run it with
 // `pnpm share-image [--out <file>] [--camera <JSON>]`, which writes the presets and the demos of
-// `public/` first. `--camera` replaces the position, the target, and the field of view of
+// `apps/web/public/` first. `--camera` replaces the position, the target, and the field of view of
 // `SHARE_CAMERA` for a trial, for example a close shot.
 //
 // The tool builds the site with the camera plugin of `pnpm close-views` (`aimPlugin()`) and with
@@ -15,7 +15,7 @@
 // but the canvas, and takes a PNG of the stage. `composeCard()` draws the card over it at the same
 // scale. The tool then scales the card down to 1200 × 630 in a canvas, and saves the JPEG at the
 // highest quality that keeps the file at most `MAX_SHARE_BYTES`. The default file is
-// `public/share.jpg`. No page element loads it, so the first download does not change.
+// `apps/web/public/share.jpg`. No page element loads it, so the first download does not change.
 import { realpathSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -24,7 +24,7 @@ import type { Browser } from '@playwright/test';
 import type { Plugin } from 'vite';
 
 import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
-import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
+import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { SHARE_IMAGE } from '@pawchestra/core/contract/page-title.ts';
 import type { CameraPose } from '@pawchestra/core/shots/types.ts';
 import { aimPlugin, startVariantSite } from './close-views/site.ts';
@@ -87,9 +87,9 @@ const HIDE_BEAM_MODULE = 'virtual:share-hide-beam';
  * aims the beam from the rim light, which stands on the middle line behind the stage. From
  * {@link SHARE_CAMERA}, 1.5 m left of that line, the beam shows left of the middle. The card has no
  * beam, so that the logo stands out on a dark wall. The beam only scatters light to the camera, so
- * with no beam the players, the floor, and the room haze keep their light. The last import of `src/main.ts` hides each part of
- * {@link STAGE_BEAM_PARTS} before each render of a scene, and keeps the largest count in
- * {@link HIDDEN_BEAM_ATTRIBUTE}.
+ * with no beam the players, the floor, and the room haze keep their light. The last import of
+ * `apps/web/src/main.ts` hides each part of {@link STAGE_BEAM_PARTS} before each render of a scene,
+ * and keeps the largest count in {@link HIDDEN_BEAM_ATTRIBUTE}.
  *
  * @param root The root of the tree to build.
  * @returns The plugin.

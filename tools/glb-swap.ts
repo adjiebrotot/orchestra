@@ -22,7 +22,19 @@ import { ANIMALS, glbBody, bodyModule, bodyUvsModule } from './body-module.ts';
 import type { AnimalEntry } from './body-module.ts';
 
 /** The paths of the working tree that the copy holds as files. */
-const COPIED = ['src', 'packages', 'package.json'] as const;
+const COPIED = ['packages', 'apps', 'package.json', 'pnpm-workspace.yaml'] as const;
+
+/**
+ * The folders of the apps that the copy leaves out: the files of the site that
+ * `pnpm prepare-site` writes, the perf file of the dev server, and the database of the account
+ * server. Git ignores each of them, and no probe reads them.
+ */
+const NOT_COPIED: ReadonlySet<string> = new Set([
+  join(ROOT, 'apps', 'web', 'public', 'sf'),
+  join(ROOT, 'apps', 'web', 'public', 'demos'),
+  join(ROOT, 'apps', 'web', 'perf'),
+  join(ROOT, 'apps', 'server', '.data'),
+]);
 
 /** The folders of the working tree that the copy links: the packages and the demo files. */
 const LINKED = ['node_modules', 'demos'] as const;
@@ -194,8 +206,9 @@ export function glbModule(
 
 /**
  * Makes a copy of the working tree in which the body of an animal comes from another GLB
- * file, runs a work in it, and removes it. The copy holds `src/`, `package.json`, and the scripts
- * of `tools/` ({@link copiedTool}), with links to `node_modules/`
+ * file, runs a work in it, and removes it. The copy holds `packages/`, `apps/` with no ignored
+ * folder of {@link NOT_COPIED}, `package.json`, and the scripts of `tools/` ({@link copiedTool}),
+ * with links to `node_modules/`
  * and `demos/`. The copy is also an empty git repository, as the probe tree of
  * `withProbeTree()` of `tools/ref-tree.ts` is, so that a git command of a tool works there, such as
  * `probeCacheDir()`. The caches and the times that a tool writes there go away with the folder.
@@ -223,7 +236,10 @@ export async function withGlbBody<T>(
   const release = trackFolder(dir);
   try {
     for (const path of COPIED) {
-      cpSync(join(ROOT, path), join(dir, path), { recursive: true });
+      cpSync(join(ROOT, path), join(dir, path), {
+        recursive: true,
+        filter: (source) => !NOT_COPIED.has(source),
+      });
     }
     cpSync(join(ROOT, 'tools'), join(dir, 'tools'), { recursive: true, filter: copiedTool });
     for (const path of LINKED) {

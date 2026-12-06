@@ -200,7 +200,7 @@ describe('withRefBuild', () => {
       writeFileSync(join(bin, 'pnpm'), '#!/bin/sh\nexit 0\n');
       chmodSync(join(bin, 'pnpm'), 0o755);
       process.env['PATH'] = `${bin}:${path ?? ''}`;
-      const items = join('src', 'gallery', 'items.ts');
+      const items = join('apps', 'web', 'src', 'gallery', 'items.ts');
       const seen = await withRefBuild(
         'HEAD',
         (dir) =>
@@ -210,7 +210,7 @@ describe('withRefBuild', () => {
             linked: lstatSync(join(dir, 'node_modules', '.pnpm')).isSymbolicLink(),
           }),
         parent,
-        ['src/gallery'],
+        ['apps/web/src/gallery'],
       );
       expect(seen.items).toBe(readFileSync(join(import.meta.dirname, '..', items), 'utf8'));
       expect(seen.linked).toBe(true);
@@ -221,10 +221,10 @@ describe('withRefBuild', () => {
         'HEAD',
         (dir) => {
           symlinkSync(join(import.meta.dirname, '..', 'node_modules'), join(dir, 'node_modules'));
-          expect(() => overlayTree(dir, ['src/gallery'])).toThrow('has node_modules');
+          expect(() => overlayTree(dir, ['apps/web/src/gallery'])).toThrow('has node_modules');
           return Promise.resolve();
         },
-        { parent, paths: ['src/gallery'] },
+        { parent, paths: ['apps/web/src/gallery'] },
       );
     } finally {
       if (path === undefined) {
@@ -351,22 +351,28 @@ describe('overlayTree', () => {
       await withRefTree(
         'HEAD',
         async (dir) => {
-          writeFileSync(join(dir, 'src', 'gallery', 'only-in-commit.ts'), '');
-          writeFileSync(join(dir, 'src', 'gallery', 'items.ts'), '// the commit');
-          overlayTree(dir, ['src/gallery']);
-          expect(existsSync(join(dir, 'src', 'gallery', 'only-in-commit.ts'))).toBe(false);
-          const items = join('src', 'gallery', 'items.ts');
+          writeFileSync(join(dir, 'apps', 'web', 'src', 'gallery', 'only-in-commit.ts'), '');
+          writeFileSync(join(dir, 'apps', 'web', 'src', 'gallery', 'items.ts'), '// the commit');
+          overlayTree(dir, ['apps/web/src/gallery']);
+          expect(existsSync(join(dir, 'apps', 'web', 'src', 'gallery', 'only-in-commit.ts'))).toBe(
+            false,
+          );
+          const items = join('apps', 'web', 'src', 'gallery', 'items.ts');
           expect(readFileSync(join(dir, items), 'utf8')).toBe(
             readFileSync(join(import.meta.dirname, '..', items), 'utf8'),
           );
 
           // A refused path stops the overlay before its first removal.
-          writeFileSync(join(dir, 'src', 'gallery', 'only-in-commit.ts'), '');
-          expect(() => overlayTree(dir, ['src/gallery', '../outside'])).toThrow('not inside');
-          expect(existsSync(join(dir, 'src', 'gallery', 'only-in-commit.ts'))).toBe(true);
+          writeFileSync(join(dir, 'apps', 'web', 'src', 'gallery', 'only-in-commit.ts'), '');
+          expect(() => overlayTree(dir, ['apps/web/src/gallery', '../outside'])).toThrow(
+            'not inside',
+          );
+          expect(existsSync(join(dir, 'apps', 'web', 'src', 'gallery', 'only-in-commit.ts'))).toBe(
+            true,
+          );
           return Promise.resolve();
         },
-        { parent, paths: ['src/gallery'] },
+        { parent, paths: ['apps/web/src/gallery'] },
       );
     } finally {
       await rm(parent, { recursive: true, force: true });

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { LINE_MARGIN, relativeLuminance } from '../src/ui/title-shade.ts';
+import { LINE_MARGIN, relativeLuminance } from '@pawchestra/web/ui/title-shade.ts';
 
 /** The window sizes of the check: a desktop, a laptop, and a phone (design 2.8). */
 const SIZES = [

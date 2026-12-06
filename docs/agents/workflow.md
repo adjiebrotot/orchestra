@@ -83,7 +83,7 @@ when another agent works on the repository at the same time. Then these rules ho
 In both cases:
 
 - At the end of a round, run `tools/round-checks.sh`, with `--fast` when the app and the UI do not
-  change, and read the exit code of each line. On request, a change of `src/ui/` runs
+  change, and read the exit code of each line. On request, a change of `apps/web/src/ui/` runs
   `pnpm e2e-base <base>`: the Chromium tests on the tree and on the base, with the failures of the
   tree that pass on the base. Run Firefox and WebKit too only for code that one browser alone
   uses. A failure is a fault of the change only when the same test passes on the base.
@@ -182,8 +182,8 @@ These traps make a load measure wrong:
 - Commit or set aside each later edit before a build for a measure. The build reads the working
   tree, so the edit goes into the measure.
 - Check the chunks of the build after a new dynamic import. The top-level await of
-  `src/gallery/views-main.ts` turns off the chunk merge of Rolldown, so a lazy chunk that imports
-  a module of the first download makes a common chunk (design 7.2).
+  `apps/web/src/gallery/views-main.ts` turns off the chunk merge of Rolldown, so a lazy chunk that
+  imports a module of the first download makes a common chunk (design 7.2).
 
 These traps make a task of the main thread long:
 
@@ -198,8 +198,8 @@ These traps make a task of the main thread long:
 - Wait on a fence at the end of each long GPU step, such as the bake. With no wait, the next buffer
   upload blocked the main thread for about 100 ms.
 - Call `navigator.mediaDevices.enumerateDevices()` at the start of the app
-  (`src/app/audio-session.ts`). It starts the audio service of Chrome, so the first `AudioContext`
-  takes about 1 ms in place of about 145 ms.
+  (`apps/web/src/app/audio-session.ts`). It starts the audio service of Chrome, so the first
+  `AudioContext` takes about 1 ms in place of about 145 ms.
 - Read no layout value, such as `clientWidth`, in the start task, and make no throwaway WebGL2
   context. A layout read puts the first layout into that task (about 10 ms), and each context
   costs about 4 ms.
@@ -214,8 +214,8 @@ Write the images of a report into `reports/<date>-<topic>/` of your checkout. Gi
 folder, and the manager reads the images there before the merge. `tools/merge-worktree.sh` copies
 the folder and `scratch/` into the main checkout before it removes the worktree. Commit no report
 image. The hook `tools/git-hooks/pre-commit` stops a commit that adds an image or a video outside
-the folders of the product images, such as `src/`, `public/`, and `docs/reference/`, because
-report images made most of the size of the git history.
+the folders of the product images, such as `apps/web/src/`, `apps/web/public/`, and
+`docs/reference/`, because report images made most of the size of the git history.
 
 ## Images of a mesh
 

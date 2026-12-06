@@ -5,9 +5,9 @@ import { chromium } from '@playwright/test';
 import type { Browser, CDPSession, Page, Route } from '@playwright/test';
 import { preview } from 'vite';
 
-import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
+import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { DEFAULT_DEMO, DEMOS } from '@pawchestra/core/contract/demos.ts';
-import { FILE_FAILURE_TEXT } from '../src/app/messages.ts';
+import { FILE_FAILURE_TEXT } from '@pawchestra/web/app/messages.ts';
 import {
   REPOSITORY_LABEL,
   REPOSITORY_TEXT,
@@ -16,7 +16,9 @@ import {
 import { chromiumArgs } from './chromium-args.ts';
 import { webRoot } from './dev-server.ts';
 
-/** The accessible name of the link to GitHub, as `src/ui/title.ts` writes it (design 2.8). */
+/**
+ * The accessible name of the link to GitHub, as `apps/web/src/ui/title.ts` writes it (design 2.8).
+ */
 const REPOSITORY_NAME = `${REPOSITORY_TEXT}: ${REPOSITORY_LABEL}`;
 
 /** The title of the default demo: the current row of the demo list at start. */

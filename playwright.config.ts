@@ -33,7 +33,7 @@ export default defineConfig({
     actionTimeout: 15_000,
   },
   webServer: {
-    command: `pnpm exec vite preview --port ${PORT} --strictPort`,
+    command: `pnpm exec vite preview --config apps/web/vite.config.ts --port ${PORT} --strictPort`,
     url: SITE,
     reuseExistingServer: false,
   },

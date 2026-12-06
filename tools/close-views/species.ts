@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import type { Browser } from '@playwright/test';
 
-import { speciesItems } from '../../src/gallery/items.ts';
+import { speciesItems } from '@pawchestra/web/gallery/items.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { BodyCamera, CloseMoment, CloseViewAngle, RoleViews } from './roles.ts';
 import { baseGridLabels, grid, renderViews, writeImage } from './images.ts';

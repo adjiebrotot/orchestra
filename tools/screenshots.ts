@@ -8,7 +8,7 @@ import { preview } from 'vite';
 
 import { DEFAULT_DEMO, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
-import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
+import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
 import type { ShotKind, ShotPlan } from '@pawchestra/core/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
