@@ -210,8 +210,8 @@ interface BrassBuild {
 
 /**
  * The distance of the right palm of the trumpet to the right of the axes of the valves, in meters
- * at the scale 1. With the palm straight above the valves, the paw of the monkey reached 2.7 cm
- * past them to the left, onto the left paw.
+ * at the scale 1. With the palm straight above the valves, the paw of the monkey reached past them
+ * to the left, onto the left paw.
  */
 const VALVES_TO_RIGHT_PALM = 0.045;
 
