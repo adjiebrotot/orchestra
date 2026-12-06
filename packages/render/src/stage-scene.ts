@@ -65,7 +65,7 @@ import { createMaterials } from './geometry.ts';
 import { createHallSteps, hallShell } from './hall.ts';
 import { hallStage } from './hall-stage.ts';
 import { updateSeeThrough } from './see-through.ts';
-import type * as TownModule from './christmas-town.ts';
+import type * as TownModule from './christmas-town/christmas-town.ts';
 import type * as IslandModule from './island/island.ts';
 import type * as WoodHallModule from './wood-hall/wood-hall.ts';
 import { woodHallBox } from './wood-hall/wood-hall-room.ts';
@@ -921,7 +921,7 @@ export class StageScene {
 
   *#townSteps(): Steps<typeof TownModule> {
     if (!this.#town) {
-      yield import('./christmas-town.ts').then((module) => {
+      yield import('./christmas-town/christmas-town.ts').then((module) => {
         this.#town = module;
       });
     }

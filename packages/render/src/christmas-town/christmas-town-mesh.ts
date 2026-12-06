@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry } from 'three';
 
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, mix, normalOf } from './venue-mesh.ts';
+import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, mix, normalOf } from '../venue-mesh.ts';
 
 /**
  * The mesh helpers of the Christmas town (design 4.5, venues): flat triangles with a baked light

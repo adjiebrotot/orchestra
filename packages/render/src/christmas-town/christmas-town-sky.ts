@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
-import { VALUE_NOISE_GLSL } from './noise-glsl.ts';
+import { VALUE_NOISE_GLSL } from '../noise-glsl.ts';
 
 /**
  * The sky of the Christmas town (design 4.5, venues): the dome of directions and its shaders,

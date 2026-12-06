@@ -24,7 +24,7 @@ import { addMound } from './christmas-town-props.ts';
 import { addBarrel, addCrate } from './christmas-town-clutter.ts';
 import { addDrift } from './christmas-town-houses.ts';
 import { SURFACES, addBall, addBox } from './christmas-town-mesh.ts';
-import { mix } from './venue-mesh.ts';
+import { mix } from '../venue-mesh.ts';
 import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**

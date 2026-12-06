@@ -5,9 +5,9 @@ import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { Triangles } from './christmas-town-mesh.ts';
-import { mix, normalOf } from './venue-mesh.ts';
+import { mix, normalOf } from '../venue-mesh.ts';
 import { glslFloat } from './christmas-town-snow.ts';
-import { HASH_GLSL } from './hash-glsl.ts';
+import { HASH_GLSL } from '../hash-glsl.ts';
 
 /**
  * The far land of the Christmas town (design 4.5, venues): three ranges of mountains at the far

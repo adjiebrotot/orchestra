@@ -52,7 +52,7 @@ import type { FarCottage, Flat, Land } from './christmas-town-land.ts';
 import { MOON, SURFACES, Triangles, addBall, roundNormal } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import { SNOW_HASH_GLSL } from './christmas-town-snow.ts';
-import { FAR_ORDER, bakedMaterial, mix } from './venue-mesh.ts';
+import { FAR_ORDER, bakedMaterial, mix } from '../venue-mesh.ts';
 import { addBush, addGarland, addMound, addSnowBanks, addSteps } from './christmas-town-props.ts';
 import { addCap } from './christmas-town-caps.ts';
 import { addFence } from './christmas-town-clutter.ts';
@@ -72,7 +72,7 @@ import {
   SEE_KEY,
   SeeThrough,
   seePartsSteps,
-} from './see-through.ts';
+} from '../see-through.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
 import { SNOW, walkToPaving } from './christmas-town-snow.ts';
 import type { Trodden } from './christmas-town-snow.ts';
@@ -83,8 +83,8 @@ import {
   streetPoints,
 } from './christmas-town-streets.ts';
 import type { Paving, Street } from './christmas-town-streets.ts';
-import type { QualityTier } from './quality.ts';
-import { VALUE_NOISE_GLSL } from './noise-glsl.ts';
+import type { QualityTier } from '../quality.ts';
+import { VALUE_NOISE_GLSL } from '../noise-glsl.ts';
 
 export { TOWN_STAGE } from './christmas-town-stage.ts';
 

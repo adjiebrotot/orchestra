@@ -30,7 +30,7 @@ import type {
 } from './christmas-town-facade.ts';
 import { SURFACES, lightAt } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
-import { mix } from './venue-mesh.ts';
+import { mix } from '../venue-mesh.ts';
 import {
   ROOFS,
   addChimney,

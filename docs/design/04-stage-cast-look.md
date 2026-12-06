@@ -1462,7 +1462,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     The room haze fills the box of the room (`woodHallBox()`).
   - **Camera.** The venue uses the shared default view (`VENUE_VIEW`). Its camera room is
     `woodHallCameraRoom()` (5.6).
-- **Christmas town** (`TOWN` and `TOWN_COLORS` of `packages/render/src/christmas-town.ts`, and the
+- **Christmas town** (`TOWN` and `TOWN_COLORS` of `packages/render/src/christmas-town/christmas-town.ts`, and the
   modules `scene/christmas-town-*.ts`). The square of an old Nordic town on a winter evening, with a
   Christmas market, surrounds the stage, which is the timber stage of the market.
   `town-target.webp` is the target of this venue (design 1). A lit Christmas tree with a star
@@ -1479,7 +1479,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     pine, or a far cottage becomes see-through where it hides a player (`TOWN.seeCell`). The bulbs
     of a building take the opacity of the building as their light. The contact shade on the ground
     stays.
-  - **Cottages** (`HOUSES`, `HOUSE_COLORS` of `packages/render/src/christmas-town-houses.ts`,
+  - **Cottages** (`HOUSES`, `HOUSE_COLORS` of `packages/render/src/christmas-town/christmas-town-houses.ts`,
     `ROOFS`, `FACADE`). Each cottage has low walls of one floor under a big, steep roof. The town
     plans its cottages by name (`TOWN.cottages`, `TOWN.corners`) and in rows (`TOWN.rows`,
     `planRow()`), and a row takes as many cottages as fit in its length. Each cottage is smaller
@@ -1494,25 +1494,25 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     `TOWN.hillside`), so the default view shows warm windows behind the square. A plain cottage is
     a simple box, because a camera is seldom near it. Each lamp post of a street is in the mesh of
     the buildings, because a post can stand between the camera and the stage.
-  - **Church** (`BUILDINGS` of `packages/render/src/christmas-town-buildings.ts`, `TOWN.church`).
+  - **Church** (`BUILDINGS` of `packages/render/src/christmas-town/christmas-town-buildings.ts`, `TOWN.church`).
     The church stands on a level place of a hill far behind the town, and the back street ends at
     its portal. Reason: close behind the cottages, its tower filled the top of the default view. The
     portal (`BUILDINGS.church.portal`) has dark leaves and thin lit lines, because one lit face read
     as a flat bright slab at the top of the wide shots.
   - **Surfaces.** Each vertex of a building holds a kind of surface (`SURFACES` of
-    `packages/render/src/christmas-town-mesh.ts`), and the shader of the buildings draws the pattern
+    `packages/render/src/christmas-town/christmas-town-mesh.ts`), and the shader of the buildings draws the pattern
     of the kind in world space. Each pattern fades to its mean far from the camera, so it does not
     shimmer. The snow of the roofs shows only a little of the tiles, so a roof is a calm white form.
     The snow of the heaps, the banks, the rim of the stage, the caps, and the snowmen has the kind
     `SURFACES.snow`, with the snow grain and the sky sheen.
-  - **Land** (`LAND`, `FAR_COTTAGES` of `packages/render/src/christmas-town-land.ts`). The ground is
+  - **Land** (`LAND`, `FAR_COTTAGES` of `packages/render/src/christmas-town/christmas-town-land.ts`). The ground is
     flat under the square, its cottages, and the main street (`Land.flats`, `TOWN.square`), and soft
     hills rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed slope from the
     stage middle, so it stays below the lowest camera of Free mode. The bake of the light reads
     steeper slopes than the hill has (`LAND.hills.relief`), so each hill has a clear light side
     toward the moon. Far cottages stand on level places (`Land.pads`), and no far cottage or pine
     stands on a street.
-  - **Forest** (`FOREST` of `packages/render/src/christmas-town-forest.ts`, `plantForest()`). Pines
+  - **Forest** (`FOREST` of `packages/render/src/christmas-town/christmas-town-forest.ts`, `plantForest()`). Pines
     stand on the hills in clumps, with tall pines in the middle and young pines at the edge
     (`FOREST.clump`), because an even spread of one size looks like dots on a grid. The rim of each
     tier is uneven (`FOREST.rim`), because an even rim looks like a perfect cone. A near pine has
@@ -1521,7 +1521,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     so the flat faces show only a little. A pine takes more light of the moon than the bake gives
     (`FOREST.moon`). The young pines of the square take the same rules (`TOWN.young`).
   - **Ground snow** (`GROUND_FRAGMENT`, `GROUND`, and `SNOW` of
-    `packages/render/src/christmas-town-snow.ts`). The shader draws the cobblestones and the snow
+    `packages/render/src/christmas-town/christmas-town-snow.ts`). The shader draws the cobblestones and the snow
     from one height, so thin snow fills the joints first and the edge of the snow has no hard line,
     which looks cut out of paper. The stones are a calm warm brown with near tones, and each row and
     each stone has its own size and shift, so that no lattice shows. A layer of old, packed snow
@@ -1537,17 +1537,17 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     texture of half floats (`troddenMap()`), and it mixes the four texels itself, because the GPU
     filter and 8 bits gave rings. The shader skips each term that a zero weight hides, and each skip
     gives the value of the full term. Ice crystals glitter near the camera (`snowGlints()` of
-    `packages/render/src/christmas-town-grain.ts`).
+    `packages/render/src/christmas-town/christmas-town-grain.ts`).
   - **Snowfall** (`SNOW_VERTEX`, `SNOW_COUNTS`, `TOWN.snow` of
-    `packages/render/src/christmas-town.ts`). The flakes are few, large, soft, and slow, because a
+    `packages/render/src/christmas-town/christmas-town.ts`). The flakes are few, large, soft, and slow, because a
     dense fall of small flakes puts bright points over all of the frame. A flake leaves the view
     when the line of sight through it goes near the players (`TOWN.snow.clear`), so no flake covers
     a player.
-  - **Sky** (`SKY_FRAGMENT` of `packages/render/src/christmas-town-sky.ts`). A clear winter dusk in
+  - **Sky** (`SKY_FRAGMENT` of `packages/render/src/christmas-town/christmas-town-sky.ts`). A clear winter dusk in
     a deep blue violet, with the last glow of the sunset, stars, the moon with a halo, thin low
     clouds, and a gentle aurora of two curtains. The dome has few faces, because the shader reads
     the direction of each pixel.
-  - **Far land** (`FAR_LAND` of `packages/render/src/christmas-town-far.ts`, `LAND_FRAGMENT`). Three
+  - **Far land** (`FAR_LAND` of `packages/render/src/christmas-town/christmas-town-far.ts`, `LAND_FRAGMENT`). Three
     ranges of mountains draw at the far plane (`FAR_LAND.ranges`), with spurs, a snow line, a light
     from the side of the moon (`FAR_LAND.light`), mist at their feet (`FAR_LAND.mist`), and gullies
     of rock (`FAR_LAND.gullies`), because slopes of one flat color look like paper cut-outs. The
@@ -1569,14 +1569,14 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     deep night blue. The bake of a point reads only the lights that reach its cell of a coarse grid
     (`BAKE_CUTOFF`), so the town builds in a short task. The capture of the environment hides each
     part with `userData.captureHidden`, such as the bulbs, which made the reflections too light.
-  - **Lamp layer** (`LAMP_LOOK` of `packages/render/src/christmas-town-lamps.ts`). A short list of
+  - **Lamp layer** (`LAMP_LOOK` of `packages/render/src/christmas-town/christmas-town-lamps.ts`). A short list of
     the strongest lights gives the baked pools a direction (`lampUniforms()`), so the relief of the
     snow takes its light from the lamps. The damp stones and the dust of snow show each lamp as a
     soft warm streak that fades with the size of the stones on the screen, so that the cobbles do
     not sparkle. Snow takes a cold blue sheen of the sky at a flat view angle (`LAMP_LOOK.sheen`),
     as a real snow face does. The low tier turns the lamp part off (`setChristmasTownTier()`), and
     keeps the sheen.
-  - **Snow grain** (`GRAIN` of `packages/render/src/christmas-town-grain.ts`). A small texture of
+  - **Snow grain** (`GRAIN` of `packages/render/src/christmas-town/christmas-town-grain.ts`). A small texture of
     soft lumps tiles over the snow at two sizes, the second turned, so that no repeat shows. The
     code makes the texture at the build of the town (`snowGrainTexture()`), so the first download
     holds no image for it. The grain fades out over a short distance (`GRAIN.fade`), because a
@@ -1589,22 +1589,22 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Small lights.** All bulbs of the square have one warm color (`TOWN_COLORS.fairy`). No string
     of bulbs hangs between lamp posts, and no paper lantern stands on the ground. Reason: many small
     bright points over the frame draw the eye from the players.
-  - **Contact shade** (`Shade`, `shadeGeometry()` of `packages/render/src/christmas-town-shade.ts`).
+  - **Contact shade** (`Shade`, `shadeGeometry()` of `packages/render/src/christmas-town/christmas-town-shade.ts`).
     Each part that stands on the ground has a soft dark quad under it, because the ground has no
     shadow map, and the parts seemed to float. The shade of a building leaves the view with its
     building.
   - **Stage** (`TOWN_STAGE`, `TIMBER`, and `TIMBER_COLORS` of
-    `packages/render/src/christmas-town-stage.ts`). The orchestra plays on the timber stage of an
+    `packages/render/src/christmas-town/christmas-town-stage.ts`). The orchestra plays on the timber stage of an
     outdoor market, which is the stage style of the town (materials). A real market puts its band on
     a stage of boards. Its wood is matte, with no clear layer, so that it does not look like the
     walnut stage of the hall. The board detail is faint (`TIMBER.calm`), because strong tones and
     dark gaps draw the eye from the players. Snow lies on the edge of the top (`RIM` of
-    `packages/render/src/christmas-town-rim.ts`), and the middle, where the players sit, is clear.
+    `packages/render/src/christmas-town/christmas-town-rim.ts`), and the middle, where the players sit, is clear.
     Snow lies against the foot of the skirt at the back only (`BANKS`). Two wooden steps stand at
     the cut of the front right corner (`STEPS`), outside the outline, with boot prints in the snow
     on the treads (`PRINT`).
-  - **Props** (`GARLAND` of `packages/render/src/christmas-town-props.ts`,
-    `packages/render/src/christmas-town-clutter.ts`, `packages/render/src/christmas-town-caps.ts`).
+  - **Props** (`GARLAND` of `packages/render/src/christmas-town/christmas-town-props.ts`,
+    `packages/render/src/christmas-town/christmas-town-clutter.ts`, `packages/render/src/christmas-town/christmas-town-caps.ts`).
     A garland hangs on the fascia board of the stage. The square has few props, as the target: the
     snowmen (`TOWN.snowmen`) with a fence (`addFence()`), round heaps of snow (`MOUND`), and small
     bushes (`addBush()`). Each lamp post is a black Victorian post with amber glass

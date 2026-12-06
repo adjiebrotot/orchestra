@@ -3,8 +3,8 @@ import { quad } from '@pawchestra/core/models/primitives.ts';
 import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '@pawchestra/core/models/stage.ts';
 import type { StageParts } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from './stage.ts';
-import type { StageStyle, StageSurface } from './stage.ts';
+import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from '../stage.ts';
+import type { StageStyle, StageSurface } from '../stage.ts';
 
 /**
  * The timber stage of the Christmas town (design 4.5, venues): warm brown boards of pine with no
