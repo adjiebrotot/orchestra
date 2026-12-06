@@ -91,7 +91,6 @@ const CHURCH = BUILDINGS.church;
 
 /** In linear values. */
 const BUILDING_COLORS = {
-  trim: [0.66, 0.64, 0.58],
   church: [0.55, 0.52, 0.45],
   stone: [0.36, 0.34, 0.3],
   copper: [0.07, 0.22, 0.16],

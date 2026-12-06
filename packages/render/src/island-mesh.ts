@@ -578,50 +578,14 @@ export function addBoulder(
   }
 }
 
-/**
- * `size` is the radius in x, y, and z. `random` is `null` for a round ball. `split` splits each
- * octahedron face in four (32 faces instead of 8).
- */
-export function addBall(
-  list: IslandFaces,
-  c: Vec3,
-  size: Vec3,
-  base: Rgb,
-  random: (() => number) | null = null,
-  bumps = 0.18,
-  split = true,
-): void {
-  const corners = new Map<string, Vec3>();
-  const at = (v: Vec3): Vec3 => {
-    const l = Math.hypot(v[0], v[1], v[2]);
-    const u: Vec3 = [v[0] / l, v[1] / l, v[2] / l];
-    const key = u.map((x) => x.toFixed(4)).join(',');
-    let p = corners.get(key);
-    if (!p) {
-      const k = 1 + (random ? (random() - 0.5) * 2 * bumps : 0);
-      p = [c[0] + u[0] * size[0] * k, c[1] + u[1] * size[1] * k, c[2] + u[2] * size[2] * k];
-      corners.set(key, p);
-    }
-    return p;
-  };
-  const half = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+/** `size` is the radius in x, y, and z. */
+export function addBall(list: IslandFaces, c: Vec3, size: Vec3, base: Rgb): void {
+  const at = (v: Vec3): Vec3 => [
+    c[0] + v[0] * size[0],
+    c[1] + v[1] * size[1],
+    c[2] + v[2] * size[2],
+  ];
   for (const [i, j, k] of OCTAHEDRON_FACES) {
-    const a = OCTAHEDRON_AXES[i]!;
-    const b = OCTAHEDRON_AXES[j]!;
-    const d = OCTAHEDRON_AXES[k]!;
-    const ab = half(a, b);
-    const bd = half(b, d);
-    const da = half(d, a);
-    const parts: readonly (readonly [Vec3, Vec3, Vec3])[] = split
-      ? [
-          [a, ab, da],
-          [ab, b, bd],
-          [da, bd, d],
-          [ab, bd, da],
-        ]
-      : [[a, b, d]];
-    for (const [p, q, r] of parts) {
-      list.lit(at(p), at(q), at(r), base);
-    }
+    list.lit(at(OCTAHEDRON_AXES[i]!), at(OCTAHEDRON_AXES[j]!), at(OCTAHEDRON_AXES[k]!), base);
   }
 }

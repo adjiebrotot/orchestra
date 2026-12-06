@@ -43,7 +43,6 @@ function addBlock(
   up: readonly [number, number],
   along: readonly [number, number],
   color: Rgb,
-  top: Rgb = color,
 ): void {
   const [u0, u1] = across;
   const [y0, y1] = up;
@@ -57,7 +56,7 @@ function addBlock(
   face(at(u1, y0, d0), at(u0, y0, d0), at(u0, y1, d0), at(u1, y1, d0), color);
   face(at(u1, y0, d1), at(u1, y0, d0), at(u1, y1, d0), at(u1, y1, d1), color);
   face(at(u0, y0, d0), at(u0, y0, d1), at(u0, y1, d1), at(u0, y1, d0), color);
-  face(at(u0, y1, d1), at(u1, y1, d1), at(u1, y1, d0), at(u0, y1, d0), top);
+  face(at(u0, y1, d1), at(u1, y1, d1), at(u1, y1, d0), at(u0, y1, d0), color);
   face(at(u0, y0, d0), at(u1, y0, d0), at(u1, y0, d1), at(u0, y0, d1), color);
 }
 

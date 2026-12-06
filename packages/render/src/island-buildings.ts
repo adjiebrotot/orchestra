@@ -818,15 +818,7 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
   const roofBase = ring([at[0], deckY + 1.0, at[2]], top * 1.08, sides, first);
   addCap(list, roofBase, [at[0], deckY + 1.85, at[2]], BUILDING_COLORS.red);
   addCap(list, roofBase, [at[0], deckY + 0.95, at[2]], BUILDING_COLORS.iron, true);
-  addBall(
-    list,
-    [at[0], deckY + 1.92, at[2]],
-    [0.11, 0.11, 0.11],
-    BUILDING_COLORS.iron,
-    null,
-    0,
-    false,
-  );
+  addBall(list, [at[0], deckY + 1.92, at[2]], [0.11, 0.11, 0.11], BUILDING_COLORS.iron);
   addBar(
     list,
     [at[0], deckY + 1.9, at[2]],
@@ -1419,9 +1411,9 @@ export function addCrab(list: IslandFaces, at: Vec3, turn: number): void {
   ];
   const shell = BUILDING_COLORS.crab;
   const dark = mix(shell, [0, 0, 0], 0.35);
-  addBall(list, local(0, 0.04, 0), [0.055, 0.026, 0.042], shell, null, 0, false);
+  addBall(list, local(0, 0.04, 0), [0.055, 0.026, 0.042], shell);
   for (const side of [-1, 1]) {
-    addBall(list, local(0.06, 0.036, side * 0.045), [0.022, 0.014, 0.019], shell, null, 0, false);
+    addBall(list, local(0.06, 0.036, side * 0.045), [0.022, 0.014, 0.019], shell);
     addBar(list, local(0.02, 0.04, side * 0.04), local(0.06, 0.036, side * 0.045), 0.008, dark);
     for (const along of [-0.026, 0, 0.026]) {
       const knee = local(along * 1.3, 0.055, side * 0.085);

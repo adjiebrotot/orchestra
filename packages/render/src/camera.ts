@@ -210,11 +210,10 @@ export class StageCamera {
   #shown = 0;
 
   /**
-   * `canvas` can be `null` until {@link StageCamera.connect}. `stageSide`, `stageTop`, and
-   * `leastFar` are in meters.
+   * Call {@link StageCamera.connect} to attach pointer controls to a canvas. `stageSide`,
+   * `stageTop`, and `leastFar` are in meters.
    */
   constructor(
-    canvas: HTMLElement | null,
     stageSide: number,
     reducedMotion: boolean,
     stageTop = 0,
@@ -229,7 +228,7 @@ export class StageCamera {
     this.#stageTop = stageTop;
     this.#reducedMotion = reducedMotion;
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, NEAR, farPlane(1, stageSide));
-    const controls = new OrbitControls(this.camera, canvas);
+    const controls = new OrbitControls(this.camera, null);
     // Design 2.5: the controls rotate and zoom around the target of the last shot.
     controls.enablePan = false;
     controls.enableDamping = !reducedMotion;

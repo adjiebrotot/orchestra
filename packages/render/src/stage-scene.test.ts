@@ -87,10 +87,10 @@ describe('effectTime (design 2.5, review of step 8, L3)', () => {
 });
 
 describe('renderScenePass (design 4.5, the shadow map in the depth pass of the beam)', () => {
-  function record(depthPass: boolean, autoUpdate: boolean): boolean[] {
+  function record(autoUpdate: boolean): boolean[] {
     const shadowMap = { autoUpdate };
     const settings: boolean[] = [];
-    renderScenePass(shadowMap, depthPass, () => {
+    renderScenePass(shadowMap, () => {
       settings.push(shadowMap.autoUpdate);
     });
     settings.push(shadowMap.autoUpdate);
@@ -98,15 +98,10 @@ describe('renderScenePass (design 4.5, the shadow map in the depth pass of the b
   }
 
   it('keeps the shadow map of the depth pass in the scene pass after it', () => {
-    expect(record(true, true)).toEqual([false, true]);
-  });
-
-  it('renders the shadow map in the scene pass with no depth pass', () => {
-    expect(record(false, true)).toEqual([true, true]);
+    expect(record(true)).toEqual([false, true]);
   });
 
   it('keeps the shadow map off when it was off before the pass', () => {
-    expect(record(true, false)).toEqual([false, false]);
-    expect(record(false, false)).toEqual([false, false]);
+    expect(record(false)).toEqual([false, false]);
   });
 });

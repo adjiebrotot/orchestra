@@ -39,8 +39,6 @@ const SEE = {
   jump: 3,
   /** A frame after a pause of more than this snaps the fade, in seconds. */
   gap: 0.5,
-  /** The opacity below which an object counts as a see-through object. */
-  shown: 0.995,
 } as const;
 
 /** The solid parts of the objects of a venue, in the world axes. */

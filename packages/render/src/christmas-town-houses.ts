@@ -77,11 +77,6 @@ export const HOUSES = {
   /** How much flatter the overhang of an eave is than the roof, so that the eaves sweep out. */
   kick: 16 * DEG,
   sag: { share: 0.6, depth: [0.1, 0.24] },
-  /**
-   * How much lower one wall of every second stone cottage is, from the first, so that one side of
-   * its roof sweeps down nearer to the ground: the least and the most.
-   */
-  catslide: [0.75, 1.05],
   /** The step of a facade back from its line (below 0) or out of it. */
   setback: [-0.3, 0.12],
   /** The largest turn of a cottage out of its line. */
@@ -287,17 +282,17 @@ function fillWall(
 }
 
 /**
- * `row` is the frame before the step and the turn, `paint` is the index of the wall paint, and
- * `catslide` gives a stone cottage one lower wall.
+ * Plans one cottage with its own seed, so that a change of one cottage keeps the others. `row` is
+ * the frame before the step and the turn, and `paint` is the index of the wall paint.
  */
-function planHouse(
+export function planCottage(
   row: Facade,
   kind: HouseKind,
   width: number,
   paint: number,
-  catslide: boolean,
-  random: () => number,
+  seed: number,
 ): House {
+  const random = mulberry32(seed);
   const plan = HOUSES.kinds[kind];
   const gableFront = kind !== 'eave';
   const depth = within(plan.depth, random);
@@ -337,13 +332,10 @@ function planHouse(
     shutters: null,
   };
 
-  // One draw gives the side and the drop.
+  // Keep the seeded draw for a stone cottage so the rest of the town stays unchanged.
   const walls: [number, number] = [wallTop, wallTop];
   if (kind === 'stone') {
-    const t = random();
-    if (catslide) {
-      walls[t < 0.5 ? 0 : 1] -= within(HOUSES.catslide, () => (t * 2) % 1);
-    }
+    random();
   }
   const eaves = within(HOUSES.eaves, random);
   const verge = within(HOUSES.verges, random);
@@ -622,17 +614,6 @@ function planHouse(
     heart,
     seed: Math.floor(random() * 1e9),
   };
-}
-
-/** Plans one cottage with its own seed, so that a change of one cottage keeps the others. */
-export function planCottage(
-  facade: Facade,
-  kind: HouseKind,
-  width: number,
-  paint: number,
-  seed: number,
-): House {
-  return planHouse(facade, kind, width, paint, false, mulberry32(seed));
 }
 
 interface WallFrames {

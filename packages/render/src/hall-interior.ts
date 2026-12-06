@@ -33,17 +33,21 @@ function organPlane(room: HallRoom, back: number, margin: number): RoomPlane {
   return [0, ny, nz, ny * low + nz * front];
 }
 
+/** In meters (design 5.6). */
+export const HALL_CAMERA_MARGIN = 0.5;
+
 /**
- * The space in which a film camera stands in the concert hall (design 5.6), with `stageSide` and
- * `margin` in meters. The chandeliers hang in a row over the audience axis, where the opening
- * crane of a film goes, so the top plane stands under them in the whole room. Each plane keeps a
- * margin from its wall, except the floor: the default view, the opening, and the high shots look
- * at a target on the stage top or a little under it (`DEFAULT_TARGET`), and the fit of a camera
- * into the room needs its target inside.
+ * The space in which a film camera stands in the concert hall (design 5.6), with `stageSide` in
+ * meters. The chandeliers hang in a row over the audience axis, where the opening crane of a film
+ * goes, so the top plane stands under them in the whole room. Each plane keeps
+ * {@link HALL_CAMERA_MARGIN} from its wall, except the floor: the default view, the opening, and
+ * the high shots look at a target on the stage top or a little under it (`DEFAULT_TARGET`), and
+ * the fit of a camera into the room needs its target inside.
  */
-function hallInterior(stageSide: number, margin: number): ShotRoom {
+export function hallCameraRoom(stageSide: number): ShotRoom {
   const room = hallRoom(stageSide);
   const { unit } = room;
+  const margin = HALL_CAMERA_MARGIN;
   const side = (BOXES.ground.depth + BOXES.bulge) * unit + margin;
   const first = room.tiers[0]?.depth ?? BOXES.ground.depth * unit;
   const end = first + BALCONY.moulding.out * unit + margin;
@@ -66,12 +70,4 @@ function hallInterior(stageSide: number, margin: number): ShotRoom {
   }
   planes.push(organPlane(room, back, margin));
   return { planes };
-}
-
-/** In meters (design 5.6). */
-export const HALL_CAMERA_MARGIN = 0.5;
-
-/** `stageSide` is in meters. */
-export function hallCameraRoom(stageSide: number): ShotRoom {
-  return hallInterior(stageSide, HALL_CAMERA_MARGIN);
 }

@@ -2051,12 +2051,12 @@ function scaledAbout(p: Vec3, about: Vec3, scale: number): Vec3 {
   ];
 }
 
-function footprint(facade: Facade, width: number, depth: number, side = 0): Vec3[] {
+function footprint(facade: Facade, width: number, depth: number): Vec3[] {
   return [
-    onFacade(facade, -side, 0, 0),
-    onFacade(facade, width + side, 0, 0),
-    onFacade(facade, -side, 0, -depth),
-    onFacade(facade, width + side, 0, -depth),
+    onFacade(facade, 0, 0, 0),
+    onFacade(facade, width, 0, 0),
+    onFacade(facade, 0, 0, -depth),
+    onFacade(facade, width, 0, -depth),
   ];
 }
 

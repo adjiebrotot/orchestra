@@ -44,7 +44,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   }
 
   it('keeps the camera of the last shot at the first update in Free mode, also at 4 m', () => {
-    const camera = new StageCamera(null, SIDE, false);
+    const camera = new StageCamera(SIDE, false);
     camera.resize(1440, 900);
     camera.follow({ position, target, fov: 24, beam: 1, close: true, light: 1, spot: 0 });
     expect(camera.target).toEqual(target);
@@ -57,7 +57,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   it('moves the target to the stage center and the camera out in 0.4 s (SC6, N19)', () => {
     // A drag in a close shot turned the view around a point 4 m away, and the camera stayed among
     // the stands.
-    const camera = new StageCamera(null, SIDE, false);
+    const camera = new StageCamera(SIDE, false);
     camera.resize(1440, 900);
     camera.follow({ position, target, fov: 24, beam: 1, close: true, light: 1, spot: 0 });
     camera.update(1000);
@@ -84,7 +84,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   });
 
   it('moves the target and the camera at once with reduced motion, and keeps a wide view', () => {
-    const reduced = new StageCamera(null, SIDE, true);
+    const reduced = new StageCamera(SIDE, true);
     reduced.resize(1440, 900);
     reduced.follow({ position, target, fov: 24, beam: 1, close: true, light: 1, spot: 0 });
     reduced.update(1000);
@@ -96,7 +96,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     expect(centerDistance(reduced)).toBeCloseTo(0.6 * defaultView(SIDE, 1440, 900).distance, 6);
     expectOnShotRay(reduced);
     reduced.dispose();
-    const wide = new StageCamera(null, SIDE, false);
+    const wide = new StageCamera(SIDE, false);
     wide.resize(1440, 900);
     wide.follow({
       position: [20, 10, 30],
@@ -115,7 +115,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   });
 
   it('stops a zoom in Free mode at the box of the stage and the players (bug of 2026-10-07)', () => {
-    const camera = new StageCamera(null, SIDE, false, 2.5);
+    const camera = new StageCamera(SIDE, false, 2.5);
     camera.resize(1440, 900);
     camera.reset();
     camera.update(1000);
@@ -138,7 +138,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
 
   it('moves a shot camera among the players out of the box in Free mode', () => {
     // An over-the-shoulder shot of the conductor looks at the stage center from 4 m.
-    const camera = new StageCamera(null, SIDE, false, 2.5);
+    const camera = new StageCamera(SIDE, false, 2.5);
     camera.resize(1440, 900);
     const shot = [0, 1.5, 3.6] as const;
     camera.follow({
@@ -162,7 +162,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   });
 
   it('gives the default view and the field of view of 4.5 on "Reset view"', () => {
-    const camera = new StageCamera(null, SIDE, false);
+    const camera = new StageCamera(SIDE, false);
     camera.resize(1440, 900);
     camera.follow({
       position: [2, 3, 4],
@@ -185,7 +185,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   });
 
   it('keeps the view of a shot on a resize', () => {
-    const camera = new StageCamera(null, SIDE, false);
+    const camera = new StageCamera(SIDE, false);
     camera.resize(1440, 900);
     camera.follow({
       position: [2, 3, 4],
@@ -201,7 +201,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   });
 
   it('moves the frame beside the open drawer in about 200 ms, at once at the first call', () => {
-    const camera = new StageCamera(null, SIDE, false);
+    const camera = new StageCamera(SIDE, false);
     camera.resize(1440, 900);
     // The view offset of the bar: the middle of the frame is 34 px above the middle.
     expect(camera.frame).toEqual({ scale: 1, x: 720, y: 416 });
@@ -215,7 +215,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     camera.frameTo({ right: 0, lift: 0, strip: 0 }, null, 1216);
     expect(720 - camera.frame.x).toBeLessThan(0.02 * 176);
     camera.frameTo({ right: 352, lift: 0, strip: 0 }, null, 5000);
-    const reduced = new StageCamera(null, SIDE, true);
+    const reduced = new StageCamera(SIDE, true);
     reduced.resize(1440, 900);
     reduced.frameTo({ right: 0, lift: 0, strip: 0 }, null, 1000);
     reduced.frameTo({ right: 352, lift: 0, strip: 0 }, null, 1016);
@@ -226,7 +226,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   });
 
   it('fits the frame of a close shot above the bar, and leaves the fit in Free mode in 0.4 s', () => {
-    const camera = new StageCamera(null, SIDE, false);
+    const camera = new StageCamera(SIDE, false);
     camera.resize(1440, 900);
     camera.follow({ position, target, fov: 24, beam: 0.15, close: true, light: 1, spot: 0 });
     // The frame of 900 px fits into the 832 px above the bar.
@@ -249,7 +249,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     expect(camera.frame.scale).toBeCloseTo(1 - (68 / 900) * 0.5, 9);
     camera.update(1400);
     expect(camera.frame.scale).toBe(1);
-    const reduced = new StageCamera(null, SIDE, true);
+    const reduced = new StageCamera(SIDE, true);
     reduced.resize(1440, 900);
     reduced.follow({ position, target, fov: 24, beam: 0.15, close: true, light: 1, spot: 0 });
     reduced.update(1000);
@@ -264,7 +264,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
   }
 
   it('keeps the stage of the first screen clear of the play button (review of step 8, H1)', () => {
-    const camera = new StageCamera(null, SIDE, false, 2.5);
+    const camera = new StageCamera(SIDE, false, 2.5);
     camera.resize(1440, 900);
     const front: [number, number, number] = [0, -0.4, SIDE / 2];
     // The front edge of the stage stands at 76% of the height in the default view, below the top

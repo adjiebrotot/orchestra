@@ -319,6 +319,7 @@ interface LayoutView {
   readonly scene: Scene;
   readonly camera: StageCamera;
   readonly lights: Group;
+  readonly beam: Group;
   /** The meshes of the players in the order of `ScenePose.players`, then the conductor, if any. */
   readonly players: readonly SkinnedMesh[];
   readonly culled: ReadonlyMap<SkinnedMesh, BoneSpheres>;
@@ -403,17 +404,16 @@ export function lightEffects(scene: Object3D): Object3D[] {
 }
 
 /**
- * Renders the scene pass of a frame (design 4.5). When `depthPass` is true, the depth pass of the
- * beam already rendered the shadow map (`BeamDepth.render`), so this pass does not render the map
- * again and restores `shadowMap.autoUpdate` afterward.
+ * Renders the scene pass of a frame (design 4.5). The depth pass of the beam already rendered the
+ * shadow map (`BeamDepth.render`), so this pass does not render the map again and restores
+ * `shadowMap.autoUpdate` afterward.
  */
 export function renderScenePass(
   shadowMap: Pick<WebGLShadowMap, 'autoUpdate'>,
-  depthPass: boolean,
   render: () => void,
 ): void {
   const shadows = shadowMap.autoUpdate;
-  shadowMap.autoUpdate = shadows && !depthPass;
+  shadowMap.autoUpdate = false;
   render();
   shadowMap.autoUpdate = shadows;
 }
@@ -635,7 +635,6 @@ export class StageScene {
     // only the shown camera, and the new stage starts at its default view.
     const cameraRoom = cameraRoomOf(venue, layout.stageSide);
     const camera = new StageCamera(
-      null,
       layout.stageSide,
       this.#reducedMotion,
       playersTop(layout, models),
@@ -648,6 +647,9 @@ export class StageScene {
     yield;
     const stage = stageGroup.children.find((child) => child instanceof Mesh);
     const beam = lights.children.find((child) => child instanceof Group);
+    if (!beam) {
+      throw new Error('The stage lights have no beam group.');
+    }
     // The capture of the environment hides the falling snow and each part of the venue that asks
     // for it, such as the many bulbs of the Christmas town, which made the reflections too light.
     const venueHidden = hall.children.filter(
@@ -670,10 +672,7 @@ export class StageScene {
         pending,
       );
     }
-    const captureHidden: Object3D[] = [playerGroup, props];
-    if (beam) {
-      captureHidden.push(beam);
-    }
+    const captureHidden: Object3D[] = [playerGroup, props, beam];
     captureHidden.push(...venueHidden);
     const capture = this.#post
       ? yield* this.#captureSteps(
@@ -705,6 +704,7 @@ export class StageScene {
         scene,
         camera,
         lights,
+        beam,
         players,
         culled,
         poseCull,
@@ -1297,28 +1297,24 @@ export class StageScene {
       releaseSkeletons(view.players);
       return;
     }
-    const beamGroup = view.lights.children.find((child) => child instanceof Group);
-    const depthPass = beamGroup instanceof Group;
-    if (depthPass) {
-      this.#holdPose(view, poser, shot);
-      const hidden = this.#hidden;
-      hidden.length = 0;
-      hidden.push(...view.effects, view.hall);
-      this.#beamDepth.crop(postView.rect);
-      this.#beamDepth.render(this.#renderer, view.scene, camera, hidden, this.#variants);
-      setBeamFrame(beamGroup, {
-        stageSide: view.stageSide,
-        factor: beam,
-        camera,
-        timeSec,
-        depth: this.#beamDepth,
-        feet,
-        lamps: view.lamps,
-        strengthScale: view.look.beam.strengthScale,
-        floorFade: view.look.beam.floorFade,
-        growth: view.look.beam.growth,
-      });
-    }
+    this.#holdPose(view, poser, shot);
+    const hidden = this.#hidden;
+    hidden.length = 0;
+    hidden.push(...view.effects, view.hall);
+    this.#beamDepth.crop(postView.rect);
+    this.#beamDepth.render(this.#renderer, view.scene, camera, hidden, this.#variants);
+    setBeamFrame(view.beam, {
+      stageSide: view.stageSide,
+      factor: beam,
+      camera,
+      timeSec,
+      depth: this.#beamDepth,
+      feet,
+      lamps: view.lamps,
+      strengthScale: view.look.beam.strengthScale,
+      floorFade: view.look.beam.floorFade,
+      growth: view.look.beam.growth,
+    });
     this.#updateVenue(
       view.venue,
       view.hall,
@@ -1327,20 +1323,17 @@ export class StageScene {
       timeSec,
       view.spots,
     );
-    if (!depthPass) {
-      this.#holdPose(view, poser, shot);
-    }
     // The focus reads the posed head of the hero of the shot.
     const live = this.#focusOf(view, shot);
     const focus = shown.focus ? blendFocus(shown.focus, live, share) : live;
     this.#shown = { cinema, beam, light, spot, focus };
-    renderScenePass(this.#renderer.shadowMap, depthPass, () => {
+    renderScenePass(this.#renderer.shadowMap, () => {
       if (this.#post) {
-        const haze = depthPass ? this.#hazeOf(view) : null;
+        const haze = this.#hazeOf(view);
         const vignette = vignetteOf(light, postView.cinema) * view.look.vignette;
         this.#post.render(view.scene, camera, focus, view.effects, timeSec, {
           haze,
-          depth: depthPass ? { texture: this.#beamDepth.texture, parts: view.depthParts } : null,
+          depth: { texture: this.#beamDepth.texture, parts: view.depthParts },
           vignette,
           view: postView,
           bloomThreshold: view.look.bloomThreshold,

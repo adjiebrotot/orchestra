@@ -252,14 +252,12 @@ function nightValues(far = 0): DaylightValues {
 const VENUES = {
   'christmas-town': {
     look: TOWN_LOOK,
-    view: VENUE_VIEW,
     daylight: null,
     backdrop: TOWN_BACKDROP,
     glow: TOWN_GLOW,
   },
   'sunny-island': {
     look: ISLAND_LOOK,
-    view: VENUE_VIEW,
     daylight: ISLAND_DAYLIGHT,
     backdrop: null,
     glow: null,
@@ -330,7 +328,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     };
   }
 
-  const { look: c, view, daylight, backdrop, glow } = VENUES[scene];
+  const { look: c, daylight, backdrop, glow } = VENUES[scene];
   const values = daylight ?? nightValues(scene === 'christmas-town' ? TOWN_FAR : 0);
   return {
     clearColor: c.clearColor,
@@ -372,7 +370,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       top: c.envTop,
       intensity: ENVIRONMENT.intensity,
     },
-    view,
+    view: VENUE_VIEW,
     ...values,
     bloomThreshold: glow?.bloomThreshold ?? values.bloomThreshold,
     bloomStrength: glow?.bloomStrength ?? POST_LOOK.bloomStrength,
