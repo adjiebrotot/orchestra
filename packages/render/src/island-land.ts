@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
 import { STAGE_CORNER_CUT, STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
-import { smoothstepBetween } from '@pawchestra/core/math.ts';
+import { clamp01, smoothstepBetween } from '@pawchestra/core/math.ts';
 
 /**
  * The land and the sea of the sunny island (design 4.5, venues). The values are in meters, unless a
@@ -107,7 +107,7 @@ export function shoreDistance(
   const [sx, sz, sw] = plan.spit;
   const ax = px - sx;
   const az = pz - sz;
-  const t = Math.min(1, Math.max(0, ((x - sx) * ax + (z - sz) * az) / (ax * ax + az * az)));
+  const t = clamp01(((x - sx) * ax + (z - sz) * az) / (ax * ax + az * az));
   const spit =
     Math.hypot(x - sx - ax * t, z - sz - az * t) - sw * (1 - 0.35 * Math.sin(Math.PI * t));
   return smoothMin(smoothMin(ellipse, spit, 4 * k), point, 3 * k);

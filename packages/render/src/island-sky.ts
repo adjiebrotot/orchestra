@@ -1,5 +1,6 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, Vector4 } from 'three';
 
+import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
@@ -226,7 +227,7 @@ function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void 
       n[0] * SUN_DIRECTION[0] + n[1] * SUN_DIRECTION[1] + n[2] * SUN_DIRECTION[2],
     );
     const green = mix(SKY_COLORS.jungle, SKY_COLORS.jungleLight, sun);
-    const base = mix(green, SKY_COLORS.rock, Math.min(1, Math.max(0, (h - 0.78) * 4)));
+    const base = mix(green, SKY_COLORS.rock, clamp01((h - 0.78) * 4));
     const light = 0.3 + 0.95 * sun;
     const lit: Rgb = [base[0] * light, base[1] * light, base[2] * light];
     return mix(lit, SKY_COLORS.haze, haze);

@@ -1,5 +1,6 @@
 import { Vector4 } from 'three';
 
+import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Flat } from './christmas-town-land.ts';
 
@@ -29,7 +30,7 @@ function segmentDistance(p: FloorPoint, a: FloorPoint, b: FloorPoint): number {
   const dx = b[0] - a[0];
   const dz = b[1] - a[1];
   const along = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / Math.max(dx * dx + dz * dz, 1e-9);
-  const t = Math.min(1, Math.max(0, along));
+  const t = clamp01(along);
   return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t);
 }
 

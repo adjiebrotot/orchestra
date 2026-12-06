@@ -1,5 +1,6 @@
 import type { BufferGeometry } from 'three';
 
+import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
@@ -136,7 +137,7 @@ function addSlope(
   const moon = Math.max(0, n[0] * lx + n[1] * ly + n[2] * lz);
   const tone = 0.88 + 0.24 * random();
   const colorAt = (p: Vec3, base: Rgb): Rgb => {
-    const low = Math.min(1, Math.max(0, 1 - p[1] / (FAR_LAND.mistTop * range.distance)));
+    const low = clamp01(1 - p[1] / (FAR_LAND.mistTop * range.distance));
     const mist = range.mist + (1 - range.mist) * low * low;
     const lit: Rgb = [
       base[0] * tone * (FAR_LAND.sky[0] + FAR_LAND.moon[0] * moon),

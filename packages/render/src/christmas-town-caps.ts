@@ -1,3 +1,4 @@
+import { smoothstep } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
@@ -119,7 +120,7 @@ export function addSnowRun(
     const x = t * (values.length - 1);
     const i = Math.min(values.length - 2, Math.floor(x));
     const f = x - i;
-    const u = f * f * (3 - 2 * f);
+    const u = smoothstep(f);
     return values[i]! + (values[i + 1]! - values[i]!) * u;
   };
   const sections = Array.from({ length: cuts }, (_cut, i) => {

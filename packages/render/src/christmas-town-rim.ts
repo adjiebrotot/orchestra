@@ -1,6 +1,6 @@
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { smoothstepBetween } from '@pawchestra/core/math.ts';
+import { clamp01, smoothstep, smoothstepBetween } from '@pawchestra/core/math.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { addMound } from './christmas-town-props.ts';
 import { lightAt } from './christmas-town-mesh.ts';
@@ -43,7 +43,7 @@ function loopNoise(random: () => number, length: number, cell: number): (s: numb
     const x = (s / length) * count;
     const i = Math.floor(x);
     const f = x - i;
-    const u = f * f * (3 - 2 * f);
+    const u = smoothstep(f);
     const a = values[((i % count) + count) % count]!;
     const b = values[(((i + 1) % count) + count) % count]!;
     return a + (b - a) * u;
@@ -169,8 +169,8 @@ export function addSnowRim(
       const flat: [number, number] = [nOut / l, Math.max(0.25, nUp / l)];
       const n: Vec3 = [(out[0] / reachOut) * flat[0], flat[1], (out[1] / reachOut) * flat[0]];
       const light = lightAt(bake, points[k]!, n);
-      const inner = Math.min(1, Math.max(0, -flat[0] * 1.6));
-      const outer = Math.min(1, Math.max(0, flat[0] * 1.6));
+      const inner = clamp01(-flat[0] * 1.6);
+      const outer = clamp01(flat[0] * 1.6);
       const tint = (c: 0 | 1 | 2): number => 1 + inner * (warm[c] - 1) + outer * (cool[c] - 1);
       // Contact shade at the foot of the rim, and a dark underside of the lip.
       const occlusion =

@@ -1,3 +1,4 @@
+import { smoothstep } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
@@ -1073,7 +1074,7 @@ export function addDrift(
     const t = (i / pieces) * knots;
     const j = Math.min(knots - 1, Math.floor(t));
     const w = t - j;
-    const smooth = w * w * (3 - 2 * w);
+    const smooth = smoothstep(w);
     const height = knotHeights[j]! * (1 - smooth) + knotHeights[Math.min(knots, j + 1)]! * smooth;
     const edge = Math.min(i, pieces - i);
     heights.push(edge === 0 ? end : height * Math.min(1, 0.45 + 0.28 * edge));

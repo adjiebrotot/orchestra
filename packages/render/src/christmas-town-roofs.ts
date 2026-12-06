@@ -1,3 +1,4 @@
+import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { FACADE_COLORS, grid, onFacade } from './christmas-town-facade.ts';
@@ -110,10 +111,10 @@ function sagAt(form: RoofForm, x: number, s: number): number {
   if (sag <= 0) {
     return 0;
   }
-  const along = Math.min(1, Math.max(0, (s - ends[0]) / (ends[1] - ends[0])));
+  const along = clamp01((s - ends[0]) / (ends[1] - ends[0]));
   const across =
     x <= form.ridgeX ? x / form.ridgeX : (span - x) / Math.max(1e-3, span - form.ridgeX);
-  return sag * Math.sin(Math.PI * along) * Math.min(1, Math.max(0, across));
+  return sag * Math.sin(Math.PI * along) * clamp01(across);
 }
 
 export function roofTop(form: RoofForm, x: number, s: number): number {

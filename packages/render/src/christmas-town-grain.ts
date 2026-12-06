@@ -1,5 +1,6 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three';
 
+import { smoothstep } from '@pawchestra/core/math.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { glslFloat } from './christmas-town-snow.ts';
 
@@ -49,13 +50,13 @@ function noiseLayer(size: number, cells: number, random: () => number): Float32A
     const j0 = Math.floor(v);
     const j1 = (j0 + 1) % cells;
     const fy = v - j0;
-    const wy = fy * fy * (3 - 2 * fy);
+    const wy = smoothstep(fy);
     for (let x = 0; x < size; x++) {
       const u = (x / size) * cells;
       const i0 = Math.floor(u);
       const i1 = (i0 + 1) % cells;
       const fx = u - i0;
-      const wx = fx * fx * (3 - 2 * fx);
+      const wx = smoothstep(fx);
       const top = grid[j0 * cells + i0]! * (1 - wx) + grid[j0 * cells + i1]! * wx;
       const bottom = grid[j1 * cells + i0]! * (1 - wx) + grid[j1 * cells + i1]! * wx;
       layer[y * size + x] = top * (1 - wy) + bottom * wy;

@@ -10,7 +10,7 @@ import {
 
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { smoothstepBetween } from '@pawchestra/core/math.ts';
+import { clamp01, smoothstep, smoothstepBetween } from '@pawchestra/core/math.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { GLINT_GLSL, GRAIN, GRAIN_GLSL } from './christmas-town-grain.ts';
 import { LAMP_GLSL, LAMP_LOOK } from './christmas-town-lamps.ts';
@@ -77,8 +77,8 @@ function landNoise(x: number, z: number): number {
   const j = Math.floor(z);
   const fx = x - i;
   const fz = z - j;
-  const u = fx * fx * (3 - 2 * fx);
-  const v = fz * fz * (3 - 2 * fz);
+  const u = smoothstep(fx);
+  const v = smoothstep(fz);
   const a = cellNoise(i, j) + (cellNoise(i + 1, j) - cellNoise(i, j)) * u;
   const b = cellNoise(i, j + 1) + (cellNoise(i + 1, j + 1) - cellNoise(i, j + 1)) * u;
   return a + (b - a) * v;
@@ -103,7 +103,7 @@ export function landHeight(land: Land, x: number, z: number): number {
   }
   const { rise, height, slope } = LAND.hills;
   const t = Math.min(1, distance / rise);
-  const share = t * t * (3 - 2 * t);
+  const share = smoothstep(t);
   const soft =
     landNoise(x * 0.035, z * 0.035) * 0.65 + landNoise(x * 0.11 + 31, z * 0.11 + 17) * 0.35;
   // A crest: the noise folds at its middle, which gives a ridge line along the fold.
@@ -114,7 +114,7 @@ export function landHeight(land: Land, x: number, z: number): number {
     slope * Math.hypot(x, z) * share,
   );
   for (const [px, pz, level, radius] of land.pads) {
-    const near = Math.min(1, Math.max(0, 2 - (2 * Math.hypot(x - px, z - pz)) / radius));
+    const near = clamp01(2 - (2 * Math.hypot(x - px, z - pz)) / radius);
     y += (level - y) * near * near * (3 - 2 * near);
   }
   return y;
@@ -332,7 +332,7 @@ export function troddenMap(paths: readonly Trodden[]): TroddenMap {
         for (let i = i0; i <= i1; i++) {
           const x = x0 + (i + 0.5) * texel - a[0];
           const z = z0 + (j + 0.5) * texel - a[1];
-          const t = Math.min(1, Math.max(0, (x * dx + z * dz) / Math.max(dx * dx + dz * dz, 1e-9)));
+          const t = clamp01((x * dx + z * dz) / Math.max(dx * dx + dz * dz, 1e-9));
           const d = Math.sqrt((x - dx * t) ** 2 + (z - dz * t) ** 2) - path.half;
           const at = j * columns + i;
           distances[at] = Math.min(distances[at]!, d);

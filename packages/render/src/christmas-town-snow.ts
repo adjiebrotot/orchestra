@@ -1,4 +1,4 @@
-import { smoothstepBetween } from '@pawchestra/core/math.ts';
+import { clamp01, smoothstep, smoothstepBetween } from '@pawchestra/core/math.ts';
 import { pavingDistance } from './christmas-town-streets.ts';
 import type { FloorPoint, Paving } from './christmas-town-streets.ts';
 
@@ -74,8 +74,8 @@ function snowNoise(x: number, z: number): number {
   const j = Math.floor(z);
   const fx = x - i;
   const fz = z - j;
-  const u = fx * fx * (3 - 2 * fx);
-  const v = fz * fz * (3 - 2 * fz);
+  const u = smoothstep(fx);
+  const v = smoothstep(fz);
   const a = snowHash(i, j) + (snowHash(i + 1, j) - snowHash(i, j)) * u;
   const b = snowHash(i, j + 1) + (snowHash(i + 1, j + 1) - snowHash(i, j + 1)) * u;
   return a + (b - a) * v;
@@ -102,7 +102,7 @@ function troddenDistance(paths: readonly Trodden[], x: number, z: number): numbe
       const dx = b[0] - a[0];
       const dz = b[1] - a[1];
       const along = ((x - a[0]) * dx + (z - a[1]) * dz) / Math.max(dx * dx + dz * dz, 1e-9);
-      const t = Math.min(1, Math.max(0, along));
+      const t = clamp01(along);
       const d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) - path.half;
       distance = Math.min(distance, d);
     }

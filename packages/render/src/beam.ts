@@ -23,6 +23,7 @@ import {
 } from 'three';
 import type { Camera, IUniform, Material, Object3D, PerspectiveCamera, Scene } from 'three';
 
+import { smoothstep } from '@pawchestra/core/math.ts';
 import { LAMP_RIG, lampBeam } from '@pawchestra/core/models/beam.ts';
 import type { LampBeam, LampSet } from '@pawchestra/core/models/beam.ts';
 import { plankHash } from '@pawchestra/core/models/stage.ts';
@@ -178,7 +179,6 @@ export function tilingNoise(size: number): Uint8Array {
       ((x % cells) + cells) % cells,
       (((y % cells) + cells) % cells) * cells + (((z % cells) + cells) % cells),
     );
-  const smooth = (t: number): number => t * t * (3 - 2 * t);
   const data = new Uint8Array(size * size * size);
   for (let z = 0; z < size; z++) {
     for (let y = 0; y < size; y++) {
@@ -189,9 +189,9 @@ export function tilingNoise(size: number): Uint8Array {
         const ix = Math.floor(px);
         const iy = Math.floor(py);
         const iz = Math.floor(pz);
-        const fx = smooth(px - ix);
-        const fy = smooth(py - iy);
-        const fz = smooth(pz - iz);
+        const fx = smoothstep(px - ix);
+        const fy = smoothstep(py - iy);
+        const fz = smoothstep(pz - iz);
         let value = 0;
         for (let corner = 0; corner < 8; corner++) {
           const dx = corner & 1;

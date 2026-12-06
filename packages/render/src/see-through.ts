@@ -1,6 +1,7 @@
 import { DataTexture, FloatType, NearestFilter, RedFormat } from 'three';
 import type { Object3D } from 'three';
 
+import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { FocusSpot } from '@pawchestra/core/lens/focus.ts';
@@ -389,7 +390,7 @@ export class SeeThrough {
       sum += (c < low ? low - c : c > high ? c - high : 0) ** 2;
     }
     const [near, far] = SEE.reach;
-    const share = Math.min(1, Math.max(0, (Math.sqrt(sum) - near) / (far - near)));
+    const share = clamp01((Math.sqrt(sum) - near) / (far - near));
     const [least, most] = this.#ghostRange;
     return least + (most - least) * share * share * (3 - 2 * share);
   }

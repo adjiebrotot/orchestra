@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
+import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { normalOf } from './christmas-town-mesh.ts';
@@ -178,7 +179,7 @@ function frondCover(u: number, v: number): number {
  * `v` from 0 to 1.
  */
 function bladeCover(u: number, v: number): number {
-  const outline = Math.sin(Math.PI * Math.min(1, Math.max(0, v)) ** 0.7) ** 0.75;
+  const outline = Math.sin(Math.PI * clamp01(v) ** 0.7) ** 0.75;
   return outline - Math.abs(u);
 }
 
@@ -188,7 +189,7 @@ function bladeCover(u: number, v: number): number {
  */
 function bananaCover(u: number, v: number): number {
   const a = Math.abs(u);
-  const t = Math.min(1, Math.max(0, v));
+  const t = clamp01(v);
   const outline = Math.sin(Math.PI * (0.05 + 0.93 * t) ** 0.85) ** 0.4;
   const s = t * 13 + a * 1.4 + (u > 0 ? 0.37 : 0);
   const id = Math.floor(s);
@@ -203,7 +204,7 @@ function bananaCover(u: number, v: number): number {
  * `v` from 0 to 1. `LEAF_GLSL` of `island-shaders.ts` holds the same rule.
  */
 function broadCover(u: number, v: number): number {
-  const outline = Math.sin(Math.PI * Math.min(1, Math.max(0, v)) ** 0.55) ** 0.6;
+  const outline = Math.sin(Math.PI * clamp01(v) ** 0.55) ** 0.6;
   return outline - Math.abs(u);
 }
 
@@ -569,7 +570,7 @@ export function addBoulder(
     const l = Math.hypot(sum[0], sum[1], sum[2]) || 1;
     const light = islandLightAt(list.bake, p, [sum[0] / l, sum[1] / l, sum[2] / l]);
     const rise = (p[1] - foot) / Math.max(top - foot, 1e-3) / BOULDER.footHeight;
-    const shade = BOULDER.foot + (1 - BOULDER.foot) * Math.min(1, Math.max(0, rise)) ** 0.7;
+    const shade = BOULDER.foot + (1 - BOULDER.foot) * clamp01(rise) ** 0.7;
     return [base[0] * light[0] * shade, base[1] * light[1] * shade, base[2] * light[2] * shade];
   });
   for (const [i, j, k] of triangles) {
