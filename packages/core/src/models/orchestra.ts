@@ -1,5 +1,5 @@
 import type { Score, Seat } from '../score/types.ts';
-import type { Orchestra, Part } from '../seating/index.ts';
+import type { Orchestra, Part } from '../seating/types.ts';
 
 /** General MIDI 7, counted from 0. */
 const HARPSICHORD_PROGRAM = 6;

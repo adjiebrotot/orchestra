@@ -1,4 +1,4 @@
-import { ROW_GEOMETRY } from '../seating/index.ts';
+import { ROW_GEOMETRY } from '../seating/geometry.ts';
 import type { PlayerCast } from './cast.ts';
 import type { Vec3 } from './tuples.ts';
 

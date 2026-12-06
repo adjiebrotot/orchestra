@@ -6,7 +6,7 @@ import { scoreOf } from '../score/test-score.ts';
 import { vocalSoloistsFile } from '../score/test-vocal-soloists.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { patchedDemos } from '../test-demos.ts';
-import { seatingFormOf } from '../seating/index.ts';
+import { seatingFormOf } from '../seating/form.ts';
 import { CONDUCTOR, castScore } from './cast.ts';
 import { orchestraOf } from './orchestra.ts';
 import { obstacleOf, obstaclesTouch } from './footprint.ts';

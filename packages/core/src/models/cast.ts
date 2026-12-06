@@ -1,7 +1,7 @@
 import { PERCUSSION_PARTS, RHYTHM_CHANNEL, drumPart } from '../score/drum-map.ts';
 import type { PercussionPart } from '../score/drum-map.ts';
 import type { Score, Seat, SectionId } from '../score/types.ts';
-import { seatingFormOf } from '../seating/index.ts';
+import { seatingFormOf } from '../seating/form.ts';
 import type { SpeciesId } from './species.ts';
 import { kettleCount } from './instruments/percussion.ts';
 import type { KettleCount } from './instruments/percussion.ts';
