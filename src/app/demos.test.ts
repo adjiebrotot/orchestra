@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemos } from '../test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { buildScore } from '../score/score.ts';
 import { demoHash, demoRowLabel, fileFromHash } from './demos.ts';
 import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';

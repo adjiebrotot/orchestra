@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Quaternion } from 'three';
-import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { BoneName } from '../models/rig.ts';
 import {

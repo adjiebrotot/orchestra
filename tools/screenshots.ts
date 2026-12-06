@@ -14,7 +14,7 @@ import type { ShotKind, ShotPlan } from '../src/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
 import { startCinematic } from './cinematic-mode.ts';
 import { chromiumArgs } from './chromium-args.ts';
-import { patchedDemos } from '../src/test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
 /** One screenshot of the review of a step (design 9.8). */
 export interface Shot {

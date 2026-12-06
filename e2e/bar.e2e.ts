@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator } from '@playwright/test';
 
 import { SAMPLES_READY } from '../src/app/dev-hook.ts';
-import { note, writeSmf } from '../src/midi/smf.ts';
+import { note, writeSmf } from '@pawchestra/core/midi/smf.ts';
 
 /** The counts of two kinds of pixels in a screenshot. */
 interface PixelCounts {

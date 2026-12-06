@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, note, programChange, track } from '../midi/smf.ts';
+import { chord, note, programChange, track } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
-import { patchedDemos } from '../test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { CHAMBER_PLAYERS } from '../seating/form.ts';
 import { seatingFormOf } from '../seating/index.ts';
 import { castScore, speciesOf } from './cast.ts';

@@ -29,7 +29,7 @@ import { basename } from 'node:path';
 
 import { Quaternion, Vector3 } from 'three';
 
-import { patchedDemos } from '../src/test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import { boneIndex } from '../src/models/rig.ts';
 import { countInAt } from '../src/pose/count-in.ts';

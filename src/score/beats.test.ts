@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, tempo, timeSignature } from '../midi/smf.ts';
-import type { SmfEvent } from '../midi/smf.ts';
+import { noteOff, noteOn, tempo, timeSignature } from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
 import { buildBeats, MAX_BEATS } from './beats.ts';
 import { timelineOf } from './test-score.ts';
 import type { Beat } from './types.ts';

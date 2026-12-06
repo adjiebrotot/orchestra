@@ -4,6 +4,6 @@
     "lib": ["ES2023"],
     "types": []
   },
-  "include": ["src"],
+  "include": ["src", "types"],
   "exclude": ["src/**/*.test.ts", "src/**/test-*.ts"]
 }

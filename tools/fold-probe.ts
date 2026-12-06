@@ -37,7 +37,7 @@ import { runTool, speciesAnimal, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import type { RefRole } from './ref-tree.ts';
-import type { DemoFile } from '../src/test-demos.ts';
+import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
 import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from '../src/models/cast.ts';
 import type { PlayingSection } from '../src/models/cast.ts';

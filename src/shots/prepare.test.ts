@@ -9,8 +9,8 @@ import {
   timeSignature,
   track,
   writeSmf,
-} from '../midi/smf.ts';
-import type { SmfEvent, SmfFile } from '../midi/smf.ts';
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
 import type { Score } from '../score/types.ts';
 import { angleDifference, viewAngle } from './camera-keys.ts';
 import { layoutScene } from '../models/layout-scene.ts';

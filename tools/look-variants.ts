@@ -47,7 +47,7 @@ import type { LookChanges } from '../src/scene/look-values.ts';
 import { demoLayout } from './demo-layout.ts';
 import { defaultSummary, lookRegions, lookSummary, readLookFrames } from './look-lab.ts';
 import type { LookFrame, SummaryRow } from './look-lab.ts';
-import { patchedDemo } from '../src/test-demos.ts';
+import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 import { stopChildren, trackChild } from './stop-cleanup.ts';
 

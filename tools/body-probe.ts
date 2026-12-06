@@ -36,7 +36,7 @@ import { LOWER_MAX_SEC } from '../src/pose/rest.ts';
 import { NOT_STARTED, PLAYING, allAudible, sceneOf } from '../src/pose/test-scene.ts';
 import type { TestScene } from '../src/pose/test-scene.ts';
 import type { AnimalPose, Transport } from '../src/pose/types.ts';
-import { patchedDemos } from '../src/test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { probeCommit, probeJson, runCompareModes } from './probe-compare.ts';
 import type { ProbeComparison } from './probe-compare.ts';
 

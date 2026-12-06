@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { note, tempo, timeSignature, track } from '../midi/smf.ts';
+import { note, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { countInAt, readyAt } from '../pose/count-in.ts';
 import { CONDUCTOR_MOTION, LOWER_MAX_SEC, seatHeight, transportHeight } from '../pose/rest.ts';

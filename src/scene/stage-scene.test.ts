@@ -11,7 +11,7 @@ import {
 
 import { layoutScene } from '../models/layout-scene.ts';
 import { PODIUM_SIZE } from '../models/stage.ts';
-import { chord, programChange, track } from '../midi/smf.ts';
+import { chord, programChange, track } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { effectTime, lightEffects, playerSpots, renderScenePass } from './stage-scene.ts';
 

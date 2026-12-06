@@ -1,8 +1,8 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { posedAt, posedPiecePoint, posedPoint } from './test-kinematics.ts';

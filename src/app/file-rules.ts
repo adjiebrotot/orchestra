@@ -1,4 +1,4 @@
-import { MAX_FILE_BYTES } from '../midi/parse.ts';
+import { MAX_FILE_BYTES } from '@pawchestra/core/midi/parse.ts';
 import { buildScore } from '../score/score.ts';
 import type { FileError, Score, SectionSize } from '../score/types.ts';
 

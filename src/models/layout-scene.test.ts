@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, noteOff, noteOn, programChange, track, writeSmf } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import {
+  chord,
+  noteOff,
+  noteOn,
+  programChange,
+  track,
+  writeSmf,
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { vocalSoloistsFile } from '../score/test-vocal-soloists.ts';
 import type { Score, SectionSize } from '../score/types.ts';
-import { patchedDemos } from '../test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { seatingFormOf } from '../seating/index.ts';
 import { CONDUCTOR, castScore } from './cast.ts';
 import { orchestraOf } from './orchestra.ts';

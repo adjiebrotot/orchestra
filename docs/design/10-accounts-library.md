@@ -1053,7 +1053,7 @@ not change.
 
 - **Goal.** The pure module `notation/`, the sheet strip with the play cursor for each piece, and
   its controls (11.2 to 11.6, 11.9).
-- **Owns.** `src/notation/`, `src/sheet/`, `src/midi/` (the writer moves to `midi/smf.ts`),
+- **Owns.** `src/notation/`, `src/sheet/`, `packages/core/src/midi/` (the writer moves to `midi/smf.ts`),
   `src/score/timeline.ts` (the ticks of a note), and the controls in `src/app/` and `src/ui/`:
   the bar button, the key S, the setting, and the place of the strip. It edits the design files
   02, 03, 07, and 11, and it adds `notation/` to the pure modules of `AGENTS.md`.
@@ -1108,7 +1108,7 @@ It is built, with no menu "Score" (11.7).
 
 - **Goal.** The score editor, the versions, and the AI screens (11.7, 11.8).
 - **Owns.** `src/library/`, `src/notation/edit.ts`, `src/notation/score-check.ts`, `src/sheet/`,
-  `src/midi/test-file.ts`, and small hooks in `src/app/app.ts`: the host functions of the editor
+  `packages/core/src/midi/test-file.ts`, and small hooks in `src/app/app.ts`: the host functions of the editor
   and the source of the score text of the strip. It edits the design files 10 and 11.
 - **Done when.** In the browser: "Edit the score" opens the editor of an uploaded piece. A
   selected note moves up with the arrow key, Space plays the change, and "Save" makes version 2.

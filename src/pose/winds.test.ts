@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { MathUtils, Vector3 } from 'three';
-import { chord, note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import {
+  chord,
+  note,
+  programChange,
+  tempo,
+  timeSignature,
+  track,
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { BoneName } from '../models/rig.ts';

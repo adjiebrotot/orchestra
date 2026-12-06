@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
 import { toVec3 } from '../models/tuples.ts';

@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { MathUtils, Quaternion, Vector3 } from 'three';
-import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfEvent, SmfFile } from '../midi/smf.ts';
+import {
+  noteOff,
+  noteOn,
+  programChange,
+  tempo,
+  timeSignature,
+  track,
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { CONDUCTOR } from '../models/cast.ts';
 import { buildPlayer } from '../models/player.ts';
 import { boneIndex } from '../models/rig.ts';

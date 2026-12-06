@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { Vector3 } from 'three';
 
-import { chord, note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import {
+  chord,
+  note,
+  programChange,
+  tempo,
+  timeSignature,
+  track,
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { toVec3 } from '../models/tuples.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { CONDUCTOR } from '../models/cast.ts';
@@ -11,7 +18,7 @@ import { buildPlayer } from '../models/player.ts';
 import type { PlayerModel } from '../models/player.ts';
 import { boneIndex } from '../models/rig.ts';
 import { choirFile } from '../models/test-choir.ts';
-import { patchedDemos } from '../test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import type { PlayerNote } from '../score/types.ts';
 import type { PosePlan } from './plan.ts';
 import { createScenePose, poseAt } from './pose-at.ts';

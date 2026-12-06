@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { note, programChange, trackName, writeSmf } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import { note, programChange, trackName, writeSmf } from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { FILE_ERROR_TEXTS, dragHasFiles, fileTitle, readScoreFile } from './file-rules.ts';
 import type { FileSource } from './file-rules.ts';
 

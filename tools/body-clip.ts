@@ -41,7 +41,7 @@ import { Box3, Quaternion, Triangle, Vector3 } from 'three';
 import { findRole, findSweep, roleScene } from './fold-probe.ts';
 import { setHolds } from './hold-sets.ts';
 import { probeDemos } from './probe-demos.ts';
-import type { DemoFile } from '../src/test-demos.ts';
+import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { CONDUCTOR } from '../src/models/cast.ts';
 import { INSTRUMENT_IDS } from '../src/models/instruments/catalog.ts';
 import type { InstrumentId } from '../src/models/instruments/types.ts';

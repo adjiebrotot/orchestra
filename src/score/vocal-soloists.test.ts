@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { tempo } from '../midi/smf.ts';
-import type { SmfEvent } from '../midi/smf.ts';
-import { patchedDemos } from '../test-demos.ts';
+import { tempo } from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { choirFile } from '../models/test-choir.ts';
 import { scoreOf } from './test-score.ts';
 import { ORCHESTRA, SOLOISTS, choir, vocalSoloistsFile } from './test-vocal-soloists.ts';

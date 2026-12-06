@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemo } from '../test-demos.ts';
+import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import {
   noteOff,
   noteOn,
@@ -9,8 +9,8 @@ import {
   timeSignature,
   track,
   writeSmf,
-} from '../midi/smf.ts';
-import type { SmfEvent } from '../midi/smf.ts';
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
 import { violinPianoDuoFile } from '../models/test-chamber.ts';
 import { viewAngle } from './camera-keys.ts';
 import { FILM_GRAMMAR } from './grammar.ts';

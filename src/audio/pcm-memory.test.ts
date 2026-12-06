@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { MEMORY_LIMIT_BYTES } from '../../tools/measure-targets.ts';
-import { patchedDemos } from '../test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import { choirFile } from '../models/test-choir.ts';
 import { scoreOf } from '../score/test-score.ts';

@@ -1,6 +1,6 @@
 import { plainBytes } from '../audio/plain-bytes.ts';
 import type { LibraryPiece } from '../library/host.ts';
-import { MAX_FILE_BYTES } from '../midi/parse.ts';
+import { MAX_FILE_BYTES } from '@pawchestra/core/midi/parse.ts';
 import { assignSeatsSteps } from '../score/seats.ts';
 import type { Steps } from '../score/steps.ts';
 import { buildTimelineSteps } from '../score/timeline.ts';

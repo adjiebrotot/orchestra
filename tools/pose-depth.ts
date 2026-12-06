@@ -7,7 +7,7 @@ import { bowWarnings } from './bow-warning.ts';
 import { findRole, findSweep, roleAnimal } from './fold-probe.ts';
 import type { PlayFilter } from './fold-probe.ts';
 import { runTool, takeGlb, withGlbBody } from './glb-swap.ts';
-import type { DemoFile } from '../src/test-demos.ts';
+import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { absoluteMidi, midiPath, probeDemos, userDemoFile } from './probe-demos.ts';
 import { setHolds } from './hold-sets.ts';
 import { whereLines } from './part-where.ts';

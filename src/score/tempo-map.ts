@@ -1,4 +1,4 @@
-import type { MidiEvent, MidiFile } from '../midi/types.ts';
+import type { MidiEvent, MidiFile } from '@pawchestra/core/midi/types.ts';
 
 /** The MIDI default tempo: 120 quarter notes for each minute (design 3.3). */
 const DEFAULT_MICROSECONDS_PER_QUARTER = 500_000;

@@ -1,5 +1,5 @@
-import { patchedDemo } from '../test-demos.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import { patchedDemo } from '@pawchestra/core/test-demos.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { conductorOn, layoutScene } from '../models/layout-scene.ts';
 import type { SceneLayout } from '../models/layout.ts';
 import { ModelCache } from '../models/model-cache.ts';

@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 
-import type { DemoFile } from '../src/test-demos.ts';
+import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import type { WhereRequest } from './pose-depth.ts';
 import { boneIndex } from '../src/models/rig.ts';
 import type { BoneName } from '../src/models/rig.ts';

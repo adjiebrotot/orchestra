@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemos } from '../test-demos.ts';
-import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfEvent, SmfFile } from '../midi/smf.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
+import {
+  noteOff,
+  noteOn,
+  programChange,
+  tempo,
+  timeSignature,
+  track,
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import {
   LEFT_HAND_RULES,

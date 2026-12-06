@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { controlChange, note, noteOff, noteOn, programChange, track } from '../midi/smf.ts';
+import {
+  controlChange,
+  note,
+  noteOff,
+  noteOn,
+  programChange,
+  track,
+} from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { gestureSize, loudnessOf, noteLoudness } from './loudness.ts';
 

@@ -1,8 +1,8 @@
 import type { SpessaSynthProcessor } from 'spessasynth_core';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { controlChange, noteOff, noteOn, port, programChange } from '../midi/smf.ts';
-import type { SmfEvent, SmfFile } from '../midi/smf.ts';
+import { controlChange, noteOff, noteOn, port, programChange } from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { SectionId } from '../score/types.ts';
 import type { ClockAnchor } from './clock.ts';

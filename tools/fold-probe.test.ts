@@ -1,7 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemo } from '../src/test-demos.ts';
+import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { BODY_BONES } from '../src/models/body-format.ts';
 import {
   FOLD_FORMAT,

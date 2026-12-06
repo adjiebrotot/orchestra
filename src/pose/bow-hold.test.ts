@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { Vector3 } from 'three';
 
-import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { BOW } from '../models/instruments/strings.ts';
 import type { PlayerModel } from '../models/player.ts';
 import type { BoneName } from '../models/rig.ts';

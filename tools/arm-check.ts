@@ -150,7 +150,7 @@ import {
 import type { RoleSource, SampleSet } from './fold-probe.ts';
 import { runTool, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
-import type { DemoFile } from '../src/test-demos.ts';
+import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
 import {
   PROBE_NO_CACHE,

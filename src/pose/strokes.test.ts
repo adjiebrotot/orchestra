@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, note, noteOff, noteOn, programChange, tempo, track } from '../midi/smf.ts';
-import type { SmfEvent } from '../midi/smf.ts';
+import {
+  chord,
+  note,
+  noteOff,
+  noteOn,
+  programChange,
+  tempo,
+  track,
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { SectionSize } from '../score/types.ts';
 import { fingerboardPlace } from './fingering.ts';

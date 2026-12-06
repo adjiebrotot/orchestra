@@ -1,5 +1,12 @@
-import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfEvent, SmfFile } from '../midi/smf.ts';
+import {
+  noteOff,
+  noteOn,
+  programChange,
+  tempo,
+  timeSignature,
+  track,
+} from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
 
 /** The ticks of one quarter note. */
 const Q = 480;

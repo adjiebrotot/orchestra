@@ -28,7 +28,7 @@ import type { PosePlan } from '../src/pose/plan.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
 import type { ShotPlan } from '../src/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
-import { patchedDemos } from '../src/test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { ROOT, runChild, shortHash, withProbeTree } from './ref-tree.ts';
 
 /** The owner name of the measure lock. */

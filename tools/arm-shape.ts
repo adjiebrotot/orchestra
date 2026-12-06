@@ -34,7 +34,7 @@ import { FOLD_ROLES, SAMPLE_SETS, probeFolds, roleAnimal } from './fold-probe.ts
 import type { FoldReport, SampleSet } from './fold-probe.ts';
 import { runTool, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
-import { patchedDemos } from '../src/test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { BODY_BONES } from '../src/models/body-format.ts';
 import { sideSegmentBones } from './arm-segments.ts';
 import { matrixOf, turnOf, wrap } from './bone-turns.ts';

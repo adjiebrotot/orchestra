@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemos } from './test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { CONDUCTOR_CLEARANCE_SHARDS } from './pose/test-conductor-clearance.ts';
 import { FLUTIST_CLEARANCE_SHARDS } from './pose/test-flutist-clearance.ts';
 import { PIANIST_CLEARANCE_SHARDS } from './pose/test-pianist-clearance.ts';

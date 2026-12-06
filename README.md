@@ -127,7 +127,7 @@ produces the right pose.
                              └──────────────────────────┘
 ```
 
-- `src/midi/`: Parses Standard MIDI File bytes into tracks of events.
+- `packages/core/src/midi/`: Parses Standard MIDI File bytes into tracks of events.
 - `src/score/`: Builds the `Score` with timed notes, sections, and player seats.
 - `src/pose/`: Calculates each animal's pose at a given song time: bow strokes, fingers, breaths,
   and mallet strokes.

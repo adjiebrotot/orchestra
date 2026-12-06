@@ -1,5 +1,5 @@
-import { writeSmf } from '../midi/smf.ts';
-import type { SmfEvent } from '../midi/smf.ts';
+import { writeSmf } from '@pawchestra/core/midi/smf.ts';
+import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
 import type { InstrumentId } from '../models/instruments/types.ts';
 import { RHYTHM_CHANNEL } from '../score/drum-map.ts';
 import type { TestNote } from '../gallery/notes.ts';

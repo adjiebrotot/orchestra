@@ -38,7 +38,7 @@
 import { writeFileSync } from 'node:fs';
 
 import { demoLayout } from './demo-layout.ts';
-import { patchedDemos } from '../src/test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import type { Vec3 } from '../src/models/tuples.ts';
 import { CONDUCTOR } from '../src/models/cast.ts';

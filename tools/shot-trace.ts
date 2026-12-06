@@ -20,11 +20,11 @@
 import { writeFileSync } from 'node:fs';
 
 import { demoLayout } from './demo-layout.ts';
-import { patchedDemos } from '../src/test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import { rulesMain } from './shot-rules.ts';
-import { writeSmf } from '../src/midi/smf.ts';
-import type { SmfFile } from '../src/midi/smf.ts';
+import { writeSmf } from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import {
   stringQuartetFile,
   violinPianoDuoFile,

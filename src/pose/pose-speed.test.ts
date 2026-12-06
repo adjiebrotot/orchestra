@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, programChange, tempo, track } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import { chord, programChange, tempo, track } from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import { perf60File } from '../models/test-perf-60.ts';
 import { timeRatio } from '../test-speed.ts';
 import { createScenePose, poseAt } from './pose-at.ts';

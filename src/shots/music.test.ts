@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import { noteOn, noteOff } from '../midi/smf.ts';
+import {
+  chord,
+  note,
+  programChange,
+  tempo,
+  timeSignature,
+  track,
+} from '@pawchestra/core/midi/smf.ts';
+import { noteOn, noteOff } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { barLengthAt, beatLengthAt, entriesIn, musicIn, prepareMusic } from './music.ts';
 

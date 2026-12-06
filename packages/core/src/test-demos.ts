@@ -28,7 +28,7 @@ export interface DemoFile {
 }
 
 /** The folder of the demo inputs and of `patches.json`. */
-export const DEMOS_DIR = join(import.meta.dirname, '..', 'demos');
+export const DEMOS_DIR = join(import.meta.dirname, '..', '..', '..', 'demos');
 
 /**
  * Finds the program change data bytes of one track of a Standard MIDI File, with the parser of

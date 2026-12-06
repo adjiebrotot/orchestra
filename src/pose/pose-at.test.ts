@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MathUtils } from 'three';
-import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
-import type { SmfFile } from '../midi/smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
+import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { perf60File } from '../models/test-perf-60.ts';
 import { CONDUCTOR } from '../models/cast.ts';
@@ -33,7 +33,7 @@ import {
   liftScale,
   transportHeight,
 } from './rest.ts';
-import { patchedDemos } from '../test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { PlayerPlan } from './plan.ts';
 import { turnOf } from './test-kinematics.ts';

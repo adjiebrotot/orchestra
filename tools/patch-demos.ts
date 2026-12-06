@@ -1,10 +1,10 @@
 // Writes the demo files of the site into public/demos/ (design 8.3): each demo input after the
-// checks and the program changes of `patchedDemos()` of `src/test-demos.ts`.
+// checks and the program changes of `patchedDemos()` of `packages/core/src/test-demos.ts`.
 // Usage: node tools/patch-demos.ts (`pnpm prepare-site` runs it)
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { patchedDemos } from '../src/test-demos.ts';
+import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 
 async function main(): Promise<void> {
   const out = join(import.meta.dirname, '..', 'public', 'demos');

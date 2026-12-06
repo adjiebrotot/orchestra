@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { patchedDemo } from '../test-demos.ts';
+import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import type { InstrumentId } from '../models/instruments/types.ts';
 import type { SceneLayout } from '../models/layout.ts';
 import { layoutScene } from '../models/layout-scene.ts';
