@@ -118,8 +118,8 @@ export const HALL_AIR = {
   /** In linear values, before the phase. */
   hazeColor: [0.28, 0.15, 0.076],
   /**
-   * The g of the Henyey-Greenstein phase. Lower than `ROOM_HAZE` of `post.ts`, so a reverse
-   * shot toward the house also sees the haze.
+   * The g of the Henyey-Greenstein phase. Low enough that a reverse shot toward the house also
+   * sees the haze.
    */
   hazeForward: 0.15,
   /** Above the stage top, in meters: no haze below the first, and the full density above the second. */

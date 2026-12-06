@@ -100,19 +100,6 @@ export const FRAME_VIGNETTE = {
   fall: [0.3, Math.SQRT2],
 } as const;
 
-/** The room haze of the final pass behind the subject, as in `orchestra-latest.png` (design 4.5). */
-export const ROOM_HAZE = {
-  /** For each stage side of distance. */
-  density: 0.17,
-  /**
-   * In linear values, before the phase. The glow of the hall above the stage in
-   * `orchestra-latest.png` has a luma p90 of 49, and `[0.03, 0.0175, 0.00875]` gave 22.
-   */
-  color: [0.045, 0.02625, 0.013125],
-  /** The g of the Henyey-Greenstein phase, scattering forward toward the rim light. */
-  forward: 0.6,
-} as const;
-
 export interface HazeFrame {
   /** The full-size depth with no hall and no light effects (`BeamDepth`). */
   readonly depth: Texture;
@@ -124,14 +111,14 @@ export interface HazeFrame {
   readonly light: Vec3;
   /** In meters. */
   readonly floorY: number;
-  /** In linear values, or {@link ROOM_HAZE}.color by default. */
-  readonly color?: readonly [number, number, number];
-  /** For each stage side, or {@link ROOM_HAZE}.density by default. */
-  readonly density?: number;
-  /** The default is {@link ROOM_HAZE}.forward. */
-  readonly forward?: number;
-  /** From 0 to 1, clearing on upward sky rays. The default is 0. */
-  readonly skyFade?: number;
+  /** In linear values. */
+  readonly color: readonly [number, number, number];
+  /** For each stage side. */
+  readonly density: number;
+  /** The g of the Henyey-Greenstein phase, scattering forward toward the rim light. */
+  readonly forward: number;
+  /** From 0 to 1, clearing on upward sky rays. */
+  readonly skyFade: number;
   /**
    * The low and high corners of the room box in meters, replacing the far plane for pixels with no
    * depth.
@@ -168,24 +155,21 @@ interface PostFrame {
   readonly depth: SceneDepth | null;
   readonly vignette: number;
   readonly view: PostView;
-  /** In linear values, or {@link POST_LOOK}.bloomThreshold by default. */
-  readonly bloomThreshold?: number;
-  /** The default is {@link POST_LOOK}.bloomStrength. */
-  readonly bloomStrength?: number;
-  /** The default is {@link POST_LOOK}.diffusion. */
-  readonly bloomDiffusion?: number;
-  /** Added to the dark parts after the grade, for each channel, or none by default. */
-  readonly shadowTint?: readonly [number, number, number];
-  /** Added after the grade to lower the dark parts, or 0 by default. */
-  readonly toe?: number;
-  /** The soft floor of each display channel after the grade, or none by default. */
-  readonly black?: readonly [number, number, number];
-  /** The default is {@link POST_LOOK}.grain. */
-  readonly grain?: number;
-  /** The factor on `FLOOR_GLOSS`, or 1 by default. */
-  readonly floorGloss?: number;
-  /** The factor on `CONTACT_SHADE`, or 1 by default. */
-  readonly contactShade?: number;
+  /** In linear values. */
+  readonly bloomThreshold: number;
+  readonly bloomStrength: number;
+  readonly bloomDiffusion: number;
+  /** Added to the dark parts after the grade, for each channel. */
+  readonly shadowTint: readonly [number, number, number];
+  /** Added after the grade to lower the dark parts. */
+  readonly toe: number;
+  /** The soft floor of each display channel after the grade. */
+  readonly black: readonly [number, number, number];
+  readonly grain: number;
+  /** The factor on `FLOOR_GLOSS`. */
+  readonly floorGloss: number;
+  /** The factor on `CONTACT_SHADE`. */
+  readonly contactShade: number;
 }
 
 export function gradeUniforms() {
@@ -531,24 +515,10 @@ export class PostPipeline {
 
     const depth = frame.depth;
     const surface = depth
-      ? this.#renderSurface(
-          targets,
-          camera,
-          depth.texture,
-          frame.floorGloss ?? 1,
-          frame.contactShade ?? 1,
-        )
+      ? this.#renderSurface(targets, camera, depth.texture, frame.floorGloss, frame.contactShade)
       : null;
-    setUniform(
-      this.#bloomPrefilter.uniforms,
-      'uThreshold',
-      frame.bloomThreshold ?? POST_LOOK.bloomThreshold,
-    );
-    setUniform(
-      this.#bloomPrefilter.uniforms,
-      'uDiffusion',
-      frame.bloomDiffusion ?? POST_LOOK.diffusion,
-    );
+    setUniform(this.#bloomPrefilter.uniforms, 'uThreshold', frame.bloomThreshold);
+    setUniform(this.#bloomPrefilter.uniforms, 'uDiffusion', frame.bloomDiffusion);
     const bloom = this.#renderBloom(targets);
     const blur = focus.active
       ? this.#renderBlur(targets, scene, camera, focus, { effects, depth }, view.imageHeight)
@@ -557,7 +527,7 @@ export class PostPipeline {
     const final = this.#final;
     setUniform(final.uniforms, 'uScene', targets.scene.texture);
     setUniform(final.uniforms, 'uBloom', bloom?.texture ?? null);
-    setUniform(final.uniforms, 'uBloomStrength', frame.bloomStrength ?? POST_LOOK.bloomStrength);
+    setUniform(final.uniforms, 'uBloomStrength', frame.bloomStrength);
     setUniform(final.uniforms, 'uBlur', blur?.texture ?? null);
     setUniform(final.uniforms, 'uBlurOn', blur ? 1 : 0);
     setUniform(final.uniforms, 'uSurface', surface?.texture ?? null);
@@ -582,15 +552,15 @@ export class PostPipeline {
     setUniform(final.uniforms, 'uVignette', frame.vignette);
     const tint = final.uniforms['uShadowTint']?.value;
     if (tint instanceof Vector3) {
-      tint.set(...(frame.shadowTint ?? [0, 0, 0]));
+      tint.set(...frame.shadowTint);
     }
-    setUniform(final.uniforms, 'uToe', frame.toe ?? 0);
+    setUniform(final.uniforms, 'uToe', frame.toe);
     const black = final.uniforms['uBlack']?.value;
     if (black instanceof Vector3) {
-      black.set(...(frame.black ?? [0, 0, 0]));
+      black.set(...frame.black);
     }
     setUniform(final.uniforms, 'uCinema', view.cinema);
-    setUniform(final.uniforms, 'uGrain', frame.grain ?? POST_LOOK.grain);
+    setUniform(final.uniforms, 'uGrain', frame.grain);
     setUniform(final.uniforms, 'uSeed', grainSeed(timeSec));
     setUniform(final.uniforms, 'uFringe', LENS_FRINGE.shift);
     this.#pass(final, null);
@@ -892,19 +862,13 @@ export class PostPipeline {
     }
     const color = uniforms['uHazeColor']?.value;
     if (color instanceof Vector3) {
-      const [r, g, b] = haze.color ?? ROOM_HAZE.color;
-      color.set(r, g, b);
+      color.set(...haze.color);
     }
     const values = uniforms['uHaze']?.value;
     if (values instanceof Vector4) {
-      values.set(
-        haze.start,
-        (haze.density ?? ROOM_HAZE.density) / haze.stageSide,
-        haze.forward ?? ROOM_HAZE.forward,
-        haze.floorY,
-      );
+      values.set(haze.start, haze.density / haze.stageSide, haze.forward, haze.floorY);
     }
-    setUniform(uniforms, 'uHazeSkyFade', haze.skyFade ?? 0);
+    setUniform(uniforms, 'uHazeSkyFade', haze.skyFade);
     const low = uniforms['uHazeShellLow']?.value;
     const high = uniforms['uHazeShellHigh']?.value;
     if (low instanceof Vector3 && high instanceof Vector3) {
@@ -1066,7 +1030,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uHazeInverse: { value: new Matrix4() },
       uHazeCamera: { value: new Vector3() },
       uHazeLight: { value: new Vector3(0, 1, 0) },
-      uHazeColor: { value: new Vector3(...ROOM_HAZE.color) },
+      uHazeColor: { value: new Vector3() },
       uHaze: { value: new Vector4() },
       uHazeSkyFade: { value: 0 },
       uHazeShellLow: { value: new Vector3() },

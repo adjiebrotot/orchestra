@@ -44,7 +44,7 @@ import {
   RIM_LIGHT,
   SIDE_LIGHT,
 } from './lights.ts';
-import { FRAME_VIGNETTE, LENS_FRINGE, POST_LOOK, ROOM_HAZE } from './post.ts';
+import { FRAME_VIGNETTE, LENS_FRINGE, POST_LOOK } from './post.ts';
 import { TIER_SETTINGS } from './quality.ts';
 import { STAGE_TONE } from './renderer.ts';
 import { SHOT_LOOK } from './shot-light.ts';
@@ -103,7 +103,6 @@ const LOOK_ROOTS = {
   POST_LOOK,
   RIM_LIGHT,
   RIM_PLACE,
-  ROOM_HAZE,
   SCENE_COLORS,
   SHOT_BEAM_OPACITY,
   SHOT_LIGHT,

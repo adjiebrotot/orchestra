@@ -1203,7 +1203,8 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   (`packages/render/src/stage-bake.ts`), because the props and the stage do not move. A close shot
   adds a soft key and a kicker on the shade side of the subject
   (`packages/render/src/shot-light.ts`, 5.6). Room haze gives the back rows of the other venues an
-  aerial depth (`ROOM_HAZE`). A solo turns the key light, the pool, and the beams to the soloed
+  aerial depth (`TOWN_LOOK` and
+  `ISLAND_LOOK`). A solo turns the key light, the pool, and the beams to the soloed
   players (`soloAim()`, 2.4).
 - **Hall air** (`HALL_AIR`). The hall has a thin haze of its own, as the fine dust in the air of a
   real hall. It gives the upper wall, the organ, the far boxes, and the back of the room a faint
