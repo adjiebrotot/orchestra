@@ -322,7 +322,9 @@ describe('probeRef', () => {
       const running = probeRef('HEAD', parent, false);
       // The child starts before the first await, so the probe of the caller runs beside it.
       const [dir] = readdirSync(parent);
-      expect(existsSync(join(parent, dir ?? '', 'tools', 'body-probe.ts'))).toBe(true);
+      expect(existsSync(join(parent, dir ?? '', 'tools', 'rig', 'src', 'body-probe.ts'))).toBe(
+        true,
+      );
       const base = await running;
       expect(Object.keys(base.species['bear'] ?? {})).toContain('stand');
       expect(Object.keys(base.players)).toContain('conductor/bear/baton');

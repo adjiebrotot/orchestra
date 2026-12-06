@@ -41,7 +41,7 @@ describe('the paused reporter', () => {
         ].join('\n'),
       );
       const json = join(dir, 'report.json');
-      const reporter = join(ROOT, 'tools', 'paused-reporter.ts');
+      const reporter = join(import.meta.dirname, 'paused-reporter.ts');
       const vitest = join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
       const run = spawnSync(
         process.execPath,

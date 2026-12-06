@@ -160,12 +160,12 @@ beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'check-commits-test-'));
   repo = join(root, 'repo');
   bin = join(root, 'bin');
-  mkdirSync(join(repo, 'tools'), { recursive: true });
+  mkdirSync(join(repo, 'tools', 'measure', 'src'), { recursive: true });
   mkdirSync(bin);
   writeFileSync(join(bin, 'pnpm'), FAKE_PNPM);
   chmodSync(join(bin, 'pnpm'), 0o755);
-  for (const file of ['check-commits.sh', 'check-cache.ts']) {
-    copyFileSync(join(import.meta.dirname, file), join(repo, 'tools', file));
+  for (const file of ['check-commits.sh', join('src', 'check-cache.ts')]) {
+    copyFileSync(join(import.meta.dirname, '..', file), join(repo, 'tools', 'measure', file));
   }
 
   run('git', ['init', '-q', '-b', 'main']);

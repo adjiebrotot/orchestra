@@ -79,8 +79,8 @@ describe('copiedTool', () => {
   it('copies the scripts and the configs of the mesh rigs, and not the GLB body configs', () => {
     const tools = join(ROOT, 'tools');
     expect(copiedTool(tools)).toBe(true);
-    expect(copiedTool(join(tools, 'hold-reach.ts'))).toBe(true);
-    expect(copiedTool(join(tools, 'glb-bodies', 'bear.json'))).toBe(false);
+    expect(copiedTool(join(tools, 'rig', 'src', 'hold-reach.ts'))).toBe(true);
+    expect(copiedTool(join(tools, 'rig', 'glb-bodies', 'bear.json'))).toBe(false);
   });
 });
 
@@ -114,7 +114,7 @@ describe('withGlbBody', () => {
       async (dir) => {
         copy = dir;
         writeFileSync(
-          join(dir, 'tools', 'print-source.ts'),
+          join(dir, 'tools', 'rig', 'src', 'print-source.ts'),
           [
             "import { writeFileSync } from 'node:fs';",
             "import { bodyOf } from '@pawchestra/core/models/body.ts';",
@@ -144,7 +144,7 @@ describe('withGlbBody', () => {
       file,
       async (dir) => {
         writeFileSync(
-          join(dir, 'tools', 'print-scale.ts'),
+          join(dir, 'tools', 'rig', 'src', 'print-scale.ts'),
           [
             "import { writeFileSync } from 'node:fs';",
             "import { bodyOf } from '@pawchestra/core/models/body.ts';",

@@ -26,7 +26,7 @@ interface RunResult {
 }
 
 /** The script under test. */
-const SCRIPT = join(import.meta.dirname, 'break-test.sh');
+const SCRIPT = join(import.meta.dirname, '..', 'break-test.sh');
 
 /**
  * A fake `pnpm` for `pnpm exec vitest run --reporter=json --outputFile=<file> <tests>`. It writes a
@@ -244,10 +244,10 @@ describe('tools/measure/break-test.sh', () => {
   });
 
   it('gives the verdict of the reader as it was before the break', () => {
-    const tools = join(repo, 'tools');
-    mkdirSync(tools, { recursive: true });
+    const tools = join(repo, 'tools', 'measure');
+    mkdirSync(join(tools, 'src'), { recursive: true });
     copyFileSync(SCRIPT, join(tools, 'break-test.sh'));
-    copyFileSync(join(import.meta.dirname, 'break-test.ts'), join(tools, 'break-test.ts'));
+    copyFileSync(join(import.meta.dirname, 'break-test.ts'), join(tools, 'src', 'break-test.ts'));
     const git = (...args: readonly string[]): void => {
       spawnSync('git', args, { cwd: repo, env: environment() });
     };
@@ -267,7 +267,9 @@ describe('tools/measure/break-test.sh', () => {
       );
       expect(`${result.stdout}${result.stderr}`).toContain('Tests that fail (1):');
       expect(result.status).toBe(0);
-      expect(readFileSync(join(tools, 'break-test.ts'), 'utf8')).toContain('Tests that fail');
+      expect(readFileSync(join(tools, 'src', 'break-test.ts'), 'utf8')).toContain(
+        'Tests that fail',
+      );
     } finally {
       rmSync(join(repo, 'fail'));
     }

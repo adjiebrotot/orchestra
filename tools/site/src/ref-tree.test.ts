@@ -117,13 +117,13 @@ describe('withProbeTree', () => {
         async (dir) => {
           expect(existsSync(join(dir, 'packages', 'core', 'src', 'pose', 'pose-at.ts'))).toBe(true);
           expect(existsSync(join(dir, 'demos', 'patches.json'))).toBe(true);
-          expect(existsSync(join(dir, 'tools', 'patch-demos.ts'))).toBe(true);
-          expect(existsSync(join(dir, 'tools', 'pose-depth.ts'))).toBe(true);
+          expect(existsSync(join(dir, 'tools', 'site', 'src', 'patch-demos.ts'))).toBe(true);
+          expect(existsSync(join(dir, 'tools', 'rig', 'src', 'pose-depth.ts'))).toBe(true);
           // Only the tree of the commit has the tests and the rig configs of tools/.
-          expect(existsSync(join(dir, 'tools', 'ref-tree.test.ts'))).toBe(true);
-          expect(existsSync(join(dir, 'tools', 'mesh-rigs', 'simple', 'wolf-tripo.json'))).toBe(
-            true,
-          );
+          expect(existsSync(join(dir, 'tools', 'site', 'src', 'ref-tree.test.ts'))).toBe(true);
+          expect(
+            existsSync(join(dir, 'tools', 'rig', 'mesh-rigs', 'simple', 'wolf-tripo.json')),
+          ).toBe(true);
           expect(existsSync(join(dir, 'node_modules', 'three', 'package.json'))).toBe(true);
           return Promise.resolve();
         },
@@ -210,7 +210,7 @@ describe('withRefBuild', () => {
         parent,
         ['apps/web/src/gallery'],
       );
-      expect(seen.items).toBe(readFileSync(join(import.meta.dirname, '..', items), 'utf8'));
+      expect(seen.items).toBe(readFileSync(join(ROOT, items), 'utf8'));
       expect(seen.linked).toBe(true);
       expect(await readdir(parent)).toEqual(['bin']);
 
@@ -218,7 +218,7 @@ describe('withRefBuild', () => {
       await withRefTree(
         'HEAD',
         (dir) => {
-          symlinkSync(join(import.meta.dirname, '..', 'node_modules'), join(dir, 'node_modules'));
+          symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
           expect(() => overlayTree(dir, ['apps/web/src/gallery'])).toThrow('has node_modules');
           return Promise.resolve();
         },
@@ -357,7 +357,7 @@ describe('overlayTree', () => {
           );
           const items = join('apps', 'web', 'src', 'gallery', 'items.ts');
           expect(readFileSync(join(dir, items), 'utf8')).toBe(
-            readFileSync(join(import.meta.dirname, '..', items), 'utf8'),
+            readFileSync(join(ROOT, items), 'utf8'),
           );
 
           // A refused path stops the overlay before its first removal.
@@ -555,9 +555,9 @@ describe('withRefTree after Ctrl-C', () => {
     const roles = join(parent, 'roles');
     try {
       // A module of roles whose import waits, so that the stop comes during the read of its keys.
-      mkdirSync(roles);
+      mkdirSync(join(roles, 'tools'), { recursive: true });
       writeFileSync(
-        join(roles, 'slow.mjs'),
+        join(roles, 'tools', 'slow.mjs'),
         `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(join(roles, 'started'))}, 'started');\nawait new Promise((resolve) => setTimeout(resolve, 20000));\nexport const ROLES = { flutist: 1 };\n`,
       );
       const holder = hold(
