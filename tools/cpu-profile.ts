@@ -1,10 +1,11 @@
 /**
  * Records a CPU profile of the main thread during play and prints the time of each function for
- * each frame (design 9.7): `pnpm cpu-profile [--demo <id>] [--scene <id>] [--cinematic] [--seek <s>] [--sec <n>]
- * [--top <n>] [--out <file>] [--in <file>] [--callers <function>[:<line>]] [--depth <n>]`.
+ * each frame (design 9.7): `pnpm cpu-profile [--demo <id>] [--scene <id>] [--cinematic] [--seek <s>]
+ * [--sec <n>] [--top <n>] [--out <file>] [--in <file>] [--callers <function>[:<line>]] [--depth <n>]
+ * [--port <p>]`.
  *
- * The tool serves the working tree with the Vite dev server, plays the demo (default `perf-60`) in
- * Google Chrome with the flags of `pnpm frame` at 1440 × 900 and the device scale 2, seeks to the
+ * The tool serves the working tree with the Vite dev server on `--port` (default 4196), plays the
+ * demo (default `perf-60`) in Google Chrome with the flags of `pnpm frame` at 1440 × 900 and the device scale 2, seeks to the
  * song time (default 32 s, the section shot of the Chrome trace of `pnpm frame`), and samples the
  * main thread every 100 µs for `--sec` seconds (default 10). It writes the profile to `--out`
  * (default `scratch/cpu-profile.cpuprofile`), and prints the self time and the total time of the
@@ -79,12 +80,15 @@ interface CpuProfileArgs {
   readonly callers: string | null;
   /** The count of callers in each path of `--callers`. */
   readonly depth: number;
+  /** The port of the dev server. */
+  readonly port: number;
 }
 
 /** The usage line of the tool. */
 const USAGE =
   'Usage: pnpm cpu-profile [--demo <id>] [--scene <id>] [--cinematic] [--seek <s>] [--sec <n>] ' +
-  '[--top <n>] [--out <file>] [--in <file>] [--callers <function>[:<line>]] [--depth <n>]';
+  '[--top <n>] [--out <file>] [--in <file>] [--callers <function>[:<line>]] [--depth <n>] ' +
+  '[--port <p>]';
 
 /**
  * Reads the command line.
@@ -120,6 +124,7 @@ function cpuProfileArgs(args: readonly string[]): CpuProfileArgs {
     input: text('--in'),
     callers: text('--callers'),
     depth: positive('--depth', 6),
+    port: positive('--port', 4196),
   };
 }
 
@@ -300,7 +305,7 @@ function isProfile(value: unknown): value is CpuProfile {
  * @returns The profile.
  */
 async function record(args: CpuProfileArgs): Promise<CpuProfile> {
-  const server = await createServer(devServerConfig(ROOT, 4196));
+  const server = await createServer(devServerConfig(ROOT, args.port));
   await server.listen();
   const browser = await chromium.launch({ channel: 'chrome', args: chromiumArgs('darwin') });
   try {
