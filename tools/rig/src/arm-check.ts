@@ -62,8 +62,8 @@
  * species ({@link checkGlbRoles}).
  *
  * The JSON of each role of the working tree goes into a cache by tree ({@link armCacheFile}), so a
- * second run on the same tree reads it and prints `tree: cached`. A change of a file of `src/`,
- * `tools/`, or the demos gives a new key.
+ * second run on the same tree reads it and prints `tree: cached`. A change of a file of
+ * `packages/`, `apps/`, `tools/`, or the demos gives a new key.
  *
  * The tool imports only the modules and the exports that the older trees of a probe have too,
  * because a probe of an older commit copies it into the tree of the commit (`withProbeTree()`).
