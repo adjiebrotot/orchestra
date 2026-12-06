@@ -5,17 +5,6 @@ Section 11 adds the score (the sheet music), the editor, and the AI. The prototy
 [`prototype/library.html`](../prototype/library.html) shows the screens of both sections with the
 tokens of 2.8.
 
-The rounds of 10.13 build sections 10 and 11, and each round makes the text of its part the
-current state. Round 1 built the workspace (10.12), the server with its database and the sign-in
-(10.7), the routes `config`, `me`, and `dev/sign-in` (10.6), and the local run (10.11). Round 3
-built the tables of the pieces (10.5), the routes of the pieces and of the share image (10.6),
-the page of a link (10.4), the access checks, the limits, and the admin tool (10.8). Round 4
-built the screens of 10.2 with no AI part, the links of 10.3 in the app, the share image of 10.4,
-and the privacy page of 10.9. Round 5 built the routes of the revisions, the AI routes, the AI
-keys, and the deploy build (10.11). Round 6 built the score editor, the versions, and the AI
-screens (11.7, 11.8). The menu "Score" of the editor (11.7) is a plan. Round 8 built the list
-"Discover" with its reports (10.2, 10.8), and the screens of 10.2 and 11.8 as they are now.
-
 ## 10.1 Scope
 
 - **Piece.** A piece is one music item of a library: a title, a composer, an owner, a visibility,
@@ -148,15 +137,14 @@ the browser removes it with the tab. A file is at most `LIMITS.uploadBytes`, whi
 room of the session storage. When the browser kept no file, the status line of the library tells
 the user to select "Upload a MIDI file", which stands above the library.
 
-**Account button.** The account button is at the right of the top nav: a disc with the first
-letter of the name, the name, and a chevron. A phone shows only the disc. It opens the account
-menu. The disc has no photo, because a photo of Google or GitHub loads from a different site
-(2.7). With the launch flag on (10.11), "Sign in" stands in the top nav from the first paint
-(`TopNav`), so the user does not wait
-for the chunk `library`. A click loads the chunk, and the sign-in dialog opens after the panel
-reads the session. When the panel finds a session, the account button takes the place of "Sign
-in" (`SESSION_EVENT`). Thus a signed-in user sees "Sign in" until that read ends. A failed read
-tries again at the click, and a second failure shows "The server did not answer. Try again."
+**Account button.** The account button is at the right of the top nav: a disc with the first letter
+of the name, the name, and a chevron. A phone shows only the disc. It opens the account menu. The
+disc has no photo, because a photo of Google or GitHub loads from a different site (2.7). With the
+launch flag on (10.11), "Sign in" stands in the top nav from the first paint (`TopNav`), so the user
+does not wait for the chunk `library`. A click loads the chunk, and the sign-in dialog opens after
+the panel reads the session. When the panel finds a session, the account button takes the place of
+"Sign in" (`SESSION_EVENT`). Thus a signed-in user sees "Sign in" until that read ends. A failed
+read tries again at the click, and a second failure shows "The server did not answer. Try again."
 
 **Create, signed in.**
 
@@ -405,13 +393,13 @@ The server answers `GET /m/<id>` with the HTML of the start page and new share t
   request, so the page has the values of `INDEX_VALUES` and a change of `index.html` shows at
   once. `fileTemplate()` reads a built file one time, for the function (10.11).
 - **Tags of a public piece.** `og:title` and the title are the page title of 10.3, from
-  `pageTitle()` of `contract/page-title.ts` with the title lines of a demo. `og:url` and the canonical
-  link are the link, on the origin of `BETTER_AUTH_URL`. The description is "{composer}. Shared by
-  {public name}. An orchestra of animals plays this music in your browser.", with no sentence
-  for a missing value. `og:image` is the share image of the piece with its time as the query `v`,
-  or `SHARE_IMAGE` (7.4) for a piece with no image. The size is `SHARE_IMAGE_SIZE`, and
-  `twitter:card` is `summary_large_image`. The page has no Markdown link, because the Markdown
-  copy tells about the start page.
+  `pageTitle()` of `contract/page-title.ts` with the title lines of a demo. `og:url` and the
+  canonical link are the link, on the origin of `BETTER_AUTH_URL`. The description is "{composer}.
+  Shared by {public name}. An orchestra of animals plays this music in your browser.", with no
+  sentence for a missing value. `og:image` is the share image of the piece with its time as the
+  query `v`, or `SHARE_IMAGE` (7.4) for a piece with no image. The size is `SHARE_IMAGE_SIZE`, and
+  `twitter:card` is `summary_large_image`. The page has no Markdown link, because the Markdown copy
+  tells about the start page.
 - **Title lines of a public piece.** The first line is the title. The second line is "{composer}
   · Shared by {public name}", with no part for a missing value (`sharedLine()`, 10.2).
 - **Other pieces.** A private piece and a missing id get the same answer, also for the owner:
@@ -474,9 +462,9 @@ type RevisionKind = 'midi' | 'score';
 type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore';
 ```
 
-- **Bytes in the database.** The MIDI bytes and the share image are `bytea` values. The largest
-  demo file has 236 kB, so the rows stay small. One store gives one access check for the fields
-  and the bytes, and the local database needs no second service.
+- **Bytes in the database.** The MIDI bytes and the share image are `bytea` values. A MIDI file is
+  small, so the rows stay small. One store gives one access check for the fields and the bytes, and
+  the local database needs no second service.
 - **MIDI bytes of each revision.** A revision of the kind `score` also stores the MIDI bytes that
   the server made from its text (11.4). Thus a link plays with no score engine, and a later
   change of the converter does not change saved music.
@@ -486,47 +474,44 @@ type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore
   default. The place in "Discover" is the separate field `listed_at`, so each check of the access
   reads only the visibility. One field gives the flag and the order of the list. The server
   clears it at a change to private.
-- **Built columns.** The migration `drizzle/0001_library.sql` adds `piece`, `revision`, and
-  `rate_bucket`. A bytes column is a custom type of Drizzle for `bytea`. `composer` and `note` are
-  empty texts by default. The index `piece_owner_updated_idx` on (`owner_id`, `updated_at`) serves
-  the list. `revision.parent` has no foreign key. A row of `rate_bucket` has no foreign key: its
-  key holds the user id, and the next window writes over it. The migration `drizzle/0002_ai.sql`
-  adds `ai_key` and `ai_usage` with the index `ai_usage_source_created_idx`. The migration
-  `drizzle/0003_usage_account.sql` adds `account_key` with the index
-  `ai_usage_account_created_idx`, and keeps a usage row with a null `user_id` after a delete. The
-  migration `drizzle/0004_rate_limit.sql` adds `rate_limit`. The migration
-  `drizzle/0005_discover.sql` adds `piece.listed_at` with the index `piece_listed_idx`, and the
-  table `report`.
+- **Built columns.** The migrations of `apps/server/drizzle/` make the tables and the indexes. A
+  bytes column is a custom type of Drizzle for `bytea`. `composer` and `note` are empty texts by
+  default. The index `piece_owner_updated_idx` on (`owner_id`, `updated_at`) serves the list.
+  `revision.parent` has no foreign key. A row of `rate_bucket` has no foreign key: its key holds the
+  user id, and the next window writes over it. `ai_usage` has the indexes
+  `ai_usage_source_created_idx` and `ai_usage_account_created_idx`, and `piece.listed_at` has the
+  index `piece_listed_idx`.
 - **No image in a list.** `PIECE_COLUMNS` of `access.ts` reads each field of `piece` and the flag
-  `hasShareImage` in place of the image bytes. Thus a list of 100 pieces and each access check read
-  no image. Only `GET .../share.jpg` reads the bytes.
+  `hasShareImage` in place of the image bytes. Thus a full list and each access check read no image.
+  Only `GET .../share.jpg` reads the bytes.
 
-`LIMITS` of `packages/core/src/contract/api.ts` holds the limits. The server refuses a request above a limit,
-and the page checks the same limit first. `AI_LIMITS` of the same file holds the limits of 11.8,
-and `DISCOVER` the page size, the longest search text, and the hide rule of the list (10.8).
+`LIMITS` of `packages/core/src/contract/api.ts` holds the limits. The server refuses a request above
+a limit, and the page checks the same limit first. `AI_LIMITS` of the same file holds the limits of
+11.8, and `DISCOVER` the page size, the longest search text, and the hide rule of the list (10.8).
 
-| Constant | First value | Reason |
-|---|---|---|
-| `uploadBytes` | 1,000,000 | About four times the largest demo. The local player keeps `MAX_FILE_BYTES` (3.3). |
-| `pieces` | 100 for each user | The list has no paging. |
-| `revisions` | 50 for each piece | The versions list has no paging. |
-| `userBytes` | 50,000,000 for each user | The sum of the MIDI bytes and the score texts. |
-| `scoreChars` | 400,000 | The score text of a symphony movement has about 160,000 characters (11.3). |
-| `titleChars`, `noteChars`, `nameChars` | 120, 500, 40 | The title and the composer, the note of a revision, and the public name. |
-| `shareImageBytes` | 400,000 | A JPEG of 1200 × 630 at a good quality. |
-| `bodyBytes` | 1,500,000 | The largest request: an upload as base64 text. |
+| Constant | Reason |
+|---|---|
+| `uploadBytes` | About four times the largest demo. The local player keeps `MAX_FILE_BYTES` (3.3). |
+| `pieces` | The list of a user has no paging. |
+| `revisions` | The versions list of a piece has no paging. |
+| `userBytes` | The sum of the MIDI bytes and the score texts of a user. |
+| `scoreChars` | The score text of a symphony movement has about 160,000 characters (11.3). |
+| `titleChars`, `noteChars`, `nameChars` | The title and the composer, the note of a revision, and the public name. |
+| `shareImageBytes` | A JPEG of 1200 × 630 at a good quality. |
+| `bodyBytes` | The largest request: an upload as base64 text. |
 
 ## 10.6 HTTP API
 
-All routes are under `/api` on the origin of the site. A body is JSON unless the table says
-bytes. The session cookie identifies the user. `packages/core/src/contract/api.ts` holds the types of each body,
-and the server and the page import them, so the two sides cannot differ. It also holds `Problem`
-(11.4), because an error body gives it: `notation/` imports the type from there. `MeUser`,
+All routes are under `/api` on the origin of the site. A body is JSON unless the table says bytes.
+The session cookie identifies the user. `packages/core/src/contract/api.ts` holds the types of each
+body, and the server and the page import them, so the two sides cannot differ. It also holds
+`Problem` (11.4), because an error body gives it: `notation/` imports the type from there. `MeUser`,
 `MeUpdate`, `DevSignInRequest`, `AiModelInfo`, `PieceList`, `PieceUpload`, `PieceUpdate`,
-`DiscoverList`, and `PieceReport` name the inline types of the block and the table below. The types of 11.5, 11.7, and 11.8 are also
-there: `ScoreAnswer`, `RevisionList`, `ScoreSave`, `RevisionRestore`, `SaveRequest`, `AiKeyInfo`,
-`AiKeyList`, `AiKeySave`, `GenerateRequest`, `EditRequest`, `EditScope`, `AiEvent`, `AiPhase`,
-`AiErrorCode`, `AI_LIMITS`, `AI_PROVIDERS`, and `AI_BAR_COUNTS`.
+`DiscoverList`, and `PieceReport` name the inline types of the block and the table below. The types
+of 11.5, 11.7, and 11.8 are also there: `ScoreAnswer`, `RevisionList`, `ScoreSave`,
+`RevisionRestore`, `SaveRequest`, `AiKeyInfo`, `AiKeyList`, `AiKeySave`, `GenerateRequest`,
+`EditRequest`, `EditScope`, `AiEvent`, `AiPhase`, `AiErrorCode`, `AI_LIMITS`, `AI_PROVIDERS`, and
+`AI_BAR_COUNTS`.
 
 ```typescript
 interface PieceSummary {
@@ -646,9 +631,10 @@ interface ApiError {
   (`LIST_MAX_AGE_SEC`). The page reads past that cache after a change of the user (10.2).
 - **Report.** The route needs a user and a public piece, and it counts as a write (10.8). A
   second report of the same user replaces the first. A report of an own piece stores nothing.
-- **MIDI answer.** The answer has an `ETag` of the revision number, `Cache-Control: private,
-  no-cache`, `nosniff`, and `Content-Disposition: attachment` with the title as the file name. A
-  request with the same `If-None-Match` gets 304. "Download the MIDI file" reads this route.
+- **MIDI answer.** The answer has an `ETag` of the revision number,
+  `Cache-Control: private, no-cache`, `nosniff`, and `Content-Disposition: attachment` with the
+  title as the file name. A request with the same `If-None-Match` gets 304. "Download the MIDI file"
+  reads this route.
 - **Score answer.** `text` is `null` for the kind `midi`. The page then makes the text from the
   MIDI bytes (11.3).
 - **JSON for the upload.** One body form for each write keeps the client and the checks simple. A
@@ -695,9 +681,9 @@ calls do the work (`library/auth-client.ts`), so the lazy chunk stays small.
   address, and the user agent of a session empty. `telemetry` is off.
 - **Session.** One cookie, `pawchestra.session_token` (`advanced.cookiePrefix`): `HttpOnly`,
   `SameSite=Lax`, and the path `/`. In production, `advanced.useSecureCookies` adds `Secure`, and
-  better-auth then adds the prefix `__Secure-` to the name. The session lasts 30 days, and a use after one day renews it
-  (`session.expiresIn`, `session.updateAge`). The cookie cache is off, so a sign-out and a
-  deleted account end each session at the next request.
+  better-auth then adds the prefix `__Secure-` to the name. The session lasts 30 days, and a use
+  after one day renews it (`session.expiresIn`, `session.updateAge`). The cookie cache is off, so a
+  sign-out and a deleted account end each session at the next request.
 - **Additional field.** `user.additionalFields.publicName` adds the field to the schema, with
   `input: false`. Only `PATCH /api/me` writes it.
 - **Origin check.** better-auth refuses a write from an origin outside `trustedOrigins`: the
@@ -744,11 +730,11 @@ never has a password sign-in.
   lose their control characters and their outer spaces, and keep at most their limit.
 - **Write limits.** A user makes at most `WRITE_LIMITS.perMinute` writes and
   `WRITE_LIMITS.uploadsPerHour` uploads (`limits.ts`). Each write route of a piece counts: the
-  upload, the update, the delete, the share image, and a report. A fixed window counter of `rate_bucket`
-  counts them with one `INSERT ... ON CONFLICT` statement, and a refused request counts too. A
-  save, a restore, and the delete of a revision count, and so do the save and the removal of an AI
-  key. AI requests have their own limits (11.8). The count of the database also holds on a host
-  that starts many function instances.
+  upload, the update, the delete, the share image, and a report. A fixed window counter of
+  `rate_bucket` counts them with one `INSERT ... ON CONFLICT` statement, and a refused request
+  counts too. A save, a restore, and the delete of a revision count, and so do the save and the
+  removal of an AI key. AI requests have their own limits (11.8). The count of the database also
+  holds on a host that starts many function instances.
 - **Library limits.** `LIMITS.pieces` and `LIMITS.userBytes` count in the transaction of the
   write: the upload, the save of a generated piece, and a save or a restore of a revision.
   `lockLibrary()` of `limits.ts` first takes `pg_advisory_xact_lock` of the user, then counts.
@@ -823,16 +809,14 @@ before it. A failure of this load shows no message, and the first use loads the 
 | Chunk | Holds | Loads at |
 |---|---|---|
 | `library` | `apps/web/src/library/`: the chunk `panel` (the panel, the pages "Discover" and "Create", the list "Discover", the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | `LIBRARY_PRELOAD_MS` after the first piece shows, or before it at the first show of a page, `#library`, or "Save to the library". A `/m/` path loads `piece-client` and the common chunk first. |
-| `sheet` | `apps/web/src/sheet/`, `packages/core/src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
+| `sheet` | `apps/web/src/sheet/`, `packages/core/src/notation/`, and abcjs | The first use of "Sheet music" or of the editor (11.6) |
 | `editor` | `apps/web/src/library/editor/`: the score editor with the versions and the AI panel, the form "Make music with AI", the dialog "AI keys", and `editor.css`. It shares `sheet/sheet.ts`, `notation/`, and abcjs with the chunk `sheet` through a common chunk. | "Create" for a user, "Edit", "Edit the score", or "AI keys" (11.7, 11.8) |
 
 - A `/m/` path loads only `library/piece-client.ts` before the first frame of the piece: two
   requests at the same time give the piece and its MIDI bytes. The panel loads when the drawer
   shows it.
-- The first download of the build with the server grew by about 2 kB after gzip: the switch, the
-  load of the chunks, the host of the panel, and the link code. With `ACCOUNTS` off, `openLink()`,
-  `openPiece()`, and the load of the chunk `library` stop at once, so the minifier drops their
-  code, and the build with no server grew by about 0.9 kB.
+- With `ACCOUNTS` off, `openLink()`, `openPiece()`, and the load of the chunk `library` stop at
+  once, so the minifier drops their code.
 - The page asks `/api/me` only when the chunk `library` loads or the piece client needs the
   user. Thus a visitor who never opens the library or "Discover" makes no request to the server,
   and the page stores no flag.
@@ -866,17 +850,17 @@ The server is one Hono app (`createApp()` of `apps/server/src/app.ts`) with two 
   offline AI model (11.8). Thus a clean clone runs each screen with no account at Google, GitHub,
   or an AI service. The offline model serves the free requests as a key of the server does, so
   `ServerConfig.ai.serverKey` is true with it.
-- `tools/site/src/dev.ts` reads `.env` when it exists, and gives Vite `PAWCHESTRA_API`, the URL of the
-  server. `apps/web/vite.config.ts` then sets the build constant `PAWCHESTRA_ACCOUNTS` (`ACCOUNTS`
-  of `app/accounts.ts`) and proxies `/api/` and `/m/` to the server, in the dev server and in `vite
-  preview`. The browser sees one origin, so the cookie and the origin check work as in
-  production. Vite takes the port of `BETTER_AUTH_URL` with `--strictPort`, because a different
-  port is a different origin.
+- `tools/site/src/dev.ts` reads `.env` when it exists, and gives Vite `PAWCHESTRA_API`, the URL of
+  the server. `apps/web/vite.config.ts` then sets the build constant `PAWCHESTRA_ACCOUNTS`
+  (`ACCOUNTS` of `app/accounts.ts`) and proxies `/api/` and `/m/` to the server, in the dev server
+  and in `vite preview`. The browser sees one origin, so the cookie and the origin check work as in
+  production. Vite takes the port of `BETTER_AUTH_URL` with `--strictPort`, because a different port
+  is a different origin.
 - The server reads the template of 10.4 from `<BETTER_AUTH_URL>/index.html`, which the dev server
   answers (`devTemplate()`). The function gives `createApp()` the `fileTemplate()` of the built
   `index.html`.
-- `pnpm dev:static` starts only Vite, as before. `tools/measure/src/smoke.ts` and `tools/measure/round-checks.sh`
-  start no server, so they check the player with no accounts.
+- `pnpm dev:static` starts only Vite. `tools/measure/src/smoke.ts` and
+  `tools/measure/round-checks.sh` start no server, so they check the player with no accounts.
 
 | Variable | Read by | Meaning | With no value |
 |---|---|---|---|
@@ -929,12 +913,12 @@ no server: no top nav, no "Sign in", no "Discover" or "Create", no library, and 
   no stored value shows no server feature, so nothing moves for a visitor with the flag off.
 - Each visit makes one request to the function and one flag request, which Vercel bills.
 
-**Deploy.** No deploy happens until the project owner starts one (9.1). `src/vercel.ts` is
-built, and the deploy changes in these ways:
+**Deploy.** No deploy happens until the project owner starts one (9.1). `src/vercel.ts` is built,
+and the deploy works in this way:
 
-- `tools/site/src/vercel-output.ts` (`pnpm vercel-output`) writes `.vercel/output/` in the Build Output
-  API of Vercel, version 3. `static/` holds `dist/`. `functions/api.func/` holds one bundle of
-  `src/vercel.ts`, which Vite builds, with `dist/index.html` as the template. The bundle leaves
+- `tools/site/src/vercel-output.ts` (`pnpm vercel-output`) writes `.vercel/output/` in the Build
+  Output API of Vercel, version 3. `static/` holds `dist/`. `functions/api.func/` holds one bundle
+  of `src/vercel.ts`, which Vite builds, with `dist/index.html` as the template. The bundle leaves
   out PGlite through dynamic imports. `config.json` holds the routes of `vercel.json`, and the
   routes `^/api/(.*)$`, `^/m/(.*)$`, and `^/\.well-known/vercel/flags$` to `/api` stand before
   `handle: filesystem`.
@@ -942,20 +926,20 @@ built, and the deploy changes in these ways:
   `maxDuration: 300` (`MAX_DURATION_SEC`). One deadline of `AI_LIMITS.taskSeconds` ends each
   AI task with all its calls (11.8), so its stream ends with `done` or `error` before the
   function stops. The output tool refuses a deadline at or above the function limit.
-- `tools/site/deploy-vercel.sh --accounts` builds with `PAWCHESTRA_ACCOUNTS=1`, runs the output tool,
-  and deploys the function with `vercel deploy --prebuilt`. With no option, it deploys the static
-  site as before. Vercel runs no build.
+- `tools/site/deploy-vercel.sh --accounts` builds with `PAWCHESTRA_ACCOUNTS=1`, runs the output
+  tool, and deploys the function with `vercel deploy --prebuilt`. With no option, it deploys the
+  static site as before. Vercel runs no build.
 - The function exports the listener of `getRequestListener(app.fetch)` of `@hono/node-server`,
   with response streaming on for the event streams of 11.8.
 - The Vercel project needs a PostgreSQL database, the variables of the table, and the flag
-  `server-features` (`vercel flags`).
-  `pnpm --filter @pawchestra/server db:migrate` applies the migrations before a deploy.
-- `tools/site/src/serve-output.ts` (`pnpm serve-output`) serves `.vercel/output/` on one local port, 4190
-  by default, so that a person checks the bundle with no deploy. The bundle refuses each dev
-  flag, so the tool gives it a database with one public piece (`seedPiece()` of `db/seed.ts`) and
-  prints the link. The database is PGlite behind the PostgreSQL socket of
-  `@electric-sql/pglite-socket` (`openSocketDatabase()` of `db/socket.ts`). That socket serves
-  one connection at a time, so the tool sets `PAWCHESTRA_DB_POOL=1`.
+  `server-features` (`vercel flags`). `pnpm --filter @pawchestra/server db:migrate` applies the
+  migrations before a deploy.
+- `tools/site/src/serve-output.ts` (`pnpm serve-output`) serves `.vercel/output/` on one local port,
+  so that a person checks the bundle with no deploy. The bundle refuses each dev flag, so the tool
+  gives it a database with one public piece (`seedPiece()` of `db/seed.ts`) and prints the link. The
+  database is PGlite behind the PostgreSQL socket of `@electric-sql/pglite-socket`
+  (`openSocketDatabase()` of `db/socket.ts`). That socket serves one connection at a time, so the
+  tool sets `PAWCHESTRA_DB_POOL=1`.
 
 ## 10.12 Workspace
 
@@ -974,34 +958,33 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 | `@pawchestra/rig` | `tools/rig/` | The tools of a body (4.4): the rig and pose probes, the body module, the close views, the Blender and Python scripts, and `ruff.toml`. |
 | `@pawchestra/oxlint-plugin` | `tools/oxlint-plugin/` | The lint plugins: the anti-slop rules and the rules of the workspace. |
 
-- **A thin root.** The root holds `tools/`, `demos/`, `assets/`, `docs/`, and the
-  configs of the workspace. Each root script keeps its name: `pnpm build` and `pnpm dev:static`
-  forward to `@pawchestra/web`, and `pnpm dev` starts the server and the Vite dev server of the
-  app (`tools/site/src/dev.ts`). The Vite config sets the root of the app to `apps/web/` and reads
+- **A thin root.** The root holds `tools/`, `demos/`, `assets/`, `docs/`, and the configs of the
+  workspace. Each root script keeps its name: `pnpm build` and `pnpm dev:static` forward to
+  `@pawchestra/web`, and `pnpm dev` starts the server and the Vite dev server of the app
+  (`tools/site/src/dev.ts`). The Vite config sets the root of the app to `apps/web/` and reads
   `.env` of the repository. The build writes `dist/` at the root of the repository, because the
-  deploy, `pnpm vercel-output`, and the tools read that folder. A tool finds the folder of the
-  app of a tree with `webRoot()` of `tools/site/src/dev-server.ts`, so a tree of an older commit, with
+  deploy, `pnpm vercel-output`, and the tools read that folder. A tool finds the folder of the app
+  of a tree with `webRoot()` of `tools/site/src/dev-server.ts`, so a tree of an older commit, with
   the app at its root, still works. A path of the app in the design, such as `index.html` or
   `vite.config.ts`, starts at `apps/web/`.
-- **One set of checks.** `tsconfig.json` includes `packages/` and `apps/`, and the lint and
-  the format scripts read them and `tools/` too. Each package of `tools/` has its own
-  `tsconfig.json`, which `pnpm typecheck` runs. Thus `tools/measure/round-checks.sh` checks the workspace with no change
-  of its steps. `tsconfig.base.json` holds the shared compiler options, and each `tsconfig.json`
-  extends it. `pnpm typecheck` also runs `packages/core/tsconfig.json`, which has no DOM lib and
-  no Node types, so the compiler refuses a DOM call or a Node global in the pure core (7.1). It
-  runs the `tsconfig.json` of render and of audio too, with the DOM lib and the client types of
-  Vite, so a Node global in the browser code does not compile. The `tsconfig.json` of the server
-  has the Node types and no DOM lib, so a browser global in the server does not compile. The
+- **One set of checks.** `tsconfig.json` includes `packages/` and `apps/`, and the lint and the
+  format scripts read them and `tools/` too. Each package of `tools/` has its own `tsconfig.json`,
+  which `pnpm typecheck` runs. Thus `tools/measure/round-checks.sh` checks the workspace with no
+  change of its steps. `tsconfig.base.json` holds the shared compiler options, and each
+  `tsconfig.json` extends it. `pnpm typecheck` also runs `packages/core/tsconfig.json`, which has no
+  DOM lib and no Node types, so the compiler refuses a DOM call or a Node global in the pure core
+  (7.1). It runs the `tsconfig.json` of render and of audio too, with the DOM lib and the client
+  types of Vite, so a Node global in the browser code does not compile. The `tsconfig.json` of the
+  server has the Node types and no DOM lib, so a browser global in the server does not compile. The
   `tsconfig.json` of the app has the DOM lib and the client types of Vite.
-- **Source packages.** A package of the workspace has `"exports": { "./*": "./src/*" }`, no
-  build step, and no barrel file. An import names the file, such as
-  `@pawchestra/core/score/score.ts`, and no relative import goes across the root of a package:
-  the rule `pawchestra/no-relative-import-across-packages` of `@pawchestra/oxlint-plugin`
-  refuses one. The rule reads only the imports of a script, so an asset import with `?url` can
-  go up to `assets/`. Node runs the TypeScript file through the link in `node_modules`, and Vite bundles it. pnpm
-  links a workspace package with a relative link, so `tools/site/link-modules.sh` gives the tree of
-  a commit a folder of links: there, `@pawchestra/core` is the core of that commit. The user
-  asked for the restructure on 2026-12-05, and the compiler now enforces the pure core.
+- **Source packages.** A package of the workspace has `"exports": { "./*": "./src/*" }`, no build
+  step, and no barrel file. An import names the file, such as `@pawchestra/core/score/score.ts`, and
+  no relative import goes across the root of a package: the rule
+  `pawchestra/no-relative-import-across-packages` of `@pawchestra/oxlint-plugin` refuses one. The
+  rule reads only the imports of a script, so an asset import with `?url` can go up to `assets/`.
+  Node runs the TypeScript file through the link in `node_modules`, and Vite bundles it. pnpm links
+  a workspace package with a relative link, so `tools/site/link-modules.sh` gives the tree of a
+  commit a folder of links: there, `@pawchestra/core` is the core of that commit.
 - **Dependencies by package.** Each server package is a dependency of `@pawchestra/server`, so
   the build of the player cannot import one. Each package lists only the outside packages that it
   imports: the core lists abcjs and three, render lists three, audio lists spessasynth_core, and
@@ -1011,17 +994,17 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   probe in `scratch/` and `pnpm exec playwright` work. Each internal dependency uses
   `workspace:*`: render, audio, the app, and the server depend on the core, and the app depends
   on render and audio.
-- **The tools packages.** Each tools package keeps its TypeScript in `src/`, and its shell
-  scripts, Python scripts, and configs at its root. A root script runs the file of the package,
-  such as `node tools/measure/src/frame.ts`, and keeps its name and its options. The packages
-  form layers, so that they make no cycle: `site` imports no other tools package, `measure`
-  imports `site`, and `rig` imports both. The Vite config of the app imports the build steps of
+- **The tools packages.** Each tools package keeps its TypeScript in `src/`, and its shell scripts,
+  Python scripts, and configs at its root. A root script runs the file of the package, such as
+  `node tools/measure/src/measure-frame.ts`, and keeps its name and its options. The packages form
+  layers, so that they make no cycle: `site` imports no other tools package, `measure` imports
+  `site`, and `rig` imports both. The Vite config of the app imports the build steps of
   `@pawchestra/site`, and these read data of the app, such as the specs of the agent tools. pnpm
   warns about that cycle, so `pnpm-workspace.yaml` sets `ignoreWorkspaceCycles`. A tool finds a
-  script in the tree of a commit with `toolPath()` of `tools/site/src/ref-tree.ts`: the path in
-  its package, or `tools/<name>` in an older tree. In an older tree, `link-modules.sh` also
-  links the packages of the tools of the working tree and gives `@pawchestra/site`,
-  `@pawchestra/measure`, and `@pawchestra/rig` with `src` at `tools/`, so a new script runs there.
+  script in the tree of a commit with `toolPath()` of `tools/site/src/ref-tree.ts`: the path in its
+  package, or `tools/<name>` in an older tree. In an older tree, `link-modules.sh` also links the
+  packages of the tools of the working tree and gives `@pawchestra/site`, `@pawchestra/measure`, and
+  `@pawchestra/rig` with `src` at `tools/`, so a new script runs there.
 - **Shared code.** The server imports these parts of `@pawchestra/core`: `score/`, `notation/`
   (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), `pageTitle()` and
   `SHARE_IMAGE` of `contract/page-title.ts` (10.4), and `escapeHtml()` of `contract/html.ts`.
@@ -1033,152 +1016,73 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   reads its settings only from `pnpm-workspace.yaml`: the default catalog with the version of each
   outside dependency (each `package.json` names it with `catalog:`, so two packages cannot get two
   versions), the overrides of 6.1, the supply-chain settings (`minimumReleaseAge`,
-  `strictDepBuilds`, and `blockExoticSubdeps`, the defaults of pnpm 12), and `allowBuilds`. The
-  user asked for this restructure of the workspace on 2026-12-05. `allowBuilds` denies the install
-  script of esbuild, which works with the binary of its platform package. `trustPolicy:
-  no-downgrade` stays off: it rejects six locked entries, and an exclude list for them is a
-  decision of the owner.
+  `strictDepBuilds`, and `blockExoticSubdeps`, the defaults of pnpm 12), and `allowBuilds`.
+  `allowBuilds` denies the install script of esbuild, which works with the binary of its platform
+  package. `trustPolicy: no-downgrade` stays off: it rejects six locked entries, and an exclude list
+  for them is a decision of the owner.
 
-| Package | Version | License | Use |
-|---|---|---|---|
-| `abcjs` | 6.7.2 | MIT | The score engine (11.1), in the browser and on the server |
-| `hono` | 4.13.18 | MIT | The routes |
-| `@hono/node-server` | 2.1.8 | MIT | The local server and the listener of the function |
-| `better-auth` | 1.7.25 | MIT | The sign-in and the sessions |
-| `drizzle-orm` | 0.45.4 | Apache-2.0 | The queries |
-| `pg` | 8.23.1 | MIT | The PostgreSQL driver of production |
-| `zod` | 4.6.7 | MIT | The body schemas |
-| `ai` | 7.0.173 | Apache-2.0 | The AI SDK, with the Vercel AI Gateway provider |
-| `@openrouter/ai-sdk-provider` | 3.1.0 | Apache-2.0 | The OpenRouter provider |
-| `flags` | 4.6.1 | MIT | The overrides and the discovery of the Vercel Toolbar |
-| `@vercel/flags-core` | 1.12.0 | MIT | The launch flag of Vercel Flags |
-| `@electric-sql/pglite` (dev) | 0.5.16 | Apache-2.0 | The local database |
-| `@electric-sql/pglite-socket` (dev) | 0.2.19 | Apache-2.0 | The database of `tools/site/src/serve-output.ts` |
-| `drizzle-kit` (dev) | 0.31.11 | MIT | The migration files |
-| `@types/pg` (dev) | 8.23.1 | MIT | The types of `pg` for the typecheck |
+The catalog of `pnpm-workspace.yaml` pins the version of each package.
+
+| Package | License | Use |
+|---|---|---|
+| `abcjs` | MIT | The score engine (11.1), in the browser and on the server |
+| `hono` | MIT | The routes |
+| `@hono/node-server` | MIT | The local server and the listener of the function |
+| `better-auth` | MIT | The sign-in and the sessions |
+| `drizzle-orm` | Apache-2.0 | The queries |
+| `pg` | MIT | The PostgreSQL driver of production |
+| `zod` | MIT | The body schemas |
+| `ai` | Apache-2.0 | The AI SDK, with the Vercel AI Gateway provider |
+| `@openrouter/ai-sdk-provider` | Apache-2.0 | The OpenRouter provider |
+| `flags` | MIT | The overrides and the discovery of the Vercel Toolbar |
+| `@vercel/flags-core` | MIT | The launch flag of Vercel Flags |
+| `@electric-sql/pglite` (dev) | Apache-2.0 | The local database |
+| `@electric-sql/pglite-socket` (dev) | Apache-2.0 | The database of `tools/site/src/serve-output.ts` |
+| `drizzle-kit` (dev) | MIT | The migration files |
+| `@types/pg` (dev) | MIT | The types of `pg` for the typecheck |
 
 Each license permits the use in this project (7.3). `tools/site/src/licenses.ts` adds abcjs to
-`BUNDLED_PACKAGES`, and lists the dependencies of the server in a second group, "Server". It
-fails when a dependency of the app, of a package that the app bundles, or of the server has no
-entry. A package of the workspace
-(`@pawchestra/*`) is code of this repository and gets no entry. `drizzle-orm` ships no license
-file, so its entry gives the Apache-2.0 text of `LICENSE` of the root (`NO_LICENSE_FILE`). The
-four dev packages get no entry, as each tool that the site does not ship (7.3). The mark of Google is a trademark, with
-its rules in `assets/google-g/README.md`.
+`BUNDLED_PACKAGES`, and lists the dependencies of the server in a second group, "Server". It fails
+when a dependency of the app, of a package that the app bundles, or of the server has no entry. A
+package of the workspace (`@pawchestra/*`) is code of this repository and gets no entry.
+`drizzle-orm` ships no license file, so its entry gives the Apache-2.0 text of `LICENSE` of the root
+(`NO_LICENSE_FILE`). The four dev packages get no entry, as each tool that the site does not ship
+(7.3). The mark of Google is a trademark, with its rules in `assets/google-g/README.md`.
 
 ## 10.13 Rounds
 
-Rounds 1 to 6 build sections 10 and 11, and round 8 adds "Discover" and the screens as they are
-now. Round 7 builds the agent tools (12.9). Each round ends with `tools/measure/round-checks.sh` and its
-design text. A "done" check needs only `pnpm dev` and a browser, with no secret.
+These checks show that each part of sections 10 and 11 works. Each check needs only `pnpm dev`
+and a browser, with no secret. Step 8 of 9.5 names them.
 
-```text
-1 base ──┬── 2 score core and sheet (web) ──┬── 4 library screens (web) ──┬── 6 editor and AI
-         └── 3 library API (server) ────────┴── 5 score API, AI, deploy ──┘   screens (web)
-```
-
-Rounds 2 and 3 can run at the same time in two worktrees, and so can rounds 4 and 5. In each
-pair, the two rounds change different files. The web round owns `apps/web/`, and the server round
-changes only one file outside `apps/server/`: the API types of `packages/core/src/contract/api.ts`,
-which the web round does not change.
-
-**Round 1: base.** It runs alone. It is built.
-
-- **Goal.** The workspace, each new dependency of all rounds, the server with the database and
-  the sign-in, and the local run.
-- **Owns.** `pnpm-workspace.yaml`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json`,
-  `.gitignore`, `.env.example`, `apps/web/vite.config.ts` (the constant and the proxy),
-  `tools/site/src/dev.ts`, `tools/site/src/licenses.ts`, `assets/google-g/README.md`, `docs/agents/commands.md`,
-  `CONTRIBUTING.md`, and `apps/server/` with `env.ts`, `app.ts`, `dev.ts`, `auth.ts`, `db/`,
-  `drizzle/`, and the routes `config`, `me`, and `dev-sign-in`. It also makes
-  `packages/core/src/contract/api.ts` with the types of 10.6.
-- **Done when.** `pnpm dev` runs with no `.env` file. `http://localhost:5173/api/config` shows
+- **Round 1: base.** `pnpm dev` runs with no `.env` file. `http://localhost:5173/api/config` shows
   `devSignIn: true`. In the console of the page, `POST /api/dev/sign-in` with the user `fox` and
-  then `GET /api/me` give "Dev Fox". The default demo plays as before, and
-  `tools/measure/round-checks.sh` passes.
-
-**Round 2: score core and sheet.** After round 1, beside round 3.
-
-- **Goal.** The pure module `notation/`, the sheet strip with the play cursor for each piece, and
-  its controls (11.2 to 11.6, 11.9).
-- **Owns.** `packages/core/src/notation/`, `apps/web/src/sheet/`, `packages/core/src/midi/` (the
-  writer moves to `midi/smf.ts`), `packages/core/src/score/timeline.ts` (the ticks of a note), and
-  the controls in `apps/web/src/app/` and `apps/web/src/ui/`: the bar button, the key S, the
-  setting, and the place of the strip. It edits the design files 02, 03, 07, and 11, and it adds
-  `notation/` to the pure modules of `AGENTS.md`.
-- **Done when.** The key S shows the score of the default demo. During play, the gold cursor
-  stays on the notes that sound, also after a seek and at the speed 0.5×. A solo of a seat shows
-  only its staff. A dropped MIDI file shows its score.
-
-**Round 3: library API.** After round 1, beside round 2. It is built.
-
-- **Goal.** The routes of the pieces and of the share image, with the access checks and the
-  limits. The page of a link with its tags (10.3 to 10.8).
-- **Owns.** `apps/server/src/` (`access.ts`, `ids.ts`, `limits.ts`, `routes/pieces.ts`,
-  `routes/share-image.ts`, `routes/page.ts`, `page/piece-html.ts`, `admin.ts`), a migration,
-  `packages/core/src/contract/api.ts`, and the marks of 10.4 in `index.html`. It edits the design file 10.
-- **Done when.** From the console of the page: Fox uploads a demo file with `POST /api/pieces`,
-  lists it, and makes it public. In a private window, the source of `/m/<id>` holds the title in
-  `og:title`. After a change to private, the same request gives the status 404 and the tags of
-  the start page. Bear gets 404 for the private piece of Fox.
-
-**Round 4: library screens.** After rounds 2 and 3, beside round 5. It is built.
-
-- **Goal.** Each screen of 10.2, the links of 10.3 in the app, the share image, and the privacy
-  page (10.9).
-- **Owns.** `apps/web/src/library/` (with no `editor/`), `apps/web/src/app/piece-link.ts`, the
-  changes of `apps/web/src/app/app.ts`, `apps/web/src/main.ts`, `apps/web/src/ui/drawer.ts`,
-  `apps/web/src/ui/demo-list.ts`, and `apps/web/src/ui/ui.ts`, `tools/site/src/site-pages.ts`, and
-  `tools/measure/src/size.ts` when the size report needs the new chunks. It edits the design files 02, 07, and
-  10.
-- **Done when.** In the browser: "Library", "Sign in", and "Dev sign-in: Fox" show the library. An
-  uploaded file plays and has a row. "Share" makes it public, and the copied link plays the
-  piece in a private window with its title. After a change to private, that window shows "No
-  music is at this link." The share image shows at `/api/pieces/<id>/share.jpg`. "Sign out" and
+  then `GET /api/me` give "Dev Fox". The default demo plays, and `pnpm round-checks` passes.
+- **Round 2: score core and sheet.** The key S shows the score of the default demo. During play,
+  the gold cursor stays on the notes that sound, also after a seek and at the speed 0.5×. A solo
+  of a seat shows only its staff. A dropped MIDI file shows its score.
+- **Round 3: library API.** From the console of the page: Fox uploads a demo file with
+  `POST /api/pieces`, lists it, and makes it public. In a private window, the source of `/m/<id>`
+  holds the title in `og:title`. After a change to private, the same request gives the status 404
+  and the tags of the start page. Bear gets 404 for the private piece of Fox.
+- **Round 4: library screens.** In the browser: "Library", "Sign in", and "Dev sign-in: Fox" show
+  the library. An uploaded file plays and has a row. "Share" makes it public, and the copied link
+  plays the piece in a private window with its title. After a change to private, that window shows
+  "No music is at this link." The share image shows at `/api/pieces/<id>/share.jpg`. "Sign out" and
   "Delete" work. The first download grows by at most 3 kB.
-
-**Round 5: score API, AI, and deploy build.** After rounds 2 and 3, beside round 4. It is built.
-
-- **Goal.** The routes of the revisions, the AI routes with the offline model, the AI keys, and
-  the usage limits (11.7, 11.8). The deploy build of 10.11, with no deploy.
-- **Owns.** `apps/server/src/` (`routes/revisions.ts`, `routes/ai.ts`, `routes/keys.ts`,
-  `ai/`), a migration, `tools/site/src/vercel-output.ts`, `tools/site/src/serve-output.ts`,
-  `tools/site/deploy-vercel.sh`, `vercel.json`, `packages/core/src/contract/api.ts`, and the scripts of
-  `package.json`. It imports `packages/core/src/notation/` and changes no other file of `apps/web/`
-  or `packages/`. It edits the design files 09 and 11, and its report gives each needed change of
-  10.11, because round 4 owns the design file 10.
-- **Done when.** From the console: `POST /api/ai/generate` streams its events and ends with a
-  piece that `GET /api/pieces` lists. A prompt with the word "broken" shows one repair. A save of
-  a changed score text gives revision 2, and its MIDI route gives new bytes. A text with a short
-  bar gives 422 with the problem. A saved AI key shows only `last4`. `tools/site/src/serve-output.ts`
-  serves the built site, and the link of its piece plays there and has its tags.
-
-**Round 6: editor and AI screens.** After rounds 4 and 5, beside the agent tools of section 12.
-It is built, with no menu "Score" (11.7).
-
-- **Goal.** The score editor, the versions, and the AI screens (11.7, 11.8).
-- **Owns.** `apps/web/src/library/`, `packages/core/src/notation/edit.ts`,
-  `packages/core/src/notation/score-check.ts`, `apps/web/src/sheet/`,
-  `packages/core/src/midi/test-file.ts`, and small hooks in `apps/web/src/app/app.ts`: the host
-  functions of the editor and the source of the score text of the strip. It edits the design files
-  10 and 11.
-- **Done when.** In the browser: "Edit the score" opens the editor of an uploaded piece. A
-  selected note moves up with the arrow key, Space plays the change, and "Save" makes version 2.
-  "Restore" of version 1 makes version 3 with the first sound. "Change the score" with the
-  offline model changes the bars of the page. "Make music with AI" makes a piece that plays and
-  shows in the library. "AI keys" saves a key and shows only its last four characters.
-
-**Round 8: Discover and the screens.** After round 6 and the agent tools of section 12. It is
-built.
-
-- **Goal.** The list "Discover" with its reports, and screens that a new user reads with no help:
-  the ways to the AI, the sign-in that continues the action, the library, and the dialog "Share"
-  (10.2, 10.8, 11.8).
-- **Owns.** `apps/web/src/library/`, `apps/web/src/ui/music-switch.ts`,
-  `apps/web/src/ui/first-screen.ts`, `apps/web/src/ui/file-picker.ts`, the hooks of
-  `apps/web/src/app/app.ts` and `apps/web/src/ui/ui.ts`, `apps/server/src/routes/discover.ts`,
-  `admin.ts`, a migration, and `tools/site/src/site-pages.ts`. It edits the design files 02, 10, and 11.
-- **Done when.** In the browser, with no session: "Make music with AI" of the first screen opens
-  the sign-in dialog with its reason. After "Dev sign-in: Fox", the AI dialog opens, and the new
-  piece plays and shows in "Library". "Share" makes it public, and "Show in Discover" puts it
-  into "Discover". Bear plays it there and reports it. `admin reports` lists the piece.
+- **Round 5: score API, AI, and deploy build.** From the console: `POST /api/ai/generate` streams
+  its events and ends with a piece that `GET /api/pieces` lists. A prompt with the word "broken"
+  shows one repair. A save of a changed score text gives revision 2, and its MIDI route gives new
+  bytes. A text with a short bar gives 422 with the problem. A saved AI key shows only `last4`.
+  `pnpm serve-output` serves the built site, and the link of its piece plays there and has its
+  tags.
+- **Round 6: editor and AI screens.** In the browser: "Edit the score" opens the editor of an
+  uploaded piece. A selected note moves up with the arrow key, Space plays the change, and "Save"
+  makes version 2. "Restore" of version 1 makes version 3 with the first sound. "Change the
+  score" with the offline model changes the bars of the page. "Make music with AI" makes a piece
+  that plays and shows in the library. "AI keys" saves a key and shows only its last four
+  characters.
+- **Round 8: Discover and the screens.** In the browser, with no session: "Make music with AI" of
+  the first screen opens the sign-in dialog with its reason. After "Dev sign-in: Fox", the AI
+  dialog opens, and the new piece plays and shows in "Library". "Share" makes it public, and
+  "Show in Discover" puts it into "Discover". Bear plays it there and reports it.
+  `admin reports` lists the piece.
