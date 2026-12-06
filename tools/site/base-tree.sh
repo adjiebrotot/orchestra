@@ -3,8 +3,8 @@
 # of the repository (tools/site/link-modules.sh), and prints the folder. Thus a tool with no --base
 # runs on the code of the commit: copy a newer tool into the folder if the commit does not have
 # it, and run it there. The default paths are the paths of a probe of a commit (PROBE_PATHS of
-# tools/site/src/ref-tree.ts), each one only when the commit holds it. A tool that reads a model or a
-# reference file needs its path too, such as assets/models/wolf.
+# tools/site/src/ref-tree.ts). A tool that reads a model or a reference file needs its path too,
+# such as assets/models/wolf.
 #
 # Usage: tools/site/base-tree.sh <ref> [<path>...]
 #        tools/site/base-tree.sh --remove <folder>...
@@ -13,17 +13,15 @@
 # tool stays in it. It has no index, so run a tool with a cache by tree with PROBE_NO_CACHE=1.
 #
 # The file .main-checkout of the folder holds the path of the main checkout of the caller, and
-# tools/measure/measure-lock.sh reads it. Thus a timed run from the folder waits for the shared lock of
-# scratch/measure.lock/ in the main checkout. When the folder has tools/, the script also copies
-# the tools/measure/measure-lock.sh of the caller into it, because the script of an old commit does not read
-# the file.
+# tools/measure/measure-lock.sh reads it. Thus a timed run from the folder waits for the shared
+# lock of scratch/measure.lock/ in the main checkout.
 #
 # Remove the folder at the end with --remove. It removes only a folder base-tree-* of the
 # temporary folder (TMPDIR, or /tmp) that holds a .git folder. It refuses each other path, and
 # then it removes no folder. It does not follow the links in node_modules.
 #
-#   dir=$(tools/site/base-tree.sh 4fca86e5)
-#   cp tools/rig/src/bind-supination.ts "$dir/tools/"
+#   dir=$(tools/site/base-tree.sh 09d4ae601)
+#   cp tools/rig/src/bind-supination.ts "$dir/tools/rig/src/"
 #   (cd "$dir" && PROBE_NO_CACHE=1 node tools/rig/src/bind-supination.ts wolf)
 #   tools/site/base-tree.sh --remove "$dir"
 #
@@ -84,10 +82,8 @@ if [ $# -lt 1 ] || [[ "$1" == --* ]]; then
 fi
 ref=$1
 shift
-defaults=0
 if [ $# -eq 0 ]; then
-  defaults=1
-  set -- src packages apps package.json pnpm-workspace.yaml demos/src demos/patches.json \
+  set -- packages apps package.json pnpm-workspace.yaml demos/src demos/patches.json \
     demos/README.md tools
 fi
 
@@ -106,17 +102,6 @@ else
   main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 fi
 
-# A default path that the commit does not hold, such as packages/ in an older commit, drops out, so
-# that git archive does not stop.
-if [ "$defaults" = 1 ]; then
-  for path in "$@"; do
-    shift
-    if git cat-file -e "$ref:$path" 2>/dev/null; then
-      set -- "$@" "$path"
-    fi
-  done
-fi
-
 dir=$(mktemp -d "${TMPDIR:-/tmp}/base-tree-XXXXXX")
 if ! git -C "$top" archive "$ref" -- "$@" | tar -x -C "$dir"; then
   rm -rf "$dir"
@@ -126,10 +111,4 @@ fi
 "$top/tools/site/link-modules.sh" "$top" "$dir"
 git -C "$dir" init --quiet
 echo "$main" >"$dir/.main-checkout"
-if [ -d "$dir/tools/measure" ]; then
-  cp "$top/tools/measure/measure-lock.sh" "$dir/tools/measure/measure-lock.sh"
-elif [ -d "$dir/tools" ]; then
-  # A tree of a commit before the packages of tools/ has the lock script in tools/ itself.
-  cp "$top/tools/measure/measure-lock.sh" "$dir/tools/measure-lock.sh"
-fi
 echo "$dir"
