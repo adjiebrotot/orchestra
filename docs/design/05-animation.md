@@ -864,145 +864,101 @@ The rest of each family follows these rules:
 
 **Piano** (`pose/hands.ts`, `pose/piano-keys.ts`, piano):
 
-- **Soft reach.** Near the full reach, the palm of a pianist or a harpist comes to the reach
-  limit on a curve (`REACH_SOFTNESS` of the arm length, `softLimit()` of `pose/ik.ts`). Reason:
-  the hard limit stopped the elbow in one frame, and the forearm of the polar bear snapped up to
-  23° in one frame. Near the limit, the palm stops a little shorter of its key or string.
-- The left hand plays low notes and the right hand high notes (`HANDS_HOLDS`, `splitHands()`).
-  Each paw plays only to a few keys past the middle of the keys (`reach`), because a paw that
-  crosses further puts its elbow in front of the round chest.
-- A plan of the whole piece gives each narrow chord to a paw (`planHands()`), as a pianist plans
-  which hand takes which notes. A dynamic program finds the paws of the least cost, in which each
-  move of a palm costs the square of its distance over its time, so a fast move costs more. A
-  move out of the way of the other paw counts too. Thus a melody stays in one paw. Reason: a
-  chord that went to the nearer paw after a move out of the way made both paws jump at the next
-  chord, up to 6.5 m/s (`bach-bwv1050`).
-- The plan lets a paw play a narrow chord a few keys past its reach (`PLAN_REACH_SLACK`), at a
-  cost for each key (`PLAN_REACH_COST`). Thus one paw plays a melody near the middle of the keys,
-  and the two paws do not trade it note by note. Reason: in such a trade, the paw that came onto
-  the keys went into the other paw. A higher lift over the other paw does not part the paws,
-  because the paw that comes lowers next to the paw that leaves.
-- A narrow chord that no paw reaches whole, also with the slack, can split as a wide chord does
-  (`wideChordCut()`): the left paw plays its low keys and the right paw its high keys. The plan
-  picks the split or the left paw by the cost. Thus the paw of a melody keeps its keys and plays
-  the high key of the chord. Reason: such an octave under a melody of the right paw went to the
-  left paw, so the right paw moved away and came back at once, and the paws went up to 2.5 cm into
-  each other (`bach-bwv1050`).
-- The wide paws keep apart (`apart`). When the two parts of a wide chord, such as a bass and a
-  melody, come nearer, each part asks its palm to stand a few keys away from it
-  (`HandNote.shift`). Thus the two parts stay in two paws, and one paw does not jump between them.
-  The fingering gives the shift: the paw takes the claws on the side of the other paw
-  (`PIANO_FINGERING_COSTS.room`), and each claw stays on its key. Reason: a palm that moved off its
-  claws by the shift jumped about 12 cm between two notes.
-- The paw lifts less before a near note (`HAND_MOTION.liftGapSec`), because the motion of a
-  pianist gets smaller as the speed rises (piano 7). The lift grows with the length of the move
-  of the palm, from `HAND_MOTION.liftFloor` for a move of length 0 to the full lift at
-  `HAND_MOTION.liftMove`, because the hand and the forearm lift and drop as one unit for a travel
-  and the fingers play the notes of one position (piano 7). The lift starts at the release of the
-  note before, so the paw does not leave a key that still sounds, and a lift with less of its move
-  left is lower in proportion (`HandTrack.liftStarts`). The lift starts with no speed and strikes
-  the keys with its full speed (`strikeLift()`). Reason: the palm bounced the same 3 cm before
-  each repeated note, left held keys in a legato, and jumped to its full up speed at the start.
-- A long move of a paw starts early enough for its length (`HAND_MOTION.leapSpeed`), at the
-  earliest at the strike of the note before, as a pianist gets to the keys of a jump ahead of time
-  (piano 9.3). The length of a move counts the change of the height over the other paw
-  (`HandTrack.hovers`). Reason: a move that fit only in a part of a short gap turned the forearm
-  faster than 1,000° per second, and a paw that came down 8 cm from over the other paw in 66 ms
-  snapped the left forearm 25° in one frame at 30 frames per second.
-- At a loud note after the paw leaves the keys, the wrist drops a few degrees at the strike and
-  rises a little at the release (`HAND_MOTION.kickDrop`, `wristKickAt()`), as the take-off of a
-  jump starts with a small down kick of the wrist (piano 9.3). The paw turns around its claw tips
-  (`kickPaw()`), so the claws stay on their keys. The drop grows with the loudness. A note kicks
-  only when the kick of the note before has ended. Reason: in legato chords, two kicks added up to
-  twice the drop.
-- A paw that moves out of the way of the other paw goes there at most `HAND_MOTION.yieldSpeed`
-  fast, from the strike of the note before and back to its next keys (`limitYields()`). For the
-  missing distance, the paw lifts over the other paw (`HAND_MOTION.over`, `HandTrack.hovers`).
-  Reason: in a two-voice passage, a paw jumped up to 34 cm in 50 ms out of the way and back.
-- A paw that takes the keys from the other paw waits away from it until the strike of the other
-  paw (`waitAway()`), with a note that only makes way. `limitYields()` then holds it near its next
-  keys and lifts it over the other paw. Reason: the paw came in from far away with an eased move,
-  so it was near its keys before the other paw struck, and the paws went up to 1.4 cm into each
-  other (`bach-bwv1050`).
-- A lifted paw that comes back to its keys after the next note also draws back from the
-  fallboard (`HAND_MOTION.overBack`). Reason: it comes down next to the other paw while that paw
-  rises, so the two paws pass at the same height, and they touch there.
-- A paw plays the white keys near a black key at the depth of the black key, between the black
-  keys (`keyDepths()` of `pose/hands.ts`): at the depth of each black key of the paw within
-  `KEY_DEPTH.holdSec` of the note, and past that time, it comes out at most `KEY_DEPTH.outSpeed`
-  fast. A note that only makes way takes the depth of the near notes, and the place before the
-  first note takes the depth of the first note. Thus the paw stays at one depth for a group of
-  notes, as a pianist plays a passage of black and white keys close to the fallboard (piano 5).
-  Reason: in a fast alternation of two chords a semitone apart, the paw went 12 cm in and out at
-  each note, and the upper arm swung 32°.
-- Each paw plays a fingering: the fingers of the lowest cost by the rules of Parncutt et al.
-  (piano 9.2, `planFingeringSteps()` of `pose/piano-fingering.ts`), with the spans scaled for the paw
-  (`POLAR_BEAR_PAW`). The palm stands so that the claw of each key is over the key
-  (`clawOffset()`). The move of a thumb pass starts at the note before (`HAND_MOTION.passSec`),
-  as a pianist prepares the pass (piano 9.3). Reason: a palm at the middle of the keys of each
-  note slid one key along the keys at each note of a scale, and a real hand stays in one position
-  for a group of notes. A thumb pass has no hard span limit, and a chord has no legato limit,
-  because the arm carries the hand there. With the plain limits, the C major arpeggio took a thumb
-  pass on each second note.
-- The paw rolls a little toward the thumb at a thumb pass, away from it at a finger pass over the
-  thumb, and toward the little finger in a chord. It turns toward the next key of an arpeggio
-  (`FINGER_MOTION`), as a hand turns like a cartwheel (piano 9.3). The paw turns around the claw
-  of the note, so the claw stays on its key. Reason: the paw already turns about 40° on its
-  forearm in the play, so larger turns twist the wrist.
-- The claw of each key drops to the key bed at the note start and stays down until the note end
-  (`digitBendsAt()` of `pose/piano-digits.ts`, `DIGIT_MOTION`). Before its strike, the next claw
-  lifts, the thumb most, and more at a faster rate. From 8 notes/s, the next claw starts down
-  before the last key reaches the key bed. The other claws rest a little up, and each claw next to
-  a pressing claw follows a small part of its press (`DIGIT_MOTION.spill`, piano 9.3). The bend
-  turns each digit bone around the curl axis of its paw, from -18° (up) to 20° (down). Reason:
-  the claw is about 3 cm long in the app, so a larger bend tears the joined claw bases. A short
-  drop takes a smaller lift, and a claw with no gap after its last press stays down, so that no
-  claw turns faster than about 1,000° per second. The lift also grows with the loudness, from
-  `DIGIT_MOTION.liftSoft` of it at loudness 0, as louder notes fall from a greater height. The
-  claw and its key take one strike curve (`keyStrike()` of `pose/piano-keys.ts`, `dropBend()`):
-  the claw eases out of its lift, meets the key top `DIGIT_MOTION.keyTravel` above the press bend
-  with the start speed of the key (`KEY_STRIKE_START`), and follows the key for its press time.
-  Both reach the key bottom together at their full speed. Reason: the claw slowed to the key bed
-  on a smooth step while the key went down at its full speed, so the key fell away under the
-  claw. In the rest pose, the claws bend up a little
-  (`DIGIT_MOTION.lap`), and they blend to the bends of the play in the lift. The lap bend is gone
-  early in the lift (`DIGIT_MOTION.lapFade`), when the paw leaves the belly. Reason: with straight
-  claws, the claw tips go into the round belly at rest. With the lap bend over the whole lift, they
-  go into the front of the case in the lowering onto the keys.
-- Each key goes down with its notes, from the note start to the note end (`keyLevelsAt()`), so a
-  seek and a mute give the correct keys at once.
-- The paw moves in for a black key, so the claws lie on it, as a pianist moves the hand in toward
-  the fallboard (piano 5, `pianoKeyFront()`).
-- The piano is larger than a real grand piano (`PIANO_SCALE`), because the bear is large. The keys
-  stand near the bear (`PIANO_FRONT_H`), because farther keys pull the haunch into the bench, and
-  nearer keys fold the shoulders.
-- The trunk leans toward the piano, less than the flexion of a posture that is not neutral, and
-  the shoulders turn down (`lean`, `shoulderDrop`), as a pianist keeps the shoulders low (piano 3).
-  The trunk sits tall with a small lean (piano 3). Reason: a larger lean puts the trunk of the bear
-  over its knees, as if it stood up. The keys stand on a lifted piano at the height that the
-  upright trunk needs (4.6), so the paws reach their keys.
-- The elbows point out and a little down (`poleL`, `poleR`), so the arms stay clear of the round
-  trunk, as the elbows of a pianist do not touch the torso (piano 4), and the forearms are almost
-  level with the keys (piano 1). Reason: elbows that hang far down by the wide belly put the arms
-  deep into the trunk, and elbows that point up slope the forearms down to the keys.
-- The trunk leans toward the keys of the paws over a window of song time (`sideLeanAt()`), so it
-  moves smoothly toward the register of a passage, as a real pianist. The neck and the head turn
-  back by the lean (`BodyAngles.roll`), so that the eyes stay level. The plan bakes the window
-  mean of each palm at 20 times each second (`HandTrack.sideMeans`, `sideMeansSteps()`), and the
-  pose mixes the four nearest means on a Catmull-Rom curve. Reason: the mean took 122 hand states
-  for each pianist in each frame, and a mix on a line between two means gave a step in the speed of
-  the lean at each mean.
-- The lean and the beat sway (5.1) mix so that the spine changes its side only at the turns of the
-  sway (`leanedSway()`). The lean and the sway size at the middle of each sway side select its
-  form (`sideForm()`): in a side away from a smaller lean, the spine sways across the middle and is
-  upright at the turns. In a side away from a larger lean, the lean holds and the sway takes a
-  part of it off (`LEAN_SHARE`). A side toward the lean adds it. In a side with the lean, the lean
-  stays on the side of the lean at the middle of the side, or goes to 0. A lean that starts or
-  stops at a turn changes in a part of a pulse (`LEAN_RAMP`), so that the trunk follows a leap
-  and the arms stay clear of the body. Reason: with the lean
-  added to the sway, the spine changed its side where the sway came near the lean, or where the
-  lean crossed the middle at a leap, up to 576 sides for each minute in `bach-bwv1048`.
-- The right foot presses the damper pedal with the sustain pedal of the score (CC 64,
+- **Soft reach.** Near the full reach, the palm of a pianist or a harpist comes to the reach limit
+  on a curve (`REACH_SOFTNESS` of the arm length, `softLimit()` of `pose/ik.ts`), so that the elbow
+  does not stop in one frame. Near the limit, the palm stops a little shorter of its key or string.
+- **Hands.** The left hand plays low notes and the right hand high notes (`HANDS_HOLDS`,
+  `splitHands()`). Each paw plays only to a few keys past the middle of the keys (`reach`), because
+  a paw that crosses further puts its elbow in front of the round chest.
+- **Hand plan.** A plan of the whole piece gives each narrow chord to a paw (`planHands()`), as a
+  pianist plans which hand takes which notes. A dynamic program finds the paws of the least cost,
+  in which each move of a palm costs the square of its distance over its time, so a fast move costs
+  more. A move out of the way of the other paw counts too. Thus a melody stays in one paw. The plan
+  lets a paw play a narrow chord a few keys past its reach (`PLAN_REACH_SLACK`), at a cost for each
+  key (`PLAN_REACH_COST`), so that the two paws do not trade a melody note by note. A narrow chord
+  that no paw reaches whole can split as a wide chord does (`wideChordCut()`), and the plan picks
+  the split or the left paw by the cost. Thus the paw of a melody keeps its keys.
+- **Paws apart.** The wide paws keep apart (`apart`). When the two parts of a wide chord come
+  nearer, each part asks its palm to stand a few keys away from it (`HandNote.shift`), so the two
+  parts stay in two paws. The fingering gives the shift: the paw takes the claws on the side of the
+  other paw (`PIANO_FINGERING_COSTS.room`), and each claw stays on its key.
+- **Lift.** The paw lifts less before a near note (`HAND_MOTION.liftGapSec`), because the motion of
+  a pianist gets smaller as the speed rises (piano 7). The lift grows with the length of the move of
+  the palm, from `HAND_MOTION.liftFloor` to the full lift at `HAND_MOTION.liftMove`, because the
+  hand and the forearm lift and drop as one unit for a travel and the fingers play the notes of one
+  position (piano 7). The lift starts at the release of the note before, so the paw does not leave
+  a key that still sounds, and a lift with less of its move left is lower in proportion
+  (`HandTrack.liftStarts`). The lift starts with no speed and strikes the keys with its full speed
+  (`strikeLift()`).
+- **Leaps.** A long move of a paw starts early enough for its length (`HAND_MOTION.leapSpeed`), at
+  the earliest at the strike of the note before, as a pianist gets to the keys of a jump ahead of
+  time (piano 9.3). The length of a move counts the change of the height over the other paw
+  (`HandTrack.hovers`). At a loud note after the paw leaves the keys, the wrist drops a little at the
+  strike and rises a little at the release (`HAND_MOTION.kickDrop`, `wristKickAt()`), as the
+  take-off of a jump starts with a small down kick of the wrist (piano 9.3). The paw turns around
+  its claw tips (`kickPaw()`). The drop grows with the loudness. A note kicks only when the kick of
+  the note before has ended, so that two kicks do not add up.
+- **Making way.** A paw that moves out of the way of the other paw goes there at most
+  `HAND_MOTION.yieldSpeed` fast, from the strike of the note before and back to its next keys
+  (`limitYields()`). For the missing distance, the paw lifts over the other paw
+  (`HAND_MOTION.over`, `HandTrack.hovers`). A paw that takes the keys from the other paw waits away
+  from it until the strike of the other paw (`waitAway()`). A lifted paw that comes back to its keys
+  after the next note also draws back from the fallboard (`HAND_MOTION.overBack`), so that the two
+  paws do not touch when they pass at the same height.
+- **Key depth.** A paw plays the white keys near a black key at the depth of the black key, between
+  the black keys (`keyDepths()` of `pose/hands.ts`): at the depth of each black key of the paw
+  within `KEY_DEPTH.holdSec` of the note, and past that time, it comes out at most
+  `KEY_DEPTH.outSpeed` fast. A note that only makes way takes the depth of the near notes. Thus the
+  paw stays at one depth for a group of notes, as a pianist plays a passage of black and white keys
+  close to the fallboard (piano 5, `pianoKeyFront()`).
+- **Fingering.** Each paw plays a fingering: the fingers of the lowest cost by the rules of
+  Parncutt et al. (piano 9.2, `planFingeringSteps()` of `pose/piano-fingering.ts`), with the spans
+  scaled for the paw (`POLAR_BEAR_PAW`). The palm stands so that the claw of each key is over the
+  key (`clawOffset()`), so a hand stays in one position for a group of notes. The move of a thumb
+  pass starts at the note before (`HAND_MOTION.passSec`), as a pianist prepares the pass (piano
+  9.3). A thumb pass has no hard span limit, and a chord has no legato limit, because the arm
+  carries the hand there.
+- **Paw roll.** The paw rolls a little toward the thumb at a thumb pass, away from it at a finger
+  pass over the thumb, and toward the little finger in a chord. It turns toward the next key of an
+  arpeggio (`FINGER_MOTION`), as a hand turns like a cartwheel (piano 9.3). The paw turns around the
+  claw of the note. The turns stay small, because the paw already turns on its forearm in the play.
+- **Claws.** The claw of each key drops to the key bed at the note start and stays down until the
+  note end (`digitBendsAt()` of `pose/piano-digits.ts`, `DIGIT_MOTION`). Before its strike, the
+  next claw lifts, the thumb most, and more at a faster rate. In fast notes, the next claw starts
+  down before the last key reaches the key bed. The other claws rest a little up, and each claw
+  next to a pressing claw follows a small part of its press (`DIGIT_MOTION.spill`, piano 9.3). The
+  bend turns each digit bone around the curl axis of its paw in a small range, because a larger
+  bend tears the joined claw bases. The lift grows with the loudness, from `DIGIT_MOTION.liftSoft`
+  of it at loudness 0, as louder notes fall from a greater height. The claw and its key take one
+  strike curve (`keyStrike()` of `pose/piano-keys.ts`, `dropBend()`): the claw meets the key top
+  `DIGIT_MOTION.keyTravel` above the press bend with the start speed of the key
+  (`KEY_STRIKE_START`), and both reach the key bottom together. In the rest pose, the claws bend up a
+  little (`DIGIT_MOTION.lap`), so that the tips stay out of the round belly, and the lap bend is gone
+  early in the lift (`DIGIT_MOTION.lapFade`), so that they stay out of the case.
+- **Keys.** Each key goes down with its notes, from the note start to the note end
+  (`keyLevelsAt()`), so a seek and a mute give the correct keys at once.
+- **Piano and body.** The piano is larger than a real grand piano (`PIANO_SCALE`), because the bear
+  is large. The keys stand near the bear (`PIANO_FRONT_H`), because farther keys pull the haunch
+  into the bench, and nearer keys fold the shoulders. The keys stand on a lifted piano at the height
+  that the upright trunk needs (4.6).
+- **Posture.** The trunk sits tall with a small lean toward the piano, and the shoulders turn down
+  (`lean`, `shoulderDrop`), as a pianist keeps the shoulders low (piano 3). A larger lean puts the
+  trunk of the bear over its knees, as if it stood up. The elbows point out and a little down
+  (`poleL`, `poleR`), so the arms stay clear of the round trunk, as the elbows of a pianist do not
+  touch the torso (piano 4), and the forearms are almost level with the keys (piano 1).
+- **Side lean.** The trunk leans toward the keys of the paws over a window of song time
+  (`sideLeanAt()`), as a real pianist moves toward the register of a passage. The neck and the head
+  turn back by the lean (`BodyAngles.roll`), so that the eyes stay level. The plan bakes the window
+  mean of each palm at a fixed rate (`HandTrack.sideMeans`, `sideMeansSteps()`), and the pose mixes
+  the four nearest means on a Catmull-Rom curve, so the lean has no step in its speed.
+- **Lean and sway.** The lean and the beat sway (5.1) mix so that the spine changes its side only
+  at the turns of the sway (`leanedSway()`). The lean and the sway size at the middle of each sway
+  side select its form (`sideForm()`): in a side away from a smaller lean, the spine sways across
+  the middle and is upright at the turns. In a side away from a larger lean, the lean holds and the
+  sway takes a part of it off (`LEAN_SHARE`). A side toward the lean adds it. A lean that starts or
+  stops at a turn changes in a part of a pulse (`LEAN_RAMP`), so that the trunk follows a leap and
+  the arms stay clear of the body.
+- **Pedal.** The right foot presses the damper pedal with the sustain pedal of the score (CC 64,
   `pedalLevelAt()`), and the synth reads the same events.
 
 **Harp** (harp 6): the palm faces the string of its note and pulls away to pluck. The left palm
