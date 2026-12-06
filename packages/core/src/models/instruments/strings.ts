@@ -12,54 +12,37 @@ import type { InstrumentModel, InstrumentPiece, PlayTarget } from './types.ts';
 
 /**
  * The scale of the instrument models (design 4.6). The sizes of {@link VIOLIN} and {@link BOW} fit
- * a rabbit with a head height of 0.30 m, so the scale is the default head height divided by 0.30.
- * With H 0.38 m, it is 1.27. The hold of each instrument applies it.
+ * a head height of 0.30 m.
  */
 export const INSTRUMENT_SCALE = DEFAULT_HEAD_HEIGHT / 0.3;
 
-/**
- * The sizes of the violin model, in meters before the {@link INSTRUMENT_SCALE}. The viola is this
- * model at 1.15 scale (4.6).
- */
+/** In meters before {@link INSTRUMENT_SCALE} (design 4.6). */
 export const VIOLIN = {
   length: 0.4,
   bodyLength: 0.24,
   bodyThickness: 0.04,
-  /** The distance of the bridge from the tail end. */
+  /** From the tail end. */
   bridge: 0.095,
-  /** The height of the strings above the bottom of the body at the bridge. */
+  /** Above the bottom of the body at the bridge. */
   stringHeight: 0.068,
-  /** The distance of the bow contact point from the tail end, between the bridge and the fingerboard. */
   bowContact: 0.11,
-  /** The distance of the hand position on the neck from the tail end. */
   neckGrip: 0.27,
-  /** The distances of the nut and of the end of the fingerboard from the tail end. */
   nut: 0.335,
   fingerboardEnd: 0.17,
-  /**
-   * The width of the four strings at the bridge, from the outer side of the first string to the
-   * outer side of the fourth.
-   */
   stringsWidth: 0.0232,
 } as const;
 
-/** The thickness of each string of the violin model, in meters before the scale. */
+/** In meters before the scale. */
 const STRING_SIZE = 0.0012;
 
-/** The sizes of the bow model, in meters before the {@link INSTRUMENT_SCALE}. */
+/** In meters before {@link INSTRUMENT_SCALE}. */
 export const BOW = {
   length: 0.45,
-  /** The distance of the hand from the frog end. */
   grip: 0.03,
-  /** The distance from the stick to the hair. */
   hairGap: 0.012,
 } as const;
 
-/**
- * The scale of each bowed string, as a factor of the violin model (design 4.6). The viola
- * is the violin at 1.15 scale. The cello is 1.20 m from the tail end to the scroll, and the
- * contrabass is the cello at 1.6 scale.
- */
+/** The scale of each bowed string as a factor of the violin model (design 4.6). */
 export const STRING_SCALES = {
   violin: INSTRUMENT_SCALE,
   viola: INSTRUMENT_SCALE * 1.15,
@@ -67,31 +50,19 @@ export const STRING_SCALES = {
   contrabass: (1.6 * 1.2) / VIOLIN.length,
 } as const;
 
-/** The length of the end pin of the cello below the tail end, in meters (design 4.6). */
+/** In meters below the tail end (design 4.6). */
 const CELLO_END_PIN = 0.2;
 
 /**
- * The length of the end pin of the contrabass below the tail end, in meters, at each size (design
- * 4.6). A real end pin stands out about 0.15 m to 0.25 m, and a bassist sets it so that the nut
- * stands near the eyebrows (`docs/reference/string-technique.md`, section 2.8). The hippo has low
- * shoulders under a large head, so its end pin is short: the upper bout then stands below the left
- * shoulder, and the left arm passes over it to the neck. With 0.2 m, the left upper arm and
- * forearm went up to 7 cm into the upper bout in each sample of the play. The hold of the
- * contrabass moves it to the body of the player, so a smaller contrabass needs no longer end pin.
- * With the cello rule, the smaller contrabass of the hippo had an end pin of 0.55 m.
+ * In meters below the tail end at each size (design 4.6, `docs/reference/string-technique.md`
+ * 2.8). The hippo has low shoulders under a large head: with 0.2 m, its left upper arm and forearm
+ * went up to 7 cm into the upper bout.
  */
 const BASS_END_PIN = 0.05;
 
 /**
- * Gives the length of the end pin of an upright bowed string below the tail end, in meters
- * (design 4.6), when the player gives no end pin. A smaller cello has a longer end pin, so that the
- * top of its body stays at the place of the top of the full size. A player builds its cello with
- * the end pin of its body (`celloPinOf()` of `cello-fit.ts`). The contrabass keeps
- * {@link BASS_END_PIN} at each size.
- *
- * @param id The upright bowed string.
- * @param scale The scale of the instrument, as a factor of its full size.
- * @returns The length.
+ * Gives the default length of the end pin below the tail end, in meters (design 4.6). A smaller
+ * cello gets a longer pin so the top of its body stays at the full-size height.
  */
 function endPinLength(id: 'cello' | 'contrabass', scale: number): number {
   if (id === 'contrabass') {
@@ -101,29 +72,21 @@ function endPinLength(id: 'cello' | 'contrabass', scale: number): number {
   return CELLO_END_PIN + body * (1 - scale);
 }
 
-/**
- * The scale of the bow of the cello and of the contrabass, as a factor of the bow model: 0.63 m.
- * The violin and the viola use the bow at the {@link INSTRUMENT_SCALE}: 0.57 m (design 4.6).
- */
+/** The scale of the bow of the cello and the contrabass, as a factor of the bow model (design 4.6). */
 const LOW_BOW_SCALE = INSTRUMENT_SCALE * 1.1;
 
-/** The hold of the violin and the viola under the chin (design 4.6). */
+/** Design 4.6. */
 const CHIN_HOLD = {
-  /** The tail end of the violin from the head center, in head heights: left, down, and front. */
+  /** In head heights from the head center. */
   offsetH: [-0.1, -0.6, -0.3],
-  /** The turn of the violin to the left of the front. */
   yaw: 70 * MathUtils.DEG2RAD,
-  /** The tilt of the scroll below the horizontal. */
   pitch: 8 * MathUtils.DEG2RAD,
-  /** The turn of the top plate from up to the front. */
   roll: 50 * MathUtils.DEG2RAD,
 } as const;
 
 /**
- * The holds of the cello between the knees and of the contrabass at the left side of the player
- * (design 4.6). The end pin tip stands on the floor at the offset from the floor under the seat:
- * `offsetH` in head heights, then `offset` in meters. The instrument leans along `axis`, and its
- * top plate faces `front` as far as the axis permits.
+ * Design 4.6. The end pin tip stands at `offsetH` (in head heights) plus `offset` (in meters) from
+ * the floor under the seat.
  */
 const UPRIGHT_HOLDS = {
   cello: {
@@ -147,28 +110,17 @@ const UPRIGHT_HOLDS = {
   Record<'cello' | 'contrabass', Readonly<Record<'offsetH' | 'offset' | 'axis' | 'front', Vec3>>>
 >;
 
-/**
- * The control points of the outline of a body around its center, from the neck end (+x) along the
- * -z side to the tail end (-x), and the indices of its sharp points. A smooth curve goes through
- * the points from one sharp point to the next ({@link smoothHalf}).
- */
+/** The control points of the -z half from the neck (+x) to the tail (-x). */
 interface BodyOutline {
   readonly half: readonly OutlinePoint[];
-  /**
-   * The indices of the sharp points: the tip of each corner, and the point on the line from the
-   * tip to the center where the C-bout starts. The segment between them stays straight.
-   */
+  /** The indices of the corner tips and C-bout starts; segments between consecutive sharp indices stay straight. */
   readonly sharp: readonly number[];
 }
 
 /**
- * The outline of the violin body: the upper bout, the upper corner, the C-bout, the lower corner,
- * and the lower bout. Each corner is a tip and a point on the line from the tip to the center, so
- * that the outline stays star-shaped around the center for the fan caps. The waist is a little
- * narrower than the lower corners, as the deep C-bout of a real cello, where the waist is about
- * 0.53 of the lower bout. The points of the bouts lie a little inside the earlier outline of
- * straight segments, so that the smooth curve stays inside it, except at most 0.9 mm in the
- * segment at each end of the half. Thus no part of a player goes deeper into the body.
+ * Each corner has a tip and an inner point on the line to the center, so that the outline stays
+ * star-shaped for the fan caps. The curve stays inside the earlier straight outline except at most
+ * 0.9 mm at each end, so no player part goes deeper into the body.
  */
 const VIOLIN_OUTLINE: BodyOutline = {
   half: [
@@ -191,25 +143,12 @@ const VIOLIN_OUTLINE: BodyOutline = {
   sharp: [5, 6, 8, 9],
 };
 
-/**
- * The number of points of the whole smooth outline of each form ({@link smoothHalf}). The cello and
- * the contrabass are large in the close shots, so their outline has more points.
- */
 const OUTLINE_POINTS = { violin: 40, cello: 64, contrabass: 64 } as const satisfies Record<
   StringForm,
   number
 >;
 
-/**
- * Gives a point of a centripetal Catmull-Rom curve between `b` and `c`.
- *
- * @param a The point before `b`.
- * @param b The start of the segment.
- * @param c The end of the segment.
- * @param d The point after `c`.
- * @param t The part of the segment, from 0 to 1.
- * @returns The point.
- */
+/** Gives a point of a centripetal Catmull-Rom curve between `b` and `c`, with `t` from 0 to 1. */
 function catmullRom(
   a: OutlinePoint,
   b: OutlinePoint,
@@ -235,15 +174,7 @@ function catmullRom(
   return mix(b1, b2, t1, t2);
 }
 
-/**
- * Makes the smooth half of an outline: a Catmull-Rom curve through the control points from one
- * sharp point to the next. At the neck end and the tail end, the curve crosses the axis at a
- * right angle, so the two halves join smoothly. Each segment gets points by its length.
- *
- * @param outline The control points and the sharp points.
- * @param count The number of points of the whole outline.
- * @returns The half from +x to -x, with the two end points on the x axis.
- */
+/** Smooths a half outline with Catmull-Rom segments between sharp indices, with `count` points in the full outline. */
 function smoothHalf(outline: BodyOutline, count: number): OutlinePoint[] {
   const { half, sharp } = outline;
   const last = half.length - 1;
@@ -259,8 +190,6 @@ function smoothHalf(outline: BodyOutline, count: number): OutlinePoint[] {
   for (let i = 0; i < last; i++) {
     total += straight(i) ? 0 : length(i);
   }
-  // The half has count / 2 + 1 points. Each straight corner segment takes one step, and the curved
-  // segments share the other steps by their lengths, rounded on the running sum.
   const corners = sharp.length / 2;
   const steps = count / 2 - corners;
   let done = 0;
@@ -278,8 +207,7 @@ function smoothHalf(outline: BodyOutline, count: number): OutlinePoint[] {
   for (let k = 0; k + 1 < breaks.length; k++) {
     const from = breaks[k] ?? 0;
     const to = breaks[k + 1] ?? 0;
-    // The point before and after the run: a mirror over the axis at an end of the outline, or
-    // a straight extension at a sharp point.
+    // Mirror over the axis at the ends so the two halves meet smoothly; extend straight at corners.
     const before = (i: number): OutlinePoint => {
       if (i > from) {
         return point(i - 1);
@@ -310,29 +238,14 @@ function smoothHalf(outline: BodyOutline, count: number): OutlinePoint[] {
   return out;
 }
 
-/**
- * One level of the body: the outline at a scale around the center, at a part of the body
- * thickness.
- */
 interface BodyLevel {
-  /** The scale of the outline. */
   readonly scale: number;
-  /** The height, as a part of the body thickness. */
+  /** As a share of the body thickness. */
   readonly y: number;
-  /**
-   * The color of the band from the level below to this level: the color of the top, or the
-   * darker wood of the edges.
-   */
+  /** The color of the band from the level below to this level. */
   readonly band: 'top' | 'edge';
 }
 
-/**
- * The levels of the top of each body, from the top edge to the arch: the top edge that stands out
- * over the ribs, its bevel, and the arch, which rises in a smooth curve to a flat middle under the
- * bridge. The edges have the darker wood color, so that a dark band goes around the top and the
- * back, as in `orchestra-latest.png`. The arch stays at or below the earlier arch of three levels,
- * so that no part of a player goes deeper into it.
- */
 const TOP_LEVELS: readonly BodyLevel[] = [
   { scale: 1, y: 0.8, band: 'edge' },
   { scale: 0.94, y: 0.843, band: 'edge' },
@@ -342,12 +255,6 @@ const TOP_LEVELS: readonly BodyLevel[] = [
   { scale: 0.42, y: 1, band: 'top' },
 ];
 
-/**
- * The levels of the cello body from the back to the top: the arch of the back, the back edge
- * that stands out over the ribs, the ribs, and the levels of the top ({@link TOP_LEVELS}). The
- * arch of the back stays inside the earlier straight back from the scale 0.8 to the edge, so that
- * no part of a player goes deeper into it.
- */
 const CELLO_LEVELS: readonly BodyLevel[] = [
   { scale: 0.6, y: 0, band: 'top' },
   { scale: 0.8, y: 0.03, band: 'top' },
@@ -358,12 +265,6 @@ const CELLO_LEVELS: readonly BodyLevel[] = [
   ...TOP_LEVELS,
 ];
 
-/**
- * The levels of the violin body, as {@link CELLO_LEVELS} with a higher arch of the back. The ribs
- * are 0.52 of the body thickness: 31 mm on a body of 356 mm, as on a real violin. The back arch
- * is 11 mm, and the top arch is 12 mm above the top edge. The back edge and the ribs are higher
- * than on the cello, so no part of a player goes deeper into the back.
- */
 const VIOLIN_LEVELS: readonly BodyLevel[] = [
   { scale: 0.6, y: 0, band: 'top' },
   { scale: 0.8, y: 0.06, band: 'top' },
@@ -375,48 +276,22 @@ const VIOLIN_LEVELS: readonly BodyLevel[] = [
 ];
 
 /**
- * The neck set of the violin and the viola: the slope of the body against the strings, and the
- * place along the violin where the body keeps its height. A real violin has its neck at an angle
- * to the body, so that the strings stand 33 mm over the top at the bridge and the neck stands
- * 6 mm to 7 mm over the top edge at the body. The strings, the fingerboard, the neck, and the grips
- * keep their places, and the body tilts: its neck end rises toward the strings, and its tail end
- * keeps the place of the chin rest. Thus the bridge is 33 mm high, the neck stands 9 mm over the
- * top edge, and the end of the fingerboard stands 5 mm clear of the arch, at the scale of a real
- * violin. With the body parallel to the strings, the bridge was 41 mm high, and the neck stood
- * 35 mm over the top edge, so the side view did not read as a violin.
+ * Tilts the body of the violin and the viola against the strings so the strings and the grips keep
+ * their places while the bridge is 33 mm high and the neck stands 9 mm over the top edge. With the
+ * body parallel to the strings, the bridge was 41 mm high and the neck stood 35 mm over the edge.
  */
 const NECK_SET = {
   /** The rise of the body for each meter along the violin: 4.6°. */
   slope: 0.08,
-  /** The place along the violin where the body keeps its height, under the chin rest. */
+  /** The x along the violin where the body keeps its height, under the chin rest. */
   pivot: 0.0234,
-  /**
-   * The place along the violin where the heel of the neck ends. From the first ring of the neck to
-   * this place, the bottom of the heel rises with the back by a share that falls to 0.
-   */
   heelEnd: 0.267,
 } as const;
 
-/**
- * Gives the rise of the body of a bowed string over its height at a place along the violin, by the
- * {@link NECK_SET}. Only the violin form tilts.
- *
- * @param form The form of the body.
- * @param x The place along the violin, from the tail end.
- * @returns The rise.
- */
 function tiltRise(form: StringForm, x: number): number {
   return form === 'violin' ? (x - NECK_SET.pivot) * NECK_SET.slope : 0;
 }
 
-/**
- * Moves each corner of a corner list up by the rise of {@link tiltRise}.
- *
- * @param corners The corner list.
- * @param form The form of the body.
- * @param offset The place along the violin of the origin of the corner list.
- * @returns The new corner list.
- */
 function tiltCorners(corners: readonly number[], form: StringForm, offset = 0): number[] {
   const out = [...corners];
   for (let i = 0; i + 2 < out.length; i += 3) {
@@ -425,11 +300,6 @@ function tiltCorners(corners: readonly number[], form: StringForm, offset = 0): 
   return out;
 }
 
-/**
- * The outline of the contrabass body, as {@link VIOLIN_OUTLINE}: the shoulders slope down from the
- * neck to the widest point of the upper bout, as on a real double bass, and the upper corners
- * stand out less. The smooth curve stays inside the earlier outline in the same way.
- */
 const BASS_OUTLINE: BodyOutline = {
   half: [
     [0.12, 0],
@@ -451,11 +321,6 @@ const BASS_OUTLINE: BodyOutline = {
   sharp: [5, 6, 8, 9],
 };
 
-/**
- * The levels of the contrabass body: a flat back with a round edge, the ribs, and the levels of
- * the top. The back of a double bass is flat, so the ribs start lower. The round edge stays inside
- * the earlier straight edge.
- */
 const BASS_LEVELS: readonly BodyLevel[] = [
   { scale: 0.93, y: 0, band: 'top' },
   { scale: 0.968, y: 0.02, band: 'top' },
@@ -465,38 +330,21 @@ const BASS_LEVELS: readonly BodyLevel[] = [
   ...TOP_LEVELS,
 ];
 
-/** The height of the top of the ribs, as a part of the body thickness ({@link breakBack}). */
+/** As a share of the body thickness. */
 const RIB_TOP = 0.76;
 
 /**
- * The break of the flat back of the contrabass: from this place along the body (from its
- * center), the back slopes toward the top by this rise for each meter, up to the neck. The ribs
- * keep their top edge. The break starts a little before the earlier start of 0.06, because a point
- * of the smooth outline just before 0.06 lay 1.3 mm under the earlier back, which was one straight
- * face across the start, and the left paw of the hippo went 1 mm deeper there in the lift.
+ * The upper break of the flat back of the contrabass, from `from` (measured from the body center).
+ * Starting at 0.06 left a smooth outline point 1.3 mm under the earlier straight back and put the
+ * left paw of the hippo 1 mm deeper in the lift.
  */
 const BASS_BREAK = { from: 0.058, slope: 0.27 } as const;
 
-/**
- * Gives the rise of the back of a body at a place along it.
- *
- * @param form The form of the body.
- * @param x The place along the body, from its center.
- * @returns The rise above the back plane.
- */
 function backRise(form: StringForm, x: number): number {
   return form === 'contrabass' ? Math.max(0, x - BASS_BREAK.from) * BASS_BREAK.slope : 0;
 }
 
-/**
- * Moves the corners of the back of a body up by the rise of {@link backRise}. The rise gets
- * smaller toward the top of the ribs, so the top edge stays.
- *
- * @param corners The corner list of the body, with the center at the origin.
- * @param form The form of the body.
- * @param ribTop The height of the top of the ribs.
- * @returns The new corner list.
- */
+/** Moves the back corners up by {@link backRise}, tapering to 0 at `ribTop`. */
 function breakBack(corners: readonly number[], form: StringForm, ribTop: number): number[] {
   const out = [...corners];
   for (let i = 0; i + 2 < out.length; i += 3) {
@@ -509,12 +357,7 @@ function breakBack(corners: readonly number[], form: StringForm, ribTop: number)
   return out;
 }
 
-/**
- * Makes a closed outline from its half on the -z side.
- *
- * @param half The half from +x to -x, with the two end points on the x axis.
- * @returns The outline, counterclockwise when seen from +y.
- */
+/** Mirrors a -z half outline into a closed outline, counterclockwise seen from +y. */
 function mirrorOutline(half: readonly OutlinePoint[]): OutlinePoint[] {
   return [
     ...half,
@@ -525,23 +368,11 @@ function mirrorOutline(half: readonly OutlinePoint[]): OutlinePoint[] {
   ];
 }
 
-/** The faces of the body of a bowed string, by color. */
 interface BodyBands {
-  /** The faces with the color of the top. */
   readonly top: number[];
-  /** The faces with the darker wood color of the edges. */
   readonly edge: number[];
 }
 
-/**
- * Makes the body of a bowed string: the outline at each level, with a fan cap at the back and at
- * the top.
- *
- * @param outline The outline, counterclockwise when seen from +y.
- * @param levels The levels from the back to the top.
- * @param thickness The thickness of the body.
- * @returns The faces by color.
- */
 function bodyBands(
   outline: readonly OutlinePoint[],
   levels: readonly BodyLevel[],
@@ -578,58 +409,33 @@ function bodyBands(
 }
 
 /**
- * The fingerboard of the violin model, in meters in the violin axes: a board that is thin at the
- * nut and thicker at the end over the body. The strings stay at `VIOLIN.stringHeight` over the
- * whole length. The board of the cello and the contrabass keeps the height and the end thickness
- * of the earlier box board, because the left paw of the hippo goes through the board in a high
- * position, and a top 4 mm higher or a thicker end put it 2.4 cm or 1.9 cm deep in place of
- * 1.5 cm. The violin form has its own
- * board ({@link FINGERBOARD.violin}) with near-vertical sides. With the sides of the cello board,
- * the dark underside of the board read as a gap between the board and the neck.
+ * In meters in the violin axes. The cello and the contrabass keep the lower board height, because
+ * a top 4 mm higher put the left paw of the hippo 2.4 cm deep in place of 1.5 cm.
  */
 export const FINGERBOARD = {
-  /** The width at the nut. */
   nutWidth: 0.0165,
-  /** The width at the end over the body. */
   endWidth: 0.0285,
-  /** The height of the middle of the top at the nut. */
   nutTop: 0.0605,
-  /** The height of the middle of the top at the end. */
   endTop: 0.06,
-  /** The height of the underside at the nut. */
   nutUnder: 0.0555,
-  /** The height of the underside at the end. */
   endUnder: 0.052,
   /**
-   * The board of the violin form, as (at the end, at the nut): the height of the middle of the
-   * top, the height of the underside, and the drop of the edge on the side of the G string (-z)
-   * below the middle of the top. The top lies just under the strings, as on a real violin: at the
-   * scale of a real violin, the strings stand 0.5 mm over the board at the nut, and 3.5 mm (E) to
-   * 5.5 mm (G) at the end. The edge on the side of the G string drops more at the end, so the G
-   * string has more room to swing. The board is 4 mm to 7 mm thick at the edges, and its end
-   * stands 19 mm over the arch. With the top of the board of the cello, the strings stood 11 mm
-   * over the board, and the nut stood as a tall black post over the end of the board. The play
-   * targets stay on the strings, so no target moves.
+   * As (at the end, at the nut). With the lower cello board, the strings stood 11 mm over the
+   * board and the nut read as a tall black post.
    */
   violin: {
     top: [0.0644, 0.0666],
     under: [0.0578, 0.062],
     bassDrop: [0.0038, 0.0018],
   },
-  /** The half width at the underside of each form, as a part of the half width at the top. */
+  /** The underside width as a share of the top width. With the cello sides, the violin underside read as a gap. */
   sides: { violin: 0.96, cello: 0.72, contrabass: 0.72 },
-  /** The drop of the edges below the middle of the top, as the curve of a real fingerboard. */
   crown: 0.0018,
-  /** The length of the nut along the violin, after `VIOLIN.nut`. */
   nutLength: 0.0035,
 } as const;
 
 /**
- * The rings of the neck, from the heel inside the body to the nut: the place along the violin,
- * the half width, and the height of the bottom. The top of each ring is the underside of the
- * fingerboard. The first rings come down to the back as the round heel of the neck. Past the
- * heel, the neck and the fingerboard are 0.0125 to 0.014 deep, as the 18 mm to 20 mm of a real
- * violin neck at the scale of the model. With a bottom near the back, the neck read as a tall
+ * From the heel inside the body to the nut. With a bottom near the back, the neck read as a tall
  * plank under the paw in the close shots.
  */
 const NECK_RINGS: readonly (readonly [x: number, halfWidth: number, bottom: number])[] = [
@@ -642,35 +448,14 @@ const NECK_RINGS: readonly (readonly [x: number, halfWidth: number, bottom: numb
   [VIOLIN.nut, 0.008, 0.0478],
 ];
 
-/**
- * The rise of the neck of the violin form with its board ({@link FINGERBOARD.violin}): the neck
- * keeps the depth of a real violin neck under the higher board. The bottom of the neck rises by
- * the rise of the top of the board, by a share from 0 at the place `from` along the violin to 1
- * at the place `to`, so that the heel keeps its curve.
- */
+/** The x range over which the violin neck rises with its higher board while the heel keeps its curve. */
 const NECK_LIFT = { from: 0.252, to: 0.278 } as const;
 
-/**
- * Gives a value of the fingerboard at a place along the violin, between its value at the end
- * over the body and its value at the nut.
- *
- * @param x The place along the violin.
- * @param atEnd The value at the end.
- * @param atNut The value at the nut.
- * @returns The value.
- */
 function alongBoard(x: number, atEnd: number, atNut: number): number {
   const share = (x - VIOLIN.fingerboardEnd) / (VIOLIN.nut - VIOLIN.fingerboardEnd);
   return atEnd + share * (atNut - atEnd);
 }
 
-/**
- * Gives the height of the underside of the fingerboard at a place along the violin.
- *
- * @param x The place along the violin.
- * @param form The form of the body.
- * @returns The height.
- */
 function boardUnder(x: number, form: StringForm): number {
   const f = FINGERBOARD;
   return form === 'violin'
@@ -678,26 +463,11 @@ function boardUnder(x: number, form: StringForm): number {
     : alongBoard(x, f.endUnder, f.nutUnder);
 }
 
-/**
- * Gives the height of the middle of the top of the fingerboard at a place along the violin.
- *
- * @param x The place along the violin.
- * @param form The form of the body.
- * @returns The height.
- */
 function boardTop(x: number, form: StringForm): number {
   const f = FINGERBOARD;
   return form === 'violin' ? alongBoard(x, ...f.violin.top) : alongBoard(x, f.endTop, f.nutTop);
 }
 
-/**
- * Makes the ring of the fingerboard at a place along the violin: a flat underside, the sides, and
- * a top with a ridge in the middle.
- *
- * @param x The place along the violin.
- * @param form The form of the body.
- * @returns The corners, counterclockwise when seen from the nut.
- */
 function boardRing(x: number, form: StringForm): Vec3[] {
   const f = FINGERBOARD;
   const half = alongBoard(x, f.endWidth, f.nutWidth) / 2;
@@ -714,20 +484,9 @@ function boardRing(x: number, form: StringForm): Vec3[] {
   ];
 }
 
-/**
- * Makes a ring of the neck: a flat top under the fingerboard, and a round back. On the violin
- * form, the top of the neck is as wide as the underside of the board, so that the sides of the
- * neck go into the sides of the board, the heel follows the tilt of the body ({@link NECK_SET}),
- * and the neck rises with the board ({@link NECK_LIFT}).
- *
- * @param ring The ring of {@link NECK_RINGS}.
- * @param form The form of the body.
- * @returns The corners, counterclockwise when seen from the nut.
- */
 function neckRing([x, half, low]: (typeof NECK_RINGS)[number], form: StringForm): Vec3[] {
   const [heelStart = 0] = NECK_RINGS[0] ?? [];
   const heel = Math.min(1, Math.max(0, (NECK_SET.heelEnd - x) / (NECK_SET.heelEnd - heelStart)));
-  // The heel stays on the back where the back of the contrabass rises toward the neck.
   const lift = Math.min(1, Math.max(0, (x - NECK_LIFT.from) / (NECK_LIFT.to - NECK_LIFT.from)));
   const boardRise = boardTop(x, form) - boardTop(x, 'cello');
   const bottom = Math.max(
@@ -750,46 +509,28 @@ function neckRing([x, half, low]: (typeof NECK_RINGS)[number], form: StringForm)
   ];
 }
 
-/**
- * The pegbox and the scroll of the violin model, in meters in the violin axes. The scroll is a
- * spiral in the plane along the violin. As on a real scroll, its outer turn starts at the back of
- * the pegbox, goes over the end and the front, and turns in to the eye. Each ring of the spiral
- * is a box section that gets smaller toward the eye.
- */
+/** In meters and degrees in the violin axes. */
 const SCROLL = {
-  /** The end of the pegbox along the violin, at the throat of the scroll. */
   pegboxEnd: 0.375,
-  /** The half width, the bottom, and the top of the pegbox at the nut. */
+  /** The half width, the bottom, and the top at the nut. */
   nutRing: [0.0095, 0.041, 0.0595],
-  /**
-   * The half width, the bottom, and the top of the pegbox at the throat. The back slopes down from
-   * a little below the neck at the nut to the outer turn of the scroll, as on a real pegbox.
-   */
+  /** The half width, the bottom, and the top at the throat. */
   throatRing: [0.0085, 0.034, 0.058],
-  /** The center of the spiral: along the violin, and the height. */
   center: [0.386, 0.0466],
-  /**
-   * The angle of the first ring and of the last ring, in degrees from the end (+x) toward the
-   * top (+y).
-   */
+  /** From +x toward +y. */
   fromDeg: -135,
   toDeg: 405,
-  /** The number of steps of the spiral, so that its turns read round in a close shot. */
   steps: 18,
-  /** The radius of the spiral at the first ring, and its part that remains at the eye. */
   radius: 0.015,
   eyeShare: 0.28,
-  /** The radial thickness of a turn, as a part of its radius. */
+  /** As a share of the turn radius. */
   thickness: 0.46,
-  /** The half width of the spiral at the first ring and at the eye. */
   halfWidth: 0.0105,
   eyeHalfWidth: 0.006,
-  /** The radius and the half width of the core disk that closes the groove between the turns. */
   coreRadius: 0.0105,
   coreHalfWidth: 0.0045,
 } as const;
 
-/** The places of the four pegs along the violin, and the side of the head of each (+z or -z). */
 const PEGS: readonly (readonly [x: number, side: 1 | -1])[] = [
   [0.342, 1],
   [0.3495, -1],
@@ -798,12 +539,8 @@ const PEGS: readonly (readonly [x: number, side: 1 | -1])[] = [
 ];
 
 /**
- * The profile of a peg along its shaft, from the end that stands out of the far wall of the
- * pegbox to the tip of the head, as a real ebony peg: the shaft through the slot, a collar at the
- * outer face of the wall, a thin neck, and the round thumb piece. The head is flat (`PEG_FLAT`), so
- * that its wide faces show from the front and from the back. The peg stands 0.02 out of the wall,
- * and the thumb piece is 0.0124 wide, as the 30 mm and the 18 mm of a real peg at the scale of the
- * model. With half of these sizes, the pegs read as flat buttons on the pegbox in the close shots.
+ * From the far end of the shaft to the tip of the head. With half of these sizes, the pegs read
+ * as flat buttons on the pegbox in the close shots.
  */
 const PEG_PROFILE: readonly ProfilePoint[] = [
   [0.0012, 0],
@@ -819,30 +556,21 @@ const PEG_PROFILE: readonly ProfilePoint[] = [
   [0, 0.04],
 ];
 
-/** The number of faces around a peg and a key of a machine head. */
 const PEG_SEGMENTS = 6;
 
-/** The scale of the head of a peg across its wide faces. */
+/** The scale of a peg head across its wide faces. */
 const PEG_FLAT = 0.45;
 
-/**
- * The machine heads of the contrabass, in meters in the violin axes: a brass plate on each side
- * of the pegbox, and two keys on each plate that point to the back and out, as on a real double
- * bass. The shaft of each key turns a brass roller across the slot of the pegbox, and the strings
- * wind on the rollers. The keys of the two sides take turns along the pegbox, so that the four
- * rollers do not touch.
- */
+/** In meters in the violin axes, for the contrabass. */
 const MACHINES = {
-  /** The middle of each plate along the violin, and its length, height, and thickness. */
+  /** The center x, the length, the height, and the thickness. */
   plate: [0.354, 0.03, 0.016, 0.0012],
-  /** The places of the keys along the violin on the -z side and on the +z side. */
+  /** The key x positions on the -z side and on the +z side, staggered so the rollers do not touch. */
   keys: [
     [0.343, 0.357],
     [0.35, 0.364],
   ],
-  /** The direction of a key at the +z side: to the back (-y) and out. */
   keyDirection: [0, -0.8, 0.6],
-  /** The profile of a key from the plate to the tip of its head: a shaft and an oval paddle. */
   profile: [
     [0.001, 0],
     [0.001, 0.0058],
@@ -852,15 +580,9 @@ const MACHINES = {
     [0.0036, 0.0125],
     [0, 0.0135],
   ] satisfies readonly ProfilePoint[],
-  /** The radius of a roller. */
   roller: 0.0016,
 } as const;
 
-/**
- * Makes the spiral of the scroll.
- *
- * @returns The corner list.
- */
 function scrollSpiral(): number[] {
   const sc = SCROLL;
   const rings: Vec3[][] = [];
@@ -881,32 +603,15 @@ function scrollSpiral(): number[] {
   return sweep(rings);
 }
 
-/**
- * The hollow of the pegbox, in meters in the violin axes, as on a real pegbox: two side walls and a
- * floor around a deep, open slot from the nut to the throat of the scroll. The pegs cross the
- * slot. The inside is dark, and its floor lies far below the top of the walls, so no dark face
- * lies close over a wood face that faces the same way.
- */
+/** In meters in the violin axes. */
 const PEGBOX = {
-  /** The thickness of each side wall. */
   wall: 0.0022,
-  /** The height of the floor of the slot above the bottom of the pegbox. */
   floor: 0.005,
-  /** The length of the slope of the floor at the nut end and at the throat end. */
   ends: [0.0012, 0.002],
-  /** The depth of the slot at its two ends, so that each ring keeps eight distinct corners. */
+  /** Kept non-zero so each end ring keeps eight distinct corners. */
   endDepth: 0.0004,
 } as const;
 
-/**
- * Makes a ring of the hollow pegbox ({@link PEGBOX}): the outer side, the top of the wall, the
- * inner side, and the floor, around the U of the section.
- *
- * @param x The place along the violin.
- * @param ring The half width, the bottom, and the top of the outer box.
- * @param floor The height of the floor of the slot.
- * @returns Eight corners, counterclockwise when seen from the scroll.
- */
 function pegboxRing(
   x: number,
   [half, bottom, top]: readonly [number, number, number],
@@ -925,21 +630,11 @@ function pegboxRing(
   ];
 }
 
-/** The faces of the hollow pegbox ({@link pegbox}), by color. */
 interface PegboxFaces {
-  /** The outside, the tops of the walls, and the ends. */
   readonly wood: number[];
-  /** The inside of the slot. */
   readonly dark: number[];
 }
 
-/**
- * Makes the hollow pegbox from the nut to the throat ({@link PEGBOX}), as one closed solid of a
- * wood part and a dark part with shared corners.
- *
- * @param from The place of the nut end along the violin.
- * @returns The faces by color.
- */
 function pegbox(from: number): PegboxFaces {
   const sc = SCROLL;
   const to = sc.pegboxEnd;
@@ -968,7 +663,6 @@ function pegbox(from: number): PegboxFaces {
       out.push(...quad(corner(j, i), corner(j, i + 1), corner(j + 1, i + 1), corner(j + 1, i)));
     }
   }
-  // The two ends: the U of the section as three quads, the side walls and the floor.
   const last = rings.length - 1;
   const ends: readonly (readonly [number, number, number, number])[] = [
     [0, 1, 2, 3],
@@ -982,13 +676,7 @@ function pegbox(from: number): PegboxFaces {
   return { wood, dark };
 }
 
-/**
- * The rings of the tailpiece, from the end at the edge of the body to the end near the bridge:
- * the place along the violin, the width, the height of the underside, and the thickness. The
- * tailpiece is narrow at the edge, with sides that curve in a little, wide near its round top
- * end, and follows the arch of the top a little above it. The heights are before the tilt of the
- * body ({@link NECK_SET}).
- */
+/** Heights are before {@link NECK_SET}. */
 const TAILPIECE: readonly (readonly [x: number, width: number, under: number, thick: number])[] = [
   [0.001, 0.011, 0.0345, 0.004],
   [0.014, 0.014, 0.0366, 0.0042],
@@ -998,12 +686,6 @@ const TAILPIECE: readonly (readonly [x: number, width: number, under: number, th
   [0.063, 0.019, 0.0435, 0.0045],
 ];
 
-/**
- * Makes a ring of the tailpiece: a flat underside, and a round top.
- *
- * @param ring The ring of {@link TAILPIECE}.
- * @returns The corners, counterclockwise when seen from the bridge.
- */
 function tailRing([x, width, under, thick]: (typeof TAILPIECE)[number]): Vec3[] {
   const half = width / 2;
   return [
@@ -1018,29 +700,18 @@ function tailRing([x, width, under, thick]: (typeof TAILPIECE)[number]): Vec3[] 
   ];
 }
 
-/**
- * The parts at the tail end, in meters in the violin axes: the ebony saddle on the edge of the top,
- * and the tailgut of the cello and the contrabass from the end of the tailpiece over the saddle to
- * the end pin holder. The violin and the viola have no tailgut outside the body, because the tail
- * end lies at the neck of the player.
- */
+/** In meters in the violin axes. The violin and the viola omit the outer tailgut, which lies at the neck. */
 const TAIL_END = {
-  /** The ends of the saddle along the violin, its height above the edge, and its width. */
+  /** The start x, the end x, the height above the edge, and the width. */
   saddle: [0.0005, 0.0035, 0.0016, 0.017],
-  /** The height of the top edge at the tail end, as a part of the body thickness. */
+  /** As a share of the body thickness. */
   edge: 0.8,
-  /** The half distance between the two strands of the tailgut, and the half size of a strand. */
+  /** The half spacing and the half size of the two strands of the tailgut. */
   gut: [0.0028, 0.0007],
 } as const;
 
-/**
- * The fine tuners of the cello on the tailpiece, in meters in the violin axes: one for each
- * string, just behind the end of the string. Each is a barrel with a screw head on top.
- */
 const FINE_TUNERS = {
-  /** The place along the violin. */
   x: 0.0545,
-  /** The profile from inside the tailpiece to the top of the screw head. */
   profile: [
     [0.0011, -0.0008],
     [0.0011, 0.0018],
@@ -1051,12 +722,7 @@ const FINE_TUNERS = {
   ] satisfies readonly ProfilePoint[],
 } as const;
 
-/**
- * The outline of the bridge across the violin, as (across, height above the feet) from the left
- * foot around to the left ear, clockwise when seen from the tail end: two feet with an arch between them, the waist, the ears, and an
- * arched top edge that holds the strings. The top of the middle is at the underside of the
- * strings.
- */
+/** Across the violin and above the feet, clockwise seen from the tail end. */
 const BRIDGE_OUTLINE: readonly OutlinePoint[] = [
   [-0.0145, 0],
   [-0.0085, 0],
@@ -1072,10 +738,7 @@ const BRIDGE_OUTLINE: readonly OutlinePoint[] = [
   [-0.0105, 0.0095],
 ];
 
-/**
- * The bridge: the height of its feet on the arch before the tilt of the body ({@link NECK_SET}),
- * its thickness, and the center of its outline.
- */
+/** `feet` is before {@link NECK_SET}. */
 const BRIDGE = {
   feet: 0.04,
   thickness: 0.0025,
@@ -1083,21 +746,11 @@ const BRIDGE = {
 } as const;
 
 /**
- * The chin rest of the violin and the viola at the left of the tailpiece, in meters in the
- * violin axes: a low cup in the form of a kidney, as a Guarneri or a Flesch chin rest
- * (`docs/reference/string-technique.md`, section 1.10). The cup is on the side of the G string
- * (-z), which is the high side near the neck in the hold, because a violinist rests the left side
- * of the jaw on it. Its outer side follows the edge of the lower bout, its tail side stays inside
- * the edge, and its inner side reaches a little over the tailpiece. The rim is higher on the outer
- * side, and the dish in the middle is a little below the chin grip of {@link buildBowedString},
- * so the chin rests in the dish.
+ * In meters in the violin axes, on the G-string side (-z) (`docs/reference/string-technique.md`
+ * 1.10).
  */
 const CHIN_REST = {
-  /**
-   * The outline of the cup, counterclockwise when seen from +y: each point along the violin and
-   * across (-z is the side of the G string), and the height of the crest of the rim at it. The
-   * side toward the bridge curves in a little.
-   */
+  /** Counterclockwise seen from +y: x, z, and crest height. */
   outline: [
     [0.034, -0.03, 0.0515],
     [0.037, -0.042, 0.0535],
@@ -1110,48 +763,25 @@ const CHIN_REST = {
     [0.025, -0.0095, 0.0505],
     [0.032, -0.019, 0.0505],
   ],
-  /** The bottom of the dish, along the violin, up, and across. The outline scales around it. */
   dish: [0.0195, 0.0495, -0.029],
-  /**
-   * The rings of the cup under the crest, as the scale of the outline and the drop below the
-   * crest: the top of the foot under the middle of the cup, the underside of the lip, and the
-   * outer edge of the lip. Thus the cup is a thin shell over a narrow foot.
-   */
+  /** The scale of the outline and the drop below the crest. */
   rings: [
     [0.3, 0.009],
     [0.92, 0.0055],
     [1, 0.0015],
   ],
-  /**
-   * The point of the foot on the top plate, along the violin, up, and across: toward the tail end
-   * from the dish, where a real chin rest stands on the edge, and a little inside the top plate.
-   * The height is before the tilt of the body ({@link NECK_SET}).
-   */
+  /** The height is before {@link NECK_SET}. */
   foot: [0.01, 0.0325, -0.026],
-  /** The scale of the outline at the crest of the rim. */
   crest: 0.82,
-  /**
-   * The two metal barrels of the clamp on the rib near the tail end, under the outer side of the
-   * cup, as on a chin rest with a side mount: the place of each along the violin and across, on
-   * the edge of the body, then the radius, the bottom, and the top. The barrels go from just above
-   * the edge of the back to the underside of the cup, so that the edge hides their bottom ends in
-   * a side view. They stay off the middle of the tail end, so that the rest place beside the thigh
-   * (design 5.2) does not put them into the body.
-   */
+  /** The barrels stay off the middle of the tail end so the rest pose beside the thigh does not push them into the body (design 5.2). */
   barrels: [
     [0.0098, -0.03],
     [0.0135, -0.04],
   ],
+  /** The radius, the bottom, and the top. */
   barrel: [0.0012, 0.0065, 0.049],
 } as const;
 
-/**
- * Makes the cup of the chin rest ({@link CHIN_REST}): the underside, the lip, and the rim with
- * the outline at each ring, a fan from the bottom of the dish to the crest of the rim, and a fan
- * from the top plate to the underside as the foot.
- *
- * @returns 8 triangles for each point of the outline, as one closed surface.
- */
 function chinRestCup(): number[] {
   const [footX, footY, footZ] = CHIN_REST.foot;
   const footPoint: Vec3 = [footX, footY + tiltRise('violin', footX), footZ];
@@ -1178,28 +808,13 @@ function chinRestCup(): number[] {
   return corners;
 }
 
-/**
- * The shoulder rest of the violin and the viola under the back of the lower bout, in meters in
- * the violin axes: a bent bar across the back, with a foot on each rib, as a Kun shoulder rest.
- * A violinist holds the instrument between the chin rest and the shoulder rest
- * (`docs/reference/string-technique.md`, section 1.10). The high end is at +z, on the side of the
- * E string, because the left shoulder and the upper arm lie under that side in the hold. Under the
- * side of the G string, the body falls away. Each foot holds the edge of the back from below, and
- * its outer face stays inside the edge of the top, so the feet do not stand out at the sides.
- */
+/** In meters in the violin axes (`docs/reference/string-technique.md` 1.10). */
 const SHOULDER_REST = {
-  /** The place of the bar along the violin. */
   along: 0.07,
-  /** The height of the ridge of the bar toward the violin, from its flat outer face. */
   depth: 0.0035,
   /**
-   * The line of the flat outer face, as points (across, height, width along the violin): the top
-   * and the bottom of the foot at the low end, the middle of the bar, and the bottom and the top of
-   * the foot at the high end, before the tilt of the body ({@link NECK_SET}). The outer face of
-   * each foot is a little inside the edge of the top and the back. The feet are narrower than the
-   * bar. The bar is 11 mm below the middle of the back, and the feet go 8 mm and 20 mm below the
-   * edge of the back. With 43% longer feet, each foot read as a black spike out of the side of
-   * the body in a side view.
+   * The outer face points as (z, y, width along x) before {@link NECK_SET}. With 43% longer feet,
+   * each foot read as a black spike out of the side of the body in a side view.
    */
   line: [
     [-0.0635, 0.0092, 0.009],
@@ -1210,18 +825,10 @@ const SHOULDER_REST = {
   ],
 } as const;
 
-/**
- * Makes the shoulder rest ({@link SHOULDER_REST}): a bent bar with a triangle section, with its
- * flat face away from the violin and its ridge toward it. Thus the ridge of each foot points into
- * the rib, and no edge stands out at the sides.
- *
- * @returns 30 triangles, as one closed surface.
- */
 function shoulderRest(): number[] {
   const r = SHOULDER_REST;
   const line = r.line.map(([z, y]) => new Vector3(0, y, z));
   const inside = new Vector3(0, r.line[0][1], 0);
-  // The normal of each segment of the line, toward the violin.
   const normals = line.slice(1).map((p, i) => {
     const step = p.clone().sub(line[i] ?? p);
     const normal = new Vector3(0, -step.z, step.y).normalize();
@@ -1243,13 +850,7 @@ function shoulderRest(): number[] {
   return sweep(rings);
 }
 
-/**
- * The four strings of the violin model, in meters in the violin axes: the distance between the
- * middles of the outer strings at the end of the tailpiece and at the nut (at the bridge, the
- * distance is `VIOLIN.stringsWidth` less one string), the place of the end on the tailpiece, and
- * the drop of the outer and the inner strings below `VIOLIN.stringHeight` on the arched top of
- * the bridge and on the crowned fingerboard at the nut.
- */
+/** In meters in the violin axes. Drops are below `VIOLIN.stringHeight` for the outer and inner strings. */
 const STRINGS = {
   tailSpan: 0.015,
   nutSpan: 0.0115,
@@ -1258,10 +859,7 @@ const STRINGS = {
   nutDrop: [0.0006, 0.0002],
 } as const;
 
-/**
- * The corners of the section of a string rod, in half string sizes across the string and up: a
- * square, or a triangle with a flat top of the same width and the point down.
- */
+/** In half string sizes across the string and up. */
 const STRING_SECTIONS = {
   square: [
     [-1, -1],
@@ -1276,26 +874,13 @@ const STRING_SECTIONS = {
   ],
 } as const;
 
-/**
- * The section of the strings of each form. The strings of the violin and the viola are
- * triangles, because they are about 1 mm thick on the stage. Thus the violin keeps 16 triangles
- * of its triangle budget for the chin rest and the shoulder rest (design 4.6).
- */
+/** The violin strings use a triangle section to save 16 triangles of its budget (design 4.6). */
 const STRING_SECTION = {
   violin: 'triangle',
   cello: 'square',
   contrabass: 'square',
 } as const satisfies Record<StringForm, keyof typeof STRING_SECTIONS>;
 
-/**
- * Makes one straight piece of a string: a thin rod with no end caps, because its ends are inside
- * the tailpiece, the bridge, or the nut.
- *
- * @param from The middle of the first end.
- * @param to The middle of the last end.
- * @param section The corners of the section of the rod ({@link STRING_SECTIONS}).
- * @returns 2 triangles for each corner of the section.
- */
 function strand(from: Vec3, to: Vec3, section: readonly (readonly [number, number])[]): number[] {
   const along = new Vector3(...to).sub(new Vector3(...from)).normalize();
   const side = new Vector3().crossVectors(along, new Vector3(0, 1, 0)).normalize();
@@ -1308,13 +893,9 @@ function strand(from: Vec3, to: Vec3, section: readonly (readonly [number, numbe
   return sweep([ring(from), ring(to)], false);
 }
 
-/**
- * The f-hole at the +z side of the bridge, in meters in the violin axes: the line of its S-shaped
- * stem from the upper eye to the lower eye, as (along, across, width), and the center and the
- * radius of each round eye. The notch of the stem is at the bridge. The f-hole at the -z side is
- * its mirror image.
- */
+/** In meters in the violin axes, for the +z side. */
 const F_HOLE = {
+  /** Each entry is (x, z, width). */
   stem: [
     [0.122, 0.0145, 0.0012],
     [0.115, 0.0152, 0.0022],
@@ -1325,31 +906,15 @@ const F_HOLE = {
   ],
   upperEye: [0.1235, 0.0142, 0.0025],
   lowerEye: [0.0745, 0.0305, 0.0031],
-  /** The number of steps of the smooth stem between two points of `stem`. */
   steps: 3,
-  /** The number of faces around each eye. */
   eyeSegments: 10,
-  /**
-   * The two notches at the middle of the stem, at the bridge: the index of the point of the
-   * smooth stem, and how far each notch stands out from the edge of the stem.
-   */
+  /** The index in the smooth stem and the outward reach of each notch. */
   notch: [8, 0.0016],
-  /**
-   * The height of the f-hole above the arch: 2.7 mm on the cello of the app, so that the arch
-   * does not flash through it in the far views (design 4.6).
-   */
+  /** Keeps the arch from flashing through in the far views (design 4.6). */
   lift: 0.0009,
 } as const;
 
-/**
- * Gives the height of the highest face of a corner list above a point, such as the arch of the top
- * above a point of an f-hole.
- *
- * @param corners The corner list.
- * @param x The point along x.
- * @param z The point along z.
- * @returns The height, or -Infinity when no face is above the point.
- */
+/** Gives the highest face y at `(x, z)`, or `-Infinity` if none covers it. */
 function heightAt(corners: readonly number[], x: number, z: number): number {
   let best = -Infinity;
   for (let t = 0; t + 8 < corners.length; t += 9) {
@@ -1370,36 +935,21 @@ function heightAt(corners: readonly number[], x: number, z: number): number {
   return best;
 }
 
-/**
- * Turns each triangle of a corner list to face up (+y).
- *
- * @param corners The corner list.
- * @returns The corner list with each triangle counterclockwise when seen from +y.
- */
 function faceUp(corners: readonly number[]): number[] {
   const out: number[] = [];
   for (let t = 0; t + 8 < corners.length; t += 9) {
     const c = corners.slice(t, t + 9);
     const [ax = 0, , az = 0, bx = 0, , bz = 0, cx = 0, , cz = 0] = c;
-    // The y part of the normal (b - a) x (c - a).
     const up = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
     out.push(...(up >= 0 ? c : [...c.slice(0, 3), ...c.slice(6, 9), ...c.slice(3, 6)]));
   }
   return out;
 }
 
-/**
- * Makes the two f-holes on the arch of the top: an S-shaped stem with two notches and two round
- * eyes each.
- *
- * @param arch The faces of the body in the violin axes, which give the height of the arch.
- * @returns The corner list.
- */
 function fHoles(arch: readonly number[]): number[] {
   const f = F_HOLE;
   const out: number[] = [];
   const on = (x: number, z: number): Vec3 => [x, heightAt(arch, x, z) + f.lift, z];
-  // The smooth line of the stem through its points, with the width along it.
   const stem: [number, number, number][] = [];
   const point = (i: number): OutlinePoint => {
     const last = f.stem.length - 1;
@@ -1407,7 +957,6 @@ function fHoles(arch: readonly number[]): number[] {
     if (i >= 0 && i <= last) {
       return [x, z];
     }
-    // A straight extension past each end.
     const [nx, nz] = f.stem[i < 0 ? 1 : last - 1] ?? [0, 0];
     return [2 * x - nx, 2 * z - nz];
   };
@@ -1422,8 +971,6 @@ function fHoles(arch: readonly number[]): number[] {
   }
   const [endX = 0, endZ = 0, endW = 0] = f.stem.at(-1) ?? [];
   stem.push([endX, endZ, endW]);
-  // The two edges of the stem, with the normal of each point between the lines of its two
-  // neighbors, so that the quads of the stem share their corners.
   const normals: OutlinePoint[] = [];
   const edges = stem.map(([x, z, w], i): readonly [OutlinePoint, OutlinePoint] => {
     const [px = x, pz = z] = stem[i - 1] ?? [];
@@ -1443,7 +990,6 @@ function fHoles(arch: readonly number[]): number[] {
       const [[cx, cz] = [0, 0], [dx, dz] = [0, 0]] = edges[i + 1] ?? [];
       out.push(...quad(on(ax, side * az), on(bx, side * bz), on(dx, side * dz), on(cx, side * cz)));
     }
-    // The notches: a small triangle out of each edge of the stem.
     const [index, stickOut] = f.notch;
     const [x, z, w] = stem[index] ?? [0, 0, 0];
     const [nx, nz] = normals[index] ?? [0, 0];
@@ -1473,10 +1019,6 @@ function fHoles(arch: readonly number[]): number[] {
   return faceUp(out);
 }
 
-/**
- * The outline of the body of the simple model that gives the space of a bowed string in the
- * layout ({@link addLayoutSpace}), as the half of {@link VIOLIN_OUTLINE}.
- */
 const SPACE_HALF: readonly OutlinePoint[] = [
   [0.12, 0],
   [0.11, -0.035],
@@ -1491,7 +1033,6 @@ const SPACE_HALF: readonly OutlinePoint[] = [
   [-0.12, 0],
 ];
 
-/** The levels of the body of the simple model of {@link addLayoutSpace}, as (scale, part of the thickness). */
 const SPACE_LEVELS: readonly PlateLevel[] = [
   [0.93, 0],
   [1, 0.18],
@@ -1501,10 +1042,7 @@ const SPACE_LEVELS: readonly PlateLevel[] = [
   [0.45, 1],
 ];
 
-/** The boxes of the simple model of {@link addLayoutSpace}: the size and the center of each. */
 const SPACE_BOXES: readonly (readonly [size: Vec3, center: Vec3])[] = [
-  // The neck, the pegbox, the two pegs, the fingerboard, the tailpiece, the bridge, and the
-  // strings.
   [
     [0.1, 0.02, 0.022],
     [0.285, 0.038, 0],
@@ -1540,14 +1078,9 @@ const SPACE_BOXES: readonly (readonly [size: Vec3, center: Vec3])[] = [
 ];
 
 /**
- * Adds the space of a bowed string in the layout to a piece (`InstrumentPiece.footprint`): the
- * simple box model that places the seats. The layout reads it in place of the detailed model, so
- * that the detail does not move the seats. With the footprint of the detailed model, row 0 of
- * `boulanger-matin.mid` moves, and the right arm of the conductor folds more in the lift.
- *
- * @param piece The piece that gets the space.
- * @param frame The placement of the violin axes in the piece axes, before the piece scale.
- * @param upright Whether the model is a cello or a contrabass, with no chin rest.
+ * Adds the simple footprint (`InstrumentPiece.footprint`) so detail changes do not shift seats.
+ * With the detailed model footprint, row 0 of `boulanger-matin.mid` moves and the right arm of the
+ * conductor folds more in the lift.
  */
 function addLayoutSpace(piece: PieceBuilder, frame: Transform, upright: boolean): void {
   const v = VIOLIN;
@@ -1577,19 +1110,11 @@ function addLayoutSpace(piece: PieceBuilder, frame: Transform, upright: boolean)
     space(box(...size), center);
   }
   if (!upright) {
-    // A box on the side of the E string (+z). It keeps the footprint of the layout, so that the
-    // seats of the demos do not move. The chin rest itself is on the side of the G string.
+    // Stays on +z to preserve the layout footprint of the demos, even though the chin rest is on -z.
     space(box(0.04, 0.012, 0.05), [0.018, v.bodyThickness + 0.006, 0.03]);
   }
 }
 
-/**
- * Adds the space of the bow in the layout to a piece, as {@link addLayoutSpace}: the stick, the
- * hair, the frog, and the tip as boxes.
- *
- * @param piece The piece that gets the space.
- * @param frame The placement of the bow axes in the piece axes, before the piece scale.
- */
 function addBowSpace(piece: PieceBuilder, frame: Transform): void {
   const b = BOW;
   const space = (corners: number[], at: Vec3): void => {
@@ -1601,13 +1126,7 @@ function addBowSpace(piece: PieceBuilder, frame: Transform): void {
   space(box(0.012, 0.014, 0.007), [b.length - 0.006, -0.006, 0]);
 }
 
-/**
- * Places a part in a frame. The frame has no scale.
- *
- * @param frame The frame.
- * @param local The placement of the part in the frame.
- * @returns The placement in the axes of the frame parent.
- */
+/** Composes `local` inside `frame`. `frame` must have no scale. */
 function inFrame(frame: Transform, local: Transform): Transform {
   return transform(
     applyTransform(frame, local.position),
@@ -1616,14 +1135,6 @@ function inFrame(frame: Transform, local: Transform): Transform {
   );
 }
 
-/**
- * Adds the saddle, the tailgut, and the fine tuners of the cello ({@link TAIL_END},
- * {@link FINE_TUNERS}).
- *
- * @param piece The piece that gets the parts.
- * @param frame The placement of the violin axes in the piece axes, before the piece scale.
- * @param form The form of the body.
- */
 function addTailEnd(piece: PieceBuilder, frame: Transform, form: StringForm): void {
   const t = TAIL_END;
   const dark = INSTRUMENT_COLORS.fingerboard;
@@ -1640,8 +1151,6 @@ function addTailEnd(piece: PieceBuilder, frame: Transform, form: StringForm): vo
   if (form === 'violin') {
     return;
   }
-  // The tailgut: two strands from the end of the tailpiece over the saddle and down the tail end
-  // to the middle of the ribs, where the end pin holder stands out.
   const [first] = TAILPIECE;
   const [tailX = 0, , tailUnder = 0, tailThick = 0] = first ?? [];
   const middle = v.bodyThickness / 2;
@@ -1681,21 +1190,13 @@ function addTailEnd(piece: PieceBuilder, frame: Transform, form: StringForm): vo
 }
 
 /**
- * The end pin of the cello and the contrabass, in meters before the scale of the instrument, as a
- * real end pin: a thin steel rod that ends in a round rubber tip, and the ebony end pin holder with
- * a silver ring where the rod leaves the tail end. The tip touches the floor at the origin of the
- * piece. At each ring of the tip, the height is at least 0.65 of the radius, so that no point of
- * the tip goes below the floor at a lean of up to 33° from the vertical. The cello leans about 28°.
+ * In meters before the instrument scale. At each ring of `tipProfile`, the height is at least 0.65
+ * of the radius, so that no point of the tip goes below the floor at a lean of up to 33°.
  */
 const END_PIN = {
-  /** The radius of the rod: 4.5 mm on the cello of the app. */
   rod: 0.0015,
-  /** The radius of the rubber tip: a ball of about 2.4 cm on the cello of the app. */
   tip: 0.004,
-  /**
-   * The profile of the rubber tip along the rod, as (radius, height) in tip radii, from the point
-   * on the floor to the top of the tip.
-   */
+  /** In tip radii. */
   tipProfile: [
     [0, 0],
     [0.5, 0.33],
@@ -1704,24 +1205,15 @@ const END_PIN = {
     [1, 1.3],
     [0.72, 1.5],
   ] satisfies readonly ProfilePoint[],
-  /** The radius of the holder at the ring and at the tail end, and its length outside the body. */
+  /** The radius at the ring, the radius at the tail end, and the length outside the body. */
   holder: [0.0036, 0.0052, 0.008],
-  /** The part of the end pin that the holder takes at most, for a short end pin. */
   holderShare: 0.3,
-  /** The height of the silver ring at the bottom of the holder, and how far it stands out. */
+  /** The height and the outward projection of the silver ring. */
   ring: [0.0009, 0.0003],
-  /** The length of the holder inside the body, so that it has no gap to the tail end. */
   inside: 0.004,
 } as const;
 
-/**
- * Adds the end pin of a cello or a contrabass to a piece ({@link END_PIN}). The end pin runs along
- * +y from its tip on the floor at the origin to the tail end. Each part has its own height band,
- * so no two faces lie close together and face the same way.
- *
- * @param piece The piece that gets the parts.
- * @param length The length of the end pin below the tail end, before the scale of the piece.
- */
+/** Runs along +y from the tip at the origin to `length` (before the piece scale). */
 function addEndPin(piece: PieceBuilder, length: number): void {
   const e = END_PIN;
   const tip = e.tipProfile.map(([r, y]): ProfilePoint => [r * e.tip, y * e.tip]);
@@ -1759,14 +1251,6 @@ function addEndPin(piece: PieceBuilder, length: number): void {
   );
 }
 
-/**
- * Adds the machine heads of the contrabass to a piece: a brass plate on each side of the pegbox,
- * with two keys.
- *
- * @param piece The piece that gets the parts.
- * @param frame The placement of the violin axes in the piece axes, before the piece scale.
- * @param y The height of the middle of the pegbox.
- */
 function addMachines(piece: PieceBuilder, frame: Transform, y: number): void {
   const m = MACHINES;
   const [plateX, length, height, thick] = m.plate;
@@ -1792,7 +1276,6 @@ function addMachines(piece: PieceBuilder, frame: Transform, y: number): void {
         inFrame(frame, transform([x, y, side * (wall + thick / 2)], turn, [1, 1, PEG_FLAT])),
         'metal',
       );
-      // The roller across the slot, with its ends in the middle of the two walls.
       const across = 2 * (SCROLL.nutRing[0] - PEGBOX.wall / 2);
       piece.add(
         cylinder(m.roller, m.roller, across, PEG_SEGMENTS),
@@ -1811,14 +1294,8 @@ function addMachines(piece: PieceBuilder, frame: Transform, y: number): void {
 }
 
 /**
- * Adds the parts of the violin model to a piece. In the violin axes, the violin runs along +x
- * from the tail end at the origin to the scroll. The top plate faces +y, and the bottom of the
- * body is at y = 0.
- *
- * @param piece The piece that gets the parts.
- * @param frame The placement of the violin axes in the piece axes, before the piece scale.
- * @param form The form of the body. The cello and the contrabass have the cello wood and no chin
- *   rest (design 4.5, instrument colors).
+ * Adds the violin model parts in the violin axes: +x from the tail end at the origin to the
+ * scroll, top plate facing +y, bottom at y = 0 (design 4.5).
  */
 function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm): void {
   const v = VIOLIN;
@@ -1835,10 +1312,6 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
     piece.add(corners, color, inFrame(frame, transform(at, rotation)), 'varnish');
   };
 
-  // The body: the outline with its corners at each level, with the darker edges (design 4.5,
-  // instrument colors).
-  // The contrabass has its own outline and a flat back with a break. The body of the violin
-  // form tilts against the strings by the neck set.
   const bass = form === 'contrabass';
   const levels = { violin: VIOLIN_LEVELS, cello: CELLO_LEVELS, contrabass: BASS_LEVELS }[form];
   const outline = smoothHalf(bass ? BASS_OUTLINE : VIOLIN_OUTLINE, OUTLINE_POINTS[form]);
@@ -1851,10 +1324,8 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   };
   part(body.top, top, [center, 0, 0]);
   part(body.edge, wood, [center, 0, 0]);
-  // The f-holes: dark S-shaped stems with round eyes, a little above the arch.
   const arch = placeCorners(body.top, transform([center, 0, 0]));
   part(fHoles(arch), dark, [0, 0, 0]);
-  // The neck with its round heel, the fingerboard as a tapered board, and the nut.
   part(sweep(NECK_RINGS.map((ring) => neckRing(ring, form))), wood, [0, 0, 0]);
   part(sweep([boardRing(v.fingerboardEnd, form), boardRing(v.nut, form)]), dark, [0, 0, 0]);
   const nutWidth = FINGERBOARD.nutWidth + 0.001;
@@ -1865,9 +1336,6 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
     (nutTop + nutUnder) / 2,
     0,
   ]);
-  // The hollow pegbox with its dark slot, the scroll, and the four pegs across the slot. The head
-  // of the violin form rises with the top of its board at the nut, so that the back of the
-  // pegbox stays a little below the back of the neck.
   const sc = SCROLL;
   const headLift = boardTop(v.nut, form) - boardTop(v.nut, 'cello');
   const hollow = pegbox(v.nut + FINGERBOARD.nutLength);
@@ -1895,8 +1363,6 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
       'varnish',
     );
   }
-  // The tailpiece, which tapers from its top end to the edge of the body, the saddle, the
-  // tailgut and the fine tuners of the upright forms, the chin rest, and the shoulder rest.
   part(tiltCorners(sweep(TAILPIECE.map(tailRing)), form), dark, [0, 0, 0]);
   addTailEnd(piece, frame, form);
   if (!upright) {
@@ -1913,7 +1379,6 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
     }
     part(tiltCorners(shoulderRest(), form), INSTRUMENT_COLORS.shoulderRest, [0, 0, 0]);
   }
-  // The bridge: a thin plate across the violin, with its feet on the arch.
   const across = new Vector3(0, 0, 1);
   const along = new Vector3(1, 0, 0);
   const bridgeTurn = toQuat(
@@ -1921,7 +1386,6 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
       new Matrix4().makeBasis(across, along, new Vector3().crossVectors(across, along)),
     ),
   );
-  // The feet rise with the tilt of the body, and the top stays under the strings.
   const feet = BRIDGE.feet + tiltRise(form, v.bridge);
   const bridgeTop = Math.max(...BRIDGE_OUTLINE.map(([, y]) => y));
   const bridgeHeight = (BRIDGE.feet + bridgeTop - feet) / bridgeTop;
@@ -1938,8 +1402,6 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
     [v.bridge, feet + BRIDGE.center * bridgeHeight, 0],
     bridgeTurn,
   );
-  // The four strings, from the end of the tailpiece over the bridge to the nut (design 4.5,
-  // instrument colors). The strings of the cello and the contrabass are light metal windings.
   const st = STRINGS;
   const section = STRING_SECTIONS[STRING_SECTION[form]];
   const strings: number[] = [];
@@ -1967,22 +1429,16 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   }
 }
 
-/**
- * The parts of the bow model, in meters in the bow axes: the bow runs along +x from the end of
- * the screw button to the tip, and the hair is below the stick (-y). The stick tapers to the
- * tip and bends a little toward the hair in its middle, as the camber of a real bow.
- */
+/** In meters in the bow axes: +x from the button to the tip, hair at -y. */
 const BOW_PARTS = {
-  /** The rings of the stick: the place along the bow, the radius, and the camber toward the hair. */
+  /** Each entry is (x, radius, camber toward the hair). */
   stick: [
     [0.006, 0.0034, 0],
     [0.15, 0.0031, 0.0015],
     [0.3, 0.0026, 0.0015],
     [0.435, 0.0021, 0],
   ],
-  /** The screw button at the end: its length, and its radius at the end and at the stick. */
   button: [0.0075, 0.0028, 0.003],
-  /** The side outline of the frog under the stick, as (along, height). */
   frog: [
     [0.007, -0.0028],
     [0.039, -0.0028],
@@ -1991,13 +1447,9 @@ const BOW_PARTS = {
     [0.013, -0.017],
     [0.0065, -0.0135],
   ],
-  /** The width of the frog. */
   frogWidth: 0.0085,
-  /** The center of the metal ferrule at the front of the frog, where the hair comes out. */
   ferrule: [0.0385, -0.012],
-  /** The center of the pale eye on each side of the frog, and its half size. */
   eye: [0.022, -0.0095, 0.0013],
-  /** The side outline of the head at the tip, as (along, height). */
   head: [
     [0.432, 0.0022],
     [0.446, 0.0026],
@@ -2007,24 +1459,14 @@ const BOW_PARTS = {
     [0.438, -0.0135],
     [0.4345, -0.004],
   ],
-  /** The width of the head. */
   headWidth: 0.0048,
-  /** The ends of the hair along the bow: the ferrule of the frog and the head. */
   hair: [0.04, 0.437],
 } as const;
 
-/**
- * Makes a flat part of the bow from its side outline, such as the frog or the head.
- *
- * @param outline The side outline as (along, height), clockwise when seen from +z, and
- *   star-shaped around the mean of its points.
- * @param width The width across the bow.
- * @returns The corner list in the bow axes.
- */
+/** Extrudes a clockwise (from +z) side outline into the bow axes. */
 function bowSide(outline: readonly OutlinePoint[], width: number): number[] {
   const cx = outline.reduce((sum, [x]) => sum + x, 0) / outline.length;
   const cy = outline.reduce((sum, [, y]) => sum + y, 0) / outline.length;
-  // The prism takes the outline in its x-z plane: its x along the bow and its z down (-y).
   const corners = prism(
     outline.map(([x, y]): OutlinePoint => [x - cx, -(y - cy)]).toReversed(),
     -width / 2,
@@ -2040,13 +1482,6 @@ function bowSide(outline: readonly OutlinePoint[], width: number): number[] {
   return placeCorners(corners, transform([cx, cy, 0], turn));
 }
 
-/**
- * Adds the parts of the bow model to a piece. In the bow axes, the bow runs along +x from the frog
- * at the origin to the tip, and the hair is below the stick (-y).
- *
- * @param piece The piece that gets the parts.
- * @param frame The placement of the bow axes in the piece axes, before the piece scale.
- */
 function addBowParts(piece: PieceBuilder, frame: Transform): void {
   const b = BOW;
   const p = BOW_PARTS;
@@ -2057,7 +1492,6 @@ function addBowParts(piece: PieceBuilder, frame: Transform): void {
     new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(1, 0, 0)),
   );
 
-  // The stick: six faces that taper to the tip, with the camber toward the hair.
   const stick = p.stick.map(([x, r, camber]): Vec3[] =>
     Array.from({ length: 6 }, (_, k): Vec3 => {
       const angle = ((k + 0.5) / 6) * 2 * Math.PI;
@@ -2067,7 +1501,6 @@ function addBowParts(piece: PieceBuilder, frame: Transform): void {
   add(sweep(stick), INSTRUMENT_COLORS.bowStick, 'varnish');
   add(bowSide(p.head, p.headWidth), INSTRUMENT_COLORS.bowStick, 'varnish');
 
-  // The frog with its metal ferrule and its eye, and the screw button.
   add(bowSide(p.frog, p.frogWidth), INSTRUMENT_COLORS.fingerboard, 'lacquer');
   const [eyeX, eyeY, eyeHalf] = p.eye;
   add(
@@ -2086,7 +1519,6 @@ function addBowParts(piece: PieceBuilder, frame: Transform): void {
     'metal',
   );
 
-  // The hair: a flat ribbon from the ferrule to the head.
   const [hairFrom, hairTo] = p.hair;
   add(
     placeCorners(
@@ -2097,11 +1529,6 @@ function addBowParts(piece: PieceBuilder, frame: Transform): void {
   );
 }
 
-/**
- * Calculates the rotation of the violin axes under the chin (design 4.6).
- *
- * @returns The rotation from the violin axes to the model axes.
- */
 function chinRotation(): Quat {
   const h = CHIN_HOLD;
   const axis = new Vector3(
@@ -2110,7 +1537,6 @@ function chinRotation(): Quat {
     -Math.cos(h.yaw) * Math.cos(h.pitch),
   );
   const up = new Vector3(0, 1, 0).projectOnPlane(axis).normalize();
-  // `front` is normal to the axis and to up, on the side of the audience.
   const front = new Vector3().crossVectors(axis, up).normalize();
   const top = up
     .clone()
@@ -2121,19 +1547,11 @@ function chinRotation(): Quat {
   return toQuat(new Quaternion().setFromRotationMatrix(basis));
 }
 
-/** The bow piece of a bowed string, and its targets. */
 interface BowPiece {
   readonly piece: InstrumentPiece;
   readonly targets: readonly PlayTarget[];
 }
 
-/**
- * Calculates the rotation of an upright instrument from its hold.
- *
- * @param id The cello or the contrabass.
- * @returns The rotation that turns the piece +y to the axis of the hold, and the piece -z (the
- *   top plate) to its front.
- */
 function uprightRotation(id: keyof typeof UPRIGHT_HOLDS): Quat {
   const { axis, front } = UPRIGHT_HOLDS[id];
   const up = new Vector3(...axis).normalize();
@@ -2143,51 +1561,32 @@ function uprightRotation(id: keyof typeof UPRIGHT_HOLDS): Quat {
   return toQuat(new Quaternion().setFromRotationMatrix(basis));
 }
 
-/**
- * The form of a bowed string model: the violin form of the violin, the viola, and the cello, or
- * the contrabass form with sloped shoulders, a flat back, and machine heads.
- */
 type StringForm = 'violin' | 'cello' | 'contrabass';
 
-/** The bowed strings of design 4.6. */
 type BowedStringId = 'violin' | 'viola' | 'cello' | 'contrabass';
 
 /**
  * The place of the bow stick at the grip, from the middle of the right palm, in head heights
- * (design 4.6). The stick lies in the fingers: on the palm side (-x) of the hanging mitten, in the
- * crease between the palm ball and the finger ball, 0.02 H from each (with the fingers curled
- * 45°). With a grip 0.07 H in front of the palm, inside the palm ball, the stick goes through the
- * hand.
+ * (design 4.6). With a grip 0.07 H in front of the palm, inside the palm ball, the stick goes
+ * through the hand.
  */
 export const BOW_GRIP = [-0.127, 0.005, 0] as const satisfies Vec3;
 
 /**
- * The grip of the bow in the right paw of a species (`SpeciesParams.bowGrip`, design 4.6), in the
- * axes of the hanging right paw of the bind pose: the palm faces -x, and the fingers point down.
+ * In the axes of the hanging right paw in the bind pose: the palm faces -x and the fingers point
+ * down (`SpeciesParams.bowGrip`, design 4.6).
  */
 export interface BowGrip {
-  /** The place of the stick at the grip, from the middle of the right palm, in head heights. */
+  /** From the middle of the right palm, in head heights. */
   readonly at: Vec3;
-  /**
-   * The turn of the stick around the normal of the palm, in radians. A positive turn moves the tip
-   * from the side of the thumb (-z) toward the wrist (+y).
-   */
+  /** Around the normal of the palm, in radians; positive moves the tip from -z toward +y. */
   readonly turn: number;
 }
 
-/** The grip of the bow of each species with no grip of its own: {@link BOW_GRIP}, square. */
 const SQUARE_GRIP: BowGrip = { at: BOW_GRIP, turn: 0 };
 
 /**
- * Builds the bow piece. In the piece axes, the grip is at the origin, the bow runs along +x to
- * the tip, and the hair is below the stick (-y). In the bind pose, the stick lies across the
- * fingers of the hanging right hand at the place of the grip: the tip points to the side of the
- * thumb (-z), turned toward the fingers by the turn of the grip, and the hair faces away from the
- * palm (-x).
- *
- * @param size The scale of the bow model.
- * @param grip The grip of the bow in the right paw.
- * @returns The piece and its targets.
+ * Builds the bow piece with the grip at the origin, the stick along +x, and the hair at -y.
  */
 function buildBow(size: number, grip: BowGrip): BowPiece {
   const b = BOW;
@@ -2195,7 +1594,6 @@ function buildBow(size: number, grip: BowGrip): BowPiece {
   addBowParts(piece, transform([-b.grip, 0, 0]));
   addBowSpace(piece, transform([-b.grip, 0, 0]));
   const hairY = -b.hairGap * size;
-  // The bow points to the front (-z), and the hair faces the inner side (-x).
   const xAxis = new Vector3(0, 0, -1);
   const yAxis = new Vector3(1, 0, 0);
   const basis = new Matrix4().makeBasis(xAxis, yAxis, new Vector3().crossVectors(xAxis, yAxis));
@@ -2220,25 +1618,9 @@ function buildBow(size: number, grip: BowGrip): BowPiece {
 }
 
 /**
- * Builds a bowed string instrument and its bow (design 4.6). A species with short arms plays a
- * smaller violin, cello, or contrabass and bow (`SpeciesParams.violinScale`,
- * `SpeciesParams.celloScale`, `SpeciesParams.bassScale`), as a child plays a fractional size. A
- * smaller cello or contrabass has a longer end pin ({@link endPinLength}).
- *
- * The violin and the viola use the violin axes: the tail end is at the origin, the violin runs
- * along +x to the scroll, and the top plate faces +y. The player holds them under the chin.
- *
- * The cello and the contrabass stand on the end pin: its tip is at the origin, the instrument
- * runs along +y to the scroll, and the top plate faces -z (the front of the player). The cello
- * stands between the knees, and the contrabass at the left side of the player.
- *
- * @param id The instrument.
- * @param scale The scale of the instrument and its bow, as a factor of {@link STRING_SCALES}.
- * @param grip The grip of the bow in the right paw of the species.
- * @param endPin The length of the end pin of a cello below the tail end, in meters, for the body of
- *   the player (`celloPinOf()` of `cello-fit.ts`), or `undefined` for {@link endPinLength}. The
- *   other instruments ignore it.
- * @returns The model.
+ * Builds a bowed string instrument and its bow (design 4.6). The violin and the viola run along +x
+ * from the tail end with the top at +y; the cello and the contrabass run along +y from the end pin
+ * tip with the top at -z. `endPin` (in meters) applies only to the cello.
  */
 export function buildBowedString(
   id: BowedStringId,
@@ -2250,8 +1632,6 @@ export function buildBowedString(
   const s = STRING_SCALES[id] * scale;
   const upright = id === 'cello' || id === 'contrabass';
   const pin = upright ? ((id === 'cello' ? endPin : undefined) ?? endPinLength(id, scale)) : 0;
-  // The violin axes in the piece axes, before the scale: upright, the length is +y, the top is
-  // -z, and the middle of the body depth is on the axis of the end pin.
   const lengthAxis = new Vector3(0, 1, 0);
   const topAxis = new Vector3(0, 0, -1);
   const uprightBasis = new Matrix4().makeBasis(

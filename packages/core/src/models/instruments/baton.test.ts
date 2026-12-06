@@ -4,14 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BATON_TIP, buildBaton } from './baton.ts';
 import type { InstrumentPiece } from './types.ts';
 
-/**
- * Finds the far end of a piece: the mean of the corners within 1 mm of the corner that is
- * farthest from a point. For a stick, it is the middle of the end face.
- *
- * @param piece The piece.
- * @param from The point, in the axes of the piece.
- * @returns The far end, in the axes of the piece.
- */
+/** Finds the mean of the corners within 1 mm of the corner farthest from `from`, in piece axes. */
 function farEnd(piece: InstrumentPiece, from: Vector3): Vector3 {
   const corners: Vector3[] = [];
   for (const part of piece.parts) {
