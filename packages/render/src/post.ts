@@ -56,217 +56,138 @@ import {
 /** The point at the origin: a box of the room haze that has no size is no box. */
 const ZERO_POINT: Vec3 = [0, 0, 0];
 
-/** The values of the post effects (design 4.5, post effects). */
+/** The values of the post effects (design 4.5). */
 export const POST_LOOK = {
-  /** The bloom starts at this linear brightness, with a soft knee below it. */
+  /** In linear values. */
   bloomThreshold: 1.8,
   bloomKnee: 0.5,
-  /** The part of the bloom that the final pass adds to the scene. */
   bloomStrength: 0.14,
   /**
-   * The part of all the light that the bloom keeps below its threshold: a diffusion filter of a
-   * film camera. With the bloom strength, about 3% of
-   * the image comes back as a wide soft glow, as around the lit fur in `orchestra-latest.png`.
+   * The part of all the light that the bloom keeps below its threshold, for a wide soft glow as
+   * around the lit fur in `orchestra-latest.png`.
    */
   diffusion: 0.015,
-  /** The factor of the bloom for each channel: the warm halation of film around a light. */
+  /** The factor of the bloom for each channel, for the warm halation of film around a light. */
   halation: [1.15, 0.95, 0.8],
-  /** The part of the light that the vignette takes from the corners. */
   vignette: 0.45,
-  /** The size of the film grain, in display values. */
+  /** In display values. */
   grain: 0.035,
 } as const;
 
-/**
- * The lateral color of the lens (design 4.5, post effects): the red and the blue of the scene move
- * a little outward and inward from the middle of the frame, with the square of the distance, as
- * the color fringe at the edges of a real film lens. The middle of the frame stays sharp.
- */
+/** The lateral color of the lens (design 4.5). */
 export const LENS_FRINGE = {
   /**
    * The shift of the red and of the blue at a corner of the frame, as a part of the distance from
-   * the middle of the frame: about 3 px at a corner of a frame of 1440 × 617 CSS pixels.
+   * the middle: about 3 px at a corner of a frame of 1440 × 617 CSS pixels.
    */
   shift: 0.004,
 } as const;
 
 /**
- * The vignette of the letterbox of Cinematic mode (design 2.5, 4.5): an oval with the shape of the
- * frame, so that the top and the bottom edges darken as much as the sides. The round vignette of
- * `POST_LOOK` comes from the middle of the canvas, and it darkened the middle of the top edge by
- * only about 12%, where the hall is dark already.
+ * The oval vignette of the letterbox in Cinematic mode (design 2.5, 4.5). The round vignette of
+ * `POST_LOOK` darkened the middle of the top edge by only about 12%.
  */
 export const FRAME_VIGNETTE = {
   /**
-   * The part of the light that the vignette takes from the corners of the frame. The middle of
-   * each edge loses about 0.69 of it. A close shot multiplies it by the ratio of
-   * `SHOT_LOOK.vignette` to `POST_LOOK.vignette`.
+   * The part of the light that the vignette takes from the corners of the frame. A close shot
+   * multiplies it by the ratio of `SHOT_LOOK.vignette` to `POST_LOOK.vignette`.
    */
   strength: 0.55,
   /**
-   * The start and the end of the fall, in the distance from the middle of the frame: 1 at the
-   * middle of each edge, and the square root of 2 at the corners.
+   * The start and the end of the fall from the middle of the frame: 1 at the middle of each edge,
+   * and the square root of 2 at the corners.
    */
   fall: [0.3, Math.SQRT2],
 } as const;
 
-/**
- * The room haze of the final pass (design 4.5, light and render): thin warm air that grows with
- * the distance behind the subject of the camera, so the back rows and the hall get an aerial
- * depth, and the beam stands in air, as in `orchestra-latest.png`. The stage in front of the
- * subject gets no haze, so the black point of the stage stays.
- */
+/** The room haze of the final pass behind the subject, as in `orchestra-latest.png` (design 4.5). */
 export const ROOM_HAZE = {
-  /**
-   * The density of the haze, for each stage side of distance. The value is the middle of a lineup
-   * of three densities in the close shots, where the back rows fade a little more into the hall.
-   */
+  /** For each stage side of distance. */
   density: 0.17,
   /**
-   * The light of the haze in all directions, in linear values, before the phase. The glow of the
-   * hall above the stage in `orchestra-latest.png` has a luma p90 of 49, and the first light of
-   * `[0.03, 0.0175, 0.00875]` gave 22.
+   * In linear values, before the phase. The glow of the hall above the stage in
+   * `orchestra-latest.png` has a luma p90 of 49, and `[0.03, 0.0175, 0.00875]` gave 22.
    */
   color: [0.045, 0.02625, 0.013125],
-  /**
-   * The g of the Henyey-Greenstein phase: the haze is brighter toward the rim light, which stands
-   * behind the stage and shines toward the camera, as the haze of a real hall scatters most light
-   * forward.
-   */
+  /** The g of the Henyey-Greenstein phase, scattering forward toward the rim light. */
   forward: 0.6,
 } as const;
 
-/** The room haze of one frame. */
 export interface HazeFrame {
-  /** The depth of the scene at full size, with no hall and no light effects (`BeamDepth`). */
+  /** The full-size depth with no hall and no light effects (`BeamDepth`). */
   readonly depth: Texture;
-  /** The distance from the camera at which the haze starts, in meters: the subject. */
+  /** The distance from the camera at which the haze starts, in meters. */
   readonly start: number;
-  /** The stage side `S`, in meters. */
+  /** In meters. */
   readonly stageSide: number;
   /** The position of the light that the haze scatters: the rim light on the stage axis. */
   readonly light: Vec3;
-  /** The height of the hall floor, in meters. */
+  /** In meters. */
   readonly floorY: number;
-  /** The linear color of the haze of the venue, or {@link ROOM_HAZE}.color by default. */
+  /** In linear values, or {@link ROOM_HAZE}.color by default. */
   readonly color?: readonly [number, number, number];
-  /** The density of the haze for each stage side, or {@link ROOM_HAZE}.density by default. */
+  /** For each stage side, or {@link ROOM_HAZE}.density by default. */
   readonly density?: number;
-  /** The forward scatter factor, or {@link ROOM_HAZE}.forward by default. */
+  /** The default is {@link ROOM_HAZE}.forward. */
   readonly forward?: number;
-  /** The share of the haze that clears on upward sky rays, from 0 to 1. The default is 0. */
+  /** From 0 to 1, clearing on upward sky rays. The default is 0. */
   readonly skyFade?: number;
   /**
-   * The box of the room of the venue: its low corner and its high corner, in meters. A pixel with
-   * no depth then gets the distance to the wall of the box in place of the far plane, so the far
-   * wall of the hall has more haze than the near wall. Without it, the far plane gives all such
-   * pixels the full haze.
+   * The low and high corners of the room box in meters, replacing the far plane for pixels with no
+   * depth.
    */
   readonly shell?: readonly [Vec3, Vec3];
   /**
-   * The heights of the fade of the haze, in meters: no haze below the first height, and the full
-   * density above the second, with a smoothstep between. `null` gives an even density.
+   * In meters: no haze below the first height, full density above the second, or `null` for an
+   * even density.
    */
   readonly height: readonly [number, number] | null;
   /** The longest path of the haze, in stage sides, or `null` for no limit. */
   readonly reach: number | null;
 }
 
-/**
- * The part of the canvas that shows the scene in one frame (design 2.5, 4.5). In Cinematic mode,
- * each pass writes only the letterbox, and the final pass writes black bars around it.
- */
+/** The part of the canvas that shows the scene in one frame (design 2.5, 4.5). */
 export interface PostView {
-  /** The part of the canvas that shows the scene, or `null` for the full canvas. */
+  /** The letterbox part, or `null` for the full canvas. */
   readonly rect: UvRect | null;
-  /**
-   * The height of the image of the camera divided by the height of the canvas: 1 in Free mode,
-   * and the height of the letterbox in Cinematic mode. The blur of the depth of field is a part of
-   * the image height.
-   */
+  /** The height of the image of the camera divided by the height of the canvas. */
   readonly imageHeight: number;
-  /**
-   * The share of the letterbox, from 0 (Free mode) to 1 (Cinematic mode). It mixes the round
-   * vignette of the canvas with the vignette of the frame ({@link FRAME_VIGNETTE}).
-   */
+  /** The share of the letterbox, from 0 (Free mode) to 1 (Cinematic mode). */
   readonly cinema: number;
 }
 
 /** The depth pass of the beam of one frame (`BeamDepth`, design 4.5). */
 export interface SceneDepth {
-  /** The depth of the scene at full size, with no hall and no light effects. */
   readonly texture: Texture;
-  /**
-   * The objects of the scene that the depth holds and that are not in the hall: the stage, the
-   * props, and the players. The depth of field copies their depth from the texture and draws only
-   * the hall.
-   */
+  /** Objects already in `texture`, hidden when the depth of field adds the hall. */
   readonly parts: readonly Object3D[];
 }
 
-/** The values of the final pass that change with each frame. */
 interface PostFrame {
-  /** The room haze, or `null` for no haze. */
   readonly haze: HazeFrame | null;
-  /**
-   * The depth pass of the beam, for the surface pass (`scene/surface.ts`) and the depth of field,
-   * or `null` with no depth pass.
-   */
   readonly depth: SceneDepth | null;
-  /** The part of the light that the vignette takes from the corners. */
   readonly vignette: number;
   readonly view: PostView;
-  /**
-   * The linear brightness at which the bloom starts, or {@link POST_LOOK}.bloomThreshold by
-   * default. A venue in daylight starts it higher, so that its bright sky and sand do not glow.
-   */
+  /** In linear values, or {@link POST_LOOK}.bloomThreshold by default. */
   readonly bloomThreshold?: number;
-  /**
-   * The part of the bloom that the final pass adds to the scene, or {@link POST_LOOK}.bloomStrength
-   * by default. A night venue with a glow of its own takes a larger part (`VenueGlow`).
-   */
+  /** The default is {@link POST_LOOK}.bloomStrength. */
   readonly bloomStrength?: number;
-  /**
-   * The part of all the light that the bloom keeps below its threshold, or
-   * {@link POST_LOOK}.diffusion by default. A larger bloom strength needs a smaller diffusion, so
-   * that the veil over the dark parts of the image stays the same.
-   */
+  /** The default is {@link POST_LOOK}.diffusion. */
   readonly bloomDiffusion?: number;
-  /**
-   * The cold tint that the final pass adds to the dark parts of the image after the grade, for
-   * each channel, or no tint by default. A night venue with a glow of its own sets it.
-   */
+  /** Added to the dark parts after the grade, for each channel, or none by default. */
   readonly shadowTint?: readonly [number, number, number];
-  /**
-   * The strength of the toe that the final pass adds after the grade, or 0 by default. The toe
-   * lowers the dark parts of the image toward a deep black and leaves the lit parts as they are.
-   */
+  /** Added after the grade to lower the dark parts, or 0 by default. */
   readonly toe?: number;
-  /**
-   * The darkest display value of each channel, or no floor by default. The final pass lifts the
-   * dark parts of the image to this color with a soft knee, so that no part of the hall is black.
-   */
+  /** The soft floor of each display channel after the grade, or none by default. */
   readonly black?: readonly [number, number, number];
-  /** The size of the film grain, or {@link POST_LOOK}.grain by default. */
+  /** The default is {@link POST_LOOK}.grain. */
   readonly grain?: number;
-  /**
-   * The factor of the floor gloss (`FLOOR_GLOSS` of `scene/surface.ts`), or 1 by default. A venue
-   * with a stage of wood with no finish takes 0, so that its floor shows no reflection.
-   */
+  /** The factor on `FLOOR_GLOSS`, or 1 by default. */
   readonly floorGloss?: number;
-  /**
-   * The factor of the strength and of the reach of the contact shade (`CONTACT_SHADE` of
-   * `scene/surface.ts`), or 1 by default.
-   */
+  /** The factor on `CONTACT_SHADE`, or 1 by default. */
   readonly contactShade?: number;
 }
 
-/**
- * Makes the uniforms of the color grade, `GRADE_FUNCTION` of `post-shaders.ts`: the shared lookup
- * table of `scene/grade.ts`.
- *
- * @returns The uniforms, new for each call.
- */
 export function gradeUniforms() {
   return { uGradeLut: { value: gradeLut() } };
 }
@@ -274,21 +195,18 @@ export function gradeUniforms() {
 /** The number of samples of the multisample target of the scene (design 2.6). */
 const MSAA_SAMPLES = 4;
 
-/** The number of changes of the film grain each second, as film at 24 frames each second. */
+/** Changes each second, as film at 24 frames each second. */
 export const GRAIN_RATE = 24;
 
 /**
- * Gives the seed of the film grain at a time (design 4.5). The seed changes {@link GRAIN_RATE}
- * times each second, at each frame rate of the display.
- *
- * @param timeSec The wall time of the frame, in seconds. A fixed time keeps the grain still.
- * @returns The seed, from 0 to 1024.
+ * Gives the seed of the film grain from 0 to 1024 at `timeSec` in seconds, changing
+ * {@link GRAIN_RATE} times each second (design 4.5).
  */
 export function grainSeed(timeSec: number): number {
   return (Math.floor(timeSec * GRAIN_RATE) * 17.31) % 1024;
 }
 
-/** The clear color behind the hall, in sRGB: the dark of the hall far from the light. */
+/** In sRGB. */
 export const CLEAR_COLOR = '#0b0807';
 
 /**
@@ -300,12 +218,6 @@ export const CLEAR_COLOR = '#0b0807';
  */
 export type TargetFormat = 'packed' | 'half' | 'none';
 
-/**
- * Selects the color format of the targets from the extensions of the renderer.
- *
- * @param renderer The renderer.
- * @returns The best format that the GPU can render to.
- */
 export function targetFormatOf(renderer: WebGLRenderer): TargetFormat {
   if (renderer.extensions.has('EXT_color_buffer_float')) {
     return 'packed';
@@ -316,15 +228,7 @@ export function targetFormatOf(renderer: WebGLRenderer): TargetFormat {
   return 'none';
 }
 
-/**
- * Calculates the sizes of the bloom levels: half the size of the canvas, then half of each level,
- * with at least one pixel.
- *
- * @param width The width of the drawing buffer, in pixels.
- * @param height The height of the drawing buffer, in pixels.
- * @param levels The number of levels.
- * @returns The width and the height of each level.
- */
+/** Calculates the width and the height in pixels of each bloom level, halving down to at least 1 pixel. */
 export function bloomSizes(width: number, height: number, levels: number): [number, number][] {
   const sizes: [number, number][] = [];
   let w = width;
@@ -337,15 +241,7 @@ export function bloomSizes(width: number, height: number, levels: number): [numb
   return sizes;
 }
 
-/**
- * Creates a target with linear values in floats and a linear filter.
- *
- * @param width The width, in pixels.
- * @param height The height, in pixels.
- * @param format The color format. `packed` has no alpha channel.
- * @param samples The samples of the multisampling, or 0.
- * @returns The target.
- */
+/** Creates a float render target; `packed` has no alpha channel. */
 function floatTarget(
   width: number,
   height: number,
@@ -363,17 +259,8 @@ function floatTarget(
   });
 }
 
-/** The uniforms of a pass by name. */
 type PassUniforms = Record<string, { value: UniformValue }>;
 
-/**
- * Creates the material of a full-screen pass.
- *
- * @param fragmentShader The fragment shader.
- * @param uniforms The uniforms.
- * @param defines The defines of the shader.
- * @returns The material. It reads no depth and writes no depth.
- */
 function passMaterial(
   fragmentShader: string,
   uniforms: PassUniforms,
@@ -392,11 +279,6 @@ function passMaterial(
   });
 }
 
-/**
- * Gives the uniforms of the focus (lens/focus.ts) of a pass that reads the depth.
- *
- * @returns New uniforms.
- */
 function focusUniforms() {
   return {
     uDepth: { value: null },
@@ -412,15 +294,7 @@ function focusUniforms() {
   };
 }
 
-/**
- * Sets the clamp of the samples of a pass to the part of its source that the frame wrote: the
- * middles of the first and the last written pixels (`SOURCE_CLAMP` of `post-shaders.ts`). A full
- * source gets the clamp from 0 to 1, which changes no sample.
- *
- * @param material The material of the pass.
- * @param name The name of the uniform of the clamp.
- * @param source The source of the pass.
- */
+/** Sets the sample clamp uniform to the middles of the first and the last written pixels (`SOURCE_CLAMP`). */
 function setClamp(material: ShaderMaterial, name: string, source: WebGLRenderTarget): void {
   const clamp = material.uniforms[name]?.value;
   if (!(clamp instanceof Vector4)) {
@@ -439,12 +313,6 @@ function setClamp(material: ShaderMaterial, name: string, source: WebGLRenderTar
   );
 }
 
-/**
- * Sets the size of one texel of the source of a pass.
- *
- * @param material The material of the pass. It has the uniform `uTexel`.
- * @param source The source of the pass.
- */
 function setTexel(material: ShaderMaterial, source: WebGLRenderTarget): void {
   const texel = material.uniforms['uTexel']?.value;
   if (texel instanceof Vector2) {
@@ -452,63 +320,38 @@ function setTexel(material: ShaderMaterial, source: WebGLRenderTarget): void {
   }
 }
 
-/** The targets of one size of the canvas and one tier. */
 interface Targets {
-  /** The scene, with MSAA. */
   readonly scene: WebGLRenderTarget;
-  /** The downsample levels of the bloom, from half size down. */
   readonly bloomDown: readonly WebGLRenderTarget[];
-  /** The upsample levels of the bloom, one for each level except the smallest. */
   readonly bloomUp: readonly WebGLRenderTarget[];
-  /** The depth of the scene at half size, for the depth of field. */
   readonly depth: WebGLRenderTarget | null;
-  /** The color and the blur of each pixel at half size. */
   readonly blurPrepare: WebGLRenderTarget | null;
-  /** The soft image at half size. */
   readonly blurGather: WebGLRenderTarget | null;
-  /**
-   * The contact shade and the floor gloss at half or quarter size (`scene/surface.ts`), before the
-   * blur.
-   */
   readonly surface: WebGLRenderTarget | null;
   /** The floor gloss after the first half of its blur, along the rows, or `null` with no gloss. */
   readonly surfaceRows: WebGLRenderTarget | null;
-  /** The contact shade and the floor gloss at half or quarter size, after the blur. */
   readonly surfaceBlur: WebGLRenderTarget | null;
-  /** Each target above, for the crop of each frame and the disposal. */
   readonly all: readonly WebGLRenderTarget[];
 }
 
-/** The inputs of the depth pass of the depth of field ({@link PostPipeline}). */
 interface DepthSources {
-  /** The light effects that write no depth. The depth pass hides them. */
   readonly effects: readonly Object3D[];
-  /** The depth pass of the beam of the frame, or `null` with none. */
   readonly depth: SceneDepth | null;
 }
 
-/** The pass materials whose programs change with the quality tier. */
 interface TierPasses {
-  /** The gather pass of the depth of field. Its sample count follows the tier. */
   readonly blurGather: ShaderMaterial;
-  /** The pass of the contact shade and the floor gloss. */
   readonly surface: ShaderMaterial;
-  /** The blur pass of the contact shade and the floor gloss. */
   readonly surfaceBlur: ShaderMaterial;
-  /** The final pass to the canvas. Its effects follow the tier. */
   readonly final: ShaderMaterial;
 }
 
 /** A pass material and its target for a compile, or `null` for the canvas. */
 type PassCompile = readonly [ShaderMaterial, WebGLRenderTarget | null];
 
-/** A change of the quality tier whose pass programs still compile. */
 interface TierChange {
-  /** The new tier. */
   readonly tier: QualityTier;
-  /** The pass materials of the new tier. No frame uses them before the steps end. */
   readonly passes: TierPasses;
-  /** The steps that compile the programs of the passes and wait until the GPU links them. */
   readonly steps: Steps<undefined>;
 }
 
@@ -534,40 +377,25 @@ export class PostPipeline {
   readonly #bloomDown: ShaderMaterial;
   readonly #bloomUp: ShaderMaterial;
   readonly #blurPrepare: ShaderMaterial;
-  /** The copy of the depth of the beam pass into the depth of the depth of field. */
   readonly #depthCopy: ShaderMaterial;
   #blurGather: ShaderMaterial;
   #surface: ShaderMaterial;
   readonly #surfaceRows: ShaderMaterial;
   #surfaceBlur: ShaderMaterial;
   #final: ShaderMaterial;
-  /** The direct blit material for wireframe mode, made on its first use. */
   #raw: ShaderMaterial | null = null;
-  /** The change of the tier that waits for its programs, or `null` (design 2.6). */
   #change: TierChange | null = null;
   /**
-   * The draw of the depth pass of the depth of field with the depth materials of the meshes. The
-   * resolve of the depth of the multisample target cost 2.1 ms on the development Mac, and a
-   * separate pass at half size costs less.
+   * The resolve of the depth of the multisample target cost 2.1 ms on the development Mac, so the
+   * depth of field uses a separate pass at half size.
    */
   readonly #depth: DepthDraw;
-  /**
-   * The visibility of each hidden object before the depth pass of the depth of field, so that the
-   * pass gives each object its own visibility back. Each frame writes it first.
-   */
+  /** Reused visibility flags for hidden objects during the depth pass. */
   readonly #depthShown: boolean[] = [];
   #width = 0;
   #height = 0;
 
-  /**
-   * Creates the passes. The targets follow {@link PostPipeline.setSize}.
-   *
-   * @param renderer The renderer of the canvas.
-   * @param format The color format of the targets. It is not `none`.
-   * @param tier The quality tier. It sets the bloom levels and the samples of the blur.
-   * @param depth Draws the depth pass of the depth of field with a depth material that writes no
-   *   color in place of the material of each mesh (`VariantMaterials.renderDepth()`).
-   */
+  /** `format` must not be `'none'`. The targets follow {@link PostPipeline.setSize}. */
   constructor(renderer: WebGLRenderer, format: TargetFormat, tier: QualityTier, depth: DepthDraw) {
     this.#renderer = renderer;
     this.#format = format;
@@ -617,12 +445,7 @@ export class PostPipeline {
     this.#final = passes.final;
   }
 
-  /**
-   * Sets the size of the targets to the drawing buffer of the canvas.
-   *
-   * @param width The width of the drawing buffer, in pixels.
-   * @param height The height of the drawing buffer, in pixels.
-   */
+  /** Sets the size of the targets in drawing buffer pixels. */
   setSize(width: number, height: number): void {
     if (width === this.#width && height === this.#height && this.#targets) {
       return;
@@ -634,12 +457,8 @@ export class PostPipeline {
   }
 
   /**
-   * Changes the quality tier: the bloom levels and the samples of the blur. The new passes compile
-   * in the next frames, one step in each frame, and the frames use the old tier until the GPU
-   * links their programs (design 2.6). No frame thus waits for a link on the main thread.
-   *
-   * @param tier The new tier.
-   * @param target A render target for the compile of the passes into a target.
+   * Changes the quality tier, keeping the old tier until the new pass programs compile and link
+   * across frames (design 2.6).
    */
   setTier(tier: QualityTier, target: WebGLRenderTarget): void {
     if (tier === (this.#change?.tier ?? this.#tier)) {
@@ -659,10 +478,6 @@ export class PostPipeline {
     this.#change = { tier, passes, steps };
   }
 
-  /**
-   * Runs one step of the change of the tier, and uses the new passes and their targets after the
-   * last step.
-   */
   #followChange(): void {
     const change = this.#change;
     if (!change || !change.steps.next().done) {
@@ -682,7 +497,6 @@ export class PostPipeline {
     this.#targets = this.#createTargets();
   }
 
-  /** Stops the change of the tier that waits for its programs, and frees its passes. */
   #dropChange(): void {
     const change = this.#change;
     if (!change) {
@@ -695,17 +509,7 @@ export class PostPipeline {
     }
   }
 
-  /**
-   * Renders a frame of a scene with the post effects to the canvas.
-   *
-   * @param scene The scene.
-   * @param camera The camera.
-   * @param focus The focus of the frame (lens/focus.ts).
-   * @param effects The light effects that write no depth, such as the visible beam. The depth pass
-   *   hides them.
-   * @param timeSec The time of the effects, in seconds, for the film grain ({@link grainSeed}).
-   * @param frame The room haze, the vignette, and the view of the frame.
-   */
+  /** Renders a frame with the post effects to the canvas. `timeSec` is in seconds for {@link grainSeed}. */
   render(
     scene: Scene,
     camera: PerspectiveCamera,
@@ -793,12 +597,8 @@ export class PostPipeline {
   }
 
   /**
-   * Renders a frame into the multisampled scene target and blits it straight to the canvas with
-   * letterbox bars and no post effects (design 2.8, 4.5). Wireframe mode uses it so wireframe
-   * edges and bone outlines keep MSAA without bloom, blur, or color grading.
-   *
-   * @param draw Draws into the currently bound multisampled scene target.
-   * @param view The letterbox frame of the canvas.
+   * Renders into the multisampled scene target and blits it straight to the canvas with letterbox
+   * bars and no post effects, for wireframe mode (design 2.8, 4.5).
    */
   renderRaw(draw: () => void, view: PostView): void {
     this.#followChange();
@@ -819,11 +619,6 @@ export class PostPipeline {
     this.#pass(raw, null);
   }
 
-  /**
-   * Gives the direct blit material of {@link PostPipeline.renderRaw}, made on its first use.
-   *
-   * @returns The material.
-   */
   #rawPass(): ShaderMaterial {
     this.#raw ??= passMaterial(RAW_FRAGMENT, {
       uScene: { value: null },
@@ -832,13 +627,6 @@ export class PostPipeline {
     return this.#raw;
   }
 
-  /**
-   * Limits each target of the frame to the part of the view (design 2.5): the passes write only the
-   * pixels of the part, and no pass renders the scene under the bars.
-   *
-   * @param targets The targets.
-   * @param rect The part of the canvas that shows the scene, or `null` for the full canvas.
-   */
   #crop(targets: Targets, rect: UvRect | null): void {
     for (const target of targets.all) {
       cropTarget(target, rect);
@@ -846,12 +634,8 @@ export class PostPipeline {
   }
 
   /**
-   * Compiles the programs of the passes in steps (design 7.2), so that no frame waits for the GPU
-   * to link them. Each pass but the final pass renders into a target, and three.js gives a pass
-   * into a target other programs than a pass to the canvas.
-   *
-   * @param target A render target for the compile of the passes into a target.
-   * @returns The steps.
+   * Compiles the pass programs in steps (design 7.2). Offscreen passes compile into `target`
+   * because three.js builds different programs for a target than for the canvas.
    */
   *compileSteps(target: WebGLRenderTarget): Steps<undefined> {
     yield* this.#compileEachSteps([
@@ -869,25 +653,12 @@ export class PostPipeline {
     return undefined;
   }
 
-  /**
-   * Compiles the programs of the passes of a change of the tier, one pass in each step, and then
-   * waits until the GPU links them.
-   *
-   * @param passes Each material with its target, or `null` for the canvas.
-   * @returns The steps.
-   */
   *#compilePassSteps(passes: readonly PassCompile[]): Steps<undefined> {
     yield* this.#compileEachSteps(passes);
     yield* programsReadySteps(this.#renderer);
     return undefined;
   }
 
-  /**
-   * Compiles the program of each pass, one pass in each step.
-   *
-   * @param passes Each material with its target, or `null` for the canvas.
-   * @returns The steps.
-   */
   *#compileEachSteps(passes: readonly PassCompile[]): Steps<undefined> {
     const renderer = this.#renderer;
     for (const [material, into] of passes) {
@@ -956,16 +727,6 @@ export class PostPipeline {
     };
   }
 
-  /**
-   * Renders the surface pass at half or quarter size and its blur (`scene/surface.ts`).
-   *
-   * @param targets The targets.
-   * @param camera The camera of the frame.
-   * @param depth The depth of the scene at full size.
-   * @param floorGloss The factor of the floor gloss of the venue.
-   * @param contactShade The factor of the contact shade of the venue.
-   * @returns The target of the blurred surface pass, or `null` when the tier has none.
-   */
   #renderSurface(
     targets: Targets,
     camera: PerspectiveCamera,
@@ -1032,18 +793,6 @@ export class PostPipeline {
     return levels.length > 0 ? source : null;
   }
 
-  /**
-   * Renders the depth of field at half size: the depth, the color and the blur of each pixel, and
-   * the soft image.
-   *
-   * @param targets The targets.
-   * @param scene The scene.
-   * @param camera The camera.
-   * @param focus The focus of the frame.
-   * @param sources The light effects and the depth pass of the beam of {@link #renderDepth}.
-   * @param imageHeight The height of the image of the camera divided by the height of the canvas.
-   * @returns The target of the soft image, or `null` when the tier has no depth of field.
-   */
   #renderBlur(
     targets: Targets,
     scene: Scene,
@@ -1073,15 +822,9 @@ export class PostPipeline {
   }
 
   /**
-   * Renders the depth of the scene at half size for the depth of field, with the hall and with no
-   * light effects. With the depth pass of the beam, a pass copies its depth, and a draw of the
-   * scene adds only the hall: each player and each prop then draws its depth one time in each
-   * frame. With no depth pass of the beam, a draw of the scene gives all of the depth.
-   *
-   * @param depth The target of the depth at half size.
-   * @param scene The scene.
-   * @param camera The camera.
-   * @param sources The light effects and the depth pass of the beam.
+   * Renders the depth at half size for the depth of field. With a beam depth pass, it copies that
+   * depth and draws only the hall, so each player and each prop draws its depth one time in each
+   * frame.
    */
   #renderDepth(
     depth: WebGLRenderTarget,
@@ -1125,13 +868,6 @@ export class PostPipeline {
     renderer.shadowMap.autoUpdate = shadows;
   }
 
-  /**
-   * Sets the uniforms of the room haze of a frame ({@link ROOM_HAZE}).
-   *
-   * @param material The final pass.
-   * @param camera The camera of the frame.
-   * @param haze The haze of the frame, or `null` for no haze.
-   */
   #setHaze(material: ShaderMaterial, camera: PerspectiveCamera, haze: HazeFrame | null): void {
     setUniform(material.uniforms, 'uHazeOn', haze ? 1 : 0);
     setUniform(material.uniforms, 'uSceneDepth', haze?.depth ?? null);
@@ -1234,12 +970,6 @@ export class PostPipeline {
   }
 }
 
-/**
- * Creates the copy of the depth of the beam pass into the depth of the depth of field
- * (`DEPTH_COPY_FRAGMENT`). It writes the depth of each pixel and no color.
- *
- * @returns The material.
- */
 function depthCopyMaterial(): ShaderMaterial {
   const material = passMaterial(DEPTH_COPY_FRAGMENT, {
     uSceneDepth: { value: null },
@@ -1253,12 +983,6 @@ function depthCopyMaterial(): ShaderMaterial {
   return material;
 }
 
-/**
- * Creates the gather pass of the depth of field of a tier.
- *
- * @param tier The quality tier.
- * @returns The material.
- */
 function createBlurGather(tier: QualityTier): ShaderMaterial {
   return passMaterial(
     BLUR_GATHER_FRAGMENT,
@@ -1272,12 +996,6 @@ function createBlurGather(tier: QualityTier): ShaderMaterial {
   );
 }
 
-/**
- * Creates the pass of the contact shade and the floor gloss of a tier.
- *
- * @param tier The quality tier.
- * @returns The material.
- */
 function createSurface(tier: QualityTier): ShaderMaterial {
   const settings = TIER_SETTINGS[tier];
   const defines: Record<string, number> = {};
@@ -1290,12 +1008,6 @@ function createSurface(tier: QualityTier): ShaderMaterial {
   return passMaterial(SURFACE_FRAGMENT, surfaceUniforms(), defines);
 }
 
-/**
- * Creates the blur pass of the contact shade and the floor gloss of a tier.
- *
- * @param tier The quality tier.
- * @returns The material.
- */
 function createSurfaceBlur(tier: QualityTier): ShaderMaterial {
   const defines: Record<string, number> = {};
   if (TIER_SETTINGS[tier].floorGloss) {
@@ -1313,12 +1025,6 @@ function createSurfaceBlur(tier: QualityTier): ShaderMaterial {
   );
 }
 
-/**
- * Creates the final pass of a tier, which draws to the canvas.
- *
- * @param tier The quality tier.
- * @returns The material.
- */
 function createFinal(tier: QualityTier): ShaderMaterial {
   const settings = TIER_SETTINGS[tier];
   const defines: Record<string, number> = {};
@@ -1385,12 +1091,6 @@ function createFinal(tier: QualityTier): ShaderMaterial {
   return material;
 }
 
-/**
- * Creates the pass materials whose programs change with the tier.
- *
- * @param tier The quality tier.
- * @returns The materials.
- */
 function createTierPasses(tier: QualityTier): TierPasses {
   return {
     blurGather: createBlurGather(tier),

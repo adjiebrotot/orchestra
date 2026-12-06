@@ -11,65 +11,40 @@ import type { QualityTier } from './quality.ts';
 import { smoothstep } from '@pawchestra/core/math.ts';
 
 /**
- * The key light (design 4.5): the stage spotlight, and the only light that casts shadows on the
- * stage. It stands far in front of the stage, high over the audience and to the left
- * (`KEY_PLACE` of `models/beam.ts`), as the front light of a concert hall. It lights the faces,
- * and the shadows fall to the back right, parallel.
+ * The key light (design 4.5): the only light that casts shadows on the stage. It stands far in
+ * front of the stage, high over the audience and to the left (`KEY_PLACE` of `models/beam.ts`).
  */
 export const KEY_LIGHT = {
-  /** Warm orange. In `mockup.png`, the white rabbits show a hue of about 20. */
+  /** In sRGB. In `mockup.png`, the white rabbits show a hue of about 20. */
   color: '#ffca98',
   /**
-   * The aim, as a part of the way from the stage center to the podium center. The front rows are
-   * nearer to the light, so the aim is the stage center: the back row gets about 0.7 of the key
-   * light of the first row, against 0.55 with the aim at 0.3 (`pnpm light-probe`).
+   * The aim, as a part of the way from the stage center to the podium center. At 0, the back row
+   * gets about 0.7 of the key light of the first row, against 0.55 at 0.3 (`pnpm light-probe`).
    */
   aimToPodium: 0,
   /**
-   * The half angle of the cone. three.js dims the cone from `angle × (1 - penumbra)` to `angle`.
-   * With the full penumbra, the light falls off from the axis on. The light stands about 2.5 S
-   * from its aim, and the angle keeps the dark stage edges of `mockup.png`: the middles of the
-   * side edges get 0.6 to 0.8 of the light of the stage center, the front corners 0.15 to 0.25,
-   * and the back corners 0.2 to 0.4.
+   * In radians. Keeps the dark stage edges of `mockup.png`: 0.6 to 0.8 at the side edges, 0.15 to
+   * 0.25 at the front corners, and 0.2 to 0.4 at the back corners.
    */
   angle: 19 * MathUtils.DEG2RAD,
-  /** The full penumbra, for a soft pool of light. */
   penumbra: 1,
   /**
-   * The illuminance at the aim point, on a face that looks at the light, in lux. The light from
-   * behind gave 9, but a front light also lights the fronts that the camera sees. With 9 at 55°,
-   * the white fur of the front left rabbit had a luma of 218 against 150 on the old setup and 163
-   * in `orchestra-latest.png`. With 6.5 and a hot spot boost of 2.1 on the podium (`LIGHT_POOL`),
-   * the light fur of the rabbit close shot clips a channel on 3.1% of its pixels, against 2.3%
-   * with the light from behind: the bright floor also lights the players through the captured
-   * environment.
+   * The illuminance at the aim point, in lux. With 9, the white fur of the front left rabbit had a
+   * luma of 218 against 163 in `orchestra-latest.png`. With 6.5 and a hot spot boost of 2.1, the
+   * close shot clipped 3.1% of its pixels.
    */
   illuminance: 5.8,
 } as const;
 
 /**
- * The side lights (design 4.5): two warm spotlights from the front corners of the hall, high at
- * the sides. Each one crosses the stage and lights the section on the other side, because the
- * players of a section face the conductor in the middle. They are weak cross lights beside the
- * key light from the front, so the section at the left also gets light on its fronts. The light
- * at the left is the mirror of the light at the right. The rim lights ({@link RIM_LIGHT}) draw
- * the rims.
- *
- * The cone is narrow and the light is high, so the section below the light stays outside the
- * cone. A wide, low cone of 28° lights that section from the camera side too, about as bright as
- * the far section, because it is nearer to the light. Then each body gets light from two sides,
- * and its shade side is gone. The back rows stay at the edge of the cone, so the back-row lights
- * ({@link BACK_ROW_LIGHT}) light them.
- *
- * The side lights cast no shadow on any tier (design 2.6), so only the key light casts the
- * shadows of the players.
+ * The side lights (design 4.5, 2.6): two warm cross spotlights from the front corners, with no
+ * shadow on any tier. A wide, low cone of 28° lit the near section from the camera side too and
+ * removed its shade side.
  */
 export const SIDE_LIGHT = {
   /**
-   * The color, in sRGB: a warm white, so white and gray fur keep their colors. The orange
-   * `#ffd2a0` gave the white fur a saturation of 0.47 against 0.30 in `orchestra-latest.png`, so
-   * each species turned orange-brown (`pnpm look-lab`). The key light keeps its orange, because
-   * it gives the amber of the floor.
+   * In sRGB. The orange `#ffd2a0` gave white fur a saturation of 0.47 against 0.30 in
+   * `orchestra-latest.png`, so each species turned orange-brown (`pnpm look-lab`).
    */
   color: '#ffe6d2',
   /** The position of the light at the right, in stage sides. */
@@ -77,107 +52,70 @@ export const SIDE_LIGHT = {
   /** The aim of the light at the right, in stage sides: the middle of the section at the left. */
   target: [-0.3, 0, 0.1],
   /**
-   * The illuminance at the aim point, on a face that looks at the light, in lux. The key light
-   * from the front gives most of the light on the fronts now, so 2.7 lux made the white fur too
-   * bright. With 0.6, the white fur of the front left rabbit has a luma of 188.
+   * The illuminance at the aim point, in lux. 2.7 lux made the white fur too bright once the key
+   * light moved to the front; 0.6 gave the front left rabbit a luma of 188.
    */
   illuminance: 0.5,
-  /** The half angle of the cone. */
   angle: 14 * MathUtils.DEG2RAD,
-  /** The penumbra of the cone. */
   penumbra: 0.5,
 } as const;
 
 /**
- * The back-row lights (design 4.5): two warm spotlights high at the front corners of the hall, the
- * mirror of each other, as the side lights. Each one crosses the stage and lights the fronts of the
- * back rows of the section on the other side, and the choir risers. The narrow cones of the side
- * lights hold the front sections, so the back rows stay at the edge of the cones or outside them.
- * The lights have the color of the side lights and cast no shadow, so they cost little GPU time.
+ * The back-row lights (design 4.5): two warm cross spotlights with no shadow that light the fronts
+ * of the back rows and the choir risers outside the narrow cones of the side lights.
  */
 export const BACK_ROW_LIGHT = {
   /**
-   * The position of the light at the right, in stage sides. It is lower than the side lights, so
-   * the light falls flatter on the floor behind the back row and more directly on the fronts of
-   * the players. From 1.7 S, the floor behind the back row got about 1.8 times as much light.
+   * The position of the light at the right, in stage sides. Lower than the side lights so the
+   * floor behind the back row gets less light; from 1.7 S it got about 1.8 times as much.
    */
   position: [1.2, 1.0, 0.6],
-  /**
-   * The aim of the light at the right, in stage sides: the back edge of the section at the left,
-   * at the height of the chests of the back row. The back row of each demo is 0.3 S to 0.45 S
-   * behind the stage center, inside the cone.
-   */
+  /** The aim of the light at the right, in stage sides: the chests of the back row at the left. */
   target: [-0.35, 0.15, -0.5],
   /**
-   * The illuminance at the aim point, on a face that looks at the light, in lux. The key light
-   * from the front gives the back row about 0.7 of the light of the first row, so 1.5 lux in
-   * place of 2.9 keeps the white fur of the back rows at 0.90 of the p90 of the front rows (0.98
-   * in `orchestra-latest.png`).
+   * The illuminance at the aim point, in lux. 1.5 lux in place of 2.9 keeps the white fur of the
+   * back rows at 0.90 of the p90 of the front rows (0.98 in `orchestra-latest.png`).
    */
   illuminance: 1.5,
-  /**
-   * The half angle of the cone. The cone holds the back rows and the choir, and the front rows stay
-   * outside it. A cone of 14° lit the second row from the back more than the first row.
-   */
+  /** A cone of 14° lit the second row from the back more than the first row. */
   angle: 10 * MathUtils.DEG2RAD,
-  /** The penumbra of the cone. */
   penumbra: 0.5,
 } as const;
 
 /**
- * The rim lights (design 4.5): warm spotlights far behind the orchestra and high (`RIM_PLACE` of
- * `models/beam.ts`), as the back lights on a truss of a concert film. They light the heads and
- * the shoulders from behind, so the players stand out of the dark hall, and the haze shows the
- * beam of each one. They cast no shadow, so the key light stays the only light that casts shadows
- * on the stage. They give diffuse light only, in the materials (`scene/rim-light.ts`).
+ * The rim lights (design 4.5): back lights behind the orchestra (`RIM_PLACE` of
+ * `models/beam.ts`), with no shadow and diffuse light only (`scene/rim-light.ts`).
  */
 export const RIM_LIGHT = {
-  /** The color, in sRGB: the warm orange of the key light. */
+  /** In sRGB. */
   color: '#ffca98',
   /**
-   * The illuminance at the aim point, on a face that looks at the light, in lux. The light also
-   * gives the floor in the pool a part of its light, as the light from behind did. With 4.5 and
-   * 6, the lit floor had a luma of 110 and 113 against 118 with the key light from behind.
+   * The illuminance at the aim point, in lux. With 4.5 and 6, the lit floor had a luma of 110 and
+   * 113 against 118 with the key light from behind.
    */
   illuminance: 5,
-  /** The half angle of the cone. */
   angle: 16 * MathUtils.DEG2RAD,
-  /** The full penumbra, for a soft pool of light. */
   penumbra: 1,
-  /**
-   * The wrap of the rim light around the players, from 0 to 1: a face that turns this part of a
-   * right angle past the light still gets a little of it. Fur scatters the light under its tips,
-   * so the rim of a real animal in a back light is a soft band.
-   */
+  /** The wrap of the rim light around the players, from 0 to 1, for a soft rim on fur. */
   wrap: 0.35,
   /**
-   * The part of the rim light that the stage floor takes, from 0 to 1. The rim light casts no
-   * shadow, so its light on the floor fills the shadows of the key light. In the default Free
-   * view of the hall, the floor in the shadow of the piano had 0.57 of the display luma of the
-   * lit floor with the full rim light, and 0.35 with none (the same view with `illuminance` at
-   * 0). The fill light and the environment gave no such change. The players keep the full rim
-   * light, so the rims of the heads and the shoulders stay.
+   * The part of the rim light that the stage floor takes, from 0 to 1. Because the rim light casts
+   * no shadow, the full rim light lifted the piano shadow to 0.57 of the lit floor, against 0.35
+   * with none.
    */
   floor: 0.3,
 } as const;
 
 /**
- * The fill light (design 4.5): low, so that the shadows stay deep. The sky is a neutral gray, so
- * the shade sides of white and gray fur stay gray, as in `orchestra-latest.png`. The ground
- * color is the warm light from the lit stage. The players and the props take the part `players` of
- * the fill light and of the diffuse light of the environment, so their shade sides stay dark.
- * The stage takes all of it, so its shadows keep their tone.
- *
- * The intensity of 3.5 gives the floor outside the pool little fill. The part 0.857 gives the
- * players a fill of 3.0 and a little more of the diffuse light of the environment.
+ * The fill light (design 4.5): neutral gray sky so white and gray fur stay gray
+ * (`orchestra-latest.png`), warm ground from the lit stage. The players and the props take the
+ * part `players` of the fill and diffuse environment light so their shade sides stay dark.
  */
 export const FILL = { sky: '#2c2c2e', ground: '#2c241e', intensity: 3.5, players: 0.857 } as const;
 
 /**
- * The normal bias of the shadow, in texels of the shadow map at the stage, beyond the blur radius
- * of the tier (design 2.6, 4.5). The receiver moves along its normal past the blur disc, so a lit
- * face does not shadow itself. With a bias of 0.01 m, close shots show a cross-hatch pattern on
- * the faces.
+ * The normal bias of the shadow beyond the blur radius of the tier, in shadow map texels (design
+ * 2.6, 4.5). With a bias of 0.01 m, close shots showed a cross-hatch pattern on the faces.
  */
 const SHADOW_BIAS_TEXELS = 2;
 
@@ -187,28 +125,18 @@ export const SHADOW_TOP = 3;
 /** The extra angle of the shadow map beyond the lit stage, for the blur of the edge. */
 export const SHADOW_MARGIN = 3 * MathUtils.DEG2RAD;
 
-/** The view of the shadow camera of a spotlight. */
 interface ShadowFrustum {
-  /** The near plane, in meters along the axis of the light. */
+  /** In meters along the axis of the light. */
   readonly near: number;
-  /** The far plane, in meters along the axis of the light. */
+  /** In meters along the axis of the light. */
   readonly far: number;
-  /** The half angle that the shadow map covers, in radians. */
+  /** In radians. */
   readonly halfAngle: number;
 }
 
 /**
- * Calculates the view of the shadow camera of a spotlight, such as the key light (design 4.5).
- * The view holds each
- * point of the stage that the cone lights, from the stage top up to {@link SHADOW_TOP}: the half
- * angle is the angle of the farthest corner of the stage, at most the cone angle, plus
- * {@link SHADOW_MARGIN}. The near and the far planes hold the corners with a margin of 0.5 m.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param position The position of the light.
- * @param target The aim point of the light.
- * @param angle The half angle of the cone of the light.
- * @returns The near plane, the far plane, and the half angle.
+ * Calculates the shadow camera frustum that holds the lit stage up to {@link SHADOW_TOP} (design
+ * 4.5). `stageSide` is in meters.
  */
 export function keyShadowFrustum(
   stageSide: number,
@@ -243,16 +171,7 @@ export function keyShadowFrustum(
   };
 }
 
-/**
- * Calculates the normal bias of the shadow of a spotlight (design 4.5): the size of one texel of
- * the shadow map at the aim point, times the blur radius plus {@link SHADOW_BIAS_TEXELS}.
- *
- * @param distance The distance from the light to its aim point on the stage, in meters.
- * @param halfAngle The half angle that the shadow map covers, in radians.
- * @param mapSize The width of the shadow map, in texels.
- * @param radius The blur radius of the tier, in texels.
- * @returns The normal bias, in meters.
- */
+/** Calculates the shadow normal bias in meters from the texel size at `distance` (design 4.5). */
 function shadowNormalBias(
   distance: number,
   halfAngle: number,
@@ -263,37 +182,20 @@ function shadowNormalBias(
   return texel * (radius + SHADOW_BIAS_TEXELS);
 }
 
-/**
- * The light on the face of the conductor (design 4.5): a weak spotlight from the orchestra side.
- * With no such light, the face is dark brown on dark gray in the conductor shot. This light casts
- * no shadow.
- */
+/** A weak spotlight with no shadow on the face of the conductor from the orchestra side (design 4.5). */
 export const CONDUCTOR_LIGHT = {
-  /** The aim point is this high above the podium top: the face of the bear. */
+  /** In meters above the podium top: the face of the bear. */
   aimHeight: 1.2,
-  /** The light stands this far in front of the aim point, toward the orchestra, in meters. */
+  /** In meters in front of the aim point, toward the orchestra. */
   forward: 3.2,
-  /** The light stands this far above the aim point, in meters. */
+  /** In meters above the aim point. */
   up: 2.4,
-  /**
-   * The illuminance at the aim point, in lux. The fur of the bear is dark brown, and with 1.2 lux
-   * its face stayed darker than the players.
-   */
+  /** In lux at the aim point. With 1.2 lux, the dark brown face stayed darker than the players. */
   illuminance: 3,
-  /** The half angle of the cone. It holds the bear and its arms. */
   angle: 16 * MathUtils.DEG2RAD,
-  /** The penumbra of the cone. */
   penumbra: 0.6,
 } as const;
 
-/**
- * Creates the light on the face of the conductor (design 4.5). The bear faces the orchestra, so
- * the light stands in front of it and above it, and aims at its face.
- *
- * @param conductor The place of the conductor.
- * @param color The sRGB color of the key light.
- * @returns The light. Its target is a child of the light group with it.
- */
 function createConductorLight(
   conductor: ConductorPlace,
   color: string = KEY_LIGHT.color,
@@ -316,22 +218,14 @@ function createConductorLight(
   return light;
 }
 
-/** The name of the key light in the group of {@link createLights}. */
 const KEY_NAME = 'key';
-
-/** The name of each side light in the group of {@link createLights}. */
 const SIDE_NAME = 'side';
-
-/** The name of each back-row light in the group of {@link createLights}. */
 const BACK_ROW_NAME = 'back-row';
-
-/** The name of each rim light in the group of {@link createLights}. */
 const RIM_NAME = 'rim';
 
 /**
- * The names of the spotlights in the group of {@link createLights}, for the probes of the light
- * (`pnpm light-probe`). The names stay module constants, because exported constants grew the
- * first download by 5 B after gzip.
+ * The names of the spotlights in {@link createLights}, for `pnpm light-probe`. Kept as module
+ * constants because exported constants grew the first download by 5 B after gzip.
  */
 export const LIGHT_NAMES = {
   key: KEY_NAME,
@@ -340,14 +234,7 @@ export const LIGHT_NAMES = {
   rim: RIM_NAME,
 } as const;
 
-/**
- * Sets the shadow of the key light for a quality tier (design 2.6): the size of the map and the
- * blur radius of the map of the whole stage. The renderer makes a new shadow map of the new size
- * at the next render.
- *
- * @param spot The key light.
- * @param tier The quality tier.
- */
+/** Sets the shadow map size and the blur radius of the key light for a quality tier (design 2.6). */
 function setKeyTier(spot: SpotLight, tier: QualityTier): void {
   const settings = TIER_SETTINGS[tier];
   const shadow = spot.shadow;
@@ -364,39 +251,27 @@ function setKeyTier(spot: SpotLight, tier: QualityTier): void {
 }
 
 /**
- * The width of the soft edge of the key shadow in a close shot, in meters (design 4.5): the
- * diameter of the blur disc. The map of a close shot has texels of about 1.5 mm to 5 mm on the
- * high tier, so the blur radius in texels follows from this width. A paw or a bow then casts a
- * soft shadow that reads, with no hard edge of a cartoon.
+ * The diameter of the blur disc of the key shadow in a close shot, in meters (design 4.5), so a
+ * paw or a bow casts a soft shadow that reads.
  */
 const CLOSE_SHADOW_WIDTH = 0.025;
 
-/**
- * The fit of the shadow of the key light (design 4.5). The map holds the whole stage, or in a
- * close shot a sphere around the subject ({@link fitKeyShadow}).
- */
 interface KeyFit {
-  /** The stage side `S`, in meters. */
+  /** In meters. */
   stageSide: number;
-  /** The blur radius of the tier, in texels, for the map of the whole stage. */
+  /** In texels, for the map of the whole stage. */
   tierRadius: number;
-  /** The sphere of a close shot: the center and the radius, in meters. A radius of 0 is none. */
+  /** The center and the radius, in meters. A radius of 0 is none. */
   readonly sphere: [number, number, number, number];
-  /** The point that the shadow camera looks at for a sphere. It is in no scene. */
+  /** The shadow camera target for a sphere. It is in no scene. */
   readonly aim: Object3D;
 }
 
-/** The fit of the shadow of each key light. */
 const keyFits = new WeakMap<SpotLight, KeyFit>();
 
 /**
- * Gives the key light its fit (design 4.5). three.js aims the shadow camera at the target of the
- * light. For a sphere, the camera aims at the middle of the sphere in place of the target, so the
- * light keeps its cone and its aim.
- *
- * @param spot The key light.
- * @param stageSide The stage side `S`, in meters.
- * @returns The fit.
+ * Attaches a {@link KeyFit} to the key light (design 4.5). For a sphere, the shadow camera aims at
+ * the middle of the sphere in place of `light.target`, so the light keeps its cone and its aim.
  */
 function addKeyFit(spot: SpotLight, stageSide: number): KeyFit {
   const fit: KeyFit = { stageSide, tierRadius: 1, sphere: [0, 0, 0, 0], aim: new Object3D() };
@@ -417,13 +292,8 @@ function addKeyFit(spot: SpotLight, stageSide: number): KeyFit {
 }
 
 /**
- * Fits the shadow camera of the key light to its aim (design 4.5): the angle, the near and the far
- * plane, the blur radius, and the normal bias. With no sphere, the map holds the stage
- * ({@link keyShadowFrustum}) with the blur radius of the tier. With a sphere, the map holds the
- * sphere, and the near plane of the stage keeps each caster between the light and the sphere. The
- * blur radius gives the width {@link CLOSE_SHADOW_WIDTH}.
- *
- * @param spot The key light.
+ * Fits the shadow camera of the key light to the stage or to its close-shot sphere (design 4.5).
+ * With a sphere, the stage near plane still keeps each caster between the light and the sphere.
  */
 function fitShadow(spot: SpotLight): void {
   const fit = keyFits.get(spot);
@@ -461,14 +331,9 @@ function fitShadow(spot: SpotLight): void {
 }
 
 /**
- * Fits the shadow map of the key light to a sphere, or to the whole stage (design 4.5). A close
- * shot of players gives the sphere of its subject (`CameraPose.shadowFit`), so each paw, bow, and
- * muzzle casts a fine shadow, and the shadow pass draws only the players in the view of the map.
- * Outside the sphere, the players get no shadow of the key light. The fit does nothing when the
- * sphere does not change, so the map does not swim in a shot.
- *
- * @param lights The group of {@link createLights}.
- * @param sphere The center and the radius, in meters, or `null` (or a radius of 0) for the stage.
+ * Fits the shadow map of the key light to a sphere `[x, y, z, radius]` in meters, or to the whole
+ * stage when `null` or when the radius is 0 (design 4.5). It does nothing when the sphere does
+ * not change, so the map does not swim.
  */
 export function fitKeyShadow(
   lights: Group,
@@ -494,16 +359,7 @@ export function fitKeyShadow(
   }
 }
 
-/**
- * Aims the key light at a point of the stage top (design 2.4, 4.5): the center of the light aim,
- * which a solo moves to the soloed players. The light keeps its place and its intensity, as a
- * spotlight that turns, and its shadow camera follows the aim.
- *
- * @param lights The group of {@link createLights}.
- * @param stageSide The stage side `S`, in meters.
- * @param x The x of the aim point, in meters.
- * @param z The z of the aim point, in meters.
- */
+/** Aims the key light at `(x, 0, z)` in meters and refits its shadow camera (design 2.4, 4.5). */
 export function aimKeyLight(lights: Group, stageSide: number, x: number, z: number): void {
   for (const child of lights.children) {
     if (child instanceof SpotLight && child.name === KEY_NAME) {
@@ -517,16 +373,7 @@ export function aimKeyLight(lights: Group, stageSide: number, x: number, z: numb
   }
 }
 
-/**
- * Aims the rim lights at the feet of their beams (design 2.4, 4.5): each light turns to the point
- * of the foot of the frame plus its own x, which a solo moves to the soloed players. The lights
- * keep their places and their intensity, as the beams do.
- *
- * @param lights The group of {@link createLights}.
- * @param stageSide The stage side `S`, in meters.
- * @param x The x of the foot of the beam of a rim light on the stage axis, in meters.
- * @param z The z of the foot, in meters.
- */
+/** Aims the rim lights at `(x, 0, z)` in meters plus each lamp offset (design 2.4, 4.5). */
 export function aimRimLights(lights: Group, stageSide: number, x: number, z: number): void {
   const xs = rimLightXs(stageSide);
   const rims = lights.children.filter(
@@ -538,14 +385,8 @@ export function aimRimLights(lights: Group, stageSide: number, x: number, z: num
 }
 
 /**
- * Gives the view of the shadow camera of the key light for the current aim and fit (design 4.5,
- * 9.7). It updates the world matrices of the light and of its target, and the matrices of the
- * shadow, as the shadow pass of three.js does before it draws. The shadow pass then calculates
- * the same values again.
- *
- * @param lights The group of {@link createLights}.
- * @param place The place of the key light to write, in world axes.
- * @returns The view, or `null` when the key light casts no shadow. Then `place` does not change.
+ * Gives the shadow frustum of the key light and writes its world position to `place` (design 4.5,
+ * 9.7), or returns `null` without changing `place` when it casts no shadow.
  */
 export function keyShadowView(lights: Group, place: Vector3): Frustum | null {
   for (const child of lights.children) {
@@ -560,13 +401,7 @@ export function keyShadowView(lights: Group, place: Vector3): Frustum | null {
   return null;
 }
 
-/**
- * Sets the lights of the stage for a new quality tier (design 2.6): the shadow of the key light,
- * and the haze samples and the dust motes of the visible beam.
- *
- * @param lights The group of {@link createLights}.
- * @param tier The quality tier.
- */
+/** Sets the key light shadow and the visible beams for a new quality tier (design 2.6). */
 export function setLightsTier(lights: Group, tier: QualityTier): void {
   for (const child of lights.children) {
     if (child instanceof SpotLight && child.name === KEY_NAME) {
@@ -577,15 +412,7 @@ export function setLightsTier(lights: Group, tier: QualityTier): void {
   }
 }
 
-/**
- * Creates a spotlight that gives an illuminance at its aim point.
- *
- * @param color The color, in sRGB.
- * @param position The position.
- * @param target The aim point.
- * @param illuminance The illuminance at the aim point, on a face that looks at the light, in lux.
- * @returns The light, with no shadow. Its target is at the aim point.
- */
+/** Creates a spotlight with no shadow that gives `illuminance` in lux at `target`. `color` is in sRGB. */
 function spotlight(color: string, position: Vec3, target: Vec3, illuminance: number): SpotLight {
   const light = new SpotLight(color);
   light.position.set(...position);
@@ -597,16 +424,8 @@ function spotlight(color: string, position: Vec3, target: Vec3, illuminance: num
 }
 
 /**
- * Calculates the direct light of a spotlight on a face, as the light chunk of three.js r186 gives
- * it: the smooth step of the cone from `angle` to `angle × (1 - penumbra)`, the decay 2 of
- * {@link spotlight}, and the cosine of the face. It leaves out the color, the pool, and the
- * shadow. `pnpm light-probe` calls it with the lights of {@link createLights}, so that the probe
- * cannot drift from the scene.
- *
- * @param spot The spotlight.
- * @param point The point of the face, in meters.
- * @param normal The unit normal of the face.
- * @returns The illuminance, in lux.
+ * Calculates direct spotlight illuminance in lux at `point` (in meters) with a unit `normal`,
+ * matching three.js r186 for `pnpm light-probe` (without color, pool, or shadow).
  */
 export function spotIlluminance(spot: SpotLight, point: Vec3, normal: Vec3): number {
   const axis = new Vector3().subVectors(spot.target.position, spot.position);
@@ -620,65 +439,52 @@ export function spotIlluminance(spot: SpotLight, point: Vec3, normal: Vec3): num
   return (spot.intensity * cone * facing) / distanceSquared;
 }
 
-/** The place, the aim, the light, and the cone of a pair of cross lights, in stage sides. */
+/** A pair of cross lights, in stage sides. */
 interface CrossPair {
-  /** The position of the light at the right. */
+  /** The light at the right. */
   readonly position: Vec3;
   /** The aim of the light at the right. */
   readonly target: Vec3;
-  /** The illuminance at the aim point, on a face that looks at the light, in lux. */
+  /** In lux at the aim point. */
   readonly illuminance: number;
-  /** The half angle of the cone. */
   readonly angle: number;
-  /** The penumbra of the cone. */
   readonly penumbra: number;
 }
 
 /** The colors and intensities of the lights of one venue (design 4.5). */
 export interface StageLightPalette {
-  /** The sRGB color of the key light and conductor light. */
+  /** In sRGB, also used for the conductor light. */
   readonly keyColor: string;
-  /** The illuminance of the key light at its aim point, in lux. */
+  /** In lux at the aim point. */
   readonly keyIlluminance: number;
-  /** The sRGB color of the side lights and back-row lights. */
+  /** In sRGB, also used for the back-row lights. */
   readonly sideColor: string;
-  /** The illuminance of each side light at its aim point, in lux. */
+  /** In lux at the aim point. */
   readonly sideIlluminance: number;
-  /** The illuminance of each back-row light at its aim point, in lux. */
+  /** In lux at the aim point. */
   readonly backRowIlluminance: number;
-  /** The sRGB color of the rim lights. */
+  /** In sRGB. */
   readonly rimColor: string;
-  /** The illuminance of each rim light at its aim point, in lux. */
+  /** In lux at the aim point. */
   readonly rimIlluminance: number;
-  /** The part of the rim light that the stage floor takes, from 0 to 1 ({@link RIM_LIGHT}). */
+  /** From 0 to 1 ({@link RIM_LIGHT}). */
   readonly rimFloor: number;
-  /** The extra light of the key light in the pools of the beams, as a part of its light ({@link LAMP_POOL}). */
+  /** The extra part of the key light in the pools of the beams ({@link LAMP_POOL}). */
   readonly lampPool: number;
-  /** The part of the contact occlusion that the key light takes on the stage, from 0 to 1 ({@link STAGE_BAKE}). */
+  /** From 0 to 1 ({@link STAGE_BAKE}). */
   readonly keyContact: number;
-  /** The color factor of the boards of the stage, in linear values: (1, 1, 1) leaves them as they are. */
+  /** In linear values: `[1, 1, 1]` leaves the boards as they are. */
   readonly stageTint: readonly [number, number, number];
-  /** The color factor of the skirt of the choir risers, in linear values: (1, 1, 1) leaves it as it is. */
+  /** In linear values: `[1, 1, 1]` leaves the skirt of the choir risers as it is. */
   readonly stepTone: readonly [number, number, number];
-  /** The sky color of the fill hemisphere light, in sRGB. */
+  /** In sRGB. */
   readonly fillSky: string;
-  /** The ground color of the fill hemisphere light, in sRGB. */
+  /** In sRGB. */
   readonly fillGround: string;
-  /** The intensity of the fill hemisphere light. */
   readonly fillIntensity: number;
 }
 
-/**
- * Creates a pair of cross lights in a given sRGB color: the light at the right, and its mirror at
- * the left.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param pair The place, the aim, the light, and the cone of the light at the right.
- * @param name The name of each light.
- * @param color The sRGB color of the lights.
- * @param illuminance The illuminance at the aim point, in lux.
- * @returns The light at the right and the light at the left, with no shadow.
- */
+/** Creates a right cross light and its left mirror, with `stageSide` in meters and `color` in sRGB. */
 function crossPair(
   stageSide: number,
   pair: CrossPair,
@@ -702,27 +508,11 @@ function crossPair(
   });
 }
 
-/**
- * Gives the position of the key light of a stage (`KEY_PLACE` of `models/beam.ts`).
- *
- * @param stageSide The stage side `S`, in meters.
- * @returns The position, in meters.
- */
+/** Gives the position of the key light in meters (`KEY_PLACE` of `models/beam.ts`). */
 export function keyLightPosition(stageSide: number): Vec3 {
   return keyLightPlace(stageSide);
 }
 
-/**
- * Creates the key light of a stage (design 4.5), with its shadow camera.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param tier The quality tier.
- * @param conductor The place of the conductor, or `null` with no conductor. With no conductor,
- *   the light aims at the stage center.
- * @param color The sRGB color of the key light.
- * @param illuminance The illuminance at the aim point, in lux.
- * @returns The light. Its target is at the aim point.
- */
 function createKeyLight(
   stageSide: number,
   tier: QualityTier,
@@ -748,37 +538,16 @@ function createKeyLight(
   return spot;
 }
 
-/** The options of {@link createLights}. */
 interface LightOptions {
-  /**
-   * True to add the visible beam (the default). The gallery pages show the models, so they have
-   * no beam.
-   */
+  /** The default is true; the gallery passes false. */
   readonly beam?: boolean;
-  /**
-   * True to add the back-row lights (the default). The gallery pages show the models in one row,
-   * so they have no back-row lights.
-   */
+  /** The default is true; the gallery passes false. */
   readonly backRows?: boolean;
-  /** The light colors and intensities of the venue. */
   readonly palette?: StageLightPalette;
-  /** The color and strength scale of the visible overhead beam of the venue. */
   readonly beamPalette?: BeamPalette;
 }
 
-/**
- * Creates the lights of the stage: the key light, the fill light, the two side lights, the two
- * back-row lights, the rim lights, the visible beams, and the light on the face of the conductor
- * (design 4.5). The lights scale with the stage.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param tier The quality tier. It sets the shadow map and the shadow blur of the key light.
- * @param conductor The place of the conductor, or `null` for a view with no conductor, such as
- *   the gallery.
- * @param options The options.
- * @returns A group with the lights, the targets of the spotlights, and the beam group of
- *   {@link createBeam}.
- */
+/** Creates the stage lights, targets, and visible beams scaled to `stageSide` in meters (design 4.5). */
 export function createLights(
   stageSide: number,
   tier: QualityTier,

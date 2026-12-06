@@ -5,38 +5,26 @@ import { FINISH_ORDER } from '@pawchestra/core/models/mesh.ts';
 import type { Body, BodyMesh } from '@pawchestra/core/models/body-format.ts';
 
 /**
- * The eye light of the players (design 4.5), as the eye light of a film set: a small lamp beside
- * the camera that only the wet eyeballs of a hand rig see (the finish `eye`). Its reflection on
- * each ball is a soft highlight. The normal and the view give its place, so it moves a little with
- * the view. The roughness gives its size and its soft edge. The key light of the stage comes from
- * the back, so the stage lamps give the eyes no clear highlight from the front or from the app
- * camera. The light follows the camera, so each camera mode gets it.
+ * The eye light of the players (design 4.5): a lamp beside the camera that only the `eye` finish
+ * sees. The stage lamps give the eyes no clear highlight from the front or from the app camera.
  */
 export const EYE_LIGHT_LOOK = {
   /**
-   * The direction from the eye to the lamp, in the axes of the camera: x to the right of the
-   * view, y up, z toward the camera. The lamp stands about 43° up and to the left of the view
-   * axis. The mirror direction turns by half that angle, and {@link EYE_LIGHT_LOOK.pull} by half
-   * again, so the highlight sits a little up and to the left of the open middle of each eye, as on
-   * the bead eyes.
+   * The direction from the eye to the lamp, in the axes of the camera: x to the right, y up, z
+   * toward the camera. The highlight sits a little up and to the left of the open middle of each
+   * eye, as on the bead eyes.
    */
   direction: [-0.6, 0.7, 1],
-  /** The color of the lamp, in sRGB: a warm white. */
+  /** In sRGB. */
   color: '#fff4e6',
-  /** The linear light of the middle of the highlight, before the pool of the stage lights. */
+  /** In linear values, before the pool of the stage lights. */
   strength: 2.5,
-  /**
-   * The roughness of the lobe, with the GGX alpha of three.js (the square of the roughness). The
-   * highlight falls to half its light where the normal turns about 0.64 alpha radians from the
-   * middle of the highlight.
-   */
+  /** With the GGX alpha of three.js (the square of the roughness). */
   roughness: 0.25,
   /**
-   * The share by which the middle of the highlight turns from the mirror direction (the half
-   * vector of the lamp and the view) to the axis of the eye. The eyes of a rabbit face about 50° to
-   * the side, so in a front view the mirror point of a lamp at the camera lies behind the rim of
-   * the socket. With the share, the highlight stays in the open part of the eye and moves less
-   * than a mirror point when the view turns.
+   * The share by which the middle of the highlight turns from the mirror direction to the axis of
+   * the eye. The eyes of a rabbit face about 50° to the side, so in a front view the mirror point
+   * of a lamp at the camera lies behind the rim of the socket.
    */
   pull: 0.5,
   /**
@@ -47,35 +35,28 @@ export const EYE_LIGHT_LOOK = {
   fade: [35, 60],
 } as const;
 
-/** The index of the finish `eye` in the finish table (`createFinishTexture()`). */
 const EYE_FINISH = FINISH_ORDER.indexOf('eye');
 
-/** The uniforms of the eye light of one body. */
 interface EyeUniforms {
   /**
    * The unit axis of each eye in the bind of the body: the eye on the +x side, then the eye on
-   * the -x side. Each array uniform is a flat array, so three.js uploads it with no copy.
+   * the -x side. A flat array lets three.js upload it with no copy.
    */
   readonly uEyeAxis: { value: Float32Array };
   /** The middle of the sphere of each eye in the bind of the body, in the same order. */
   readonly uEyeMiddle: { value: Float32Array };
 }
 
-/** The eyeballs of a body in its bind ({@link eyeBallsOf}). */
 interface EyeBalls {
-  /** x, y, z of the unit axis of the eye on the +x side, then of the eye on the -x side. */
+  /** The unit axis of the eye on the +x side, then of the eye on the -x side. */
   readonly axes: Float32Array;
-  /** x, y, z of the middle of the sphere of each eye, in meters, in the same order. */
+  /** The middle of the sphere of each eye, in meters, in the same order. */
   readonly middles: Float32Array;
 }
 
 /**
- * Solves a linear system of 4 equations by Gauss elimination with the largest pivot.
- *
- * @param m The 16 factors, row by row. The call changes them.
- * @param v The 4 right sides. The call changes them.
- * @returns The 4 unknowns.
- * @throws Error if the system has no single solution.
+ * Solves a linear system of 4 equations by Gauss elimination with the largest pivot. The call
+ * changes `m` and `v`.
  */
 function solve4(m: number[], v: number[]): number[] {
   for (let col = 0; col < 4; col++) {
@@ -105,16 +86,8 @@ function solve4(m: number[], v: number[]): number[] {
 }
 
 /**
- * Calculates the axis and the middle of each eyeball of a body in its bind. The axis is the
- * vector area of the eyeball triangles of each side, which points along the middle of the ball
- * part. The middle is the middle of the sphere that fits the eyeball vertices of the side best
- * (least squares), as the export fits the eye bone (`own_eyes_of()` of
- * `tools/rig/blender/export_rig.py`).
- *
- * @param body The body. Its `eyeballs` name the triangles.
- * @param mesh The unpacked mesh of the body.
- * @returns The axes and the middles.
- * @throws Error if a side has no eyeball triangles, or if its vertices fit no single sphere.
+ * Calculates the axis (vector area) and the sphere middle (least squares) of each eyeball in the
+ * bind of a body, as `own_eyes_of()` of `tools/rig/blender/export_rig.py` fits the eye bone.
  */
 function eyeBallsOf(body: Body, mesh: BodyMesh): EyeBalls {
   const { positions, corners } = mesh;
@@ -164,16 +137,9 @@ function eyeBallsOf(body: Body, mesh: BodyMesh): EyeBalls {
 }
 
 /**
- * Gives the GLSL of the eye light in the fragment shader, after the lights of three.js. It reads
- * {@link EYE_LIGHT_LOOK} at each compile, so that the look override of the dev server reaches it.
- * The lobe is the GGX distribution of three.js, scaled to 1 at its middle, so the strength gives
- * the light of the highlight and the roughness gives only its size. The lobe and the fade read the
- * normal of the true sphere of the eye at the pixel, so the highlight stays round on the few faces
- * of the ball, also at the pole of its faces on the axis.
- *
- * @param pool The name of the pool factor of the pixel (`addLightPool()`), or `1.0` for a shader
- *   with no pool.
- * @returns The GLSL.
+ * Gives the fragment GLSL of the eye light, reading {@link EYE_LIGHT_LOOK} at each compile so the
+ * look override reaches it. It uses the normal of the true sphere of the eye so the highlight
+ * stays round on the few faces of the ball. `pool` is the pool factor or `'1.0'`.
  */
 function eyeFragment(pool: string): string {
   const { direction, color, strength, roughness, pull, fade } = EYE_LIGHT_LOOK;
@@ -198,9 +164,8 @@ if (abs(vRoughnessMapUv.x * ${count} - ${(EYE_FINISH + 0.5).toFixed(1)}) < 0.25)
 }
 
 /**
- * The GLSL of the eye light in the vertex shader, after the skin of the normal: the axis and the
- * middle of the eye of the side of the vertex, in the axes and the space of the camera. Each
- * eyeball vertex follows the head alone, so the skin moves the axis and the middle with the head.
+ * The vertex GLSL of the eye light, in view space. Each eyeball vertex follows the head alone, so
+ * the skin moves the axis and the middle with the head.
  */
 const EYE_VERTEX = /* glsl */ `
 vec3 eyeAxisObject = position.x >= 0.0 ? uEyeAxis[0] : uEyeAxis[1];
@@ -213,18 +178,11 @@ vEyeAxis = normalMatrix * eyeAxisObject;
 vEyeMiddle = (modelViewMatrix * vec4(eyeMiddleObject, 1.0)).xyz;
 `;
 
-/** The varyings of the eye light: the axis and the middle of the eye, in view space. */
 const EYE_VARYINGS = 'varying vec3 vEyeAxis;\nvarying vec3 vEyeMiddle;';
 
 /**
- * Adds the eye light to the shader of a standard material, after the patch of the shared material.
- * A shader with the pool of the stage lights (`addLightPool()`) scales the light by the pool
- * factor, so the eyes of a player outside the pool or outside a solo get less light. Call it in
- * `onBeforeCompile`.
- *
- * @param shader The shader of the material.
- * @param uniforms The uniforms of the body.
- * @throws Error if the shader has no chunk of three.js that the patch knows.
+ * Adds the eye light to a standard material shader in `onBeforeCompile`, after the patch of the
+ * shared material and `addLightPool()`.
  */
 function addEyeLight(shader: WebGLProgramParametersWithUniforms, uniforms: EyeUniforms): void {
   if (
@@ -252,19 +210,11 @@ function addEyeLight(shader: WebGLProgramParametersWithUniforms, uniforms: EyeUn
     );
 }
 
-/** The material with the eye light of each base material and body. */
 const materials = new WeakMap<MeshStandardMaterial, WeakMap<Body, MeshStandardMaterial>>();
 
 /**
- * Gives the material of a player whose body has eyeballs (`Body.eyeballs`, design
- * 4.5): a copy of its material with the eye light, made once for each material and body. The copy
- * keeps the shader patch, the program key, and the draw hook of the material, and adds
- * {@link addEyeLight}.
- *
- * @param base The material of the player: the shared material, or its copy with the color map.
- * @param body The body.
- * @param mesh The unpacked mesh of the body.
- * @returns The material.
+ * Gives a cached copy of `base` with {@link addEyeLight} for a body with `Body.eyeballs` (design
+ * 4.5).
  */
 export function eyeLightMaterial(
   base: MeshStandardMaterial,

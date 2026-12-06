@@ -11,12 +11,6 @@ export const SHADOW_SAMPLES = 12;
 const NOISE_SAMPLING =
   /float phi = interleavedGradientNoise\( gl_FragCoord\.xy \) \* PI2;\s*shadow = \(\s*(?:texture\( shadowMap, vec3\( shadowCoord\.xy \+ vogelDiskSample\( \d, 5, phi \) \* radius, shadowCoord\.z \) \)\s*\+?\s*){5}\) \* 0\.2;/;
 
-/**
- * Gives the sampling of the soft shadow edge with no noise.
- *
- * @param samples The number of samples of the Vogel disk.
- * @returns The GLSL.
- */
 function smoothSampling(samples: number): string {
   return `shadow = 0.0;
 				for ( int i = 0; i < ${samples}; i ++ ) {
@@ -25,16 +19,11 @@ function smoothSampling(samples: number): string {
 				shadow /= ${samples}.0;`;
 }
 
-/** The sampling with no noise. */
 const SMOOTH_SAMPLING = smoothSampling(SHADOW_SAMPLES);
 
 /**
- * Replaces the noisy sampling of the soft shadow edge of `PCFShadowMap` with 12 samples of a
- * Vogel disk with no turn (design 4.5, SC5). The function changes the shader chunk of three.js
- * one time, before the first material compiles.
- *
- * @throws Error if the chunk of three.js has no sampling that the patch knows, for example after
- *   an update of three.js.
+ * Replaces the noisy `PCFShadowMap` sampling with {@link SHADOW_SAMPLES} fixed Vogel disk samples
+ * once, before the first material compiles (design 4.5, SC5).
  */
 export function smoothShadowEdges(): void {
   const chunk = ShaderChunk.shadowmap_pars_fragment;
@@ -48,12 +37,8 @@ export function smoothShadowEdges(): void {
 }
 
 /**
- * Gives the shadow chunk of {@link smoothShadowEdges} with another number of samples, for one
- * material with a wider blur, such as the baked stage (scene/stage.ts).
- *
- * @param samples The number of samples of the Vogel disk.
- * @returns The chunk.
- * @throws Error if the chunk of three.js has no sampling that the patch knows.
+ * Gives the patched shadow chunk of {@link smoothShadowEdges} with `samples` Vogel disk samples,
+ * for materials with a wider blur such as the baked stage (`scene/stage.ts`).
  */
 export function shadowChunkWithSamples(samples: number): string {
   smoothShadowEdges();

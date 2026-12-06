@@ -23,12 +23,6 @@ describe('bloomSizes', () => {
   });
 });
 
-/**
- * Makes the part of a renderer that {@link targetFormatOf} reads.
- *
- * @param extensions The extensions that the GPU has.
- * @returns The renderer.
- */
 function rendererWith(extensions: readonly string[]): WebGLRenderer {
   const fake = { extensions: { has: (name: string) => extensions.includes(name) } };
   // SAFETY: targetFormatOf() reads only `extensions.has`.

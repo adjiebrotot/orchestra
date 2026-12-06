@@ -55,11 +55,9 @@ import { SIDE_GLOW, STAGE_FINISH, STAGE_SHADOW } from './stage.ts';
 import { HALL_AIR, TOWN_BACKDROP, TOWN_GLOW, TOWN_LOOK } from './venue.ts';
 
 /**
- * The roots of the look paths: each exported light, pool, color, grade, tone, finish, haze, lens,
- * beam, and string swing constant of the scene (design 4.5). A look path starts with a root and
- * names a value in it, such as `BACK_ROW_LIGHT.illuminance` or `BACK_ROW_LIGHT.position.1`. The
- * look override of the dev server (`apps/web/src/app/look-override.ts`), `pnpm look-variants`, and
- * `pnpm light-probe` read this list. A new constant of the look goes into it.
+ * The roots of the look paths (design 4.5). The look override of the dev server
+ * (`apps/web/src/app/look-override.ts`), `pnpm look-variants`, and `pnpm light-probe` read this
+ * list. A new constant of the look goes into it.
  */
 const LOOK_ROOTS = {
   BACK_ROW_LIGHT,
@@ -128,13 +126,8 @@ const LOOK_ROOTS = {
 } as const;
 
 /**
- * The look paths that a module reads at its load, by the code that reads them. The override acts
- * after the load of the modules of {@link LOOK_ROOTS} and of their imports, so it refuses these
- * paths. `*` stands for one key. The other modules read the roots at use time, or they load after
- * the override, because `apps/web/src/app/look-override.ts` is the first import of
- * `apps/web/src/main.ts`, such as `CLOSE_DISTANCE_SHARE` of `shots/prepare.ts`. To change a refused
- * value, read it at use time, as `gradeLutDataSteps()` of `scene/grade.ts` reads the tone curve,
- * and remove it from the list.
+ * The look paths that a module reads at its load, before the override acts. `*` stands for one
+ * key. To change a refused value, read it at use time and remove it from the list.
  */
 const LOAD_TIME_PATHS: ReadonlyMap<string, string> = new Map([
   ['STAGE_BAKE.offset', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
@@ -144,34 +137,21 @@ const LOAD_TIME_PATHS: ReadonlyMap<string, string> = new Map([
   ['LAMP_RIG.count', '`LAMP_COUNT` of `scene/light-pool.ts`'],
 ]);
 
-/** A value of a look path: a number, a flag, a text, or a list of such values. */
 export type LookValue = number | boolean | string | readonly LookValue[];
 
-/** The changes of a look: the new value of each look path. */
 export type LookChanges = ReadonlyMap<string, LookValue>;
 
 /** One change of a look path, with the old and the new value as JSON text. */
 interface LookChange {
-  /** The look path, such as `KEY_LIGHT.illuminance`. */
   readonly path: string;
-  /** The old value. */
   readonly before: string;
-  /** The new value. */
   readonly after: string;
 }
 
-/** A CSS hex color, such as `#ffca98`. */
 const HEX_COLOR = /^#[\da-f]{6}$/i;
 
-/** An angle in degrees, such as `14deg`. */
 const DEGREES = /^(-?\d+(?:\.\d+)?)deg$/;
 
-/**
- * Tells if a value is a value of a look path.
- *
- * @param value A value of JSON text or of a root.
- * @returns True for a finite number, a flag, a text, or a list of such values.
- */
 function isLookValue(value: unknown): value is LookValue {
   if (value === true || value === false || Number.isFinite(value)) {
     return true;
@@ -183,53 +163,23 @@ function isLookValue(value: unknown): value is LookValue {
   return typeof value === 'string';
 }
 
-/**
- * Tells if a value of a look path is a number.
- *
- * @param value The value.
- * @returns True for a number.
- */
 function isNumber(value: LookValue): value is number {
   return Number.isFinite(value);
 }
 
-/**
- * Tells if a value of a look path is a flag.
- *
- * @param value The value.
- * @returns True for `true` or `false`.
- */
 function isFlag(value: LookValue): value is boolean {
   return value === true || value === false;
 }
 
-/**
- * Tells if a value of a look path is a text.
- *
- * @param value The value.
- * @returns True for a text.
- */
 function isText(value: LookValue): value is string {
   return !isNumber(value) && !isFlag(value) && !isList(value);
 }
 
-/**
- * Tells if a value of a look path is a list.
- *
- * @param value The value.
- * @returns True for a list.
- */
 function isList(value: LookValue): value is readonly LookValue[] {
   return Array.isArray(value);
 }
 
-/**
- * Reads the JSON text of a look override: an object of look paths and values.
- *
- * @param text The JSON text, such as `{"BACK_ROW_LIGHT.illuminance": 2.81}`.
- * @returns The changes.
- * @throws Error if the text is no JSON object of look values.
- */
+/** Reads the JSON text of a look override: an object of look paths and values. */
 export function parseLook(text: string): LookChanges {
   let parsed: unknown;
   try {
@@ -252,42 +202,19 @@ export function parseLook(text: string): LookChanges {
   return changes;
 }
 
-/**
- * Gives the value of a key of an object or a list.
- *
- * @param node The object or the list.
- * @param key The key, or the index of a list item as text.
- * @returns The entry of the key, or `undefined` if the node has no such key.
- */
 // oxlint-disable-next-line anti-slop/no-object-parameters -- a look path is an I/O boundary that walks any root.
 function entryOf(node: object, key: string): [string, unknown] | undefined {
   return Object.entries(node).find(([k]) => k === key);
 }
 
-/**
- * Tells if a look path matches a pattern of {@link LOAD_TIME_PATHS}.
- *
- * @param keys The keys of the path.
- * @param pattern The pattern, with `*` for one key.
- * @returns True on a match.
- */
 function matchesPattern(keys: readonly string[], pattern: string): boolean {
   const parts = pattern.split('.');
   return parts.length === keys.length && parts.every((part, i) => part === '*' || part === keys[i]);
 }
 
 /**
- * Gives the new value of a look path in the kind of its old value. A number takes a number, or
- * degrees such as `"14deg"`, which give radians. A flag takes a flag, and a text a text. A list of
- * numbers takes a list of the same length, or a CSS hex color for three numbers, which gives its
- * linear values (`srgb()` of `models/mesh.ts`). Another list takes a list of any length, with each
- * item in the kind of the old first item.
- *
- * @param path The look path, for the messages.
- * @param old The old value.
- * @param value The new value.
- * @returns The new value.
- * @throws Error if the new value does not fit the old value.
+ * Gives the new value of a look path in the kind of its old value. Degrees such as `"14deg"` give
+ * radians for a number, and a CSS hex color gives linear values (`srgb()`) for three numbers.
  */
 function convert(path: string, old: LookValue, value: LookValue): LookValue {
   const got = JSON.stringify(value);
@@ -336,38 +263,22 @@ function convert(path: string, old: LookValue, value: LookValue): LookValue {
   return value;
 }
 
-/** A checked change of a look path: the place of its value and the new value. */
 interface PlannedChange {
   /** The object or the list that holds the value, or `null` for a root that is a list. */
   readonly parent: object | null;
-  /** The key of the value in its parent. */
   readonly key: string;
-  /** The old value. */
   readonly old: LookValue;
-  /** The new value. */
   readonly value: LookValue;
-  /** The change, for the log. */
   readonly change: LookChange;
 }
 
-/** The place of the value of a look path. */
 interface LookPlace {
   /** The object or the list that holds the value, or `null` for a root that is a list. */
   readonly parent: object | null;
-  /** The key of the value in its parent. */
   readonly key: string;
-  /** The value. */
   readonly old: LookValue;
 }
 
-/**
- * Finds the value of a look path.
- *
- * @param path The look path.
- * @returns The place of the value.
- * @throws Error that names the path for an unknown root or key, a path that names an object, or a
- *   path of {@link LOAD_TIME_PATHS}.
- */
 function locate(path: string): LookPlace {
   const [first = '', ...keys] = path.split('.');
   const root = entryOf(LOOK_ROOTS, first)?.[1];
@@ -413,26 +324,10 @@ function locate(path: string): LookPlace {
   return { parent, key, old: node };
 }
 
-/**
- * Gives the current value of a look path.
- *
- * @param path The look path, such as `BACK_ROW_LIGHT.illuminance`.
- * @returns The value.
- * @throws Error that names the path (see {@link applyLook}).
- */
 export function lookValueAt(path: string): LookValue {
   return locate(path).old;
 }
 
-/**
- * Finds the value of a look path, and checks the new value.
- *
- * @param path The look path.
- * @param value The new value.
- * @returns The planned change.
- * @throws Error that names the path for an unknown root or key, a path that names an object, a
- *   path of {@link LOAD_TIME_PATHS}, or a value that does not fit the old value.
- */
 function plan(path: string, value: LookValue): PlannedChange {
   const { parent, key, old } = locate(path);
   const converted = convert(path, old, value);
@@ -445,28 +340,15 @@ function plan(path: string, value: LookValue): PlannedChange {
   };
 }
 
-/**
- * Checks the changes of a look, and changes no value.
- *
- * @param changes The changes.
- * @returns The changes with their old and new values.
- * @throws Error that names the path of the first change that does not fit (see {@link applyLook}).
- */
+/** Checks the changes of a look, and changes no value. */
 export function checkLook(changes: LookChanges): LookChange[] {
   return [...changes].map(([path, value]) => plan(path, value).change);
 }
 
 /**
- * Changes the values of the look paths in the roots of {@link LOOK_ROOTS}. It checks each change
- * first, so a refused change changes no value. A list changes in place, so that a module that
- * keeps the list, such as `METAL` of `models/instruments/brass.ts`, sees the new items. The
- * modules read the other values at use time.
- *
- * @param changes The changes.
- * @returns The changes with their old and new values.
- * @throws Error that names the path for an unknown root or key, a path that names an object, a
- *   path that a module reads at its load ({@link LOAD_TIME_PATHS}), or a value that does not fit
- *   the old value.
+ * Changes the values of the look paths in {@link LOOK_ROOTS}. It checks each change first, so a
+ * refused change changes no value. A list changes in place, so that a module that keeps the list
+ * sees the new items.
  */
 export function applyLook(changes: LookChanges): LookChange[] {
   const planned = [...changes].map(([path, value]) => plan(path, value));
@@ -483,14 +365,8 @@ export function applyLook(changes: LookChanges): LookChange[] {
 }
 
 /**
- * Gives the seats of a solo of the look tools: the query `solo` of the dev server
- * (`apps/web/src/app/look-override.ts`) and the key `solo` of `pnpm look-variants`.
- *
- * @param text Seat indices of `Score.seats` and species, separated by commas, such as `13` or
- *   `panda,0`. A species gives each seat with a player of that species.
- * @param players The players of the layout.
- * @returns The seats, from the smallest, each one time.
- * @throws Error that names the item, for a seat with no player or a species with no seat.
+ * Gives the sorted, unique seat indices of `Score.seats` for a comma-separated list of seat
+ * indices and species, such as `panda,0`.
  */
 export function soloSeats(text: string, players: readonly PlayerPlace[]): number[] {
   const seats = new Set<number>();

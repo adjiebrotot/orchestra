@@ -41,7 +41,6 @@ describe('tilingNoise', () => {
   });
 
   it('wraps at the edges, so the beam shows no seam where the texture repeats', () => {
-    // The step over the edge is as small as the largest step inside the cube.
     let inside = 0;
     let edge = 0;
     for (let y = 0; y < NOISE_SIZE; y++) {
@@ -60,14 +59,7 @@ describe('tilingNoise', () => {
   });
 });
 
-/**
- * Gives the point of a beam at a distance along its axis, and a step to the side.
- *
- * @param side The stage side, in meters.
- * @param along The distance from the lamp, in meters.
- * @param across The step across the axis, in meters, in the horizontal direction.
- * @returns The point.
- */
+/** Gives the point of a beam at a distance along its axis, and a horizontal step to the side, in meters. */
 function onBeam(side: number, along: number, across = 0): [number, number, number] {
   const { apex, axis } = lampBeam(side, 0);
   const flat = Math.hypot(axis[0], axis[2]);
@@ -84,10 +76,8 @@ describe('hazeCone (design 4.5)', () => {
   it('puts the tip of the cone behind the lens and the end below the foot', () => {
     const beam = lampBeam(side, 0);
     const { tip, near, far } = hazeCone(beam);
-    // The radius at the lens is the radius of the lens.
     expect(near * Math.tan(LAMP_RIG.halfAngle)).toBeCloseTo(LAMP_RIG.lens, 9);
     expect(far).toBeGreaterThan(near + beam.length);
-    // The tip is on the axis, behind the lamp.
     expect(tip[1]).toBeGreaterThan(beam.apex[1]);
   });
 
@@ -102,23 +92,10 @@ describe('hazeCone (design 4.5)', () => {
   });
 });
 
-/**
- * Gives the parts of the beams of `createBeam()`: the cone and the motes of the haze of each lamp,
- * in the order of the lamps.
- *
- * @param beam The group of `createBeam()`.
- * @returns The cones and the motes.
- */
 function hazeParts(beam: Object3D): Object3D[] {
   return beam.children.flatMap((haze) => haze.children);
 }
 
-/**
- * Gives the materials of the two sides of the haze cone of a beam.
- *
- * @param beam The group of `createBeam()`.
- * @returns The material of the back faces, then of the front faces.
- */
 function coneSides(beam: Object3D): ShaderMaterial[] {
   const cone = hazeParts(beam).find((child) => child instanceof Mesh);
   if (!(cone instanceof Mesh) || !Array.isArray(cone.material)) {
@@ -139,7 +116,6 @@ describe('createBeam (design 2.6, 4.5)', () => {
       expect(side.fragmentShader).toContain('#include <colorspace_fragment>');
     }
     expect(motes).toBeInstanceOf(Points);
-    // The beams share the motes of the tier.
     expect(motes?.geometry.getAttribute('seed').count).toBe(
       Math.ceil(TIER_SETTINGS.high.motes / LAMP_RIG.count),
     );
@@ -189,15 +165,10 @@ describe('setBeamTier (design 2.6)', () => {
   });
 });
 
-/**
- * A renderer that records the state of the scene at each render. It is also the depth draw of the
- * pass, and records whether a render runs inside it.
- */
 class RecordingRenderer implements DepthRenderer, DepthDraw {
   readonly shadowMap = { autoUpdate: true };
   readonly info = { render: { frame: 7 } };
   target: WebGLRenderTarget | null = null;
-  /** True during {@link RecordingRenderer.renderDepth}. */
   #depth = false;
   readonly renders: { visible: boolean[]; override: boolean; target: boolean; shadows: boolean }[] =
     [];
@@ -329,7 +300,6 @@ describe('setBeamFrame (design 4.5, 5.6)', () => {
         throw new Error('The haze has no cone with a shader.');
       }
       expect(first.uniforms['uAxis']?.value.toArray()).toEqual(axis);
-      // The tip of the cone is on the line from the foot along the axis, behind the lamp.
       const tip = new Vector3().fromArray(first.uniforms['uTip']?.value.toArray());
       const { apex } = lampBeam(side, i, feet[i]);
       expect(tip.distanceTo(new Vector3(...apex))).toBeGreaterThan(0);

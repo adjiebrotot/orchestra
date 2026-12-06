@@ -1,9 +1,6 @@
 import { GRADE_LUT_SIZE } from './grade.ts';
 
-/**
- * The vertex shader of each full-screen pass: one triangle that covers the view (design 4.5,
- * post effects).
- */
+/** The vertex shader of each full-screen pass: one triangle that covers the view (design 4.5). */
 export const FULL_SCREEN_VERTEX = /* glsl */ `
 varying vec2 vUv;
 void main() {
@@ -13,9 +10,8 @@ void main() {
 `;
 
 /**
- * The GLSL clamp of a sample to the part of its source that the frame wrote: `uClamp` holds the
- * lowest and the highest texture coordinates (design 2.5, 4.5). In Cinematic mode, each pass
- * writes only the letterbox, so a sample outside it would read an old frame.
+ * Clamps samples to the letterbox written in this frame (`uClamp`), so Cinematic passes do not
+ * read an old frame (design 2.5, 4.5).
  */
 const SOURCE_CLAMP = /* glsl */ `
 uniform vec4 uClamp;
@@ -26,11 +22,9 @@ vec2 inSource(vec2 uv) {
 `;
 
 /**
- * The downsample of the bloom: 13 samples in five boxes, as in the bloom of "Next generation post
- * processing in Call of Duty: Advanced Warfare" (Jimenez, 2014). With `PREFILTER`, the first pass
- * also keeps the bright parts, with a soft knee, and weights each box by its brightness, so that
- * a single bright pixel does not flicker. It adds a part of all the light (`uDiffusion`), so the
- * bloom also gives the soft glow of a diffusion filter around each light part of the image.
+ * The 13-sample bloom downsample of "Next generation post processing in Call of Duty: Advanced
+ * Warfare" (Jimenez, 2014). With `PREFILTER`, it keeps the bright parts with a soft knee, weights
+ * each box by its brightness so a single bright pixel does not flicker, and adds `uDiffusion`.
  */
 export const BLOOM_DOWN_FRAGMENT = /* glsl */ `
 uniform sampler2D uSource;
@@ -90,9 +84,8 @@ void main() {
 `;
 
 /**
- * The upsample of the bloom: a 3 × 3 tent filter of the smaller level, plus the downsample of this
- * level. Each level of the upsample has its own target, so that no pass writes a target that the
- * frame already wrote. A second write cost 0.4 ms for each level on the development Mac.
+ * The 3 × 3 tent upsample of the bloom. Each level has its own target because a second write to
+ * the same target cost 0.4 ms for each level on the development Mac.
  */
 export const BLOOM_UP_FRAGMENT = /* glsl */ `
 uniform sampler2D uSource;
@@ -113,7 +106,6 @@ void main() {
 }
 `;
 
-/** The GLSL function that converts a value of the depth texture to the view depth. */
 const VIEW_DEPTH = /* glsl */ `
 #include <packing>
 uniform sampler2D uDepth;
@@ -148,14 +140,10 @@ float blurAt(vec2 uv) {
 `;
 
 /**
- * The copy of the depth of the beam pass (full size) into the depth of the depth of field (half
- * size), as the first step of its depth (design 4.5, post effects). Each pixel at half size lies
- * between four pixels at full size. On one flat face, the depth on the screen is linear, so the
- * linear mix of the four depths gives the depth that a draw at half size gives. At an outline,
- * three of the four depths are often on one face, and the middle of the two diagonal depths of
- * that face gives the depth of the face at the pixel. Else the pixel takes the nearest of the
- * four. Against a draw at half size, this rule changed about half as many pixels by more than 16
- * of 255 as a rule that always took the nearest depth.
+ * Copies the full-size beam depth into the half-size depth of field (design 4.5). It uses a
+ * planar mix on flat faces and the diagonal mean at three-sample outlines before taking the
+ * nearest depth, which halved large errors against a half-size draw compared to always taking the
+ * nearest depth.
  */
 export const DEPTH_COPY_FRAGMENT = /* glsl */ `
 uniform highp sampler2D uSceneDepth;
@@ -191,8 +179,8 @@ void main() {
 `;
 
 /**
- * The first pass of the depth of field, at half size: the color of the scene, and the signed blur
- * of each pixel in the alpha channel (lens/focus.ts).
+ * The first pass of the depth of field, at half size: the scene color and the signed blur in the
+ * alpha channel (`lens/focus.ts`).
  */
 export const BLUR_PREPARE_FRAGMENT = /* glsl */ `
 uniform sampler2D uColor;
@@ -209,11 +197,9 @@ void main() {
 `;
 
 /**
- * The second pass of the depth of field, at half size: a gather of `SAMPLES` samples on a golden
- * angle spiral over the blur disc of the pixel. A sample counts when its own disc covers the
- * pixel. A sample behind the pixel blurs at most as much as the pixel, so a sharp subject keeps
- * its outline in front of a soft background. The equal weights inside the disc make the warm
- * lamps of the hall into round discs (bokeh).
+ * The second pass of the depth of field, at half size: a golden-angle spiral gather of `SAMPLES`
+ * samples. A sample behind the pixel blurs at most as much as the pixel so sharp subjects keep
+ * their outlines, and equal weights give round bokeh.
  */
 export const BLUR_GATHER_FRAGMENT = /* glsl */ `
 uniform sampler2D uSource;
@@ -247,9 +233,8 @@ void main() {
 `;
 
 /**
- * The color grade of the final pass on the display values (design 4.5, post effects): a lookup in
- * the 3D table of `scene/grade.ts`. The views page adds the same grade after the tone mapping of
- * its materials, so that its colors read as on the stage (design 7.1).
+ * The color grade lookup on display values (`scene/grade.ts`, design 4.5, 7.1), shared by the
+ * final pass and the views page.
  */
 export const GRADE_FUNCTION = /* glsl */ `
 uniform sampler3D uGradeLut;
@@ -262,12 +247,8 @@ vec3 grade(vec3 color) {
 `;
 
 /**
- * The final pass to the canvas (design 4.5, post effects): the lens fringe, the depth of field, the
- * contact shade, the room haze, the bloom, the tone mapping of the renderer, the color grade, the vignette, and the
- * film grain. One pass does all of them, so each pixel of the canvas reads the scene one time,
- * and two more times for the lens fringe. Outside the frame `uFrame` (left, bottom, right, top),
- * the pass writes the black of the letterbox bars of Cinematic mode (design 2.5), and reads no
- * texture.
+ * The final pass to the canvas (design 2.5, 4.5). Outside `uFrame` (left, bottom, right, top), it
+ * writes the black letterbox bars without reading any texture.
  */
 export const FINAL_FRAGMENT = /* glsl */ `
 uniform vec4 uFrame;
@@ -505,9 +486,8 @@ void main() {
 `;
 
 /**
- * The direct blit of the multisampled scene target to the canvas, with letterbox bars outside
- * `uFrame` and no color grade, bloom, or blur (design 2.8, 4.5). Wireframe mode uses it so
- * wireframe edges and armature outlines keep MSAA and exact viewport colors.
+ * The direct blit of the multisampled scene target with letterbox bars outside `uFrame` and no
+ * post effects, used by wireframe mode to keep MSAA and exact colors (design 2.8, 4.5).
  */
 export const RAW_FRAGMENT = /* glsl */ `
 uniform sampler2D uScene;

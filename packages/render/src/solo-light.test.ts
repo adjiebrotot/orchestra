@@ -9,23 +9,10 @@ import { LIGHT_POOL, defaultAim } from './light-pool.ts';
 import type { LightAim } from './light-pool.ts';
 import { SOLO_LIGHT, aimGap, easeAim, easeShare, soloAim } from './solo-light.ts';
 
-/**
- * Builds the layout of a demo after `demos/patches.json`, with the real modules.
- *
- * @param file The file name of the demo.
- * @returns The layout.
- */
 async function demoLayout(file: string): Promise<SceneLayout> {
   return layoutScene(scoreOf((await patchedDemo(file)).bytes));
 }
 
-/**
- * Gives the solo flags with the seats of one or more instruments soloed.
- *
- * @param layout The layout.
- * @param instruments The instruments of the soloed seats.
- * @returns True for each seat of these instruments, by the seat index.
- */
 function soloOf(layout: SceneLayout, instruments: readonly InstrumentId[]): boolean[] {
   const flags: boolean[] = [];
   for (const player of layout.players) {
@@ -36,28 +23,13 @@ function soloOf(layout: SceneLayout, instruments: readonly InstrumentId[]): bool
   return Array.from(flags, (flag) => flag === true);
 }
 
-/**
- * Gives the places (x, z) of the players of some instruments.
- *
- * @param layout The layout.
- * @param instruments The instruments.
- * @returns The places.
- */
 function placesOf(layout: SceneLayout, instruments: readonly InstrumentId[]): [number, number][] {
   return layout.players
     .filter((player) => instruments.includes(player.cast.instrument))
     .map(({ position }) => [position[0], position[2]]);
 }
 
-/**
- * Gives the distance of a place from the center of the pool of an aim, in radii of the pool. A
- * place inside the radii of the pool gives less than 1.
- *
- * @param aim The aim of the stage lights.
- * @param x The x of the place, in meters.
- * @param z The z of the place, in meters.
- * @returns The distance, in radii of the pool.
- */
+/** Gives the distance from the pool center in radii of the pool (less than 1 is inside). */
 function poolDistance(aim: LightAim, x: number, z: number): number {
   return Math.hypot((x - aim.center[0]) / aim.radius[0], (z - aim.center[1]) / aim.radius[1]);
 }
@@ -90,11 +62,8 @@ describe('soloAim (design 2.4, 4.5)', async () => {
     expect(aim.spot).toEqual(aim.center);
     expect(aim.beam).toEqual(aim.center);
     expect(aim.boost).toBe(SOLO_LIGHT.boost);
-    // The players far from the pool keep less light than with no solo.
     expect(aim.floor).toBe(SOLO_LIGHT.floor);
     expect(aim.floor).toBeLessThan(LIGHT_POOL.floor);
-    // Each cello is inside the pool. The conductor is inside the pool with no solo, and outside
-    // the pool of the solo.
     for (const [x, z] of cellos) {
       expect(poolDistance(aim, x, z)).toBeLessThan(1);
     }
@@ -119,7 +88,6 @@ describe('soloAim (design 2.4, 4.5)', async () => {
     for (const [x, z] of placesOf(layout, ['cello', 'piano'])) {
       expect(poolDistance(both, x, z)).toBeLessThan(1);
     }
-    // The pool is never larger than the pool with no solo.
     expect(both.radius[0]).toBeLessThanOrEqual(free.radius[0]);
     expect(both.radius[1]).toBeLessThanOrEqual(free.radius[1]);
   });

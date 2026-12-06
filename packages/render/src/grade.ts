@@ -7,25 +7,20 @@ import { clamp01, smoothstepBetween } from '@pawchestra/core/math.ts';
 /** A color with three channels from 0 to 1. */
 type GradeColor = readonly [r: number, g: number, b: number];
 
-/** A point of the tone curve: the input and the output luma, as display values from 0 to 255. */
+/** Input and output luma, as display values from 0 to 255. */
 type CurvePoint = readonly [input: number, output: number];
 
 /**
- * The values of the color grade on the display values, after AgX (design 4.5, post effects).
- * {@link gradeColor} applies them, and the lookup table of {@link gradeLut} holds the result. The
- * look lab (`pnpm look-lab`) fitted them to `orchestra-latest.png` at the exposure of
- * `STAGE_TONE` of `scene/renderer.ts`.
+ * The values of the color grade on the display values, after AgX (design 4.5). Fitted with
+ * `pnpm look-lab` to `orchestra-latest.png` at the exposure of `STAGE_TONE`.
  */
 export const GRADE = {
   /**
-   * The tone curve on the luma. AgX gives flat middle tones and compresses the highlights, so the
-   * curve lowers the middle tones and spreads the upper middle tones. It scales the three channels
-   * by one factor, so it keeps the hue and the saturation. The old lift of each channel toward
-   * white made the middle tones milky, and it moved the lit floor from a hue of 28° to 35°.
+   * The tone curve on the luma, scaling all three channels by one factor. Lifting each channel
+   * toward white made the middle tones milky and moved the lit floor from a hue of 28° to 35°.
    *
-   * The curve keeps a soft shoulder above 172, so it does not undo the roll-off of AgX. A point
-   * (172, 210) takes 176 to 216 and 192 to 230: 13.5% of the floor clips in red, and 19.4% of the
-   * white fur clips, against 9.2% in `orchestra-latest.png`.
+   * The soft shoulder above 172 keeps the roll-off of AgX. A point (172, 210) clipped 13.5% of
+   * the floor in red and 19.4% of the white fur, against 9.2% in `orchestra-latest.png`.
    */
   curve: [
     [0, 0],
@@ -37,32 +32,21 @@ export const GRADE = {
     [210, 232],
     [255, 252],
   ],
-  /** The saturation of all colors, as a factor. */
   saturation: 1.0,
   /**
-   * The extra saturation of the pale colors: the factor grows by this value times the square of
-   * 1 minus the saturation of the color. AgX takes the saturation from the lit wood, and a dark
-   * fur that is already saturated keeps its saturation. White fur is the palest color, so it got
-   * the most, and 0.9 made it cream (a saturation of 0.47 against 0.30 in `orchestra-latest.png`).
+   * The extra saturation of the pale colors. AgX takes the saturation from the lit wood, and 0.9
+   * made white fur cream (a saturation of 0.47 against 0.30 in `orchestra-latest.png`).
    */
   vibrance: 0.5,
-  /** The part of the saturation that the shadows keep. */
   shadowSaturation: 0.85,
-  /** The tint of the shadows, added to each channel: neutral to a little cool. */
   shadowTint: [-0.006, 0, 0.012],
-  /**
-   * The tint of the highlights, added to each channel: warm amber. Twice this tint made the lit
-   * white fur yellow.
-   */
+  /** Added to each channel. Twice this tint made the lit white fur yellow. */
   highlightTint: [0.01, 0.002, -0.015],
 } as const;
 
 /**
- * Makes a monotone cubic curve through points (Fritsch and Carlson, 1980). The curve does not
- * overshoot between two points, so a tone curve stays monotone.
- *
- * @param points The points, by increasing input. Each value is from 0 to 1.
- * @returns The curve. It holds the first and the last output outside the inputs.
+ * Makes a monotone cubic curve through points sorted by increasing input, with each value from 0
+ * to 1 (Fritsch and Carlson, 1980).
  */
 function monotoneCurve(points: readonly CurvePoint[]): (x: number) => number {
   const xs = points.map((point) => point[0]);
@@ -120,24 +104,11 @@ function monotoneCurve(points: readonly CurvePoint[]): (x: number) => number {
   };
 }
 
-/**
- * Calculates the luma of a display color.
- *
- * @param color The color.
- * @returns The luma, from 0 to 1.
- */
 function lumaOf(color: GradeColor): number {
   return 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2];
 }
 
-/**
- * Grades one display color (design 4.5, post effects): the tone curve on the luma, the saturation
- * with the vibrance, and the tints of the shadows and of the highlights ({@link GRADE}).
- *
- * @param color The display color after AgX, from 0 to 1 for each channel.
- * @param curve The tone curve of `GRADE.curve`, on values from 0 to 1 ({@link monotoneCurve}).
- * @returns The graded color.
- */
+/** Grades one display color after AgX, with each channel from 0 to 1 (design 4.5). */
 function gradeColor(color: GradeColor, curve: (x: number) => number): [number, number, number] {
   const g = GRADE;
   const clamped = color.map((value) => clamp01(value));
@@ -171,12 +142,8 @@ function gradeColor(color: GradeColor, curve: (x: number) => number): [number, n
 export const GRADE_LUT_SIZE = 33;
 
 /**
- * Fills the lookup table of the grade in steps, one for each blue entry (design 7.2): the
- * {@link gradeColor} of each entry, as RGBA bytes. Red changes fastest, then green, then blue, as
- * `Data3DTexture` reads them.
- *
- * @param size The number of entries on each axis.
- * @returns The steps, which return four bytes for each entry.
+ * Fills the lookup table in steps, one for each blue entry, as RGBA bytes with red fastest
+ * (design 7.2).
  */
 function* gradeLutDataSteps(size: number): Steps<Uint8Array> {
   const data = new Uint8Array(size * size * size * 4);
@@ -199,24 +166,17 @@ function* gradeLutDataSteps(size: number): Steps<Uint8Array> {
   return data;
 }
 
-/** The lookup table of the grade, which all materials and passes share. */
 let lut: Data3DTexture | null = null;
 
 /**
- * Gives the lookup table of the grade (design 4.5, post effects), as a 3D texture with a linear
- * filter. The final pass and the views page read it with `GRADE_FUNCTION` of `post-shaders.ts`.
- *
- * @returns The texture. Its pixels stay in memory, so a restored WebGL context loads it again.
+ * Gives the shared 3D lookup table of the grade (design 4.5). Its pixels stay in memory, so a
+ * restored WebGL context loads it again.
  */
 export function gradeLut(): Data3DTexture {
   return lut ?? runAll(gradeLutSteps());
 }
 
-/**
- * Makes the lookup table of the grade as {@link gradeLut} does, in steps (design 7.2).
- *
- * @returns The steps, which return the texture. A made table takes no step.
- */
+/** Makes the lookup table of {@link gradeLut} in steps (design 7.2). */
 export function* gradeLutSteps(): Steps<Data3DTexture> {
   if (!lut) {
     const size = GRADE_LUT_SIZE;

@@ -34,52 +34,36 @@ import { setUniform } from './programs.ts';
 import { TIER_SETTINGS } from './quality.ts';
 import type { QualityTier } from './quality.ts';
 
-/**
- * The look of the visible beams (design 4.5, light and render). A beam is the cone of a lamp of
- * `models/beam.ts`. Its shader adds the light that the haze in the cone scatters to the camera:
- * the length of the view ray in the cone, times a density that is highest on the axis and falls to
- * 0 at the outline, with a slow noise and dust motes. The density along the axis is brightest at
- * the lamp, or it grows from the lamp ({@link BeamGrowth}). A real beam shows only in haze or dust,
- * which scatter its light to the eye (`docs/reference/hall-reference.md`).
- */
+/** The look of the visible beams (design 4.5, `docs/reference/hall-reference.md`). */
 export const BEAM_LOOK = {
-  /** The color of the scattered light, in sRGB. */
+  /** In sRGB. */
   color: '#ffcf9e',
   /**
    * The scattered light of a view ray of one stage side through the axis at the distance
    * {@link BEAM_LOOK}.source from the lamp, in linear values. The density scales with 1 / S, so
-   * that each stage size shows the same beam. The exposure of `STAGE_TONE` dims the beam too.
+   * that each stage size shows the same beam.
    */
   strength: 18,
-  /**
-   * The part of the radius where the density starts to fall to the outline. A real beam is
-   * brightest near its axis and has a soft edge, because the light of a spotlight falls from the
-   * middle of its field.
-   */
+  /** The part of the radius where the density starts to fall to the outline. */
   core: 0.2,
   /**
    * The distance from the lamp where the density along the axis falls to half, as a part of the
-   * length of the beam, for a venue with no growth ({@link BeamGrowth}). The light of a lamp falls
-   * with the square of the distance, so a view ray near the lamp sees a narrow, bright part of the
-   * beam, and the beam is brightest at its source.
+   * length of the beam, for a venue with no growth ({@link BeamGrowth}).
    */
   source: 0.3,
   /**
-   * The haze of a beam from a lamp in a slot of the ceiling (the hall): faint where the beam
-   * leaves the slot, and full lower down, as the soft shafts of `docs/reference/hall-reference.md`.
+   * The haze of a beam from a slot of the ceiling, as the soft shafts of
+   * `docs/reference/hall-reference.md`.
    */
   ceiling: {
     /**
-     * The half angle of the haze cone, as a part of the half angle of the lamp. The light of the
-     * lamp falls to 10% at its field angle, so the eye sees a shaft only in the stronger middle,
-     * and the haze stops inside the cone of the light. Thus two neighbor shafts keep a dark gap.
+     * The half angle of the haze cone, as a part of the half angle of the lamp, so two neighbor
+     * shafts keep a dark gap.
      */
     width: 0.5,
     /**
-     * The color of the scattered light, in sRGB: a deep amber, with more color than
-     * {@link BEAM_LOOK}.color. The haze adds this light to the view. A pale color added to a dark
-     * red wall gives a gray beige, and the tone map turns a pale beam gray, so a deep amber keeps
-     * the beam warm.
+     * In sRGB. A pale color added to a dark red wall gives a gray beige, and the tone map turns a
+     * pale beam gray, so a deep amber keeps the beam warm.
      */
     color: '#ff8c3a',
     /** The part of the length of the beam over which the density grows from `start` to 1. */
@@ -88,16 +72,14 @@ export const BEAM_LOOK = {
     start: 0.05,
     /**
      * The full density, as a part of the density at the lamp of a beam with no growth. The beams
-     * of a lamp in the ceiling are long, and a camera behind the lamps looks along them, so the
-     * density is a small part of the density of a short beam. A narrow haze cone (`width`) gives a
-     * view ray a short path, so the value is higher than for a full cone.
+     * from the ceiling are long, and a camera behind the lamps looks along them, so the density is
+     * a small part of the density of a short beam.
      */
     plateau: 0.05,
     /**
      * The most light that one view ray gets from a shaft, in linear values. A camera that looks
      * along a shaft meets a long path of haze, and the sum of the light would lay a veil over the
-     * wall behind it. The light of a long path rises toward this value by an exponential, and the
-     * light of a short path stays as it is.
+     * wall behind it.
      */
     cap: 0.05,
     /** The part of the radius where the density starts to fall to the outline. */
@@ -105,45 +87,33 @@ export const BEAM_LOOK = {
     /** The change of the density by the noise, from 0 to 1. */
     noise: 0.2,
   },
-  /**
-   * The length of the fade of the haze in front of a surface, in stage sides. A sample of the haze
-   * at the gap `g` in front of the surface behind it counts `smoothstep(0, soft × S, g)`. Thus the
-   * beam fades out softly where it meets the stage.
-   */
+  /** The length of the fade of the haze in front of a surface, in stage sides. */
   soft: 0.08,
   /**
-   * The items on the stage: the players, the instruments, the stands, the chairs, and the risers.
-   * The haze in front of an item does not show, so the beam veils no player. An item is a surface
-   * inside the stage square, with a fade over `margin` meters at each edge, and higher than the
-   * stage top: a fade from `low` to `high` meters, and a fade out from `top` to `topFade` meters.
-   * The highest head of the demos, with the ears, is 2.54 m.
+   * The haze in front of an item on the stage does not show, so the beam veils no player. The
+   * fade runs over `margin` meters at each edge, in from `low` to `high` meters, and out from
+   * `top` to `topFade` meters. The highest head of the demos, with the ears, is 2.54 m.
    */
   items: { low: 0.03, high: 0.2, top: 3, topFade: 4, margin: 0.3 },
   /**
-   * The height above the stage top, in meters, over which the haze fades in from 0, for a venue
-   * that asks for it ({@link BeamPalette}.floorFade). Many beams cross low over the stage, and a
-   * view ray that runs along the floor through them gives a milky veil over the players. With the
-   * fade, the beams show in the air above the heads and the stage floor shows clear.
+   * The height above the stage top, in meters, over which the haze fades in from 0. Many beams
+   * cross low over the stage, and a view ray that runs along the floor through them gives a milky
+   * veil over the players.
    */
   floorFade: 3.2,
   /** The change of the density by the noise, from 0 to 1. */
   noise: 0.4,
   /** The size of one cell of the noise, in meters. */
   noiseScale: 2.4,
-  /** The speed of the drift of the noise, in meters each second. */
+  /** In meters each second. */
   drift: 0.18,
-  /** The size of a dust mote, in meters. */
+  /** In meters. */
   moteSize: 0.03,
-  /** The light of a dust mote at the axis, in linear values. */
+  /** In linear values, at the axis. */
   moteStrength: 1.0,
 } as const;
 
-/**
- * Gives the unit vectors at right angles to an axis and to each other, for the circles of a cone.
- *
- * @param axis The unit axis.
- * @returns The two vectors.
- */
+/** Gives the unit vectors at right angles to a unit axis and to each other. */
 export function coneSides(axis: Vec3): [Vec3, Vec3] {
   const up: Vec3 = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
   const a = new Vector3(...axis);
@@ -155,9 +125,8 @@ export function coneSides(axis: Vec3): [Vec3, Vec3] {
 /** How far the haze cone goes below the foot on the stage top, in meters. */
 const HAZE_BELOW = 0.4;
 
-/** The haze cone of a beam: the tip of the cone, and the distance of the lens and of the end. */
 interface HazeCone {
-  /** The tip of the cone, behind the lens, in meters. */
+  /** Behind the lens, in meters. */
   readonly tip: Vec3;
   /** The distance from the tip to the lens, in meters. */
   readonly near: number;
@@ -166,12 +135,9 @@ interface HazeCone {
 }
 
 /**
- * Gives the haze cone of a beam: the cone of the lamp with its tip behind the lens, so that the
- * radius at a distance `s` from the tip is `tan(halfAngle) × s` (design 4.5). The beam starts at
- * the lens and ends a little below its foot on the stage top, so that the stage top cuts it.
- *
- * @param beam The cone of the lamp.
- * @returns The haze cone.
+ * Gives the haze cone of a beam with its tip behind the lens, so that the radius at a distance `s`
+ * from the tip is `tan(halfAngle) × s` (design 4.5). It ends below the foot so that the stage top
+ * cuts it.
  */
 export function hazeCone(beam: LampBeam): HazeCone {
   const near = beam.lens / Math.tan(beam.halfAngle);
@@ -183,13 +149,7 @@ export function hazeCone(beam: LampBeam): HazeCone {
   return { tip, near, far: near + beam.length + HAZE_BELOW };
 }
 
-/**
- * Tells if a point is inside the haze cone of a beam (see {@link hazeCone}).
- *
- * @param beam The cone of the lamp.
- * @param point The point, in the stage axes.
- * @returns True inside the haze cone, from the lens down to the stage top.
- */
+/** Tells if a point in the stage axes is inside the haze cone, from the lens down to the stage top. */
 export function insideHaze(beam: LampBeam, point: Vec3): boolean {
   if (point[1] < 0) {
     return false;
@@ -204,15 +164,12 @@ export function insideHaze(beam: LampBeam, point: Vec3): boolean {
   return w.addScaledVector(axis, -along).length() < along * Math.tan(beam.halfAngle);
 }
 
-/** The size of the tiling noise texture of the beam, in texels on each side. */
+/** In texels on each side. */
 export const NOISE_SIZE = 32;
 
 /**
- * Makes a tiling value noise in a cube of texels: the noise of each texel is a smooth blend of
- * random values on a coarse grid of 8 cells on each side, and the grid wraps at the edges.
- *
- * @param size The texels on each side.
- * @returns The noise, from 0 to 255, x first, then y, then z.
+ * Makes a tiling value noise in a cube of `size` texels on each side, from 0 to 255, x first, then
+ * y, then z.
  */
 export function tilingNoise(size: number): Uint8Array {
   const cells = 8;
@@ -250,15 +207,7 @@ export function tilingNoise(size: number): Uint8Array {
   return data;
 }
 
-/**
- * The GLSL of the fades of the haze (design 4.5), for the haze and for the motes:
- *
- * - `depthFade()`: 0 at a surface, and a smoothstep to 1 at the gap {@link BEAM_LOOK}.soft × S in
- *   front of it.
- * - `surfaceFade()`: 0 in front of an item on the stage ({@link BEAM_LOOK}.items), and 1 in front
- *   of the stage top, the hall, and the air.
- * - `sceneDistance()`: the distance from the camera to the scene behind a fragment.
- */
+/** The GLSL of the fades of the haze, for the haze and for the motes (design 4.5). */
 const FADES = /* glsl */ `
 #include <packing>
 uniform float uSoft;
@@ -289,12 +238,6 @@ float sceneDistance(float hit, float viewZ) {
 }
 `;
 
-/**
- * The uniforms of the cone of a beam, in the shaders of the haze and of the motes: the tip of the
- * cone behind the lens, its unit axis, two unit vectors at right angles to the axis, the tangent of
- * the half angle, the distances of the lens and of the end from the tip, and the distance from the
- * lens where the density falls to half.
- */
 const CONE_UNIFORMS = /* glsl */ `
 uniform vec3 uTip;
 uniform vec3 uAxis;
@@ -499,44 +442,33 @@ void main() {
 
 /** How the haze of a beam grows from its lamp (design 4.5): the values of {@link BEAM_LOOK}.ceiling. */
 export interface BeamGrowth {
-  /** The half angle of the haze cone, as a part of the half angle of the lamp. */
   readonly width: number;
-  /** The most light that one view ray gets from the haze, in linear values. */
   readonly cap: number;
-  /** The part of the length of the beam over which the density grows from `start` to 1. */
   readonly rise: number;
-  /** The density at the lens, as a part of the full density. */
   readonly start: number;
-  /** The full density, as a part of the density at the lamp of a beam with no growth. */
   readonly plateau: number;
-  /** The part of the radius where the density starts to fall to the outline. */
   readonly core: number;
-  /** The change of the density by the noise, from 0 to 1. */
   readonly noise: number;
 }
 
 /** The color and relative strength of the visible overhead beam of a venue (design 4.5). */
 export interface BeamPalette {
-  /** The sRGB color of the scattered haze and dust motes. */
+  /** In sRGB. */
   readonly color: string;
-  /** The factor on {@link BEAM_LOOK}.strength, from 0 to 1 or above. */
+  /** The factor on {@link BEAM_LOOK}.strength. */
   readonly strengthScale: number;
-  /** The height of the fade of the haze over the stage, in meters, or 0 for no fade. */
+  /** In meters, or 0 for no fade. */
   readonly floorFade: number;
   /** The growth of the haze from the lamp, or `null` for the haze that is brightest at the lamp. */
   readonly growth: BeamGrowth | null;
 }
 
-/** The number of faces around a haze cone. */
 const CONE_SEGMENTS = 40;
 
 /**
- * Makes the geometry of a haze cone: a side from the lens to the end, and a cap at the end. The
- * position of a vertex holds the cosine and the sine of its turn around the axis, and its part of
- * the length from 0 to 1. The vertex shader gives each vertex its place from the uniforms of the
- * beam, so one geometry serves each beam, and it never changes.
- *
- * @returns The geometry, with no bounds: the mesh is never culled.
+ * Makes the geometry of a haze cone: each vertex holds the cosine and the sine of its turn around
+ * the axis and its part of the length from 0 to 1, so the vertex shader places it from the
+ * uniforms. It has no bounds because the mesh is never culled.
  */
 function coneGeometry(): BufferGeometry {
   const count = CONE_SEGMENTS;
@@ -547,7 +479,6 @@ function coneGeometry(): BufferGeometry {
     positions.set([x, y, 0], i * 3);
     positions.set([x, y, 1], (count + i) * 3);
   }
-  // The middle of the end cap.
   positions.set([0, 0, 1], count * 2 * 3);
   const index: number[] = [];
   for (let i = 0; i < count; i++) {
@@ -563,7 +494,6 @@ function coneGeometry(): BufferGeometry {
   return geometry;
 }
 
-/** The uniforms of the cone, the fades, and the depth that the beam and the motes share. */
 function coneUniforms(stageSide: number, color: string = BEAM_LOOK.color) {
   const { low, high, top, topFade, margin } = BEAM_LOOK.items;
   return {
@@ -589,17 +519,9 @@ function coneUniforms(stageSide: number, color: string = BEAM_LOOK.color) {
   };
 }
 
-/**
- * The texels of the noise texture ({@link tilingNoise}), made at the first haze. The noise does not
- * change, so each layout build uses the same texels.
- */
+/** Made at the first haze; each layout build uses the same texels. */
 let noiseData: Uint8Array | null = null;
 
-/**
- * Creates the noise texture of the beam (see {@link tilingNoise}).
- *
- * @returns The texture, with a linear filter and repeat on each axis.
- */
 function noiseTexture(): Data3DTexture {
   noiseData ??= tilingNoise(NOISE_SIZE);
   const texture = new Data3DTexture(noiseData, NOISE_SIZE, NOISE_SIZE, NOISE_SIZE);
@@ -613,14 +535,7 @@ function noiseTexture(): Data3DTexture {
   return texture;
 }
 
-/**
- * Creates the dust motes of a beam: points that drift slowly through its haze cone (design 4.5).
- *
- * @param stageSide The stage side `S`, in meters.
- * @param count The number of motes.
- * @param color The sRGB color of the motes.
- * @returns The points.
- */
+/** Creates the dust motes of a beam (design 4.5). `stageSide` is in meters, and `color` is in sRGB. */
 function createMotes(stageSide: number, count: number, color: string): Points {
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < seeds.length; i++) {
@@ -651,15 +566,9 @@ function createMotes(stageSide: number, count: number, color: string): Points {
 }
 
 /**
- * Creates the visible beams (design 4.5): one haze of {@link createHaze} for each lamp of
- * {@link LAMP_RIG}, in the order of the lamps.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param tier The quality tier. It sets the noise samples and the number of motes
- *   ({@link setBeamTier}).
- * @param palette The color and strength scale of the venue.
- * @returns A group with a group of the cone and the motes for each lamp. With no lamp, the group is
- *   empty, and the depth pass of the frame still gives the room haze its depth.
+ * Creates the visible beams for each lamp of {@link LAMP_RIG} (design 4.5). `stageSide` is in
+ * meters. With no lamp, the group is empty, and the depth pass still gives the room haze its
+ * depth.
  */
 export function createBeam(stageSide: number, tier: QualityTier, palette?: BeamPalette): Group {
   const color = palette?.color ?? BEAM_LOOK.color;
@@ -671,16 +580,6 @@ export function createBeam(stageSide: number, tier: QualityTier, palette?: BeamP
   return group;
 }
 
-/**
- * Creates the haze of one beam: the cone of the lamp with the haze shader, and the dust motes of
- * the tier.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param tier The quality tier.
- * @param color The sRGB color of the haze and motes.
- * @param noise The noise texture, which all beams share.
- * @returns A group with the cone and the motes.
- */
 function createHaze(
   stageSide: number,
   tier: QualityTier,
@@ -697,11 +596,9 @@ function createHaze(
     uDrift: { value: new Vector3() },
     uNoiseTexture: { value: noise },
   };
-  // The cone shows both sides. three.js draws a transparent material with both sides in two
-  // draws, the back faces first, and changes the side of the material for each draw, so it looked
-  // up the program of the material two times in each frame. One material for each side, with one
-  // group each over all faces, gives the same two draws in the same order. The two materials
-  // share the uniforms.
+  // three.js draws a transparent material with both sides in two draws and looked up its program
+  // two times in each frame. One material for each side, with one group each over all faces and
+  // shared uniforms, gives the same two draws in the same order.
   const sides = [BackSide, FrontSide].map(
     (side) =>
       new ShaderMaterial({
@@ -733,26 +630,13 @@ function createHaze(
   return group;
 }
 
-/**
- * Sets the beams for a new quality tier (design 2.6): the samples of the haze along each view ray
- * and the number of dust motes. A tier with no motes hides them.
- *
- * @param beam The group of {@link createBeam}.
- * @param tier The quality tier.
- */
+/** Sets the haze samples and the dust motes for a new quality tier (design 2.6). */
 export function setBeamTier(beam: Group, tier: QualityTier): void {
   for (const haze of beam.children) {
     setHazeTier(haze, tier);
   }
 }
 
-/**
- * Sets the haze of one beam for a new quality tier ({@link setBeamTier}). The motes of the tier are
- * shared out among the beams.
- *
- * @param haze The group of {@link createHaze}.
- * @param tier The quality tier.
- */
 function setHazeTier(haze: Object3D, tier: QualityTier): void {
   const settings = TIER_SETTINGS[tier];
   const motes = Math.ceil(settings.motes / LAMP_RIG.count);
@@ -773,11 +657,6 @@ function setHazeTier(haze: Object3D, tier: QualityTier): void {
 
 /** The draw of a depth pass with a depth material for each mesh (`VariantMaterials`). */
 export interface DepthDraw {
-  /**
-   * Draws with the depth materials in place of the materials of the meshes.
-   *
-   * @param draw Renders the scene.
-   */
   renderDepth(draw: () => void): void;
 }
 
@@ -790,10 +669,8 @@ export interface DepthRenderer {
 
 /**
  * The depth of the scene with no light effects and no hall, at the size of the drawing buffer
- * (design 4.5). The haze and the motes read it: a view ray ends on the scene, the haze fades in
- * front of a surface, and an item on the stage gets no haze. It renders before the scene, because
- * the scene target cannot give its depth to its own pass. A depth at half size gave a jagged edge
- * of haze around each player.
+ * (design 4.5). It renders before the scene, because the scene target cannot give its depth to its
+ * own pass. A depth at half size gave a jagged edge of haze around each player.
  */
 export class BeamDepth {
   readonly #target: WebGLRenderTarget;
@@ -811,22 +688,16 @@ export class BeamDepth {
     this.#target.depthTexture = this.#texture;
   }
 
-  /** The depth texture of the last {@link BeamDepth.render}. */
   get texture(): DepthTexture {
     return this.#texture;
   }
 
-  /** The width and the height of the drawing buffer, in pixels. */
+  /** In pixels. */
   get size(): readonly [number, number] {
     return [this.#width, this.#height];
   }
 
-  /**
-   * Sets the size of the drawing buffer.
-   *
-   * @param width The width of the drawing buffer, in pixels.
-   * @param height The height of the drawing buffer, in pixels.
-   */
+  /** Sets the size of the drawing buffer, in pixels. */
   setSize(width: number, height: number): void {
     if (width === this.#width && height === this.#height) {
       return;
@@ -836,12 +707,7 @@ export class BeamDepth {
     this.#target.setSize(width, height);
   }
 
-  /**
-   * Limits the depth pass to the part of the canvas that shows the scene: the letterbox of
-   * Cinematic mode (design 2.5).
-   *
-   * @param rect The part, or `null` for the full canvas.
-   */
+  /** Limits the depth pass to the letterbox of Cinematic mode, or `null` for the full canvas (design 2.5). */
   crop(rect: UvRect | null): void {
     cropTarget(this.#target, rect);
   }
@@ -856,13 +722,6 @@ export class BeamDepth {
    * this pass and keeps them for each render of the frame (`holdSkeletons()` of
    * `scene/player.ts`). A second upload of a texture that the GPU uses split the shadow pass into
    * small passes with a copy before each one, 0.3 ms of GPU time on the development Mac.
-   *
-   * @param renderer The renderer.
-   * @param scene The scene.
-   * @param camera The camera.
-   * @param hidden The objects to hide.
-   * @param depth Draws with a depth material that writes no color in place of the material of
-   *   each mesh (`VariantMaterials.renderDepth()`).
    */
   render(
     renderer: DepthRenderer,
@@ -895,41 +754,28 @@ export class BeamDepth {
   }
 }
 
-/** The state of the beam in one frame. */
 interface BeamFrame {
-  /** The stage side `S`, in meters. */
+  /** In meters. */
   readonly stageSide: number;
-  /** The factor of the camera (design 4.5, 5.6), from 0 to 1. */
+  /** The factor of the camera, from 0 to 1 (design 4.5, 5.6). */
   readonly factor: number;
-  /** The camera of the frame. */
   readonly camera: PerspectiveCamera;
-  /** The wall time, in seconds, for the drift of the noise and of the motes. */
+  /** The wall time, in seconds. */
   readonly timeSec: number;
-  /** The depth of the scene of the frame. Its size is the size of the drawing buffer. */
   readonly depth: BeamDepth;
-  /**
-   * The foot of each beam on the stage top, in the order of the lamps: the lamps turn to them, and
-   * a solo moves them to the soloed players. Without it, the default feet.
-   */
+  /** The foot of each beam on the stage top, in the order of the lamps, or the default feet. */
   readonly feet?: readonly StagePair[] | undefined;
-  /** The lamps of the venue. Without them, the row of {@link LAMP_RIG}. */
+  /** The lamps of the venue, or the row of {@link LAMP_RIG}. */
   readonly lamps?: LampSet | undefined;
   /** The factor of the venue on {@link BEAM_LOOK}.strength. The default is 1. */
   readonly strengthScale?: number;
-  /** The height of the fade of the haze over the stage, in meters. The default is 0: no fade. */
+  /** In meters. The default is 0. */
   readonly floorFade?: number;
-  /** The growth of the haze from the lamp. The default is `null`: no growth. */
+  /** The default is `null`. */
   readonly growth?: BeamGrowth | null;
 }
 
-/**
- * Sets the beams for the camera of a frame (design 2.4, 4.5, 5.6): the factor of the camera, the
- * cone of each beam, the side of the cone that the camera sees, the depth of the scene, and the
- * drift. Each lamp stays in its place and turns to its foot.
- *
- * @param beam The group of {@link createBeam}.
- * @param frame The state of the frame.
- */
+/** Sets the beams for the camera of a frame (design 2.4, 4.5, 5.6). */
 export function setBeamFrame(beam: Group, frame: BeamFrame): void {
   for (const [i, haze] of beam.children.entries()) {
     const lamp = lampBeam(frame.stageSide, i, frame.feet?.[i], frame.lamps);
@@ -938,14 +784,6 @@ export function setBeamFrame(beam: Group, frame: BeamFrame): void {
   }
 }
 
-/**
- * Sets the haze of one beam for the camera of a frame ({@link setBeamFrame}).
- *
- * @param haze The group of {@link createHaze}.
- * @param frame The state of the frame.
- * @param beam The cone of the haze of this beam: the cone of its lamp, narrowed by
- *   {@link BeamGrowth}.width.
- */
 function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
   // A venue in daylight has no beam: its cone and its motes do not draw, so they cost no GPU time.
   haze.visible = (frame.strengthScale ?? 1) > 0;
@@ -1013,13 +851,6 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
   }
 }
 
-/**
- * Writes a point into the vector of a uniform, if the uniform is a vector.
- *
- * @param uniforms The uniforms of the material.
- * @param name The name of the uniform.
- * @param value The point.
- */
 function setVector(uniforms: Readonly<Record<string, IUniform>>, name: string, value: Vec3): void {
   const target = uniforms[name]?.value;
   if (target instanceof Vector3) {
@@ -1027,13 +858,6 @@ function setVector(uniforms: Readonly<Record<string, IUniform>>, name: string, v
   }
 }
 
-/**
- * Gives the shader materials of a child of the beam: the two sides of the cone, or the material of
- * the motes.
- *
- * @param child The child.
- * @returns The materials, or none for another object.
- */
 function shaderMaterials(child: Object3D): ShaderMaterial[] {
   if (!(child instanceof Mesh || child instanceof Points)) {
     return [];

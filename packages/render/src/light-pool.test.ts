@@ -15,11 +15,6 @@ import type { PoolUniforms } from './light-pool.ts';
 const SIDE = 11.28;
 const PODIUM: [number, number, number] = [0, 0, 4.64];
 
-/**
- * Creates a shader with the chunks that the pool replaces.
- *
- * @returns The uniforms and the fragment shader.
- */
 function testShader() {
   const uniforms: Record<string, IUniform<Vector4 | number>> = {};
   return {
@@ -28,14 +23,7 @@ function testShader() {
   };
 }
 
-/**
- * Calculates the pool factor and the hot spot from the uniforms, as the shader does.
- *
- * @param uniforms The uniforms of the pool.
- * @param x The x of the place, in meters.
- * @param z The z of the place, in meters.
- * @returns The pool factor and the factor of the hot spot.
- */
+/** Calculates the pool factor and the hot spot from the uniforms, as the shader does. */
 function shaderFactors(uniforms: PoolUniforms, x: number, z: number): [number, number] {
   const pool = uniforms.uLightPool.value;
   const spot = uniforms.uLightPoolSpot.value;
@@ -58,7 +46,6 @@ describe('defaultAim', () => {
     expect(aim.spot).toEqual([0, PODIUM[2]]);
     expect(aim.boost).toBe(LIGHT_POOL.spotBoost);
     expect(aim.floor).toBe(LIGHT_POOL.floor);
-    // The feet of the visible beams stand around the center of the pool.
     expect(aim.beam).toEqual(aim.center);
   });
 
@@ -104,7 +91,6 @@ describe('addLightPool', () => {
     expect(shader.fragmentShader).toMatch(
       /getSpotLightInfo\( spotLight, geometryPosition, directLight \);\s*directLight\.color \*= lightPool;\s*#if \( UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS \)\s*directLight\.color \*= lightPoolHot;/,
     );
-    // The pool comes before the loop of the spotlights.
     expect(shader.fragmentShader.indexOf('float lightPool =')).toBeLessThan(
       shader.fragmentShader.indexOf('getSpotLightInfo('),
     );

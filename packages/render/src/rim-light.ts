@@ -8,18 +8,15 @@ import { LIGHT_NAMES, RIM_LIGHT } from './lights.ts';
 export const MAX_RIM_LIGHTS = 3;
 
 /**
- * The uniforms of the rim lights in the materials of the players, the props, and the stage
- * (design 4.5). The rim lights of `createLights()` are invisible spotlights, so three.js does not
- * render them: the materials add their diffuse light, as a spotlight with the decay 2 gives it.
- * A spotlight of three.js, and the same term for each pixel, cost about 0.3 ms of GPU time in each
- * frame of `perf-60.mid`, so the vertex shader calculates the light.
+ * The uniforms of the rim lights (design 4.5). Their spotlights are invisible so three.js skips
+ * them, and the vertex shader adds their diffuse light instead, because a three.js spotlight and
+ * the same term for each pixel cost about 0.3 ms of GPU time in `perf-60.mid`.
  */
 export interface RimUniforms {
-  /** The number of rim lights, at most {@link MAX_RIM_LIGHTS}. */
   readonly uRimCount: { value: number };
   /**
-   * The position of each rim light, in world space, three numbers for each light. Each array
-   * uniform is a flat array, so three.js uploads it with no copy at each change of material.
+   * World positions, three numbers for each light. A flat array lets three.js upload it with no
+   * copy at each change of material.
    */
   readonly uRimPosition: { value: Float32Array };
   /** The unit axis of the cone of each rim light, from the light to its target. */
@@ -32,11 +29,6 @@ export interface RimUniforms {
   readonly uRimFloor: { value: number };
 }
 
-/**
- * Creates the uniforms of the rim lights, with no light.
- *
- * @returns The uniforms.
- */
 export function createRimUniforms(): RimUniforms {
   const list = (...item: readonly number[]): Float32Array =>
     Float32Array.from(
@@ -53,23 +45,12 @@ export function createRimUniforms(): RimUniforms {
   };
 }
 
-/** The axis of a rim light. Each call of {@link setRimLights} writes it before it reads it. */
+/** Scratch vectors for {@link setRimLights}, written before each read. */
 const rimAxis = new Vector3();
-
-/** The cone of a rim light, written before each read. */
 const rimCone = new Vector2();
-
-/** The light of a rim light, written before each read. */
 const rimColor = new Vector3();
 
-/**
- * Writes the rim lights of a light group into the uniforms: the place, the aim, the cone, and the
- * light of each one. Call it after each change of the aim of the rim lights (`aimRimLights()`).
- *
- * @param uniforms The uniforms of {@link createRimUniforms}.
- * @param lights The group of `createLights()`. Its rim lights stand in world space.
- * @param floor The part of the rim light that the stage floor takes (`rimFloor` of the venue).
- */
+/** Writes the rim lights of `lights` into `uniforms`. Call after `aimRimLights()`. */
 export function setRimLights(uniforms: RimUniforms, lights: Group, floor: number): void {
   uniforms.uRimFloor.value = floor;
   const rims = lights.children
@@ -89,14 +70,9 @@ export function setRimLights(uniforms: RimUniforms, lights: Group, floor: number
   }
 }
 
-/**
- * The surface of a material with the rim lights: the stage takes their light where the props
- * leave the sky open (`stageBake.g` of `scene/stage.ts`), as it takes the other lights with no
- * shadow.
- */
+/** `'stage'` multiplies the rim light by `stageBake.g * uRimFloor`. */
 type RimSurface = 'stage' | 'players';
 
-/** The declarations of the uniforms and of the varying of the rim lights. */
 const RIM_UNIFORMS = /* glsl */ `
 uniform int uRimCount;
 uniform vec3 uRimPosition[${MAX_RIM_LIGHTS}];
@@ -107,27 +83,17 @@ uniform float uRimFloor;
 varying vec3 vRimLight;
 `;
 
-/**
- * The light of the rim lights through the thin ears of the players (design 4.5). A thin ear in a
- * back light glows warm on its side away from the lamp, because the light passes through the skin.
- * The vertex shader finds the ear by the skin weights of the bones `ear_L` and `ear_R` of the
- * bodies (`BODY_BONES`), so each body with ear bones gets the glow.
- */
+/** The rim glow through the `ear_L` and `ear_R` bones of a body (design 4.5). */
 const EAR_GLOW = {
   /**
-   * The part of the light of a rim light that reaches the side of an ear away from the lamp, on a
-   * vertex with the full weight of an ear bone. A first moderate step: the rabbit has white fur near
-   * the shoulder of the tone curve.
+   * The part of the rim light that reaches the back of an ear. Kept moderate because the rabbit
+   * has white fur near the shoulder of the tone curve.
    */
   strength: 0.45,
-  /** The linear factor of the color of the light through an ear: warm, as the blood in the skin. */
+  /** In linear values. */
   tint: [1, 0.62, 0.45],
 } as const;
 
-/**
- * The GLSL of the skin weight of the ear bones of a vertex ({@link EAR_GLOW}), as `rimEar`. Each
- * player is a body, so the index of each ear bone is the same for each skeleton.
- */
 const EAR_WEIGHT = /* glsl */ `
 #ifdef USE_SKINNING
 float rimEar = dot(
@@ -141,11 +107,8 @@ float rimEar = 0.0;
 `;
 
 /**
- * The GLSL of the rim lights in the vertex shader, after the skin and the normal of the vertex:
- * the light of each rim light on a face that looks at it, with the smooth step of the cone of
- * three.js r186, the decay 2, and the cosine of the face. On the ears of a player, the light also
- * passes to the faces that turn away from the lamp (`RIM_EAR`, {@link EAR_GLOW}). The light falls
- * off slowly over a face, so the vertices give it.
+ * The vertex GLSL of the rim lights and ear glow, matching three.js r186 spotlights. The light
+ * falls off slowly over a face, so the vertices give it.
  */
 const RIM_VERTEX = /* glsl */ `
 vec3 rimPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -166,23 +129,13 @@ for (int i = 0; i < ${MAX_RIM_LIGHTS}; i++) {
 }
 `;
 
-/**
- * The GLSL of the rim lights in the fragment shader, after the lights of three.js: the light of
- * the vertices times the pool of the stage lights (`addLightPool()`) and `RIM_SKY`, the factor of
- * the open sky. The lights give diffuse light only.
- */
 const RIM_FRAGMENT = /* glsl */ `
 reflectedLight.directDiffuse += vRimLight * (lightPool * RIM_SKY) * BRDF_Lambert(material.diffuseContribution);
 `;
 
 /**
- * Adds the rim lights to the shader of a standard or physical material, after `addLightPool()`,
- * which gives the pool factor of the pixel. Call it in `onBeforeCompile`.
- *
- * @param shader The shader of the material.
- * @param uniforms The uniforms of {@link createRimUniforms}.
- * @param surface The surface of the material.
- * @throws Error if the shader has no light chunk of three.js that the patch knows.
+ * Adds the rim lights to a standard or physical material shader in `onBeforeCompile`, after
+ * `addLightPool()`.
  */
 export function addRimLight(
   shader: WebGLProgramParametersWithUniforms,

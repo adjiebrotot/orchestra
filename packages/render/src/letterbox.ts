@@ -2,10 +2,7 @@ import type { WebGLRenderTarget } from 'three';
 
 import { CINEMA_ASPECT } from '@pawchestra/core/shots/view.ts';
 
-/**
- * A box on the canvas, in CSS pixels: the image of the camera, or the part of the canvas that
- * shows the scene (design 2.5, 4.5). Its aspect can differ from the aspect of the canvas.
- */
+/** A box on the canvas, in CSS pixels (design 2.5, 4.5). */
 export interface FrameBox {
   /** The middle of the box, from the left edge of the canvas. */
   readonly x: number;
@@ -24,17 +21,9 @@ export interface UvRect {
 }
 
 /**
- * Gives the frame of Cinematic mode (design 2.5): the largest box of the aspect
- * {@link CINEMA_ASPECT} inside the canvas above a strip, at the middle of the canvas. A canvas
- * narrower than 21:9 gets bars at the top and the bottom, and a wider canvas gets bars at the
- * sides. A strip above the bar that covers the bottom of the box moves the box up, and a tall
- * strip also shrinks it.
- *
- * @param width The width of the canvas, in CSS pixels.
- * @param height The height of the canvas, in CSS pixels.
- * @param strip The height that a strip and the bar cover at the bottom of the canvas
- *   (`FrameCover.strip`), in CSS pixels.
- * @returns The box.
+ * Gives the frame of Cinematic mode, in CSS pixels (design 2.5): the largest box of
+ * {@link CINEMA_ASPECT} inside the canvas above `strip`, the height covered at the bottom of the
+ * canvas.
  */
 export function letterbox(width: number, height: number, strip = 0): FrameBox {
   const free = height - strip;
@@ -45,14 +34,7 @@ export function letterbox(width: number, height: number, strip = 0): FrameBox {
   return { x: width / 2, y: Math.min(height / 2, free - box.height / 2), ...box };
 }
 
-/**
- * Mixes two boxes.
- *
- * @param from The box at the share 0.
- * @param to The box at the share 1.
- * @param share The share, from 0 to 1.
- * @returns The box between them.
- */
+/** Mixes two boxes by `share`, from 0 to 1. */
 export function mixBox(from: FrameBox, to: FrameBox, share: number): FrameBox {
   return {
     x: from.x + (to.x - from.x) * share,
@@ -62,15 +44,7 @@ export function mixBox(from: FrameBox, to: FrameBox, share: number): FrameBox {
   };
 }
 
-/**
- * Gives the part of a target that a box of the canvas covers, in texture coordinates. The target
- * has the aspect of the canvas.
- *
- * @param box The box, in CSS pixels.
- * @param width The width of the canvas, in CSS pixels.
- * @param height The height of the canvas, in CSS pixels.
- * @returns The part, with y up.
- */
+/** Gives the part of a target that a box covers, in texture coordinates with y up. */
 export function uvRectOf(box: FrameBox, width: number, height: number): UvRect {
   return {
     left: (box.x - box.width / 2) / width,
@@ -81,12 +55,8 @@ export function uvRectOf(box: FrameBox, width: number, height: number): UvRect {
 }
 
 /**
- * Limits the passes into a target to a part of the canvas (design 2.5): the scissor covers each
- * pixel that the part touches. With no part, the passes write the full target. The target keeps
- * its size, so a move of the bars allocates nothing.
- *
- * @param target The target, with the aspect of the canvas.
- * @param rect The part, or `null` for the full target.
+ * Limits the passes into a target to a part of the canvas with the scissor, or `null` for the full
+ * target (design 2.5). The target keeps its size, so a move of the bars allocates nothing.
  */
 export function cropTarget(target: WebGLRenderTarget, rect: UvRect | null): void {
   if (!rect) {

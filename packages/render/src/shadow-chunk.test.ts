@@ -12,7 +12,6 @@ describe('smoothShadowEdges (design 4.5, UX audit SC5)', () => {
     expect(after).toContain(`vogelDiskSample( i, ${SHADOW_SAMPLES}, 0.0 )`);
     // The spotlight shadow takes no noise. The point lights keep their code, and cast no shadow.
     expect(after).not.toContain('* radius, shadowCoord.z ) ) +');
-    // A second call changes nothing.
     smoothShadowEdges();
     expect(ShaderChunk.shadowmap_pars_fragment).toBe(after);
   });
