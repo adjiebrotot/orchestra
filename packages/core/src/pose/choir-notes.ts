@@ -24,7 +24,7 @@ export const CHOIR_MOTION = {
    * The neck and the head lift this far in a phrase, as a real choir singer lifts the head a
    * little to sing and keeps it still on each note. The lift rises in {@link liftRiseSec} before
    * the phrase and falls in {@link liftFadeSec} after it. A lift of 15° that followed the jaw
-   * turned the head 17° in 0.09 s at each note.
+   * turned the head too fast at each note.
    */
   headLift: 4 * MathUtils.DEG2RAD,
   liftRiseSec: 0.8,
@@ -39,7 +39,7 @@ export const CHOIR_MOTION = {
   exhaleSec: 1,
   /**
    * The fastest turn of the jaw as it opens, in radians each second: 5.3° in a frame of 1/30 s.
-   * A jaw that opened in 0.1 s moved up to 15° in one frame.
+   * A jaw that opened in 0.1 s moved too far in one frame.
    */
   openRate: 160 * MathUtils.DEG2RAD,
   /**
@@ -50,8 +50,8 @@ export const CHOIR_MOTION = {
   /**
    * The part of the opening that is done at the note start. The opening goes on after the start,
    * so that the jaw opens just before the voice, as a real singer opens the mouth for the vowel.
-   * When the jaw opened fully before the start at the open rate, the beak was 15° open 0.4 s
-   * before the sound.
+   * When the jaw opened fully before the start at the open rate, the beak was open long before the
+   * sound.
    */
   openShare: 0.65,
   /** After a short rest, the jaw starts to open at least this time before the note. */
