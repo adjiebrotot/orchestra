@@ -1710,143 +1710,116 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
 - With no float target, the scene renders with no post effects. The bloom levels follow the tier
   (2.6).
 - The depth of field of a close shot is a thin lens focused on the nearer eye of the hero of the
-  shot (5.6), at the view depth of the eye, or on the detail of an insert (`LENS`). From 1 to 1.5
-  stage sides between the camera and the point that it looks at, the lens changes to the lens of
-  the far views (`holdShare()`).
+  shot (5.6), at the view depth of the eye, or on the detail of an insert (`LENS`). Between two
+  distances from the camera to the point that it looks at, the lens changes to the lens of the far
+  views (`holdShare()`).
 - **Lens of the far views** (`HOLD_LENS`, `holdFocusOf()` of `lens/focus.ts`). Free mode and the
   wide and high shots hold all the players in focus, as a camera operator does. A thin lens cannot
-  also soften the stage wall, 1.5 m behind the back row, so these views use a focus band
+  also soften the stage wall close behind the back row, so these views use a focus band
   (`FocusBand`), as the Gaussian depth of field of a game engine. The blur is 0 in the depth range
-  of the players (`playerDepths()`). In front of the nearest player and behind the farthest
-  player, it ramps up with a smoothstep over 3 m to a light full blur. Thus each player stays
-  sharp, and the near frame, the floor in front of the stage, the stage wall, and the far walls
-  soften a little and stay clear, as in a film of a real concert. Reason: a more realistic image.
-  The blur is light, because the user wants a crisp hall and island. A shot between the
-  two closing distances mixes the blur of the thin lens and of the band (`Focus.bandShare`). The
-  band comes only from the camera and the layout, so it does not move by itself, also with reduced
-  motion. The low tier has no blur passes.
+  of the players (`playerDepths()`), and in front of and behind that range it ramps up with a
+  smoothstep to a light full blur. Thus each player stays sharp, and the near frame, the stage
+  wall, and the far walls soften a little, as in a film of a real concert. The blur is light, so
+  that the hall and the island stay crisp, and the band always stays. A shot between the two
+  distances mixes the blur of the thin lens and of the band (`Focus.bandShare`). The band comes
+  only from the camera and the layout, so it does not move by itself. The low tier has no blur
+  passes.
 - **Soft backdrop.** A venue can have a soft backdrop in Free mode (`BackdropLens`,
   `backdropFocusOf()` of `lens/focus.ts`): the blur starts behind the stage, grows with the
   distance, and gives no blur in front of its start (`Focus.nearBlur`). The Christmas town uses
   it (`TOWN_BACKDROP` of `scene/venue.ts`), because `town-target.webp` shows a sharp stage in
-  front of a soft far town. A thin lens that blurs the far town also blurs the near players.
-  The low tier has no blur passes, so its backdrop is sharp.
+  front of a soft far town, and a thin lens that blurs the far town also blurs the near players.
 - **Depth of the blur.** The blur reads a depth at half size with the hall, and the depth pass of
   the beam has no hall. A pass copies the depth of the beam pass to half size
-  (`DEPTH_COPY_FRAGMENT`), and a draw of only the hall adds the hall. Thus each player and each
-  prop draws its depth one time in each frame. On a flat face, the copy mixes the four depths
-  around the pixel. At an outline, it takes the face of three of the four depths, else the
-  nearest. The frames change only at some outline pixels, where a draw at half size had another
-  face.
+  (`DEPTH_COPY_FRAGMENT`), and a draw of only the hall adds the hall, so each player and each prop
+  draws its depth one time in each frame. At an outline, the copy takes the face of three of the
+  four depths, else the nearest.
 - **Mix of the blur.** The final pass mixes the sharp image and the soft image by the blur at full
-  size: it reads the depth of the beam pass, with a tent over the pixel and its four neighbors
-  (`softShareAt()`). Thus the outline of a sharp subject keeps the anti-alias of the MSAA. With
-  the depth at half size, the outline showed steps of 2 pixels and a dotted dark line. The depth
-  of the beam pass has no hall, so a pixel of the hall reads the depth at half size.
-- The bloom keeps a small part of all light, as a diffusion filter, with a warm halation. Each
-  venue sets the threshold of the bloom (`bloomThreshold` of `VenueLook`): a venue in daylight
-  starts it higher, so that its sky and sand do not glow. The Christmas town has a glow of its own
-  (`TOWN_GLOW` of `scene/venue.ts`): a larger bloom strength gives each lamp, window, bulb, and the
-  star of the tree a wide halo. A smaller diffusion goes with it, so that the veil over the dark
-  snow stays as in the hall. With the threshold near the brightness of the lit snow, the whole
-  square was milky.
-- **Shadow tint** (`shadowTint` of `VenueGlow`). The final pass adds a tint to the dark parts of the
-  image after the grade, with a weight that falls to zero at white. The Christmas town sets a cold
-  tint (`TOWN_GLOW`). The dark snow and the far land then lean toward blue, and the warm pools of
-  the lamps and the stage stand out against them. The hall sets a warm tint (`HALL_AIR`), so that
-  its shadows are a deep brown and burgundy and never gray. The lit parts and the fur keep their
-  colors. The town also has a finer film grain (`grain` of `VenueGlow`), because the grain of the
-  hall showed as noise over the large dark snow.
+  size: it reads the depth of the beam pass with a tent over the pixel and its four neighbors
+  (`softShareAt()`). Thus the outline of a sharp subject keeps the anti-alias of the MSAA. A pixel
+  of the hall reads the depth at half size.
+- **Bloom.** The bloom keeps a small part of all light, as a diffusion filter, with a warm
+  halation. Each venue sets the threshold of the bloom (`bloomThreshold` of `VenueLook`), and a
+  venue in daylight starts it higher. The Christmas town has a glow of its own (`TOWN_GLOW` of
+  `scene/venue.ts`): a larger bloom strength gives each lamp, window, bulb, and the star a wide
+  halo, with a smaller diffusion, so that the dark snow does not turn milky.
+- **Shadow tint** (`shadowTint` of `VenueGlow`). The final pass adds a tint to the dark parts of
+  the image after the grade, with a weight that falls to zero at white. The Christmas town sets a
+  cold tint (`TOWN_GLOW`), so the warm pools stand out against the dark snow. The hall sets a warm
+  tint (`HALL_AIR`), so that its shadows are a deep brown and burgundy and never gray. The town
+  also has a finer film grain (`grain` of `VenueGlow`), because the grain of the hall shows as
+  noise over the large dark snow.
 - **Toe** (`HALL_AIR.toe`, `toe` of `VenueLook` and of `VenueGlow`). After the grade, the final
-  pass of the hall raises each channel to a power above 1 that falls to 1 toward white. The deep
-  shadows go deeper, as the toe of a film curve, and the lit parts and the white fur keep their
-  values, so nothing clips. Thus the dark upper hall, the back, and the house are a deep rich black
-  brown, and the bloom does not lift them. The Christmas town has a toe of its own (`TOWN_GLOW`):
-  the roofs and the hills in the night are a deep blue, and the warm square keeps its values. With
-  no toe, they were a flat gray violet beside the dark frames of the hall. The island has a toe of
-  0 and keeps its frames.
+  pass raises each channel to a power above 1 that falls to 1 toward white. The deep shadows go
+  deeper, as the toe of a film curve, and the lit parts and the white fur keep their values. Thus
+  the dark upper hall and the house are a deep rich black brown, and the night of the town is a
+  deep blue (`TOWN_GLOW`). The island has a toe of 0.
 - **Floor of the hall** (`HALL_AIR.black`, `black` of `VenueLook`). At the end of the final pass,
-  after the grain, a soft maximum with a small knee lifts each channel of the hall to a deep warm
-  brown. Thus no part of the hall is pure black: the dark volume of the room, the house, and the
-  corners of the vignette stay a warm brown. Only the letterbox bars are black. The lit parts keep
-  their values. The other venues have a floor of 0 and keep their frames.
-- **Lens fringe** (`LENS_FRINGE`). The final pass moves the red of the scene a little outward and
-  the blue a little inward, with the square of the distance from the middle of the frame, as the
-  lateral color of a real film lens. No tier turns it on (`lensFringe` of `TIER_SETTINGS`),
-  because the shifted samples softened the edges of the whole frame, as the boxes of the hall and
-  the hut of the island, and the user wants a crisp image. It costs two more samples of the scene
-  for each pixel.
+  a soft maximum with a small knee lifts each channel of the hall to a deep warm brown, so no part
+  of the hall is pure black. Only the letterbox bars are black. The other venues have a floor
+  of 0.
+- **Lens fringe** (`LENS_FRINGE`). The final pass can move the red of the scene a little outward
+  and the blue a little inward, as the lateral color of a real film lens. No tier turns it on
+  (`lensFringe` of `TIER_SETTINGS`), because the shifted samples soften the edges of the whole
+  frame, and the image must stay crisp.
 - **Contact shade** (`CONTACT_SHADE` of `scene/surface.ts`). A pass at half size reads the depth
   of the beam pass and finds the soft dark where two surfaces meet: under the feet, the chairs,
   and the stands, and in the crease between an arm and the trunk. The final pass multiplies the
   scene by it, before the haze, as the ambient occlusion of a film render. A sample counts only
-  above a small angle over the face (`bias`), so the small angles between the faces of a curved
-  surface, such as a body, give no shade.
-  Each pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the
-  pattern. The hall gets no shade, because the depth pass has no hall. The hall takes a stronger and
-  wider shade (`HALL_FINISH.contactShade`, `VenueLook.contactShade`), so that each foot and each
-  chair leg has a soft dark contact shadow in the default view. The strength stays below
-  `CONTACT_SHADE.limit`. The high tier reads the depth many times for each pixel at
-  half size (`TIER_SETTINGS.high.contactSamples`). Without the shade, the medium tier of a phone
-  looked flat, so it has a cheap shade: a quarter size and fewer samples (`surfaceLevel`,
-  `contactSamples`). It reads the depth about 15% as often as the high tier. The
-  blur of 4 × 4 pixels at a quarter size is wider, which a soft contact shade permits. The low
-  tier has none (2.6).
+  above a small angle over the face (`bias`), so a curved body gives no shade on itself. Each
+  pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the pattern. The
+  room of the hall gets no shade, because the depth pass has no hall. In the hall, the stage takes
+  a stronger and wider shade (`HALL_FINISH.contactShade`, `VenueLook.contactShade`), below
+  `CONTACT_SHADE.limit`. The high tier reads the depth many times for each pixel
+  (`TIER_SETTINGS.high.contactSamples`). The medium tier has a cheap shade at a quarter size with
+  fewer samples (`surfaceLevel`, `contactSamples`), because a phone image with no shade looks flat.
+  The low tier has none (2.6).
 - **Floor gloss** (`FLOOR_GLOSS` of `scene/surface.ts`). The same pass traces each pixel of the
-  stage top along its mirror ray through the depth. The thickness of a surface follows the step
-  of the ray, so that a ray that passes behind a thin leg goes on and draws no streak. The flat
-  floor never hides its own mirror ray, so a step over a depth texel of the floor goes on. The
-  test reads the point at the middle of the texel. At a flat angle far from the camera, one texel
-  holds several centimeters of the floor. Its depth can then be in front of the ray. Without the
-  test, these false hits drew the floor itself as blocky patches at the back of a large stage. The
-  patches flickered as the camera moved. The hit
-  reads the mean of a small box of the scene color, so that one bright pixel does not sparkle.
-  The ray takes a jitter in a small cone. A blur in two passes, along the rows and then along the
-  columns, joins the rays of a wide tent, so the reflection is soft. Then the hit or the miss of
-  one ray, as the camera moves, changes only a faint soft spot. The tent gives each value of the
-  jitter pattern the same weight, so the pattern does not show. The blur takes only the
-  floor pixels, and the final pass adds the reflection only where the depth at full size is on
-  the floor, so that it does not spread onto the feet and the chair legs. The jitter is fixed on
-  the screen and the pass keeps no history, so a still camera shows a still reflection, and a
-  seek or a cut needs no reset. The Fresnel term of the lacquer makes the reflection stronger at
-  a flat angle. It fades along the ray and at the frame edges. The physical reflection of the
-  lacquer did not show on the dark players, so a factor makes it visible. The hall takes a larger
-  factor (`HALL_FINISH.floorGloss`, `VenueLook.floorGloss`) and a stronger clear layer on its boards
-  (`STAGE_FINISH.clearcoat`), so that the polished floor of `hall-target.webp` shows a soft reflection of
-  the players, the stands, and the light, and a warm sheen of the stage light (`HALL_FLOOR.gloss`).
-  The reflection stays soft, and the floor stays below the players in the rank of the light, so
-  the boards read as polished wood and never as a wet surface. A planar reflection
-  renders the scene again, which costs too much time on the main thread and the GPU (9.7). Only
-  the high tier has it (2.6).
-- **Streaks.** The app has no anamorphic streaks. Only the hall lamps pass the bloom threshold,
-  and the shots do not show them, so a streak pass showed nothing in the shots and cost GPU time.
-- The final pass does the tone mapping, a grade (`gradeColor()`, `GRADE` of `scene/grade.ts`), a
-  vignette, and a grain. `pnpm look-lab` fits the grade to `orchestra-latest.png`. The curve
-  keeps the soft shoulder of AgX, because a steep shoulder clipped the floor and the white fur.
+  stage top along its mirror ray through the depth.
+  - The thickness of a surface follows the step of the ray, so that a ray that passes behind a
+    thin leg goes on and draws no streak. The flat floor never hides its own mirror ray, so a step
+    over a depth texel of the floor goes on. Without this test, false hits at a flat angle drew
+    the floor itself as blocky patches that flickered.
+  - The hit reads the mean of a small box of the scene color, and the ray takes a jitter in a
+    small cone. A blur in two passes joins the rays of a wide tent, so the reflection is soft and
+    the jitter pattern does not show. The blur takes only the floor pixels, and the final pass adds
+    the reflection only where the depth at full size is on the floor, so that it does not spread
+    onto the feet and the chair legs.
+  - The jitter is fixed on the screen and the pass keeps no history, so a still camera shows a
+    still reflection, and a seek or a cut needs no reset.
+  - The Fresnel term of the lacquer makes the reflection stronger at a flat angle, and a factor
+    makes it visible on the dark players. The hall takes a larger factor
+    (`HALL_FINISH.floorGloss`, `VenueLook.floorGloss`) and a stronger clear layer
+    (`STAGE_FINISH.clearcoat`, `HALL_FLOOR.gloss`), so that the polished floor of
+    `hall-target.webp` shows a soft reflection of the players and the light. The floor stays below
+    the players in the rank of the light, so it never reads as a wet surface.
+  - A planar reflection renders the scene again, which costs too much time (9.7). Only the high
+    tier has the floor gloss (2.6).
+- **Streaks.** The app has no anamorphic streaks, because only the hall lamps pass the bloom
+  threshold and the shots do not show them.
+- **Grade.** The final pass does the tone mapping, a grade (`gradeColor()`, `GRADE` of
+  `scene/grade.ts`), a vignette, and a grain. `pnpm look-lab` fits the grade to
+  `orchestra-latest.png`. The curve keeps the soft shoulder of AgX, because a steep shoulder
+  clips the floor and the white fur.
 - **Letterbox** (2.5). Each target keeps the size of the canvas, and a scissor limits each pass to
-  the letterbox (`cropTarget()` of `scene/letterbox.ts`): the scene pass, its MSAA resolve, the
-  depth passes, the bloom, and the blur. Each sample stays in the written part of its source
-  (`SOURCE_CLAMP` of `scene/post-shaders.ts`), and the final pass writes the black bars with no
-  sample. Thus no pass renders the scene under the bars, and the move of the bars allocates no
-  target. A canvas of the size of the letterbox would allocate each target again in each frame of
-  the move. The blur of the depth of field is a part of the height of the letterbox.
-- **Vignette.** Free mode has a round vignette from the middle of the canvas (`POST_LOOK`). It
-  darkens the middle of the top edge by only about 12%, where the hall is dark already. The
+  the letterbox (`cropTarget()` of `scene/letterbox.ts`). Each sample stays in the written part of
+  its source (`SOURCE_CLAMP` of `scene/post-shaders.ts`), and the final pass writes the black bars
+  with no sample. Thus no pass renders the scene under the bars, and the move of the bars
+  allocates no target. The blur of the depth of field is a part of the height of the letterbox.
+- **Vignette.** Free mode has a round vignette from the middle of the canvas (`POST_LOOK`). The
   letterbox has an oval vignette with the shape of the frame (`FRAME_VIGNETTE`), so that the top
-  and the bottom edges darken as much as the sides, and the vignette shows on the lit stage. A
-  close shot gets the stronger vignette of `SHOT_LOOK`, and the letterbox takes the same ratio as
-  a boost (`vignetteOf()` of `scene/stage-scene.ts`). Each venue scales the vignette
-  (`vignette` of `VenueLook`), and a venue in daylight takes less.
+  and the bottom edges darken as much as the sides. A close shot gets the stronger vignette of
+  `SHOT_LOOK`, and the letterbox takes the same ratio as a boost (`vignetteOf()` of
+  `scene/stage-scene.ts`). Each venue scales the vignette (`vignette` of `VenueLook`), and a venue
+  in daylight takes less.
 - **Wireframe mode** (2.8, `WIREFRAME_LOOK` of `scene/wireframe.ts`). The setting "Wireframe"
   renders the stage, props, and players as front wireframes over dark backing, and the venue as
-  translucent wireframe. The player wireframe tints animal bodies and instruments apart by their
-  skin bone indices. An instanced octahedral bone armature renders in front of the meshes with
-  joint spheres and dashed parent-child relationship lines. Bone colors group the center trunk,
-  the left side, the right side, and the active instrument bones. The pass renders into the
+  translucent wireframe. The player wireframe tints the bodies and the instruments apart by their
+  skin bone indices. An instanced bone armature renders in front of the meshes, with colors for
+  the trunk, the left side, the right side, and the instrument bones. The pass renders into the
   multisampled scene target and blits straight to the canvas (`PostPipeline.renderRaw()`,
-  `RAW_FRAGMENT`). Thus lines keep MSAA and the letterbox with no blur, bloom, or grade. The
-  module loads on the first enable (7.2), so the first download and normal shaded frames pay no
-  cost.
+  `RAW_FRAGMENT`), so the lines keep MSAA and the letterbox with no blur, bloom, or grade. The
+  module loads on the first enable (7.2).
 
 **Camera**
 
