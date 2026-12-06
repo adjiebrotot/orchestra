@@ -1,12 +1,7 @@
 import type { BasicSoundBank } from 'spessasynth_core';
 
-import {
-  SOUNDFONT_PATH,
-  loadSoundBank,
-  presetFilePath,
-  presetTarget,
-  splitPreset,
-} from '../../tools/split-soundfont.ts';
+import { SOUNDFONT_PATH, loadSoundBank } from './test-soundfont.ts';
+import { presetFilePath, presetTarget, splitPreset } from './preset-split.ts';
 import type { ScorePreset } from '../score/types.ts';
 import type { ClockAnchor } from './clock.ts';
 import { sf3ToPcmSf2 } from './decode.ts';

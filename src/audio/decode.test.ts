@@ -1,7 +1,8 @@
 import { SoundBankLoader } from 'spessasynth_core';
 import { describe, expect, it } from 'vitest';
 
-import { SOUNDFONT_PATH, loadSoundBank, splitPreset } from '../../tools/split-soundfont.ts';
+import { SOUNDFONT_PATH, loadSoundBank } from './test-soundfont.ts';
+import { splitPreset } from './preset-split.ts';
 import { sf3ToPcmSf2 } from './decode.ts';
 
 describe('sf3ToPcmSf2', () => {

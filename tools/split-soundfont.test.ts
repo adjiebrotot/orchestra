@@ -2,14 +2,9 @@ import { SoundBankLoader } from 'spessasynth_core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { BasicSoundBank } from 'spessasynth_core';
 
-import {
-  SOUNDFONT_PATH,
-  loadSoundBank,
-  presetFilePath,
-  presetTarget,
-  sortIndex,
-  splitPreset,
-} from './split-soundfont.ts';
+import { sortIndex } from './split-soundfont.ts';
+import { SOUNDFONT_PATH, loadSoundBank } from '../src/audio/test-soundfont.ts';
+import { presetFilePath, presetTarget, splitPreset } from '../src/audio/preset-split.ts';
 
 describe('presetTarget', () => {
   it('puts a GM or GS drum kit into bank 128', () => {

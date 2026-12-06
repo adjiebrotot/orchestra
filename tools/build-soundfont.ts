@@ -33,7 +33,8 @@ import { parseSfz } from './sfz.ts';
 import type { SfzRegion } from './sfz.ts';
 import { BASE_SOUNDFONT, PRESET_ALIASES, PRESET_RECIPES, SOURCES } from './soundfont-recipes.ts';
 import type { PartRecipe, PresetRecipe, SourceId } from './soundfont-recipes.ts';
-import { SOUNDFONT_PATH, presetTarget, splitPreset } from './split-soundfont.ts';
+import { SOUNDFONT_PATH } from '../src/audio/test-soundfont.ts';
+import { presetTarget, splitPreset } from '../src/audio/preset-split.ts';
 import { decodeWav } from './wav.ts';
 import { clamp01 } from '../src/math.ts';
 

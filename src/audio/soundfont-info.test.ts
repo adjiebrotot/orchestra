@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { headroomComment } from '../../tools/build-soundfont.ts';
 import { BASE_SOUNDFONT, SOURCES } from '../../tools/soundfont-recipes.ts';
-import { SOUNDFONT_PATH, loadSoundBank } from '../../tools/split-soundfont.ts';
+import { SOUNDFONT_PATH, loadSoundBank } from './test-soundfont.ts';
 import { SOUNDFONT_CREDITS, SOUNDFONT_HEADROOM_DB } from './soundfont-info.ts';
 
 describe('the SoundFont information', () => {
