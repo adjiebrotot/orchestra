@@ -204,7 +204,7 @@ const SPECIES_ENTRIES = {
     noChair: true,
   },
   /**
-   * Matches the 1/10 body share scaled to the beagle `H` (`pnpm cello-size dog`). With `BOW_GRIP`,
+   * Matches the 1/10 body share scaled to the beagle `H` (`node tools/rig/src/cello-size.ts dog`). With `BOW_GRIP`,
    * the tips stayed 5.2 cm from the stick; a grip through the middle of the paw needed a 105° curl
    * that folded the knuckles (`DOG_HOLD.curlR` of `pose/bowed-rig.ts`).
    */
