@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { galleryPlan } from '../gallery/plan.ts';
-import type { GalleryAnimal } from '../gallery/plan.ts';
+import { galleryPlan } from './plan.ts';
+import type { GalleryAnimal } from './plan.ts';
 import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from '@pawchestra/core/models/cast.ts';
 import type { PlayingSection } from '@pawchestra/core/models/cast.ts';
 import { INSTRUMENT_SUPPORTS, buildPlayer, stanceOn } from '@pawchestra/core/models/player.ts';
@@ -10,11 +10,11 @@ import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { SPECIES } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
-import { createScenePose, poseAt } from './pose-at.ts';
-import { poseSkeleton } from './test-kinematics.ts';
-import type { PosedSkeleton } from './test-kinematics.ts';
-import { NOT_STARTED } from './test-scene.ts';
-import { posedCorner } from './test-skin.ts';
+import { createScenePose, poseAt } from '../pose/pose-at.ts';
+import { poseSkeleton } from '../pose/test-kinematics.ts';
+import type { PosedSkeleton } from '../pose/test-kinematics.ts';
+import { NOT_STARTED } from '../pose/test-scene.ts';
+import { posedCorner } from '../pose/test-skin.ts';
 
 /** One seated animal of the test: a species with an instrument of its section on its seat. */
 interface SeatedCast {

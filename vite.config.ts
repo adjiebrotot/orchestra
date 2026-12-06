@@ -33,7 +33,7 @@ const PAUSED_TESTS = [
   // The clearance of the bodies: the sweeps of the roles and the other clearance tests.
   'src/pose/*-clearance-*.test.ts',
   'src/pose/violinist-standing-clearance.test.ts',
-  'src/pose/rest-clearance.test.ts',
+  'src/gallery/rest-clearance.test.ts',
   // The fit of a pose to a body: the bow on the strings, the reach, the holds, the paws on the
   // keys, the feet on the floor, and the poses of the sheet pages and of the gallery.
   'src/pose/bowed.test.ts',
@@ -42,7 +42,7 @@ const PAUSED_TESTS = [
   'src/pose/winds.test.ts',
   'src/pose/percussion.test.ts',
   'src/pose/choir.test.ts',
-  'src/pose/seated-feet.test.ts',
+  'src/gallery/seated-feet.test.ts',
   'packages/core/src/models/player.test.ts',
   'src/gallery/sheet-poses.test.ts',
   'src/gallery/view-poses.test.ts',
