@@ -2,9 +2,9 @@ import { ISLAND_BUILDINGS } from './island-buildings.ts';
 import { ISLAND_LAND, beachRise } from './island-land.ts';
 import { FROND_LEAFLETS, SUN, SUN_DIRECTION } from './island-mesh.ts';
 import { ISLAND_WOOD, ISLAND_WOOD_GLSL } from './island-wood.ts';
-import { NOISE_SLOPE_GLSL, VALUE_NOISE_GLSL } from './noise-glsl.ts';
-import { glslVector } from './stage.ts';
-import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
+import { NOISE_SLOPE_GLSL, VALUE_NOISE_GLSL } from '../noise-glsl.ts';
+import { glslVector } from '../stage.ts';
+import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from '../see-through.ts';
 
 /**
  * The shaders of the sunny island (design 4.5, venues). The colors are linear light before the

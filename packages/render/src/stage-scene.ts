@@ -66,7 +66,7 @@ import { createHallSteps, hallShell } from './hall.ts';
 import { hallStage } from './hall-stage.ts';
 import { updateSeeThrough } from './see-through.ts';
 import type * as TownModule from './christmas-town.ts';
-import type * as IslandModule from './island.ts';
+import type * as IslandModule from './island/island.ts';
 import type * as WoodHallModule from './wood-hall/wood-hall.ts';
 import { woodHallBox } from './wood-hall/wood-hall-room.ts';
 import { DEFAULT_SCENE, cameraRoomOf, lampsOf, setVenueFrame, venueLookOf } from './venue.ts';
@@ -933,7 +933,7 @@ export class StageScene {
 
   *#islandSteps(): Steps<typeof IslandModule> {
     if (!this.#island) {
-      yield import('./island.ts').then((module) => {
+      yield import('./island/island.ts').then((module) => {
         this.#island = module;
       });
     }

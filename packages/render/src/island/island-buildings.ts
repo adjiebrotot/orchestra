@@ -1,7 +1,7 @@
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
-import { mix } from './venue-mesh.ts';
+import { mix } from '../venue-mesh.ts';
 import {
   ISLAND_CASTS,
   BOULDER,

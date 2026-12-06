@@ -14,7 +14,7 @@ import { STAGE_CORNER_CUT } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
-import { FAR_ORDER, bakedMaterial } from './venue-mesh.ts';
+import { FAR_ORDER, bakedMaterial } from '../venue-mesh.ts';
 import {
   addBoardwalk,
   addCanoe,
@@ -81,8 +81,8 @@ import {
   SKY_FRAGMENT,
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
-import type { QualityTier } from './quality.ts';
-import { SEE_KEY, SeeThrough, seePartsSteps } from './see-through.ts';
+import type { QualityTier } from '../quality.ts';
+import { SEE_KEY, SeeThrough, seePartsSteps } from '../see-through.ts';
 import { DECK, DECK_SHADOW, deckLanternSpots } from './island-stage.ts';
 export { ISLAND_STAGE } from './island-stage.ts';
 import type { ShadowFrame } from './island-shadow.ts';

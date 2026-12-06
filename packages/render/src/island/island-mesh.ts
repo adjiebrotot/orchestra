@@ -3,8 +3,8 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { NO_SEE } from './see-through.ts';
-import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, normalOf } from './venue-mesh.ts';
+import { NO_SEE } from '../see-through.ts';
+import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, normalOf } from '../venue-mesh.ts';
 
 /**
  * The mesh helpers of the sunny island (design 4.5, venues): flat triangles with the baked light of

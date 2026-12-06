@@ -1616,7 +1616,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     to the stage. The snow is shoveled to the sides, as at a real market. All parts of a stall are
     in its cutaway group, so they leave the view with it.
 
-- **Sunny island** (`ISLAND` of `packages/render/src/island.ts`, and the modules
+- **Sunny island** (`ISLAND` of `packages/render/src/island/island.ts`, and the modules
   `scene/island-*.ts`). `island-target.webp` is the target of the scene (design 1). The stage is a
   deck of weathered brown wood on the white beach of a tropical island on a clear day. Turquoise
   shallows go to a deep blue sea behind the stage. Coconut palms lean over the beach at the two
@@ -1626,14 +1626,14 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   plants. A parasol, a canoe, surfboards, and driftwood lie on the sand, boats rock on the sea,
   gulls glide over the lagoon, and far islands stand on the horizon. The module loads when a layout
   first needs it.
-  - **Land** (`ISLAND_LAND` of `packages/render/src/island-land.ts`). The shore is an ellipse with a
+  - **Land** (`ISLAND_LAND` of `packages/render/src/island/island-land.ts`). The shore is an ellipse with a
     soft wave in its outline, joined with the spit and the point (`shoreDistance()`). The beach
     rises to the floor of the stage (`beachRise()`) and stays flat around the stage. The ground
     takes rings at the same distances on each ray from the middle of the island, because rings at a
     share of the shore sheared the faces beside the spit. In front of the stage, the ground rises
     over a longer distance, so that no flat face of the ground stands above the planks of the
     boardwalk.
-  - **Wood** (`ISLAND_WOOD` of `packages/render/src/island-wood.ts`). All wood of the island is one
+  - **Wood** (`ISLAND_WOOD` of `packages/render/src/island/island-wood.ts`). All wood of the island is one
     timber with no finish, weathered by the sun and the salt: the deck, the steps, the boardwalk,
     the pier, and the posts. One GLSL draws it (`weatheredWood()`, `woodNail()`), and the parts take
     their colors from the same constants (`plank`, `plankLight`, and `post` of `BUILDING_COLORS`,
@@ -1644,7 +1644,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     wood. Each pattern fades to its mean where a pixel is wider than the pattern. The top of a
     plank holds its place along the plank and its number (`addPlankTop()`), so the nails of a walk
     stand in lines.
-  - **Stage** (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `packages/render/src/island-stage.ts`).
+  - **Stage** (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `packages/render/src/island/island-stage.ts`).
     The orchestra plays on a raised deck on posts in the sand, which is the stage style of the
     island (materials). A built deck suits the square outline with cut corners, and natural rock has
     no such outline. The boards are planks of the pier (`plank` of `ISLAND_BUILDINGS.pier`), with
@@ -1663,7 +1663,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     score keep a gloss (`stand` of `DECK`). The floor gloss of the post effects is off on the island
     (`floorGloss` of `ISLAND_DAYLIGHT`), because dry boards show no reflection. The players keep the
     pool.
-  - **Shadow map** (`ISLAND_SHADOW` of `packages/render/src/island-shadow.ts`, `bakeShadowMap()`).
+  - **Shadow map** (`ISLAND_SHADOW` of `packages/render/src/island/island-shadow.ts`, `bakeShadowMap()`).
     The build draws the shadows of the sun on a level plane into one texture. The ground, the sea,
     the tops of the planks, and the deck read the map. A point above or below the plane reads the
     map where the ray of the sun through the point meets the plane. Three channels keep the still
@@ -1678,7 +1678,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     (`swashMemory()`), and the foot of the beach stays wet in a lull (`ISLAND_WATER.wetFoot`). A
     thin line of old foam lies at the top of the last runs (`ISLAND_WATER.oldFoam`). The wet sand
     shows a part of the sky at a grazing view (`SHEEN`).
-  - **Sea** (`ISLAND_WATER` of `packages/render/src/island-shaders.ts`, `WAVES_GLSL`). The water is
+  - **Sea** (`ISLAND_WATER` of `packages/render/src/island/island-shaders.ts`, `WAVES_GLSL`). The water is
     clear: the shader draws the bed, with coral, sea grass, and caustics (`bedNet()`). The water
     takes the red light first with the depth (`absorb`), so the color goes from pale aqua over
     turquoise to deep blue. The lagoon is shallow as far as the reef (`lagoon`, `reef`), and the
@@ -1695,7 +1695,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     `IslandPlan`), so no gap shows the sky beside the spit. The foam is a lace of thin lines
     (`foamLine()`). Low rollers break before the sand (`rollerAt()`), the waves break on the reef,
     and foam rings each post and rock in the water.
-  - **Leaves** (`PLANT_COLORS` of `packages/render/src/island-plants.ts`). A leaf is a strip of a
+  - **Leaves** (`PLANT_COLORS` of `packages/render/src/island/island-plants.ts`). A leaf is a strip of a
     few triangles with a `uv`, and the shader cuts its leaflets, outline, and tears (`frondCover()`,
     `bladeCover()`, `bananaCover()`, `broadCover()`). The shadow map uses the same rules. The
     leaves have a deep tropical green, because a brighter green looks lime beside the target image.
@@ -1714,14 +1714,14 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     shader draws its pattern: thatch, woven bamboo, trunk rings, the top of planks, rock, old paint,
     and timber. Rock and timber that stands are dark and wet near the water. Each pattern fades to
     its mean far from the camera.
-  - **Rocks** (`BOULDER` of `packages/render/src/island-mesh.ts`). Each rock is a round boulder of a
+  - **Rocks** (`BOULDER` of `packages/render/src/island/island-mesh.ts`). Each rock is a round boulder of a
     light warm gray (`rock`, `rockDark` of `BUILDING_COLORS`). The boulders that frame the default
     view near the camera have more faces (`BOULDER.nearSplits`), so that their outline is round.
   - **Openings** (`addOpening()`, `opening` of `ISLAND_BUILDINGS`). A pane stands between the wall
     and the front of its frame, because a pane in the plane of its frame flickers in stripes at the
     distance of the lighthouse. The window glass holds the blue of the sky (`glassSky`,
     `glassDeep`).
-  - **Sky** (`ISLAND_SKY` of `packages/render/src/island-sky.ts`, `SKY_GLSL`, `FAR_FRAGMENT`). The
+  - **Sky** (`ISLAND_SKY` of `packages/render/src/island/island-sky.ts`, `SKY_GLSL`, `FAR_FRAGMENT`). The
     sky is deep blue at the zenith, with a thin bright band at the horizon, because a wide pale band
     looks like mist and cuts the sky from the sea. Clouds stand in a bank over the horizon and in a
     row above it (`clouds`), and no cloud stands high in the sky, because a view from below shows
@@ -1729,7 +1729,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     cloud is soft, white on top, and blue gray at its bottom. The far islands (`hills`, `cape`) fill
     the horizon behind the lighthouse. The mist of the far sea covers their foot (`uMist`), and its
     band is low, so they keep their green.
-  - **Daylight** (`ISLAND_LOOK`, `SUN` of `packages/render/src/island-mesh.ts`). The key light is
+  - **Daylight** (`ISLAND_LOOK`, `SUN` of `packages/render/src/island/island-mesh.ts`). The key light is
     the warm sun from the front left, and the fill is the blue sky and the bounce of the sand. The
     light of the sun is a warm gold and the light of the sky a deep blue (`light`, `sky` of `SUN`),
     because a white sun and a pale sky make the island flat. The key light of the players has the
@@ -1753,7 +1753,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     side shot.
   - **See-through objects.** A palm, a banana plant, a hut, a surfboard, the parasol, or the
     lighthouse that hides a player becomes see-through (`ISLAND.seeCell`). Each anchor of
-    `packages/render/src/island-mesh.ts` is one object. Its shadow stays. Only low plants grow in
+    `packages/render/src/island/island-mesh.ts` is one object. Its shadow stays. Only low plants grow in
     front of the stage (`inFront()`).
 - **Reduced motion.** With reduced motion on, snowfall, aurora, and fairy-light twinkle freeze at
   time zero, and so do the waves, the sway of the plants, the boats, the gulls, and the clouds of

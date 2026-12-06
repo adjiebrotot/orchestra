@@ -6,13 +6,13 @@ import { quad } from '@pawchestra/core/models/primitives.ts';
 import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '@pawchestra/core/models/stage.ts';
 import type { FloorPoint, StageParts } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { mix } from './venue-mesh.ts';
+import { mix } from '../venue-mesh.ts';
 import { BUILDING_COLORS, ISLAND_BUILDINGS } from './island-buildings.ts';
 import { SUN, SUN_DIRECTION } from './island-mesh.ts';
 import { NOISE_GLSL, SHADOW_GLSL, SUN_GLSL } from './island-shaders.ts';
 import { ISLAND_WOOD_GLSL } from './island-wood.ts';
-import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from './stage.ts';
-import type { StageStyle, StageSurface } from './stage.ts';
+import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from '../stage.ts';
+import type { StageStyle, StageSurface } from '../stage.ts';
 
 /**
  * The stage of the sunny island (design 4.5, venues): a deck on posts in the sand, of the
