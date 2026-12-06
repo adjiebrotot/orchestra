@@ -1,4 +1,4 @@
-import { WOOD_GRAIN_GLSL } from './stage.ts';
+import { WOOD_GRAIN_GLSL } from '../stage.ts';
 import { WOOD_KIND } from './wood-hall-mesh.ts';
 
 /** The shader of the wood hall (design 4.5, wood hall). The mesh takes no scene light. */

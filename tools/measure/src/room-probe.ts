@@ -29,7 +29,7 @@ import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { HALL_CAMERA_MARGIN, hallCameraRoom } from '@pawchestra/render/hall-interior.ts';
-import { WOOD_ROOM, woodHallCameraRoom } from '@pawchestra/render/wood-hall-room.ts';
+import { WOOD_ROOM, woodHallCameraRoom } from '@pawchestra/render/wood-hall/wood-hall-room.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
 import { cameraAt, createCameraPose } from '@pawchestra/core/shots/camera-at.ts';

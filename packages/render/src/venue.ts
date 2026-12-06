@@ -19,7 +19,7 @@ import { HALL_FINISH, HALL_WOOD, hallRoom } from './hall.ts';
 import { hallCameraRoom } from './hall-interior.ts';
 import { slotLamps } from './hall-slots.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
-import { woodHallCameraRoom } from './wood-hall-room.ts';
+import { woodHallCameraRoom } from './wood-hall/wood-hall-room.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
 export const SCENE_IDS = ['hall', 'wood-hall', 'christmas-town', 'sunny-island'] as const;

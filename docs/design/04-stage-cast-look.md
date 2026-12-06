@@ -1407,7 +1407,7 @@ the vignette, and the factor of the floor gloss (`ISLAND_DAYLIGHT`). The night v
 values of the hall (`nightValues()`). A venue with a beam scale of 0 draws no beam. `StageScene`
 rebuilds only the venue scene on a venue switch, so playback and seat state stay intact.
 
-- **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall.ts`, and the
+- **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall/wood-hall.ts`, and the
   modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which wrap the
   room in layers. Pale plaster shows in the gaps between the shells. The stage is flat, and the
   orchestra stands on one floor. The mood is calm and warm. The module loads when a layout first

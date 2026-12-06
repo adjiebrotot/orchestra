@@ -11,8 +11,8 @@ import {
 } from '@pawchestra/core/models/stage.ts';
 import type { StageParts } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { WALNUT_STAGE } from './stage.ts';
-import type { StageStyle } from './stage.ts';
+import { WALNUT_STAGE } from '../stage.ts';
+import type { StageStyle } from '../stage.ts';
 import { WOOD_ROOM, woodHallUnit } from './wood-hall-room.ts';
 
 /**
