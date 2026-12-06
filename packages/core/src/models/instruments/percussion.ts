@@ -72,8 +72,7 @@ export const TIMPANI = {
 
 /**
  * In meters (design 4.6). The bars are smaller than real bars because the short arms of the badger
- * reach only a band about 0.12 m deep: with real bars, the sharp bars stood about 11 cm out of
- * reach.
+ * reach only a narrow band: with real bars, the sharp bars stood out of reach.
  */
 export const XYLOPHONE = {
   keys: [72, 101],
@@ -96,7 +95,7 @@ export const XYLOPHONE = {
   sharpStrike: 0.02,
   /**
    * In radians (`docs/reference/percussion-technique.md` 9). At 1.05, the shaft left the paw along
-   * the claws with the claw tips 2.9 cm off it.
+   * the claws with the claw tips off it.
    */
   // SAFETY: the literal widens to a number, so that a hold tool can set it in memory.
   malletTilt: PAW_TILT,
@@ -116,8 +115,8 @@ export const SNARE_DRUM = {
   stick: 0.3 as number,
   /**
    * In meters (`docs/reference/percussion-technique.md` 6): one third of the whole stick. With
-   * 0.24 m in front of the grip, the badger missed strikes by 3.5 cm. With 0.04 m behind, the grip
-   * sat 12% up from the butt.
+   * 0.24 m in front of the grip, the badger missed strikes. With 0.04 m behind, the grip sat 12%
+   * up from the butt.
    */
   // SAFETY: the literal widens to a number, so that a hold tool can set it in memory.
   malletButt: 0.15 as number,
@@ -146,13 +145,13 @@ export const BASS_DRUM = {
   /** The turn of the drum axis from +x around +y, in degrees. */
   turn: 0,
   /**
-   * In radians (`docs/reference/percussion-technique.md` 5). At {@link PAW_TILT}, the paw bent 61°
-   * on the forearm at p95 (20° here). At 0.9, the claw tips stood 2.3 cm off the shaft and the paw
-   * twisted 31°.
+   * In radians (`docs/reference/percussion-technique.md` 5). At {@link PAW_TILT}, the paw bent
+   * more on the forearm than here (p95). At 0.9, the claw tips stood off the shaft and the paw
+   * twisted.
    */
   // SAFETY: the literal widens to a number, so that a hold tool can set it in memory.
   malletTilt: 0.7 as number,
-  /** At {@link PAW_SPOT}, the claw tips stood 1.1 cm off the steeper shaft. */
+  /** At {@link PAW_SPOT}, the claw tips stood off the steeper shaft. */
   malletSpot: [PAW_SPOT[0], PAW_SPOT[1], 0.05],
   /**
    * In meters (`docs/reference/percussion-technique.md` 5). At 14 cm, the butt end came out of the
@@ -224,8 +223,8 @@ export const TABLE_PLACES = {
 /** In meters and radians (design 4.6). */
 export const TRIANGLE = {
   /**
-   * At 1, the claw tips stood 2.1 cm off the beater and never grasped it. With {@link PAW_TILT},
-   * the paw turn jumped up to 38° in 0.01 s.
+   * At 1, the claw tips stood off the beater and never grasped it. With {@link PAW_TILT}, the paw
+   * turn jumped up to 38° in 0.01 s.
    */
   // SAFETY: the literal widens to a number, so that a hold tool can set it in memory.
   malletTilt: 0.6 as number,
@@ -257,7 +256,7 @@ export const TRIANGLE_CLIP = {
 /**
  * The left-paw hold for the triangle and the tambourine (design 4.6). With the origin 5 cm in
  * front of the palm in the hook of the claws, the claws curled 118°, folded their knuckle rows,
- * and still stood 1.1 cm from the clip.
+ * and still stood off the clip.
  */
 const TRIANGLE_PINCH = {
   at: spotOffset(PAW_SPOT, 'malletL'),
@@ -1102,7 +1101,7 @@ export function buildSnareDrum(): InstrumentModel {
 
 /**
  * The height of the strap above the palm in the bind pose, in meters (design 4.6). With the strap
- * at the palm, the rim of a small player cut 0.08 m into the floor.
+ * at the palm, the rim of a small player cut into the floor.
  */
 const CYMBAL_LIFT = 0.12;
 
@@ -1252,7 +1251,7 @@ export const SUSPENDED_CYMBAL = {
   height: 0.5,
   forward: 0.42,
   ball: 0.02,
-  /** With 0.3 m (snare sticks), the upper arms of the badger stood 37° out as wings. */
+  /** With 0.3 m (snare sticks), the upper arms of the badger stood out as wings. */
   // SAFETY: the literal widens to a number, so that a hold tool can set it in memory.
   mallet: 0.25 as number,
   malletTilt: PAW_TILT,
@@ -1512,7 +1511,7 @@ export function buildSmallPercussion(): InstrumentModel {
     new Vector3(...headInPaw).applyQuaternion(tableTurn).add(new Vector3(...onTable.at)),
   );
 
-  // Points forward in the bind pose so it stays above the floor instead of cutting 0.08 m into it.
+  // Points forward in the bind pose so it stays above the floor instead of cutting into it.
   const triangle = new PieceBuilder();
   addTriangle(triangle);
   triangleSpace(triangle.space());
