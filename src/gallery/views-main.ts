@@ -29,7 +29,7 @@ import { createRenderer } from '../scene/renderer.ts';
 import { gradeUniforms } from '../scene/post.ts';
 import { GRADE_FUNCTION } from '../scene/post-shaders.ts';
 import { loadBodies } from '../app/body-loads.ts';
-import { demoUrl } from '../app/demos.ts';
+import { demoUrl } from '../contract/demos.ts';
 import { fetchPlainBytes } from '../audio/plain-bytes.ts';
 import { layoutScene } from '../models/layout-scene.ts';
 import { buildScore } from '../score/score.ts';

@@ -16,7 +16,7 @@
  */
 import { Vector3 } from 'three';
 
-import { DEFAULT_DEMO } from '../src/app/demos.ts';
+import { DEFAULT_DEMO } from '../src/contract/demos.ts';
 import type { Vec3 } from '../src/models/tuples.ts';
 import { demoLayout } from './demo-layout.ts';
 import { defaultCamera } from './look-regions.ts';

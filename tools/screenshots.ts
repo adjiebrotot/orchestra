@@ -6,8 +6,8 @@ import { chromium } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
 import { preview } from 'vite';
 
-import { DEFAULT_DEMO, DEMO_IDS } from '../src/app/demos.ts';
-import type { DemoId } from '../src/app/demos.ts';
+import { DEFAULT_DEMO, DEMO_IDS } from '../src/contract/demos.ts';
+import type { DemoId } from '../src/contract/demos.ts';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
 import type { ShotKind, ShotPlan } from '../src/shots/types.ts';

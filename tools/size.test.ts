@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Manifest } from 'vite';
 
-import { DEFAULT_DEMO } from '../src/app/demos.ts';
+import { DEFAULT_DEMO } from '../src/contract/demos.ts';
 import {
   baseLines,
   defaultDemoFile,

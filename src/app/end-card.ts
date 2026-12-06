@@ -1,6 +1,6 @@
 import { END_BOW_SEC } from '../pose/end-bow.ts';
-import { DEMO_IDS } from './demos.ts';
-import type { DemoId } from './demos.ts';
+import { DEMO_IDS } from '../contract/demos.ts';
+import type { DemoId } from '../contract/demos.ts';
 import { clamp01 } from '../math.ts';
 
 /**

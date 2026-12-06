@@ -22,8 +22,8 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import type { Browser } from '@playwright/test';
 
-import { DEFAULT_DEMO } from '../src/app/demos.ts';
-import type { DemoId } from '../src/app/demos.ts';
+import { DEFAULT_DEMO } from '../src/contract/demos.ts';
+import type { DemoId } from '../src/contract/demos.ts';
 import { demoLayout } from './demo-layout.ts';
 import { defaultRegions } from './look-regions.ts';
 import type { DefaultRegion } from './look-regions.ts';

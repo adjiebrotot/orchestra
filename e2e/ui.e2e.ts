@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '../src/app/demos.ts';
-import type { DemoId } from '../src/app/demos.ts';
+import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '../src/contract/demos.ts';
+import type { DemoId } from '../src/contract/demos.ts';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { ABOUT_TEXT, NO_WEBGL2_TEXT } from '../src/app/messages.ts';
 import { SETTING_HELP } from '../src/app/settings.ts';

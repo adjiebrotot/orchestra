@@ -1,6 +1,7 @@
 import { ACCOUNTS } from '../app/accounts.ts';
-import { DEMOS, DEMO_IDS, demoRowLabel } from '../app/demos.ts';
-import type { DemoId } from '../app/demos.ts';
+import { demoRowLabel } from '../app/demos.ts';
+import { DEMOS, DEMO_IDS } from '../contract/demos.ts';
+import type { DemoId } from '../contract/demos.ts';
 import { METER_BARS } from '../app/meter.ts';
 import { clockText, spokenTime } from '../app/time-text.ts';
 import { createButton, createElement, setAttribute } from './dom.ts';

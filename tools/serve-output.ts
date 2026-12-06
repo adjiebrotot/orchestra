@@ -18,7 +18,7 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
-import { DEFAULT_DEMO } from '../src/app/demos.ts';
+import { DEFAULT_DEMO } from '../src/contract/demos.ts';
 import { seedPiece } from '../packages/server/src/db/seed.ts';
 import { openSocketDatabase } from '../packages/server/src/db/socket.ts';
 import { DEV_HOST } from '../packages/server/src/env.ts';

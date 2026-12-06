@@ -1,4 +1,4 @@
-import type { DemoId, StageFile } from '../app/demos.ts';
+import type { DemoId, StageFile } from '../contract/demos.ts';
 import type { MixName } from './output-chain.ts';
 
 /**

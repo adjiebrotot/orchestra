@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEMO_IDS, PERF_60 } from '../app/demos.ts';
+import { DEMO_IDS, PERF_60 } from '../contract/demos.ts';
 import { DEMO_LOUDNESS, TARGET_LOUDNESS, pieceGainDb } from './demo-loudness.ts';
 
 describe('pieceGainDb (design 6.8)', () => {

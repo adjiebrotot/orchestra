@@ -2,16 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { patchedDemos } from '../../tools/patch-demos.ts';
 import { buildScore } from '../score/score.ts';
-import {
-  DEFAULT_DEMO,
-  DEMOS,
-  DEMO_IDS,
-  demoHash,
-  demoRowLabel,
-  demoUrl,
-  fileFromHash,
-  isDemoId,
-} from './demos.ts';
+import { demoHash, demoRowLabel, fileFromHash } from './demos.ts';
+import { DEFAULT_DEMO, DEMOS, DEMO_IDS, demoUrl, isDemoId } from '../contract/demos.ts';
 import { wholeSeconds } from './time-text.ts';
 
 describe('fileFromHash (design 2.2)', () => {

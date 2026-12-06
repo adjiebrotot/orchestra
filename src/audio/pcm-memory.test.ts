@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { MEMORY_LIMIT_BYTES } from '../../tools/measure-targets.ts';
 import { patchedDemos } from '../../tools/patch-demos.ts';
-import { DEMO_IDS } from '../app/demos.ts';
+import { DEMO_IDS } from '../contract/demos.ts';
 import { choirFile } from '../models/test-choir.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { ScorePreset } from '../score/types.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEMO_IDS } from '../src/app/demos.ts';
+import { DEMO_IDS } from '../src/contract/demos.ts';
 import type { Shot as CameraPlanShot, ShotKind, ShotPlan } from '../src/shots/types.ts';
 import {
   cameraShots,

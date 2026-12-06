@@ -68,7 +68,7 @@ of 23 June 2021 add one rule: no training or test of a machine learning model.
 | 17 | `bach-bwv1047` | Bach, Brandenburg Concerto 2, mvt 1 | Mutopia 1680 | public domain | Solo trumpet, flute, oboe, violin, harpsichord |
 | 18 | `mendelssohn-op61` | Mendelssohn, A Midsummer Night's Dream, Op. 61: V | Mutopia 80 | public domain | Woodwinds and strings |
 
-- `DEMOS` of `app/demos.ts` holds the title, the composer, and the credit line of each demo, in
+- `DEMOS` of `contract/demos.ts` holds the title, the composer, and the credit line of each demo, in
   the order of `DEMO_IDS`. Demo 1 is the default demo (`DEFAULT_DEMO`, 2.2), and it is part of
   the first download (7.2). All demos use the section size "Auto".
 - Each title has one pattern: "{work}, {catalogue number}: {movement}", with the movement as a

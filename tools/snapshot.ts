@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import type { Browser } from '@playwright/test';
 
-import { DEFAULT_DEMO } from '../src/app/demos.ts';
+import { DEFAULT_DEMO } from '../src/contract/demos.ts';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { openShot, speciesSheet, startSite, toWebp } from './screenshots.ts';
 import type { Shot } from './screenshots.ts';

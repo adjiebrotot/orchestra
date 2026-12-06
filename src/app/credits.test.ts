@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEMOS, DEMO_IDS } from './demos.ts';
+import { DEMOS, DEMO_IDS } from '../contract/demos.ts';
 import { HALL_CREDIT } from '../audio/hall-credit.ts';
 import { HALL_REVERB_CREDITS, SOUND_CREDITS, creditTexts, licensesUrl } from './credits.ts';
 

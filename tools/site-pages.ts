@@ -2,7 +2,7 @@ import { toolSpecs } from '../src/agent/specs.ts';
 import type { ToolSpec } from '../src/agent/specs.ts';
 import { SPEEDS } from '../src/app/bar-rules.ts';
 import { AUTHOR_LINK, LICENSES_FILE } from '../src/app/credits.ts';
-import { DEMO_IDS, DEMOS } from '../src/app/demos.ts';
+import { DEMO_IDS, DEMOS } from '../src/contract/demos.ts';
 import { APP_NAME, REPOSITORY_URL, SITE_DESCRIPTION, SITE_URL } from '../src/app/page-title.ts';
 import { MAX_FILE_BYTES } from '../src/midi/parse.ts';
 import { GUIDE_TOPICS, SCORE_GUIDE } from '../src/notation/guide.ts';

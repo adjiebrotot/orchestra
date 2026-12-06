@@ -1,4 +1,4 @@
-import type { DemoId } from '../app/demos.ts';
+import type { DemoId } from '../contract/demos.ts';
 import type { SpeciesId } from '../models/species.ts';
 import type { InstrumentId } from '../models/instruments/types.ts';
 

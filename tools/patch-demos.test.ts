@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { DEMO_IDS } from '../src/app/demos.ts';
+import { DEMO_IDS } from '../src/contract/demos.ts';
 import {
   controlChange,
   noteOff,

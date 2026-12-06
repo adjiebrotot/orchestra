@@ -1,7 +1,7 @@
 import { HALL_CREDIT, KONZERTHAUS_CREDIT } from '../audio/hall-credit.ts';
 import { SOUNDFONT_CREDITS } from '../audio/soundfont-info.ts';
-import { DEMOS, DEMO_IDS } from './demos.ts';
-import type { CreditLink, DemoId, DemoInfo } from './demos.ts';
+import { DEMOS, DEMO_IDS } from '../contract/demos.ts';
+import type { CreditLink, DemoId, DemoInfo } from '../contract/demos.ts';
 
 /** The text of the link in the drawer that opens the credits, and the heading of their dialog. */
 export const CREDITS_TEXT = 'Credits';
