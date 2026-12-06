@@ -476,34 +476,40 @@ shapes (`RAISE_LIMIT`), so a shape goes to the recast holds with the most folds.
 
 A body can also come from a rig that a person or an agent makes by hand in Blender, saved as
 `assets/models/<s>/tripo-hand/<s>.blend`. `pnpm rig-export <s>` (`tools/rig/blender/export_rig.py`,
-headless Blender) reads it and writes `<s>.rig.glb` in the format of "Rig file". Thus `pnpm body-module`,
-the app, and the gates (`arm-check`, `cast-matrix`, `pose-depth`, `close-views`) do not change.
-Reason: a rig that a program calculates again from the source on each run moves vertices that a
-rule was not written for. A fix by hand or by a point edit is local, and it shows in Blender
-before the export. A pose in Blender skins from the T-pose and the app from the bind, so
-`pnpm pose-preview` and `tools/rig/blender/body_preview.py` show the app pose of each moment on an
-export of the open `.blend`, with the bind as its rest.
+headless Blender) reads it and writes `<s>.rig.glb` in the format of "Rig file". Thus
+`pnpm body-module`, the app, and the gates (`arm-check`, `cast-matrix`, `pose-depth`,
+`close-views`) do not change. Reason: a rig that a program calculates again from the source on
+each run moves vertices that a rule was not written for. A fix by hand or by a point edit is
+local, and it shows in Blender before the export. A pose in Blender skins from the T-pose and the
+app from the bind, so `pnpm pose-preview` and `tools/rig/blender/body_preview.py` show the app
+pose of each moment on an export of the open `.blend`, with the bind as its rest.
 
-Eighteen species have the hand rig of a Tripo P2 mesh (`assets/models/<s>/tripo-hand/<s>.blend`).
-A chain of `tools/rig/blender/hand/<s>/` makes each one (`pnpm hand-chain <s>`). The mannequin keeps
-a fixed rig file. A long muzzle that lies as far from the head bone as from the ear bones
-takes face rows after the ear rows (`faceRows` of the params of the rhino): each other share of the
-muzzle goes to the head. Reason: bone heat gave the muzzle of the rhino shares of the ears, so the
-muzzle moved with the ears, and the export found no tip of the nose. In the arm rows of
-each hand chain, the elbow helper share rises from 0 to 1 at the elbow joint and falls to 0 on
-each side (`rows.control` of its params), so that the bend share grows linearly over the elbow.
-Reason: a helper share of 0.75 at the joint put 0.25 of each row on the upper arm before the joint
-and on the forearm after it, so the bend share jumped from 0.375 to 0.625 at the joint, and the
-bent elbow showed a crease and a point. Each paw of the polar bear
-has one digit bone for each claw (`DIGIT_BONES`,
-`digit1` at the thumb side to `digit5`), a child of the fingers with its head at the base of its
-claw. Each claw spike follows its digit, and its base at the fur rim and a base that two claws
-share take half of each bone. The paw vertices follow the paw and the fingers, and the wrist
-helper only its own ring. Reason: with half of the wrist helper, the paw turned only about two
-thirds of the hand turn, and one claw could not press a key alone. A trial of a hand rig keeps
-its files outside `tripo-hand/`, such as in `scratch/trials/` of `pnpm rig-trial`, and exports only
-by path (`pnpm rig-export <s> --blend <file> --out <file>`), so that no tool takes it for the body
-of the app.
+Each species except the mannequin has the hand rig of a Tripo P2 mesh. A script chain in
+`tools/rig/blender/hand/<s>/` makes each one: `params.json` and `base-config.json` hold its
+values, `make_config.py` writes its rig config `tools/rig/mesh-rigs/simple/<s>-tripo.json`, and
+`build.py` writes its `.blend` in headless Blender. `pnpm hand-chain <s>` runs the chain,
+`rig-export`, and `body-module`. For such a body, the chain is the source of truth, and the
+`.blend` is an output. Reason: git keeps the chain, so each worktree and each later round can make
+the body again byte for byte. `pnpm hand-chain --all --check` runs each chain on a copy in
+`scratch/` and compares each output except the `.blend` with the committed file. The mannequin
+keeps a fixed rig file.
+
+Rules of the weights of a chain:
+
+- A long muzzle that lies as far from the head bone as from the ear bones takes face rows after
+  the ear rows (`faceRows` of the params of the rhino), and each other share of the muzzle goes to
+  the head. Reason: bone heat gave the muzzle shares of the ears, so it moved with the ears.
+- In the arm rows, the elbow helper share rises from 0 to 1 at the elbow joint and falls to 0 on
+  each side (`rows.control` of the params), so that the bend share grows linearly over the elbow.
+  A jump of the bend share at the joint gives a crease and a point on the bent elbow.
+- Each paw of the polar bear has one digit bone for each claw (`DIGIT_BONES`, `digit1` at the
+  thumb side to `digit5`), a child of the fingers with its head at the base of its claw. Each claw
+  spike follows its digit. The paw vertices follow the paw and the fingers, and the wrist helper
+  only its own ring, so that the paw turns the full hand turn and one claw can press a key alone.
+
+A trial of a hand rig keeps its files outside `tripo-hand/`, such as in `scratch/trials/` of
+`pnpm rig-trial`, and exports only by path (`pnpm rig-export <s> --blend <file> --out <file>`),
+so that no tool takes it for the body of the app.
 
 ```text
 source mesh  ->  edits by hand in Blender (loop edges, smoothed vertices)  ->  mesh of <s>.blend
@@ -514,42 +520,26 @@ source mesh  ->  edits by hand in Blender (loop edges, smoothed vertices)  ->  m
   ->  pnpm body-module <s>  ->  packages/core/src/models/bodies/<s>.ts and <s>-uvs.ts
 ```
 
-In a rig made by hand, the mesh of the `.blend` is the source of truth, and no tool makes it
-again from the source file.
-`add_surface()` runs one time on that mesh: each face takes the color of the base color texture
-of the source (the GLB file, or the image file of an FBX source) through the UVs of the mesh, by
-the color rules of "Rig file" (`polygon_colors()`, `palette()`). The faces of the old eyes take the
-fur color, and with `eye_fans=False` the mesh gets no gloss fan on them, because the eye objects
-or the eye faces give the eyes. Then a person edits the colors in Blender, and the export reads
-them only from the face attribute `color`. A hand rig can also show the color map of its source
-in place of the face colors ("Materials" of 4.5): the mesh keeps the UV map of the source, and each
-new face gets UVs that sample the fur next to it. The new band faces of a paw turn keep the UVs of the old band, and
-the maps tool of the species paints their texels as a fade from the forearm fur to the turned paw
-fur (`bandFade` of the params, `tools/rig/band_fade.py`). Reason: the paw turns with its UVs, so its
-fur at the band comes from another side of the map, and a ring line with a step of tone showed. The `.blend` holds the data that a person draws. The
-export calculates only the measures, with the functions of `tools/rig/blender/rig_mesh.py`, so that
-each measure has one definition. It checks each point of the layout below, and stops with the
-name of the first fault.
+`add_surface()` runs one time on the mesh: each face takes the color of the base color texture of
+the source through the UVs of the mesh, by the color rules of "Rig file" (`polygon_colors()`,
+`palette()`). The faces of the old eyes take the fur color, and with `eye_fans=False` the mesh
+gets no gloss fan on them. The export reads the colors only from the face attribute `color`. A
+hand rig can also show the color map of its source in place of the face colors (4.5,
+materials): the mesh keeps the UV map of the source, and each new face gets UVs that sample the
+fur next to it. The new band faces of a paw turn keep the UVs of the old band, and the maps tool
+paints their texels as a fade from the forearm fur to the turned paw fur (`bandFade` of the
+params, `tools/rig/band_fade.py`), so that no ring line with a step of tone shows. The export
+calculates only the measures, with the functions of `tools/rig/blender/rig_mesh.py`, so that each
+measure has one definition. It checks each point of the layout below, and stops with the name of
+the first fault.
 
 Each value of a hand rig, such as the bind, the joints, the weights, the keys, the bead eyes, and
-the facts of the body, lives only in its `.blend`. The bead eyes are objects of the `.blend`, so
-that Blender shows the eyes of the app, and no rule of `pnpm body-module` moves or sizes them. A
-`.blend` with no eye objects shows the eyes of its mesh, which the color map paints. The
-facts of the body (`BODY_FACTS` of `tools/rig/src/body-module.ts`), such as the scale, the crease angle,
-and the width of the chair, are custom properties of the armature, so that each fact has one
-place beside the rig that it fits. `ANIMALS` keeps only the settings of the app: the role, the
-constant, and the GLB file. A tool reads each value from the export
-(`<s>.rig.glb` or its summary `<s>.rig.json`), never from the rig config
-of its chain.
-
-Each Tripo body of `tripo-hand/` comes from a script chain in
-`tools/rig/blender/hand/<s>/`: `params.json` and `base-config.json` hold its values, `make_config.py`
-writes its rig config `tools/rig/mesh-rigs/simple/<s>-tripo.json`, and `build.py` writes its `.blend` in
-headless Blender. `pnpm hand-chain <s>` runs the chain, `rig-export`, and `body-module`. For such a
-body, the chain is the source of truth, and the `.blend` is an output. Reason: git keeps the
-chain, so each worktree and each later round can make the body again byte for byte.
-`pnpm hand-chain --all --check` runs each chain on a copy in `scratch/` and compares each output
-except the `.blend` with the committed file.
+the facts of the body, lives only in its `.blend`. The facts of the body (`BODY_FACTS` of
+`tools/rig/src/body-module.ts`), such as the scale, the crease angle, and the width of the chair,
+are custom properties of the armature, so that each fact has one place beside the rig that it
+fits. `ANIMALS` keeps only the settings of the app: the role, the constant, and the GLB file. A
+tool reads each value from the export (`<s>.rig.glb` or its summary `<s>.rig.json`), never from
+the rig config of its chain.
 
 | GLB item | Hand rig |
 | --- | --- |
@@ -572,20 +562,21 @@ except the `.blend` with the committed file.
 | `rim` | The boolean face attribute `rim`. |
 | `TEXCOORD_0`, `texture` | With the custom property `texture` of the mesh object (the web copy of the color map): the active UV map, with v from the top edge. A gloss face and a face with the boolean face attribute `plain`, such as a whisker, take (-1, -1). |
 | `trunk` | Calculated: the largest turn of a trunk bone from the pose of the sheet to the bind. |
-| `headShift` | The custom property `headShift` of the armature, in the body axes. `pnpm body-module` adds it to the head center of the holds. A nose that goes from the slot `gloss` to the slot `fur` moves the head box forward, so the Tripo wolf, beagle, and cat set it, and no hold moves. |
-| `headFactor` | The custom property `headFactor` of the armature. A hand rig that scales the head about the neck joint by the head weights, as the Tripo beagle, sets it, and `pnpm body-module` measures H and the head center before the factor, so no hold moves. |
+| `headShift` | The custom property `headShift` of the armature, in the body axes. `pnpm body-module` adds it to the head center of the holds, so that a nose that moves from the slot `gloss` to the slot `fur` moves no hold. |
+| `headFactor` | The custom property `headFactor` of the armature, for a rig that scales the head about the neck joint. `pnpm body-module` measures H and the head center before the factor, so no hold moves. |
 | `neckFactor` | None. The mesh holds the form. |
 
 The layout of the `.blend`:
 
 - **Units and axes.** One Blender unit is one unit of the body: the T-pose source is 1 unit from
-  the soles to the top (`import_source()`), with the soles at z = 0. The animal faces -Y, with its left
-  side at +X. A form change in the mesh, such as longer legs, keeps the units, so that the facts
-  in units, such as `headFloor`, keep their meaning. The mesh and the armature have no transform.
+  the soles to the top (`import_source()`), with the soles at z = 0. The animal faces -Y, with its
+  left side at +X. A form change in the mesh, such as longer legs, keeps the units, so that the
+  facts in units, such as `headFloor`, keep their meaning. The mesh and the armature have no
+  transform.
 - **Objects.** One mesh, one armature, and the eye objects `eye_L` and `eye_R`, or no eye objects
-  for a mesh with eye faces. The export skips
-  the objects of other types. The custom properties of the armature are on the armature object,
-  and the export also reads them from the armature data.
+  for a mesh with eye faces. The export skips the objects of other types. The custom properties
+  of the armature are on the armature object, and the export also reads them from the armature
+  data.
 - **Armature.** The rest is the T-pose of the source. The bones are the bones of `BODY_BONES`
   with no eye bones: the body bones, the optional `tail_tip` and `jaw`, and all or none of
   `ARM_SEGMENT_BONES`. The Z axis of each bone points to its hint, at a right angle to the bone,
@@ -598,49 +589,45 @@ The layout of the `.blend`:
   checks them.
 - **Mesh.** The material slots are `fur` and `gloss`. The mesh has no gloss faces of an eye, and
   `pnpm body-module` stops for a file with eye fans. The nose has gloss faces on the head bone
-  alone ("Export"), or fur faces with the color map, as on the Tripo polar bear, wolf, beagle,
-  monkey, and cat. Reason: flat gloss facets in one color showed a light square in the key light
-  and no painted nostrils. A mesh with no gloss face writes no gloss
-  primitive. The face attribute `color` gives one color to each face. Each vertex has 1 to
+  alone ("Export"), or fur faces with the color map. Reason: flat gloss facets in one color showed
+  a light square in the key light and no painted nostrils. A mesh with no gloss face writes no
+  gloss primitive. The face attribute `color` gives one color to each face. Each vertex has 1 to
   `BODY_INFLUENCES` weights that add up to 1. The mesh has one Armature modifier, with no
   envelopes and no preserve volume, and no other modifier. A face can have more than three
   corners, and the export divides it as Blender does.
 - **Eyes.** Each eye object is a mesh with the bone `head` as its parent. In the bind, its origin
   is the middle of the eye, its Z axis the direction in which the eye faces, its Y axis up along
   the plane of the eye (the turn of `addEye()`), and its even scale the head height `H` of the
-  eye. Both eyes have one size. The mesh of the object is a preview of the eye of the app: the
-  oval of `EYE` and its light, bent to the head surface by the rule of `eyeBend()` and turned
-  upright by the rule of `uprightRoll()`. The export
-  reads only the transform. `pnpm body-module` measures the bend where the axis of the eye meets
-  the head surface, so that an eye can stand in front of the surface, and it reports a front of
-  an eye that the head covers (`eyePush()`). A mesh whose color map paints its eyes, such as the
-  eyeballs of a Tripo mesh, keeps them in place of the eye objects: their faces have the face
-  attribute `eye`, the fur slot, and the UVs of the source, and each of their vertices has the
-  weight row `head` 1. Reason: a blink of an eye bone flattens a ball and opens its socket into
-  the head. The export refuses eye objects and eye faces in one file. `pnpm body-module` gives
-  the eye faces the wet finish `eye` (`EYEBALL_FINISH`), or the `eyeFinish` of the body, and lists
-  them as `Body.eyeballs`. A corner of such a face takes the mean normal of the eye faces at
-  its vertex with no crease angle (`bodyNormals()`), so each ball shades smooth. Reason: the matte
-  fur gives a painted eye no gloss, and a flat gloss face shows its facets.
-- **Eye highlight.** The eye light of the players (4.5) gives each eyeball its highlight, so the
-  ball carries no catchlight mesh. A white lens on the ball was an opaque disc with a hard edge,
-  the same from each angle. The sphere fit of the eye middle skips the eye faces with `plain`.
+  eye. Both eyes have one size. The mesh of the object is a preview of the eye of the app, and the
+  export reads only the transform. `pnpm body-module` measures the bend where the axis of the eye
+  meets the head surface, and it reports a front of an eye that the head covers (`eyePush()`).
+- **Eyes of the mesh.** A mesh whose color map paints its eyes, such as the eyeballs of a Tripo
+  mesh, keeps them in place of the eye objects: their faces have the face attribute `eye`, the fur
+  slot, and the UVs of the source, and each of their vertices has the weight row `head` 1. Reason:
+  a blink of an eye bone flattens a ball and opens its socket into the head. The export refuses
+  eye objects and eye faces in one file. `pnpm body-module` gives the eye faces the wet finish
+  `eye` (`EYEBALL_FINISH`), or the `eyeFinish` of the body, and lists them as `Body.eyeballs`.
+  Each ball shades smooth (`bodyNormals()`). The eye light of the players (4.5) gives each eyeball
+  its highlight, so the ball carries no catchlight mesh. The sphere fit of the eye middle skips the
+  eye faces with `plain`.
 - **Lids.** Such a mesh can have a lid on each eye: a part of a sphere around the middle of the
   ball, a little larger than the ball, with the face attribute `lid`, the fur slot, the face
-  colors of the fur next to the eye, and UVs of a clean fur patch of the color map. The file
-  holds the open lid, turned up into the head about its hinge axis, and each lid vertex has the
-  weight row `head` 1, so that Blender shows the head of the app. `pnpm body-module` moves each
-  lid vertex onto the eye bone of its side, and the blink turns the eye bone about the hinge axis
-  by up to the angle of `lids` (5.1). Reason: a turn about the middle keeps the lid outside the
-  ball, so the ball keeps its form and the socket stays closed. The lid reaches past the dark
-  inner lining of the socket, so that the closed lid shows no dark ring, and each edge stays
-  under the head surface when the lid is open or closed. A strip at the lower edge turns in
-  toward the ball, so the moving edge shows no gap.
+  colors of the fur next to the eye, and UVs of a clean fur patch of the color map. The file holds
+  the open lid, turned up into the head about its hinge axis, and each lid vertex has the weight
+  row `head` 1. `pnpm body-module` moves each lid vertex onto the eye bone of its side, and the
+  blink turns the eye bone about the hinge axis by up to the angle of `lids` (5.1). Reason: a turn
+  about the middle keeps the lid outside the ball, so the ball keeps its form and the socket stays
+  closed. The lid reaches past the dark inner lining of the socket, and each edge stays under the
+  head surface when the lid is open or closed. A strip at the lower edge turns in toward the ball,
+  so the moving edge shows no gap.
 - **Shape keys.** `Basis` is the T-pose source. A key `bind*`, such as `bind_sit`, is a fix of the
   bind at the weight 1, such as the haunch on the seat or a crease. A key `arm_raise_<side>`, then
-  `arm_raise_<side>2`, is a corrective shape of "Rig file", at most `BODY_RAISES`, in the order
-  of the keys. A rig that comes from a GLB file can also hold the pose of the sheet as the Action
-  `reference`, and the four shapes of the source as drawn keys.
+  `arm_raise_<side>2`, is a corrective shape of "Rig file", at most `BODY_RAISES`, in the order of
+  the keys.
+
+`tools/rig/src/body-module.ts` gives the types of the extras that the export writes
+(`SeatExtras`, `EyeExtras`, `OwnEyeExtras`, `LidExtras`). The custom properties of the `.blend`
+have no TypeScript type, so their shapes follow:
 
 ```typescript
 /** The custom properties of the armature object of a hand rig (`tools/rig/blender/export_rig.py`). */
@@ -673,34 +660,6 @@ interface HandRigArmature {
   readonly cueLift?: number;
 }
 
-/** An entry of the extras `ownEyes`, in the bind, in the units and the axes of the body. */
-interface OwnEyeExtras {
-  /** The middle of the sphere that fits the eyeball faces: the head of the eye bone of the side. */
-  readonly middle: Vec3;
-  /** The eye faces of the side, as triangles of the primitive `fur`. */
-  readonly faces: readonly number[];
-}
-
-/** The extras `lids`, in the bind, in the axes of the body (`BodyLids` of the module). */
-interface LidExtras {
-  /** The turn of each lid from open to closed, in radians. */
-  readonly angle: number;
-  /** The unit hinge axis of each lid. A positive turn closes the lid. */
-  readonly axes: Readonly<Record<Side, Vec3>>;
-  /** The triangles of each lid, as indices of the triangles of the primitive `fur`. */
-  readonly faces: Readonly<Record<Side, readonly number[]>>;
-}
-
-/** An entry of the extras `eyes`, in the bind, in the units and the axes of the body. */
-interface EyeExtras {
-  /** The middle of the eye: the head of its eye bone. */
-  readonly middle: Vec3;
-  /** The unit direction in which the eye faces. */
-  readonly direction: Vec3;
-  /** The head height `H` of the eye. */
-  readonly size: number;
-}
-
 /** The custom property of the mesh for each key `arm_raise_*`, under the name of the key. */
 interface HandRigRaise {
   readonly side: Side;
@@ -713,9 +672,8 @@ interface HandRigRaise {
 ```
 
 The rest of the armature is the T-pose, and the app blends each pose from the bind. So a pose in
-Blender differs from the same pose in the app where a vertex has bones with different turns, and
-a key `arm_raise_*` too. An import of the GLB file into Blender shows the skin of the app, because
-its rest is the bind.
+Blender differs from the same pose in the app where a vertex has bones with different turns. An
+import of the GLB file into Blender shows the skin of the app, because its rest is the bind.
 
 ### Simple route
 
