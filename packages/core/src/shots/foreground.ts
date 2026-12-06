@@ -60,12 +60,12 @@ export interface StageBody {
 }
 
 /**
- * The smallest distance from a close camera to each point of an animal body in its frame, in
- * meters (design 5.6). A close shot of one animal shows too little of the orchestra and looks
- * cramped. The floor holds for each animal in the frame: the subject, a neighbor, and a blurred head
- * or body of a dirty frame. At the floor, the head of a seated player fills less than half of the
- * height of a solo frame. A floor of 1.2 m gave solo and section frames in which a head filled
- * 0.7 of the frame height.
+ * The smallest distance from a close camera to each point of an animal body in its frame, in meters
+ * (design 5.6). A close shot of one animal shows too little of the orchestra and looks cramped. The
+ * floor holds for each animal in the frame: the subject, a neighbor, and a blurred head or body of
+ * a dirty frame. At the floor, the head of a seated player fills less than half of the height of a
+ * solo frame. A floor of 1.2 m gave solo and section frames in which a head filled 0.7 of the frame
+ * height.
  */
 export const ANIMAL_FLOOR = 2.2;
 

@@ -17,9 +17,9 @@ const DEMOS = await shotDemos();
  */
 const LIMITS = {
   /**
-   * 5.5 on the development Mac for the Boulanger demo, the slowest demo (14.4 ms). The limit is about 29 ms on that Mac, above the 20 ms of design 9.7. Thus
-   * the test finds a plan that is 2 times slower, and the target of 9.7 needs a measure on that
-   * Mac.
+   * 5.5 on the development Mac for the Boulanger demo, the slowest demo (14.4 ms). The limit is
+   * about 29 ms on that Mac, above the 20 ms of design 9.7. Thus the test finds a plan that is 2
+   * times slower, and the target of 9.7 needs a measure on that Mac.
    */
   prepare: 11,
   /**

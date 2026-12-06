@@ -21,7 +21,10 @@ export const STAGE_COLORS = {
    * is 0.85 of it in linear values.
    */
   plank: srgb('#7a4614'),
-  /** 0.68 of `plank` in linear values. The stage shader finds a seam by this color, so no plank uses it. */
+  /**
+   * 0.68 of `plank` in linear values. The stage shader finds a seam by this color, so no plank uses
+   * it.
+   */
   seam: srgb('#663a0f'),
   nosing: srgb('#84551f'),
   skirt: srgb('#3c2416'),
