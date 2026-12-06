@@ -12,7 +12,7 @@ const DIGIT_COUNT = 5;
 /**
  * The motion of the claws of a piano paw (design 5.3, `docs/reference/piano-technique.md` 9.3). A
  * bend turns a claw around the curl axis of its paw, after the curl of the fingers: + down toward
- * the key, - up. The claw is short (about 3 cm in the app), so the angles stay moderate.
+ * the key, - up. The claw is short, so the angles stay moderate.
  */
 const DIGIT_MOTION = {
   press: 20 * MathUtils.DEG2RAD,
