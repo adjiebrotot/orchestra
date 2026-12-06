@@ -31,8 +31,8 @@ import {
   HALL_LIGHT,
   HALL_MATERIAL,
   HALL_WOOD,
-} from './hall.ts';
-import { HALL_SLOTS } from './hall-slots.ts';
+} from './hall/hall.ts';
+import { HALL_SLOTS } from './hall/hall-slots.ts';
 import { STRING_SWING } from './harp-strings.ts';
 import { LAMP_POOL, LIGHT_POOL } from './light-pool.ts';
 import { MODE_BLEND } from './mode-blend.ts';

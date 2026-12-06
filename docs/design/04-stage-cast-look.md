@@ -949,7 +949,7 @@ when no light value can match the lit pixels of the reference.
 **Colors**
 
 - **Scene colors.** `SCENE_COLORS` of `models/colors.ts` (chairs, stands, sheets), `STAGE_COLORS`
-  of `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `packages/render/src/hall.ts`.
+  of `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `packages/render/src/hall/hall.ts`.
   The hall is a room of warm cream plaster, deep red brown wood, gold, and red cloth under an amber
   light (`HALL_LIGHT`). The wood of the walls, the organ case, and the skirt of the stage is a deep
   red brown with no green and no gray in it, as in `hall-target.webp`. The ivory has a little pink
@@ -1220,7 +1220,7 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
 
 **Hall and venues**
 
-The concert hall (`HALL` of `packages/render/src/hall.ts`) is the default venue (`DEFAULT_SCENE` of
+The concert hall (`HALL` of `packages/render/src/hall/hall.ts`) is the default venue (`DEFAULT_SCENE` of
 `packages/render/src/venue.ts`) and scales with the stage side (`hallUnit()`). It is a shoebox hall,
 as the Golden Hall of Vienna or Boston Symphony Hall: a tall rectangular room with straight walls.
 This form of a real hall wins over the round hall that `scene.png` shows (design 1). The section
@@ -1244,11 +1244,11 @@ sources. This section gives the rules and the code of each part.
   choir need (`HALL.length`, `HALL.centerZ`). The wall at the audience end is behind the default
   camera of a wide window. The default view of a tall window comes into the room (camera).
 - **Walls.** Each wall is one quad that turns into the room. The shader
-  (`packages/render/src/hall-shader.ts`) draws the wainscot, the pilasters, the fields of wood, the
+  (`packages/render/src/hall/hall-shader.ts`) draws the wainscot, the pilasters, the fields of wood, the
   curtains, and the tall windows from the world position, and the attic over the order
   (`atticPanel()`). Wood is the largest part of the room, ivory the second, and gold and red velvet
   the accents. Under the lowest balcony, real pilasters stand at the edges of the bays
-  (`addWallPilasters()` of `packages/render/src/hall-pilaster.ts`, `PILASTER`). The wall at the
+  (`addWallPilasters()` of `packages/render/src/hall/hall-pilaster.ts`, `PILASTER`). The wall at the
   audience end has a door of two leaves (`stageDoorBay()`, `doorLeaves()`). A wall holds an odd
   number of bays (`HALL.bay`), so that its middle bay stands at its middle. A window stands in every
   second bay, except the bays of the slat walls and of the boxes (`uPlain`). Where a pane or a slat
@@ -1268,11 +1268,11 @@ sources. This section gives the rules and the code of each part.
   the room is never an empty black box, and no surface is gray. The stage keeps the amber of its
   wood, so the stage and the players stay the warmest part of each frame.
 - **Order.** One Corinthian order of pilasters runs around the room on the upper level (`ORDER`,
-  `addOrder()` of `packages/render/src/hall-order.ts`), as a superposed order puts the lightest
+  `addOrder()` of `packages/render/src/hall/hall-order.ts`), as a superposed order puts the lightest
   order on the top story. The full entablature runs over the pilasters at one height (`ORDER.top`),
   around the room and over the organ. In the middle of each bay, the frieze holds the name of a
   composer in gilded capitals (`COMPOSERS` and `nameUniforms()` of
-  `packages/render/src/hall-names.ts`). The app draws the names into a canvas at run time
+  `packages/render/src/hall/hall-names.ts`). The app draws the names into a canvas at run time
   (`NAME_ATLAS`), with classical serif fonts and the common serif fonts of each platform, so the
   download does not grow. The bays count from the stage, so Beethoven stands nearest to the stage.
   The frieze over the organ has no name, so that the wall over the organ stays calm. Without a
@@ -1289,13 +1289,13 @@ sources. This section gives the rules and the code of each part.
   (`HALL_MATERIAL.metalGlint`), so the gilding sparkles as the camera moves. A glint is small and
   never a wet or a plastic sheen. The seats add a soft light at a flat angle, as velvet does.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL`,
-  `addStageWall()` of `packages/render/src/hall-stage-wall.ts`), the backdrop of nearly each shot.
+  `addStageWall()` of `packages/render/src/hall/hall-stage-wall.ts`), the backdrop of nearly each shot.
   Its parts have a fixed kind (`FIXED_KIND`), so that they never fade. A warm wash
   (`HALL_LIGHT.endWash`) lights this wall, the case of the organ, and its ledge, so that the stage
   end ranks above the side walls and below the players.
 - **Stage.** The stage fills the room from the left wall to the right wall and from the wall
-  behind it to a curved front edge (`hallStage()` of `packages/render/src/hall-stage.ts`), an arc
-  that bulges toward the audience (`StageFront` of `packages/render/src/hall-front.ts`,
+  behind it to a curved front edge (`hallStage()` of `packages/render/src/hall/hall-stage.ts`), an arc
+  that bulges toward the audience (`StageFront` of `packages/render/src/hall/hall-front.ts`,
   `HALL.front`). The arc keeps each footprint of the layout on the stage. The top has boards across
   the full width with the tones of the walnut stage (`HALL_WOOD.stageTint`) and no raised lip, cut
   at the arc and at the slat walls. The cut at the slat walls leaves no floor behind them, because
@@ -1303,7 +1303,7 @@ sources. This section gives the rules and the code of each part.
   walls. The top is at y = 0, so the podium stands on it with no seam. The layout of the players
   does not change.
 - **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
-  (`addStalls()` of `packages/render/src/hall-seats.ts`, `SEATS`, `seatBlocks()`). The first row
+  (`addStalls()` of `packages/render/src/hall/hall-seats.ts`, `SEATS`, `seatBlocks()`). The first row
   stands `SEATS.stalls.frontGap` in front of the curved edge, and the front of the stalls follows
   the curve in steps. A seat has the size of a person in meters, for each size of the stage. A red
   carpet lies in front of the stage and in each aisle (`addCarpets()`). The seats stay empty, and
@@ -1311,15 +1311,15 @@ sources. This section gives the rules and the code of each part.
   (`HALL_LIGHT.seatGlow`) and a faint warm edge (`HALL_LIGHT.seatEdge`) keep the rows from black
   slabs, and the rows nearest to the camera fall into a deep warm shade.
 - **Apron.** The front of the stage runs along its curved front edge (`addApron()` of
-  `packages/render/src/hall-apron.ts`, `frontCorners()`): a dark plinth, a panelled skirt of warm
+  `packages/render/src/hall/hall-apron.ts`, `frontCorners()`): a dark plinth, a panelled skirt of warm
   wood, a gilded bead (`SKIRT`), and a round lip of polished wood (`NOSING`, kind `lip`) that covers
   the ends of the boards. The lit stage spills a warm light on the skirt (`HALL_LIGHT.apronSpill`),
   so the skirt is never a black band.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
-  the audience end, as a U (`addBalconies()` of `packages/render/src/hall-balcony.ts`, `BALCONY`,
+  the audience end, as a U (`addBalconies()` of `packages/render/src/hall/hall-balcony.ts`, `BALCONY`,
   `addPillar()`). The mouldings and the pillars are boxes (`addBox()`), so that they have depth.
 - **Boxes.** On each side wall, the first bays after the slat walls (`BALCONY.boxBays`) hold
-  separate boxes on three levels (`addBoxesSteps()` of `packages/render/src/hall-boxes.ts`,
+  separate boxes on three levels (`addBoxesSteps()` of `packages/render/src/hall/hall-boxes.ts`,
   `BOXES`). A box has a front that curves toward the hall and swells as a bowl (`BOXES.profile`),
   with a carved band (`boxCarving()`, `boxUniforms()`). The gold stays in thin beads, in edges, and
   in carving, and never makes a broad flat band. A warm wash lights the fronts of the boxes and of
@@ -1327,11 +1327,11 @@ sources. This section gives the rules and the code of each part.
   reads as a frame. A box takes the place of the open front, the pillars, and the seats of the
   balcony in its bays.
 - **Statues.** A niche stands above the upper balcony, in the middle of each bay that has no
-  window and no box (`STATUES`, `addStatues()` of `packages/render/src/hall-statues.ts`). Each niche
+  window and no box (`STATUES`, `addStatues()` of `packages/render/src/hall/hall-statues.ts`). Each niche
   holds a classical urn on a pedestal (`addUrn()`), because a figure of a few boxes looks crude at
   the distances of the app.
 - **Organ.** The organ stands on the wall behind the stage, high above the stage, as the crown of
-  the room (`ORGAN`, `addOrgan()` of `packages/render/src/hall-organ.ts`), symmetric about the stage
+  the room (`ORGAN`, `addOrgan()` of `packages/render/src/hall/hall-organ.ts`), symmetric about the stage
   axis. The case has towers and flats (`ORGAN.sections`). A pipe shade of gilded carving fills the
   space over the pipes (kind `tracery`). The carving is a trellis of diagonal bars, because a
   lattice of quatrefoils reads as the tracery of a church. The shader draws the mouth of each pipe
@@ -1341,7 +1341,7 @@ sources. This section gives the rules and the code of each part.
   stands in the part of the wall behind the organ.
 - **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
   toward the audience like a shell around the stage (`SPLAY`, `addSplay()`, `splayWalls()` of
-  `packages/render/src/hall-splay.ts`, kind `slat`). The slats are lighter than the case
+  `packages/render/src/hall/hall-splay.ts`, kind `slat`). The slats are lighter than the case
   (`HALL_COLORS.slat`), and each slat has a small change of tone and of hue toward red
   (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), so that no slat turns olive or gray in the dark. A
   hidden lamp at the foot (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`), a wash along the wall
@@ -1349,26 +1349,26 @@ sources. This section gives the rules and the code of each part.
   (`HALL_WOOD.slatBand`) make the wall glow amber, below the players in the rank of the light. The
   wall reaches `SPLAY.bays` bays of the side wall.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of
-  `packages/render/src/hall-ceiling.ts`), with coffers (`ceilingPlan()`, `CEILING.coffer`), beams
+  `packages/render/src/hall/hall-ceiling.ts`), with coffers (`ceilingPlan()`, `CEILING.coffer`), beams
   (`CEILING.beam`, `addBeams()`, `ceilingUniforms()`), a cove (`COVE`, `addCove()` of
-  `packages/render/src/hall-cove.ts`), and a cornice (`CEILING.cornice`). A chandelier hangs in
+  `packages/render/src/hall/hall-cove.ts`), and a cornice (`CEILING.cornice`). A chandelier hangs in
   every second coffer of the middle column (`CEILING.chandelier`, `addRing()`, `addBeads()`), close
   under the ceiling, so that it does not hide the top of the organ. The crystal is a warm champagne
-  white (`lampMaterial()` of `packages/render/src/hall-lamps.ts`), and a hash turns each facet a
+  white (`lampMaterial()` of `packages/render/src/hall/hall-lamps.ts`), and a hash turns each facet a
   little, so the glints sparkle as the camera moves. A faint warm base light (`HALL_LIGHT.ceiling`)
   keeps the coffers readable in a deep shade. A chandelier never fades, because it hangs high.
 - **Beam slots.** Each lamp of the beams stands in a dark slot in the middle of a coffer of one
-  row, in mirror pairs (`HALL_SLOTS`, `slotLamps()` of `packages/render/src/hall-slots.ts`,
+  row, in mirror pairs (`HALL_SLOTS`, `slotLamps()` of `packages/render/src/hall/hall-slots.ts`,
   `uSlots`). Its lens shows as a small, dim, warm point (`HALL_SLOTS.lensLight`) only to a camera in
   front of the lamp, so a camera behind the lamp sees no glare spot.
 - **Lamps.** Each lamp of the walls, of the rails, and of the boxes is a brass sconce with a glass
-  shade (`addSconce()` and `SCONCE` of `packages/render/src/hall-lamps.ts`), with a soft glow disc
+  shade (`addSconce()` and `SCONCE` of `packages/render/src/hall/hall-lamps.ts`), with a soft glow disc
   (`HALL.glow`). The wall behind the stage has no lamp in the middle (`HALL.wallLamps.backGap`),
   because a lamp there floats above the orchestra and near the title of the first screen (2.8). The
   shell shader gives each sconce of the wall a scallop of warm light (`lampPools()`), and this light
   does not touch the stage.
 - **Floor.** The floor is a plane of the size of the room (`createFloor()` of
-  `packages/render/src/hall-floor.ts`). It holds a baked light that fades with the distance in front
+  `packages/render/src/hall/hall-floor.ts`). It holds a baked light that fades with the distance in front
   of the stage, because lights cost GPU time on large surfaces. Its shader finds the point of the
   wall that the reflected view ray hits, with no extra pass. The floor near a wall takes the warm
   house light of the sconces (`HALL_FLOOR.house`).

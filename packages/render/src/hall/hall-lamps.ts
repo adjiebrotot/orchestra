@@ -13,7 +13,7 @@ import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { TriangleList } from './hall-mesh.ts';
 import { OUTSIDE_FADE } from './hall-shader.ts';
-import { NO_SEE, SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
+import { NO_SEE, SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from '../see-through.ts';
 
 /** In meters. */
 export interface HallLamp {

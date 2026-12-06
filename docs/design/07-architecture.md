@@ -397,7 +397,7 @@ module task ─> probe of WebGL2 ─> renderer ─> app and fetch ─> slices of
   capture render in steps, with a fence wait at the end of each, because an upload waits on the
   main thread while the GPU is busy. One draw of each player geometry on a warm layer uploads its
   buffers and builds its morph texture. The first frame thus compiles and uploads nothing new.
-  The hall builds in steps too (`createHallSteps()` of `packages/render/src/hall.ts`): one step for
+  The hall builds in steps too (`createHallSteps()` of `packages/render/src/hall/hall.ts`): one step for
   each part of the shell, each level of the boxes, and each part of its see-through test. The
   Christmas town (`createChristmasTownSteps()`) has one step for each building, lamp post, and
   pine, and the island (`createSunnyIslandSteps()`) one step for each group of its parts. Both

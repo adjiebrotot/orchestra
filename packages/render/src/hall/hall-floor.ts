@@ -1,8 +1,8 @@
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 
 import { rimLightPlace } from '@pawchestra/core/models/beam.ts';
-import { HASH_GLSL } from './hash-glsl.ts';
-import { RIM_LIGHT } from './lights.ts';
+import { HASH_GLSL } from '../hash-glsl.ts';
+import { RIM_LIGHT } from '../lights.ts';
 import type { HALL_FLOOR } from './hall.ts';
 import { frontCenter } from './hall-front.ts';
 import { roomCenter } from './hall-room.ts';

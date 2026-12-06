@@ -15,9 +15,9 @@ import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights
 import type { StageLightPalette } from './lights.ts';
 import { LAMP_POOL } from './light-pool.ts';
 import { CLEAR_COLOR, POST_LOOK } from './post.ts';
-import { HALL_FINISH, HALL_WOOD, hallRoom } from './hall.ts';
-import { hallCameraRoom } from './hall-interior.ts';
-import { slotLamps } from './hall-slots.ts';
+import { HALL_FINISH, HALL_WOOD, hallRoom } from './hall/hall.ts';
+import { hallCameraRoom } from './hall/hall-interior.ts';
+import { slotLamps } from './hall/hall-slots.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 import { woodHallCameraRoom } from './wood-hall/wood-hall-room.ts';
 

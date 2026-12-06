@@ -62,8 +62,8 @@ import {
 } from '@pawchestra/core/lens/focus.ts';
 import type { Focus, FocusSpot, FocusView } from '@pawchestra/core/lens/focus.ts';
 import { createMaterials } from './geometry.ts';
-import { createHallSteps, hallShell } from './hall.ts';
-import { hallStage } from './hall-stage.ts';
+import { createHallSteps, hallShell } from './hall/hall.ts';
+import { hallStage } from './hall/hall-stage.ts';
 import { updateSeeThrough } from './see-through.ts';
 import type * as TownModule from './christmas-town/christmas-town.ts';
 import type * as IslandModule from './island/island.ts';

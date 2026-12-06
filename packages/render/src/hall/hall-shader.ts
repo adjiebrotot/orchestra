@@ -4,8 +4,8 @@
  * normal and the world position.
  */
 
-import { HASH_GLSL } from './hash-glsl.ts';
-import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
+import { HASH_GLSL } from '../hash-glsl.ts';
+import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from '../see-through.ts';
 
 /**
  * The kinds of the faces of the shell. The geometry writes them, and the fragment shader reads

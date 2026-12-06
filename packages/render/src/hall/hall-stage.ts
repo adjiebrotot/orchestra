@@ -13,8 +13,8 @@ import { FRONT_STEP, frontCorners, frontZ } from './hall-front.ts';
 import { hallRoom } from './hall.ts';
 import type { HallRoom } from './hall-room.ts';
 import { SPLAY, splayDepth } from './hall-splay.ts';
-import type { StageStyle } from './stage.ts';
-import { WALNUT_STAGE } from './stage.ts';
+import type { StageStyle } from '../stage.ts';
+import { WALNUT_STAGE } from '../stage.ts';
 
 /** In meters. */
 type StageBox = readonly [x0: number, x1: number, z0: number, z1: number];

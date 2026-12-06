@@ -4,7 +4,7 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { AdditiveBlending, Mesh, Points, ShaderMaterial } from 'three';
 
 import { HALL, HALL_FLOOR, buildHall, createHall, hallBay, hallUnit } from './hall.ts';
-import { setVenueFrame } from './venue.ts';
+import { setVenueFrame } from '../venue.ts';
 import { HALL_KIND } from './hall-shader.ts';
 import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
 import { rimLightPlace } from '@pawchestra/core/models/beam.ts';

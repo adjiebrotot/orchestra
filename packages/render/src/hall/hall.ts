@@ -47,7 +47,7 @@ import {
 import { addWallBox, addWallPilasters } from './hall-pilaster.ts';
 import { addStatues } from './hall-statues.ts';
 import { STAGE_WALL, addStageWall, stageDoorBay } from './hall-stage-wall.ts';
-import { SEE_KEY, SeeThrough, seePartsSteps } from './see-through.ts';
+import { SEE_KEY, SeeThrough, seePartsSteps } from '../see-through.ts';
 
 /**
  * The concert hall around the stage (design 4.5, hall), in hall units `h` ({@link hallUnit}): a
