@@ -1052,39 +1052,36 @@ paused song keeps the swing of its time, as a film camera sees a string that rin
 - The swing takes the weight of the playing pose, so a resting or a muted harpist shows still
   strings (5.5).
 
-**Choir** (`pose/choir.ts`): the `jaw` bone opens the beak for each note and closes it after the
-note (`CHOIR_MOTION`). The lower beak turns at the back of the gape, so a small angle
-(`CHOIR_MOTION.jaw`) opens a long gape, as a singing bird does. A wide angle hung the long lower
-beak down as a hinge. As a real singer opens the mouth for the vowel, the beak starts to open just
-before the voice, and the opening goes on a little after the note start (`openShare`). The jaw opens
-at most at `openRate` and closes at most at the faster `closeRate`, so no frame step snaps. In a
-rest, the beak closes fully when the rest gives the time, and else as far as it can before it opens
-again. In a legato, it closes a part of the way (`dip`), so that each note shows. On a held note,
-the beak closes by `settle` of its opening, eased over the hold, and by less on a hold shorter
-than `settleSec`, so a long note does not freeze. Each step starts and ends with no speed, so the
-jaw does not jump at the note ends. No source gives the part. The head lifts a
-little over each phrase and keeps still on each note, as a real choir singer opens the mouth and
-keeps the head still. Neighbor voices sway to opposite sides, so that the choir does not move as one
-block. The chest turns to each side in `CHOIR_MOTION.swayPulses` sway pulses (5.1),
-with the seeded lag of the singer (`PlayerSway.lag`). A seeded factor (`SWAY_VARIETY.size`) scales
-the size of the sway, up to the largest size of the singer with no factor. Reason: on the
-conducted beats with no lag, the singers turned in unison. The size follows the loudest note of
-each phrase. Where one phrase fades out and the next one rises, the size of each phrase counts
-with its envelope as its weight (`spanMix()`), so that the size has no step at a phrase change. The flippers hold the outer edges of the folder with the elbows down and out (`CHOIR_HOLD`). A
-flipper is a flat stiff paddle, so it bends only in one gentle curve of about 50° over its outer
-half: each grip lies just outside the lower outer edge, in the plane of the cover
-(`CHOIR_FOLDER.gripIn`, `gripFront`), the paw bends toward the palm at the wrist with the palm on
-its grip (`CHOIR_HOLD.flex`), and the fingers curl a little more (`CHOIR_HOLD.curl`). The wrist
-and knuckle blends of the rig spread the two bends, so that the flipper lies beside the edge and
-its tip touches the edge of the cover. The covers are about as wide as an A4 page
-(`CHOIR_FOLDER.width`), so that the grips stay in the reach of the flippers. Reason: with the
-grips inside the edges, each flipper went through the cover, and the cover cut the flipper in the
-side view. A far curl that put the tip on the front of the cover bent the outer third in one sharp
-kink, with a pointed corner and stretched feathers. With the grips farther out or in front of the
-cover, the curved tips stood off the folder. A larger bend at the wrist moves the wrist away
-from the shoulder, and the palms missed their grips. Reason: the rebuilt flippers are free round
-arms, and with the elbows of the old flippers the upper arms went into the chest. A larger turn
-of the elbows turns the grips off the accepted grip.
+**Choir** (`pose/choir.ts`):
+
+- **Beak.** The `jaw` bone opens the beak for each note and closes it after the note
+  (`CHOIR_MOTION`). The lower beak turns at the back of the gape, so a small angle
+  (`CHOIR_MOTION.jaw`) opens a long gape, as a singing bird does. As a real singer opens the mouth
+  for the vowel, the beak starts to open just before the voice, and the opening goes on a little
+  after the note start (`openShare`). The jaw opens at most at `openRate` and closes at most at the
+  faster `closeRate`, so no frame step snaps. In a rest, the beak closes fully when the rest gives
+  the time, and else as far as it can before it opens again. In a legato, it closes a part of the
+  way (`dip`), so that each note shows. On a held note, the beak closes by `settle` of its opening,
+  eased over the hold, and by less on a hold shorter than `settleSec`, so a long note does not
+  freeze. Each step starts and ends with no speed.
+- **Head and sway.** The head lifts a little over each phrase and keeps still on each note, as a
+  real choir singer keeps the head still. Neighbor voices sway to opposite sides, so that the choir
+  does not move as one block. The chest turns to each side in `CHOIR_MOTION.swayPulses` sway pulses
+  (5.1), with the seeded lag of the singer (`PlayerSway.lag`) and a seeded size factor
+  (`SWAY_VARIETY.size`), so that the singers do not turn in unison. The size follows the loudest
+  note of each phrase. Where one phrase fades out and the next one rises, the size of each phrase
+  counts with its envelope as its weight (`spanMix()`), so that the size has no step at a phrase
+  change.
+- **Folder.** The flippers hold the outer edges of the folder with the elbows down and out
+  (`CHOIR_HOLD`). A flipper is a flat stiff paddle, so it bends only in one gentle curve over its
+  outer half: each grip lies just outside the lower outer edge, in the plane of the cover
+  (`CHOIR_FOLDER.gripIn`, `gripFront`), the paw bends toward the palm at the wrist with the palm on
+  its grip (`CHOIR_HOLD.flex`), and the fingers curl a little more (`CHOIR_HOLD.curl`). The wrist
+  and knuckle blends of the rig spread the two bends, so that the flipper lies beside the edge and
+  its tip touches the edge of the cover. The covers are about as wide as an A4 page
+  (`CHOIR_FOLDER.width`), so that the grips stay in the reach of the flippers. Reason: grips inside
+  the edges put each flipper through the cover, and a far curl bends the outer third in one sharp
+  kink. The rebuilt flippers are free round arms, so the elbows stay out of the chest.
 
 ## 5.4 Conductor
 
