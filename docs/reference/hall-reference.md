@@ -1,9 +1,9 @@
 # Concert hall reference: the forms of a real hall for an orchestra
 
-This file is the target of the concert hall venue of the app (`HALL` of `scene/hall.ts`, design
-4.5). It gives the forms, the sizes, and the materials of the great shoebox halls, with a source for
-each fact. The art direction of the app stays warm and soft: the target is the real form and
-the real proportions. Photo textures are out of scope.
+This file is the target of the concert hall venue of the app (`HALL` of
+`packages/render/src/hall.ts`, design 4.5). It gives the forms, the sizes, and the materials of the
+great shoebox halls, with a source for each fact. The art direction of the app stays warm and soft:
+the target is the real form and the real proportions. Photo textures are out of scope.
 
 **Upkeep.** This file is current. A change of the form of the hall updates section 4 "Use in the
 app" and each fact that it finds wrong, in the same commit. Each new fact gets its source.

@@ -9,13 +9,13 @@ does not change the other modules.
 ```text
 first download                                lazy, after the first frame
 ┌────────┐    ┌─────────┐    ┌────────┐       ┌─────────────────────────────┐
-│ midi/  │───>│ score/  │───>│ pose/  │       │ audio/: Player              │
+│ midi/  │───>│ score/  │───>│ pose/  │       │ audio: Player               │
 │ (pure) │    │ (pure)  │    │ (pure) │       │ Worker: SF3 to PCM SF2      │
 └────────┘    └────┬────┘    └───┬────┘       │ worklet: spessasynth_core   │
                    │             │            │ and the block scheduler     │
                    │             v            └──────────────┬──────────────┘
                    │         ┌────────┐                      │
-                   │         │ scene/ │<── models/ (pure)    │ Player
+                   │         │ render │<── models/ (pure)    │ Player
                    │         └───┬────┘                      │
                    │             │                           │
                    v             v                           v

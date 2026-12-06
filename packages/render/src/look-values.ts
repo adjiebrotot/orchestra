@@ -126,11 +126,11 @@ const LOOK_ROOTS = {
  * key. To change a refused value, read it at use time and remove it from the list.
  */
 const LOAD_TIME_PATHS: ReadonlyMap<string, string> = new Map([
-  ['STAGE_BAKE.offset', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
-  ['STAGE_BAKE.bias', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
-  ['STAGE_BAKE.skyReach', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
-  ['FINISHES.*.crease', '`CREASE_COSINES` of `models/shading.ts`'],
-  ['LAMP_RIG.count', '`LAMP_COUNT` of `scene/light-pool.ts`'],
+  ['STAGE_BAKE.offset', '`RECEIVER_FRAGMENT` of `packages/render/src/stage-bake.ts`'],
+  ['STAGE_BAKE.bias', '`RECEIVER_FRAGMENT` of `packages/render/src/stage-bake.ts`'],
+  ['STAGE_BAKE.skyReach', '`RECEIVER_FRAGMENT` of `packages/render/src/stage-bake.ts`'],
+  ['FINISHES.*.crease', '`CREASE_COSINES` of `packages/core/src/models/shading.ts`'],
+  ['LAMP_RIG.count', '`LAMP_COUNT` of `packages/render/src/light-pool.ts`'],
 ]);
 
 export type LookValue = number | boolean | string | readonly LookValue[];

@@ -116,14 +116,14 @@ produces the right pose.
      │
      v
  ┌────────┐    ┌────────┐    ┌────────┐    ┌──────────┐
- │ midi/  │───>│ score/ │─┬─>│ pose/  │───>│ scene/   │───> canvas
+ │ midi/  │───>│ score/ │─┬─>│ pose/  │───>│ render   │───> canvas
  │ parse  │    │ Score  │ │  │ poseAt │    │ Three.js │
  └────────┘    └────────┘ │  └────────┘    └──────────┘
                           │      ^              ^
                           │   models/        shots/
                           │
                           │  ┌──────────────────────────┐
-                          └─>│ audio/: SoundFont synth  │───> speakers
+                          └─>│ audio: SoundFont synth   │───> speakers
                              └──────────────────────────┘
 ```
 

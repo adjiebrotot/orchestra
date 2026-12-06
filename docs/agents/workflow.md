@@ -39,8 +39,8 @@ that stay on. Each other check of this module runs on request.
   lower case, and with no full stop. Wrap the body at 75 characters.
 - The types are `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, and
   `revert`. A revert names the reverted commit in its body.
-- The scope names the area: a module (`midi`, `score`, `pose`, `models`, `shots`, `scene`,
-  `audio`, `ui`, `app`), a package (`core`, `render`, `web`, `server`), or `demos`, `tools`, `ci`,
+- The scope names the area: a module (`midi`, `score`, `pose`, `models`, `shots`, `audio`, `ui`,
+  `app`), a package (`core`, `render`, `web`, `server`), or `demos`, `tools`, `ci`,
   `design`, or `agents`. Reuse the spelling of the log.
 - Split a refactor of several steps into separate commits. For example, add the new path first,
   then remove the old code.
