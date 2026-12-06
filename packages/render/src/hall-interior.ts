@@ -41,7 +41,7 @@ function organPlane(room: HallRoom, back: number, margin: number): RoomPlane {
  * at a target on the stage top or a little under it (`DEFAULT_TARGET`), and the fit of a camera
  * into the room needs its target inside.
  */
-export function hallInterior(stageSide: number, margin: number): ShotRoom {
+function hallInterior(stageSide: number, margin: number): ShotRoom {
   const room = hallRoom(stageSide);
   const { unit } = room;
   const side = (BOXES.ground.depth + BOXES.bulge) * unit + margin;

@@ -9,7 +9,7 @@ import type { FocusSpot } from '@pawchestra/core/lens/focus.ts';
  * The see-through objects of the venues (design 4.5, venues): an object fades when a segment
  * from the camera to a player meets its solid parts.
  */
-export const SEE = {
+const SEE = {
   /**
    * The opacity of an object that hides a player: the least value at the camera and the largest
    * far from it, because a near object fills more of the image.

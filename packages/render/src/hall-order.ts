@@ -82,7 +82,7 @@ export const ORDER = {
 } as const;
 
 /** In meters. */
-export interface OrderLines {
+interface OrderLines {
   /** The floor of the upper balcony, where the pedestals stand. */
   readonly base: number;
   /** The top of the capitals: the foot of the entablature. */
@@ -107,7 +107,7 @@ export interface OrderUniforms {
   readonly uPlain: { value: number };
 }
 
-export function orderLines(room: HallRoom): OrderLines {
+function orderLines(room: HallRoom): OrderLines {
   const { unit, floorY } = room;
   const top = floorY + ORDER.top * unit;
   const bands = ORDER.entablature;

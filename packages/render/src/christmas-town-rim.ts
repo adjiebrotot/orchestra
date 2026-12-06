@@ -10,7 +10,7 @@ import type { Bake, Triangles } from './christmas-town-mesh.ts';
  * The rim of snow on the edge of the top of the stage of the Christmas town (design 4.5, venues).
  * The values are in meters.
  */
-export const RIM = {
+const RIM = {
   /** The largest distance between two cuts of the rim along the outline. */
   step: 0.1,
   /** The length of the cells of the noise along the outline. */

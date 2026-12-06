@@ -67,7 +67,7 @@ export interface IslandPlan {
   readonly landEnd: readonly number[];
 }
 
-export function islandUnit(stageSide: number): number {
+function islandUnit(stageSide: number): number {
   return Math.max(stageSide, ISLAND_LAND.minUnit);
 }
 

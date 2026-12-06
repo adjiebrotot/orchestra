@@ -51,7 +51,7 @@ export interface IslandBake {
 }
 
 /** From 0 (full shadow) to 1. */
-export function sunShare(bake: IslandBake, p: Vec3): number {
+function sunShare(bake: IslandBake, p: Vec3): number {
   const [lx, ly, lz] = SUN_DIRECTION;
   let share = 1;
   for (const caster of bake.casters) {
@@ -163,7 +163,7 @@ export const FROND_LEAFLETS = 22;
  * Returns a positive value inside a leaflet and a negative value in a gap, with `u` from -1 to 1
  * and `v` from 0 to 1. `island-shaders.ts` holds the same rule.
  */
-export function frondCover(u: number, v: number): number {
+function frondCover(u: number, v: number): number {
   const a = Math.abs(u);
   const s = v * FROND_LEAFLETS - a * 2.6;
   const id = Math.floor(s);
@@ -177,7 +177,7 @@ export function frondCover(u: number, v: number): number {
  * Returns a positive value inside the leaf and a negative value outside, with `u` from -1 to 1 and
  * `v` from 0 to 1.
  */
-export function bladeCover(u: number, v: number): number {
+function bladeCover(u: number, v: number): number {
   const outline = Math.sin(Math.PI * Math.min(1, Math.max(0, v)) ** 0.7) ** 0.75;
   return outline - Math.abs(u);
 }
@@ -186,7 +186,7 @@ export function bladeCover(u: number, v: number): number {
  * Returns a positive value inside the leaf and a negative value outside or in a tear, with `u`
  * from -1 to 1 and `v` from 0 to 1.
  */
-export function bananaCover(u: number, v: number): number {
+function bananaCover(u: number, v: number): number {
   const a = Math.abs(u);
   const t = Math.min(1, Math.max(0, v));
   const outline = Math.sin(Math.PI * (0.05 + 0.93 * t) ** 0.85) ** 0.4;
@@ -202,7 +202,7 @@ export function bananaCover(u: number, v: number): number {
  * Returns a positive value inside the leaf and a negative value outside, with `u` from -1 to 1 and
  * `v` from 0 to 1. `LEAF_GLSL` of `island-shaders.ts` holds the same rule.
  */
-export function broadCover(u: number, v: number): number {
+function broadCover(u: number, v: number): number {
   const outline = Math.sin(Math.PI * Math.min(1, Math.max(0, v)) ** 0.55) ** 0.6;
   return outline - Math.abs(u);
 }

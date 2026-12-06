@@ -284,7 +284,7 @@ function lampRows(room: HallRoom): [number, number, number] {
  * Builds the hall in steps so that the build runs in short tasks (design 4.5, hall; design 7.2).
  * `stageSide` is in meters.
  */
-export function* buildHallSteps(stageSide: number): Steps<HallData> {
+function* buildHallSteps(stageSide: number): Steps<HallData> {
   const room = hallRoom(stageSide);
   const shell = new TriangleList();
   const palette: HallPalette = {

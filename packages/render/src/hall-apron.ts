@@ -10,7 +10,7 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
  * the end of the boards, so the edge has no crack. Its front curls under itself and throws a
  * shadow line on the skirt.
  */
-export const NOSING = {
+const NOSING = {
   /** How far the lip stands above the boards. */
   height: 0.012,
   /** How far the lip goes back over the boards. */

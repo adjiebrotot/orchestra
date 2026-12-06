@@ -140,7 +140,7 @@ export function addColumn(
  * Adds a pillar under a balcony. The faces move with the bay of the pillar, so a pillar that hides
  * a player fades with the seats.
  */
-export function addPillar(
+function addPillar(
   list: TriangleList,
   center: readonly [number, number],
   unit: number,

@@ -71,7 +71,7 @@ export function addLamp(
  * A sconce of the hall (design 4.5, hall). The sizes are parts of the height of the shade. The
  * brass is lit by its own lamp, so it has a fixed color that is brighter near the shade.
  */
-export const SCONCE = {
+const SCONCE = {
   /** The radius and the height from its middle of each ring, from its foot up. */
   shade: [
     [0.14, -0.5],

@@ -9,7 +9,7 @@ import type { HallRoom } from './hall-room.ts';
  * at the audience end. In Boston, the name of Beethoven stands over the stage, so his name comes
  * first.
  */
-export const COMPOSERS = [
+const COMPOSERS = [
   'BEETHOVEN',
   'MOZART',
   'BACH',
@@ -33,7 +33,7 @@ export const COMPOSERS = [
 ] as const;
 
 /** Drawn into a canvas at run time with the fonts of the platform, so the download does not grow. */
-export const NAME_ATLAS = {
+const NAME_ATLAS = {
   /** The width and the height of a cell, in pixels. Their ratio is the ratio of a tablet. */
   cell: [512, 64],
   /** As a part of the height of a cell. */

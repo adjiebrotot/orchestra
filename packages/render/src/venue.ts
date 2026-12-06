@@ -140,7 +140,7 @@ export const HALL_AIR = {
  * The default view of each venue (design 4.5, camera), from `town-target.webp`. All venues use
  * this one view, so that a change of the venue keeps the camera.
  */
-export const VENUE_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 0.9 };
+const VENUE_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 0.9 };
 
 /** The soft backdrop of the Christmas town in Free mode (design 4.5, post effects), as in `town-target.webp`. */
 export const TOWN_BACKDROP: BackdropLens = { start: 0.85, scale: 0.03 };

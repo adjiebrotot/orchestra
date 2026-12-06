@@ -13,7 +13,7 @@ import type { TriangleList } from './hall-mesh.ts';
  * its balconies. A figure of a few boxes looked crude at the distances of the app, so each niche
  * holds a classical urn on a pedestal in the bays that have no window.
  */
-export const STATUES = {
+const STATUES = {
   /** The height of the foot of a niche above the floor, at the foot of the windows. */
   base: 0.78,
   niche: { half: 0.05, height: 0.3, depth: 0.012 },

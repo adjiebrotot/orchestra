@@ -114,7 +114,7 @@ export const BEAM_LOOK = {
 } as const;
 
 /** Gives the unit vectors at right angles to a unit axis and to each other. */
-export function coneSides(axis: Vec3): [Vec3, Vec3] {
+function coneSides(axis: Vec3): [Vec3, Vec3] {
   const up: Vec3 = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
   const a = new Vector3(...axis);
   const first = new Vector3(...up).cross(a).normalize();
@@ -441,7 +441,7 @@ void main() {
 `;
 
 /** How the haze of a beam grows from its lamp (design 4.5): the values of {@link BEAM_LOOK}.ceiling. */
-export interface BeamGrowth {
+interface BeamGrowth {
   readonly width: number;
   readonly cap: number;
   readonly rise: number;

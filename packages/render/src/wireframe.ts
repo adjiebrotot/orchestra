@@ -39,7 +39,7 @@ export interface WireframeTools {
  * The colors and proportions of the wireframe viewport and its octahedral armature (design 2.8,
  * 4.5). All colors are in sRGB.
  */
-export const WIREFRAME_LOOK = {
+const WIREFRAME_LOOK = {
   background: '#1e2127',
   playerFill: '#1a1e25',
   propFill: '#171a20',

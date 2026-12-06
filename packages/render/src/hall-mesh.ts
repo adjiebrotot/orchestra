@@ -67,7 +67,7 @@ export class TriangleList {
  * Adds a quad, counterclockwise from the side that shows. The height on the face goes from 0 at
  * the first two corners to 1 at the last two.
  */
-export function addQuad(
+function addQuad(
   list: TriangleList,
   corners: readonly [Vec3, Vec3, Vec3, Vec3],
   color: Rgb,

@@ -83,7 +83,7 @@ const BOARD_COLORS: readonly (readonly [Rgb, Rgb])[] = [
 ];
 
 /** `c` is the middle of the bottom, `turn` is in radians, and `color` is in linear values. */
-export function addBox(
+function addBox(
   list: IslandFaces,
   c: Vec3,
   size: Vec3,

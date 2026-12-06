@@ -570,7 +570,7 @@ void main() {
 `;
 
 /** In meters, unless a comment says more. */
-export const GROUND = {
+const GROUND = {
   /** The width and the depth of a cobblestone with its joint. */
   cobble: [0.27, 0.18],
   /** The height of the round top of a cobblestone above its joint. */

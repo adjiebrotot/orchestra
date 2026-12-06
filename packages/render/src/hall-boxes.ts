@@ -133,7 +133,7 @@ export interface BoxUniforms {
  * Gives the three levels of the boxes: the lowest on the level of the stage, and one on each
  * balcony tier.
  */
-export function boxLevels(room: HallRoom): readonly BoxLevel[] {
+function boxLevels(room: HallRoom): readonly BoxLevel[] {
   const { unit } = room;
   const [low] = room.tiers;
   const levels: BoxLevel[] = [];

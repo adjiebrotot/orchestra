@@ -147,7 +147,7 @@ function addBoards(builder: MeshBuilder, room: HallRoom): void {
  * front of the stage and its edge are in the shell of the hall (`addApron()`), so `addEdge` is
  * empty.
  */
-export function hallStageParts(stageSide: number): StageParts {
+function hallStageParts(stageSide: number): StageParts {
   const room = hallRoom(stageSide);
   return {
     addTop: (builder) => {

@@ -38,7 +38,7 @@ type SeatBlock = readonly [number, number];
  * Gives the blocks of seats across a room (`halfWidth` and `balconyDepth` in meters). The edges
  * lie on whole seats, counted from the middle of the room, so that the shader draws whole seats.
  */
-export function seatBlocks(halfWidth: number, balconyDepth: number): readonly SeatBlock[] {
+function seatBlocks(halfWidth: number, balconyDepth: number): readonly SeatBlock[] {
   const pitch = SEATS.pitch;
   const middle = SEATS.middle * pitch;
   const outer = Math.floor((halfWidth - balconyDepth - SEATS.wallAisle) / pitch) * pitch;

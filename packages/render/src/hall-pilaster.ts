@@ -20,7 +20,7 @@ export interface WallSpot {
   readonly inward: readonly [number, number];
 }
 
-export function spotFrame(spot: WallSpot): WallFrame {
+function spotFrame(spot: WallSpot): WallFrame {
   return { origin: spot.at, along: [-spot.inward[1], spot.inward[0]], inward: spot.inward };
 }
 

@@ -12,7 +12,7 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
  * In linear values. It is dim beside the moon ({@link MOON}); with a stronger sky light, all the
  * roofs and the hills behind the square were one flat lavender.
  */
-export const SKY_LIGHT: Rgb = [0.024, 0.029, 0.072];
+const SKY_LIGHT: Rgb = [0.024, 0.029, 0.072];
 
 export const MOON = {
   /** The unit direction toward the moon: at the back right, 30° above the horizon. */

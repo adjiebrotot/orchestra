@@ -294,7 +294,7 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
 
 type FrondRow = readonly [count: number, rise: number, droop: number, shade: number];
 
-export const PALM = {
+const PALM = {
   sides: 8,
   /** The half width of a frond at its widest, as a share of its length. */
   frondWidth: 0.21,
@@ -540,7 +540,7 @@ function addHibiscusFlower(
   list.cast = cast;
 }
 
-export const CLUMP = {
+const CLUMP = {
   /** The least number of broad leaves. A clump adds up to 8 more. */
   leaves: 44,
   /** The least and the most, as a share of the height of the clump. */

@@ -157,7 +157,7 @@ export interface PostView {
 }
 
 /** The depth pass of the beam of one frame (`BeamDepth`, design 4.5). */
-export interface SceneDepth {
+interface SceneDepth {
   readonly texture: Texture;
   /** Objects already in `texture`, hidden when the depth of field adds the hall. */
   readonly parts: readonly Object3D[];
