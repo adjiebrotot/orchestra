@@ -14,9 +14,8 @@ import type { ArmRig } from './ik.ts';
 export const CHOIR_HOLD = {
   /**
    * The elbows point down and out, so that the upper flippers stay near the sides of the body, as
-   * in the reference images. With these elbows, the flipper tips turn 28° about the flipper (40°
-   * with (1.4, -1, 0.1)), and the roots of the upper flippers go 2.0 cm into the sides in each
-   * pose.
+   * in the reference images. With these elbows, the flipper tips turn less about the flipper than
+   * with (1.4, -1, 0.1), and the roots of the upper flippers go into the sides in each pose.
    */
   poleL: [-1, -1, 0.1],
   poleR: [1, -1, 0.1],
@@ -29,7 +28,7 @@ export const CHOIR_HOLD = {
   curl: 30 * MathUtils.DEG2RAD,
   /**
    * The bend of each paw toward the palm at the wrist. A larger flex in place of the curl moves
-   * the wrist away from the shoulder: with 45°, the palms missed their grips by 10.7 mm.
+   * the wrist away from the shoulder: with 45°, the palms miss their grips.
    */
   flex: 20 * MathUtils.DEG2RAD,
 } as const;
