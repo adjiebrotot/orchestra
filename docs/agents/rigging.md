@@ -14,22 +14,22 @@ folder gives the files of each step.
 | --- | --- | --- |
 | bear | Hand rig, the paws of the source, turned by whole ring steps. Stands on the podium. | `conductor` |
 | polar-bear | Hand rig, a digit bone for each claw. Sits on a bench that fits the legs, with the thighs sloped down (`benchFitOf()`). | `pianist` |
-| rabbit | Hand rig of the fifth Tripo rabbit, turned 2.1°, arms 1.28 times longer (`armStretch`, a full share across the arm), fore paws scaled 0.88 (`paw`), the left paw turned by -8 ring steps, a smaller violin. | `violinist` |
-| fox-red | Hand rig, arms 1.25 times longer, a smaller fore paw, own joints for the legs and the right ear of a source that is no mirror. | `fox-violinist` |
+| rabbit | Hand rig of a Tripo rabbit, longer arms (`armStretch`, a full share across the arm), smaller fore paws (`paw`), a turned left paw, a smaller violin. | `violinist` |
+| fox-red | Hand rig, longer arms, a smaller fore paw, own joints for the legs and the right ear of a source that is no mirror. | `fox-violinist` |
 | fox-tan | The red fox rig with a tan palette (`palettes`). | `flutist` |
-| cat | Hand rig, a tail curled on the seat, fore paws scaled 0.8 (`paw`), the paws turned by 5 (left) and 3 (right) ring steps, a viola of `violaScale`. | `violist` |
+| cat | Hand rig, a tail curled on the seat, smaller fore paws (`paw`), turned paws, a viola of `violaScale`. | `violist` |
 | dog | Hand rig of the beagle. | `cellist` |
-| panda | Hand rig, arms 1.2 times longer. Stands as a soloist. | `trombonist` |
-| hippo | Hand rig, arms 1.2 times longer. Stands at the contrabass. | `bassist` |
+| panda | Hand rig, longer arms. Stands as a soloist. | `trombonist` |
+| hippo | Hand rig, longer arms. Stands at the contrabass. | `bassist` |
 | mouse | Hand rig, a long tail on the floor, a smaller oboe. No chair: it stands on the legs of its source. | `oboist` |
 | elephant | Hand rig. Stands at the timpani. | `timpanist` |
 | beaver | Hand rig. No chair: it stands on its short legs. | `bassoonist` |
 | pig | Hand rig. Stands as a soloist. | `hornist` |
 | wolf | Hand rig. | `clarinetist`, `violinist@wolf` (recast) |
-| badger | Hand rig, arms 1.2 times longer, a left eyeball fused to its socket (`fused_ball()`), a suspended cymbal (`cymbalForm`). Stands at each percussion instrument. | `bass-drummer`, `snare-drummer`, `cymbalist`, `percussionist`, `xylophonist` |
+| badger | Hand rig, longer arms, a left eyeball fused to its socket (`fused_ball()`), a suspended cymbal (`cymbalForm`). Stands at each percussion instrument. | `bass-drummer`, `snare-drummer`, `cymbalist`, `percussionist`, `xylophonist` |
 | monkey | Hand rig, no chair, a smaller trumpet (`trumpetScale`). | `trumpeter` |
-| rhino | Hand rig, arms 1.2 times longer, the left paw turned by 5 ring steps, face rows on the long muzzle (`faceRows`). Stands at a tuba with a longer lead pipe (`tubaPipe`). | `tubist` |
-| deer | Hand rig of the fawn, arms 1.5 times longer. Sits on the harp stool, with the harp of 0.975 (`harpScale`) in front of the chest. | `harpist` |
+| rhino | Hand rig, longer arms, a turned left paw, face rows on the long muzzle (`faceRows`). Stands at a tuba with a longer lead pipe (`tubaPipe`). | `tubist` |
+| deer | Hand rig of the fawn, longer arms. Sits on the harp stool, with a smaller harp (`harpScale`) in front of the chest. | `harpist` |
 | penguin | Hand rig. Stands on its riser. | `singer` |
 | mannequin | The test body: the animal preset of `mannequin.py`, as the fixed rig file `mannequin.rig.glb`. | `violinist@mannequin`, `clarinetist@mannequin` (recast) |
 
@@ -70,8 +70,8 @@ Two routes make the rig file `<s>.rig.glb`, and `pnpm body-module` packs each on
 - **Hand rig.** A person or an agent makes the `.blend` in Blender, and `pnpm rig-export` exports
   it. A script chain makes the `.blend` of each Tripo body.
 
-Test a change of a shared hold on the mannequin with
-`pnpm arm-check violinist@mannequin clarinetist@mannequin`.
+Test a change of a shared hold on the mannequin with `pnpm arm-check violinist@mannequin
+clarinetist@mannequin`.
 
 ### Steps of a new body
 
@@ -89,10 +89,10 @@ Test a change of a shared hold on the mannequin with
 Design 4.4 ("Hand rig") gives the layout of the `.blend` and the folder of a trial. Export a trial
 only by path (`--blend <file> --out <file>`), never to `assets/models/<s>/`.
 
-The chain of a Tripo body lives in `tools/rig/blender/hand/<s>/` (`tools/rig/blender/hand/README.md`).
-The steps that two or more chains share live in `build_lib.py` and `redits_lib.py` of
-`tools/rig/blender/hand/`, so a fix there reaches each chain that runs the step.
-Change the chain, never its `.blend`, and run `pnpm hand-chain <s>`. A size change is
+The chain of a Tripo body lives in `tools/rig/blender/hand/<s>/`
+(`tools/rig/blender/hand/README.md`). The steps that two or more chains share live in `build_lib.py`
+and `redits_lib.py` of `tools/rig/blender/hand/`, so a fix there reaches each chain that runs the
+step. Change the chain, never its `.blend`, and run `pnpm hand-chain <s>`. A size change is
 `metersPerUnit` in `params.json`. A worktree has the chain in git, so copy no scratch folder.
 
 In a live Blender, call only the functions of `body_preview.py` (`sp`), `body_armature.py`
@@ -181,13 +181,13 @@ Design 4.4 gives the rule and the reason of each config key.
 - A round belly takes the room of short forearms. Place a floor instrument by its contact point,
   and lean the spine.
 - An own wind hold with a side aim and no `aimSigns` takes the side sign of each paw from the arm.
-  A body change can flip that sign and turn the paw over (the tan fox flute). Set `aimSigns`, as
-  the shared hold does.
+  A body change can flip that sign and turn the paw over. Set `aimSigns`, as the shared hold
+  does.
 - A long snout puts the mouthpiece far forward. Turn the instrument back around the mouthpiece, or
   move the mouthpiece under the muzzle (`lipShift`).
-- A turned paw moves on an arc around the wrist: put the bow stick along it. A forearm turn
-  against the bow slides the paw on the stick: turn the hand around a mid-paw grip
-  (`stickTurnR`). A direct mix from an upright rest bow turns the tip through the head: use a via (`BowVia`).
+- A turned paw moves on an arc around the wrist: put the bow stick along it. A forearm turn against
+  the bow slides the paw on the stick: turn the hand around a mid-paw grip (`stickTurnR`). A direct
+  mix from an upright rest bow turns the tip through the head: use a via (`BowVia`).
 - The corners of the long stick miss a bow through the instrument. `pnpm carry-check` measures
   the bow at each 1 cm in each move. A change of a via or of `MOVE_LIFT` reruns it.
 
@@ -208,35 +208,34 @@ Design 4.4 gives the rule and the reason of each config key.
 
 - A thin face with corners of different weights turns over at a bent joint, so `weights.rigid`
   gives it the mean.
-- Start `rows.control` near the bone heat clavicle share of the armpit (0.55 to 0.7), else the
-  front folds in a reach. A new clavicle share moves the bind: keep the old bind with a key
-  (`bind_rows()` of the cat chain). Give the arm shares of the back wall to the clavicle (`back_rows()`,
-  badger), else a backward elbow folds it into a slit.
+- Start `rows.control` near the bone heat clavicle share of the armpit (0.55 to 0.7), else the front
+  folds in a reach. A new clavicle share moves the bind: keep the old bind with a key (`bind_rows()`
+  of the cat chain). Give the arm shares of the back wall to the clavicle (`back_rows()`, badger),
+  else a backward elbow folds it into a slit.
 - Bone heat thigh shares far up the belly pull a seated belly back into a ridge. Move it toward
   the trunk form with a key (`trunk_belly()` of the panda chain), faded out under the arms.
 - Limit Total 4 can drop the belly thigh shares under the arms, so the seated chest stands over
   the belly as a ledge. Fade them out by exact rows (`belly_rows()`, pig).
-- A stop or grip curl of 90° to 150° folds the knuckle crease of a short `rows.knuckle` ramp.
-  Ramp the fingers share in fine steps from the palm, past the wrist band, and end it before the
-  tips, else the grip goes. A curl of the fingers bone alone screens many ramps in seconds.
+- A deep finger curl, such as a stop or a grip of 90° to 150°, folds the knuckle crease when the
+  fingers share of `rows.knuckle` grows over less than the paw thickness times the curl angle.
+  Ramp the share in many small steps from the palm, past the wrist band, and end it before the
+  tips, else the grip goes (the monkey, `pnpm wind-grip`). A curl of the fingers bone alone screens
+  many ramps in seconds.
 - Add a ring at a joint (`refine.rings`) only where `pnpm fold-probe` finds folds. A straight bind
   folds a thick inner elbow: put its rings one arm radius from the joint.
-- A deep finger curl folds the knuckle crease when the fingers share grows over less than the paw
-  thickness times the curl angle. Spread it in many small steps over the fingers, and end it
-  before the tips, else the tips miss the grip (`rows.knuckle` of the monkey, `pnpm wind-grip`).
 - Automatic weights give the clavicle most of a thick arm root, and the wrist helper half of a
   short paw. Check both. `weights.fingers` 1 closes a paw around a tube.
 - A helper share below 1 at the elbow joint makes the bend share jump there. Let it rise from 0
   to 1 at the joint (the source x for an arm stretch) and fall to 0, over about one arm radius
-  on each side: a rise of 0.018 units sharpened the fox elbow.
+  on each side.
 - A wrist ramp (`rows.wrist`) with its middle before the joint pinches a bent wrist into a groove
   there. Put the middle of the ramp at the joint (the fox).
 - Uneven shares around one forearm ring dent a bent elbow and shear the twisted faces into dark
   spikes. Measure them with `sa.ring_spread()`.
 - A knuckle ramp (`rows.knuckle`) that starts far back in the palm curls the palm, and a paw that
-  holds a tube moves off it. Check each ramp with `pnpm wind-grip` (the fox: 0.045 units before
-  the knuckle kept the grip, 0.06 lost it). The middle of the ramp sets the main bone of each paw
-  corner, which `pawPads()` reads for a bowed hold: run `pnpm pose-depth` for the bowed roles too.
+  holds a tube moves off it. Check each ramp with `pnpm wind-grip`. The middle of the ramp sets the
+  main bone of each paw corner, which `pawPads()` reads for a bowed hold: run `pnpm pose-depth` for
+  the bowed roles too.
 - Blender weights on the trunk, the head, or the neck fold faces. Keep the rule weights there.
 - A thigh share in the crotch lifts the lower belly band of a seated bind into a shelf. Move the
   band onto the thigh tops with a key `bind*`, and keep each crease vertex off the line of its
@@ -257,12 +256,10 @@ Design 4.4 gives the rule and the reason of each config key.
   only the poses near its rule, and design 4.4 gives its limits.
 - A clavicle pivot far behind the chest skin slides that skin across the chest in a reach. Fit
   the shape in the chain (`raise` of the params), with the clavicle, hips, and head turns of the
-  play in `pose`. Untangle the turned triangles: a Laplace relax with the same move limit left
-  about twice as many folds (the hippo).
-- Bin the folds by the angle from the turn of a shape before you add one. The hippo tail held
-  elbow folds of an 80° to 100° bend: a shape of the bent elbow (`bone` `forearm`, `stack`, a
-  `region` with no clavicle) fixed them. Put the other upper arm into `pose`, else the fit moves
-  the chest of the other side.
+  play in `pose`. Untangle the turned triangles, because a Laplace relax leaves more folds.
+- Bin the folds by the angle from the turn of a shape before you add one. Fix the folds of a bent
+  elbow with a shape of the bent elbow (`bone` `forearm`, `stack`, a `region` with no clavicle). Put
+  the other upper arm into `pose`, else the fit moves the chest of the other side.
 - Put the turn of the bone of a shape into `pose` too. For a collapse with no turned triangle,
   such as the rest elbow of the rabbit, give the shape `keep`.
 - A grip far in front of a deep chest turns the shoulder past any shape. Turn the shoulder bone
@@ -287,7 +284,7 @@ Design 4.4 gives the merges of each copy.
 ### Legs, seat, and tail
 
 - A near vertical thigh bone gives its roll no clear hint, and the export refuses the leg frames
-  ("scales or shears"). Slope the thigh about 15° back (the rhino).
+  ("scales or shears"). Slope the thigh about 15° back.
 - Put the hip joints of short thick legs in the haunch. Keep the shin to thigh ratio of the mesh,
   and fit the bench to the legs. A long thigh puts the feet forward: lengthen the shin
   with a point edit, and move `headFloor` and each lap share (`lap.along`) with the legs.
