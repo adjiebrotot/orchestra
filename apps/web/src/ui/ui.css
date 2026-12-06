@@ -693,7 +693,7 @@ body[data-page] .bar .stage-button {
 
 /* The title shade (design 2.8): one fixed gradient from the top-left corner of the frame behind
    the title, which keeps 4.5:1 for each line of the title over a white animal in a close shot.
-   Its full part covers the title and the 4 px margin that e2e/title-shade.e2e.ts reads, and it
+   Its full part covers the title and the 4 px margin that tools/measure/e2e/title-shade.e2e.ts reads, and it
    fades out over --shade-fade-y below the title and --shade-fade-x right of it, with no straight
    edge. The fade eases out, so that its end shows no line. The text shadow of the title adds a
    tight edge to each letter. */
@@ -768,7 +768,7 @@ body:has(.camera[aria-pressed='true']) .title::before {
 }
 
 /* The flex line centers the box of the wordmark, which holds the depth of the tails of a "p" and
-   a "y" (`tools/wordmark.ts`), so with no lift the paw and the GitHub mark sit 2 px under the
+   a "y" (`tools/site/src/wordmark.ts`), so with no lift the paw and the GitHub mark sit 2 px under the
    capitals, and the paw hangs under the baseline. The paw moves up, so it stands on the baseline
    and reaches the height of the capitals. The logo sets the lift, because the script moves it
    from the title into the top nav. */
