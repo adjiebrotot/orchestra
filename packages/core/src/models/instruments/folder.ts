@@ -8,66 +8,39 @@ import { PieceBuilder, hold, pieceSize } from './piece.ts';
 import type { InstrumentModel } from './types.ts';
 
 /**
- * The sizes and the place of the choir folder (design 4.6). In the folder axes, the spine runs
- * along y through the origin, and the two covers open to the singer at +z. The tools change the
- * place in memory with `--set folder.<key>=<value>` (`tools/rig/src/hold-sets.ts`).
+ * Sizes and hold of the choir folder (design 4.6). The spine runs along y through the origin and
+ * the covers open toward +z. Tunable via `--set folder.<key>=<value>` (`tools/rig/src/hold-sets.ts`).
  */
 export const CHOIR_FOLDER = {
   /**
-   * The width of one cover, in meters, about the width of an A4 page. The grips lie beside the
-   * outer edges ({@link CHOIR_FOLDER.gripIn}), 0.23 m from the spine, as far out as the flippers
-   * of the Tripo penguin reach. A grip nearer to the spine puts the upper flippers into the sides
-   * of the body: with the grips 0.19 m from the spine and the elbows (1.2, -1, 0.1), the round
-   * rebuilt flippers went 2.7 cm into the chest, and 1.5 cm with 0.23 m.
+   * One cover width, in meters. Grips at 0.19 m from the spine pushed the flippers 2.7 cm into the
+   * chest; at 0.23 m that dropped to 1.5 cm.
    */
   width: 0.2,
-  /** The height of one cover, in meters. */
+  /** In meters. */
   height: 0.27,
-  /** The angle between each cover and the plane x-y. The open folder is a flat V. */
+  /** Angle of each cover from the x-y plane, in radians. */
   open: 15 * MathUtils.DEG2RAD,
-  /**
-   * The distance of the middle of the spine below the head center, in head heights H. The flippers
-   * of the penguin mesh reach the grips in front of the round belly only this high: the middle
-   * shows 0.37 of the body height below the crown, above the 0.51 to 0.56 of the penguins of
-   * `orchestra-latest.png` and `orchestra-side.png`.
-   */
+  /** Below the head center, in head heights, as low as the penguin flippers reach past the belly. */
   drop: 1.25,
   /**
-   * The distance of the middle of the spine in front of the head center, in head heights H, so
-   * that the folder keeps off the belly and the throat. The flippers of the Tripo penguin start at
-   * the back half of the sides, so their tips reach the grips with the folder only this near: at
-   * 1.1 H, the palms stay up to 74 mm from the grips, and at 0.74 H up to 1.0 mm, with the folder
-   * 0.7 cm into the belly.
+   * Forward of the head center, in head heights. At 1.1 H, the palms missed the grips by 74 mm; at
+   * 0.74 H, the miss is at most 1 mm.
    */
   forward: 0.74,
-  /** The angle by which the folder leans back, so that the pages face the eyes. */
+  /** Lean back toward the eyes, in radians. */
   tilt: 35 * MathUtils.DEG2RAD,
   /**
-   * The distance of each grip of a palm inside the outer edge of its cover, in meters. A value
-   * below 0 puts the grip outside the edge. The palm of the Tripo penguin then lies beside the
-   * outer edge, and the gentle curve of the outer half of the flipper (`CHOIR_HOLD.curl`) turns
-   * the flipper tip onto the edge of the cover. With the grip 3 cm outside the edge and 1 cm in
-   * front of the cover, the curved tip stood off the folder. With the grip 3 cm inside the edge
-   * of a cover of 0.26 m, each flipper went through the cover 4.2 cm inside its edge. A wider
-   * cover with the grips outside its edges put the grips out of the reach of the flippers: the
-   * palms missed them by up to 18 mm.
+   * Grip inset from the outer edge of each cover, in meters (negative is outside the edge). At
+   * +3 cm on a 0.26 m cover, the flippers pierced the cover; at -3 cm with 1 cm forward, the tips
+   * stood off it.
    */
   gripIn: -0.02,
-  /**
-   * The distance of each grip of a palm in front of the middle plane of its cover, away from the
-   * singer, in meters. With 0, the flipper tip touches the edge of the cover, 0.1 cm to 0.4 cm off
-   * it, and the flipper does not go through the folder. With 2 cm, the palms missed their grips
-   * by 5.5 mm.
-   */
+  /** Grip offset in front of the cover plane, in meters. At 2 cm, the palms missed by 5.5 mm. */
   gripFront: 0,
 };
 
-/**
- * Builds the choir folder (design 4.6). The singer holds it open in both hands in front of the
- * chest. The pages have the color of the sheet music on the stands.
- *
- * @returns The model.
- */
+/** Design 4.6. */
 export function buildChoirFolder(): InstrumentModel {
   const f = CHOIR_FOLDER;
   const piece = new PieceBuilder();

@@ -11,13 +11,9 @@ import { rounded, tubeAlong, turned } from './tubing.ts';
 import { bassoonSpace, clarinetSpace, fluteSpace, oboeSpace } from './wind-space.ts';
 import type { GripTube, InstrumentModel } from './types.ts';
 
-/** The woodwinds of design 4.6. */
 export type WoodwindId = 'flute' | 'oboe' | 'clarinet' | 'bassoon';
 
-/**
- * The lengths of the woodwinds in meters, and the places of the palms along the tube (design
- * 4.6). The flute, the oboe, and the clarinet are 0.85 of their real length, as the violin.
- */
+/** Lengths and palm positions along the tube, in meters (design 4.6). */
 export const WOODWINDS = {
   flute: { length: 0.57, palmL: 0.16, palmR: 0.34 },
   oboe: { length: 0.55, palmL: 0.17, palmR: 0.34 },
@@ -28,42 +24,21 @@ export const WOODWINDS = {
 >;
 
 /**
- * The tip of the bassoon reed in the axes of its drawing: the bottom of the boot is at the origin,
- * and the tube runs along +y. The reed lies 0.035 m behind the long joint, toward the player. The
- * long muzzle of the beaver puts its mouth far in front of its eyes, so with the reed 0.155 m
- * behind the tube, the long joint stood in front of the face, and from the front left it crossed
- * the left eye. The reed tip lies about 6.3 cm nearer to the tube than at (0.16, 0.7, 0.07), back
- * along the end of the bocal (`BOCAL_END`), and the reed of the beaver moves by the same step
- * (`lipShift` of `BEAVER_BASSOON` in `pose/winds.ts`). So the tube and the grips stay in their
- * place in the play, and the reed goes between the lips beside the front teeth, in place of 4 cm
- * further back behind them.
+ * The reed tip in the bassoon drawing axes (boot at origin, tube along +y). At z = 0.155 m behind
+ * the tube, the long joint crossed the beaver's left eye; shifting back along `BOCAL_END` (paired
+ * with `lipShift` of `BEAVER_BASSOON`) keeps the reed between the lips beside the front teeth.
  */
 const BASSOON_REED: Vec3 = [0.117, 0.73, 0.035];
 
-/**
- * The tip of the bassoon reed in the axes of the space of the bassoon (`bassoonSpace()`): the reed
- * of the space stays 0.155 m behind the tube, so that the seats of the layout do not move. The
- * space lies 8.5 cm further forward than the bassoon.
- */
+/** Kept at z = 0.155 m for `bassoonSpace()` so layout seats do not move. */
 const BASSOON_SPACE_REED: Vec3 = [0.16, 0.7, 0.155];
 
-/** The faces around the axis of a tube. A face angle of 60° shades as a round tube. */
 const TUBE_SEGMENTS = 6;
 
-/** The faces around the axis of a key cup or a thin rod. */
 const KEY_SEGMENTS = 5;
 
-/** The faces around the axis of a key rod. */
 const ROD_SEGMENTS = 4;
 
-/**
- * Adds a solid of revolution along +x.
- *
- * @param piece The piece.
- * @param profile The radius at each distance from the origin, as (radius, x).
- * @param color The color.
- * @param finish The finish.
- */
 function tube(
   piece: PieceBuilder,
   profile: readonly ProfilePoint[],
@@ -73,14 +48,6 @@ function tube(
   turned(piece, [0, 0, 0], [1, 0, 0], profile, TUBE_SEGMENTS, color, finish);
 }
 
-/**
- * Adds a band of silver around a tube along +x, as the ring of a tenon or of a bell.
- *
- * @param piece The piece.
- * @param from The distance of the start of the band from the origin.
- * @param to The distance of the end of the band.
- * @param radius The radius of the band.
- */
 function band(piece: PieceBuilder, from: number, to: number, radius: number): void {
   tube(
     piece,
@@ -93,17 +60,6 @@ function band(piece: PieceBuilder, from: number, to: number, radius: number): vo
   );
 }
 
-/**
- * Adds the silver key work along a tube along +x: a cup over each tone hole, and a rod beside
- * the cups, as the axle of the keys of a real woodwind.
- *
- * @param piece The piece.
- * @param cups The distance of each cup from the origin.
- * @param side The unit direction from the axis of the tube to the cups, normal to x.
- * @param radius The radius of the tube under the cups.
- * @param cup The radius of a cup.
- * @param rods The start and the end of each rod along x.
- */
 function keyWork(
   piece: PieceBuilder,
   cups: readonly number[],
@@ -145,25 +101,11 @@ function keyWork(
   }
 }
 
-/**
- * Calculates the rotation of a tube that hangs from the mouth to the front: the tube points down
- * and the given angle forward from the vertical. The top of the tube faces the player.
- *
- * @param angle The angle between the tube and the vertical.
- * @returns The rotation.
- */
 function hanging(angle: number): Quat {
   return pointing([0, -Math.cos(angle), -Math.sin(angle)], [0, 0, 1]);
 }
 
-/**
- * Adds the parts of the flute, as a Boehm flute of silver (`docs/reference/wind-technique.md`
- * 6.2): the head joint with the crown and the lip plate around the embouchure hole, the body
- * joint and the foot joint with a ring at each tenon, and the key cups on their rods. The origin
- * is at the embouchure hole, and the tube runs along +x to the foot. The hole faces +y.
- *
- * @param piece The piece builder.
- */
+/** Boehm flute with embouchure hole at the origin facing +y and tube along +x (`wind-technique.md` 6.2). */
 function fluteParts(piece: PieceBuilder): void {
   const f = WOODWINDS.flute;
   const metal = INSTRUMENT_COLORS.silver;
@@ -222,20 +164,11 @@ function fluteParts(piece: PieceBuilder): void {
   keyWork(piece, [0.47], [1, 0], 0.0095, 0.0062, [[0.43, end - 0.005]]);
 }
 
-/** The outline of the lip plate of the flute, in the x-z plane: an oval, longer along the tube. */
 const LIP_PLATE: readonly OutlinePoint[] = ellipse(0.0135, 0.0105, 8);
 
-/** The outline of the embouchure hole in the lip plate of the flute. */
 const EMBOUCHURE_HOLE: readonly OutlinePoint[] = ellipse(0.0052, 0.0042, 6);
 
-/**
- * Gives the corners of an ellipse in the x-z plane, counterclockwise when seen from +y.
- *
- * @param x The half axis on x.
- * @param z The half axis on z.
- * @param count The number of corners.
- * @returns The corners.
- */
+/** Counterclockwise in the x-z plane when seen from +y. */
 function ellipse(x: number, z: number, count: number): OutlinePoint[] {
   const out: OutlinePoint[] = [];
   for (let i = 0; i < count; i++) {
@@ -245,21 +178,12 @@ function ellipse(x: number, z: number, count: number): OutlinePoint[] {
   return out;
 }
 
-/**
- * Adds the parts of the oboe, as a conservatory oboe of grenadilla
- * (`docs/reference/wind-technique.md` 6.2): the double reed with its thread, the silver ring at
- * the top, the upper and the lower joint with a ring at each tenon, the bell with its rim, and
- * the silver key work on the front. The origin is at the tip of the reed, and the tube runs along
- * +x to the bell.
- *
- * @param piece The piece builder.
- */
+/** Conservatory oboe with reed tip at the origin and tube along +x (`wind-technique.md` 6.2). */
 function oboeParts(piece: PieceBuilder): void {
   const o = WOODWINDS.oboe;
   const wood = INSTRUMENT_COLORS.oboe;
-  // The two blades of cane, and the thread that binds them to the staple. The reed, the thread,
-  // and the top ring stay inside the form of the simple model, because a thread that started
-  // 0.4 cm nearer the tip put the oboe 0.3 cm deeper into the mouth of the mouse.
+  // Kept inside the simple model's profile: starting the thread 0.4 cm nearer the tip pushed the
+  // oboe 0.3 cm deeper into the mouse's mouth.
   piece.add(box(0.03, 0.0018, 0.0068), INSTRUMENT_COLORS.reed, transform([0.015, 0, 0]));
   tube(
     piece,
@@ -299,23 +223,10 @@ function oboeParts(piece: PieceBuilder): void {
   ]);
 }
 
-/**
- * The clarinet along +x from the tip of the mouthpiece, at the size 1, in meters: the end of the
- * mouthpiece, the barrel, the joint of the upper and the lower joint, and the start of the bell,
- * as on a Buffet R13 or a Yamaha YCL-650 at 0.85 of the real length
- * (`docs/reference/wind-technique.md` 6.2).
- */
+/** Joint offsets along +x from the mouthpiece tip, in meters (`wind-technique.md` 6.2). */
 const CLARINET = { mouthpiece: 0.07, barrel: 0.125, middle: 0.32, bell: 0.5 } as const;
 
-/**
- * Adds the parts of the clarinet: the black mouthpiece with the cane reed under it and the
- * silver ligature with its two screws, the barrel, the upper and the lower joint, and the bell,
- * with silver rings at the joints and at the rim of the bell, the silver key work on the front,
- * and the thumb rest at the back, as the clarinet of `mockup.png`. The origin is at the tip of
- * the mouthpiece, and the tube runs along +x to the bell.
- *
- * @param piece The piece builder.
- */
+/** Mouthpiece tip at the origin, tube along +x (`mockup.png`). */
 function clarinetParts(piece: PieceBuilder): void {
   const c = WOODWINDS.clarinet;
   const k = CLARINET;
@@ -375,17 +286,7 @@ function clarinetParts(piece: PieceBuilder): void {
   piece.add(box(0.012, 0.006, 0.01), metal, transform([0.345, 0.0135, 0]), 'metal');
 }
 
-/**
- * Adds the parts of the bassoon, as a Heckel-system bassoon of maple
- * (`docs/reference/wind-technique.md` 6.2): the boot joint with its silver cap, the wing joint
- * and the long joint with silver rings, the bell joint with its rim, the silver bocal, the reed
- * with its thread, and the silver key rods and cups (design 4.6). The origin is at the tip of the
- * reed. The tube runs along +y from the boot to the bell. The bocal comes from the wing joint on
- * the side of the player (+z) to the reed at the right (+x) of the tube, so that the tube passes
- * the left side of the head.
- *
- * @param piece The piece builder.
- */
+/** Heckel bassoon with reed tip at the origin and tube along +y (`wind-technique.md` 6.2, design 4.6). */
 function bassoonParts(piece: PieceBuilder): void {
   const b = WOODWINDS.bassoon;
   const wood = INSTRUMENT_COLORS.bassoonStain;
@@ -455,9 +356,7 @@ function bassoonParts(piece: PieceBuilder): void {
   ] as const) {
     piece.rod(at([0, y - 0.008, z]), at([0, y + 0.008, z]), radius, TUBE_SEGMENTS, metal, 'metal');
   }
-  // The silver key rods along the front of the long joint and the boot, and the cups of two tone
-  // holes: one on the side of the boot, and one on the side of the wing joint. Each cup sits on
-  // the wood. At (0.03, 0.27) between the two joints, the upper cup floated 1.8 cm off both.
+  // Each cup sits on the wood; at (0.03, 0.27) between the two joints, the upper cup floated 1.8 cm off both.
   for (const [x, from, to] of [
     [0.027, 0.07, 0.62],
     [0.02, 0.1, 0.78],
@@ -481,10 +380,7 @@ function bassoonParts(piece: PieceBuilder): void {
       metal,
     );
   }
-  // The bocal rises from the wing joint, bends over toward the mouth, and ends in a straight part
-  // along `BOCAL_END` that holds the reed: the S curve of a real bocal. With a straight part of
-  // 1.6 cm, the bocal of the small bassoon of the beaver read as a short vertical wire that ended
-  // at the front teeth, and with a radius of 4.2 mm to 2.6 mm, as a thin wire.
+  // With a 1.6 cm straight end and 4.2 to 2.6 mm radius, the bocal read as a short vertical wire.
   const [ex, ey, ez] = BOCAL_END;
   const back = (distance: number): Vec3 => [-ex * distance, -ey * distance, -ez * distance];
   tubeAlong(
@@ -511,36 +407,18 @@ function bassoonParts(piece: PieceBuilder): void {
 }
 
 /**
- * The direction of the straight end of the bassoon bocal and of the reed, in the axes of the
- * drawing of `bassoonParts()`: the end of a real bocal brings the reed to the mouth at a nearly
- * level angle, straight into the mouth (`docs/reference/wind-technique.md` 3). With the play turn
- * of the beaver (`BEAVER_PLAY` of `pose/winds.ts`), the reed then points 14° to the right of
- * straight back into the mouth, and 6° down, in the axes of the head. So the bocal comes from the
- * front left and stays beside the big front teeth. With the end along +z, the reed pointed 31° to
- * the left, and the bocal crossed in front of the teeth.
+ * Direction of the straight bocal end (`wind-technique.md` 3). With the beaver's play turn
+ * (`BEAVER_PLAY`), the reed stays beside the front teeth; along +z, the bocal crossed in front of
+ * the teeth.
  */
 const BOCAL_END: Vec3 = (() => {
   const v = new Vector3(0.549, -0.45, 0.705).normalize();
   return [v.x, v.y, v.z];
 })();
 
-/**
- * The outline of the boot joint of the bassoon in the x-z plane: an oval around the bores of the
- * wing joint (+z) and the long joint, with the origin between them.
- */
 const BOOT: readonly OutlinePoint[] = stadium(0.034, 0.0325, 3);
 
-/**
- * Gives the outline of a stadium in the x-z plane: two half circles at z = ±`half`, joined by
- * straight sides, counterclockwise when seen from +y. The first half circle goes around the
- * middle at -`half` through -z, and the second around the middle at +`half` through +z, so each
- * half circle bulges away from the origin.
- *
- * @param radius The radius of the half circles.
- * @param half The distance of the middle of each half circle from the origin.
- * @param steps The number of steps of each half circle.
- * @returns The corners.
- */
+/** Stadium in the x-z plane with half circles at z = ±`half`, counterclockwise from +y. */
 function stadium(radius: number, half: number, steps: number): OutlinePoint[] {
   const out: OutlinePoint[] = [];
   for (const side of [-1, 1]) {
@@ -552,15 +430,7 @@ function stadium(radius: number, half: number, steps: number): OutlinePoint[] {
   return out;
 }
 
-/**
- * Gives the tube that each palm of the bassoon closes around (`InstrumentGrips.tubeL`): the wing
- * joint and the long joint together, along the bassoon, at the middle between their axes. The reed
- * is far off this line at the end of the bocal, so the line of a woodwind through the mouthpiece
- * does not fit the bassoon.
- *
- * @param scale The scale of the bassoon.
- * @returns The tubes of the left and the right palm, from the boot toward the bell.
- */
+/** Explicit grip axis along the bassoon body, because the reed sits off the tube at the bocal end. */
 function bassoonTubes(scale: number): Record<'tubeL' | 'tubeR', GripTube> {
   const reed = BASSOON_REED;
   const at = (y: number): Vec3 => [
@@ -572,15 +442,7 @@ function bassoonTubes(scale: number): Record<'tubeL' | 'tubeR', GripTube> {
   return { tubeL: line, tubeR: line };
 }
 
-/**
- * Gives the rotation of each woodwind in the bind pose (design 4.6). The flute points to the right,
- * 10° to the front and 8° down. The oboe and the clarinet hang from the mouth to the front: the
- * angle of design 4.6 is the angle from the vertical, as on the clarinets of the reference image.
- * The bassoon leans 35° to the left across the body, with the boot at the right hip.
- *
- * @param id The woodwind.
- * @returns The rotation from the piece axes to the model axes.
- */
+/** Design 4.6. */
 function woodwindRotation(id: WoodwindId): Quat {
   switch (id) {
     case 'flute':
@@ -611,7 +473,6 @@ function woodwindRotation(id: WoodwindId): Quat {
   }
 }
 
-/** The function that adds the parts of each woodwind. */
 const WOODWIND_PARTS = {
   flute: fluteParts,
   oboe: oboeParts,
@@ -619,10 +480,6 @@ const WOODWIND_PARTS = {
   bassoon: bassoonParts,
 } as const satisfies Readonly<Record<WoodwindId, (piece: PieceBuilder) => void>>;
 
-/**
- * The function that adds the space of each woodwind in the layout (`InstrumentPiece.footprint`):
- * the simple model of `wind-space.ts`, so that the detail of the model does not move the seats.
- */
 const WOODWIND_SPACE = {
   flute: (piece) => fluteSpace(piece, WOODWINDS.flute.length),
   oboe: (piece) => oboeSpace(piece, WOODWINDS.oboe.length),
@@ -631,15 +488,8 @@ const WOODWIND_SPACE = {
 } as const satisfies Readonly<Record<WoodwindId, (piece: PieceBuilder) => void>>;
 
 /**
- * Builds a woodwind (design 4.6). The origin of the piece is the point at the mouth, and the
- * instrument bone hangs on the chest (4.7). A species with short arms plays a smaller woodwind
- * (`SpeciesParams.fluteScale`, `oboeScale`, `clarinetScale`, `bassoonScale`), as a child plays a
- * fractional violin.
- * The instrument and its grips shrink toward the mouthpiece, so the mouthpiece stays at the mouth.
- *
- * @param id The woodwind.
- * @param scale The scale of the instrument, as a factor of its size in {@link WOODWINDS}.
- * @returns The model.
+ * Builds a woodwind with the mouthpiece at the origin, scaled toward the mouthpiece so it stays at
+ * the mouth (design 4.6, 4.7).
  */
 export function buildWoodwind(id: WoodwindId, scale = 1): InstrumentModel {
   const w = WOODWINDS[id];

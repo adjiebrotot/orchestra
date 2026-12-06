@@ -7,17 +7,7 @@ import { lathe, sweep } from '../primitives.ts';
 import type { ProfilePoint } from '../primitives.ts';
 import type { PieceBuilder } from './piece.ts';
 
-/**
- * Gives the rings of a round tube along a path, for `sweep()`. Each ring is normal to the mean
- * direction of the path at its point, and the frames follow the path with no twist (parallel
- * transport), so a bent tube keeps even faces.
- *
- * @param points The points of the path. At least 2, with no two equal neighbors.
- * @param radius The radius at each point. A shorter list keeps its last radius for the other
- *   points, so one radius serves the whole tube.
- * @param segments The number of faces around the tube.
- * @returns One ring for each point, counterclockwise when seen from the last end.
- */
+/** Parallel-transported rings along `points` (at least 2, no equal neighbors) for `sweep()`. */
 function tubeRings(points: readonly Vec3[], radius: readonly number[], segments: number): Vec3[][] {
   const at = points.map((p) => new Vector3(...p));
   const tangents = at.map((p, i) => {
@@ -55,15 +45,8 @@ function tubeRings(points: readonly Vec3[], radius: readonly number[], segments:
 }
 
 /**
- * Adds a round tube along a path: one smooth solid in place of a rod for each step, so that a
- * bent brass tube shows no seams at its bends (design 4.6). The tube has the metal finish.
- *
- * @param piece The piece.
- * @param points The points of the path. At least 2, with no two equal neighbors.
- * @param radius The radius at each point. A shorter list keeps its last radius for the other
- *   points.
- * @param segments The number of faces around the tube.
- * @param color The color.
+ * Sweeps a metal tube along `points` (design 4.6). A shorter `radius` list repeats its last
+ * entry.
  */
 export function tubeAlong(
   piece: PieceBuilder,
@@ -75,22 +58,10 @@ export function tubeAlong(
   piece.add(sweep(tubeRings(points, radius, segments)), color, transform(), 'metal');
 }
 
-/**
- * The largest turn of a corner that {@link rounded} keeps as one point, in radians. A ring at a
- * gentle corner shows no kink, and it costs no curve.
- */
+/** Corners gentler than this, in radians, stay one point without a curve. */
 const GENTLE_TURN = 35 * (Math.PI / 180);
 
-/**
- * Rounds each inner corner of a path with a curve, as a tube maker bends a tube around a form.
- * The curve starts and ends on the two legs of the corner, at most at the half of each leg. A
- * corner with a turn below {@link GENTLE_TURN} stays one point.
- *
- * @param points The corners of the path.
- * @param radius The distance from each corner at which its curve starts, in meters.
- * @param steps The number of steps of each curve.
- * @returns The path with the curves in place of the corners.
- */
+/** Rounds each inner corner sharper than {@link GENTLE_TURN} with a quadratic bend of `radius` meters. */
 export function rounded(points: readonly Vec3[], radius: number, steps: number): Vec3[] {
   const out: Vec3[] = [];
   const first = points[0];
@@ -131,18 +102,7 @@ export function rounded(points: readonly Vec3[], radius: number, steps: number):
   return out;
 }
 
-/**
- * Gives points on an arc of a circle.
- *
- * @param center The center of the circle.
- * @param u The direction of the angle 0, a unit vector.
- * @param v The direction of the angle π/2, a unit vector normal to `u`.
- * @param radius The radius.
- * @param from The angle of the first point, in radians.
- * @param to The angle of the last point, in radians.
- * @param steps The number of steps from the first point to the last point.
- * @returns `steps + 1` points.
- */
+/** `steps + 1` points on an arc in the plane of unit vectors `u` (0) and `v` (π/2); angles in radians. */
 export function arc(
   center: Vec3,
   u: Vec3,
@@ -166,17 +126,6 @@ export function arc(
   return out;
 }
 
-/**
- * Adds a solid of revolution along an axis.
- *
- * @param piece The piece.
- * @param from The point on the axis where the profile height is 0.
- * @param axis The direction of the axis.
- * @param profile The radius at each distance along the axis.
- * @param segments The number of faces around the axis.
- * @param color The color.
- * @param finish The finish.
- */
 export function turned(
   piece: PieceBuilder,
   from: Vec3,

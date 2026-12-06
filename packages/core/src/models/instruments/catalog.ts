@@ -19,7 +19,7 @@ import { buildWoodwind } from './woodwinds.ts';
 import { isScaledInstrument } from './types.ts';
 import type { CymbalForm, InstrumentId, InstrumentModel, ScaledInstrument } from './types.ts';
 
-/** All instruments of design 4.6, in the order of the inventory. */
+/** In the order of the inventory (design 4.6). */
 export const INSTRUMENT_IDS = [
   'violin',
   'viola',
@@ -46,26 +46,8 @@ export const INSTRUMENT_IDS = [
 ] as const satisfies readonly InstrumentId[];
 
 /**
- * Builds the geometry and the play data of an instrument (design 4.6). The model holds no
- * Three.js object. An instrument of `SCALED_INSTRUMENTS` of `types.ts` goes to
- * {@link buildScaled}, so a case of it here stops the typecheck.
- *
- * @param id The instrument.
- * @param kettles The number of kettles of the timpani (design 4.6). The other instruments
- *   ignore it.
- * @param scale The scale of an instrument of `SCALED_INSTRUMENTS` and its bow, for the species of
- *   the player (`instrumentScale()` of `models/species.ts`). The other instruments ignore it.
- * @param bowGrip The grip of the bow in the right paw of the species of the player
- *   (`SpeciesParams.bowGrip`), or `undefined` for the grip of the bind pose of the bow. The
- *   instruments with no bow ignore it.
- * @param cymbalForm The form of the cymbals of the species of the player
- *   (`SpeciesParams.cymbalForm`). The other instruments ignore it.
- * @param tubaPipe The lengths by which the lead pipe of the tuba reaches back and to the left from
- *   the mouthpiece (`SpeciesParams.tubaPipe`), in meters. The other instruments ignore it.
- * @param endPin The end pin of a cello for the body of the player (`celloPinOf()` of
- *   `cello-fit.ts`), in meters, or `undefined` for the end pin of the size. The other instruments
- *   ignore it.
- * @returns The model.
+ * Builds one instrument model (design 4.6). Scaled instruments go to {@link buildScaled} so
+ * `typecheck` enforces every entry of `SCALED_INSTRUMENTS`. `tubaPipe` and `endPin` are in meters.
  */
 export function buildInstrument(
   id: InstrumentId,
@@ -107,19 +89,6 @@ export function buildInstrument(
   }
 }
 
-/**
- * Builds an instrument of `SCALED_INSTRUMENTS` of `types.ts` at the scale of the species of the
- * player. A new instrument of that list stops the typecheck until it has a case here.
- *
- * @param id The instrument.
- * @param scale The scale of the instrument and its bow (`instrumentScale()` of
- *   `models/species.ts`).
- * @param bowGrip The grip of the bow in the right paw, or `undefined` for the grip of the bind
- *   pose of the bow.
- * @param cymbalForm The form of the cymbals.
- * @param endPin The end pin of a cello, in meters, or `undefined` for the end pin of the size.
- * @returns The model.
- */
 function buildScaled(
   id: ScaledInstrument,
   scale: number,
