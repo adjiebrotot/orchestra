@@ -130,13 +130,8 @@ import { depthGeometryOf } from './shared-corners.ts';
 import type { WireframeRenderer } from './wireframe.ts';
 
 /**
- * Gives the strength of the vignette of a frame (design 4.5, post effects). A close shot gets the
- * stronger vignette of `SHOT_LOOK`. In the letterbox, the vignette of the frame takes the same
- * ratio as a boost.
- *
- * @param light The weight of the light of a close shot, from 0 to 1.
- * @param cinema The share of the letterbox, from 0 (Free mode) to 1 (Cinematic mode).
- * @returns The part of the light that the vignette takes from the corners.
+ * Gives the strength of the vignette of a frame (design 4.5, post effects). `light` and `cinema`
+ * are from 0 to 1.
  */
 function vignetteOf(light: number, cinema: number): number {
   const free = POST_LOOK.vignette + (SHOT_LOOK.vignette - POST_LOOK.vignette) * light;
@@ -145,23 +140,17 @@ function vignetteOf(light: number, cinema: number): number {
   return free + (frame - free) * cinema;
 }
 
-/** The inputs of {@link StageScene}. */
 interface StageSceneOptions {
   readonly tier: QualityTier;
   readonly devicePixelRatio: number;
   /** The color format of a render target of the GPU, from the probe of WebGL2 (design 2.6). */
   readonly targetFormat: TargetFormat;
-  /** True if the user prefers reduced motion (design 2.5). */
   readonly reducedMotion: boolean;
 }
 
 /**
- * Gives the players of a layout and the conductor on the podium (design 4.5, 4.6). The conductor
- * is not in `layout.players`. `layout.conductor` gives its place on the podium top, and a chamber
- * group has no conductor (design 4.2).
- *
- * @param layout The layout of a score.
- * @returns The places of the players, then of the conductor, if the layout has one.
+ * Gives the players of `layout`, then the conductor on the podium if the layout has one (design
+ * 4.2, 4.5, 4.6).
  */
 export function playerSpots(layout: SceneLayout): PlayerSpot[] {
   const spots: PlayerSpot[] = layout.players.map(({ cast, position, facing }) => ({
@@ -184,10 +173,6 @@ const HEAD_TOP = 0.5;
 /**
  * Gives the boxes of the bodies of the players and of the conductor, for the contact occlusion of
  * the bake (design 4.5). The props have their own geometry in the bake.
- *
- * @param layout The layout.
- * @param models The player models of the layout.
- * @returns The placed boxes.
  */
 function bodyBoxes(layout: SceneLayout, models: ModelCache): PlacedBox[] {
   const count = layout.players.length + (layout.conductor ? 1 : 0);
@@ -196,14 +181,7 @@ function bodyBoxes(layout: SceneLayout, models: ModelCache): PlacedBox[] {
     .flatMap((obstacle) => obstacle.boxes);
 }
 
-/**
- * Gives the highest point of the players above the stage top: the top of the stage in the first
- * screen (design 2.8).
- *
- * @param layout The layout.
- * @param models The player models of the layout.
- * @returns The height in meters, or 0 with no players.
- */
+/** Gives the highest point of the players above the stage top, in meters (design 2.8). */
 function playersTop(layout: SceneLayout, models: ModelCache): number {
   let top = 0;
   for (const place of layout.players) {
@@ -214,14 +192,7 @@ function playersTop(layout: SceneLayout, models: ModelCache): number {
   return top;
 }
 
-/**
- * Gives the players and the conductor of a layout for the lens of the far views (design 4.5): the
- * middle of each head.
- *
- * @param layout The layout.
- * @param models The player models of the layout.
- * @returns One spot for each player, then the conductor, if any.
- */
+/** Gives the heads of the players and the conductor, for the lens of the far views (design 4.5). */
 function focusSpots(layout: SceneLayout, models: ModelCache): FocusSpot[] {
   return playerSpots(layout).map((spot) => {
     const model = models.get(spot.species, spot.instrument, spot.kettles, spot.support);
@@ -231,13 +202,8 @@ function focusSpots(layout: SceneLayout, models: ModelCache): FocusSpot[] {
 }
 
 /**
- * Fixes the matrices of the static objects of a layout (design 9.7): each object of the trees
- * composes its matrix one time and keeps it, so an update of the world matrices of a frame does
- * not compose it again. Nothing moves the stage, the hall, the props, or a player mesh after the
- * build. A pose moves the bones and the corners of a player, and the mesh stays at its place. An
+ * Fixes the matrices of the static objects so frames do not compose them again (design 9.7). An
  * object that writes its own matrix, such as the bands of a harp, keeps it.
- *
- * @param roots The static trees of the layout.
  */
 function fixMatrices(roots: readonly Object3D[]): void {
   for (const root of roots) {
@@ -251,13 +217,8 @@ function fixMatrices(roots: readonly Object3D[]): void {
 }
 
 /**
- * Lets three.js cull the player meshes in each pass (design 4.5): each player whose geometry has
- * bone spheres (`boneSpheres()`) gets a bounding sphere, which the stage fits to the pose of each
- * frame (`fitPoseSphere()`). The players of one model share the spheres of their shared geometry
- * (`sharedGeometryOf()`), also a pianist with positions of its own.
- *
- * @param players The player meshes.
- * @returns The steps, which return the bone spheres of each culled mesh.
+ * Lets three.js cull the player meshes in each pass (design 4.5). The players of one model share
+ * the spheres of their shared geometry, also a pianist with positions of its own.
  */
 function* cullPlayersSteps(players: readonly SkinnedMesh[]): Steps<Map<SkinnedMesh, BoneSpheres>> {
   const byGeometry = new Map<BufferGeometry, BoneSpheres | null>();
@@ -280,24 +241,17 @@ function* cullPlayersSteps(players: readonly SkinnedMesh[]): Steps<Map<SkinnedMe
 }
 
 /**
- * Gives the poses of a frame for the players that it needs (`StageScene.render()`, design 9.7):
- * `poseAt()` of the song time of the frame, with the flags of the needed players.
- *
- * @param needed A flag for each player, then one for the conductor: 1 when the frame needs it.
- * @returns The poses. A pose with the flag 0 can keep the values of an older frame.
+ * Gives the poses of a frame for the players with the flag 1 in `needed` (design 9.7): one flag
+ * for each player, then one for the conductor. A pose with the flag 0 can keep the values of an
+ * older frame.
  */
 export type FramePoser = (needed: Uint8Array) => ScenePose;
 
-/** The product of the projection matrix and the view matrix of a camera, written before each read. */
 const viewProjection = new Matrix4();
 
 /**
- * Calculates the view of a camera for the cull of the poses (design 9.7). It updates the world
- * matrix of the camera, as the renderer does before it draws, so the renderer gets the same view.
- *
- * @param camera The camera of the frame.
- * @param out The view to write.
- * @returns `out`.
+ * Calculates the view of `camera` into `out` for the cull of the poses (design 9.7). It updates
+ * the world matrix of `camera`, so the renderer gets the same view.
  */
 function cameraView(camera: PerspectiveCamera, out: Frustum): Frustum {
   camera.updateMatrixWorld();
@@ -305,13 +259,6 @@ function cameraView(camera: PerspectiveCamera, out: Frustum): Frustum {
   return out.setFromProjectionMatrix(viewProjection, camera.coordinateSystem, camera.reversedDepth);
 }
 
-/**
- * Gives the index of the mesh of a hero in {@link LayoutView}.players.
- *
- * @param view The layout of the frame.
- * @param hero The hero of a shot (`Shot.hero`): a player, `CONDUCTOR_OWNER`, or `null`.
- * @returns The index, or `null` for no hero or a hero with no mesh.
- */
 function heroMeshIndex(view: LayoutView, hero: number | null): number | null {
   if (hero === null) {
     return null;
@@ -320,27 +267,15 @@ function heroMeshIndex(view: LayoutView, hero: number | null): number | null {
   return index >= 0 && index < view.players.length ? index : null;
 }
 
-/** The head of the hero of a frame, which {@link heroDepth} writes before it reads it. */
 const heroHead: HeadPoints = { eyeL: [0, 0, 0], eyeR: [0, 0, 0], head: [0, 0, 0] };
-
-/** The place of the camera of a frame in Free mode, written before each read. */
 const freePlace: [number, number, number] = [0, 0, 0];
-
-/** The place of the camera for the see-through objects of the venue, written before each read. */
 const seeCamera: [number, number, number] = [0, 0, 0];
-
-/** The point that the camera of a frame looks at, written before each read. */
 const aimPoint = new Vector3();
 
 /**
- * Gives the view depth of the focus on the nearer eye of the hero of a shot, from its posed head
- * (`heroFocusDepth()`, design 4.5, 5.6). The frame must have posed the hero.
- *
- * @param view The layout of the frame.
- * @param camera The camera of the frame.
- * @param hero The hero of the shot, or `null`.
- * @param detail True in a detail insert: with no eye in the frame, the focus stays on the detail.
- * @returns The depth, in meters, or `null` for no hero, or for a hero out of the frame.
+ * Gives the view depth of the focus on the nearer eye of `hero`, in meters (design 4.5, 5.6), or
+ * `null` for no hero or a hero out of the frame. The frame must have posed the hero. When `detail`
+ * is true and no eye is in the frame, the focus stays on the detail.
  */
 function heroDepth(
   view: LayoutView,
@@ -356,9 +291,8 @@ function heroDepth(
   return heroFocusDepth(camera, heroHead, detail);
 }
 
-/** The flags of a seat that the solo light reads (design 2.4): `SeatFlags` of the app. */
+/** The flags of a seat that the solo light reads (design 2.4). */
 interface SoloFlag {
-  /** True if the user soloed the seat. */
   readonly soloed: boolean;
 }
 
@@ -371,17 +305,12 @@ const WARM_LAYER = 31;
 /** The difference of two aims below which the ease of the stage lights stops, in meters. */
 const AIM_SETTLED = 1e-3;
 
-/** The scene and the camera of one layout. */
 interface LayoutView {
-  /** The layout of the scene. The solo light reads its players (design 2.4). */
   readonly layout: SceneLayout;
-  /** The venue around the stage (design 4.5). */
   readonly venue: SceneId;
-  /** The lighting, haze, clear color, and environment of the venue. */
   readonly look: VenueLook;
-  /** The stage side `S`, in meters. */
+  /** In meters. */
   readonly stageSide: number;
-  /** The lamps of the venue, with the places and the cones of the visible beams (design 4.5). */
   readonly lamps: LampSet;
   /** The free space of the film camera, or `null` for a venue with no walls (design 5.6). */
   readonly cameraRoom: ShotRoom | null;
@@ -389,19 +318,13 @@ interface LayoutView {
   readonly spots: readonly FocusSpot[];
   readonly scene: Scene;
   readonly camera: StageCamera;
-  /** The lights of the stage. Their shadows follow the quality tier. */
   readonly lights: Group;
   /** The meshes of the players in the order of `ScenePose.players`, then the conductor, if any. */
   readonly players: readonly SkinnedMesh[];
-  /** The bone spheres of each player mesh that a fitted sphere can cull, by mesh. */
   readonly culled: ReadonlyMap<SkinnedMesh, BoneSpheres>;
-  /** The spheres of the players, and the players that the frame poses (design 9.7). */
   readonly poseCull: PoseCull;
-  /** The hall around the stage. Its cutaway follows the camera. */
   readonly hall: Group;
-  /** The stage group, which holds the stage and podium mesh. */
   readonly stageGroup: Object3D;
-  /** The merged props mesh and its child music sheets mesh. */
   readonly props: Object3D;
   /** The light effects that write no depth, such as the visible beam (scene/post.ts). */
   readonly effects: readonly Object3D[];
@@ -419,7 +342,6 @@ interface LayoutView {
 
 /** The scene of a layout from {@link StageScene.prepareSteps}, ready to show. */
 export interface PreparedLayout {
-  /** The scene and the camera of the layout. */
   readonly view: LayoutView;
   /** The aim of the stage lights of the layout with no solo. */
   readonly aim: LightAim;
@@ -436,55 +358,33 @@ interface PendingBuild {
 
 /** The captured environment of a layout, which a restored WebGL context makes again. */
 interface LayoutCapture {
-  /** The target that holds the environment texture. */
   target: WebGLRenderTarget;
-  /** The venue around the stage. */
   readonly venue: SceneId;
-  /** The look values of the venue. */
   readonly look: VenueLook;
-  /** The hall or venue group of the layout. */
   readonly hall: Group;
-  /** The stage side `S`, in meters. */
+  /** In meters. */
   readonly stageSide: number;
-  /** The point of the capture and the hidden objects. */
   readonly options: CaptureOptions;
 }
 
 /** The bake of the static props of a layout, which a restored WebGL context makes again. */
 interface LayoutBake {
-  /** The stage side `S`, in meters. */
+  /** In meters. */
   readonly stageSide: number;
-  /** The stage mesh: a caster and the receiver. */
   readonly stage: Mesh;
-  /** The merged props of the layout: a caster. */
   readonly props: Mesh;
   /** The proxies of the bodies of the players, which hide the sky in the bake, or `null`. */
   readonly bodies: Mesh | null;
-  /** The uniforms of the stage material that hold the bake. */
   readonly uniforms: StageBakeUniforms;
-  /** The target that holds the bake. */
   target: WebGLRenderTarget;
 }
 
-/**
- * Gives the time of the moving light effects (design 2.5, 4.5): the drift of the haze and of the
- * dust motes, and the film grain.
- *
- * @param nowMs The wall time of the frame, in milliseconds.
- * @param reducedMotion True if the user prefers reduced motion.
- * @returns The wall time in seconds, or 0 with reduced motion, so that the effects stand still.
- */
+/** Returns the wall time of `nowMs` (in milliseconds) in seconds, or 0 with reduced motion (design 2.5, 4.5). */
 export function effectTime(nowMs: number, reducedMotion: boolean): number {
   return reducedMotion ? 0 : nowMs / 1000;
 }
 
-/**
- * Finds the light effects of a scene: the objects whose materials write no depth, such as the
- * visible beam and the light on the floor. The depth pass of the post effects hides them.
- *
- * @param scene The scene.
- * @returns The effects.
- */
+/** Finds the objects whose materials write no depth, which the depth pass of the post effects hides. */
 export function lightEffects(scene: Object3D): Object3D[] {
   const effects: Object3D[] = [];
   scene.traverse((object) => {
@@ -503,14 +403,9 @@ export function lightEffects(scene: Object3D): Object3D[] {
 }
 
 /**
- * Renders the scene pass of a frame (design 4.5). The depth pass of the beam renders the shadow
- * map of the frame (`BeamDepth.render`), so the scene pass after it does not render the map again.
- * With no depth pass, the scene pass renders the map. The setting of the shadow map comes back
- * after the pass.
- *
- * @param shadowMap The shadow map of the renderer.
- * @param depthPass True if the depth pass of the beam rendered before the scene pass.
- * @param render Renders the scene, with or without the post effects.
+ * Renders the scene pass of a frame (design 4.5). When `depthPass` is true, the depth pass of the
+ * beam already rendered the shadow map (`BeamDepth.render`), so this pass does not render the map
+ * again and restores `shadowMap.autoUpdate` afterward.
  */
 export function renderScenePass(
   shadowMap: Pick<WebGLShadowMap, 'autoUpdate'>,
@@ -537,9 +432,7 @@ interface ModeLook {
   readonly focus: Focus | null;
 }
 
-/** The blend of a change of the camera mode: its time, and its weight in the last frame. */
 interface ModeMove {
-  /** The time of the change, in milliseconds. */
   readonly startMs: number;
   /** The weight of the blend in the last frame, from 0 to 1. */
   weight: number;
@@ -582,30 +475,20 @@ export class StageScene {
    * steps (design 7.2).
    */
   #post: PostPipeline | null = null;
-  /** The color format of the targets of the post effects, or `none` for no post effects. */
   readonly #postFormat: TargetFormat;
-  /** The depth of the scene for the haze of the beam (design 4.5). */
   readonly #beamDepth = new BeamDepth();
-  /** The view of the camera of the frame for the cull of the poses, written in each frame. */
   readonly #cameraView = new Frustum();
-  /** The place of the key light for the cull of the poses (design 9.7), written in each frame. */
   readonly #keyLight = new Vector3();
 
-  /** The objects that the depth pass of the beam hides in a frame, written before each read. */
   readonly #hidden: Object3D[] = [];
   #tier: QualityTier;
   readonly #reducedMotion: boolean;
-  /** The pool of the stage lights (design 4.5), which the materials of the scene share. */
   readonly #pool = createPoolUniforms();
-  /** The light of a close shot (design 4.5, 5.6), which the shared material reads. */
   readonly #shot = createShotUniforms();
-  /** The rim lights of the current layout in the materials (design 4.5). */
   readonly #rim = createRimUniforms();
   readonly #materials = createMaterials(this.#pool, this.#shot, this.#rim);
-  /** The copies of the shared material for each program variant of the players. */
   readonly #variants = new VariantMaterials(this.#materials);
   #view: LayoutView | null = null;
-  /** The build of a layout that does not show yet, or `null`. */
   #pending: PendingBuild | null = null;
   /**
    * The target that is current while a build compiles the programs of a pass into a target. Its
@@ -617,33 +500,20 @@ export class StageScene {
   #devicePixelRatio = 1;
   /** The solo flags of the last call of {@link StageScene.solo}, or `null` after a new layout. */
   #soloFlags: readonly SoloFlag[] | null = null;
-  /** The aim of the stage lights of the last frame (design 2.4, 4.5). */
   #aim: LightAim | null = null;
-  /** The aim that the stage lights ease to: the aim of the solo flags. */
   #aimTarget: LightAim | null = null;
-  /** The time of the last frame, in milliseconds, for the ease of the stage lights. */
   #aimMs = 0;
-  /** True when the last frame was in Cinematic mode (design 2.5). */
   #cinematic = false;
-  /** The values of the last frame that a change of the camera mode blends. */
   #shown: ModeLook = { cinema: 0, beam: 1, light: 0, spot: 0, focus: null };
-  /** The blend of the last change of the camera mode, or `null` after its end (design 2.5). */
   #modeMove: ModeMove | null = null;
   /** True when the next change of the camera mode also blends the camera: the toggle. */
   #blendCamera = false;
-  /** True while the stage renders in wireframe mode with the bone armature (design 2.8). */
   #wireframe = false;
   /** The wireframe and armature renderer, loaded on the first enable (design 7.2). */
   #wireframeRenderer: WireframeRenderer | null = null;
-  /** True while the lazy chunk of `scene/wireframe.ts` is loading. */
   #wireframeLoading = false;
 
-  /**
-   * Creates the renderer on a canvas. The scene shows nothing until {@link StageScene.show}.
-   *
-   * @param canvas The canvas of the page. The CSS sets its size.
-   * @param options The quality tier and the motion preference.
-   */
+  /** Creates the renderer on `canvas`. The scene shows nothing until {@link StageScene.show}. */
   constructor(canvas: HTMLCanvasElement, options: StageSceneOptions) {
     this.#canvas = canvas;
     this.#tier = options.tier;
@@ -660,12 +530,6 @@ export class StageScene {
     this.#postFormat = targetFormatOf(this.#renderer);
   }
 
-  /**
-   * Makes the post effects in steps on the first build (design 7.2): the lookup table of the
-   * grade, then the passes. A GPU that cannot render to a target of floats gets none.
-   *
-   * @returns The steps.
-   */
   *#postSteps(): Steps<undefined> {
     if (this.#post || this.#postFormat === 'none') {
       return undefined;
@@ -679,16 +543,10 @@ export class StageScene {
   }
 
   /**
-   * Builds the scene of a layout in steps (design 7.2), with no change of the shown layout. The
-   * steps compile the shader programs of the scene and wait for the GPU, so that the first frame
-   * of the layout compiles nothing. {@link StageScene.show} then shows the scene. A stopped build
-   * calls {@link StageScene.cancelBuild}, and a new build also frees the scene of a build that did
-   * not show.
-   *
-   * @param layout The positions of the stage, the players, and the stands.
-   * @param models The player models of the score, which the layout and the pose plan share.
-   * @param venue The venue around the stage (design 4.5). The default is {@link DEFAULT_SCENE}.
-   * @returns The steps, which return the scene of the layout.
+   * Builds the scene of a layout in steps (design 4.5, 7.2), with no change of the shown layout.
+   * The steps compile the shader programs of the scene and wait for the GPU, so that the first
+   * frame of the layout compiles nothing. {@link StageScene.show} shows the scene;
+   * {@link StageScene.cancelBuild} or a new build frees a build that did not show.
    */
   *prepareSteps(
     layout: SceneLayout,
@@ -715,8 +573,6 @@ export class StageScene {
     scene.environmentIntensity = ENVIRONMENT.intensity;
     const materials = this.#materials;
     let hall: Group;
-    // The style of the stage of the venue (design 4.5). A venue with no style of its own has the
-    // walnut stage.
     let stageStyle = WALNUT_STAGE;
     if (venue === 'christmas-town') {
       const town = yield* this.#townSteps();
@@ -864,12 +720,9 @@ export class StageScene {
   }
 
   /**
-   * Shows the scene of a layout from {@link StageScene.prepareSteps}. The scene of the previous
-   * layout frees its geometries, its own materials, and its lights. The shared material stays for
-   * the next layout. The camera returns to the default view of the new stage, at the current size
-   * of the canvas: {@link StageScene.resize} during the build resized only the shown camera.
-   *
-   * @param prepared The scene of the layout.
+   * Shows the scene of a layout from {@link StageScene.prepareSteps} and frees the previous layout,
+   * keeping the shared material. Resizes the camera because {@link StageScene.resize} during the
+   * build resized only the shown camera.
    */
   show(prepared: PreparedLayout): void {
     const { view, aim } = prepared;
@@ -913,9 +766,6 @@ export class StageScene {
     setRimLights(this.#rim, view.lights, view.look.lights.rimFloor);
   }
 
-  /**
-   * Frees the scene of a build that did not show: a later selection replaced it (design 7.2).
-   */
   #discardPending(): void {
     const pending = this.#pending;
     if (!pending) {
@@ -930,16 +780,9 @@ export class StageScene {
   }
 
   /**
-   * Compiles the shader programs of each pass of a frame of a scene, and waits until the GPU
-   * links them (`KHR_parallel_shader_compile`, design 7.2): the scene pass, the depth passes of
-   * the beam and of the depth of field, the shadow map, and the post effects. A program then
-   * links during the build, and the first frame waits for none. Each pass renders into a target,
-   * so each compile has a target too: three.js gives a target other programs than the canvas.
-   *
-   * @param scene The scene of the layout.
-   * @param camera The camera of the layout.
-   * @param players The player meshes, which cast the shadows.
-   * @returns The steps.
+   * Compiles the shader programs of each pass of a scene and waits until the GPU links them
+   * (`KHR_parallel_shader_compile`, design 7.2). Each pass renders into a target, so each compile
+   * uses `#compileTarget`: three.js gives a target other programs than the canvas.
    */
   *#compileSteps(scene: Scene, camera: Camera, players: readonly SkinnedMesh[]): Steps<undefined> {
     const renderer = this.#renderer;
@@ -993,18 +836,9 @@ export class StageScene {
   }
 
   /**
-   * Draws each player geometry of a scene one time into the target of the compile, each in its own
-   * step (design 7.2). The first draw of a geometry uploads its buffers and builds the texture of
-   * its morph targets: 25 ms for the default demo on the development Mac. The first frame then
-   * does neither. The draws see only one player and the lights ({@link WARM_LAYER}): one draw of
-   * the geometry with the program of the scene pass, and one draw of its depth geometry with the
-   * programs of the depth passes and of the shadow map. The next frame renders the shadow map
-   * again.
-   *
-   * @param scene The scene of the layout.
-   * @param camera The camera of the layout.
-   * @param players The player meshes.
-   * @returns The steps.
+   * Draws each player geometry and its depth geometry one time into `#compileTarget` on
+   * {@link WARM_LAYER} (design 7.2). The first draw of a geometry uploads its buffers and builds
+   * the texture of its morph targets: 25 ms for the default demo on the development Mac.
    */
   *#warmSteps(scene: Scene, camera: Camera, players: readonly SkinnedMesh[]): Steps<undefined> {
     const renderer = this.#renderer;
@@ -1051,20 +885,8 @@ export class StageScene {
   }
 
   /**
-   * Captures the environment of a layout (`captureEnvironmentSteps()`, design 4.5) in steps: the
-   * venue and the lit stage, with no players, no props, and no beam, from above the middle of the
-   * pool of light. During the capture, the reflections use the fallback environment of the venue,
-   * and the venue shows in full from the point of the capture.
-   *
-   * @param scene The scene of the layout.
-   * @param venue The venue around the stage.
-   * @param look The look values of the venue.
-   * @param hall The hall or venue group of the layout.
-   * @param stageSide The stage side `S`, in meters.
-   * @param options The point of the capture and the hidden objects.
-   * @param pending The build that frees the target if it does not show, or `null`.
-   * @returns The steps, which return the capture of the layout. The scene then uses it as its
-   *   environment.
+   * Captures the environment of a layout in steps (design 4.5), using the fallback environment
+   * during the capture and setting the captured texture on `scene` afterward.
    */
   *#captureSteps(
     scene: Scene,
@@ -1085,12 +907,6 @@ export class StageScene {
     return { target, venue, look, hall, stageSide, options };
   }
 
-  /**
-   * Loads the module of the Christmas town once, as a step that waits for the load.
-   *
-   * @returns The steps, which return the module.
-   * @throws Error when the load gives no module.
-   */
   *#townSteps(): Steps<typeof TownModule> {
     if (!this.#town) {
       yield import('./christmas-town.ts').then((module) => {
@@ -1103,12 +919,6 @@ export class StageScene {
     return this.#town;
   }
 
-  /**
-   * Loads the module of the sunny island once, as a step that waits for the load.
-   *
-   * @returns The steps, which return the module.
-   * @throws Error when the load gives no module.
-   */
   *#islandSteps(): Steps<typeof IslandModule> {
     if (!this.#island) {
       yield import('./island.ts').then((module) => {
@@ -1122,14 +932,8 @@ export class StageScene {
   }
 
   /**
-   * Updates the active venue group for a camera position and frame time.
-   *
-   * @param venue The venue identifier.
-   * @param hall The hall or venue group.
-   * @param camera The camera position.
-   * @param pixels The drawing buffer height, in pixels.
-   * @param timeSec The effect time, in seconds.
-   * @param spots The players for the see-through objects, or `null` to leave them as they are.
+   * `pixels` is the drawing buffer height in pixels. When `spots` is `null`, see-through objects
+   * stay as they are.
    */
   #updateVenue(
     venue: SceneId,
@@ -1152,18 +956,8 @@ export class StageScene {
   }
 
   /**
-   * Bakes the light of the static props on the stage top (`scene/stage-bake.ts`, design 4.5) in
-   * steps. The stage and the props then cast no shadow in the shadow map of each frame, so their
-   * shadows come only from the bake, and the players keep the shadow map.
-   *
-   * @param scene The scene of the layout.
-   * @param stageSide The stage side `S`, in meters.
-   * @param stage The stage mesh.
-   * @param props The merged props.
-   * @param bodies The proxies of the bodies of the players, or `null`.
-   * @param uniforms The uniforms of the stage material that get the bake.
-   * @param pending The build that frees the target if it does not show, or `null`.
-   * @returns The steps, which return the bake of the layout.
+   * Bakes the light of the static props on the stage top in steps (design 4.5). The stage and the
+   * props then cast no shadow in the shadow map of each frame, so only the players use it.
    */
   *#bakeSteps(
     scene: Scene,
@@ -1192,12 +986,8 @@ export class StageScene {
   }
 
   /**
-   * Sets the solo flags of the seats (design 2.4, 4.5). The key light, its pool, and the visible
-   * beam move to the players of the soloed seats in the next frames, and back when no seat is
-   * soloed. The app gives the flags in each frame. A new list gives a new aim, and the same list
-   * keeps the aim. With no layout, it does nothing.
-   *
-   * @param flags The flags of each seat, by the index of the seat in `Score.seats`.
+   * Sets the solo flags of the seats by their index in `Score.seats` (design 2.4, 4.5). A new list
+   * gives a new aim, and the same list keeps the aim.
    */
   solo(flags: readonly SoloFlag[]): void {
     if (!this.#view || flags === this.#soloFlags) {
@@ -1211,14 +1001,7 @@ export class StageScene {
     );
   }
 
-  /**
-   * Sets the size of the drawing buffer and of the camera view. A browser zoom or a move to
-   * another display changes the `devicePixelRatio`, so the pixel ratio of the tier follows it.
-   *
-   * @param width The width of the canvas, in CSS pixels.
-   * @param height The height of the canvas, in CSS pixels.
-   * @param devicePixelRatio The current `devicePixelRatio` of the window.
-   */
+  /** `width` and `height` are in CSS pixels. Updates the pixel ratio when `devicePixelRatio` changes. */
   resize(width: number, height: number, devicePixelRatio: number): void {
     this.#width = width;
     this.#height = height;
@@ -1235,15 +1018,11 @@ export class StageScene {
     this.#view?.camera.resize(width, height);
   }
 
-  /** True if the user prefers reduced motion (design 2.5). */
   get reducedMotion(): boolean {
     return this.#reducedMotion;
   }
 
-  /**
-   * The free space of the film camera of the venue of the layout (design 5.6), or `null` for a
-   * venue with no walls or with no layout. The shots of Cinematic mode stand inside it.
-   */
+  /** The free space of the film camera (design 5.6), or `null` for no walls or no layout. */
   get cameraRoom(): ShotRoom | null {
     return this.#view?.cameraRoom ?? null;
   }
@@ -1268,18 +1047,13 @@ export class StageScene {
     return this.#view?.camera.camera.fov ?? null;
   }
 
-  /** The quality tier of the renderer (design 2.6). */
   get tier(): QualityTier {
     return this.#tier;
   }
 
   /**
-   * Changes the quality tier (design 2.6): the pixel ratio of the canvas, the shadow map and the
-   * shadow blur of the spotlight, and the haze samples and the dust motes of the beam. The next
-   * layout also uses the new tier. The post effects change in a later frame, when the GPU links
-   * the programs of their new passes (`PostPipeline.setTier()`).
-   *
-   * @param tier The new tier.
+   * Changes the quality tier (design 2.6). The post effects change in a later frame, when the GPU
+   * links the programs of their new passes (`PostPipeline.setTier()`).
    */
   setTier(tier: QualityTier): void {
     if (tier === this.#tier) {
@@ -1300,17 +1074,13 @@ export class StageScene {
     this.resize(this.#width, this.#height, this.#devicePixelRatio);
   }
 
-  /** True while the stage renders in wireframe mode with the bone armature (design 2.8). */
   get wireframe(): boolean {
     return this.#wireframe;
   }
 
   /**
-   * Turns wireframe mode with the bone armature on or off (design 2.8). The module
-   * `scene/wireframe.ts` loads on the first enable so the first download holds none of it (design
-   * 7.2), and normal rendering keeps its materials untouched.
-   *
-   * @param enabled True for wireframe mode with armature.
+   * Turns wireframe mode with the bone armature on or off (design 2.8). `scene/wireframe.ts` loads
+   * on the first enable so the first download holds none of it (design 7.2).
    */
   setWireframe(enabled: boolean): void {
     this.#wireframe = enabled;
@@ -1333,18 +1103,12 @@ export class StageScene {
     }
   }
 
-  /**
-   * Returns the camera to the default view of the stage ("Reset view", design 2.5). The app then
-   * renders in Free mode.
-   */
+  /** Returns the camera to the default view of the stage ("Reset view", design 2.5). */
   resetView(): void {
     this.#view?.camera.reset();
   }
 
-  /**
-   * True while the camera is not at the default view of "Reset view" (design 2.5), for example
-   * after a drag. False with no layout.
-   */
+  /** True while the camera is not at the default view of "Reset view" (design 2.5). */
   get viewMoved(): boolean {
     return this.#view?.camera.moved ?? false;
   }
@@ -1362,7 +1126,6 @@ export class StageScene {
     return this.#height;
   }
 
-  /** The width of the canvas divided by its height, for the shots of design 5.6. */
   get aspect(): number {
     return this.#width / this.#height;
   }
@@ -1379,40 +1142,23 @@ export class StageScene {
     return this.#barSize(box.y - box.height / 2);
   }
 
-  /**
-   * The height of the bottom bar of the letterbox, in CSS pixels (design 2.5). A strip above the
-   * bar makes it higher than the top bar. It has the source of {@link StageScene.letterboxBar}.
-   */
+  /** The height of the bottom bar of the letterbox, in CSS pixels (design 2.5). */
   get letterboxBottom(): number {
     const box = this.#cinemaBox();
     return this.#barSize(this.#height - box.y - box.height / 2);
   }
 
-  /**
-   * The width of each of the side bars of the letterbox, in CSS pixels (design 2.5): 0 in Free
-   * mode and on a canvas narrower than 21:9 with no strip. It has the source of
-   * {@link StageScene.letterboxBar}.
-   */
+  /** The width of each of the side bars of the letterbox, in CSS pixels (design 2.5). */
   get letterboxSide(): number {
     return this.#barSize((this.#width - this.#cinemaBox().width) / 2);
   }
 
-  /**
-   * Gives the frame of Cinematic mode on the canvas: the letterbox above the strip of the page
-   * (design 2.5). With no layout, it has no strip.
-   *
-   * @returns The box, in CSS pixels.
-   */
+  /** In CSS pixels (design 2.5). */
   #cinemaBox(): FrameBox {
     return this.#view?.camera.cinemaBox ?? letterbox(this.#width, this.#height);
   }
 
-  /**
-   * Gives the size of one bar of the letterbox at the current move of the bars.
-   *
-   * @param full The size of the bar in Cinematic mode, in CSS pixels.
-   * @returns The size of the bar, in CSS pixels.
-   */
+  /** In CSS pixels. */
   #barSize(full: number): number {
     const share = this.#shown.cinema;
     if (share <= 0) {
@@ -1432,14 +1178,8 @@ export class StageScene {
   }
 
   /**
-   * Starts the blend of a change of the camera mode in the frame of the change (design 2.5), and
-   * gives the share of the rest of the way that this frame moves the values on the screen toward
-   * the live values (`blendShare()`). With reduced motion, the change is a hard cut.
-   *
-   * @param camera The camera of the layout.
-   * @param cinematic True in Cinematic mode.
-   * @param nowMs The time of the frame, in milliseconds.
-   * @returns The share: 1 with no blend.
+   * Starts and steps the blend of a change of the camera mode (design 2.5). Returns the share of
+   * the rest of the way for this frame, or 1 with no blend or with reduced motion.
    */
   #followMode(camera: StageCamera, cinematic: boolean, nowMs: number): number {
     if (cinematic !== this.#cinematic) {
@@ -1466,12 +1206,7 @@ export class StageScene {
     return share;
   }
 
-  /**
-   * Gives the view of the frame for a share of the letterbox (design 2.5).
-   *
-   * @param share The share of the letterbox, from 0 (Free mode) to 1 (Cinematic mode).
-   * @returns The view of the post effects.
-   */
+  /** `share` is from 0 (Free mode) to 1 (Cinematic mode) (design 2.5). */
   #letterboxView(share: number): PostView {
     if (share <= 0) {
       return { rect: null, imageHeight: 1, cinema: 0 };
@@ -1489,23 +1224,10 @@ export class StageScene {
   }
 
   /**
-   * Renders one frame of the current layout. With no layout, it does nothing. The beam takes the
-   * factor of the shot, or in Free mode the factor of the camera distance (design 4.5, 5.6). In
-   * Cinematic mode, the scene shows in the letterbox, and the canvas is black around it (design
-   * 2.5). No pass renders the scene under the bars.
-   *
-   * When the camera and the key shadow of the frame are set, the frame poses only the players in
-   * the view of the camera, or whose shadow can fall into it ({@link FramePoser},
-   * `markNeeded()`, design 5.1, 9.7). The other players hide until a frame needs
-   * them again. A pose is a function of the song time, so such a player shows the correct pose.
-   *
-   * @param shot The camera of the shot of the frame in Cinematic mode, or `null` in Free mode.
-   *   Then the orbit controls move the camera (design 2.5).
-   * @param cover The parts of the page over the canvas, which move the frame (design 2.8).
-   * @param ring The box of the load ring of the play button of the first screen, in CSS pixels,
-   *   or `null` while it does not show. The stage shrinks until it is clear of it.
-   * @param poser The poses of the frame, or `null` to keep the poses of the players. Then all
-   *   players show.
+   * Renders one frame of the current layout (design 2.5, 4.5, 5.1, 5.6, 9.7). When `shot` is
+   * `null`, Free mode orbit controls move the camera. `ring` is the box of the load ring of the
+   * play button in CSS pixels (design 2.8), or `null` while it does not show. When `poser` is
+   * `null`, all players keep their poses and show.
    */
   render(
     shot: CameraPose | null,
@@ -1534,7 +1256,6 @@ export class StageScene {
       beam = freeBeamOpacity(view.stageSide, this.aspect, place);
       light = freeShotLight(view.stageSide, this.aspect, place);
     }
-    // The blend of a change of the mode moves the values of the last frame toward the live ones.
     const shown = this.#shown;
     const cinema = mix(shown.cinema, cinematic ? 1 : 0, share);
     beam = mix(shown.beam, beam, share);
@@ -1642,10 +1363,8 @@ export class StageScene {
   }
 
   /**
-   * Limits the render to the canvas to the letterbox, with no post effects (design 2.5). The
-   * browser clears the canvas before each frame, so the bars stay black.
-   *
-   * @param rect The part of the canvas that shows the scene, or `null` for the full canvas.
+   * Limits the render to the canvas to `rect` when post effects are off (design 2.5). The browser
+   * clears the canvas before each frame, so the bars stay black.
    */
   #scissorCanvas(rect: UvRect | null): void {
     const renderer = this.#renderer;
@@ -1663,15 +1382,9 @@ export class StageScene {
   }
 
   /**
-   * Poses the players that a frame needs, and updates the world matrices and the bone matrices of
-   * the frame one time, before its first render (`holdSkeletons()`). The renders of the frame then
-   * update neither of them again. The camera and the key shadow of the frame must be set.
-   *
-   * @param view The layout of the frame.
-   * @param poser The poses of the frame, or `null` to keep the poses. Then all players show.
-   * @param shot The camera of the shot of the frame, or `null` in Free mode. The frame poses its
-   *   heroes, because the focus reads their heads (design 4.5, 5.6).
-   * @param shadows True to also pose players whose shadows can fall into the view.
+   * Poses the needed players and freezes the world matrices and the bone matrices for the renders
+   * of the frame (`holdSkeletons()`). The camera and the key shadow must be set. The heroes of
+   * `shot` are always posed because the focus reads their heads (design 4.5, 5.6).
    */
   #holdPose(
     view: LayoutView,
@@ -1716,15 +1429,7 @@ export class StageScene {
     }
   }
 
-  /**
-   * Sets the light of the shot of a frame (design 4.5, 5.6): the lamps of a close shot around the
-   * target of the camera, which light the players and the props, and the extra exposure. The
-   * exposure takes the shade share of the rig, as the soft key does.
-   *
-   * @param view The layout of the frame. Its camera has the place of the frame.
-   * @param light The weight of the light of a close shot, from 0 to 1.
-   * @param spot The weight of the follow-spot, from 0 to 1.
-   */
+  /** Sets the light and exposure of a close shot (design 4.5, 5.6). `light` and `spot` are from 0 to 1. */
   #lightShot(view: LayoutView, light: number, spot: number): void {
     const camera = view.camera.camera;
     const rig = shotRig(camera.position.toArray(), view.camera.target, camera.fov, spot);
@@ -1733,13 +1438,7 @@ export class StageScene {
     this.#renderer.toneMappingExposure = this.#exposure * 2 ** stops;
   }
 
-  /**
-   * Gives the room haze of a frame (design 4.5): it starts at the point that the camera looks at,
-   * so the subject and the stage in front of it stay clear.
-   *
-   * @param view The layout of the frame. The depth pass of the beam rendered its depth.
-   * @returns The haze.
-   */
+  /** Gives the room haze starting at the camera target so the subject stays clear (design 4.5). */
   #hazeOf(view: LayoutView): HazeFrame {
     const camera = view.camera.camera;
     const haze = view.look.haze;
@@ -1759,15 +1458,7 @@ export class StageScene {
     return view.venue === 'hall' ? { ...frame, shell: hallShell(view.stageSide) } : frame;
   }
 
-  /**
-   * Eases the stage lights to the aim of the solo flags (design 2.4, 4.5): the pool, the hot spot,
-   * the aim of the key light, the aim of the rim lights, and the pools of the beams. The ease stops
-   * when the lights reach the aim.
-   *
-   * @param view The layout of the frame.
-   * @param nowMs The time of the frame, in milliseconds.
-   * @returns The feet of the visible beams of the frame, or `undefined` with no aim.
-   */
+  /** Eases the stage lights to the solo aim and returns the feet of the visible beams (design 2.4, 4.5). */
   #followAim(view: LayoutView, nowMs: number): readonly StagePair[] | undefined {
     const from = this.#aim;
     const target = this.#aimTarget;
@@ -1792,14 +1483,8 @@ export class StageScene {
   }
 
   /**
-   * Calculates the focus of a frame (design 4.5). A close shot focuses on the nearer eye of its
-   * hero, or on the detail of an insert, after the focus pull of a cut (`CameraPose.focusPull`).
-   * Free mode and the far shots hold all the players in focus (`holdFocusOf()`). The focus comes
-   * only from the camera and the layout, so it does not move by itself.
-   *
-   * @param view The layout of the frame.
-   * @param shot The camera of the shot of the frame, or `null` in Free mode.
-   * @returns The focus.
+   * Calculates the focus of a frame (design 4.5): the nearer eye of the shot hero (or the detail
+   * of an insert), or all the players in Free mode and the far shots.
    */
   #focusOf(view: LayoutView, shot: CameraPose | null): Focus {
     const camera = view.camera.camera;
@@ -1837,14 +1522,10 @@ export class StageScene {
   }
 
   /**
-   * Makes the environment of the reflections, the bake of the static props, and the captured
-   * environment of the shown layout again after a restored WebGL context, in steps (design 7.2).
-   * The PMREM of the environment, the bake, and the capture render one time, so a lost context
-   * loses their content. The renderer makes its own state again in its listener of the restore.
-   * The steps wait for the GPU, and WebGL changes the status of a fence or of a parallel compile
-   * only between two tasks, so `runAll()` cannot run them: the app runs them in slices.
-   *
-   * @returns The steps.
+   * Makes the reflection environment, the bake of the static props, and the captured environment
+   * again after a restored WebGL context, in steps (design 7.2). WebGL changes the status of a
+   * fence or of a parallel compile only between two tasks, so `runAll()` cannot run them: the app
+   * runs them in slices.
    */
   *restoreSteps(): Steps<undefined> {
     // The generator of the lost context holds no valid target, so a new one makes the maps.

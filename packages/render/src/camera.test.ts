@@ -12,7 +12,6 @@ import {
 /** The stage side of the Boulanger demo, in meters. */
 const SIDE = 11.19;
 
-/** The stage center that Free mode turns around: the target of the default view. */
 const CENTER = new Vector3(...DEFAULT_TARGET);
 
 describe('StageCamera (design 2.5, 5.6)', () => {
@@ -24,11 +23,6 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     -1 + 4 * Math.cos(0.44) * 0.866,
   ] as const;
 
-  /**
-   * Expects the camera at the position of the solo shot.
-   *
-   * @param camera The camera.
-   */
   function expectShotPosition(camera: StageCamera): void {
     const p = camera.camera.position;
     expect(p.x).toBeCloseTo(position[0], 6);
@@ -36,21 +30,10 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     expect(p.z).toBeCloseTo(position[2], 6);
   }
 
-  /**
-   * Calculates the distance of the camera from the stage center.
-   *
-   * @param camera The camera.
-   * @returns The distance, in meters.
-   */
   function centerDistance(camera: StageCamera): number {
     return camera.camera.position.distanceTo(CENTER);
   }
 
-  /**
-   * Expects the camera on the ray from the stage center through the camera of the solo shot.
-   *
-   * @param camera The camera.
-   */
   function expectOnShotRay(camera: StageCamera): void {
     const p = camera.camera.position.clone().sub(CENTER);
     const ray = new Vector3(...position).sub(CENTER);
@@ -113,7 +96,6 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     expect(centerDistance(reduced)).toBeCloseTo(0.6 * defaultView(SIDE, 1440, 900).distance, 6);
     expectOnShotRay(reduced);
     reduced.dispose();
-    // A wide shot looks at the stage center already, from far away.
     const wide = new StageCamera(null, SIDE, false);
     wide.resize(1440, 900);
     wide.follow({
@@ -137,7 +119,6 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     camera.resize(1440, 900);
     camera.reset();
     camera.update(1000);
-    // A zoom moves the camera to 3 m from the stage center on the line of the default view.
     const direction = camera.camera.position.clone().sub(CENTER).normalize();
     camera.camera.position.copy(CENTER).addScaledVector(direction, 3);
     camera.update(1016);
@@ -150,7 +131,6 @@ describe('StageCamera (design 2.5, 5.6)', () => {
       9,
     );
     expect(centerDistance(camera)).toBeCloseTo(limit, 6);
-    // The camera stays on the line of the default view.
     const now = camera.camera.position.clone().sub(CENTER).normalize();
     expect(now.distanceTo(direction)).toBeLessThan(1e-9);
     camera.dispose();
@@ -240,7 +220,6 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     reduced.frameTo({ right: 0, lift: 0, strip: 0 }, null, 1000);
     reduced.frameTo({ right: 352, lift: 0, strip: 0 }, null, 1016);
     expect(reduced.frame.x).toBe(544);
-    // The projection follows the frame: the middle of the frame moves to x = 544.
     const view = camera.camera.view;
     expect(view?.offsetX).toBeCloseTo(176, 9);
     expect(view?.offsetY).toBeCloseTo(34, 9);
@@ -277,13 +256,7 @@ describe('StageCamera (design 2.5, 5.6)', () => {
     expect(reduced.frame.scale).toBe(1);
   });
 
-  /**
-   * Gives the place of a point on a canvas of 1440 × 900.
-   *
-   * @param camera The camera.
-   * @param point The point.
-   * @returns The x and the y on the canvas, in CSS pixels.
-   */
+  /** In CSS pixels. */
   function onCanvas(camera: StageCamera, point: readonly [number, number, number]): number[] {
     camera.camera.updateMatrixWorld();
     const p = new Vector3(...point).project(camera.camera);

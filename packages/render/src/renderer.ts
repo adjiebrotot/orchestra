@@ -38,7 +38,6 @@ export const STAGE_TONE = {
   exposure: 0.7,
 } as const;
 
-/** The settings of the renderer of a look. */
 interface RendererSettings {
   readonly alpha: boolean;
   readonly antialias: boolean;
@@ -51,9 +50,6 @@ interface RendererSettings {
 /**
  * Gives the settings of the renderer of a look. A multisample canvas holds 83 MB at
  * 2880 × 1800 for the final pass alone, so the canvas of the post effects has no MSAA.
- *
- * @param look The look.
- * @returns The settings.
  */
 export function rendererSettings(look: RendererLook): RendererSettings {
   if (look === 'gallery') {
@@ -74,19 +70,7 @@ export function rendererSettings(look: RendererLook): RendererSettings {
   };
 }
 
-/**
- * Creates the WebGL2 renderer of a page (design 2.6, 4.5).
- *
- * With post effects, the scene renders into the target of the post effects (scene/post.ts), which
- * clears to the dark of the hall, and the final pass writes each pixel of the canvas. MSAA stays
- * on in all tiers: in the target with post effects, and in the canvas without them.
- *
- * @param canvas The canvas of the page.
- * @param tier The quality tier. It sets the pixel ratio.
- * @param devicePixelRatio The `devicePixelRatio` of the window.
- * @param look The look of the renderer.
- * @returns The renderer. Its size is not set yet.
- */
+/** Creates the WebGL2 renderer of a page (design 2.6, 4.5). Its size is not set yet. */
 export function createRenderer(
   canvas: HTMLCanvasElement,
   tier: QualityTier,

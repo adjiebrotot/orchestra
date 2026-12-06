@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { watchPixelRatio } from './pixel-ratio.ts';
 import type { MediaChangeSource, PixelRatioSource } from './pixel-ratio.ts';
 
-/** A media query of a fake window. `change()` calls its listeners. */
 class FakeQuery implements MediaChangeSource {
   readonly media: string;
   readonly listeners = new Set<() => void>();
@@ -27,7 +26,6 @@ class FakeQuery implements MediaChangeSource {
   }
 }
 
-/** A window with a `devicePixelRatio` that a test sets. */
 class FakeWindow implements PixelRatioSource {
   devicePixelRatio = 2;
   readonly queries: FakeQuery[] = [];
@@ -38,7 +36,6 @@ class FakeWindow implements PixelRatioSource {
     return fake;
   }
 
-  /** The query that has a listener now. */
   get watched(): FakeQuery | undefined {
     return this.queries.find((query) => query.listeners.size > 0);
   }

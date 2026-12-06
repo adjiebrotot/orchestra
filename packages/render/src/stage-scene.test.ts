@@ -87,13 +87,6 @@ describe('effectTime (design 2.5, review of step 8, L3)', () => {
 });
 
 describe('renderScenePass (design 4.5, the shadow map in the depth pass of the beam)', () => {
-  /**
-   * Renders one scene pass, and records the setting of the shadow map at the render and after it.
-   *
-   * @param depthPass True if the depth pass of the beam rendered before the scene pass.
-   * @param autoUpdate The setting of the shadow map before the pass.
-   * @returns The setting at the render, then the setting after the pass.
-   */
   function record(depthPass: boolean, autoUpdate: boolean): boolean[] {
     const shadowMap = { autoUpdate };
     const settings: boolean[] = [];

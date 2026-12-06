@@ -53,29 +53,16 @@ import { createStringBands, updateStringBands } from './harp-strings.ts';
 import type { StringBands } from './harp-strings.ts';
 
 /**
- * Creates the geometry of a player model with a body (design 4.4): the body in the bind
- * pose of the body, with four bones for each vertex and the corrective shapes of the arms as morph
- * targets, and the instrument on the bones of the player. The colors of the body hold its
- * baked occlusion, so the geometry adds none. The body gets its smooth normals, with their changes
- * for the corrective shapes as morph normals (design 4.5). The instrument keeps the crease normals
- * of its finishes. A body with a color map gets its texture points as the attribute `uv1`, when
- * they load after the first frame (`fillUvsOnLoad()`, design 7.2). All players of one model share
- * the geometry.
- *
- * @param model The player model of `models/`.
- * @returns The geometry. Its skin indices point at the bones of {@link createPlayerMesh}.
+ * Creates the geometry of a player model with a body (design 4.4, 4.5). The colors of the body
+ * hold its baked occlusion, so the geometry adds none. A body with a color map gets its texture
+ * points as `uv1` when they load after the first frame (design 7.2). All players of one model
+ * share the geometry, and its skin indices point at the bones of {@link createPlayerMesh}.
  */
 export function createPlayerGeometry(model: PlayerModel): BufferGeometry {
   return runAll(createPlayerGeometrySteps(model));
 }
 
-/**
- * Creates the geometry of a player model as {@link createPlayerGeometry} does, in steps (design
- * 7.2).
- *
- * @param model The player model of `models/`.
- * @returns The steps, which return the geometry.
- */
+/** Creates the geometry of a player model in steps (design 7.2). */
 function* createPlayerGeometrySteps(model: PlayerModel): Steps<BufferGeometry> {
   const render = yield* bodyRenderMeshSteps(model.bodyRig, model.mesh);
   yield;
@@ -116,25 +103,15 @@ function* createPlayerGeometrySteps(model: PlayerModel): Steps<BufferGeometry> {
   return geometry;
 }
 
-/**
- * Tells if a player model moves ranges of its corners: the keys of a keyboard, the strings and
- * the pedals of a harp, or the copies of the switched pieces.
- *
- * @param model The player model.
- * @returns True for a model whose players need their own positions ({@link ownGeometry}).
- */
 function movesCorners(model: PlayerModel): boolean {
   return !!(model.keys || model.strings || model.pedals || model.copies);
 }
 
-/** The parts of a player mesh with a body that a pose needs. */
 interface BodyPlayer {
   /** The player model, for the wireframe armature overlay (`scene/wireframe.ts`). */
   readonly model: PlayerModel;
   readonly rig: BodyRig;
-  /** The skeleton of the player, which `poseAt()` poses. */
   readonly skeleton: PlayerSkeleton;
-  /** The bones of the pose, written on each frame. */
   readonly pose: BodyPose;
 }
 
@@ -147,7 +124,6 @@ interface BodyPlayer {
  * a skeleton of three.js, for example in the gallery.
  */
 class FrameSkeleton extends Skeleton {
-  /** True between {@link FrameSkeleton.hold} and {@link FrameSkeleton.release}. */
   #held = false;
 
   /**
@@ -157,43 +133,29 @@ class FrameSkeleton extends Skeleton {
   #locals: Float32Array | null = null;
 
   /**
-   * Takes the bone matrices from the matrices of a pose, in the axes of the mesh. The mesh uses
-   * the detached bind mode of three.js with the identity bind matrix ({@link readPoseLocals}), and
-   * the inverse bind matrix of each bone is the identity ({@link createBodyMesh}). Each bone matrix
-   * is thus the matrix of its bone in the pose, and the model matrix of the mesh moves the skinned
-   * vertex into the world. An update copies the pose and does no matrix product. The bones need
-   * no world matrix, and the scene does not visit them (design 9.7).
-   *
-   * @param locals The matrices of the bones in the axes of the mesh, 16 numbers for each bone.
+   * Takes the bone matrices from the matrices of a pose, in the axes of the mesh (16 numbers for
+   * each bone). The mesh uses the detached bind mode of three.js with the identity bind matrix
+   * ({@link readPoseLocals}), and the inverse bind matrix of each bone is the identity
+   * ({@link createBodyMesh}), so an update copies the pose and does no matrix product (design 9.7).
    */
   readLocals(locals: Float32Array): void {
     this.#locals = locals;
   }
 
-  /** True when the pose gives the bone matrices ({@link FrameSkeleton.readLocals}). */
   get readsLocals(): boolean {
     return this.#locals !== null;
   }
 
-  /**
-   * Computes the bone matrices from the world matrices of the bones, or copies them from the pose
-   * of {@link FrameSkeleton.readLocals}, and keeps them until {@link FrameSkeleton.release}.
-   */
   hold(): void {
     this.#held = false;
     this.update();
     this.#held = true;
   }
 
-  /** Ends the hold: the next call of `update()` computes the bone matrices again. */
   release(): void {
     this.#held = false;
   }
 
-  /**
-   * Computes the bone matrices, except during a hold. A skeleton that reads the pose copies the
-   * matrices of the pose ({@link FrameSkeleton.readLocals}).
-   */
   override update(): void {
     if (this.#held) {
       return;
@@ -211,13 +173,8 @@ class FrameSkeleton extends Skeleton {
 }
 
 /**
- * Computes the bone matrices of the players of a frame one time, and keeps them for each render of
- * the frame ({@link FrameSkeleton}). A skeleton that does not read the pose needs the world
- * matrices of its bones.
- *
- * @param meshes The player meshes of {@link createPlayersSteps}.
- * @param needed A flag for each mesh, or `null` for all. A mesh with the flag 0 keeps its old bone
- *   matrices: the frame does not draw it (design 9.7).
+ * Computes the bone matrices of the players one time for the renders of a frame. A mesh with the
+ * flag 0 in `needed` keeps its old bone matrices: the frame does not draw it (design 9.7).
  */
 export function holdSkeletons(
   meshes: readonly SkinnedMesh[],
@@ -231,11 +188,6 @@ export function holdSkeletons(
   }
 }
 
-/**
- * Ends the hold of {@link holdSkeletons} after the renders of a frame.
- *
- * @param meshes The player meshes of {@link createPlayersSteps}.
- */
 export function releaseSkeletons(meshes: readonly SkinnedMesh[]): void {
   for (const mesh of meshes) {
     if (mesh.skeleton instanceof FrameSkeleton) {
@@ -246,13 +198,10 @@ export function releaseSkeletons(meshes: readonly SkinnedMesh[]): void {
 
 /**
  * Creates the hidden group that holds the bones of a player mesh. three.js visits each child of a
- * visible object in each render and in each shadow map, and stops at a hidden object. A bone draws
- * nothing, so the group hides the bones: a player with a body has `BODY_POSE_BONES` (102) bones,
- * so the 55 players of `perf-60.mid` give about 5,600 visits in each pass. The group stays at the
- * origin of the mesh, and a product with the identity matrix is exact, so the world matrices of
+ * visible object in each render and in each shadow map, and stops at a hidden object. A player
+ * with a body has `BODY_POSE_BONES` (102) bones, so the 55 players of `perf-60.mid` give about
+ * 5,600 visits in each pass. The group stays at the origin of the mesh, so the world matrices of
  * the bones do not change.
- *
- * @returns The group.
  */
 function createBoneGroup(): Group {
   const group = new Group();
@@ -261,87 +210,65 @@ function createBoneGroup(): Group {
   return group;
 }
 
-/** The player meshes with a body. */
 const bodyPlayers = new WeakMap<SkinnedMesh, BodyPlayer>();
 
-/** The keys of a player mesh with a keyboard, which {@link applyPose} turns (design 4.6, 5.3). */
+/** The keys of a player mesh with a keyboard (design 4.6, 5.3). */
 interface KeyMesh {
   readonly keys: PianoKeys;
   /** The geometry that the players of the model share. Its positions are the bind places. */
   readonly shared: BufferGeometry;
-  /** The bind places of the corners: the positions of {@link KeyMesh.shared}. */
   readonly bind: Float32Array;
-  /** The positions of the mesh, with the turns of its keys. */
   readonly position: BufferAttribute;
-  /** The level of each key in {@link KeyMesh.position}. */
   readonly levels: Float32Array;
 }
 
-/** The player meshes with a keyboard. */
 const keyMeshes = new WeakMap<SkinnedMesh, KeyMesh>();
 
-/** The pedals of a player mesh with a harp, which {@link applyPose} turns (design 4.6, 5.3). */
+/** The pedals of a player mesh with a harp (design 4.6, 5.3). */
 interface PedalMesh {
   readonly pedals: HarpPedals;
-  /** The bind places of the corners. */
   readonly bind: Float32Array;
-  /** The positions of the mesh, with the turns of its pedals. */
   readonly position: BufferAttribute;
-  /** The notch of each pedal in {@link PedalMesh.position}. */
   readonly notches: Float32Array;
 }
 
-/** The player meshes with a harp that has pedals. */
 const pedalMeshes = new WeakMap<SkinnedMesh, PedalMesh>();
 
-/**
- * The copies of the switched pieces of a player mesh, which {@link applyPose} shows or hides
- * (design 4.6, 5.3).
- */
+/** The copies of the switched pieces of a player mesh (design 4.6, 5.3). */
 interface CopyMesh {
   readonly copies: PieceCopies;
-  /** The bind places of the corners. */
   readonly bind: Float32Array;
   /** The positions of the mesh, with the hidden copies at one point. */
   readonly position: BufferAttribute;
-  /** 1 for each copy that {@link CopyMesh.position} shows, and 0 for a hidden copy. */
+  /** 1 for each shown copy, and 0 for a hidden copy. */
   readonly shown: Uint8Array;
 }
 
-/** The player meshes with switched pieces. */
 const copyMeshes = new WeakMap<SkinnedMesh, CopyMesh>();
 
 /**
- * The strings of a player mesh with a harp, which {@link applyPose} moves (design 4.6, 5.3): the
- * bands of the swinging strings, and the parts of the strings, which close onto their lines while
- * their bands show.
+ * The strings of a player mesh with a harp (design 4.6, 5.3): the bands of the swinging strings,
+ * and the parts of the strings, which close onto their lines while their bands show.
  */
 interface StringMesh {
   readonly bands: StringBands;
   /** The geometry that the players of the model share. Its positions are the bind places. */
   readonly shared: BufferGeometry;
-  /** The bind places of the corners: the positions of {@link StringMesh.shared}. */
   readonly bind: Float32Array;
-  /** The positions of the mesh, with the closed strings. */
   readonly position: BufferAttribute;
   /** The point on the line of its string of each corner of the strings, from the first string. */
   readonly lines: Float32Array;
-  /** 1 for each string whose part is closed in {@link StringMesh.position}. */
+  /** 1 for each string whose part is closed in `position`. */
   readonly closed: Uint8Array;
 }
 
-/** The player meshes with a harp. */
 const stringMeshes = new WeakMap<SkinnedMesh, StringMesh>();
 
 /**
- * Creates the geometry of one player with keys or strings that move: a position attribute of its
- * own, because two players of one model play different notes, and each other attribute and the
- * morph attributes of the shared geometry (design 4.6). The attribute names stay the same, so the
- * mesh keeps the program variant of the shared geometry, and it adds no draw call.
- *
- * @param shared The geometry that the players of the model share.
- * @returns The geometry of the player.
- * @throws Error if the shared geometry has no positions of 32-bit floats.
+ * Creates a geometry with a position attribute of its own for a player with moving keys or
+ * strings, sharing all other attributes and the morph attributes (design 4.6). The attribute
+ * names stay the same, so the mesh keeps the program variant of the shared geometry, and it adds
+ * no draw call.
  */
 function ownGeometry(shared: BufferGeometry): BufferGeometry {
   const geometry = new BufferGeometry();
@@ -366,25 +293,13 @@ function ownGeometry(shared: BufferGeometry): BufferGeometry {
   return geometry;
 }
 
-/**
- * Gives the geometry that the players of the model of a mesh share. A player with a keyboard or a
- * harp has a geometry of its own ({@link ownGeometry}), with the same bind places.
- *
- * @param mesh A mesh of {@link createPlayerMesh}.
- * @returns The shared geometry.
- */
 export function sharedGeometryOf(mesh: SkinnedMesh): BufferGeometry {
   return keyMeshes.get(mesh)?.shared ?? stringMeshes.get(mesh)?.shared ?? mesh.geometry;
 }
 
 /**
- * Gives the point on the line of its string of each corner of the strings of a harp (design
- * 4.6), in the bind pose: the place of the corner when the part of its string closes.
- *
- * @param strings The strings of the player model.
- * @param bind The bind places of the corners.
- * @returns Three numbers for each corner of the strings, from the first corner of the first
- *   string.
+ * Gives the point on the line of its string for each corner of the strings of a harp, in the bind
+ * pose (design 4.6): three numbers for each corner, from the first corner of the first string.
  */
 function stringLinePoints(strings: HarpStrings, bind: Float32Array): Float32Array {
   const start = strings.corners[0] ?? 0;
@@ -407,19 +322,8 @@ function stringLinePoints(strings: HarpStrings, bind: Float32Array): Float32Arra
 }
 
 /**
- * Creates the skinned mesh of one player (design 4.4). Each player has its own bones, so that
- * each player gets its own pose. A player with a keyboard or a harp also gets its own positions,
- * so that its keys go down with its notes, and its strings close while their bands show
- * ({@link ownGeometry}). The bands of a harp are a child of the mesh ({@link createStringBands}).
- * A player whose body has a color map for the palette of its species
- * (`PlayerModel.bodyMap`) gets the copy of the shared material with the map (`bodyMapMaterial()`,
- * design 4.5). A player whose body has eyeballs gets a copy with
- * the eye light (`eyeLightMaterial()`, design 4.5).
- *
- * @param model The player model of `models/`.
- * @param geometry The geometry of the model, from {@link createPlayerGeometry}.
- * @param materials The shared material.
- * @returns The mesh, with its bones in the order of `BONE_NAMES`.
+ * Creates the skinned mesh of one player with its own bones (design 4.4, 4.5). A player with a
+ * keyboard or a harp also gets its own positions ({@link ownGeometry}).
  */
 export function createPlayerMesh(
   model: PlayerModel,
@@ -487,15 +391,9 @@ export function createPlayerMesh(
 }
 
 /**
- * Creates the skinned mesh of a player with a body (design 4.4). Each bone of the body and
- * of the player is a child of the mesh, with no parent bone: {@link applyPose} writes the matrix
- * of each bone from the pose of the player (`poseBodyBones()`).
- *
- * @param model The player model.
- * @param rig The rig of its body.
- * @param geometry The geometry of the model, from {@link createPlayerGeometry}.
- * @param materials The shared material.
- * @returns The mesh in the bind pose of the player.
+ * Creates the skinned mesh of a player with a body in the bind pose (design 4.4). Each bone is a
+ * child of the mesh, with no parent bone: {@link applyPose} writes the matrix of each bone from
+ * `poseBodyBones()`.
  */
 function createBodyMesh(
   model: PlayerModel,
@@ -534,19 +432,12 @@ function createBodyMesh(
   return mesh;
 }
 
-/** The bone offsets of the pose of {@link applyBodyPose}, which it writes before each read. */
 const frameOffsets: WritableBoneOffsets = { ...NO_OFFSETS };
 
 /** The bones of a mesh whose skeleton reads the pose: none of them gets a copy of the pose. */
 const NO_BONES: readonly Bone[] = [];
 
-/**
- * Copies a pose to the bones of a player mesh with a body: the matrix of each bone and the
- * weights of the corrective shapes (design 4.4, 5.1).
- *
- * @param mesh A mesh of {@link createBodyMesh}. Another mesh does not change.
- * @param pose The pose of the player.
- */
+/** Copies a pose to the bones and corrective shapes of a player mesh with a body (design 4.4, 5.1). */
 function applyBodyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
   const player = bodyPlayers.get(mesh);
   if (!player) {
@@ -561,7 +452,6 @@ function applyBodyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
     eyeScale,
     player.pose,
   );
-  // A skeleton that reads the pose computes its bone matrices from it, so its bones keep no copy.
   const skeleton = mesh.skeleton;
   const bones =
     skeleton instanceof FrameSkeleton && skeleton.readsLocals ? NO_BONES : skeleton.bones;
@@ -589,16 +479,10 @@ function applyBodyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
 }
 
 /**
- * Lets the skeleton of a player mesh compute its bone matrices from the pose of each frame
- * ({@link FrameSkeleton.readLocals}), and takes the group of the bones out of the mesh, so that
- * no update of the world matrices visits the bones. The bone matrices are then in the axes of the
- * mesh, so the mesh uses the detached bind mode of three.js with the identity bind matrix: the
- * shader keeps the bone matrices, and the model matrix moves the skinned vertex. Each pass that
- * draws the mesh, also a depth pass or a shadow map, uses the same skin chunks of three.js. The
- * stage holds the skeletons in each frame ({@link holdSkeletons}). The bones of the mesh keep the
- * bind pose, so {@link hideBone} does not apply to the mesh.
- *
- * @param mesh A mesh of {@link createBodyMesh}. Another mesh does not change.
+ * Lets the skeleton read its bone matrices directly from the pose ({@link FrameSkeleton.readLocals})
+ * and removes the bone group from the mesh, so world matrix updates do not visit the bones. The
+ * mesh uses the detached bind mode with the identity bind matrix, and its bones keep the bind
+ * pose, so {@link hideBone} does not apply to it.
  */
 function readPoseLocals(mesh: SkinnedMesh): void {
   const player = bodyPlayers.get(mesh);
@@ -615,37 +499,21 @@ function readPoseLocals(mesh: SkinnedMesh): void {
 
 /** The middles of the eyes and of the head of a posed player, in world axes (design 4.5, 5.6). */
 export interface HeadPoints {
-  /** The middle of the left eye: the posed head of the eye bone `eye_L`. */
   readonly eyeL: [number, number, number];
-  /** The middle of the right eye: the posed head of the eye bone `eye_R`. */
   readonly eyeR: [number, number, number];
-  /** The middle of the head: the posed `headCenter` of the body. */
   readonly head: [number, number, number];
 }
 
-/** The indices of the body bones of {@link HeadPoints}. */
 const HEAD_POINT_BONES = {
   eyeL: BODY_BONES.indexOf('eye_L'),
   eyeR: BODY_BONES.indexOf('eye_R'),
   head: BODY_BONES.indexOf('head'),
 } as const;
 
-/** The pose matrix of one bone, which {@link writePosedPoint} writes before it reads it. */
 const posedMatrix = new Matrix4();
-
-/** The point of {@link writePosedPoint}, which it writes before it reads it. */
 const posedPoint = new Vector3();
 
-/**
- * Writes a point of a body in the bind pose at its place in the pose of the last frame, in
- * world axes.
- *
- * @param mesh The player mesh. Its world matrix must be ready.
- * @param matrices The pose matrices of the body bones of the mesh (`BodyPose.matrices`).
- * @param bone The index of the body bone that the point follows.
- * @param bind The point in the bind pose, in the model axes.
- * @param out The point to write.
- */
+/** `mesh.matrixWorld` must be ready. `bind` is in model axes, and `out` is in world axes. */
 function writePosedPoint(
   mesh: SkinnedMesh,
   matrices: Float32Array,
@@ -664,16 +532,9 @@ function writePosedPoint(
 }
 
 /**
- * Writes the middles of the eyes and of the head of a player in the pose of the last frame, for
- * the focus of a shot (design 4.5, 5.6). Each body gives the bind place of its eye bones: the
- * middle of a bead eye, or of the sphere of an eye of its mesh (design 4.4). The pose matrix of
- * an eye bone keeps the middle of the eye at its place in a blink. Thus the points need no
- * constant of a species.
- *
- * @param mesh A mesh of {@link createPlayerMesh}, posed by {@link applyPose}. Its world matrix
- *   must be ready.
- * @param out The points to write.
- * @returns True if it wrote the points, or false for a mesh with no body.
+ * Writes the middles of the eyes and of the head in the pose of the last frame (design 4.4, 4.5,
+ * 5.6). `mesh.matrixWorld` must be ready. The pose matrix of an eye bone keeps the middle of the
+ * eye at its place in a blink. Returns false for a mesh with no body.
  */
 export function writeHeadPoints(mesh: SkinnedMesh, out: HeadPoints): boolean {
   const player = bodyPlayers.get(mesh);
@@ -691,30 +552,19 @@ export function writeHeadPoints(mesh: SkinnedMesh, out: HeadPoints): boolean {
 
 /** The model and the bone matrices of a posed player, for the armature overlay. */
 export interface PlayerArmature {
-  /** The player model, with its body rig, its skeleton, and its mesh. */
   readonly model: PlayerModel;
   /** The bone matrices of the last pose, 16 numbers for each bone in model axes. */
   readonly matrices: Float32Array;
 }
 
-/**
- * Gives the model and the current bone matrices of a player mesh, for the wireframe armature
- * overlay (`scene/wireframe.ts`).
- *
- * @param mesh A mesh of {@link createPlayerMesh}.
- * @returns The model and the bone matrices, or `null` for a mesh with no body.
- */
 export function playerArmatureOf(mesh: SkinnedMesh): PlayerArmature | null {
   const player = bodyPlayers.get(mesh);
   return player ? { model: player.model, matrices: player.pose.matrices } : null;
 }
 
 /**
- * Hides the parts of one bone of a player mesh: the bone scales to 0, for example the baton of a
- * silhouette. The next pose shows the parts again.
- *
- * @param mesh A mesh of {@link createPlayerMesh}.
- * @param name The bone of the player.
+ * Scales the bone to 0 to hide its parts, for example the baton of a silhouette. The next pose
+ * shows the parts again.
  */
 export function hideBone(mesh: SkinnedMesh, name: BoneName): void {
   const bone = mesh.skeleton.bones[BODY_BONES.length + boneIndex(name)];
@@ -725,14 +575,7 @@ export function hideBone(mesh: SkinnedMesh, name: BoneName): void {
   bone.matrixWorldNeedsUpdate = true;
 }
 
-/**
- * Copies a pose to the bones of a player mesh: the bones of the body from the pose
- * ({@link applyBodyPose}), the turns of the keys of a mesh with a keyboard ({@link applyKeys}),
- * and the swings of the strings of a mesh with a harp ({@link applyStrings}) (design 5.1).
- *
- * @param mesh A mesh of {@link createPlayerMesh}.
- * @param pose The pose, with one rotation for each bone.
- */
+/** Copies a pose to the bones, keys, pedals, switched pieces, and harp strings of a player mesh (design 5.1). */
 export function applyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
   applyKeys(mesh, pose.keys);
   applyPedals(mesh, pose.pedals);
@@ -742,12 +585,8 @@ export function applyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
 }
 
 /**
- * Sends a range of corners of a position attribute to the GPU in the next render. A range that the
- * renderer did not upload, for example of a culled mesh, joins the new range.
- *
- * @param position The positions.
- * @param from The first corner of the range.
- * @param to The end of the range, excluded.
+ * Sends corners `from` to `to` (excluded) to the GPU in the next render. A range that the renderer
+ * did not upload, for example of a culled mesh, joins the new range.
  */
 function uploadCorners(position: BufferAttribute, from: number, to: number): void {
   let start = from;
@@ -763,12 +602,8 @@ function uploadCorners(position: BufferAttribute, from: number, to: number): voi
 }
 
 /**
- * Moves the strings of a player mesh with a harp to the swings of a pose (design 4.6, 5.3): the
- * bands of the swinging strings follow the bone of the strings, and the part of each swinging
- * string closes onto its line, so that only its band shows. A still string opens again.
- *
- * @param mesh A mesh of {@link createPlayerMesh}. A mesh with no harp does not change.
- * @param swings The swings of the strings, from `AnimalPose.strings`. With none, all are still.
+ * Updates the swinging string bands of a harp and closes each swinging string onto its line so
+ * that only its band shows (design 4.6, 5.3).
  */
 function applyStrings(mesh: SkinnedMesh, swings: Float32Array | null | undefined): void {
   const own = stringMeshes.get(mesh);
@@ -810,15 +645,7 @@ function applyStrings(mesh: SkinnedMesh, swings: Float32Array | null | undefined
   }
 }
 
-/**
- * Turns the corners of one key from their bind places around the line of the keys (design 4.6).
- *
- * @param keys The keys of the mesh.
- * @param bind The bind places of the corners.
- * @param out The positions to write.
- * @param key The index of the key.
- * @param angle The turn, in radians. A positive turn moves the front of the key down.
- */
+/** `angle` is in radians; a positive turn moves the front of the key down (design 4.6). */
 function turnKey(
   keys: PianoKeys,
   bind: Float32Array,
@@ -830,14 +657,8 @@ function turnKey(
 }
 
 /**
- * Turns a range of corners from their bind places around a line (design 4.6).
- *
- * @param bind The bind places of the corners.
- * @param out The positions to write.
- * @param from The first corner.
- * @param to The end of the corners, excluded.
- * @param line A point on the line and its unit direction.
- * @param angle The turn, in radians, around the direction of the line.
+ * Turns corners `from` to `to` (excluded) around `line.axis` (a unit direction) by `angle` in
+ * radians (design 4.6).
  */
 function turnCorners(
   bind: Float32Array,
@@ -864,14 +685,7 @@ function turnCorners(
   }
 }
 
-/**
- * Turns the keys of a player mesh with a keyboard to their press levels (design 4.6, 5.3). Only
- * the keys whose level changed since the last frame move, and only their corners go to the GPU:
- * one range from the first changed key to the last.
- *
- * @param mesh A mesh of {@link createPlayerMesh}. A mesh with no keyboard does not change.
- * @param levels The level of each key, from `AnimalPose.keys`. With none, all keys are up.
- */
+/** Turns the keys of a keyboard to their press levels (design 4.6, 5.3). */
 function applyKeys(mesh: SkinnedMesh, levels: Float32Array | null | undefined): void {
   const own = keyMeshes.get(mesh);
   if (!own) {
@@ -900,14 +714,7 @@ function applyKeys(mesh: SkinnedMesh, levels: Float32Array | null | undefined): 
   }
 }
 
-/**
- * Turns the pedals of a player mesh with a harp into their notches (design 4.6, 5.3). Only the
- * pedals whose notch changed since the last frame move.
- *
- * @param mesh A mesh of {@link createPlayerMesh}. A mesh with no pedals does not change.
- * @param notches The notch of each pedal, from `AnimalPose.pedals`. With none, each pedal stays
- *   in its natural notch.
- */
+/** Turns the pedals of a harp into their notches (design 4.6, 5.3). */
 function applyPedals(mesh: SkinnedMesh, notches: Float32Array | null | undefined): void {
   const own = pedalMeshes.get(mesh);
   const out = own?.position.array;
@@ -937,14 +744,9 @@ function applyPedals(mesh: SkinnedMesh, notches: Float32Array | null | undefined
 }
 
 /**
- * Shows the copies of the switched pieces of a player mesh that a pose holds (design 4.6, 5.3):
- * copy `2 p` of piece `p` on the trap table when its value is 0, and copy `2 p + 1` in a paw when
- * it is 1. The corners of a hidden copy go to its point (`PieceCopies.hides`), so its triangles
- * draw nothing. Only the copies that changed since the last frame move.
- *
- * @param mesh A mesh of {@link createPlayerMesh}. A mesh with no copies does not change.
- * @param held The value of each switched piece, from `AnimalPose.held`. With none, the pieces lie
- *   on the table.
+ * Shows copy `2 p` of piece `p` on the trap table when `held[p]` is below 0.5, and copy `2 p + 1`
+ * in a paw otherwise (design 4.6, 5.3). The corners of a hidden copy go to `PieceCopies.hides`,
+ * so its triangles draw nothing.
  */
 function applyCopies(mesh: SkinnedMesh, held: Float32Array | null | undefined): void {
   const own = copyMeshes.get(mesh);
@@ -982,13 +784,8 @@ function applyCopies(mesh: SkinnedMesh, held: Float32Array | null | undefined): 
 }
 
 /**
- * Copies the poses of a scene to the player meshes (design 5.1).
- *
- * @param meshes The meshes of {@link createPlayersSteps}: one for each player in the order of
- *   `ScenePose.players`, then the conductor.
- * @param pose The poses of the frame, from `poseAt()`.
- * @param needed A flag for each mesh, or `null` for all. A mesh with the flag 0 keeps its old pose
- *   (design 9.7).
+ * Copies a scene pose to `meshes` in the order of `ScenePose.players`, then the conductor (design
+ * 5.1). A mesh with the flag 0 in `needed` keeps its old pose (design 9.7).
  */
 export function applyScenePose(
   meshes: readonly SkinnedMesh[],
@@ -1004,7 +801,6 @@ export function applyScenePose(
   }
 }
 
-/** One player to show: the species, the instrument, and the place on the stage. */
 export interface PlayerSpot {
   readonly species: SpeciesId;
   readonly instrument: InstrumentId;
@@ -1017,14 +813,8 @@ export interface PlayerSpot {
 }
 
 /**
- * Creates the players of a scene in the bind pose, in steps (design 7.2). The players of one kind
- * (species, instrument, and kettle count) share one model and one geometry, and all players share
- * the material. `poseAt()` gives their poses from the first frame (design 5.1).
- *
- * @param spots The players and their places.
- * @param materials The shared material.
- * @param models The player models of the score, which the layout and the pose plan share.
- * @returns The steps, which return one skinned mesh for each player, in the order of `spots`.
+ * Creates one skinned mesh in the bind pose for each spot, in steps (design 5.1, 7.2). Players of
+ * one kind share one model and one geometry, and all players share `materials`.
  */
 export function* createPlayersSteps(
   spots: readonly PlayerSpot[],
@@ -1051,13 +841,6 @@ export function* createPlayersSteps(
   return meshes;
 }
 
-/**
- * Creates a static mesh from mesh data, for example the merged props of a layout.
- *
- * @param data The mesh data of `models/`.
- * @param materials The shared material.
- * @returns The mesh. It casts and receives shadows.
- */
 export function createStaticMesh(data: MeshData, materials: readonly MeshStandardMaterial[]): Mesh {
   const mesh = new Mesh(shareCorners(createGeometry(data)), [...materials]);
   mesh.castShadow = true;

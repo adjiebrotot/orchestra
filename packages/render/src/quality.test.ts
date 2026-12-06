@@ -16,7 +16,6 @@ describe('startTier', () => {
   });
 });
 
-/** Makes a window whose media queries match only the given queries. */
 function device(matching: readonly string[], width: number, height: number): DeviceSource {
   return {
     innerWidth: width,
@@ -58,7 +57,6 @@ describe('TIER_SETTINGS (design 2.6)', () => {
     expect(high.bloomLevels).toBeGreaterThan(medium.bloomLevels);
     expect(high.blurSamples).toBeGreaterThan(medium.blurSamples);
     expect(high.motes).toBeGreaterThan(medium.motes);
-    // A phone starts at the low tier: no bloom, no depth of field, and no dust motes.
     expect(low.bloomLevels).toBe(0);
     expect(low.blurSamples).toBe(0);
     expect(low.motes).toBe(0);

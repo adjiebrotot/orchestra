@@ -28,7 +28,6 @@ import {
 } from './player.ts';
 import type { PlayerSpot } from './player.ts';
 
-/** Makes a player spot at a place. */
 function spot(species: PlayerSpot['species'], instrument: PlayerSpot['instrument']): PlayerSpot {
   return {
     species,
@@ -63,19 +62,11 @@ describe('createPlayerGeometry', () => {
       return [bone, blendBones[v], 0, 0, Math.fround(1 - w), w, 0, 0];
     });
     expect(actual).toEqual(expected);
-    // The body blends some vertices, and each rigid vertex has the weights 1 and 0.
     expect(blendWeights.some((w) => w > 0.2)).toBe(true);
     expect(actual.every(([, , , , a = 0, b = 0]) => Math.abs(a + b - 1) < 1e-6)).toBe(true);
   });
 });
 
-/**
- * Makes a pose from local turns of some bones.
- *
- * @param turns Each turn: the bone, the axis, and the angle in degrees.
- * @param rootOffset The offset of the root bone.
- * @returns The pose, with open eyes.
- */
 function turnedPose(
   turns: readonly (readonly [BoneName, Vec3, number])[],
   rootOffset: Vec3 = [0, 0, 0],
@@ -254,7 +245,6 @@ describe('createPlayersSteps', () => {
   it('shares one geometry for each kind of player, and the shared material', () => {
     const materials = createMaterials();
     const asked: string[] = [];
-    /** A cache that records each kind of player that the scene asks for. */
     class RecordingCache extends ModelCache {
       override get(...args: Parameters<ModelCache['get']>) {
         const [species, instrument, kettles = 4] = args;
@@ -269,7 +259,6 @@ describe('createPlayersSteps', () => {
         new RecordingCache(),
       ),
     );
-    // The models come from the cache of the score.
     expect(asked).toEqual(['wolf violin 4', 'cat viola 4', 'wolf violin 4']);
     expect(meshes).toHaveLength(3);
     const [a, b, c] = meshes;
@@ -294,7 +283,6 @@ describe('applyScenePose', () => {
       ),
     );
     const head = boneIndex('head');
-    /** Makes a pose that turns the head about x by an angle. */
     const turned = (angle: number): AnimalPose => {
       const rotations = Float32Array.from(BIND_ROTATIONS);
       rotations.set([Math.sin(angle / 2), 0, 0, Math.cos(angle / 2)], head * 4);
@@ -331,7 +319,6 @@ describe('applyPose', () => {
     expect(slide?.position.x).toBeCloseTo((bind?.[0] ?? 0) + 0.1, 9);
     expect(slide?.position.y).toBeCloseTo((bind?.[1] ?? 0) - 0.02, 9);
     expect(slide?.position.z).toBeCloseTo((bind?.[2] ?? 0) + 0.05, 9);
-    // A later pose starts from the bind place again.
     applyPose(mesh, { ...pose, slideOffset: [0, 0, 0] });
     expect(slide?.position.toArray()).toEqual(bind);
   });
@@ -352,7 +339,6 @@ describe('applyPose', () => {
     expect(instrument?.position.x).toBeCloseTo((bind?.[0] ?? 0) + 0.03, 9);
     expect(instrument?.position.y).toBeCloseTo((bind?.[1] ?? 0) - 0.2, 9);
     expect(instrument?.position.z).toBeCloseTo((bind?.[2] ?? 0) - 0.1, 9);
-    // A pose with no offset puts the instrument back at its bind place.
     const { rotations, rootOffset, slideOffset, blink } = pose;
     applyPose(mesh, { rotations, rootOffset, slideOffset, blink });
     expect(instrument?.position.toArray()).toEqual(bind);
@@ -398,7 +384,6 @@ describe('applyPose', () => {
     expect(head?.quaternion.x).toBeCloseTo(Math.sin(0.2), 6);
     // The Euler angles stay at the bind pose, because no code reads them.
     expect(head?.rotation.x).toBe(0);
-    // The matrix of the bone follows the quaternion.
     head?.updateMatrix();
     const turned = new Vector3(0, 0, -1).applyQuaternion(head?.quaternion ?? new Quaternion());
     const fromMatrix = new Vector3(0, 0, -1).transformDirection(head?.matrix ?? new Matrix4());

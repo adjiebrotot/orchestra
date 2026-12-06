@@ -17,7 +17,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { disposeTree } from './dispose.ts';
 
-/** Counts the dispose events of a geometry or a material. */
 function countDisposes(target: EventDispatcher<{ dispose: object }>): () => number {
   let count = 0;
   target.addEventListener('dispose', () => {

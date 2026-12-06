@@ -29,7 +29,6 @@ export const STAGE_FINISH = {
   roughness: 0.6,
   /** The largest change of the wood color by the grain, as a factor. */
   grain: 0.16,
-  /** The largest change of the roughness by the grain. */
   grainRoughness: 0.12,
   /**
    * The factor of the direct gloss of the lights on the wood below the lacquer. A gloss has the
@@ -57,7 +56,6 @@ export const STAGE_FINISH = {
    * default view, and 0.3 still paled the lit floor.
    */
   clearcoat: 0.3,
-  /** The roughness of the lacquer layer: a soft glare of the key light. */
   clearcoatRoughness: 0.25,
 } as const;
 
@@ -206,17 +204,10 @@ float boardDot(float distance, float radius) {
 }
 `;
 
-/**
- * Writes numbers as a GLSL vector, such as a linear color.
- *
- * @param values The numbers.
- * @returns The text of the vector.
- */
 export function glslVector(values: readonly number[]): string {
   return `vec${values.length}(${values.map((value) => value.toFixed(4)).join(', ')})`;
 }
 
-/** The GLSL of the walnut surface: its uniforms, the grain, and the planks. */
 const WALNUT_GLSL = /* glsl */ `
 uniform float uGrain;
 uniform float uGrainRoughness;
@@ -264,19 +255,11 @@ float sideGlow = vStagePosition.y < -${STAGE_LIP.drop.toFixed(4)} ? uSideGlow.x 
 totalEmissiveRadiance += diffuseColor.rgb * sideGlow * sideFade * onSide;
 `;
 
-/**
- * The GLSL after the lights, for each surface: the sky of the bake on the fill light and the
- * reflections (`scene/stage-bake.ts`).
- */
 const BAKE_SKY_GLSL = /* glsl */ `
 reflectedLight.indirectDiffuse *= stageBake.g;
 reflectedLight.indirectSpecular *= stageBake.g;
 `;
 
-/**
- * The GLSL of the gloss of the wood ({@link STAGE_FINISH}), after the lights: the factor of the
- * direct gloss, the gloss of each plank, and the small gloss of the seams.
- */
 const GLOSS_GLSL = /* glsl */ `
 float seamGloss = mix(1.0, uPlank.z, stageSeam);
 reflectedLight.directSpecular *= uSpecular * (1.0 + uPlank.y * (stagePlank - 0.5)) * seamGloss;
@@ -325,16 +308,9 @@ const KEY_SHADOW =
 /**
  * Adds the bake of the static props (`scene/stage-bake.ts`) to the lights of the stage shader,
  * after {@link addLightPool}: the key light takes the smaller of its shadow map (the players) and
- * R (the props), and the other spotlights take G, the open sky of the props. The share of the key
- * light goes into `stageKeyShare`, which the GLSL of a surface can read after the lights. The
- * side lights cast no shadow, so the floor keeps the shadows of the key light alone. three.js
- * puts the spotlights with a shadow first, in the order of the scene, so the key light, the first
- * light of `createLights()`, is spotlight 0.
- *
- * @param fragmentShader The fragment shader with the light chunk of the pool.
- * @returns The fragment shader.
- * @throws Error if the light chunk has no shadow of a spotlight that the patch knows, for example
- *   after an update of three.js.
+ * `stageBake.r` (the props), and the other spotlights take `stageBake.g`. The share of the key
+ * light goes into `stageKeyShare`. three.js puts the spotlights with a shadow first in the order
+ * of the scene, so the key light of `createLights()` is spotlight 0.
  */
 function addBakeToLights(fragmentShader: string): string {
   if (!KEY_SHADOW.test(fragmentShader)) {
@@ -354,7 +330,6 @@ function addBakeToLights(fragmentShader: string): string {
     );
 }
 
-/** The uniforms of the bake of a stage, which `StageScene` sets after the bake. */
 export interface StageBakeUniforms {
   /** The texture of `bakeStageSteps()`, or one white texel with no bake. */
   readonly uStageBake: { value: Texture };
@@ -379,11 +354,6 @@ export interface StageBakeUniforms {
   readonly uStepTone: { value: Vector3 };
 }
 
-/**
- * Creates the uniforms of a stage with no bake.
- *
- * @returns New uniforms.
- */
 export function noBakeUniforms(): StageBakeUniforms {
   return {
     uStageBake: { value: noBakeTexture() },
@@ -412,14 +382,6 @@ export const STAGE_SHADOW = { radius: 3, samples: 12 } as const;
 const SPOT_NORMAL_BIAS =
   'shadowWorldPosition.xyz += shadowWorldNormal * spotLightShadows[ i ].shadowNormalBias;';
 
-/**
- * Gives the vertex chunk of the shadows with a scale of the normal bias of the spot shadows
- * ({@link StageBakeUniforms}).
- *
- * @returns The chunk.
- * @throws Error if the chunk of three.js has no normal bias that the patch knows, for example
- *   after an update of three.js.
- */
 function liftedShadowVertex(): string {
   const chunk = ShaderChunk.shadowmap_vertex;
   if (!chunk.includes(SPOT_NORMAL_BIAS)) {
@@ -428,7 +390,6 @@ function liftedShadowVertex(): string {
   return chunk.replace(SPOT_NORMAL_BIAS, SPOT_NORMAL_BIAS.replace(';', ' * uShadowLift;'));
 }
 
-/** The uniforms of a stage surface, by their names in its GLSL. */
 type SurfaceUniforms = Record<string, { value: number | Vector3 | Vector4 | Texture | null }>;
 
 /**
@@ -444,18 +405,11 @@ type SurfaceUniforms = Record<string, { value: number | Vector3 | Vector4 | Text
 export interface StageSurface {
   /** The name of the surface, for the key of its shader program. */
   readonly name: string;
-  /** The roughness of the material, before the GLSL of the surface. */
   readonly roughness: number;
   /** The strength of the clear layer above the surface, from 0 to 1. */
   readonly clearcoat: number;
-  /** The roughness of the clear layer. */
   readonly clearcoatRoughness: number;
-  /**
-   * Makes the uniforms of the surface.
-   *
-   * @param stageSide The stage side `S`, in meters.
-   * @returns New uniforms.
-   */
+  /** `stageSide` is in meters. */
   readonly uniforms: (stageSide: number) => SurfaceUniforms;
   /** The GLSL before `main()`: the uniforms and the functions of the surface. */
   readonly declarations: string;
@@ -474,7 +428,6 @@ export interface StageSurface {
   readonly gloss: string;
 }
 
-/** The walnut surface of the stage of the concert hall ({@link STAGE_FINISH}, {@link SIDE_GLOW}). */
 const WALNUT_SURFACE: StageSurface = {
   name: 'wood',
   roughness: STAGE_FINISH.roughness,
@@ -505,32 +458,19 @@ const WALNUT_SURFACE: StageSurface = {
 };
 
 /**
- * The style of the stage of a venue (design 4.5): the top and the edge of its mesh, and its
- * surface. A venue with no style of its own takes {@link WALNUT_STAGE}.
+ * The style of the stage of a venue (design 4.5). A venue with no style of its own takes
+ * {@link WALNUT_STAGE}.
  */
 export interface StageStyle {
-  /** The top and the edge of the stage mesh. */
   readonly parts: StageParts;
-  /** The surface of the stage mesh. */
   readonly surface: StageSurface;
 }
 
-/** The style of the walnut stage of the concert hall. */
 export const WALNUT_STAGE: StageStyle = { parts: WALNUT_PARTS, surface: WALNUT_SURFACE };
 
 /**
- * Creates the material of the stage: the vertex colors of the mesh with flat shading, the finish
- * and the GLSL of the surface, the pool of the stage lights, the rim lights, and the bake of the
- * props (design 4.5, materials). The walnut surface is a wood finish under a thin lacquer, with a
- * grain and the baked light of the skirt and the edge.
- *
- * @param stageSide The stage side `S`, in meters, for the outline and the bake.
- * @param pool The uniforms of the pool of the stage lights (design 4.5).
- * @param bake The uniforms of the bake of the static props. With no bake, all light reaches each
- *   point.
- * @param rim The uniforms of the rim lights (design 4.5), or `null` for no rim lights.
- * @param surface The surface of the stage.
- * @returns The material.
+ * Creates the stage material with the surface GLSL, the light pool, the rim lights, and the bake
+ * of the props (design 4.5, materials). `stageSide` is in meters.
  */
 export function createStageMaterial(
   stageSide: number,
@@ -606,15 +546,7 @@ export function createStageMaterial(
 
 /**
  * Creates the stage (design 4.5). The floor of the hall around it is part of the hall
- * (scene/hall.ts).
- *
- * @param stageSide The stage side `S`, in meters.
- * @param podium The podium center of the layout, or `null` for a layout with no podium.
- * @param pool The uniforms of the pool of the stage lights (design 4.5).
- * @param bake The uniforms of the bake of the static props.
- * @param rim The uniforms of the rim lights (design 4.5), or `null` for no rim lights.
- * @param style The style of the stage of the venue.
- * @returns A group with the stage mesh. The mesh has its own material.
+ * (`scene/hall.ts`). `stageSide` is in meters.
  */
 export function createStage(
   stageSide: number,

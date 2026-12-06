@@ -5,9 +5,9 @@
  */
 export type QualityTier = 'high' | 'medium' | 'medium-125' | 'medium-100' | 'low';
 
-/** The render values of one quality tier. MSAA is on in all tiers. */
+/** MSAA is on in all tiers. */
 interface TierSettings {
-  /** The width and the height of the shadow map of the key light, in texels. */
+  /** In texels. */
   readonly shadowMapSize: number;
   /**
    * The blur radius of the `PCFShadowMap` filter, in texels. three.js r186 replaces
@@ -15,7 +15,6 @@ interface TierSettings {
    * tier.
    */
   readonly shadowRadius: number;
-  /** The largest pixel ratio of the canvas. */
   readonly maxPixelRatio: number;
   /** The number of levels of the bloom, from half size down. 0 turns the bloom off. */
   readonly bloomLevels: number;
@@ -23,9 +22,7 @@ interface TierSettings {
   readonly blurSamples: number;
   /** True for the lateral color of the lens at the frame edges (`LENS_FRINGE` of `post.ts`). */
   readonly lensFringe: boolean;
-  /** The number of dust motes in the visible beam. */
   readonly motes: number;
-  /** The number of samples of the haze of the visible beam along each view ray. */
   readonly beamSamples: number;
   /**
    * The number of samples of the contact shade for each pixel of the surface pass (`CONTACT_SHADE`
@@ -47,7 +44,6 @@ interface TierSettings {
   readonly bodyMapScale: 1 | 0.5;
 }
 
-/** The values of the medium tier ({@link TIER_SETTINGS}). Its steps change only the pixel ratio. */
 const MEDIUM_TIER = {
   shadowMapSize: 1024,
   shadowRadius: 1,
@@ -119,16 +115,12 @@ export const TIER_SETTINGS = {
   },
 } as const satisfies Readonly<Record<QualityTier, TierSettings>>;
 
-/** A viewport with a shorter side below this value, in CSS pixels, is a small screen (2.6). */
+/** In CSS pixels (design 2.6). */
 const SMALL_SCREEN_SIDE = 600;
 
 /**
- * Selects the tier at start from the device (design 2.6).
- *
- * @param coarsePointer True if the primary pointer is a finger, as on a phone or a tablet.
- * @param viewportWidth The width of the viewport, in CSS pixels.
- * @param viewportHeight The height of the viewport, in CSS pixels.
- * @returns `medium` for a coarse pointer or a small screen, else `high`.
+ * Selects the tier at start from the device (design 2.6). `viewportWidth` and `viewportHeight`
+ * are in CSS pixels.
  */
 export function startTier(
   coarsePointer: boolean,
@@ -141,7 +133,6 @@ export function startTier(
   return 'high';
 }
 
-/** The part of a window that {@link startTierOf} reads. */
 export interface DeviceSource {
   readonly innerWidth: number;
   readonly innerHeight: number;
@@ -149,25 +140,14 @@ export interface DeviceSource {
 }
 
 /**
- * Selects the tier at start from a window (design 2.6). The media query `(pointer: coarse)` is
- * the touch signal. A laptop with a touch screen has a fine primary pointer, so it starts at the
- * high tier.
- *
- * @param source The window.
- * @returns The start tier.
+ * Selects the tier at start from a window (design 2.6). A laptop with a touch screen has a fine
+ * primary pointer, so `(pointer: coarse)` starts it at the high tier.
  */
 export function startTierOf(source: DeviceSource): QualityTier {
   const coarse = source.matchMedia('(pointer: coarse)').matches;
   return startTier(coarse, source.innerWidth, source.innerHeight);
 }
 
-/**
- * Calculates the pixel ratio of the canvas. A tier never renders more pixels than the display has.
- *
- * @param tier The quality tier.
- * @param devicePixelRatio The `devicePixelRatio` of the window.
- * @returns The smaller of the device ratio and the limit of the tier.
- */
 export function tierPixelRatio(tier: QualityTier, devicePixelRatio: number): number {
   return Math.min(devicePixelRatio, TIER_SETTINGS[tier].maxPixelRatio);
 }
