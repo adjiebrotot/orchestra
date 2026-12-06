@@ -1934,9 +1934,9 @@ the audience (the front).
 **Seat geometry**
 
 The seats stand in the rows of the seating plan (4.2), in arcs around the podium center
-(`models/layout-scene.ts`). All players face the podium, except the pianist. An angle of 0° points from the podium to the back (-z), and
-negative angles are on the left. A seat at the angle `a` and the radius `r` is at
-`podium + (r × sin a, 0, -r × cos a)`.
+(`models/layout-scene.ts`). All players face the podium, except the pianist. An angle of 0°
+points from the podium to the back (-z), and negative angles are on the left. A seat at the angle
+`a` and the radius `r` is at `podium + (r × sin a, 0, -r × cos a)`.
 
 - A seated player uses at least `SEATED_ARC`, and neighbors keep `FOOTPRINT_GAP` between their
   footprints. Two string players share one stand (`STAND_DISTANCE`). Each wind player has a
@@ -1950,98 +1950,72 @@ negative angles are on the left. A seat at the angle `a` and the radius `r` is a
   because it reaches toward the case in play.
 - The choir risers stand behind the last row, each level higher, so the back row hides no singer.
 - After the stage size, each row spreads to the side edges (`SPREAD_LIMITS`), because the packed
-  rows left the front corners empty. Two neighbors stay at most `SPREAD_LIMITS.maxArc` apart, so
-  that the desks of a large stage stay together. A smaller limit blocks more players from the
-  conductor. Then desk row 0 widens the gap of the conductor
+  rows leave the front corners empty. Two neighbors stay at most `SPREAD_LIMITS.maxArc` apart, so
+  that the desks of a large stage stay together. Then desk row 0 widens the gap of the conductor
   (`CONDUCTOR_GAPS`): the inner first desk of each side moves out to the angle of the gap, or to
-  the largest angle below it that fits, and its outer neighbors keep their packed arcs. Then each
-  back desk row moves its desks toward the desks of the row in front, as the wedges of a
-  professional orchestra.
-- Each back desk row reserves the band of its items over the whole arc (`backDeskBand()`): from
-  the lip in front of its stands to the back of its chairs. The other rows keep their gaps from the band, so that
-  the back desks can move along the arc after the spread. The band gives fewer blocked players
-  than no band, and the other rows have no band, so that the stage stays small.
+  the largest angle below it that fits. Then each back desk row moves its desks toward the desks of
+  the row in front, as the wedges of a professional orchestra.
+- Each back desk row reserves the band of its items over the whole arc (`backDeskBand()`), from
+  the lip in front of its stands to the back of its chairs, so that the back desks can move along
+  the arc after the spread. The other rows have no band, so that the stage stays small.
 - **Sight lines.** After the spread and the wedges, each player sees the head and the baton paw of
-  the conductor (`CONDUCTOR_SIGHT` of `models/sight.ts`). The points cover the parts of the posed conductor that the
-  `sight-lines` probe measures: a grid on the head with its front and its back, the baton paw with
-  the baton, and the left paw. The lines go from the eyes of the player to the points, against the
-  triangles of the player meshes of the rows in front (a box tree of each model) and the boxes of
-  the stands. The boxes of a footprint are too large for this test, because a box
-  of a head band holds the ears and the whole head. A player is blocked when an item hides one
-  head point or one baton point. A music stand hides only the head, and the own stand of the
-  player counts. The instrument rows stand on the stage floor. Only the choir stands on risers.
-  The layout clears the sight lines by the seat places only. The eyes of the bear are only about
-  0.1 m above the heads of the seated strings, so a player behind them sees the conductor only
-  through a gap. From the front row to the back row:
+  the conductor (`CONDUCTOR_SIGHT` of `models/sight.ts`). The points are a grid on the head, the
+  baton paw with the baton, and the left paw. The lines go from the eyes of the player to the
+  points, against the triangles of the player meshes of the rows in front (a box tree of each
+  model) and the boxes of the stands, because the boxes of a footprint are too large for this
+  test. A player is blocked when an item hides one head point or one baton point. A music stand
+  hides only the head, and the own stand of the player counts. The layout clears the sight lines
+  by the seat places only, and the instrument rows stand on the stage floor. The eyes of the bear
+  are only a little above the heads of the seated strings, so a player behind them sees the
+  conductor only through a gap. From the front row to the back row:
   - A search moves the players of the row along the arc, up to `CONDUCTOR_SIGHT.nudge`, with the
     fewest blocked players, then the fewest players with no sight of the left paw, then the
-    smallest moves (`sightCost()`). Among blocked places, it takes the place with the least
-    hidden. Neighbors keep their packed arcs, and the outer players keep the edges of the spread.
-    Two neighbors of one seat stay together as a section (`seatBonds()`): their arc stays at
-    most `SPREAD_LIMITS.maxArc`, or their packed arc or their arc after the spread when one of
-    these is longer. Reason: with no limit, the search moved the inner one of two horns to the
-    gap of the conductor, 2.9 m from its partner at the edge of the spread.
-    The strings keep the gap of the conductor: the back desks stay at least as far from 0° as the
-    inner first desks. When the angles of the search do not fit, the search runs again and skips
-    each angle at which a player or its own stand does not fit (`fitsAt()`). In the back rows, the
-    view of the audience (`AUDIENCE`) also counts in the cost, because a small animal behind the
-    strings can hide in the low wide shots of Cinematic.
-  - **Desks in front.** The spread gives each gap of a desk row the same arc, but a desk of two
-    partners fits into the gap between two players in front only when the gap is a little larger.
-    When a back desk player stays blocked, a greedy search moves runs of the players of the desk
-    row in front next to it (the player alone, with one neighbor, or with all players to the
-    inside or to the outside) by 1° steps (`FRONT_MOVES`), and keeps the move with the lowest cost
-    of the back desk row. A move keeps the packed arcs, the arcs of the seats (`seatBonds()`), the
-    gap of the conductor of the spread desk row 0, the stage, the gaps to the other items, and the
-    sight of the front row past the soloists. Real back desks also sit behind the gaps of the desks in
-    front.
-  - **Open gap.** On a small stage, one side of a back desk row can have no free arc, for
-    example six violin back desks beside a keyboard at the front left. When a back desk player
-    still loses `OPEN_GAP_HIDDEN` of the head and the baton paw, the row searches again with the
-    gap open: its inner players can pass 0°, up to the packed arc from the inner player of the
-    other side, and the view of the audience counts in the cost. The row keeps this search only
-    when it has fewer blocked players. A player that sees most of the conductor keeps its desk,
-    so the desks do not move into the gap for a small fault.
+    smallest moves (`sightCost()`). Neighbors keep their packed arcs, and the outer players keep
+    the edges of the spread. Two neighbors of one seat stay together as a section
+    (`seatBonds()`): their arc stays at most `SPREAD_LIMITS.maxArc`, or their packed arc or their
+    arc after the spread when one of these is longer. The strings keep the gap of the conductor:
+    the back desks stay at least as far from 0° as the inner first desks. The search skips each
+    angle at which a player or its own stand does not fit (`fitsAt()`). In the back rows, the view
+    of the audience (`AUDIENCE`) also counts in the cost, because a small animal behind the strings
+    can hide in the low wide shots of Cinematic.
+  - **Desks in front.** A desk of two partners fits into the gap between two players in front only
+    when the gap is a little larger than the even gap of the spread. When a back desk player stays
+    blocked, a greedy search moves runs of the players of the desk row in front next to it by 1°
+    steps (`FRONT_MOVES`), and keeps the move with the lowest cost of the back desk row. A move
+    keeps the packed arcs, the arcs of the seats, the gap of the conductor, the stage, the gaps to
+    the other items, and the sight of the front row past the soloists. Real back desks also sit
+    behind the gaps of the desks in front.
+  - **Open gap.** On a small stage, one side of a back desk row can have no free arc. When a back
+    desk player still loses `OPEN_GAP_HIDDEN` of the head and the baton paw, the row searches again
+    with the gap open: its inner players can pass 0°, and the view of the audience counts in the
+    cost. The row keeps this search only when it has fewer blocked players.
   - **Gap of the conductor.** The layout runs the spread and the sight pass with each gap of
-    `CONDUCTOR_GAPS`, and keeps the gap with the fewest blocked players. The best gap depends on
-    the score, because a keyboard or many first desks on one side leave less room.
+    `CONDUCTOR_GAPS`, and keeps the gap with the fewest blocked players, because the best gap
+    depends on the score.
   - **Lanes.** The sight pass places one row at a time, so it cannot keep a lane open for a row
     behind. After the pass, a joint search moves the players of all rows (`laneSearchSteps()`).
-    For each blocked player from desk row 1, from the front, it tries runs of the items that hide the
-    conductor from it and of the player itself: the player alone, with one neighbor, or with all
-    players to the inside or to the outside on its side. Each run moves by 1° steps up to
-    `LANES.reach`. A move keeps the packed arcs, arcs of at most `SPREAD_LIMITS.maxArc` or the
-    arc after the pass, the spread angles of the outer players, the gap of the conductor, the back
-    desks outside it, the stage, and the gaps to the other items. It must lower the cost of the
-    blocked player and the sum of the costs of all players (`sightCost()`, with the view of the
-    audience in the back rows).
-    Thus a back desk of the violas can leave the gap of row 0 that a trumpet looks through, and
-    take a free gap farther out. The search runs only on the gap of the conductor that the sight
-    pass chose, because a search for each gap takes too much time.
+    For each blocked player from desk row 1, from the front, it tries runs of the items that hide
+    the conductor from it and of the player itself. Each run moves by 1° steps up to
+    `LANES.reach`. A move keeps the limits of the sight pass, and it must lower the cost of the
+    blocked player and the sum of the costs of all players (`sightCost()`). The search runs only on
+    the gap of the conductor that the sight pass chose, because a search for each gap takes too much
+    time.
   - The choir risers then rise together, up to `CHOIR_LIFT.highest`, until each singer sees the
     conductor.
-  - The count of blocked players is a report. No round has a goal count. A seat fix adds no
-    riser under an instrument row, opens no empty center, and keeps the stage size and the
-    podium height. Show the overview of the stage before a merge of a seat change.
-  - `pnpm sight-lines` measures the result on the meshes of all demos. A few players behind the
-    strings stay blocked, most of them horns and percussion on the left of rows 3 and 4. Four
-    first desk players on each side of row 0 at their packed arcs keep the gap of the conductor
-    at about ±30°, and the back desks of row 1 sit in all the other gaps of row 0 on the left.
-    Thus a player on the left behind the strings sees the conductor only through the gap of the
-    conductor. A larger radius of row 0 would widen the gap, but the stages of these demos fill
-    their depth, so it would make the stage larger.
-  - Two other seatings clear no more sight lines, so the rows keep the order of the table. A
-    first desk of row 0 in row 1 opens row 0, but row 1 then fills the left side and one back
-    desk moves into the gap of the conductor. Horns on the right of row 3, with the other brass
-    and the percussion moved to keep the sections together, only move the block from the horns
-    to the trumpets. They also hide more bassoons from the wide shots.
+  - The count of blocked players is a report (`pnpm sight-lines`). No round has a goal count. A
+    seat fix adds no riser under an instrument row, opens no empty center, and keeps the stage
+    size and the podium height. Show the overview of the stage before a merge of a seat change.
+  - A few players behind the strings stay blocked, most of them horns and percussion on the left
+    of rows 3 and 4, because the first desks of row 0 at their packed arcs leave only the gap of the
+    conductor. Two other seatings clear no more sight lines, so the rows keep the order of the
+    table: a first desk of row 0 moved into row 1, and the horns on the right of row 3.
 
 ```typescript
-/** The limits of the spread of a row. */
+/** The limits of the spread of a row (`SPREAD_LIMITS`). */
 interface SpreadLimits {
-  /** The largest angle of a seat from 0°, in radians: 90°. */
+  /** The largest angle of a seat from 0°, in radians. */
   readonly maxAngle: number;
-  /** The largest arc between two neighbors of a row, in meters: 1.3. */
+  /** The largest arc between two neighbors of a row, in meters. */
   readonly maxArc: number;
 }
 ```
@@ -2062,8 +2036,8 @@ model (`InstrumentPiece.footprint`), so the detail of the model does not move th
 **Soloist.** The soloist of 3.8 stands at the front left of the conductor (`SOLOIST_PLACE`) and
 turns to the conductor (`SOLOIST_FACING`), so the default view sees its face. A piano soloist
 sits at `PIANO_CENTER` and faces the conductor, so the lid opens to the audience. With no
-soloist, the first keyboard of the orchestra sits there too (4.2). A keyboard of
-the orchestra turns a quarter turn, so that its case lies along row 2.
+soloist, the first keyboard of the orchestra sits there too (4.2). A keyboard of the orchestra
+turns a quarter turn, so that its case lies along row 2.
 
 **Chamber group** (`CHAMBER`). The players of an arc stand in one row around the podium center
 and face the center. A solo player stands at the middle. In a recital, the partner stands at the
