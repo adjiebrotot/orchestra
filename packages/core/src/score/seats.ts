@@ -226,7 +226,7 @@ function noteSections(notes: readonly Note[]): SectionId[] {
 
 /**
  * Resolves programs 44 and 45 to the nearest other program on their channel (earlier first, else
- * later), falling back to string pitch bands (design 3.5).
+ * later). With no other program, it uses the pitch bands of the strings (design 3.5).
  */
 function channelPlaces(notes: readonly Note[]): NotePlace[] {
   const places = notes.map((note) => programPlace(note.program));

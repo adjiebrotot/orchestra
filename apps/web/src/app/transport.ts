@@ -19,9 +19,9 @@ export function startPoint(songTime: number, durationSec: number): number {
 }
 
 /**
- * Transitions the transport on play or pause (design 5.1, 5.2). Keeps the prior transport while
- * players are still moving so instruments do not jump, and trims settled chains. A pause during
- * the count-in drops `holdSec` to 0. `wallTime` and `leadSec` are in wall seconds.
+ * Changes the transport on play or pause (design 5.1, 5.2). It keeps the prior transport while
+ * the players still move, so that the instruments do not jump, and it trims the settled chains. A
+ * pause during the count-in drops `holdSec` to 0. `wallTime` and `leadSec` are in wall seconds.
  */
 export function changeTransport(
   transport: Transport,
@@ -62,8 +62,8 @@ export function changeTransport(
 }
 
 /**
- * Transitions seat audibility at `wallTime` in wall seconds, trimming settled chains (design 5.5,
- * 6.6).
+ * Changes the audibility of the seats at `wallTime` in wall seconds, and trims the settled chains
+ * (design 5.5, 6.6).
  */
 export function changeAudibility(
   audibility: SeatAudibility | undefined,
@@ -151,8 +151,8 @@ export function startPlay(
 }
 
 /**
- * Updates `startSec` during play and sets `seekStart` so the pose skips the count-in nod and
- * baton lift (design 5.2, 5.4, 6.5).
+ * Updates `startSec` during play and sets `seekStart`, so that the pose skips the nod of the
+ * count-in and the lift of the baton (design 5.2, 5.4, 6.5).
  */
 export function seekPlayState(state: PlayState, songSec: number): PlayState {
   if (!state.transport.playing) {

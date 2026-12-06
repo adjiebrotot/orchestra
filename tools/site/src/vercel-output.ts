@@ -39,7 +39,7 @@ const ENTRY = join(ROOT, 'apps', 'server', 'src', 'vercel.ts');
 const MAX_DURATION_SEC = 300;
 
 /**
- * PGlite and its Drizzle driver only the local server loads (`openDatabase()`). The native driver
+ * Only the local server loads PGlite and its Drizzle driver (`openDatabase()`). The native driver
  * of `pg` loads only on request.
  */
 const EXTERNAL = [
