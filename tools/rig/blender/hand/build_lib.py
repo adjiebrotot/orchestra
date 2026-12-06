@@ -1537,7 +1537,9 @@ def keep_volume(bind_points, posed, bind, posed_worlds, rig, side, share, corner
             name = f'{part}_{side}'
             m = worlds[name]
             head = m[:3, 3]
-            out.append((head, head + m[:3, 1] / np.linalg.norm(m[:3, 1]) * rig.data.bones[name].length))
+            out.append(
+                (head, head + m[:3, 1] / np.linalg.norm(m[:3, 1]) * rig.data.bones[name].length)
+            )
         return out
 
     def nearest(X, segments):
@@ -1679,7 +1681,15 @@ def raise_key(body, rig):
         if 'keep' in rule:
             region_share = np.clip(w[:, arm].sum(axis=1), 0, 1)
             start = keep_volume(
-                bind_points, posed, bind, posed_worlds, rig, side, region_share, corners, rule['keep']
+                bind_points,
+                posed,
+                bind,
+                posed_worlds,
+                rig,
+                side,
+                region_share,
+                corners,
+                rule['keep'],
             )
             limit = np.maximum(limit, rule['keep']['clip'])
         X = untangle(bind_points, start, linear, corners, free, dict(rule, clip=limit))
