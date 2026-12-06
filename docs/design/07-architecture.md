@@ -46,8 +46,9 @@ first download                                lazy, after the first frame
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`), in the packages `@pawchestra/site`, `@pawchestra/measure`, `@pawchestra/rig`, and `@pawchestra/oxlint-plugin` (10.12). | no | build only |
 
 The pure modules (the column "Pure" says yes) and `math.ts` are the package `@pawchestra/core` in
-`packages/core/src/` (10.12). The package `@pawchestra/render` is in `packages/render/src/`, and
-the package `@pawchestra/audio` is in `packages/audio/src/`.
+`packages/core/src/` (10.12). The package `@pawchestra/render` is in `packages/render/src/`, with
+the modules of each venue in a folder of their own, such as `hall/`. The package
+`@pawchestra/audio` is in `packages/audio/src/`.
 The other modules are the app `@pawchestra/web` in `apps/web/src/`, with the HTML entries,
 `public/`, and `vite.config.ts` in `apps/web/`. The root of the repository holds `tools/` and the
 configs of the workspace (10.12). Each folder of `tools/`, except `git-hooks/`, is a package, and
