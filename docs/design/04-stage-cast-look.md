@@ -1398,14 +1398,62 @@ see-through, because the segments start inside it. The vertex shader reads the o
 object from a one-row texture, and the materials use alpha to coverage, so the fade needs no sort
 and no discard, and the depth stays right. The shadows of the venue do not change.
 
-`SCENE_IDS` of `packages/render/src/venue.ts` names the three venues: `hall`, `christmas-town`, and
-`sunny-island`. `venueLookOf()` gives each venue its lights, beam scale, atmospheric haze, clear
-color, and fallback environment (`TOWN_LOOK`, `ISLAND_LOOK`). It also gives the values that
+`SCENE_IDS` of `packages/render/src/venue.ts` names the four venues: `hall`, `wood-hall`,
+`christmas-town`, and `sunny-island`. `venueLookOf()` gives each venue its lights, beam scale,
+atmospheric haze, clear color, and fallback environment (`WOOD_HALL_LOOK`, `TOWN_LOOK`,
+`ISLAND_LOOK`). It also gives the values that
 daylight changes: the threshold of the bloom, the smallest far plane of the camera, the factor of
 the vignette, and the factor of the floor gloss (`ISLAND_DAYLIGHT`). The night venues keep the
 values of the hall (`nightValues()`). A venue with a beam scale of 0 draws no beam. `StageScene`
 rebuilds only the venue scene on a venue switch, so playback and seat state stay intact.
 
+- **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall.ts`, and the
+  modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which wrap the
+  room in layers. Pale plaster shows in the gaps between the shells. The stage is flat, and the
+  orchestra stands on one floor. The mood is calm and warm. The module loads when a layout first
+  needs it.
+  - **Plan** (`WOOD_ROOM`, `planPoint()` of `wood-hall-room.ts`). The plan is an egg of two half
+    ellipses. The stage stands in the short half, and the audience sits in the long half. A place
+    in the room is an angle around the middle of the plan and a plan scale. The scale 1 is the wall
+    of the camera room, and each part of the hall stands at a larger scale. The hall unit is the
+    stage side, with a least value for a small stage (`woodHallUnit()`).
+  - **Shells** (`ShellSpec`, `WOOD_SHELLS`, `shellSurface()` of `wood-hall-shells.ts`). A shell is
+    a smooth surface from ten plain values: its span, its foot, its top edge, and its lean, bow,
+    arch, rake, and curl. The curl moves the middle of a shell into the room and each end behind
+    the next shell, so the shells overlap as petals. Two different lean values twist a shell. Four
+    layers stand from the stage up: the fronts of the terraces, the tall sails, the crowns, and the
+    petals of the ceiling. `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid
+    with smooth normals. Each shell has a back and a thin edge (`WoodHallFaces.addShell()`).
+  - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
+    `wood-hall-terraces.ts`). Rows of wood seats rise behind each terrace front, at different
+    heights around the stage. The terraces behind the stage hold no player. The stalls stand on the
+    dark floor of the audience, in arcs around the front of the stage, with a center aisle.
+  - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). Groups of tin pipes stand
+    high behind the stage on a ledge, between the sails. The shells hide a part of the organ from
+    most views.
+  - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
+    half circle at the audience side, and curved steps go down to the floor along its edge. The
+    boards follow the plank rules of `models/stage.ts`, with a maple tint
+    (`WOOD_HALL_LOOK.stageTint`). No riser stands under a row of the orchestra.
+  - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
+    mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
+    of the lit stage, which falls with the distance, and a light from below near the floor. A
+    hidden lamp washes the foot of each sail, so a curve reads as a gradient. The hall has no
+    visible lamp.
+  - **Baked shade** (`gridShares()`, `lightShare()` of `wood-hall-shade.ts`). At build time, each
+    point of a shell gets the share of a few lights above the stage that the other shells do not
+    stop. A blur over the grid makes the edge of each shade soft. A terrace does not count its own
+    front, and it keeps a least share (`WOOD_HALL_LIGHT.houseShare`), so its seats stay visible.
+  - **Veneer** (`veneer()` of the shader). Bands of grain run along each shell, and fine lines
+    show near the camera. Each shell changes the tone of the wood a little (`WOOD_HALL.tone`), so
+    two shells that overlap stay apart. The wood has a soft sheen toward the stage and at grazing
+    angles (`WOOD_HALL_LIGHT.sheen`).
+  - **Look** (`WOOD_HALL_LOOK` of `venue.ts`). The venue keeps the lights of the players and the
+    post values of the concert hall. Its own values are the clear color, the tint of the stage, the
+    black point, and a thinner haze and a weaker beam than the concert hall, for a crisp image.
+    The room haze fills the box of the room (`woodHallBox()`).
+  - **Camera.** The venue uses the shared default view (`VENUE_VIEW`). Its camera room is
+    `woodHallCameraRoom()` (5.6).
 - **Christmas town** (`TOWN` and `TOWN_COLORS` of `packages/render/src/christmas-town.ts`, and the
   modules `scene/christmas-town-*.ts`). The square of an old Nordic town on a winter evening, with a
   Christmas market, surrounds the stage, which is the timber stage of the market.

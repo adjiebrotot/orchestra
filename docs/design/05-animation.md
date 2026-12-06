@@ -1662,7 +1662,10 @@ and of the wall at the audience end, and under the lowest point of the chandelie
 (`chandelierBottom()`), with a margin of `HALL_CAMERA_MARGIN` from each wall (`hallCameraRoom()`).
 Its floor is the floor of the hall, with no margin, because the fit needs the target of a shot
 inside the room. Behind the stage, one tilted plane goes from the foot of the wall to the lower
-front edge of the organ (`organBounds()`), so the room stays convex. The town and the island have
+front edge of the organ (`organBounds()`), so the room stays convex. In the wood hall, the room has
+flat walls that touch the plan of the hall at the plan scale 1, with a margin of
+`WOOD_ROOM.cameraMargin`, and a top below the petals of the ceiling (`woodHallCameraRoom()`). Each
+shell stands at a larger plan scale, so no camera stands in a shell. The town and the island have
 no walls, so their cameras do not change. The plan does not know the room, because one plan serves
 each venue. The default view of Free mode stands in the same room (4.5, camera).
 
