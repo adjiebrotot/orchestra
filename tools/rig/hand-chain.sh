@@ -19,7 +19,7 @@
 # a Blender below 5.2. It pins numpy, and prints the versions of Blender, Python, and numpy into
 # versions.log of its log folder.
 #
-# --check writes no tracked file. It copies the tracked files of tools/, src/, and assets/models/
+# --check writes no tracked file. It copies the tracked files of tools/, packages/, and assets/models/
 # of the working tree into scratch/chain-check/tree/, removes the outputs there, and runs the steps
 # 1 to 4 there. Then it compares the SHA-256 of each output with the file of HEAD, and prints one
 # line for each file: `same`, `DIFF`, `NEW` (no file in HEAD), or `GONE` (no output for a file of
@@ -131,7 +131,7 @@ versions "$root/scratch/chain-check"
 tree="$root/scratch/chain-check/tree"
 rm -rf "$tree"
 mkdir -p "$tree"
-git ls-files -z -- tools src assets/models package.json .oxfmtrc.json |
+git ls-files -z -- tools packages assets/models package.json pnpm-workspace.yaml .oxfmtrc.json |
   rsync -a --from0 --files-from=- "$root/" "$tree/"
 "$root/tools/site/link-modules.sh" "$root" "$tree"
 
@@ -146,7 +146,7 @@ for s in "${species[@]}"; do
   # A compared file must come from this run, so the copies of HEAD go first. The body module and
   # the module of its texture points stay, because tools/rig/src/body-module.ts imports the modules of each
   # body, and it writes them each time that the step passes.
-  for file in "${outputs[@]:#src/*}"; do
+  for file in "${outputs[@]:#packages/*}"; do
     rm -f "$tree/$file"
   done
   if ! (cd "$tree" && chain "$s"); then
