@@ -335,7 +335,7 @@ const WOODWIND = {
 /**
  * Gives a rotation of the `instrument` bone in the rest pose or the playing pose: a turn around x,
  * then around z, after a first turn. The hold tools take it as the value of a `--set`, such as
- * `bassoon@beaver.play=holdTurn(20,20)` (`tools/hold-sets.ts`).
+ * `bassoon@beaver.play=holdTurn(20,20)` (`tools/rig/src/hold-sets.ts`).
  *
  * @param x The turn around x, in degrees. A positive turn moves the lower end forward.
  * @param z The turn around z, in degrees. A positive turn moves the lower end to the right.
@@ -1469,7 +1469,7 @@ const RHINO_TUBA = {
 /**
  * The holds of the species that hold a wind instrument in their own way, in place of
  * {@link WIND_HOLDS} (design 5.3). The tools change them in memory with
- * `--set '<instrument>@<species>.<path>=<value>'` (`tools/hold-sets.ts`).
+ * `--set '<instrument>@<species>.<path>=<value>'` (`tools/rig/src/hold-sets.ts`).
  */
 export const SPECIES_WIND_HOLDS: Partial<
   Record<SpeciesId, Partial<Record<WindInstrument, WindHold>>>

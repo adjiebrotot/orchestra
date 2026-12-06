@@ -6,7 +6,7 @@ which this chain writes:
 
 ```text
 tripo-p2/cat.fbx             source mesh with quad faces
-   │  pnpm hand-chain cat    chain tools/blender/hand/cat/
+   │  pnpm hand-chain cat    chain tools/rig/blender/hand/cat/
    v
 tripo-hand/cat.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export cat    the same run
@@ -17,7 +17,7 @@ tripo-hand/cat.rig.glb       rigged mesh, with its summary cat.rig.json
 packages/core/src/models/bodies/cat.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older bodies are removed: the route of `pnpm rig-mesh`, an older hand rig, and an
@@ -40,9 +40,9 @@ take only rings and scales, and the paws turn as on the old rig ("Paws turned").
 | `tripo-hand/cat.blend` | Made from `tripo-p2/cat.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain cat` |
 | `tripo-hand/cat.rig.glb` | Export of `tripo-hand/cat.blend`. License as the FBX file | `pnpm rig-export cat --blend assets/models/cat/tripo-hand/cat.blend --out assets/models/cat/tripo-hand/cat.rig.glb` |
 | `tripo-hand/cat.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/cat-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain cat` |
-| `tripo-hand/cat-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain cat` |
-| `tripo-hand/cat-color.webp`, `tripo-hand/cat-normal.webp` | Web copies of the color map and the normal map of the FBX, with the band fade ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py cat` |
+| `tripo-hand/cat-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain cat` |
+| `tripo-hand/cat-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain cat` |
+| `tripo-hand/cat-color.webp`, `tripo-hand/cat-normal.webp` | Web copies of the color map and the normal map of the FBX, with the band fade ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py cat` |
 
 ### tripo-p2/cat.fbx
 
@@ -75,11 +75,11 @@ muzzle, white paws, a pink nose, pink inner ears, and a thin mouth line.
 
 ### tripo-hand/cat.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/cat/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/cat/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`, `tail.py`), and `pnpm hand-chain cat` runs it (`tools/blender/hand/README.md`). Its
+`rings.py`, `tail.py`), and `pnpm hand-chain cat` runs it (`tools/rig/blender/hand/README.md`). Its
 scripts follow the scripts of the third Tripo cat and of the Tripo wolf. `make_config.py` writes
-`tools/mesh-rigs/simple/cat-tripo.json`: the joints of the source, mapped by the eye edit and the
+`tools/rig/mesh-rigs/simple/cat-tripo.json`: the joints of the source, mapped by the eye edit and the
 paw size.
 
 | Item | Value |
@@ -92,7 +92,7 @@ paw size.
 | Facts | `height` 0.942613 (the shoulder joints at 1.48443 m for each unit, so that H is 0.339381 m, the H of the cat of `cat.rig.glb` at cbc8db5e4), `crease` 180, `seatWidth` 0.46 |
 | Eyes | The eyeballs of the mesh at 0.90 of their size ("Eye size"), with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side, y the height, in the source):
 
 - **Import.** `sa.import_source('assets/models/cat/tripo-p2/cat.fbx', 1e-5)`. No vertex merges,
@@ -113,7 +113,7 @@ left side, y the height, in the source):
   into the viola in 10 play samples of `boulanger-matin` (limit 1.5 cm, 1.4 cm with 0.035). The new
   quads keep the UVs of the old band, and the chain writes them to `tripo-hand/cat-bands.json`
   (`bandFade`). Both maps paint their texels as a fade from the forearm fur to the turned paw fur
-  (`tools/band_fade.py`). Reason: the paw turned with its UVs, so a ring line with a step of tone
+  (`tools/rig/band_fade.py`). Reason: the paw turned with its UVs, so a ring line with a step of tone
   showed around each wrist. The paws keep their form ("Arm twist"). The loop at x 0.284
   does not turn. It is slanted (0.080 to 0.094 units along the forearm axis), so 5 of its 12
   vertices lie past its mean. When they turned with the paw, the quads before the loop sheared by
@@ -126,7 +126,7 @@ left side, y the height, in the source):
   below y 0.79 fade out to y 0.75, so that the nose and the muzzle stay. Each ball then moves
   0.004 units back along its eye axis (0.30, 0, 0.954), x mirrored on the right. The largest skin
   move is 0.0038 units ("Eyes").
-- **Smile.** The map `smile` of `tools/blender/hand/redits_lib.py` (the values in `smile` of
+- **Smile.** The map `smile` of `tools/rig/blender/hand/redits_lib.py` (the values in `smile` of
   `params.json`) lifts the corners of the mouth into a slight smile ("Smile"). The step runs after
   the weights (after the ear rows, step 5 below), so the automatic weights stay those of the mesh
   with no smile, and no arm skin changes. As a point edit before the weights, it changed the
@@ -240,7 +240,7 @@ of P += 0.5 ((mid - P) . n) n (the rule of the rabbit).
 
 **Sit.** The key `bind_sit` (`sit_key()` of the build, the last bind key, after `bind_tail`) puts
 the underside of the haunch onto the seat: `be.sit_move(cat, cat_rig, {band 0.05, most 0.07, ramp
-0.03, end 0.01, radius 0.012, across true})` of `tools/blender/bind_edit.py`, then
+0.03, end 0.01, radius 0.012, across true})` of `tools/rig/blender/bind_edit.py`, then
 `be.add_bind_move(cat, cat_rig, <move>, 'bind_sit')`. The plane is the thigh underside over the
 seat (Blender z 0.2229, the seat top of the app). Each body point behind 0.03 units in front of
 the hip joints moves down by the gap of the lowest point of its slice across the seat (0.012 units
@@ -307,7 +307,7 @@ With no paw turn, no hinge turn, and the bind upper arm of the third cat, the ri
 68 to 118 degrees, and the left upper arm rolled from -38 degrees at rest to 57 degrees in the
 stroke. A bind upper arm that points more down and forward cut that range from 95 to 84 degrees.
 
-**Color map** (`tools/tripo-maps.py cat`). The tool scales the source to 2048 pixels (Lanczos) and
+**Color map** (`tools/rig/tripo-maps.py cat`). The tool scales the source to 2048 pixels (Lanczos) and
 writes WebP quality 60, method 6 (Pillow 13.0.0). Only the 17,083 texels of the 24 band faces of
 the paw turns change their color, by the band fade. The tabby fur, the brows, and the eye paint
 stay.
@@ -322,7 +322,7 @@ source, that line falls from the middle of the W to its lowest point at |x| 0.03
 the corners, so the mouth read flat to sad from the front and the 3/4 view. The edit `smile` moves
 the lowest point of each side in toward the middle and lifts the corners, so the line bends up at
 its ends: a soft, slight smile. The color map paints only a thin, level line, so the edit is in
-the geometry only, and `tools/tripo-maps.py cat` does not change. The weights, the joints, the seat,
+the geometry only, and `tools/rig/tripo-maps.py cat` does not change. The weights, the joints, the seat,
 and the viola place do not change, so the rows of the viola, the bow, and the paws in the viola of
 `pnpm pose-depth violist` stay. In the lift and the lower of `beethoven-6-1`, a point of the right
 forearm lies in the body under the jaw, and its nearest skin is the lifted mouth corner: its depth

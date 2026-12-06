@@ -109,7 +109,7 @@ function solve4(m: number[], v: number[]): number[] {
  * vector area of the eyeball triangles of each side, which points along the middle of the ball
  * part. The middle is the middle of the sphere that fits the eyeball vertices of the side best
  * (least squares), as the export fits the eye bone (`own_eyes_of()` of
- * `tools/blender/export_rig.py`).
+ * `tools/rig/blender/export_rig.py`).
  *
  * @param body The body. Its `eyeballs` name the triangles.
  * @param mesh The unpacked mesh of the body.

@@ -201,7 +201,7 @@ const LOOK_CAMERAS = ['orchestra', 'default', 'violins'] as const;
 /** The demo of the frames: the default demo, as `pnpm close-views play` renders it. */
 const LOOK_DEMO: DemoId = DEFAULT_DEMO;
 
-/** The size of the frames, in pixels: `PLAY_FRAME` of `tools/close-views/play-args.ts`. */
+/** The size of the frames, in pixels: `PLAY_FRAME` of `tools/rig/src/close-views/play-args.ts`. */
 const LOOK_FRAME = { width: 1440, height: 900 } as const;
 
 /** The song time of the frames, in seconds: the time of the play frame of `pnpm snapshot`. */
@@ -941,7 +941,7 @@ async function main(): Promise<void> {
     // With --url, close-views renders the running site, so the build of `pnpm close-views` is
     // no use. The build also writes `dist/` while another run can read it.
     const [command, line] = passed.includes('--url')
-      ? [process.execPath, [join(ROOT, 'tools/close-views.ts'), ...play]]
+      ? [process.execPath, [join(ROOT, 'tools/rig/src/close-views.ts'), ...play]]
       : ['pnpm', ['close-views', ...play]];
     execFileSync(command, line, { cwd: ROOT, stdio: 'inherit' });
   }

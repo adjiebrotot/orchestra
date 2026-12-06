@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the elephant (`tripo-p2/`) and its
 
 ```text
 tripo-p2/elephant.fbx             source mesh with quad faces
-   │  pnpm hand-chain elephant    chain tools/blender/hand/elephant/
+   │  pnpm hand-chain elephant    chain tools/rig/blender/hand/elephant/
    v
 tripo-hand/elephant.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export elephant    the same run
@@ -17,7 +17,7 @@ tripo-hand/elephant.rig.glb       rigged mesh, with its summary elephant.rig.jso
 packages/core/src/models/bodies/elephant.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
@@ -39,8 +39,8 @@ no split from the trunk, and no stretch. The `ANIMALS` entry of the elephant poi
 | `tripo-hand/elephant.blend` | Made from `tripo-p2/elephant.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain elephant` |
 | `tripo-hand/elephant.rig.glb` | Export of `tripo-hand/elephant.blend`. License as the FBX file | `pnpm rig-export elephant --blend assets/models/elephant/tripo-hand/elephant.blend --out assets/models/elephant/tripo-hand/elephant.rig.glb` |
 | `tripo-hand/elephant.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/elephant-bands.json` | The band faces of the stump turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain elephant` |
-| `tripo-hand/elephant-color.webp`, `tripo-hand/elephant-normal.webp` | Web copies of the color map and the normal map of the FBX, with the band fade ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py elephant`, after the chain (the tool reads the band faces) |
+| `tripo-hand/elephant-bands.json` | The band faces of the stump turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain elephant` |
+| `tripo-hand/elephant-color.webp`, `tripo-hand/elephant-normal.webp` | Web copies of the color map and the normal map of the FBX, with the band fade ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py elephant`, after the chain (the tool reads the band faces) |
 
 ### tripo-p2/elephant.fbx
 
@@ -74,11 +74,11 @@ outer side. It paints no light in the eyes.
 
 ### tripo-hand/elephant.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/elephant/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/elephant/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `eye-centers.json`, `redits.py`,
-`rimport.py`, `rings.py`), and `pnpm hand-chain elephant` runs it (`tools/blender/hand/README.md`).
+`rimport.py`, `rings.py`), and `pnpm hand-chain elephant` runs it (`tools/rig/blender/hand/README.md`).
 Its scripts are those of the Tripo pig (`../pig/README.md`) with the changes below. `make_config.py`
-writes `tools/mesh-rigs/simple/elephant-tripo.json`: the joints of the source.
+writes `tools/rig/mesh-rigs/simple/elephant-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
@@ -89,7 +89,7 @@ writes `tools/mesh-rigs/simple/elephant-tripo.json`: the joints of the source.
 | Facts | `height` 1.135511 (the shoulder joints at 1.914859 m for each unit, so that H is 0.593073 m, the H of the elephant of main), `crease` 180, and `headFloor` 0.69 ("Trunk") |
 | Eyes | The painted eye faces of the mesh, with the finish `eye` and the eye light, and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/elephant/tripo-p2/elephant.fbx', 1e-5)`. No vertex
@@ -105,7 +105,7 @@ left side):
   with 13 new quads, with the UVs of the old band. The paw is a round stump, so the turn does not
   change its outline ("Arm twist"). The chain writes the 26 new faces to
   `tripo-hand/elephant-bands.json` (`bandFade`), and both maps paint their texels as a fade from
-  the forearm skin to the turned stump skin (`tools/band_fade.py`). Reason: the stump turned with
+  the forearm skin to the turned stump skin (`tools/rig/band_fade.py`). Reason: the stump turned with
   its UVs, so a thin seam line showed across the stump where the band met it.
 - **Point edits.** None. The paw is a stump as wide as the forearm (about 0.10 units, 19 cm), so it
   does not read too large against the arm, and it keeps its size.
@@ -168,7 +168,7 @@ normal of the faces at its vertex, as the smooth shading of an FBX viewer.
 body-module`, as on the elephant of main, so that H is the height of the head above the chin.
 
 **Stance.** The elephant stands at its timpani in its bind (`soloist` false in `ANIMALS` of
-`tools/body-module.ts`). The bind keeps the straight legs of the source (`tools/rig/leg_turns.py
+`tools/rig/src/body-module.ts`). The bind keeps the straight legs of the source (`tools/rig/leg_turns.py
 <config> 90 0 0 0`), and the trunk of the bind stands as in the source (`trunk.open` 0). The
 property `seat` is {`prop` `chair`, `front` -0.15, `back` -0.27, `halfWidth` 0.2}: a seat under the
 back of the haunch, behind the heels, which only sets the seat height of the export, as on the
@@ -259,7 +259,7 @@ The other pairs of the sweep, the note targets, the head height, and the seat he
 change. A clavicle share of 0.7 at x 0.13 and 0.5 at x 0.15 left 1.5 cm in the play, and 0.75 and
 0.55 split the body surface of the sweep into 5 open loops.
 
-**Color map** (`tools/tripo-maps.py elephant`). The tool scales the source to 2048 pixels (Lanczos)
+**Color map** (`tools/rig/tripo-maps.py elephant`). The tool scales the source to 2048 pixels (Lanczos)
 and writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color. The eyes keep the
 iris place of the source: in the face views, the play view, and the far hall view from the default
 camera, the gaze reads as a look ahead, and no iris is too large (0.09 of the head width), so no

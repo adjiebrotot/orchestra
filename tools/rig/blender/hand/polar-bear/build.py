@@ -1,0 +1,381 @@
+"""Builds the hand rig of the new Tripo polar bear in headless Blender, from the FBX of the source, with the
+point edits, the rings, the surface, the rig, and the exact weight rows of params.json.
+
+    blender -b --factory-startup --python tools/rig/blender/hand/polar-bear/build.py -- --out <file.blend>
+
+Each step is a scripted point edit on chosen vertices. assets/models/polar-bear/README.md gives each
+call and value.
+"""
+
+import os
+import sys
+from functools import partial
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
+OUT = os.path.join(ROOT, 'scratch', 'hand', os.path.basename(HERE))
+os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import redits as ce
+import rings
+import body_armature as sa
+
+import make_config as mc
+import build_lib
+from build_lib import (
+    CONFIG,
+    LOG,
+    arm_row,
+    auto_weights,
+    ball_eyes,
+    band_uvs,
+    bead_eyes,
+    belly_key,
+    body_points,
+    bone_tail_rows,
+    color_map,
+    ear_rows,
+    exact_rows,
+    facts,
+    lid_frames,
+    lids,
+    log,
+    lower_lids,
+    nose_trim,
+    part_roots,
+    region_colors,
+    relax,
+    remove_balls,
+    round_lids,
+    set_body_points,
+    set_face_srgb,
+    subdivide,
+    tail_vertices,
+    thicken_trunk,
+    trim_balls,
+    turn_paws,
+)
+
+P = mc.P
+
+#: The box of the limb rings of the polar bear (limb_loops() of build_lib.py): the arm rings
+#: between the heights loops.arm of the params, the leg rings below and in front of loops.leg.
+limb_loops = partial(
+    build_lib.limb_loops,
+    arm_y=tuple(P['loops']['arm']),
+    leg_y=P['loops']['leg'][0],
+    leg_z=P['loops']['leg'][1],
+)
+
+
+def point_edits(body):
+    me = body.data
+    S = body_points(me)
+    tail = np.zeros(len(S), bool)
+    tail[tail_vertices(me)] = True
+    roots = part_roots(me)
+    count = np.bincount(roots)
+    eye_side = np.zeros(len(S))
+    for r in np.unique(roots[(count[roots] < 100) & (count[roots] > 40)]):
+        ids = roots == r
+        eye_side[ids] = np.sign(S[ids, 0].mean())
+    part = np.where(count[roots] < 100, roots, -1)
+    T = ce.map_points(S, P, tail, eye_side=eye_side, part=part)
+    set_body_points(me, T)
+    log(
+        'point edits',
+        [e['kind'] for e in P.get('edits', [])],
+        'largest move',
+        round(float(np.linalg.norm(T - S, axis=1).max()), 4),
+    )
+
+
+def fill_holes(body):
+    """Closes each small hole of the source: an open loop of 4 edges on the largest part (one in the
+    nose, one on the front of the left thigh). The new quad takes, at each corner, the UV of a face
+    of the same vertex, and flat shading."""
+    me = body.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv = bm.loops.layers.uv.active
+    open_edges = [e for e in bm.edges if len(e.link_faces) == 1]
+    seen, loops = set(), []
+    for e in open_edges:
+        if e in seen:
+            continue
+        loop, stack = [], [e]
+        seen.add(e)
+        while stack:
+            x = stack.pop()
+            loop.append(x)
+            for v in x.verts:
+                for y in v.link_edges:
+                    if len(y.link_faces) == 1 and y not in seen:
+                        seen.add(y)
+                        stack.append(y)
+        loops.append(loop)
+    filled = []
+    for loop in loops:
+        if len(loop) != 4:
+            continue
+        res = bmesh.ops.edgeloop_fill(bm, edges=loop)
+        for f in res['faces']:
+            f.smooth = False
+            for l in f.loops:
+                other = next(o for o in l.vert.link_loops if o.face is not f)
+                l[uv].uv = other[uv].uv
+            f.normal_update()
+            # The new face takes the normal side of its neighbors.
+            nb = [o.face for l in f.loops for o in l.vert.link_loops if o.face is not f]
+            mean = sum((x.normal for x in nb), Vector())
+            if f.normal.dot(mean) < 0:
+                f.normal_flip()
+            filled.append(np.round(rings.body(f.calc_center_median()), 3).tolist())
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    log('holes filled:', filled)
+
+
+def claw_parts(me):
+    """The claws of the source: the loose parts of `claws.paw` vertices (y above 0.5, on the paws)
+    and of `claws.foot` vertices (on the feet), by side. Gives {side: [vertex ids of each claw]}
+    for the paws and the feet."""
+    rule = P['claws']
+    S = body_points(me)
+    roots = part_roots(me)
+    count = np.bincount(roots)
+    paws, feet = {'L': [], 'R': []}, {'L': [], 'R': []}
+    for r in np.unique(roots):
+        ids = np.nonzero(roots == r)[0]
+        side = 'L' if S[ids, 0].mean() > 0 else 'R'
+        if count[r] == rule['paw'] and S[ids, 1].mean() > 0.5:
+            paws[side].append(ids)
+        elif count[r] == rule['foot'] and S[ids, 1].mean() < 0.1:
+            feet[side].append(ids)
+    return paws, feet
+
+
+DIGITS = {}
+
+
+def digit_places(body):
+    """One bone for each claw of each paw (DIGIT_BONES of packages/core/src/models/body-format.ts), as on the
+    earlier Tripo polar bear: from the middle of the open base of the claw to its farthest vertex,
+    with the parent fingers_<side> and the roll of the palm (sa.hint()). digit1 is the claw at the
+    thumb side (the front, +z). Each claw vertex takes the row {digit<k>_<side> 1}, and each claw
+    of a foot the row {toes_<side> 1}."""
+    me = body.data
+    paws, feet = claw_parts(me)
+    co = np.array([v.co[:] for v in me.vertices])
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    bones = {}
+    for side, claws in paws.items():
+        assert len(claws) == 5, (side, len(claws))
+        # Blender -y is the front: digit 1 has the smallest Blender y.
+        claws = sorted(claws, key=lambda ids: co[ids, 1].mean())
+        for k, ids in enumerate(claws, start=1):
+            rim = [
+                i for i in ids if any(len(e.link_faces) == 1 for e in bm.verts[int(i)].link_edges)
+            ]
+            base = co[rim].mean(0)
+            tip = co[ids[np.argmax(np.linalg.norm(co[ids] - base, axis=1))]]
+            bones[f'digit{k}_{side}'] = (base, tip, ids)
+    bm.free()
+    DIGITS.update(bones)
+    DIGITS['_feet'] = feet
+
+
+def digits(body, rig):
+    """The claw rows (digit_places()). The digit bones come in the one edit session of
+    build_rig(): a second edit session gave the thigh bones a rest frame with a shear of 5e-5,
+    above the limit of the export."""
+    bones = {k: v for k, v in DIGITS.items() if k != '_feet'}
+    feet = DIGITS['_feet']
+    for name, (_, _, ids) in bones.items():
+        for i in ids:
+            sa.set_weight_row(body, int(i), {name: 1.0})
+    toes = 0
+    for side, claws in feet.items():
+        for ids in claws:
+            for i in ids:
+                sa.set_weight_row(body, int(i), {f'toes_{side}': 1.0})
+                toes += 1
+    log(
+        'digits:',
+        {
+            n: (np.round(b, 4).tolist(), np.round(t, 4).tolist())
+            for n, (b, t, _) in sorted(bones.items())
+        },
+        'foot claw vertices',
+        toes,
+    )
+
+
+def build_rig(rm):
+    """build_armature() of body_armature.py with a palm for each side: the palm of the config
+    turned by the paw turn of the side about its rest forearm axis. With hingeTurn of the params,
+    the elbow axis of a side turns about its bind upper arm by that angle in degrees."""
+    config = CONFIG
+    bones = rm['BONES']
+    rm['BONES'] = tuple(b for b in bones if b not in rm['SEGMENT_PARENTS'])
+    heads, ends, rolls, children = rm['joints_of'](config)
+    rm['BONES'] = bones
+    rm['segment_joints'](heads, ends, rolls, children, config['armSegments'])
+    palms = {}
+    for side in 'LR':
+        m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
+        palm = np.array(config['palm'], float) * m
+        palm /= np.linalg.norm(palm)
+        _f, axis = ce.paw_axis(config['joints'], side)
+        palms[side] = ce.rotation(axis, ce.paw_turn_angle(P, side)) @ palm
+    for name in rolls:
+        stem = name[:-2].split('_seg')[0] if name[-2:] in ('_L', '_R') else name
+        if stem in sa.PALM_STEMS:
+            rolls[name] = palms[name[-1]]
+    to_blender = rm['to_blender']
+    rig = bpy.data.objects.new('rig', bpy.data.armatures.new('rig'))
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    for name in rm['BONES']:
+        eb = rig.data.edit_bones.new(name)
+        eb.head, eb.tail = to_blender(heads[name]).tolist(), to_blender(ends[name]).tolist()
+        eb.align_roll(Vector(to_blender(rolls[name]).tolist()))
+    for name in rm['BONES']:
+        if rm['PARENTS'][name]:
+            rig.data.edit_bones[name].parent = rig.data.edit_bones[rm['PARENTS'][name]]
+    rig['palm'] = {side: [round(float(x), 6) for x in to_blender(p)] for side, p in palms.items()}
+    for name, item in sorted(DIGITS.items()):
+        if name == '_feet':
+            continue
+        base, tip, _ = item
+        eb = rig.data.edit_bones.new(name)
+        eb.head, eb.tail = Vector(base.tolist()), Vector(tip.tolist())
+        eb.parent = rig.data.edit_bones[f'fingers_{name[-1]}']
+        eb.use_connect = False
+        eb.align_roll(Vector(sa.hint(rig, name).tolist()))
+    bpy.ops.object.mode_set(mode='OBJECT')
+    m = np.array(rig.data.bones['thigh_L'].matrix_local)[:3, :3]
+    log(
+        'thigh rest frame error',
+        float(np.abs(m.T @ m - np.eye(3)).max()),
+        'head',
+        rig.data.bones['thigh_L'].head_local[:],
+        'tail',
+        rig.data.bones['thigh_L'].tail_local[:],
+        'roll hint',
+        rolls['thigh_L'],
+    )
+    for bone in rig.data.bones:
+        bone.bbone_segments = 1
+        bone.use_deform = bone.name not in sa.DRIVERS
+        rig.pose.bones[bone.name].rotation_quaternion = (1, 0, 0, 0)
+        rig.pose.bones[bone.name].rotation_mode = 'QUATERNION'
+    rig['palm'] = {side: [round(float(x), 6) for x in to_blender(p)] for side, p in palms.items()}
+    trunk = rm['trunk_turn'](config, heads, ends, rolls)
+    turns = rm['bind_turns'](config, heads, ends, rolls, trunk)
+    posed = rm['posed_heads'](heads, turns)
+    hip, knee = posed['thigh_L'], posed['shin_L']
+    seat = {k: float(config['chair'][k]) for k in ('front', 'back', 'halfWidth')}
+    if 'seatGap' in P:
+        seat['front'] = round(float(knee[2] - P['seatGap']), 4)
+    share = (seat['front'] - hip[2]) / (knee[2] - hip[2])
+    rig['seat'] = {'prop': config['chair'].get('prop', 'chair'), **seat}
+    log(
+        f'seat: bind hip z {hip[2]:.4f}, knee z {knee[2]:.4f}, front {seat["front"]}, back '
+        f'{seat["back"]}: {100 * share:.0f} % of the thigh over the seat, front edge '
+        f'{knee[2] - seat["front"]:.4f} units behind the knee; tail root {np.round(posed["tail"], 3).tolist()}'
+    )
+    hinges = rm['bind_hinges'](config, turns, heads, ends)
+    for side, deg in P.get('hingeTurn', {}).items():
+        up = turns[f'upper_arm_{side}'] @ rm['unit'](
+            heads[f'forearm_{side}'] - heads[f'upper_arm_{side}']
+        )
+        hinges[side] = ce.rotation(up, np.radians(deg)) @ np.asarray(hinges[side], float)
+    rig['hinges'] = {
+        side: [round(float(x), 6) for x in to_blender(axis)] for side, axis in hinges.items()
+    }
+    action = bpy.data.actions.new('bind')
+    action.use_fake_user = True
+    rig.animation_data_create().action = action
+    sa.set_world_turns(rig, turns, sa.pose_worlds(rig), key_frame=1)
+    log('rig: palms', rig['palm'].to_dict(), 'hinges', rig['hinges'].to_dict())
+    return rig
+
+
+def main():
+    rest = sys.argv[sys.argv.index('--') + 1 :]
+    out = os.path.abspath(rest[rest.index('--out') + 1])
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    body = sa.import_source(os.path.join(ROOT, CONFIG['source']), CONFIG['weld'])
+    body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons))
+    log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
+    fill_holes(body)
+    subdivide(body, limb_loops)
+    turn_paws(body, limb_loops, keep_ring_a=False)
+    point_edits(body)
+    trim_balls(body)
+    counts = sa.add_surface(body, 'polar-bear', CONFIG['texture'], eye_fans=False, config=CONFIG)
+    log('surface', counts)
+    domes = remove_balls(body) if P.get('beadEyes') else None
+    eyes = ball_eyes(body)
+    color_map(body, eyes)
+    rm = sa.rig_mesh_lib()
+    rm['BONES'] = sa.config_bones(rm, CONFIG)
+    digit_places(body)
+    rig = build_rig(rm)
+    gloss = {v for p in body.data.polygons if p.material_index == 1 for v in p.vertices}
+    head_ids = sorted(gloss | set(eyes))
+    auto_weights(body, rig, set(head_ids))
+    exact_rows(body, rig, set(head_ids), arm_row)
+    digits(body, rig)
+    if P.get('tailRows'):
+        bone_tail_rows(body, rig)
+    thicken_trunk(body)
+    ear_rows(body)
+    if P.get('smooth'):
+        region_colors(body)
+        relax(body)
+    if P.get('noseTrim'):
+        nose_trim(body)
+    if P.get('noseColor'):
+        gloss_faces = [p.index for p in body.data.polygons if p.material_index == 1]
+        set_face_srgb(body.data, gloss_faces, P['noseColor'])
+        log(f'nose: {len(gloss_faces)} gloss faces take sRGB {P["noseColor"]}')
+    if P.get('noseFur'):
+        # The nose takes the color map of the source, with its painted nostrils, and the smooth
+        # normals of the fur. The flat gloss faces showed a light square in the key light.
+        fur = [p for p in body.data.polygons if p.material_index == 1]
+        for p in fur:
+            p.material_index = 0
+        log(f'nose: {len(fur)} gloss faces go to fur')
+    band_uvs(body)
+    lower_lids(body, lid_frames)
+    round_lids(body, lid_frames)
+    lids(body, far_rows=False)
+    belly_key(body, rig)
+    if domes:
+        bead_eyes(body, rig, domes)
+    facts(rig)
+    body.name, rig.name = 'polar_bear', 'polar_bear_rig'
+    body.data.name, rig.data.name = 'polar_bear', 'polar_bear_rig'
+    bpy.data.orphans_purge(do_recursive=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=out)
+    with open(os.path.join(OUT, 'build.log'), 'w') as f:
+        f.write('\n'.join(LOG) + '\n')
+    log('wrote', out)
+
+
+if __name__ == '__main__':
+    main()

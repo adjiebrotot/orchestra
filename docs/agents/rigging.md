@@ -7,7 +7,7 @@ round.
 
 Each species has a body (`'body-<a>'`) with the role-neutral bind (design 4.4). "Hand
 rig" means the hand rig of a Tripo P2 mesh in `assets/models/<s>/tripo-hand/`, with no arm cut and
-no stretch. A chain in `tools/blender/hand/<s>/` makes each one. The `README.md` of each model
+no stretch. A chain in `tools/rig/blender/hand/<s>/` makes each one. The `README.md` of each model
 folder gives the files of each step.
 
 | Species | Body | Role |
@@ -53,7 +53,7 @@ These rules hold for each route:
   follows one bone. Write no fade formula over a region, and paint no brush strokes through MCP.
   After a change of the bind, check all weights again.
 - **Point edits in the chain.** Change the form of a source only with point edits of its chain:
-  a pure map of points in `redits.py` or in the shared `redits_lib.py` of `tools/blender/hand/`,
+  a pure map of points in `redits.py` or in the shared `redits_lib.py` of `tools/rig/blender/hand/`,
   with its values in `edits` of `params.json`. `build.py` moves the mesh with the map, and
   `make_config.py` moves the joints with it, so that the bones fit. Try an edit in the live
   Blender first, then write it into the chain. Cut no arm free of the trunk, and never change the
@@ -89,14 +89,14 @@ Test a change of a shared hold on the mannequin with
 Design 4.4 ("Hand rig") gives the layout of the `.blend` and the folder of a trial. Export a trial
 only by path (`--blend <file> --out <file>`), never to `assets/models/<s>/`.
 
-The chain of a Tripo body lives in `tools/blender/hand/<s>/` (`tools/blender/hand/README.md`).
+The chain of a Tripo body lives in `tools/rig/blender/hand/<s>/` (`tools/rig/blender/hand/README.md`).
 The steps that two or more chains share live in `build_lib.py` and `redits_lib.py` of
-`tools/blender/hand/`, so a fix there reaches each chain that runs the step.
+`tools/rig/blender/hand/`, so a fix there reaches each chain that runs the step.
 Change the chain, never its `.blend`, and run `pnpm hand-chain <s>`. A size change is
 `metersPerUnit` in `params.json`. A worktree has the chain in git, so copy no scratch folder.
 
 In a live Blender, call only the functions of `body_preview.py` (`sp`), `body_armature.py`
-(`sa`), and `body_eyes.py` (`se`) of `tools/blender/`. Run their command lines headless only.
+(`sa`), and `body_eyes.py` (`se`) of `tools/rig/blender/`. Run their command lines headless only.
 Write the exact call and values of each scripted edit of a `.blend` in the `README.md` row of the
 file. Try each scripted edit on a copy with `pnpm rig-trial`, and find thin faces and sharp edges
 with `pnpm bind-view`.
@@ -154,7 +154,7 @@ old arm bones hold no skin and only drive the new bones (`armSegments`).
 ```
 
 `poseSegments()` of `packages/core/src/models/body-rig.ts` and `driven_turns()` of
-`tools/blender/rig_mesh.py` turn the new bones with the same rule.
+`tools/rig/blender/rig_mesh.py` turn the new bones with the same rule.
 
 ## Traps
 

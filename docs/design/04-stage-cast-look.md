@@ -269,7 +269,7 @@ has a body: a source mesh, rigged into the body format. The app reads only the m
 of `packages/core/src/models/bodies/`, and the tools make them from the meshes:
 
 ```text
-source FBX + chain (tools/blender/hand/<a>/)  ->  build.py (headless Blender)  ->  <a>.blend
+source FBX + chain (tools/rig/blender/hand/<a>/)  ->  build.py (headless Blender)  ->  <a>.blend
   ->  pnpm rig-export <a> (headless Blender)  ->  <a>.rig.glb
   ->  pnpm body-module <a> (no Blender)  ->  packages/core/src/models/bodies/<a>.ts and <a>-uvs.ts (the app reads only these)
 ```
@@ -279,7 +279,7 @@ can also make it by hand ("Hand rig"). The test mannequin keeps a fixed rig file
 
 Each source mesh has its arms apart from the trunk, so no rig cuts an arm free. A chain changes
 the form of its source only with point edits: pure maps of points in `redits.py` (or in the
-shared `redits_lib.py` of `tools/blender/hand/`), with their values in `edits` of `params.json`.
+shared `redits_lib.py` of `tools/rig/blender/hand/`), with their values in `edits` of `params.json`.
 `build.py` moves the mesh with the maps, and `make_config.py` moves the joints with the same
 maps, so that the bones fit the edited mesh. Reason: a map moves
 each vertex and each joint by one rule, and a run gives the same bytes again. The `README.md` of
@@ -292,7 +292,7 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
   product choice sets an arm or a leg factor. The props and the instruments fit the body: each
   chair fits the legs, and a species with short arms plays a smaller instrument in place of
   longer arms (4.6). Each edit is a point edit of the chain of the body (`redits.py` and `edits`
-  of `params.json` in `tools/blender/hand/<s>/`), which `build.py` applies to a copy of the
+  of `params.json` in `tools/rig/blender/hand/<s>/`), which `build.py` applies to a copy of the
   source FBX. Thus the source file stays unchanged, and a run gives the same bytes again.
 - **Replacing body.** A new body of a species keeps three things of its old body in the app view:
   the chair, the seat height, and the leg length. The source mesh sets the head, the face, the
@@ -334,7 +334,7 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
 - **Licenses.** The project author made the meshes with Meshy or Tripo on a paid plan, and holds
   their rights. The files of `assets/models/` and `packages/core/src/models/bodies/` are under CC BY-NC 4.0 (the
   `README.md` of the repository), with no entry in the third-party license file (7.3).
-- **Test mannequin.** `tools/blender/mannequin.py` makes an original test body for the rig chain
+- **Test mannequin.** `tools/rig/blender/mannequin.py` makes an original test body for the rig chain
   and for the Mixamo route (`assets/models/mannequin/README.md`). The preset `human` has the
   proportions of an adult of 1.8 m, and the preset `animal` the mean proportions of the wolf and
   the rabbit. A band and a front stripe on each limb show a twist. The palm and the back of the
@@ -368,7 +368,7 @@ the other, so the simple route joins each such pair into a quad again (`join_qua
 ### Export
 
 `pnpm body-module <animal>` reads the rigged GLB file with no Blender and writes the module. The
-entry of the animal in `ANIMALS` of `tools/body-module.ts` gives its settings. A hand rig holds
+entry of the animal in `ANIMALS` of `tools/rig/src/body-module.ts` gives its settings. A hand rig holds
 the facts of its body in its `.blend` ("Hand rig").
 
 - It turns the animal to face -z and scales it. It drops the props and the clips of the GLB file,
@@ -412,11 +412,11 @@ the facts of its body in its `.blend` ("Hand rig").
 The rig file `<s>.rig.glb` (`pnpm rig-export <s>`) holds one mesh of faces with one color each,
 the skeleton of a body (`BODY_BONES`), a skin of up to four bones for each vertex, and up
 to `RAISE_LIMIT` corrective shapes (`Body.raises`). A hand chain fits them in the pose of a
-hold (`raise_key()` of `tools/blender/hand/build_lib.py`), as the three shapes of the bow arm of
+hold (`raise_key()` of `tools/rig/blender/hand/build_lib.py`), as the three shapes of the bow arm of
 the hippo (one of them for the bent elbow), the shape of the trumpet arm of the monkey, and the
 three shapes of the clarinet arms of the wolf. A shape of a paw can take its weight from the turn
 of the paw (`BodyRaise.bone`), so that it follows the finger curl of a wind hold. The rig config of
-a chain (`tools/mesh-rigs/simple/<s>-tripo.json`) gives the joints and the rules, each with a
+a chain (`tools/rig/mesh-rigs/simple/<s>-tripo.json`) gives the joints and the rules, each with a
 note. The
 rig file holds only the animal, so that other tools can read it, and a role-neutral body holds no
 prop of a role. The seat of the config goes into the extras of the asset as numbers ("Seat"), and
@@ -508,7 +508,7 @@ is the value of one worst sample, so it takes only its limit. A role with no ent
 `ACCEPTED_GRIPS` has an `OPEN` grip until an entry comes from accepted crops.
 
 ```typescript
-/** The bind frames of the grip of one arm (`tools/arm-check.ts`). */
+/** The bind frames of the grip of one arm (`tools/rig/src/arm-check.ts`). */
 interface GripFrames {
   /** The turn from the frame of the player (down, +x) to the bind forearm and its elbow axis. */
   readonly fore: Quaternion;
@@ -525,7 +525,7 @@ own hold would hide a fault of the body. A violin or a viola takes the size of t
 shop, a cello the cello rule, and a trumpet, a clarinet, or a flute the size rule of the winds,
 each clamped to the real sizes (4.6). Each other instrument keeps the size of the app. The recast
 roles of `pnpm arm-check`, `pnpm pose-depth`, and `pnpm close-views` take the same size
-(`tools/recast-scale.ts`), so that a run of one pair measures its cell. `--quick` takes a coarse
+(`tools/rig/src/recast-scale.ts`), so that a run of one pair measures its cell. `--quick` takes a coarse
 sample, so that a round finds the faults of a pair early.
 `--set` and `--variant` change the holds in memory, as the other hold tools do, so that a try
 needs no edit of the source. A value over its limit fails, unless the own pair of the role has the
@@ -540,17 +540,17 @@ body has few shapes (`RAISE_LIMIT`), so a shape goes to the recast holds with th
 ### Hand rig
 
 A body can also come from a rig that a person or an agent makes by hand in Blender, saved as
-`assets/models/<s>/tripo-hand/<s>.blend`. `pnpm rig-export <s>` (`tools/blender/export_rig.py`,
+`assets/models/<s>/tripo-hand/<s>.blend`. `pnpm rig-export <s>` (`tools/rig/blender/export_rig.py`,
 headless Blender) reads it and writes `<s>.rig.glb` in the format of "Rig file". Thus `pnpm body-module`,
 the app, and the gates (`arm-check`, `cast-matrix`, `pose-depth`, `close-views`) do not change.
 Reason: a rig that a program calculates again from the source on each run moves vertices that a
 rule was not written for. A fix by hand or by a point edit is local, and it shows in Blender
 before the export. A pose in Blender skins from the T-pose and the app from the bind, so
-`pnpm pose-preview` and `tools/blender/body_preview.py` show the app pose of each moment on an
+`pnpm pose-preview` and `tools/rig/blender/body_preview.py` show the app pose of each moment on an
 export of the open `.blend`, with the bind as its rest.
 
 Eighteen species have the hand rig of a Tripo P2 mesh (`assets/models/<s>/tripo-hand/<s>.blend`).
-A chain of `tools/blender/hand/<s>/` makes each one (`pnpm hand-chain <s>`). The mannequin keeps
+A chain of `tools/rig/blender/hand/<s>/` makes each one (`pnpm hand-chain <s>`). The mannequin keeps
 a fixed rig file. A long muzzle that lies as far from the head bone as from the ear bones
 takes face rows after the ear rows (`faceRows` of the params of the rhino): each other share of the
 muzzle goes to the head. Reason: bone heat gave the muzzle of the rhino shares of the ears, so the
@@ -572,9 +572,9 @@ of the app.
 
 ```text
 source mesh  ->  edits by hand in Blender (loop edges, smoothed vertices)  ->  mesh of <s>.blend
-  ->  add_surface(..., eye_fans=False) of tools/blender/body_armature.py (face colors, gloss nose)
+  ->  add_surface(..., eye_fans=False) of tools/rig/blender/body_armature.py (face colors, gloss nose)
   ->  armature, weights, bind, and shape keys by hand (body_armature.py can start them)
-  ->  eye objects (place_eyes() of tools/blender/body_eyes.py), or eye faces of the mesh
+  ->  eye objects (place_eyes() of tools/rig/blender/body_eyes.py), or eye faces of the mesh
   ->  pnpm rig-export <s>  ->  <s>.rig.glb + <s>.rig.json (a text summary for diffs)
   ->  pnpm body-module <s>  ->  packages/core/src/models/bodies/<s>.ts and <s>-uvs.ts
 ```
@@ -590,9 +590,9 @@ them only from the face attribute `color`. A hand rig can also show the color ma
 in place of the face colors ("Materials" of 4.5): the mesh keeps the UV map of the source, and each
 new face gets UVs that sample the fur next to it. The new band faces of a paw turn keep the UVs of the old band, and
 the maps tool of the species paints their texels as a fade from the forearm fur to the turned paw
-fur (`bandFade` of the params, `tools/band_fade.py`). Reason: the paw turns with its UVs, so its
+fur (`bandFade` of the params, `tools/rig/band_fade.py`). Reason: the paw turns with its UVs, so its
 fur at the band comes from another side of the map, and a ring line with a step of tone showed. The `.blend` holds the data that a person draws. The
-export calculates only the measures, with the functions of `tools/blender/rig_mesh.py`, so that
+export calculates only the measures, with the functions of `tools/rig/blender/rig_mesh.py`, so that
 each measure has one definition. It checks each point of the layout below, and stops with the
 name of the first fault.
 
@@ -600,7 +600,7 @@ Each value of a hand rig, such as the bind, the joints, the weights, the keys, t
 the facts of the body, lives only in its `.blend`. The bead eyes are objects of the `.blend`, so
 that Blender shows the eyes of the app, and no rule of `pnpm body-module` moves or sizes them. A
 `.blend` with no eye objects shows the eyes of its mesh, which the color map paints. The
-facts of the body (`BODY_FACTS` of `tools/body-module.ts`), such as the scale, the crease angle,
+facts of the body (`BODY_FACTS` of `tools/rig/src/body-module.ts`), such as the scale, the crease angle,
 and the width of the chair, are custom properties of the armature, so that each fact has one
 place beside the rig that it fits. `ANIMALS` keeps only the settings of the app: the role, the
 constant, and the GLB file. A tool reads each value from the export
@@ -608,8 +608,8 @@ constant, and the GLB file. A tool reads each value from the export
 of its chain.
 
 Each Tripo body of `tripo-hand/` comes from a script chain in
-`tools/blender/hand/<s>/`: `params.json` and `base-config.json` hold its values, `make_config.py`
-writes its rig config `tools/mesh-rigs/simple/<s>-tripo.json`, and `build.py` writes its `.blend` in
+`tools/rig/blender/hand/<s>/`: `params.json` and `base-config.json` hold its values, `make_config.py`
+writes its rig config `tools/rig/mesh-rigs/simple/<s>-tripo.json`, and `build.py` writes its `.blend` in
 headless Blender. `pnpm hand-chain <s>` runs the chain, `rig-export`, and `body-module`. For such a
 body, the chain is the source of truth, and the `.blend` is an output. Reason: git keeps the
 chain, so each worktree and each later round can make the body again byte for byte.
@@ -708,7 +708,7 @@ The layout of the `.blend`:
   `reference`, and the four shapes of the source as drawn keys.
 
 ```typescript
-/** The custom properties of the armature object of a hand rig (`tools/blender/export_rig.py`). */
+/** The custom properties of the armature object of a hand rig (`tools/rig/blender/export_rig.py`). */
 interface HandRigArmature {
   /** The palm hint of the left arm bones, in Blender axes. The right side mirrors it. */
   readonly palm: Vec3;
@@ -785,7 +785,7 @@ its rest is the bind.
 ### Simple route
 
 A clean quad mesh with the arms apart from the trunk, such as a Tripo mesh in a T-pose, can take
-the simple route: `tools/blender/simple_rig.py` with a config of `tools/mesh-rigs/simple/`. It
+the simple route: `tools/rig/blender/simple_rig.py` with a config of `tools/rig/mesh-rigs/simple/`. It
 makes no cut, no cap, no remesh, and no rebuild, so the body keeps the form of its source. It
 writes the `.blend` of a hand rig, and `pnpm rig-export` and `pnpm body-module` follow ("Hand
 rig"). The first Tripo P2 rabbit was a trial of this route that the app does not use. A hand rig
@@ -798,7 +798,7 @@ skin of the upper lids turns up 11° (`lidLower`, with a negative angle). Reason
 violinist turns to the violin, and the default view then looks at each eye from 60° to 100° off its
 axis and 30° above it. The socket rim of the source hid most of the ball there, and the eyes read
 sleepy. The balls and the lids keep their size. Its
-color map (`rabbit-color.webp`, `tools/rabbit-maps.py`) gives the fur the chroma of the reference
+color map (`rabbit-color.webp`, `tools/rig/rabbit-maps.py`) gives the fur the chroma of the reference
 images (`FUR_CHROMA`) and adds fur strands (`STRANDS`). The pink skin, the eyes, and the brows
 keep the paint of the source. Reason: the source paints the fur cream and smooth, and the
 reference images show a white rabbit. Its chain turns the source 2.1° about the up axis
@@ -835,12 +835,12 @@ each arm follow the place along the rest arm (`rows.axial` of its chain). Reason
 source point 36° forward, so rows by x gave the front and the back of one ring other shares, and the
 elbows folded. The skin of the upper lids turns down a little over the iris (`lidLower`). Reason: a
 full ring of white around the iris read startled. Its color map keeps the colors of the source at a
-lower lightness (`LIGHTNESS` of `tools/bear-maps.py`). Reason: the key light of the hall made the
+lower lightness (`LIGHTNESS` of `tools/rig/bear-maps.py`). Reason: the key light of the hall made the
 fur of the source colors lighter than the source. A
 hand rig of the fourth Tripo P2 cat (`assets/models/cat/tripo-hand/`) is the body of the cat
 violist, by the route of the Tripo wolf. The source FBX is the target of its look: no point edit
 changes its trunk, limbs, legs, or tail, its map keeps the colors of the source
-(`tools/tripo-maps.py cat`), its crease angle is 180°, and it scales only to H of the cat of main.
+(`tools/rig/tripo-maps.py cat`), its crease angle is 180°, and it scales only to H of the cat of main.
 Its chair fits its legs: the shins of its bind stand nearly vertical and the heels are a little up,
 with the toes on the floor. Reason: with flat feet, the chair read too low. The higher eyes
 change the sight pass of the layout (4.5) in five demos. The only form edits are those of the eyes, of the mouth corners, and of the
@@ -878,7 +878,7 @@ A hand rig of the Tripo P2 fox (`assets/models/fox/tripo-hand/`) is the body of 
 tan fox. It follows the route of the Tripo wolf (below): the colors and the eye paint of its source,
 the crease angle 180°, and a scale to the eye height of the older fox (4.2). Reason: the look target
 of this body is its source FBX. The red fox takes one step of its orange fur to a darker, redder
-fur (`RED_STEP` of `tools/fox-maps.py`). Reason: the owner asked for a redder fox. Its point edits serve only the rig and the holds
+fur (`RED_STEP` of `tools/rig/fox-maps.py`). Reason: the owner asked for a redder fox. Its point edits serve only the rig and the holds
 (`assets/models/fox/README.md`). The left paw moves in to the length of the mirror of the right
 arm (`armEven`), because the left forearm of the source has one longer quad band. The upper arms
 and the forearms are 1.25 times longer (`armStretch`). Reason: the source arm reached 0.82 H from
@@ -900,7 +900,7 @@ about the middle of the sphere of its eyeball, and a lid of the usual size and t
 Its legs keep the length of the source, and its feet stay flat in the bind. The Tripo polar bear
 (`assets/models/polar-bear/tripo-hand/`) keeps the eyeballs of its source, and its irises take the
 middle of the opening in the view of the play of the pianist (`gaze_targets()` of
-`tools/gaze_shift.py`), its painted light gives the `varnish` finish and no eye light, and
+`tools/rig/gaze_shift.py`), its painted light gives the `varnish` finish and no eye light, and
 its eyes keep the size of the source ball. Its map also gives each eye a darker iris and a softer
 warm white (`far_tone()`), with the values of the dark iris of the earlier fox map tool. Reason: in the hall view
 each eye is a few pixels across, and the bright white read dim. Its source paints white only at the
@@ -1016,7 +1016,7 @@ clavicle share as on the beaver, and the trunk vertices of the back wall of each
 arm shares to the clavicle (`back_rows()` of its build). Reason: when the elbow went back, those
 arm shares pulled the back of the armpit into a fold, and a dark slit showed behind the upper arm.
 Its normal map keeps only the tilt of the fur strands on the back of the neck (`FLAT` of
-`tools/badger-maps.py`). Reason: the source paints small bumps there, which showed as red and brown
+`tools/rig/badger-maps.py`). Reason: the source paints small bumps there, which showed as red and brown
 dots in the warm light.
 It has no chair, and its bind keeps the legs, the trunk, and the tail of the
 source. Its standing crown matches the crown of the older badger (`metersPerUnit` of its chain),
@@ -1102,7 +1102,7 @@ source (FBX with quads, or GLB) + base color  ->  weld, face colors (add_surface
   drop then spreads over several faces, and the ball keeps its round form.
 - A hand chain has no sit step of the rig config. The seat top is the lowest body point over the
   seat, often the thigh underside, so a round haunch hangs over the seat with a gap. The key
-  `bind_sit` of the cat and the pig chains (`sit_move()` of `tools/blender/bind_edit.py`, `sit` of
+  `bind_sit` of the cat and the pig chains (`sit_move()` of `tools/rig/blender/bind_edit.py`, `sit` of
   `params.json`) moves the haunch underside behind the hip joints down onto the plane of the thigh
   underside. The seat height does not change. Each slice across the seat moves as one (`across`),
   so the cross section of the haunch keeps its round form. Reason: a drop of each point to its
@@ -1418,23 +1418,23 @@ color, for the frames before the map loads. The first draw starts the load of th
 image is on the GPU, the body shows its face colors.
 
 The Tripo polar bear (`assets/models/polar-bear/tripo-hand/`) shows a map that
-`tools/polar-bear-maps.py` makes from the map of its Tripo FBX. The cream fur goes to the white
+`tools/rig/polar-bear-maps.py` makes from the map of its Tripo FBX. The cream fur goes to the white
 of the main polar bear in the hall light (`FUR`), and the claws go dark (`CLAW`). Reason: the
 Tripo map paints a tan bear with brown claws, and the hall view sets the target, as for the fox.
 The painted brows keep half of their contrast to the fur (`soften_brows()`).
 The Tripo wolf (`assets/models/wolf/tripo-hand/`) shows the map of its Tripo FBX at 2048 pixels with
-no change of a color (`tools/tripo-maps.py wolf`). Reason: the look target of this body is its
+no change of a color (`tools/rig/tripo-maps.py wolf`). Reason: the look target of this body is its
 source FBX. The Tripo beagle of the dog (`assets/models/dog/tripo-hand/`) does the same with
-`tools/tripo-maps.py dog`, and the Tripo monkey (`assets/models/monkey/tripo-hand/`) with
-`tools/tripo-maps.py monkey`, for the same reason. The Tripo hippo
-(`assets/models/hippo/tripo-hand/`) does the same with `tools/tripo-maps.py hippo`, the Tripo pig
-(`assets/models/pig/tripo-hand/`) with `tools/tripo-maps.py pig`, the Tripo penguin
-(`assets/models/penguin/tripo-hand/`) with `tools/tripo-maps.py penguin`, the Tripo elephant
-(`assets/models/elephant/tripo-hand/`) with `tools/tripo-maps.py elephant`, and the Tripo fawn
-(`assets/models/deer/tripo-hand/`) with `tools/tripo-maps.py deer`.
+`tools/rig/tripo-maps.py dog`, and the Tripo monkey (`assets/models/monkey/tripo-hand/`) with
+`tools/rig/tripo-maps.py monkey`, for the same reason. The Tripo hippo
+(`assets/models/hippo/tripo-hand/`) does the same with `tools/rig/tripo-maps.py hippo`, the Tripo pig
+(`assets/models/pig/tripo-hand/`) with `tools/rig/tripo-maps.py pig`, the Tripo penguin
+(`assets/models/penguin/tripo-hand/`) with `tools/rig/tripo-maps.py penguin`, the Tripo elephant
+(`assets/models/elephant/tripo-hand/`) with `tools/rig/tripo-maps.py elephant`, and the Tripo fawn
+(`assets/models/deer/tripo-hand/`) with `tools/rig/tripo-maps.py deer`.
 
 A palette of the faces can have its own color map (`BodyTexture.palettes`), such as the map of
-the tan fox. `tools/fox-maps.py` makes both maps of the fox from the source image. A species shows
+the tan fox. `tools/rig/fox-maps.py` makes both maps of the fox from the source image. A species shows
 the map of its palette (`bodyMapOf()`), and a palette with no map shows its face colors. Thus
 the tan fox never shows the red map. The red map keeps the colors of the source and adds fur
 strands (`STRANDS`, "Strand normals" below). The tan map
@@ -1465,7 +1465,7 @@ faces keep the shared shading.
   of a palette takes the normal map of the map of its body, because both have the same UVs and
   strands.
 - **Added strands.** A source that paints its fur smooth, such as the Tripo fox, gets strands
-  from its maps tool (`STRANDS` of `tools/fox-maps.py`): seeded noise, smeared along the faint
+  from its maps tool (`STRANDS` of `tools/rig/fox-maps.py`): seeded noise, smeared along the faint
   strokes of the source, gives a small luma step in the color map and its slope in the normal
   map. Reason: with no strands in either map, the fox fur read as smooth plastic beside the
   other bodies. The strands of the fox and the rabbit are short, and their tilt and luma step
@@ -3111,7 +3111,7 @@ toy under the paws in the hall view, and with a larger viola, the paw stopped th
 over the upper bout. The rabbit has longer arms (`armStretch`, 4.4) and a violin a little larger
 than the rule gives, so its left paw stops the strings from the nut. Reason: in the first position,
 the left hand of a violinist is near the scroll. The cello rule (`celloRule()` of
-`tools/cello-size.ts`) sizes a cello as a cellist does: the largest cello at
+`tools/rig/src/cello-size.ts`) sizes a cello as a cellist does: the largest cello at
 which the left paw reaches the first position with the elbow bent to at most `CELLO_ELBOW`, the
 end pin fits the chest, and the lower bout is not below the knees, clamped to the real sizes
 (`REAL_CELLOS`, from a 1/10 to a 4/4). The cast matrix gives this size to a recast cellist, and a
@@ -3121,7 +3121,7 @@ has at the H of the dog of main, because the body scales to a larger H (4.4), an
 gets the end pin of its body (`celloPinOf()`), so that the top of its back rests on the chest at
 the lean of `CELLO_PLACE`, as a cellist sets the end pin.
 
-The size rule of the winds (`windRule()` of `tools/wind-size.ts`) sizes a trumpet, a clarinet, or
+The size rule of the winds (`windRule()` of `tools/rig/src/wind-size.ts`) sizes a trumpet, a clarinet, or
 a flute for the arms: the largest size at which each palm reaches its grip in the playing pose
 with at most `WIND_REACH_SHARE` of the arm, so that each elbow keeps a bend, as the monkey at its
 trumpet. The size stays between the smallest real instrument with the same hold and fingering (a

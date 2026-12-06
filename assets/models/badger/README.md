@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the badger (`tripo-p2/`) and its h
 
 ```text
 tripo-p2/badger.fbx             source mesh with quad faces
-   │  pnpm hand-chain badger    chain tools/blender/hand/badger/
+   │  pnpm hand-chain badger    chain tools/rig/blender/hand/badger/
    v
 tripo-hand/badger.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export badger    the same run
@@ -17,7 +17,7 @@ tripo-hand/badger.rig.glb       rigged mesh, with its summary badger.rig.json
 packages/core/src/models/bodies/badger.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `aa8af0dd8` has
@@ -31,7 +31,7 @@ made by one build script in a headless Blender 5.2, by the route of the Tripo be
 colors, the eye paint, and the eyes of the source, with a crease angle of 180° and only a scale to
 the crown of the old badger. The upper arms and the forearms are 1.2 times longer than in the
 source ("Arms"), with no cut and no split from the trunk. The
-`ANIMALS` entry of the badger in `tools/body-module.ts` points to `tripo-hand/badger.rig.glb`.
+`ANIMALS` entry of the badger in `tools/rig/src/body-module.ts` points to `tripo-hand/badger.rig.glb`.
 
 | File | Origin | Rebuild |
 |---|---|---|
@@ -39,7 +39,7 @@ source ("Arms"), with no cut and no split from the trunk. The
 | `tripo-hand/badger.blend` | Made from `tripo-p2/badger.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain badger` |
 | `tripo-hand/badger.rig.glb` | Export of `tripo-hand/badger.blend`. License as the FBX file | `pnpm rig-export badger --blend assets/models/badger/tripo-hand/badger.blend --out assets/models/badger/tripo-hand/badger.rig.glb` |
 | `tripo-hand/badger.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/badger-color.webp`, `tripo-hand/badger-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/badger-maps.py`, after the chain (the tool reads the eyes of the rig file) |
+| `tripo-hand/badger-color.webp`, `tripo-hand/badger-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/badger-maps.py`, after the chain (the tool reads the eyes of the rig file) |
 
 ### tripo-p2/badger.fbx
 
@@ -73,11 +73,11 @@ its path in this folder (`sourceTexture` of the params), so the FBX needs no new
 
 ### tripo-hand/badger.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/badger/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/badger/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`, `tail.py`), and `pnpm hand-chain badger` runs it (`tools/blender/hand/README.md`). Its
+`rings.py`, `tail.py`), and `pnpm hand-chain badger` runs it (`tools/rig/blender/hand/README.md`). Its
 scripts are those of the Tripo beaver with the changes below. `make_config.py` writes
-`tools/mesh-rigs/simple/badger-tripo.json`: the joints of the source.
+`tools/rig/mesh-rigs/simple/badger-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
@@ -89,7 +89,7 @@ scripts are those of the Tripo beaver with the changes below. `make_config.py` w
 | Facts | `height` 0.636469 (the shoulder joints at 1.038285 m for each unit, so that the crown stands 1.038 m high, as on the badger of `aa8af0dd8`, and H is 0.27948 m), `crease` 180, and `seatWidth` 0.07 ("Stance and seat") |
 | Eyes | The eyeballs of the source, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/badger/tripo-p2/badger.fbx', 1e-5)`. No vertex
@@ -199,8 +199,8 @@ old badger, so that the standing crown matches the crown of the old badger (1.03
 the old badger, the crown stood 0.905 m high, because the head of the source is larger for its
 body.
 
-**Maps** (`tools/badger-maps.py`). The tool scales the color map of the source to 2048 pixels
-(Lanczos), adds the soft fur strands of `tools/fox-maps.py` (`strands()` of `tools/fur_maps.py`, the
+**Maps** (`tools/rig/badger-maps.py`). The tool scales the color map of the source to 2048 pixels
+(Lanczos), adds the soft fur strands of `tools/rig/fox-maps.py` (`strands()` of `tools/rig/fur_maps.py`, the
 same values: tilt 0.03, luma 0.08, half length 11 texels), and writes WebP quality 60, method 6
 (Pillow 13.0.0). The eyeball texels and 4 texels around them keep their colors. The normal map of
 the source is smooth (median tilt 0.012 at 1024 pixels, against 0.023 to 0.028 on the cat, the wolf,

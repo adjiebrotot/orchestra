@@ -72,7 +72,7 @@ const BODY_LOOPS = 2;
 /**
  * The open loops of {@link SWEEP_BODY_BONES} of each Tripo hand rig, by its body name (the
  * `README.md` of each model folder). The key is the name and not the GLB file, so that a body of
- * another GLB file of the animal (`--glb`, `tools/glb-swap.ts`) also finds its loops:
+ * another GLB file of the animal (`--glb`, `tools/rig/src/glb-swap.ts`) also finds its loops:
  *
  * - The polar bear: 16 open loops, the cuts to the two upper arms and the open loops of the source
  *   mesh and of its lids.
@@ -1489,7 +1489,7 @@ export function soloistScene(role: SoloistRole, species: SpeciesId, seed = 1): T
 
 /**
  * The obstacle of the body of each test species (design 4.4, "Test mannequin"), which has no role
- * of its own. A recast role with the species takes it (`homeBody()` of `tools/fold-probe.ts`). The
+ * of its own. A recast role with the species takes it (`homeBody()` of `tools/rig/src/fold-probe.ts`). The
  * body of the mannequin has only the two cuts to the upper arms ({@link BODY_LOOPS}), because its
  * mesh has no other open edge.
  */
@@ -1505,7 +1505,7 @@ export const TEST_BODY_OBSTACLES: Readonly<Partial<Record<SpeciesId, SweepObstac
  *
  * @param sweep The sweep of the role, such as the violinist.
  * @param recast The recast of the seats of the role, such as the wolf in the seats of the rabbit.
- * @param body The obstacle of the body of the new species (`homeBody()` of `tools/fold-probe.ts`).
+ * @param body The obstacle of the body of the new species (`homeBody()` of `tools/rig/src/fold-probe.ts`).
  * @returns The sweep, with the name `<role>@<species>` and the recast.
  */
 export function recastSweep(sweep: RoleSweep, recast: Recast, body: SweepObstacle): RoleSweep {

@@ -292,7 +292,7 @@ describe('checkFormat', () => {
   it('passes one version, and stops on two versions with both in the message', () => {
     expect(() => checkFormat('hold-fit.ts', 'main', 2, 2)).not.toThrow();
     expect(() => checkFormat('hold-fit.ts', 'main', 1, 2)).toThrow(
-      'The JSON of tools/hold-fit.ts on main has the format version 1, and the working tree has the format version 2.',
+      'The JSON of tools/rig/src/hold-fit.ts on main has the format version 1, and the working tree has the format version 2.',
     );
   });
 });

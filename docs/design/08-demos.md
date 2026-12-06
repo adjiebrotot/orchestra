@@ -114,7 +114,7 @@ The default MuseScore export of an OpenScore score is not usable. It ignores the
 "arco" marks, it can play a whole part as Tremolo Strings, and it writes the CC BY-SA annotations
 as lyric events. Each solo and divisi staff becomes a seat, so the player count goes above 60.
 
-A pipeline in `tools/musescore/` makes a 16-channel file instead:
+A pipeline in `tools/rig/musescore/` makes a 16-channel file instead:
 
 ```text
 score with the lyrics removed (CC0 only)

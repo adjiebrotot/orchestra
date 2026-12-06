@@ -72,7 +72,7 @@ when another agent works on the repository at the same time. Then these rules ho
   during your round, so `--base main` also shows its changes as false differences.
 - Stage each path by its name: `git add <path>`. `git add -A` and `git add .` also stage the files
   of the other agents.
-- The manager merges a round with `tools/merge-worktree.sh <name>` from the main checkout. Its head
+- The manager merges a round with `tools/rig/merge-worktree.sh <name>` from the main checkout. Its head
   comment gives the steps. It stops before the cherry-pick when the main checkout has an
   uncommitted edit of a file that the commits touch: wait, and run it again.
 - Never merge a conflict in a generated file by hand. The merge script writes a body module or
@@ -212,7 +212,7 @@ These traps make a task of the main thread long:
 ## Report images
 
 Write the images of a report into `reports/<date>-<topic>/` of your checkout. Git ignores this
-folder, and the manager reads the images there before the merge. `tools/merge-worktree.sh` copies
+folder, and the manager reads the images there before the merge. `tools/rig/merge-worktree.sh` copies
 the folder and `scratch/` into the main checkout before it removes the worktree. Commit no report
 image. The hook `tools/git-hooks/pre-commit` stops a commit that adds an image or a video outside
 the folders of the product images, such as `apps/web/src/`, `apps/web/public/`, and

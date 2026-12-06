@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the wolf (`tripo-p2/`) and its han
 
 ```text
 tripo-p2/wolf.fbx             source mesh with quad faces
-   │  pnpm hand-chain wolf    chain tools/blender/hand/wolf/
+   │  pnpm hand-chain wolf    chain tools/rig/blender/hand/wolf/
    v
 tripo-hand/wolf.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export wolf    the same run
@@ -17,7 +17,7 @@ tripo-hand/wolf.rig.glb       rigged mesh, with its summary wolf.rig.json
 packages/core/src/models/bodies/wolf.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
@@ -38,7 +38,7 @@ wolf points to `tripo-hand/wolf.rig.glb`.
 | `tripo-hand/wolf.blend` | Made from `tripo-p2/wolf.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain wolf` |
 | `tripo-hand/wolf.rig.glb` | Export of `tripo-hand/wolf.blend`. License as the FBX file | `pnpm rig-export wolf --blend assets/models/wolf/tripo-hand/wolf.blend --out assets/models/wolf/tripo-hand/wolf.rig.glb` |
 | `tripo-hand/wolf.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/wolf-color.webp`, `tripo-hand/wolf-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py wolf` |
+| `tripo-hand/wolf-color.webp`, `tripo-hand/wolf-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py wolf` |
 
 ### tripo-p2/wolf.fbx
 
@@ -70,11 +70,11 @@ pupil, white, a dark lash line, and a white light.
 
 ### tripo-hand/wolf.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/wolf/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/wolf/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `eye-centers.json`, `redits.py`,
-`rimport.py`, `rings.py`), and `pnpm hand-chain wolf` runs it (`tools/blender/hand/README.md`). Its
+`rimport.py`, `rings.py`), and `pnpm hand-chain wolf` runs it (`tools/rig/blender/hand/README.md`). Its
 scripts follow the scripts of the Tripo fox (`../fox/README.md`). `make_config.py` writes
-`tools/mesh-rigs/simple/wolf-tripo.json`: the joints of the source.
+`tools/rig/mesh-rigs/simple/wolf-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
@@ -86,7 +86,7 @@ scripts follow the scripts of the Tripo fox (`../fox/README.md`). `make_config.p
 | Facts | `height` 1.121345 (the shoulder joints at 1.77428 m for each unit, so that H is 0.369244 m, the H of the wolf of main), `crease` 180 |
 | Eyes | The painted eye faces of the mesh, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/wolf/tripo-p2/wolf.fbx', 1e-5)`. No vertex merges,
@@ -145,7 +145,7 @@ The weights, in the rest pose:
    along `tail_tip`.
 
 **Raise shapes.** Three keys of the clarinet hold (`raise` of the params, `raise_key()` of
-`tools/blender/hand/build_lib.py`). In the hold, each arm holds one pose: 84% of the play samples
+`tools/rig/blender/hand/build_lib.py`). In the hold, each arm holds one pose: 84% of the play samples
 lie within 15 degrees of the mean turn of the upper arm, and in 98% of these samples the arm bones
 turn less than 0.2 degrees from their mean. Only the fingers move: the left curl goes from 122 to 135 degrees, and the
 right curl from 105 to 125 degrees. The knuckle faces of the paws held 82% of the folded faces of
@@ -273,7 +273,7 @@ The folds of the arms (`pnpm arm-check`, folds p95) go from 53 to 66 (left) and 
 (right), over the limit of 8 before and after. The knuckle ramp and the raise shapes take them to 7
 and 2.
 
-**Color map** (`tools/tripo-maps.py wolf`). The tool scales the source to 2048 pixels (Lanczos),
+**Color map** (`tools/rig/tripo-maps.py wolf`). The tool scales the source to 2048 pixels (Lanczos),
 keeps 0.7 of its detail finer than a blur of 2 texels (`detail` of `SPECIES`), and writes WebP
 quality 60, method 6 (Pillow 13.0.0). Reason: the full detail read as carved grooves in the hall
 light. The colors of the fur, the brows, and the eye paint stay. The eyes keep the iris place of the

@@ -1325,7 +1325,7 @@ export const BOWED_HOLDS = {
  *
  * In each move, the left paw carries the viola with it, with no turn of the grip around the normal
  * of the top plate (`restYawL` 0). The left paw of the cat rig turns by 5 ring steps (`pawTurn` of
- * `tools/blender/hand/cat/params.json`), so the paw twists 105° at rest and -38° to -24° in the
+ * `tools/rig/blender/hand/cat/params.json`), so the paw twists 105° at rest and -38° to -24° in the
  * play, through 0, and the twist of the forearm stays under 180° (`mixTwist()` of
  * `pose/bowed.ts`, `pnpm bind-supination cat`). With no turn, the short way passed 180°, where the
  * twist bone turns over, and the paw and the viola turned the long way. A turn of the forearm
@@ -1866,7 +1866,7 @@ const RABBIT_HOLD = {
  * {@link BOWED_HOLDS}: the rabbits and the red foxes hold the violin on the left shoulder, the cat
  * holds the viola with its own hold, and the dog holds the cello between its knees.
  * The tools change them in memory with `--set '<instrument>@<species>.<path>=<value>'`
- * (`tools/hold-sets.ts`).
+ * (`tools/rig/src/hold-sets.ts`).
  */
 export const SPECIES_HOLDS: Partial<
   Record<SpeciesId, Partial<Record<BowedInstrument, BowedHold>>>
@@ -2038,7 +2038,7 @@ export interface BowedRig {
   /**
    * False when the bow arm reaches no place of the hair on all strings. Then
    * {@link BowedRig.bowRange} is the 0.04 m around the nearest place, and the bow shows nearly no
-   * stroke. The probe tools warn about such a hold (`bowWarning()` of `tools/bow-warning.ts`).
+   * stroke. The probe tools warn about such a hold (`bowWarning()` of `tools/rig/src/bow-warning.ts`).
    */
   readonly bowReached: boolean;
   /**

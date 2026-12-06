@@ -638,7 +638,7 @@ The app does not follow these facts:
   (`bowRangeOf()`): the dog 0.22 m of 0.46 m, and the hippo 0.15 m of 0.39 m. A whole bow of a
   long note takes 0.8 of this part (`BOW_MOTION.length`). The search uses the hand of the pose
   for a hold whose hand turns on the stick, so that the strokes and the arm agree, and the probe
-  tools warn about an arm that reaches less than 0.1 m (`tools/bow-warning.ts`).
+  tools warn about an arm that reaches less than 0.1 m (`tools/rig/src/bow-warning.ts`).
 - **The bow elbow (2.3).** No source gives the direction of the right elbow at the frog. Each hold
   keeps the elbow near the level of the bow (`BowedHold.poleR`, and `poleTipR` at the tip). A
   lower elbow turns the broad side of the flat upper arm of the rabbit to the front. The cat
@@ -722,7 +722,7 @@ The app follows these facts:
 - **The angle (2.7).** The cello leans back 25.7° and 14° to the left, 28° from the vertical, in
   the range of the handout [65]. The cello of the dog leans 20° to the left, 31° from the
   vertical, also in that range. The trunk leans 3° forward [66].
-- **The size (2.7).** The cello rule (`celloRule()` of `tools/cello-size.ts`) takes the largest
+- **The size (2.7).** The cello rule (`celloRule()` of `tools/rig/src/cello-size.ts`) takes the largest
   cello at which the left paw reaches the first position with the elbow bent, the end pin fits
   the chest, and the lower bout is not below the knees. It clamps the size from a 1/10 [84] to a
   4/4 [63]. The reach of the short arms of the Tripo beagle fails at each size, so the rule gives

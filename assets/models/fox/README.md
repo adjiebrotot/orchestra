@@ -6,7 +6,7 @@ loads the module `packages/core/src/models/bodies/fox.ts`, which this chain writ
 
 ```text
 tripo-p2/fox.fbx             source mesh with quad faces
-   │  pnpm hand-chain fox    chain tools/blender/hand/fox/
+   │  pnpm hand-chain fox    chain tools/rig/blender/hand/fox/
    v
 tripo-hand/fox.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export fox    the same run
@@ -17,12 +17,12 @@ tripo-hand/fox.rig.glb       rigged mesh, with its summary fox.rig.json
 packages/core/src/models/bodies/fox.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older bodies are removed. Commit `cbc8db5e4` has the files of the route of
 `pnpm rig-mesh`, and commit `62bf447f4` has the third Tripo P2 fox with its four-digit paws
-(`tripo-p2/fox-paws.fbx`, `tools/blender/fox_paws.py`) and the sections of this file about them.
+(`tripo-p2/fox-paws.fbx`, `tools/rig/blender/fox_paws.py`) and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -37,8 +37,8 @@ of the fox points to `tripo-hand/fox.rig.glb`. The red fox and the tan fox share
 | `tripo-hand/fox.blend` | Made in headless Blender 5.2 from `tripo-p2/fox.fbx` (below). License as the FBX file | `pnpm hand-chain fox` |
 | `tripo-hand/fox.rig.glb` | Export of `tripo-hand/fox.blend`. License as the FBX file | `pnpm rig-export fox --blend assets/models/fox/tripo-hand/fox.blend --out assets/models/fox/tripo-hand/fox.rig.glb` |
 | `tripo-hand/fox.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/fox-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain fox` |
-| `tripo-hand/fox-color.webp` | Color map of the red fox, from the color map of the Tripo FBX, with fur strands and the band fade ("Color map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/fox-maps.py` |
+| `tripo-hand/fox-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain fox` |
+| `tripo-hand/fox-color.webp` | Color map of the red fox, from the color map of the Tripo FBX, with fur strands and the band fade ("Color map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fox-maps.py` |
 | `tripo-hand/fox-tan-color.webp` | Color map of the tan fox ("Tan color map" below). License as the FBX file | The same run |
 | `tripo-hand/fox-normal.webp` | Normal map of the fur of the red fox and the tan fox ("Normal map" below). License as the FBX file | The same run (cwebp 1.5.0) |
 
@@ -75,9 +75,9 @@ little white. It also paints soft brows, a black nose, a smile line, and the col
 
 The hand rig (design 4.4, "Hand rig"), made in headless Blender 5.2 (`blender -b --factory-startup`)
 by one build script, as the Tripo wolf (`../wolf/README.md`). The chain of the body is in
-`tools/blender/hand/fox/` (`build.py`, `make_config.py`, `params.json`, `base-config.json`,
+`tools/rig/blender/hand/fox/` (`build.py`, `make_config.py`, `params.json`, `base-config.json`,
 `redits.py`, `rimport.py`, `rings.py`, `tail.py`), and `pnpm hand-chain fox` runs it
-(`tools/blender/hand/README.md`). `make_config.py` writes `tools/mesh-rigs/simple/fox-tripo.json`:
+(`tools/rig/blender/hand/README.md`). `make_config.py` writes `tools/rig/mesh-rigs/simple/fox-tripo.json`:
 the joints of the source, mapped by the point edits.
 
 | Item | Value |
@@ -89,7 +89,7 @@ the joints of the source, mapped by the point edits.
 | Facts | `height` 1.058222 (the shoulder joints at 1.69045 m for each unit), `crease` 180 |
 | Eyes | The eye domes of the mesh, each on its own sphere, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side, y the height, in the source). Each edit is a need of the rig, the seat, the eyes, or the
 instruments:
 
@@ -110,7 +110,7 @@ instruments:
   far ring takes the form of the ring before the turn (a fade to 0 at 0.035 units, `turnFit`)
   ("Arm twist"). The 28 new quads keep the UVs of the old band, and the chain writes them to
   `tripo-hand/fox-bands.json` (`bandFade`). The maps paint their texels as a fade from the
-  forearm fur to the turned paw fur (`tools/band_fade.py`, "Color map"). Reason: the planar UVs of
+  forearm fur to the turned paw fur (`tools/rig/band_fade.py`, "Color map"). Reason: the planar UVs of
   one dark sock patch put a hard line of dark brown against the orange forearm at ring A.
 - **Even arms.** The edit `armEven` moves each point of the left arm past x 0.199 in by s(x): 0 at
   x 0.199, 0.001 at 0.235, 0.023 at 0.262, 0.027 at 0.30, and 0.03 at 0.37, linear between ("Even
@@ -197,7 +197,7 @@ the seat, as on the cat, the pig, the wolf, the dog, and the panda (0.30 to 0.31
 comes after the keys `bind_belly` and `bind_tail`. It puts the underside of the haunch behind the
 hip joints onto the plane of the thigh underside in the bind, and it changes no weight. Reason: a
 knob of 3 vertices at the back of the haunch behind the tail root (`hips` 1.0) lay 0.039 units
-(6.5 cm) below the thighs. `seatHeightOf()` of `tools/body-module.ts` puts the seat top at the
+(6.5 cm) below the thighs. `seatHeightOf()` of `tools/rig/src/body-module.ts` puts the seat top at the
 lowest body point over the seat, so the seat was 0.179 m high, the thighs floated 6.6 cm over it,
 and the haunch up to 12.7 cm. The rule, in the Blender axes of the bind (the fox faces -y):
 
@@ -303,7 +303,7 @@ floor. The tail sways in the idle motion.
 closed socket: the rim is 0.024 units in radius, the top of the dome stands 0.0045 units over the
 rim, and the skin around it rises up to 0.02 units over the rim. The sphere of a dome is large
 (0.052 and 0.056 units), so its middle lies near the middle plane of the head. The app turns each
-lid about that middle (`own_eyes_of()` of `tools/blender/export_rig.py`). The eyes keep the size and
+lid about that middle (`own_eyes_of()` of `tools/rig/blender/export_rig.py`). The eyes keep the size and
 the iris place of the source: the gaze reads at the viewer, and the face reads happy with the
 painted smile line. The map paints a light in each pupil, so the eyes take the finish `varnish`
 and no eye light.
@@ -381,11 +381,11 @@ The left upper arm of the flutist goes into its arm root at each moment, also at
 share from 0.55 at x 0.09 to 0 at x 0.14 gave 3.2 cm, and the rows of step 2 give 2.9 cm. The
 paws of the violinist go into the violin as on the fox before. Both are open.
 
-**Color map.** `tools/fox-maps.py` writes `fox-color.webp`, `fox-tan-color.webp`, and
+**Color map.** `tools/rig/fox-maps.py` writes `fox-color.webp`, `fox-tan-color.webp`, and
 `fox-normal.webp` from the source maps and the rig file:
 
 ```text
-uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/fox-maps.py
+uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fox-maps.py
 ```
 
 The red map is the source scaled to 2048 pixels (Lanczos) with fur strands ("Fur strands") and
@@ -394,7 +394,7 @@ of the 28 band faces. On the source forearm, the orange fur turns to the dark so
 units before the wrist, so ring A lies in the middle of that change on some sides. The fade
 continues it across the band (about 0.016 to 0.018 units long) to the paw. The tan map and the
 normal map take the same band fade. The eye domes keep their colors. The gaze shift of
-`tools/gaze_shift.py` is off (`GAZE_SHIFT`).
+`tools/rig/gaze_shift.py` is off (`GAZE_SHIFT`).
 
 **Red step.** The owner asked for a redder fox, so the red map takes one Oklab step of the orange
 fur only (`RED_STEP`): the lightness -0.04, the hue -4 degrees, and the chroma times 1.06, with the
@@ -428,7 +428,7 @@ mean at 2048 pixels, and the tilt of the normal map at 1024 pixels):
 | Normal: tilt, median | 0.006 | 0.006 | 0.028 | 0.023 |
 | Normal: tilt, mean | 0.018 | 0.018 | 0.044 | 0.052 |
 
-So the maps tool adds the strands of `strands()` of `tools/fur_maps.py` (`STRANDS`, seed 7): the RMS
+So the maps tool adds the strands of `strands()` of `tools/rig/fur_maps.py` (`STRANDS`, seed 7): the RMS
 tilt 0.03, the luma factor 0.08, and the half length 11 texels at 2048 pixels. The strand contrast
 of the web color map is 0.065 by the same measure over the fur faces of the rig file.
 

@@ -1,0 +1,552 @@
+{
+ "edits": [
+  {
+   "kind": "armStretch",
+   "k": 1.2,
+   "ramp": 0.01,
+   "reach": [
+    0.095,
+    0.115
+   ]
+  }
+ ],
+ "sourceTexture": "assets/models/hippo/tripo-p2/hippo.fbm/hippo_basecolor.jpg",
+ "palm": [
+  0.182,
+  -0.98,
+  -0.075
+ ],
+ "ringEdges": 18,
+ "legTurns": [
+  105.6,
+  -10.1,
+  -6.1
+ ],
+ "tailBind": null,
+ "tailBindNote": "The tail bones keep the directions of the source in the bind: the short tail hangs back and down from the haunch.",
+ "chair": {
+  "halfWidth": 0.24,
+  "front": -0.14,
+  "back": -0.26,
+  "note": "The hippo stands in the app (the contrabass stands, soloist of ANIMALS), so no player sits on this seat. The bind keeps the legs of the source, so the seat lies under the back of the haunch, behind the heels (the export refuses a shin or a foot over the seat). The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py)."
+ },
+ "eyeBox": [
+  [
+   0.045,
+   0.855,
+   0.08
+  ],
+  [
+   0.1,
+   0.925,
+   0.13
+  ]
+ ],
+ "noseBox": [
+  [
+   -0.08,
+   0.76,
+   0.26
+  ],
+  [
+   0.08,
+   0.84,
+   0.3
+  ]
+ ],
+ "eyeBoxNote": "The eye box holds the eyeball of each side: a loose dome of 43 vertices, open at its rim (|x| 0.053 to 0.092, y 0.866 to 0.915, z 0.087 to 0.120 in the source, a sphere of radius 0.0277 about (0.0645, 0.8885, 0.0928)). The map paints the iris, the pupil, and a light on each dome. The nose box holds the two nostrils at the front of the snout; the map paints them, so they take no gloss (noGloss).",
+ "body": {
+  "crease": 180
+ },
+ "bodyNote": "The facts of the body (BODY_FACTS of tools/rig/src/body-module.ts) beside the height: the crease angle 180, so that each corner takes the mean normal of the faces at its vertex, as the smooth shading of an FBX viewer shows the source.",
+ "metersPerUnit": 1.534818,
+ "metersPerUnitNote": "",
+ "eyeSize": 0.327308,
+ "jointsNote": "",
+ "rings": {
+  "arm": [
+   [
+    0.1877,
+    0.2068,
+    1
+   ],
+   [
+    0.2068,
+    0.2305,
+    1
+   ],
+   [
+    0.2305,
+    0.2673,
+    2
+   ],
+   [
+    0.2673,
+    0.2874,
+    1
+   ],
+   [
+    0.2874,
+    0.309,
+    1
+   ],
+   [
+    0.309,
+    0.3307,
+    1
+   ],
+   [
+    0.3307,
+    0.3525,
+    1
+   ]
+  ],
+  "leg": []
+ },
+ "rows": {
+  "start": 0.145,
+  "reach": 0.1,
+  "reachByX": [
+   [
+    0.145,
+    0.1
+   ],
+   [
+    0.19,
+    0.1
+   ],
+   [
+    0.23,
+    0.092
+   ],
+   [
+    0.27,
+    0.086
+   ],
+   [
+    0.31,
+    0.084
+   ],
+   [
+    0.46,
+    0.084
+   ]
+  ],
+  "control": [
+   [
+    0.145,
+    0.4,
+    0
+   ],
+   [
+    0.155,
+    0.25,
+    0
+   ],
+   [
+    0.165,
+    0.12,
+    0
+   ],
+   [
+    0.175,
+    0.04,
+    0
+   ],
+   [
+    0.185,
+    0,
+    0
+   ],
+   [
+    0.21,
+    0,
+    0
+   ],
+   [
+    0.25,
+    0,
+    1.0
+   ],
+   [
+    0.287,
+    0,
+    0
+   ]
+  ],
+  "wrist": {
+   "start": -0.04,
+   "band": 0.004,
+   "count": 12
+  },
+  "knuckle": {
+   "start": -0.05,
+   "band": 0.004,
+   "count": 24
+  },
+  "wristBySide": {
+   "L": {
+    "start": -0.04,
+    "band": 0.004,
+    "count": 13
+   }
+  }
+ },
+ "tailRows": {
+  "rowRoot": [
+   -0.005,
+   0.015
+  ],
+  "bend": 0.015
+ },
+ "texture": {
+  "path": "assets/models/hippo/tripo-hand/hippo-color.webp"
+ },
+ "smooth": false,
+ "dropSmall": 0,
+ "pawTurn": {
+  "L": 8,
+  "R": -3
+ },
+ "turnRings": [
+  0.3307,
+  0.342
+ ],
+ "turnFit": 0.02,
+ "lids": {
+  "back": 135,
+  "psi": [
+   -55,
+   65
+  ],
+  "lam": [
+   -65,
+   70
+  ],
+  "steps": [
+   12,
+   12
+  ],
+  "radius": 1.12,
+  "strip": 1.035,
+  "angle": 105,
+  "srgb": [
+   199,
+   143,
+   135
+  ],
+  "uv": [
+   0.9003,
+   0.4657
+  ],
+  "density": 0.25
+ },
+ "noGloss": true,
+ "tailFlood": {
+  "z": -0.256,
+  "yMax": 0.33,
+  "startBack": true
+ },
+ "hingeTurn": {
+  "L": 5.5,
+  "R": -20.0
+ },
+ "raise": [
+  {
+   "side": "R",
+   "turn": [
+    0.8819,
+    0.2631,
+    0.0281,
+    0.3902
+   ],
+   "pose": {
+    "hips": [
+     0.9977,
+     -0.0677,
+     0,
+     0
+    ],
+    "spine": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "spine1": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "chest": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "neck": [
+     0.9999,
+     -0.0003,
+     0.0044,
+     0.0106
+    ],
+    "head": [
+     0.9996,
+     -0.0007,
+     0.0111,
+     0.0266
+    ],
+    "clavicle_L": [
+     0.9563,
+     0,
+     0,
+     -0.2924
+    ],
+    "clavicle_R": [
+     0.8829,
+     0,
+     0,
+     0.4695
+    ],
+    "upper_arm_L": [
+     0.9539,
+     0.1707,
+     -0.2439,
+     0.0383
+    ]
+   },
+   "fade": [
+    30,
+    50
+   ],
+   "rounds": 4000,
+   "eps": 0.2,
+   "step": 0.0001,
+   "clip": 0.0104,
+   "clipShare": 0.5,
+   "clipLow": 0.0078,
+   "minMove": 0.0003
+  },
+  {
+   "side": "R",
+   "turn": [
+    0.5844,
+    0.3311,
+    0.457,
+    0.5831
+   ],
+   "pose": {
+    "hips": [
+     0.9977,
+     -0.0677,
+     0,
+     0
+    ],
+    "spine": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "spine1": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "chest": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "neck": [
+     0.9999,
+     -0.0003,
+     0.0044,
+     0.0106
+    ],
+    "head": [
+     0.9996,
+     -0.0007,
+     0.0111,
+     0.0266
+    ],
+    "clavicle_L": [
+     0.9563,
+     0,
+     0,
+     -0.2924
+    ],
+    "clavicle_R": [
+     0.8829,
+     0,
+     0,
+     0.4695
+    ],
+    "upper_arm_L": [
+     0.9539,
+     0.1707,
+     -0.2439,
+     0.0383
+    ]
+   },
+   "fade": [
+    5,
+    15
+   ],
+   "rounds": 4000,
+   "eps": 0.2,
+   "step": 0.0001,
+   "clip": 0.0104,
+   "clipShare": 0.5,
+   "clipLow": 0.0078,
+   "minMove": 0.0003
+  },
+  {
+   "side": "R",
+   "bone": "forearm",
+   "turn": [
+    0.7315,
+    -0.3914,
+    0.395,
+    0.3946
+   ],
+   "pose": {
+    "hips": [
+     0.9977,
+     -0.0677,
+     0,
+     0
+    ],
+    "spine": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "spine1": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "chest": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "neck": [
+     0.9999,
+     -0.0003,
+     0.0044,
+     0.0106
+    ],
+    "head": [
+     0.9996,
+     -0.0007,
+     0.0111,
+     0.0266
+    ],
+    "clavicle_L": [
+     0.9563,
+     0,
+     0,
+     -0.2924
+    ],
+    "clavicle_R": [
+     0.8829,
+     0,
+     0,
+     0.4695
+    ],
+    "upper_arm_L": [
+     0.9539,
+     0.1707,
+     -0.2439,
+     0.0383
+    ],
+    "upper_arm_R": [
+     0.9025,
+     0.3826,
+     0.0024,
+     0.1979
+    ],
+    "forearm_R": [
+     0.7309,
+     -0.1506,
+     0.1298,
+     0.6529
+    ]
+   },
+   "fade": [
+    8,
+    16
+   ],
+   "stack": true,
+   "region": [
+    "upper_arm",
+    "elbow",
+    "forearm"
+   ],
+   "rounds": 4000,
+   "eps": 0.2,
+   "step": 0.0001,
+   "clip": 0.005,
+   "minMove": 0.0003
+  }
+ ],
+ "raiseNote": "The three shapes of the bow arm (raise_key() of tools/rig/blender/hand/build_lib.py). The first has the mean turn of the right upper arm in the bowing (58 degrees from the bind, half of the play samples within 10 degrees), and the second the mean turn of the pizzicato of beethoven-6-1 and boulanger-matin (62 degrees from the first, all samples within 4 degrees). The third is a shape of the bent elbow (bone forearm): the folds of the samples 25 to 40 degrees from the first turn are elbow folds of an elbow bend of 80 to 100 degrees from the bind (5.8 % of the samples). It has their mean turn of the forearm from the upper arm (86 degrees, half of these samples within 3.3 degrees), and its pose has their mean upper arm turn (26 degrees from the first) and the forearm at that elbow turn. It starts from the first shape at its weight there (stack). Its region is the upper arm, the elbow helper, and the forearm: with the clavicle in the region it left a dimple on the upper chest under the chin. Its move limit is 0.005 units (0.86 cm in the bind): with 0.0078 units the top of the elbow showed a dark pinch at the tip of the bow. The pose of each shape holds the mean turns of the play in the axes of the chest: the right clavicle 56 degrees (reach of HIPPO_HOLD), the left clavicle 34 degrees (reachL), the left upper arm 35 degrees, the hips 7.8 degrees (the trunk lean), the neck, and the head. With the left upper arm of the bind, a wider fit moved the left chest, which then folded in the play. The move limit of the first two shapes is 0.0104 units (1.6 cm in the pose, 2.0 cm in the bind) on the vertices with a share of the right side of 0.5 and more, and falls to 0.0078 units (1.5 cm in the bind) at no share (clipShare, clipLow), so that the middle of the chest does not move more than before. minMove drops the moves up to 0.0003 units. The rest pose is 80 and 138 degrees from the first two turns, and the rest elbow is far from the third, so each shape has the weight 0 at rest.",
+ "meshEdits": {
+  "edits": [
+   {
+    "kind": "collapse",
+    "at": [
+     [
+      0.192194,
+      -0.078694,
+      0.559211
+     ],
+     [
+      0.169985,
+      -0.08978,
+      0.554244
+     ]
+    ]
+   },
+   {
+    "kind": "collapse",
+    "at": [
+     [
+      0.141915,
+      -0.0447,
+      0.671226
+     ],
+     [
+      0.147285,
+      -0.043401,
+      0.66335
+     ]
+    ]
+   },
+   {
+    "kind": "flip",
+    "at": [
+     [
+      0.178554,
+      -0.088666,
+      0.496825
+     ],
+     [
+      0.208001,
+      -0.046816,
+      0.513158
+     ]
+    ]
+   }
+  ]
+ },
+ "meshEditsNote": "Three edge edits of the left arm root (assets/models/hippo/README.md, \"Edge edits\"). The first collapse joins the two armpit corners that the bind puts 0.66 cm apart (3.9 cm in the source): one with the arm rows, one with the bone heat. The second collapse removes the corner with no head share of the two sliver faces on the top of the shoulder. The flip moves the diagonal of the armpit quad off its corner with the arm rows."
+}

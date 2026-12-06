@@ -1,0 +1,494 @@
+"""Builds the hand rig of the Tripo fox in headless Blender, from the FBX of the source, with the
+point edits, the rings, the surface, the rig, and the exact weight rows of params.json.
+
+    blender -b --factory-startup --python tools/rig/blender/hand/fox/build.py -- --out <file.blend>
+
+Each step is a scripted point edit on chosen vertices. assets/models/fox/README.md gives each
+call and value.
+"""
+
+import os
+import sys
+from functools import partial
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
+OUT = os.path.join(ROOT, 'scratch', 'hand', os.path.basename(HERE))
+os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import redits as ce
+import rings
+import tail as tl
+import body_armature as sa
+
+import make_config as mc
+import build_lib
+from build_lib import (
+    CONFIG,
+    LOG,
+    arm_row,
+    auto_weights,
+    ball_eyes,
+    band_uvs,
+    belly_key,
+    body_points,
+    build_rig,
+    color_map,
+    corner_lid_frames,
+    ear_rows,
+    exact_rows,
+    facts,
+    line_tail_rows,
+    log,
+    loose_vertices,
+    lower_lids,
+    mesh_edges,
+    mouth_rim,
+    nose_trim,
+    part_roots,
+    region_colors,
+    relax,
+    round_balls,
+    set_body_points,
+    smile,
+    sphere_lids,
+    tail_key,
+    thicken_trunk,
+    turn_paws,
+)
+
+P = mc.P
+
+#: The box of the limb rings of the fox (limb_loops() of build_lib.py): the arm rings from y 0.50
+#: to 0.70, the leg rings in front of z -0.04.
+limb_loops = partial(build_lib.limb_loops, arm_y=(0.50, 0.70), leg_z=-0.04)
+
+
+def point_edits(body):
+    me = body.data
+    S = body_points(me)
+    # The tail of the cat is a part of the body: its points lie behind the legs (rest z below
+    # -0.01) and below the trunk (y below 0.42).
+    tail = (S[:, 2] < -0.01) & (S[:, 1] < 0.42)
+    roots = part_roots(me)
+    count = np.bincount(roots)
+    part = np.where(count[roots] < 100, roots, -1)
+    # The edits marked `after` run later in the build (paw_size()), after the automatic weights.
+    T = ce.map_points(
+        S, dict(P, edits=[e for e in P.get('edits', []) if 'after' not in e]), tail, part=part
+    )
+    set_body_points(me, T)
+    log(
+        'point edits',
+        [e['kind'] for e in P.get('edits', [])],
+        'largest move',
+        round(float(np.linalg.norm(T - S, axis=1).max()), 4),
+    )
+    move = np.linalg.norm(T - S, axis=1)
+    eyeball = (part >= 0) & (count[roots] > 80)
+    log(
+        'point edits: moved',
+        int((move > 1e-6).sum()),
+        'points;',
+        int(((move > 1e-6) & (part >= 0) & ~eyeball).sum()),
+        'loose non-ball points; largest skin move',
+        round(float(move[part < 0].max()), 4) if len(move) else 0,
+        '; largest move below y 0.75',
+        round(float(move[(S[:, 1] < 0.75) & ~eyeball].max()), 4),
+    )
+
+
+def paw_size(body):
+    """Scales the front paws with the edit `paw` of redits.py (the edits of params.json with
+    `after`). The step comes after the automatic weights and before the exact rows, so the
+    automatic weights stay those of the mesh with the paws of the source, and the wrist and
+    knuckle rows take the edited paw and the knuckle joint of the config (moved by the same edit)."""
+    edits = [e for e in P.get('edits', []) if 'after' in e]
+    if not edits:
+        return
+    me = body.data
+    S = body_points(me)
+    # Each edit gets all the edits of the params, so that the edit `paw` finds `armStretch` and
+    # scales about the stretched wrist joint of the config. With only the `after` edits, it
+    # scaled about the source wrist, 0.036 units back along the forearm: the forearm end became
+    # a narrow neck, and the wrist and the knuckles of the mesh lay 0.010 units before their
+    # joints.
+    T = S
+    for e in edits:
+        T = ce.EDITS[e['kind']](T, e, dict(P, _tail=None, _part=None))
+    set_body_points(me, T)
+    move = np.linalg.norm(T - S, axis=1)
+    for sign, side in ((1, 'L'), (-1, 'R')):
+        moved = (move > 1e-6) & (sign * S[:, 0] > 0)
+        log(
+            f'paw size {side}: {int(moved.sum())} vertices move, largest {move[moved].max():.4f}, '
+            f'lowest moved |x| {np.abs(S[moved, 0]).min():.4f}, tip |x| {np.abs(S[:, 0]).max():.4f} -> {np.abs(T[:, 0]).max():.4f}'
+        )
+
+
+def open_band(bm, loop, sign):
+    """The edges of the quad band past a closed arm loop (toward the paw), when the band is a
+    clean quad edge ring: each loop vertex has one edge out to a vertex with a larger |x|, and the
+    band has one quad for each edge. The far row can hold poles, because the split runs along the
+    ring edges only. Else None."""
+    bm.verts.ensure_lookup_table()
+    inner = set(loop)
+    edges = []
+    for i in loop:
+        v = bm.verts[i]
+        x = sign * v.co.x
+        out = [
+            e
+            for e in v.link_edges
+            if e.other_vert(v).index not in inner and sign * e.other_vert(v).co.x > x
+        ]
+        if len(out) != 1:
+            return None
+        edges.append(out[0])
+    faces = {f for e in edges for f in e.link_faces}
+    if len(faces) != len(edges) or any(len(f.verts) != 4 for f in faces):
+        return None
+    return edges
+
+
+def subdivide(body):
+    """Edge ring Subdivide of the clean quad bands of params rings: arms by x, legs by y. A band
+    is the band between two closed loops, at the given places (each within 0.004). A band with no
+    second place (null) is the open band past the first loop (open_band())."""
+    me = body.data
+    for kind in ('arm', 'leg'):
+        for sign in (1.0, -1.0):
+            for a, b, cuts in P['rings'][kind]:
+                bm = bmesh.new()
+                bm.from_mesh(me)
+                loops = limb_loops(bm, kind, sign)
+                la = min(loops, key=lambda r: abs(r[0] - a))
+                if b is None:
+                    if abs(la[0] - a) > 0.004:
+                        raise SystemExit(f'No loop at {a} of the {kind} ({sign}): {la[0]}')
+                    ring = open_band(bm, la[1], sign)
+                    if ring is None:
+                        raise SystemExit(f'The band past {a} of the {kind} is no clean quad ring.')
+                    bmesh.ops.subdivide_edges(bm, edges=ring, cuts=cuts, use_grid_fill=True)
+                    bm.to_mesh(me)
+                    bm.free()
+                    log(
+                        f'{kind} {"L" if sign > 0 else "R"}: open band past {a}, {len(ring)} edges, {cuts} cuts'
+                    )
+                    continue
+                lb = min(loops, key=lambda r: abs(r[0] - b))
+                if abs(la[0] - a) > 0.004 or abs(lb[0] - b) > 0.004:
+                    raise SystemExit(
+                        f'No loops at {a}, {b} of the {kind} ({sign}): {la[0]}, {lb[0]}'
+                    )
+                ring = rings.band_ring(bm, la[1], lb[1])
+                if ring is None:
+                    raise SystemExit(f'The band {a} to {b} of the {kind} is no clean quad ring.')
+                bmesh.ops.subdivide_edges(bm, edges=ring, cuts=cuts, use_grid_fill=True)
+                bm.to_mesh(me)
+                bm.free()
+                log(
+                    f'{kind} {"L" if sign > 0 else "R"}: band {a} to {b}, {len(ring)} edges, {cuts} cuts'
+                )
+    me.update()
+
+
+def tail_line(body):
+    """The middle line of the rest tail (tail.py), the tube vertices, and their places. The tube is
+    each vertex past the root ring of the tail (the closed loop of tailLay.ringVerts vertices on the
+    back nearest the height tailLay.rootRing), and the ring itself: the vertices that the tip
+    reaches over the edges with no step through the ring. The line starts at the middle of the
+    ring."""
+    rule = P['tailLay']
+    me = body.data
+    S = body_points(me)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    inside = (S[:, 2] < 0.02) & (S[:, 1] > 0.08) & (S[:, 1] < 0.5) & (np.abs(S[:, 0]) < 0.16)
+    loops, _ = rings.loops_around(bm, inside, (0, 1, 0))
+    bm.free()
+    ring = min(
+        (lp for lp in loops if lp[2] and len(lp[1]) == rule['ringVerts']),
+        key=lambda lp: abs(lp[0] - rule['rootRing']),
+    )[1]
+    edges = mesh_edges(me)
+    nbr = [[] for _ in range(len(S))]
+    for a, b in edges:
+        nbr[a].append(b)
+        nbr[b].append(a)
+    stop = set(ring)
+    tip = tl.low_tip_vertex(S)
+    seen, stack = {tip}, [tip]
+    while stack:
+        i = stack.pop()
+        for j in nbr[i]:
+            if j not in seen and j not in stop:
+                seen.add(j)
+                stack.append(j)
+    tube = np.zeros(len(S), bool)
+    tube[list(seen | stop)] = True
+    line, _ = tl.middle_line(S, edges, rule, tube, tip)
+    root = S[ring].mean(axis=0)
+    line = np.vstack([root, line[1:] if np.linalg.norm(line[0] - root) < 0.03 else line])
+    place, _, _ = tl.line_place(S, line)
+    return line, np.nonzero(tube)[0], place
+
+
+def sit_key(body, rig):
+    """The key `bind_sit`: puts the underside of the haunch behind the hip joints onto the plane
+    of the thigh underside in the bind, so that the haunch and the thighs sit on one seat plane.
+    A knob of the source at the back of the haunch was 0.039 units below the thighs, and
+    `seatHeightOf()` put the seat top under it, so the thighs floated over the seat. The step
+    comes after the other keys `bind*`, and it changes no weight.
+
+    Blender axes: the animal faces -Y, +X is the left side, +Z is up. The body points are the
+    vertices over the seat (|x| at most the seat halfWidth) with a share of the tail, the shins,
+    the feet, the toes, and the arms below 0.5. The plane is the lowest z of the body points with
+    a thigh share above 0.5 from the seat front to the hip joints. For each body point p behind
+    hip y - ramp and at most 2.5 band above the plane: bottom is the lowest z of the body points
+    within `radius` of p in x and y with z at most 3 band above the plane, and gap = bottom -
+    plane. p moves along z by -min(gap, most) * ss(hip y - ramp, hip y, p.y) * (1 - ss(0, band,
+    p.z - bottom)) * (1 - free share), and, for gap > 0, also by (1 - ss(back - 2 end, back - end,
+    p.y)), with back the largest y of those low points. Thus a low point rises to the plane and a
+    hollow goes down to it, and the round back of the haunch keeps its form.
+
+    Returns the move of the same rule with the radius `tailRoot.sitRadius` minus the move of the
+    key, for tail_root_key(), or None."""
+    rule = P.get('sit')
+    if not rule:
+        return None
+    import bind_edit as be
+
+    band, most, ramp, end, radius = (rule[k] for k in ('band', 'most', 'ramp', 'end', 'radius'))
+    restore = be.pose_bind(body, rig)
+    Pb = be.bind_points(body)
+    n = len(Pb)
+    names = {g.index: g.name for g in body.vertex_groups}
+    deform = {b.name for b in rig.data.bones if b.use_deform}
+    total, thigh, free = np.zeros(n), np.zeros(n), np.zeros(n)
+    arm = ('arm', 'hand', 'finger', 'clavicle', 'thumb', 'digit', 'seg', 'wrist', 'elbow')
+    for v in body.data.vertices:
+        for g in v.groups:
+            nm = names[g.group]
+            if nm not in deform:
+                continue
+            total[v.index] += g.weight
+            root = nm.split('_')[0]
+            if root == 'thigh':
+                thigh[v.index] += g.weight
+            elif (
+                nm.startswith('tail')
+                or root in ('shin', 'foot', 'toes')
+                or any(k in nm for k in arm)
+            ):
+                free[v.index] += g.weight
+    total = np.maximum(total, 1e-9)
+    thigh /= total
+    free = np.clip(free / total, 0.0, 1.0)
+    seat = rig['seat']
+    over = (np.abs(Pb[:, 0]) <= float(seat['halfWidth'])) & (free < 0.5)
+    front = -float(seat['front'])
+    heads = [np.array(rig.matrix_world @ rig.pose.bones[f'thigh_{s}'].head) for s in 'LR']
+    hip_y = float(np.mean([h[1] for h in heads]))
+    plane = float(Pb[over & (thigh > 0.5) & (Pb[:, 1] >= front) & (Pb[:, 1] <= hip_y), 2].min())
+    before = float(Pb[over & (Pb[:, 1] >= front), 2].min())
+    cand = np.nonzero(over & (Pb[:, 1] >= hip_y - ramp) & (Pb[:, 2] <= plane + 2.5 * band))[0]
+    low = Pb[over & (Pb[:, 2] <= plane + 3 * band)]
+    back = float(low[:, 1].max())
+
+    def sit_move(radius):
+        move = np.zeros_like(Pb)
+        for i in cand:
+            p = Pb[i]
+            near = low[np.hypot(low[:, 0] - p[0], low[:, 1] - p[1]) <= radius]
+            bottom = float(near[:, 2].min()) if len(near) else p[2]
+            gap = bottom - plane
+            drop = min(gap, most) * ce.smoothstep(hip_y - ramp, hip_y, p[1])
+            if gap > 0:
+                drop *= 1.0 - ce.smoothstep(back - 2 * end, back - end, p[1])
+            drop *= 1.0 - ce.smoothstep(0.0, band, p[2] - bottom)
+            move[i, 2] = -drop * (1.0 - free[i])
+        return move
+
+    move = sit_move(radius)
+    alt = P.get('tailRoot', {}).get('sitRadius')
+    extra = None if alt is None else sit_move(alt) - move
+    count = be.add_bind_move(body, rig, move, 'bind_sit')
+    restore()
+    Q = Pb + move
+    after = float(Q[over & (Q[:, 1] >= front), 2].min())
+    ids = np.nonzero(np.abs(move[:, 2]) > 0)[0]
+    log(
+        f'sit key: hip y {hip_y:.4f}, seat front y {front:.4f}; thigh plane z {plane:.4f}, lowest '
+        f'body point over the seat z {before:.4f} before, {after:.4f} after; {count} vertices move, '
+        f'down at most {max(0.0, -move[:, 2].min()):.4f}, up at most {max(0.0, move[:, 2].max()):.4f}'
+    )
+    log('sit key vertices', ids.tolist())
+    return extra
+
+
+def footprint_clamp(body, bind, new):
+    """Gives the points `new` of the bind (n x 3, Blender axes) with each point kept inside the
+    footprint boxes of the bind points `bind` (footprintOf() of packages/core/src/models/footprint.ts: one box
+    for the triangles of each main bone in each band of 0.2 m of the height of the app). A point
+    stays inside the box of each group of its triangles, and a coordinate that sets a face of a box
+    stays. Thus the footprint, and so the layout of each demo, keeps its boxes. The height of the
+    app is z times metersPerUnit, with the lowest bind point on the floor."""
+    me = body.data
+    s = float(P['metersPerUnit'])
+    names = {g.index: g.name for g in body.vertex_groups}
+    main = np.array(
+        [
+            max(((g.weight, names[g.group]) for g in v.groups), default=(0, ''))[1]
+            for v in me.vertices
+        ]
+    )
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    tris = np.array([[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+    floor = float(bind[:, 2].min())
+    height = (bind[tris, 2].mean(axis=1) - floor) * s
+    keys = np.char.add(main[tris[:, 0]], np.floor(height / 0.2).astype(int).astype(str))
+    lo = np.full_like(bind, -np.inf)
+    hi = np.full_like(bind, np.inf)
+    fixed = np.zeros(bind.shape, bool)
+    for k in np.unique(keys):
+        vs = np.unique(tris[keys == k])
+        blo, bhi = bind[vs].min(axis=0), bind[vs].max(axis=0)
+        lo[vs] = np.maximum(lo[vs], blo)
+        hi[vs] = np.minimum(hi[vs], bhi)
+        for a in range(3):
+            fixed[vs[bind[vs, a] <= blo[a]], a] = True
+            fixed[vs[bind[vs, a] >= bhi[a]], a] = True
+    out = np.clip(new, lo, hi)
+    out[fixed] = bind[fixed]
+    return out
+
+
+def tail_root_key(body, rig, extra):
+    """The key `bind_tailroot`: gives the root of the tail the bind of a tail bone that turns about
+    the point `tailRoot.point` (units and axes of the source) near the top of the slanted root loop.
+    The tail bone turns about the middle of the loop, so the lift of the bind pushed the top row of
+    the root into the hips row of the back and folded the skin there. Each vertex moves by a w c:
+    a its tail share, w = 1 - smoothstep(`radius`) of its rest distance from the point, and c = H p
+    - D p, with p the point and H and D the bind deforms of `hips` and `tail`. The key also adds
+    `extra`, the move of the key bind_sit with the radius `sitRadius` (sit_key()), which puts the
+    bottom of the root loop onto the seat plane. Each point stays inside the footprint boxes of the
+    bind (footprint_clamp()), so the layout of the demos does not change."""
+    rule = P.get('tailRoot')
+    if not rule:
+        return
+    import bind_edit as be
+
+    restore = be.pose_bind(body, rig)
+    Pb = be.bind_points(body)
+    x, y, z = rule['point']
+    point = Vector((x, -z, y))
+
+    def deform(name):
+        pb = rig.pose.bones[name]
+        return rig.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted()
+
+    c = np.array(deform('hips') @ point) - np.array(deform('tail') @ point)
+    names = {g.index: g.name for g in body.vertex_groups}
+    share = np.array(
+        [
+            sum(g.weight for g in v.groups if names[g.group].startswith('tail'))
+            for v in body.data.vertices
+        ]
+    )
+    rest = np.array([v.co[:] for v in body.data.vertices])
+    w = 1.0 - ce.smoothstep(*rule['radius'], np.linalg.norm(rest - np.array(point), axis=1))
+    new = Pb + (share * w)[:, None] * c[None, :]
+    if extra is not None:
+        new = new + extra
+    new = footprint_clamp(body, Pb, new)
+    move = new - Pb
+    move[np.linalg.norm(move, axis=1) < 1e-7] = 0.0
+    count = be.add_bind_move(body, rig, move, 'bind_tailroot')
+    restore()
+    log(
+        f'tail root key: c {np.round(c, 4).tolist()}, {count} vertices move, largest '
+        f'{np.linalg.norm(move, axis=1).max():.4f}; clamped by the footprint: '
+        f'{int((np.abs(new - Pb - (share * w)[:, None] * c - (0 if extra is None else extra)) > 1e-7).any(axis=1).sum())} vertices'
+    )
+
+
+def main():
+    rest = sys.argv[sys.argv.index('--') + 1 :]
+    out = os.path.abspath(rest[rest.index('--out') + 1])
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    body = sa.import_source(os.path.join(ROOT, CONFIG['source']), CONFIG['weld'])
+    body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons))
+    log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
+    subdivide(body)
+    turn_paws(body, limb_loops, keep_ring_a=False, flood=True)
+    point_edits(body)
+    counts = sa.add_surface(body, 'fox', CONFIG['texture'], eye_fans=False, config=CONFIG)
+    log('surface', counts)
+    eyes = ball_eyes(body, verts=P.get('ballVerts', (50, 100)))
+    round_balls(body, eyes)
+    color_map(body, eyes)
+    rm = sa.rig_mesh_lib()
+    rm['BONES'] = sa.config_bones(rm, CONFIG)
+    rig = build_rig(rm)
+    gloss = {v for p in body.data.polygons if p.material_index == 1 for v in p.vertices}
+    head_ids = sorted(gloss | set(loose_vertices(body.data)) | set(eyes))
+    auto_weights(body, rig, set(head_ids))
+    paw_size(body)
+    exact_rows(body, rig, set(head_ids), arm_row)
+    if P.get('tailRows'):
+        line_tail_rows(body, rig, tail_line)
+    thicken_trunk(body)
+    if 'tailLay' in P:
+        line_tail_rows(body, rig, tail_line)
+    ear_rows(body)
+    smile(body)
+    if P.get('smooth'):
+        region_colors(body)
+        relax(body)
+    nose_trim(body)
+    band_uvs(body)
+    lower_lids(body, corner_lid_frames)
+    sphere_lids(body)
+    mouth_rim(body)
+    belly_key(body, rig)
+    if 'path' in P.get('tailLay', {}):
+        tail_key(body, rig, tail_line)
+    tail_root_key(body, rig, sit_key(body, rig))
+    if P.get('noseFur'):
+        # The nose takes the color map of the source, with its painted nostrils, and the smooth
+        # normals of the fur. The flat gloss faces in one dark color showed flat facets and no
+        # nostrils. The step comes last, so that the weights and the other steps do not change.
+        fur = [p for p in body.data.polygons if p.material_index == 1]
+        for p in fur:
+            p.material_index = 0
+        log(f'nose: {len(fur)} gloss faces go to fur')
+        if 'headShift' in P:
+            # The nose now counts in the head box of `pnpm body-module`, which moves the head
+            # center of the holds forward. The shift keeps the head center of the gloss nose, so
+            # that no hold moves.
+            rig['headShift'] = P['headShift']
+            log('head shift', P['headShift'])
+    facts(rig)
+    body.name, rig.name = 'fox', 'fox_rig'
+    body.data.name, rig.data.name = 'fox', 'fox_rig'
+    bpy.data.orphans_purge(do_recursive=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=out)
+    with open(os.path.join(OUT, 'build.log'), 'w') as f:
+        f.write('\n'.join(LOG) + '\n')
+    log('wrote', out)
+
+
+if __name__ == '__main__':
+    main()

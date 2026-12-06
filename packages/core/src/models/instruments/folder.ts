@@ -10,7 +10,7 @@ import type { InstrumentModel } from './types.ts';
 /**
  * The sizes and the place of the choir folder (design 4.6). In the folder axes, the spine runs
  * along y through the origin, and the two covers open to the singer at +z. The tools change the
- * place in memory with `--set folder.<key>=<value>` (`tools/hold-sets.ts`).
+ * place in memory with `--set folder.<key>=<value>` (`tools/rig/src/hold-sets.ts`).
  */
 export const CHOIR_FOLDER = {
   /**

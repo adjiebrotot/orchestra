@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the rabbit (`tripo-p2/`) and its h
 
 ```text
 tripo-p2/rabbit.fbx             source mesh with quad faces
-   │  pnpm hand-chain rabbit    chain tools/blender/hand/rabbit/
+   │  pnpm hand-chain rabbit    chain tools/rig/blender/hand/rabbit/
    v
 tripo-hand/rabbit.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export rabbit    the same run
@@ -17,7 +17,7 @@ tripo-hand/rabbit.rig.glb       rigged mesh, with its summary rabbit.rig.json
 packages/core/src/models/bodies/rabbit.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
 files, their sources, their licenses, and their checksums.
 
 The files of the older bodies are removed: the route of `pnpm rig-mesh`, three older hand rigs, and
@@ -38,8 +38,8 @@ arms 1.28 times longer than the arms of the source (the point edit `armStretch`)
 | `tripo-hand/rabbit.blend` | Made in headless Blender 5.2 from `tripo-p2/rabbit.fbx` (below). License as the FBX file | `pnpm hand-chain rabbit` |
 | `tripo-hand/rabbit.rig.glb` | Export of `tripo-hand/rabbit.blend`. License as the FBX file | `pnpm rig-export rabbit --blend assets/models/rabbit/tripo-hand/rabbit.blend --out assets/models/rabbit/tripo-hand/rabbit.rig.glb` |
 | `tripo-hand/rabbit.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/rabbit-bands.json` | The band faces of the paw turn, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain rabbit` |
-| `tripo-hand/rabbit-color.webp`, `tripo-hand/rabbit-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands and the band fade ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rabbit-maps.py` |
+| `tripo-hand/rabbit-bands.json` | The band faces of the paw turn, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain rabbit` |
+| `tripo-hand/rabbit-color.webp`, `tripo-hand/rabbit-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands and the band fade ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/rabbit-maps.py` |
 
 ### tripo-p2/rabbit.fbx
 
@@ -89,7 +89,7 @@ below). The arms have no cut and no split from the trunk. The legs keep the leng
 | License | CC BY-NC 4.0, as the FBX file |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the rabbit faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `rabbit`: 4,007 vertices and 4,243 faces (3,541 quads and 702 triangles, 7,784 triangles), flat faces, and the surface of `sa.add_surface()`. The 115 faces of the two eyeballs have the face attribute `eye`, and the 180 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/rabbit/tripo-hand/rabbit-color.webp`) |
-| Armature | `rabbit_rig`: the 30 body bones and the 20 arm segments and helpers of the simple route, at the joints of `tools/mesh-rigs/simple/rabbit-tripo.json` (the source joints, mapped by the point edits). The Action `bind` holds the seated bind of the bind rules of that config, with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
+| Armature | `rabbit_rig`: the 30 body bones and the 20 arm segments and helpers of the simple route, at the joints of `tools/rig/mesh-rigs/simple/rabbit-tripo.json` (the source joints, mapped by the point edits). The Action `bind` holds the seated bind of the bind rules of that config, with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
 | Facts | `height` 0.776196 (the shoulder joints at 1.470069 m for each unit, so that H is 0.304499 m), `crease` 180, `backRoom` 0.01 |
 | Eyes | The eyeballs of the mesh at the size of the source, with the finish `eye` and the eye light (no `eyeFinish` in the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
@@ -102,11 +102,11 @@ FBX file.
 | `tripo-hand/rabbit.rig.glb` | 1,306,844 bytes | `fdd89b3674e8a8c6f18164fc96a320f0b923ba7f287efb9a2995bbabaf2dbf76` |
 | `tripo-hand/rabbit.rig.json` | 13,354 bytes | `a37913261fd2d92083d351cd7d779ed58f289ff8765ec478247417245beccbdb` |
 
-The chain of the body is in `tools/blender/hand/rabbit/` (`build.py`, `make_config.py`,
+The chain of the body is in `tools/rig/blender/hand/rabbit/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `edge_rings.py`), and `pnpm hand-chain rabbit`
-runs it (`tools/blender/hand/README.md`). Two runs give the same bytes of the rig file, its
+runs it (`tools/rig/blender/hand/README.md`). Two runs give the same bytes of the rig file, its
 summary, the rig config, and the module. Only the `.blend` differs. The edits, in the order of the
-work (`sa` is `tools/blender/body_armature.py`, x is the x of the left arm). Each edit is a need
+work (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the left arm). Each edit is a need
 of the rig, the seat, or the look:
 
 - **Import.** `sa.import_source('assets/models/rabbit/tripo-p2/rabbit.fbx', 1e-5)`. No vertex
@@ -134,7 +134,7 @@ of the rig, the seat, or the look:
   the wrist. The 13 new quads keep the
   UVs of the old band, and the chain writes them to `tripo-hand/rabbit-bands.json` (`bandFade`).
   Both maps paint their texels as a fade from the forearm fur to the turned paw fur
-  (`tools/band_fade.py`). Reason: with the planar UVs of one clean fur patch, each quad showed
+  (`tools/rig/band_fade.py`). Reason: with the planar UVs of one clean fur patch, each quad showed
   the same fur piece, and the band read as a ring of tiles around the wrist.
 - **Arm stretch.** The point edit `armStretch` of `redits.py` (`{"kind": "armStretch", "k": 1.28,
   "ramp": 0.01, "reach": [0.08, 0.1]}`): each arm point moves along the line from the shoulder
@@ -285,7 +285,7 @@ lid point, side edge, or back edge leaves the head (ray casts), and each open li
 rabbit (psi -34 to 29 degrees and lam -41 to 41 degrees of the ball show), and with the ranges of
 the fourth rabbit (psi -48 to 50, lam -55 to 60), up to 6 edge points left the head.
 
-**Upper lid skin.** The rule `lidLower` of the chain (`lower_lids()` of `tools/blender/hand/build_lib.py`)
+**Upper lid skin.** The rule `lidLower` of the chain (`lower_lids()` of `tools/rig/blender/hand/build_lib.py`)
 turns the skin above each ball up by 11 degrees (angle -11, psi 0 to 90 with the full turn from 20 to
 65, reach 1.5 to 2.4 ball radii, lam 50 to 80). It moves 78 vertices on the left and 77 on the right,
 at most 0.0088 units, and no vertex goes into a ball. The balls and the lids keep their size. Reason:
@@ -293,12 +293,12 @@ in the default view of the app, the camera sees the ball 60 to 100 degrees off i
 above it, and the socket rim hid 72 to 100 % of the ball (ray casts from the camera side). The eyes
 looked sleepy. With the closed lid, 3 directions of 221 show the ball through the skin (9 before).
 
-**Maps.** `tools/rabbit-maps.py` writes `rabbit-color.webp` and `rabbit-normal.webp` from the
-source maps, as `tools/mouse-maps.py`:
+**Maps.** `tools/rig/rabbit-maps.py` writes `rabbit-color.webp` and `rabbit-normal.webp` from the
+source maps, as `tools/rig/mouse-maps.py`:
 
 - The color map is the source scaled to 2048 pixels (Lanczos). The fur takes 0.35 of its Oklab
   chroma (`FUR_CHROMA`): the source paints it cream (C 0.046), and the reference images show it
-  white (C 0.009 to 0.020). Then the fur takes the strands of `tools/fox-maps.py` (`STRANDS`: the
+  white (C 0.009 to 0.020). Then the fur takes the strands of `tools/rig/fox-maps.py` (`STRANDS`: the
   RMS tilt 0.03, the luma factor 0.08, and the half length 11 texels). The pink skin (Oklab C
   0.073 to 0.090, h 28 to 41, `SKIN` with the hue middle 36) and the eyeballs keep their color
   and take no strands. Then the 6,439 texels of the band faces take the band fade. WebP quality

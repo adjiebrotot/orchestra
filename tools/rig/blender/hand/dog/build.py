@@ -1,0 +1,282 @@
+"""Builds the hand rig of the Tripo wolf in headless Blender, from the FBX of the source, with the
+point edits, the rings, the surface, the rig, and the exact weight rows of params.json.
+
+    blender -b --factory-startup --python tools/rig/blender/hand/dog/build.py -- --out <file.blend>
+
+Each step is a scripted point edit on chosen vertices. assets/models/wolf/README.md gives each
+call and value.
+"""
+
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
+OUT = os.path.join(ROOT, 'scratch', 'hand', os.path.basename(HERE))
+os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import redits as ce
+import body_armature as sa
+
+import make_config as mc
+from build_lib import (
+    CONFIG,
+    LOG,
+    arm_row,
+    auto_weights,
+    band_uvs,
+    bead_eyes,
+    belly_key,
+    body_points,
+    bone_tail_rows,
+    color_map,
+    drop_small,
+    ear_rows,
+    exact_rows,
+    facts,
+    lid_frames,
+    lids,
+    limb_loops,
+    log,
+    loose_vertices,
+    lower_lids,
+    nose_trim,
+    own_eyes,
+    point_edits,
+    region_colors,
+    relax,
+    remove_balls,
+    round_lids,
+    set_body_points,
+    subdivide,
+    thicken_trunk,
+    trim_balls,
+    turn_paws,
+    weights_of,
+)
+
+P = mc.P
+
+
+def build_rig(rm):
+    """build_armature() of body_armature.py with a palm for each side: the palm of the config
+    turned by the paw turn of the side about its rest forearm axis. With hingeTurn of the params,
+    the elbow axis of a side turns about its bind upper arm by that angle in degrees."""
+    config = rest_config()
+    bones = rm['BONES']
+    rm['BONES'] = tuple(b for b in bones if b not in rm['SEGMENT_PARENTS'])
+    heads, ends, rolls, children = rm['joints_of'](config)
+    rm['BONES'] = bones
+    rm['segment_joints'](heads, ends, rolls, children, config['armSegments'])
+    palms = {}
+    for side in 'LR':
+        m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
+        palm = np.array(config['palm'], float) * m
+        palm /= np.linalg.norm(palm)
+        _f, axis = ce.paw_axis(config['joints'], side)
+        palms[side] = ce.rotation(axis, ce.paw_turn_angle(P, side)) @ palm
+    for name in rolls:
+        stem = name[:-2].split('_seg')[0] if name[-2:] in ('_L', '_R') else name
+        if stem in sa.PALM_STEMS:
+            rolls[name] = palms[name[-1]]
+    to_blender = rm['to_blender']
+    rig = bpy.data.objects.new('rig', bpy.data.armatures.new('rig'))
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    for name in rm['BONES']:
+        eb = rig.data.edit_bones.new(name)
+        eb.head, eb.tail = to_blender(heads[name]).tolist(), to_blender(ends[name]).tolist()
+        eb.align_roll(Vector(to_blender(rolls[name]).tolist()))
+    for name in rm['BONES']:
+        if rm['PARENTS'][name]:
+            rig.data.edit_bones[name].parent = rig.data.edit_bones[rm['PARENTS'][name]]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for bone in rig.data.bones:
+        bone.bbone_segments = 1
+        bone.use_deform = bone.name not in sa.DRIVERS
+        rig.pose.bones[bone.name].rotation_quaternion = (1, 0, 0, 0)
+        rig.pose.bones[bone.name].rotation_mode = 'QUATERNION'
+    rig['palm'] = {side: [round(float(x), 6) for x in to_blender(p)] for side, p in palms.items()}
+    trunk = rm['trunk_turn'](config, heads, ends, rolls)
+    turns = rm['bind_turns'](config, heads, ends, rolls, trunk)
+    posed = rm['posed_heads'](heads, turns)
+    hip, knee = posed['thigh_L'], posed['shin_L']
+    seat = {k: float(config['chair'][k]) for k in ('front', 'back', 'halfWidth')}
+    if 'seatGap' in P:
+        seat['front'] = round(float(knee[2] - P['seatGap']), 4)
+    share = (seat['front'] - hip[2]) / (knee[2] - hip[2])
+    rig['seat'] = {'prop': config['chair'].get('prop', 'chair'), **seat}
+    log(
+        f'seat: bind hip z {hip[2]:.4f}, knee z {knee[2]:.4f}, front {seat["front"]}, back '
+        f'{seat["back"]}: {100 * share:.0f} % of the thigh over the seat, front edge '
+        f'{knee[2] - seat["front"]:.4f} units behind the knee; tail root {np.round(posed["tail"], 3).tolist()}'
+    )
+    hinges = rm['bind_hinges'](config, turns, heads, ends)
+    for side, deg in P.get('hingeTurn', {}).items():
+        up = turns[f'upper_arm_{side}'] @ rm['unit'](
+            heads[f'forearm_{side}'] - heads[f'upper_arm_{side}']
+        )
+        hinges[side] = ce.rotation(up, np.radians(deg)) @ np.asarray(hinges[side], float)
+    rig['hinges'] = {
+        side: [round(float(x), 6) for x in to_blender(axis)] for side, axis in hinges.items()
+    }
+    action = bpy.data.actions.new('bind')
+    action.use_fake_user = True
+    rig.animation_data_create().action = action
+    sa.set_world_turns(rig, turns, sa.pose_worlds(rig), key_frame=1)
+    log('rig: palms', rig['palm'].to_dict(), 'hinges', rig['hinges'].to_dict())
+    return rig
+
+
+def rest_config():
+    """The config with the head and ear joints of the rig before the head scale (headScale of the
+    params): the rig takes the weights at these joints, and scale_head() then moves them to the
+    joints of the config."""
+    if not P.get('headScale'):
+        return CONFIG
+    rest = mc.mapped_joints(scale=False)
+    joints = dict(CONFIG['joints'])
+    for name in mc.HEAD_JOINTS:
+        joints[name] = rest[name]
+    return dict(CONFIG, joints=joints)
+
+
+def scale_head(body, rig):
+    """Makes the head smaller (headScale of the params): each vertex moves toward the neck joint N by
+    p' = p + s (f - 1) (p - N), with f the factor and s the summed weight of the vertex on head,
+    ear_L, and ear_R. The head, the ears, the eyeballs, the nose, and the muzzle (s = 1) scale as one
+    piece, and the move fades with the head weight over the neck rings, so no step shows. The arms,
+    the paws, and the trunk have no head weight, so they stay. The bones head, ear_L, and ear_R
+    scale about N with the mesh, so each weight row stays. The armature takes the factor as the
+    property headFactor, and `pnpm body-module` measures H and the head center before the factor
+    (ungrown()): the holds keep their places."""
+    rule = P.get('headScale')
+    if not rule:
+        return
+    f = float(rule['factor'])
+    N = np.array(CONFIG['joints']['neck']['head'], float)
+    me = body.data
+    S = body_points(me)
+    s = np.minimum(weights_of(body, {'head', 'ear_L', 'ear_R'}), 1.0)
+    T = S + (s * (f - 1))[:, None] * (S - N)
+    set_body_points(me, T)
+    fade = (s > 1e-4) & (s < 1 - 1e-4)
+    log(
+        f'head scale {f} about the neck joint {N.tolist()}: {int((s > 1e-4).sum())} vertices move, '
+        f'{int((s >= 1 - 1e-4).sum())} as one piece, {int(fade.sum())} in the fade (y '
+        f'{S[fade, 1].min():.3f} to {S[fade, 1].max():.3f}); largest move '
+        f'{float(np.linalg.norm(T - S, axis=1).max()):.4f} units'
+    )
+    to_b = lambda p: (np.asarray(p, float) @ sa.TO_BODY).tolist()
+    to_s = lambda v: sa.TO_BODY @ np.array(v[:], float)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    ebs = rig.data.edit_bones
+    for name in ('head', 'ear_L', 'ear_R'):
+        eb = ebs[name]
+        head, tail = to_s(eb.head), to_s(eb.tail)
+        roll = eb.roll
+        eb.head = to_b(N + f * (head - N))
+        eb.tail = to_b(N + f * (tail - N))
+        eb.roll = roll
+    ebs['neck'].tail = ebs['head'].head.copy()
+    found = {n: (to_s(ebs[n].head), to_s(ebs[n].tail)) for n in ('head', 'ear_L', 'ear_R', 'neck')}
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for name in mc.HEAD_JOINTS:
+        for side, m in (('L', np.array([1.0, 1, 1])), ('R', np.array([-1.0, 1, 1]))):
+            if name == 'head' and side == 'R':
+                continue
+            bone = name if name == 'head' else f'ear_{side}'
+            want = CONFIG['joints'][name]
+            for k, key in enumerate(('head', 'tail')):
+                if not isinstance(want[key], str):
+                    err = np.abs(found[bone][k] - np.array(want[key], float) * m).max()
+                    assert err < 2e-6, (bone, key, err)
+    rig['headFactor'] = f
+    log(
+        'head scale: bones',
+        {n: [np.round(h, 4).tolist(), np.round(t, 4).tolist()] for n, (h, t) in found.items()},
+    )
+
+
+def main():
+    rest = sys.argv[sys.argv.index('--') + 1 :]
+    out = os.path.abspath(rest[rest.index('--out') + 1])
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    body = sa.import_source(os.path.join(ROOT, CONFIG['source']), CONFIG['weld'])
+    body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons))
+    log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
+    drop_small(body)
+    subdivide(body, limb_loops, poles=True)
+    turn_paws(body, limb_loops)
+    point_edits(body)
+    trim_balls(body)
+    counts = sa.add_surface(body, 'dog', CONFIG['texture'], eye_fans=False, config=CONFIG)
+    log('surface', counts)
+    if P.get('noGloss'):
+        back = [p.index for p in body.data.polygons if p.material_index == 1]
+        for i in back:
+            body.data.polygons[i].material_index = 0
+        log('no gloss nose:', len(back), 'nose faces keep the slot fur and the color map')
+    domes = remove_balls(body) if P.get('beadEyes') else None
+    eyes = own_eyes(body)
+    color_map(body, eyes)
+    rm = sa.rig_mesh_lib()
+    rm['BONES'] = sa.config_bones(rm, CONFIG)
+    rig = build_rig(rm)
+    gloss = {v for p in body.data.polygons if p.material_index == 1 for v in p.vertices}
+    head_ids = sorted(gloss | set(loose_vertices(body.data)) | set(eyes))
+    auto_weights(body, rig, set(head_ids))
+    # The long ears of the beagle hang near the top of each shoulder, so they take no arm row.
+    exact_rows(body, rig, set(head_ids), arm_row, skip_parts={'head', 'ear_L', 'ear_R', 'neck'})
+    if P.get('tailRows'):
+        bone_tail_rows(body, rig)
+    thicken_trunk(body)
+    ear_rows(body)
+    scale_head(body, rig)
+    if P.get('smooth'):
+        region_colors(body)
+        relax(body)
+    if P.get('noseTrim'):
+        nose_trim(body)
+    band_uvs(body)
+    lower_lids(body, lid_frames)
+    round_lids(body, lid_frames)
+    lids(body)
+    belly_key(body, rig)
+    if domes:
+        bead_eyes(body, rig, domes)
+    if P.get('noseFur'):
+        # The nose takes the color map of the source, with its painted nostrils, and the smooth
+        # normals of the fur. The flat gloss faces in one dark color showed flat facets and no
+        # nostrils. The step comes last, so that the weights and the other steps do not change.
+        fur = [p for p in body.data.polygons if p.material_index == 1]
+        for p in fur:
+            p.material_index = 0
+        log(f'nose: {len(fur)} gloss faces go to fur')
+        if 'headShift' in P:
+            # The nose now counts in the head box of `pnpm body-module`, which moves the head
+            # center of the holds forward. The shift keeps the head center of the gloss nose, so
+            # that no hold moves.
+            rig['headShift'] = P['headShift']
+            log('head shift', P['headShift'])
+    facts(rig)
+    body.name, rig.name = 'dog', 'dog_rig'
+    body.data.name, rig.data.name = 'dog', 'dog_rig'
+    bpy.data.orphans_purge(do_recursive=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=out)
+    with open(os.path.join(OUT, 'build.log'), 'w') as f:
+        f.write('\n'.join(LOG) + '\n')
+    log('wrote', out)
+
+
+if __name__ == '__main__':
+    main()

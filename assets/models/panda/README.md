@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the panda (`tripo-p2/`) and its ha
 
 ```text
 tripo-p2/panda.fbx             source mesh with quad faces
-   │  pnpm hand-chain panda    chain tools/blender/hand/panda/
+   │  pnpm hand-chain panda    chain tools/rig/blender/hand/panda/
    v
 tripo-hand/panda.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export panda    the same run
@@ -17,7 +17,7 @@ tripo-hand/panda.rig.glb       rigged mesh, with its summary panda.rig.json
 packages/core/src/models/bodies/panda.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
 files, their sources, their licenses, and their checksums.
 
 The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
@@ -30,7 +30,7 @@ by one build script in headless Blender 5.2, by the route of the Tripo wolf (`..
 "Tripo hand rig"). The body keeps the form, the colors, and the eye paint of the source. Two point
 edits change the form: the upper arms and the forearms are 1.2 times longer ("Arm stretch"), and the
 front paws are smaller ("Paw size"). The arms have no cut and no split from the trunk. The `ANIMALS`
-entry of the panda in `tools/body-module.ts` points to `tripo-hand/panda.rig.glb`. The files of the
+entry of the panda in `tools/rig/src/body-module.ts` points to `tripo-hand/panda.rig.glb`. The files of the
 old panda above do not change.
 
 | File | Origin | Rebuild |
@@ -39,7 +39,7 @@ old panda above do not change.
 | `tripo-hand/panda.blend` | Made from `tripo-p2/panda.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain panda` |
 | `tripo-hand/panda.rig.glb` | Export of `tripo-hand/panda.blend`. License as the FBX file | `pnpm rig-export panda --blend assets/models/panda/tripo-hand/panda.blend --out assets/models/panda/tripo-hand/panda.rig.glb` |
 | `tripo-hand/panda.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/panda-color.webp`, `tripo-hand/panda-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py panda` |
+| `tripo-hand/panda-color.webp`, `tripo-hand/panda-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py panda` |
 
 ### tripo-p2/panda.fbx
 
@@ -85,12 +85,12 @@ on the wolf).
 | Facts | `height` 1.133145 (the shoulder joints at 1.807249 m for each unit, so that H is 0.499711 m, the H of the panda of `panda.rig.glb` at cbc8db5e4), `crease` 180, `seatWidth` 0.66 |
 | Eyes | The eyeballs of the mesh at the size of the source, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The chain of the body is in `tools/blender/hand/panda/` (`build.py`, `make_config.py`,
+The chain of the body is in `tools/rig/blender/hand/panda/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `rimport.py`, `rings.py`, `tail.py`), and `pnpm
-hand-chain panda` runs it (`tools/blender/hand/README.md`). Its scripts follow the scripts of the
-Tripo cat and of the Tripo wolf. `make_config.py` writes `tools/mesh-rigs/simple/panda-tripo.json`:
+hand-chain panda` runs it (`tools/rig/blender/hand/README.md`). Its scripts follow the scripts of the
+Tripo cat and of the Tripo wolf. `make_config.py` writes `tools/rig/mesh-rigs/simple/panda-tripo.json`:
 the joints of the source, mapped by the paw turns, the arm stretch, and the paw edit. The edits, in
-the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the left side, y
+the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the left side, y
 the height, in the source):
 
 - **Import.** `sa.import_source('assets/models/panda/tripo-p2/panda.fbx', 1e-5)`. No vertex merges,
@@ -254,7 +254,7 @@ hold `PANDA_TROMBONE` of `packages/core/src/pose/winds.ts`:
 
 With no paw turn, the forearms twisted -127 degrees on the left and 96 to 149 degrees on the right.
 
-**Maps** (`tools/tripo-maps.py panda`). The color map is the source at 2048 pixels (Lanczos), WebP
+**Maps** (`tools/rig/tripo-maps.py panda`). The color map is the source at 2048 pixels (Lanczos), WebP
 quality 60, method 6: no texel changes its color. The normal map takes the red, green, and blue of
 the PNG: each x, y tilt limited to 0.2 (1.15 % of the texels), a box scale to 1024 pixels, the tilts
 times 4 in red and green, 255 in blue, and `cwebp -q 60 -sharp_yuv -m 6` (libwebp 1.5.0).

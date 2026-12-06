@@ -115,7 +115,7 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
   roles" and the traps of [`rigging.md`](rigging.md), and `assets/models/<s>/README.md` (the
   source, the license, and the checksum).
 - **A new role.** In the same commit: `SWEEP_ROLES` of `packages/core/src/pose/test-sweep-roles.ts`,
-  `FOLD_ROLES` of `tools/fold-probe.ts`, `ROLE_VIEWS` of `tools/close-views/roles.ts`, the pose index of
+  `FOLD_ROLES` of `tools/rig/src/fold-probe.ts`, `ROLE_VIEWS` of `tools/rig/src/close-views/roles.ts`, the pose index of
   design 5, the moments of `pnpm close-views` in design 7.1, the sweep of design 9.3, and the role
   column of "Bodies and roles" of [`rigging.md`](rigging.md).
 - **A new hold.** The pose index of design 5, design 5.2 (the rest), 5.3 (the hold), and 4.6 (the

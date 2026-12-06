@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the bear (`tripo-p2/`) and its han
 
 ```text
 tripo-p2/bear.fbx             source mesh with quad faces
-   │  pnpm hand-chain bear    chain tools/blender/hand/bear/
+   │  pnpm hand-chain bear    chain tools/rig/blender/hand/bear/
    v
 tripo-hand/bear.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export bear    the same run
@@ -17,7 +17,7 @@ tripo-hand/bear.rig.glb       rigged mesh, with its summary bear.rig.json
 packages/core/src/models/bodies/bear.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The older Tripo bear, made by hand in a live Blender, is at commit `d5d8ab2c3`, with the sections
@@ -34,7 +34,7 @@ a crease angle of 180°. The edits are a scale to the eye height of the older be
 paws, a paw turn, closed holes in the eyeballs, a small move of the upper lids, and a lower
 lightness of the color map. The arms and
 the legs keep the length of the source, with no cut and no split from the trunk. The `ANIMALS`
-entry of the bear in `tools/body-module.ts` points to `tripo-hand/bear.rig.glb`.
+entry of the bear in `tools/rig/src/body-module.ts` points to `tripo-hand/bear.rig.glb`.
 
 | File | Origin | Rebuild |
 |---|---|---|
@@ -42,8 +42,8 @@ entry of the bear in `tools/body-module.ts` points to `tripo-hand/bear.rig.glb`.
 | `tripo-hand/bear.blend` | Made from `tripo-p2/bear.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain bear` |
 | `tripo-hand/bear.rig.glb` | Export of `tripo-hand/bear.blend`. License as the FBX file | `pnpm rig-export bear --blend assets/models/bear/tripo-hand/bear.blend --out assets/models/bear/tripo-hand/bear.rig.glb` |
 | `tripo-hand/bear.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/bear-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain bear` |
-| `tripo-hand/bear-color.webp`, `tripo-hand/bear-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands and the band fade ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/bear-maps.py`, after the chain (the tool reads the eyes of the rig file and the band faces) |
+| `tripo-hand/bear-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain bear` |
+| `tripo-hand/bear-color.webp`, `tripo-hand/bear-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands and the band fade ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/bear-maps.py`, after the chain (the tool reads the eyes of the rig file and the band faces) |
 
 ### tripo-p2/bear.fbx
 
@@ -77,10 +77,10 @@ path in this folder (`sourceTexture` of the params), so the FBX needs no new pat
 
 ### tripo-hand/bear.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/bear/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/bear/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`), and
 `pnpm hand-chain bear` runs it. Its scripts are those of the Tripo badger with the changes below.
-`make_config.py` writes `tools/mesh-rigs/simple/bear-tripo.json`: the joints of the source,
+`make_config.py` writes `tools/rig/mesh-rigs/simple/bear-tripo.json`: the joints of the source,
 mapped by the point edits.
 
 | Item | Value |
@@ -99,7 +99,7 @@ goes from 0.346565 m to 0.339713 m, the crown from 1.677 m to 1.672 m. The baton
 stand, and the podium keep their sizes in meters. The feet stand on the podium (1.05 m wide), at
 most 0.373 m from its middle.
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/bear/tripo-p2/bear.fbx', 1e-5)`. No vertex merges,
@@ -112,7 +112,7 @@ left side):
   fewer (`ballHoles`): the hole in the iris of each eyeball, with 8 triangles. Each new corner of
   the body takes the UV of a face of its vertex. The corners of a ball hole take one UV, because
   the hole lies across the UV seams of its ball. With the UVs of two islands, a triangle spanned
-  the map, and the eye texels of `tools/bear-maps.py` kept their lightness in stripes over the
+  the map, and the eye texels of `tools/rig/bear-maps.py` kept their lightness in stripes over the
   fur of the head, the chest, and the back. The hole of 5 edges at the front of the mouth and the root
   of the tail ball stay open.
 - **No rings.** The closed arm rings of the source have 17 vertices (x 0.3032, 0.3375, and 0.3633
@@ -136,7 +136,7 @@ left side):
   and 84° (right) on the forearms in the play. The near ring does not turn, because it is slanted.
 - **Band fade.** The 34 new quads keep the UVs of the old band, and the chain writes them to
   `tripo-hand/bear-bands.json` (`bandFade`). Both maps paint their texels as a fade from the
-  forearm fur to the turned paw fur (`tools/band_fade.py`).
+  forearm fur to the turned paw fur (`tools/rig/band_fade.py`).
 - **Surface.** `sa.add_surface(bear, 'bear', <base color>, eye_fans=False,
   config=<bear-tripo.json>)`. The 207 gloss faces of the nose box go back to the slot `fur`, so
   that the nose takes the color map with its painted nostrils.
@@ -210,8 +210,8 @@ for each unit (median sRGB 159, 82, 28, p5 139, 67, 20, p95 165, 87, 33).
 
 ### Maps
 
-`tools/bear-maps.py` writes both maps, as `tools/badger-maps.py` does: the color map of the source
-at 2048 pixels, with the soft fur strands of `strands()` of `tools/fur_maps.py` (tilt 0.03, luma
+`tools/rig/bear-maps.py` writes both maps, as `tools/rig/badger-maps.py` does: the color map of the source
+at 2048 pixels, with the soft fur strands of `strands()` of `tools/rig/fur_maps.py` (tilt 0.03, luma
 0.08, half length 11 texels: a luma step along the strands), and the normal map of the source with
 the limit 0.2, at 1024 pixels, with the slope of the same strands. 0.37% of the source tilts reach
 the limit.

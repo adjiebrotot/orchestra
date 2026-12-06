@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the hippo (`tripo-p2/`) and its ha
 
 ```text
 tripo-p2/hippo.fbx             source mesh with quad faces
-   │  pnpm hand-chain hippo    chain tools/blender/hand/hippo/
+   │  pnpm hand-chain hippo    chain tools/rig/blender/hand/hippo/
    v
 tripo-hand/hippo.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export hippo    the same run
@@ -17,7 +17,7 @@ tripo-hand/hippo.rig.glb       rigged mesh, with its summary hippo.rig.json
 packages/core/src/models/bodies/hippo.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
@@ -39,7 +39,7 @@ below), and the paws keep their size. The `ANIMALS` entry of the hippo points to
 | `tripo-hand/hippo.blend` | Made from `tripo-p2/hippo.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain hippo` |
 | `tripo-hand/hippo.rig.glb` | Export of `tripo-hand/hippo.blend`. License as the FBX file | `pnpm rig-export hippo --blend assets/models/hippo/tripo-hand/hippo.blend --out assets/models/hippo/tripo-hand/hippo.rig.glb` |
 | `tripo-hand/hippo.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/hippo-color.webp`, `tripo-hand/hippo-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py hippo` |
+| `tripo-hand/hippo-color.webp`, `tripo-hand/hippo-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py hippo` |
 
 ### tripo-p2/hippo.fbx
 
@@ -71,11 +71,11 @@ pupil, white at the corners, and a white light.
 
 ### tripo-hand/hippo.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/hippo/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/hippo/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`), and `pnpm hand-chain hippo` runs it (`tools/blender/hand/README.md`). Its scripts are
+`rings.py`), and `pnpm hand-chain hippo` runs it (`tools/rig/blender/hand/README.md`). Its scripts are
 those of the Tripo beagle with the values of the hippo. `make_config.py` writes
-`tools/mesh-rigs/simple/hippo-tripo.json`: the joints of the source, moved by the point edits of
+`tools/rig/mesh-rigs/simple/hippo-tripo.json`: the joints of the source, moved by the point edits of
 `redits.py`.
 
 | Item | Value |
@@ -87,7 +87,7 @@ those of the Tripo beagle with the values of the hippo. `make_config.py` writes
 | Facts | `height` 0.920891 (the shoulder joints at 1.534818 m for each unit, so that H is 0.502359 m, the H of the old hippo), `crease` 180 |
 | Eyes | The eyeballs of the source, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/hippo/tripo-p2/hippo.fbx', 1e-5)`. No vertex
@@ -109,7 +109,7 @@ left side):
   ratios of 2.6 to 22.5, against about 1.2 on the faces around them. One face on the left (2.5) and
   8 faces in the new band and past ring B on the right (2.2 to 4.1) keep their stretch: the join of
   the turned paw causes it, not the cut.
-- **Arm stretch.** The point edit `armStretch` (`tools/blender/hand/hippo/redits.py`, params `{"kind":
+- **Arm stretch.** The point edit `armStretch` (`tools/rig/blender/hand/hippo/redits.py`, params `{"kind":
   "armStretch", "k": 1.2, "ramp": 0.01, "reach": [0.095, 0.115]}`), after the paw turns. Each
   vertex of a side with |x| over the shoulder joint moves along the line u of the rest arm, from
   the shoulder joint to the wrist joint (0.2135 units), from its place t on the line to
@@ -200,7 +200,7 @@ more than 30 degrees. The right arm root holds its p95 in quads with corners of 
 the bind, so no edge edit fits there.
 
 **Raise shapes.** Three keys of the right arm (`raise` of the params, `raise_key()` of
-`tools/blender/hand/build_lib.py`). The bow hold turns the right clavicle 56 degrees forward
+`tools/rig/blender/hand/build_lib.py`). The bow hold turns the right clavicle 56 degrees forward
 (`reach` of `HIPPO_HOLD`), and the pivot of the clavicle lies far behind the skin of the chest, so
 the skin with a clavicle share slides up to 15 cm across the chest, and the faces between shares
 turn over. The turn of the bow arm stays near one turn: half of the play samples lie within 10
@@ -323,7 +323,7 @@ Over the bowing of five demos (`--times` every 5 s), each part takes at most 40 
 pizzicato of `brahms-2`, the right upper arm and the right forearm each take about 62 degrees. The
 old hold twisted them about 100 degrees there.
 
-**Maps** (`tools/tripo-maps.py hippo`). The tool scales the color map to 2048 pixels (Lanczos) and
+**Maps** (`tools/rig/tripo-maps.py hippo`). The tool scales the color map to 2048 pixels (Lanczos) and
 writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color. The same run writes
 `hippo-normal.webp` from the normal map of the FBX: each x, y tilt limited to 0.2 (0.60 % of the
 texels), a box scale to 1024 pixels, the tilts times 4 in red and green, 255 in blue, and `cwebp -q

@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the rhino (`tripo-p2/`) and its ha
 
 ```text
 tripo-p2/rhino.fbx             source mesh with quad faces
-   │  pnpm hand-chain rhino    chain tools/blender/hand/rhino/
+   │  pnpm hand-chain rhino    chain tools/rig/blender/hand/rhino/
    v
 tripo-hand/rhino.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export rhino    the same run
@@ -17,7 +17,7 @@ tripo-hand/rhino.rig.glb       rigged mesh, with its summary rhino.rig.json
 packages/core/src/models/bodies/rhino.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older body of the route of `pnpm rig-mesh` (a T-pose mesh made with Meshy, with
@@ -40,7 +40,7 @@ entry of the rhino points to `tripo-hand/rhino.rig.glb`.
 | `tripo-hand/rhino.blend` | Made from `tripo-p2/rhino.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain rhino` |
 | `tripo-hand/rhino.rig.glb` | Export of `tripo-hand/rhino.blend`. License as the FBX file | `pnpm rig-export rhino --blend assets/models/rhino/tripo-hand/rhino.blend --out assets/models/rhino/tripo-hand/rhino.rig.glb` |
 | `tripo-hand/rhino.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/rhino-color.webp`, `tripo-hand/rhino-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py rhino` |
+| `tripo-hand/rhino-color.webp`, `tripo-hand/rhino-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py rhino` |
 
 ### tripo-p2/rhino.fbx
 
@@ -73,11 +73,11 @@ eyeball a brown iris and a black pupil.
 
 ### tripo-hand/rhino.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/rhino/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/rhino/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`), and `pnpm hand-chain rhino` runs it (`tools/blender/hand/README.md`). Its scripts are
+`rings.py`), and `pnpm hand-chain rhino` runs it (`tools/rig/blender/hand/README.md`). Its scripts are
 those of the Tripo hippo with the values of the rhino and the face rows below. `make_config.py`
-writes `tools/mesh-rigs/simple/rhino-tripo.json`: the joints of the source, moved by the point
+writes `tools/rig/mesh-rigs/simple/rhino-tripo.json`: the joints of the source, moved by the point
 edits of `redits.py`.
 
 | Item | Value |
@@ -89,7 +89,7 @@ edits of `redits.py`.
 | Facts | `height` 0.947268 (the shoulder joints at 1.611 m for each unit, so that the eyes of the standing rhino are 1.275 m above the floor, as on the rhino of `8e42c4eaa`), `crease` 180, `noseTop` 0.775, and `mouthHeight` 0.669 ("Face rows") |
 | Eyes | The eyeballs of the source, with the finish `eye` and the eye light of the app, and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/rhino/tripo-p2/rhino.fbx', 1e-5)`. No vertex
@@ -237,7 +237,7 @@ middle of the soles (33.1 cm long) in each moment (`pnpm pose-preview tubist --s
 holds about 0.33 m³, so a tuba of about 10 kg about 40 cm in front of the middle moves the center
 about 1.2 cm more to the front. It stays over the soles.
 
-**Maps** (`tools/tripo-maps.py rhino`). The tool scales the color map to 2048 pixels (Lanczos) and
+**Maps** (`tools/rig/tripo-maps.py rhino`). The tool scales the color map to 2048 pixels (Lanczos) and
 writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color. The same run writes
 `rhino-normal.webp` from the normal map of the FBX: each x, y tilt limited to 0.2 (2.86 % of the
 texels), a box scale to 1024 pixels, the tilts times 4 in red and green, 255 in blue, and `cwebp -q

@@ -6,7 +6,7 @@ This folder holds the Tripo P2 source mesh of the beaver (`tripo-p2/`) and its h
 
 ```text
 tripo-p2/beaver.fbx             source mesh with quad faces
-   │  pnpm hand-chain beaver    chain tools/blender/hand/beaver/
+   │  pnpm hand-chain beaver    chain tools/rig/blender/hand/beaver/
    v
 tripo-hand/beaver.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export beaver    the same run
@@ -17,7 +17,7 @@ tripo-hand/beaver.rig.glb       rigged mesh, with its summary beaver.rig.json
 packages/core/src/models/bodies/beaver.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
@@ -30,7 +30,7 @@ made by one build script in a headless Blender 5.2, by the route of the Tripo wo
 (`../wolf/README.md`). The source FBX is the target of the look: the body keeps the form, the
 colors, the eye paint, and the eyes of the source, with a crease angle of 180° and only a scale to
 H. The arms keep the length of the source: no cut, no split from the trunk, and no stretch. The
-`ANIMALS` entry of the beaver in `tools/body-module.ts` points to `tripo-hand/beaver.rig.glb`. The
+`ANIMALS` entry of the beaver in `tools/rig/src/body-module.ts` points to `tripo-hand/beaver.rig.glb`. The
 files of the old beaver above do not change.
 
 | File | Origin | Rebuild |
@@ -39,7 +39,7 @@ files of the old beaver above do not change.
 | `tripo-hand/beaver.blend` | Made from `tripo-p2/beaver.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain beaver` |
 | `tripo-hand/beaver.rig.glb` | Export of `tripo-hand/beaver.blend`. License as the FBX file | `pnpm rig-export beaver --blend assets/models/beaver/tripo-hand/beaver.blend --out assets/models/beaver/tripo-hand/beaver.rig.glb` |
 | `tripo-hand/beaver.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/beaver-color.webp`, `tripo-hand/beaver-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py beaver` |
+| `tripo-hand/beaver-color.webp`, `tripo-hand/beaver-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py beaver` |
 
 ### tripo-p2/beaver.fbx
 
@@ -71,11 +71,11 @@ of scales, and on each eyeball a dark brown iris, a black pupil, and a white lig
 
 ### tripo-hand/beaver.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/beaver/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/beaver/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`, `tail.py`), and `pnpm hand-chain beaver` runs it (`tools/blender/hand/README.md`). Its
+`rings.py`, `tail.py`), and `pnpm hand-chain beaver` runs it (`tools/rig/blender/hand/README.md`). Its
 scripts follow the scripts of the Tripo cat (`../cat/README.md`). `make_config.py` writes
-`tools/mesh-rigs/simple/beaver-tripo.json`: the joints of the source.
+`tools/rig/mesh-rigs/simple/beaver-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
@@ -87,7 +87,7 @@ scripts follow the scripts of the Tripo cat (`../cat/README.md`). `make_config.p
 | Facts | `height` 0.617287 (the shoulder joints at 1.01029 m for each unit, so that H is 0.310441 m, the H of the beaver of main, 0.310442 m), `crease` 180 |
 | Eyes | The eyeballs of the source in their sockets, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/beaver/tripo-p2/beaver.fbx', 1e-5)`. No vertex
@@ -243,7 +243,7 @@ in the body at 0.31 of its length, in each sample: that is its root in the round
 no cut, and no view shows it. The long joint passes beside the head, clear of the eye, and the
 boot stays below and behind the music desk.
 
-**Maps** (`tools/tripo-maps.py beaver`). The tool scales the color map of the source to 2048 pixels
+**Maps** (`tools/rig/tripo-maps.py beaver`). The tool scales the color map of the source to 2048 pixels
 (Lanczos), keeps 0.7 of its detail finer than a blur of 2 texels (`detail` of `SPECIES`), and writes
 WebP quality 60, method 6 (Pillow 13.0.0). Reason: the full detail read as carved grooves in the
 hall light. The colors stay. It writes `beaver-normal.webp` from the normal map of the FBX: each x,

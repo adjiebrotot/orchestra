@@ -600,7 +600,7 @@ The app follows these facts:
   pipe starts at the end of the mouthpiece shank, in front of the chin (`lipShift`, `tuba()` of
   `packages/core/src/models/instruments/brass.ts`).
 - **The size rule of the winds (2.1, 2.4, 3).** A recast trumpeter, clarinetist, or flutist plays
-  a smaller instrument when its arms are short (`windRule()` of `tools/wind-size.ts`, design 4.6).
+  a smaller instrument when its arms are short (`windRule()` of `tools/rig/src/wind-size.ts`, design 4.6).
   The smallest size is the smallest instrument with the same hold and fingering, at the share of
   the real length that the app shows (0.85, `BRASS`, `WOODWINDS`). A pocket trumpet is 24 cm long
   [71], an E-flat clarinet about 49 cm [72], and a piccolo about 33 cm [74]. The app takes a

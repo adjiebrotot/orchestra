@@ -67,7 +67,7 @@ interface SpeciesRoles {
 
 /**
  * The instruments of the recast roles: the instruments of the roles of the cast matrix
- * (`CAST_ROLES` of `tools/cast-matrix.ts`, design 4.4). The role tools test a recast species in
+ * (`CAST_ROLES` of `tools/rig/src/cast-matrix.ts`, design 4.4). The role tools test a recast species in
  * these roles.
  */
 const RECAST_INSTRUMENTS = [

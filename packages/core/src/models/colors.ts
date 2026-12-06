@@ -14,7 +14,7 @@ export interface SpeciesColors {
 
 /**
  * The colors of each species (design 4.5, species colors). The fur of the red fox is the fur of
- * its old rig after the color shift (`colors.shift` of `tools/mesh-rigs/fox.json` at cbc8db5e4).
+ * its old rig after the color shift (`colors.shift` of `tools/rig/mesh-rigs/fox.json` at cbc8db5e4).
  * The models and the seat dots of the UI read them through `SPECIES`.
  */
 export const SPECIES_COLORS = {

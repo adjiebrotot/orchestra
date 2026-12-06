@@ -1,4 +1,4 @@
-# Output: the `bind.legTurns` value of a rig config of `tools/mesh-rigs/`.
+# Output: the `bind.legTurns` value of a rig config of `tools/rig/mesh-rigs/`.
 """Gives the leg turns of a seat with the thighs sloped down, the shins slanted forward, and the
 soles flat, for a rig config (`bind.legTurns`): the world turn of each left leg
 bone from the seated bind pose to the source, as a quaternion (x, y, z, w). The thigh points

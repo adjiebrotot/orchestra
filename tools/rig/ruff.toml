@@ -1,0 +1,18 @@
+# The format and the lint of the Python scripts of @pawchestra/rig (docs/agents/code.md).
+line-length = 100
+# The Python of Blender 5 and of the system.
+target-version = "py313"
+# The folders of the scripts that import each other, for the import groups.
+src = [".", "blender", "blender/hand", "musescore"]
+
+[format]
+quote-style = "single"
+
+[lint]
+# Find the unused imports. A script that imports a name only for its callers marks the import with
+# noqa: F401.
+extend-select = ["F401"]
+
+[lint.per-file-ignores]
+# The import order of a hand chain sets the order of the module loads after sys.path.insert().
+"blender/hand/**" = ["I001"]

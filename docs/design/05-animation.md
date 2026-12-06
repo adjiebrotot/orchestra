@@ -356,7 +356,7 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
   muted seat (5.5).
 - **No wrist flip.** A paw does not turn past 180° on its forearm in a move, because the twist
   bone (`TWIST_SHARE` of `models/body-rig.ts`) then turns over in one frame. The arm gate checks
-  each move (`probeMoves()` of `tools/arm-check.ts`). The carried left paw of a violin or a viola
+  each move (`probeMoves()` of `tools/rig/src/arm-check.ts`). The carried left paw of a violin or a viola
   turns on the way on which its twist from the bind of the body stays between -180° and 180°
   (`bodyPawTwist()`). On a supinated bind paw, this way is a supination, as a real forearm turns.
   On a pronated bind paw, the playing grip lies past 180° in the supination, so the paw turns the
@@ -813,7 +813,7 @@ The rest of each family:
   point of the model, the search and the pose did not agree. The dog then played a short part
   near the tip, and the hippo played the fallback part of the search, with no visible stroke.
   The rig tells when the arm reaches no place of the hair (`BowedRig.bowReached`), and the probe
-  tools warn about such a hold and about a short part (`tools/bow-warning.ts`).
+  tools warn about such a hold and about a short part (`tools/rig/src/bow-warning.ts`).
 - **Cello hold from the body.** The shared cello hold (`BOWED_HOLDS.cello`) reads the landmarks of
   the body in place of fixed values (`BowedHold.fit`, `fitCelloPlace()`). The end pin stands on
   the floor right of the middle, the cello leans back and to the left (`CELLO_PLACE`), the top of

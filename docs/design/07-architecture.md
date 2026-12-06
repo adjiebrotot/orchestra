@@ -449,7 +449,7 @@ The packages of sections 10 and 11 get their entries with the rules of 10.12.
 `apps/web/vite.config.ts` serves the same text on the dev server. The script fails when a package in
 `dependencies` is not in its list, and when a package of the list is not installed. Thus a new
 dependency that the site ships gets an entry in the same commit. A tool that the site does not
-ship gets no entry, such as `wasm-media-encoders` and the FLAC writer of `tools/hall-flac.py`.
+ship gets no entry, such as `wasm-media-encoders` and the FLAC writer of `tools/rig/hall-flac.py`.
 The meshes of the bodies (4.4) are made for this project by its owner, who holds their
 rights, so they need no entry.
 
@@ -486,14 +486,14 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
   dark edge of the page background.
 - **Share image**: a card shows small in a feed, so the image tells what the app is and shows the
   animals. It is a frame of the default demo during play from `SHARE_CAMERA` of
-  `tools/share-image.ts`: above and behind the conductor, so that the players fill most of the width
+  `tools/rig/src/share-image.ts`: above and behind the conductor, so that the players fill most of the width
   with depth. The camera stands a little left of the middle line, because the layout is wider on the
   right. The conductor stands in the middle of the lower half, no player is cut, and the head of
   each back row shows above the row in front of it. The front edge of the stage crosses the bottom.
   The build of the tool hides the visible beam of the stage (4.5), and the card adds no beam, so
   that the logo stands out on a dark wall. The top third stays dark for the title: the paw and the
   wordmark in gold, and under them the line "A web-based MIDI player with an animal orchestra." in
-  Fraunces (`SHARE_LINE`). The layer of `tools/share-card.ts` adds a vignette, a warm grade, and a
+  Fraunces (`SHARE_LINE`). The layer of `tools/rig/src/share-card.ts` adds a vignette, a warm grade, and a
   soft glow. It blurs the hall wall behind the title, so that the wall is dark and smooth and no
   lamp shows there. Chromium draws the layer from HTML and CSS, so the tool needs no image library.
   The font file of the line (`assets/fraunces/fraunces.ttf`) stays out of the build, so the license

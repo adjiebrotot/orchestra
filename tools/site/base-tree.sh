@@ -23,8 +23,8 @@
 # then it removes no folder. It does not follow the links in node_modules.
 #
 #   dir=$(tools/site/base-tree.sh 4fca86e5)
-#   cp tools/bind-supination.ts "$dir/tools/"
-#   (cd "$dir" && PROBE_NO_CACHE=1 node tools/bind-supination.ts wolf)
+#   cp tools/rig/src/bind-supination.ts "$dir/tools/"
+#   (cd "$dir" && PROBE_NO_CACHE=1 node tools/rig/src/bind-supination.ts wolf)
 #   tools/site/base-tree.sh --remove "$dir"
 #
 # Remove only the folders that you made, because another agent can use its folder at the same time.

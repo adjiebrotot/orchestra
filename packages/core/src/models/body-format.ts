@@ -17,7 +17,7 @@ import { clamp01 } from '../math.ts';
 
 /**
  * The number of deform segments of each upper arm and of each forearm of a body with arm segments
- * (`ARM_SEGMENTS` of `tools/blender/rig_mesh.py`).
+ * (`ARM_SEGMENTS` of `tools/rig/blender/rig_mesh.py`).
  */
 export const ARM_SEGMENTS = 4;
 
@@ -329,7 +329,7 @@ export type BodyPalette = (typeof BODY_PALETTES)[number];
 
 /**
  * The largest number of corrective shapes of a raised arm or of a bent wrist of one body
- * ({@link Body.raises}, `RAISE_LIMIT` of `tools/blender/rig_mesh.py`).
+ * ({@link Body.raises}, `RAISE_LIMIT` of `tools/rig/blender/rig_mesh.py`).
  */
 export const BODY_RAISES = 4;
 
@@ -372,9 +372,9 @@ export interface BodyRaise {
  * which replace the eyes of the mesh. Each eye lies at the bind place of its eye bone and faces out
  * from the middle of the head. Each oval bends to the form of the head surface under it, so that
  * its rim lies at the fur, and its bone lies on the head surface. Each bone moves further out when
- * the head still covers the front of the eye (`eyePush()` of `tools/body-module.ts`). A hand rig
+ * the head still covers the front of the eye (`eyePush()` of `tools/rig/src/body-module.ts`). A hand rig
  * gives the place, the direction, and the size of each eye with the eye objects of its `.blend`
- * (`eyesOf()` of `tools/body-module.ts`).
+ * (`eyesOf()` of `tools/rig/src/body-module.ts`).
  */
 export interface BodyEyes {
   /**
@@ -392,7 +392,7 @@ export interface BodyEyes {
   readonly directions: Readonly<Record<Side, Vec3>>;
   /**
    * The bend of each oval along its direction: a fit of the heights of the head surface over the
-   * oval, from the plane of the eye (`eyeBend()` of `tools/body-module.ts`). Thus a direction that
+   * oval, from the plane of the eye (`eyeBend()` of `tools/rig/src/body-module.ts`). Thus a direction that
    * differs from the normal of the surface, or a curved cheek, moves no edge of the oval out of the
    * fur. A body with no bends keeps flat ovals.
    */
@@ -468,7 +468,7 @@ export interface Body {
   /**
    * The direction of each upper arm in the pose of the sheet, in the axes of the chest. The
    * corrective shape of each arm has its full weight in this pose, and the weight 0 in the bind
-   * pose (`correctives()` of `tools/blender/rig_mesh.py`).
+   * pose (`correctives()` of `tools/rig/blender/rig_mesh.py`).
    */
   readonly sheetArms: Readonly<Record<Side, Vec3>>;
   /**
@@ -519,14 +519,14 @@ export interface Body {
   /**
    * The width of the seat of the chair under a body that sits on a chair, in meters, when the
    * chair of design 4.5 is too narrow for its haunch (`seatWidth` of `ANIMALS` of
-   * `tools/body-module.ts`, or of the armature of a hand rig). A body with no width sits on the
+   * `tools/rig/src/body-module.ts`, or of the armature of a hand rig). A body with no width sits on the
    * chair of design 4.5.
    */
   readonly chairWidth?: number;
   /**
    * The depth of the piano bench under a body that sits on a bench, in meters: the bench reaches
    * from just behind the haunch to where the underside of the thighs leaves the seat top
-   * (`benchFitOf()` of `tools/body-module.ts`). A body with no depth sits on the bench of
+   * (`benchFitOf()` of `tools/rig/src/body-module.ts`). A body with no depth sits on the bench of
    * `PIANO_BENCH`.
    */
   readonly benchDepth?: number;
@@ -582,7 +582,7 @@ export interface Body {
   /**
    * The faces of the eyes of the mesh of a hand rig with no bead eyes (design 4.4, "Hand rig"), as
    * indices of the triangles of the packed mesh. They have the `eye` finish, or the `eyeFinish`
-   * of the body in `ANIMALS` of `tools/body-module.ts`, and each corner takes the mean normal of the eyeball faces at its vertex (`bodyNormals()`), so that each
+   * of the body in `ANIMALS` of `tools/rig/src/body-module.ts`, and each corner takes the mean normal of the eyeball faces at its vertex (`bodyNormals()`), so that each
    * eyeball shades as a smooth ball. A body with bead eyes has none.
    */
   readonly eyeballs?: readonly number[];

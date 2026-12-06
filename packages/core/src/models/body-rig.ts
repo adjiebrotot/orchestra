@@ -588,7 +588,7 @@ function chainPose(body: Body, own: ReadonlyMap<BodyBone, Quat>): ChainPose {
  * shapes, except the shapes of a raised arm or of a bent wrist, and the world turns of the standing
  * pose and of the arms of the sheet. The vertex blends the moves of its bones from the standing
  * bind to the sheet, and the solve inverts that blend, as `correctives()` of
- * `tools/blender/rig_mesh.py` does for the seated bind. Each move splits into the left and the
+ * `tools/rig/blender/rig_mesh.py` does for the seated bind. Each move splits into the left and the
  * right shape as the shapes of the export split it. Each shape of a raised arm or of a bent wrist
  * turns with the blend of the standing turns of its vertex.
  *
@@ -975,7 +975,7 @@ function segmentIndices(part: 'upper_arm' | 'forearm', side: Side): number[] {
 /**
  * Gives the share of the twist that the segment k of an arm part takes: the middle of the segment,
  * from 0 at the joint at the start of the part to 1 at the joint at its end (`segment_share()` of
- * `tools/blender/rig_mesh.py`).
+ * `tools/rig/blender/rig_mesh.py`).
  *
  * @param k The index of the segment from the start of the part.
  * @returns The share, from 0 to 1.
@@ -1510,7 +1510,7 @@ function poseDigits(
  * forearm its share of the twist from the forearm to the paw. The elbow helper turns halfway from
  * the upper arm to the forearm, and the wrist helper halfway from the forearm with all of the
  * twist to the paw, as the helpers of the Rigify rabbit (`driven_turns()` of
- * `tools/blender/rig_mesh.py`). Each bone turns around the joint at its start.
+ * `tools/rig/blender/rig_mesh.py`). Each bone turns around the joint at its start.
  *
  * @param rig The body rig.
  * @param segments The bones of the arm.

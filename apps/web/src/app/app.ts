@@ -97,7 +97,7 @@ export class App {
   readonly #playback: Playback;
   /**
    * The song time of `Player.now()` in the last frame. `frame()` reads it here, because the
-   * freeze plugin of `tools/close-views/site.ts` changes that line of this file.
+   * freeze plugin of `tools/rig/src/close-views/site.ts` changes that line of this file.
    */
   #songTime = 0;
   /** The levels of the meter of the demo list in the last frame (design 2.8). */

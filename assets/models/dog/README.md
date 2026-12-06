@@ -6,7 +6,7 @@ which this chain writes:
 
 ```text
 tripo-p2/dog.fbx             source mesh with quad faces
-   │  pnpm hand-chain dog    chain tools/blender/hand/dog/
+   │  pnpm hand-chain dog    chain tools/rig/blender/hand/dog/
    v
 tripo-hand/dog.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export dog    the same run
@@ -17,7 +17,7 @@ tripo-hand/dog.rig.glb       rigged mesh, with its summary dog.rig.json
 packages/core/src/models/bodies/dog.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
 The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
@@ -39,7 +39,7 @@ The arms keep the length of the source: no cut, no split from the trunk, and no 
 | `tripo-hand/dog.blend` | Made from `tripo-p2/dog.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain dog` |
 | `tripo-hand/dog.rig.glb` | Export of `tripo-hand/dog.blend`. License as the FBX file | `pnpm rig-export dog --blend assets/models/dog/tripo-hand/dog.blend --out assets/models/dog/tripo-hand/dog.rig.glb` |
 | `tripo-hand/dog.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/dog-color.webp`, `tripo-hand/dog-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py dog` |
+| `tripo-hand/dog-color.webp`, `tripo-hand/dog-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py dog` |
 
 ### tripo-p2/dog.fbx
 
@@ -70,11 +70,11 @@ muzzle, a smile line, and on each eyeball a brown iris, a black pupil, and two w
 
 ### tripo-hand/dog.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/dog/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/dog/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `eye-centers.json`, `redits.py`,
-`rimport.py`, `rings.py`), and `pnpm hand-chain dog` runs it (`tools/blender/hand/README.md`). Its
+`rimport.py`, `rings.py`), and `pnpm hand-chain dog` runs it (`tools/rig/blender/hand/README.md`). Its
 scripts are those of the Tripo wolf with the values of the beagle. `make_config.py` writes
-`tools/mesh-rigs/simple/dog-tripo.json`: the joints of the source.
+`tools/rig/mesh-rigs/simple/dog-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
@@ -85,7 +85,7 @@ scripts are those of the Tripo wolf with the values of the beagle. `make_config.
 | Facts | `height` 0.977184 (the shoulder joints at 1.508 m for each unit, so that H is 0.41623 m, 1.27 times the H of the dog of main: "Size" below), `crease` 180 |
 | Eyes | The eyeballs of the source, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/dog/tripo-p2/dog.fbx', 1e-5)`. No vertex merges,
@@ -168,7 +168,7 @@ dog of main), with the short legs of the source. The tail keeps its form: it goe
 back edge of the seat, and its tip turns up behind the seat (`tailBind`).
 
 **Size.** The body scales to 1.27 times H of the dog of main (`metersPerUnit` 1.508 of
-`tools/mesh-rigs/simple/dog-tripo.json`), so that the beagle reads a little larger than the Tripo
+`tools/rig/mesh-rigs/simple/dog-tripo.json`), so that the beagle reads a little larger than the Tripo
 cat of the violas beside it. The scale changes only the fact `height` of the armature: the mesh,
 the bones, and the weights of the export stay. The seat height follows the legs. The measures in
 the app, in meters, with the seated values from the bind of each player:
@@ -219,7 +219,7 @@ cellist --base`) has no FAIL and no WORSE: the twist p95 of the left arm goes fr
 the forearm twist p95 from 44° to 37°. The bow paw touches the stick in each sample, with the stick
 0.2 cm in the closed paw (median). The median gap from the finger tips to the bow goes from 0.4 cm
 to 0.7 cm, so the share of the play samples in which the paw holds the bow goes from 59 % to 44 %
-(the rule of `tools/wind-grip.ts` with a temporary row for the cellist). "Bow grip" below fits
+(the rule of `tools/rig/src/wind-grip.ts` with a temporary row for the cellist). "Bow grip" below fits
 the bow to the smaller paw.
 
 **Head size.** This is the second exception to the wolf route. In the app, the head of the source
@@ -293,7 +293,7 @@ over it, as a cellist drapes the fingers over the stick (`docs/reference/string-
 3.3). The fit has three values:
 
 - `SpeciesParams.bowGrip` of the dog puts the grip 0.7 of the way from the middle of the closed
-  paw to the mean of its finger tips (the corners of `tools/wind-grip.ts`), in the axes of the
+  paw to the mean of its finger tips (the corners of `tools/rig/src/wind-grip.ts`), in the axes of the
   hand. The paw is rigid in these axes, so one grip fits each sample.
 - The right fingers curl 65° (`DOG_HOLD.curlR`, 45° for the other holds). With the knuckle
   rows of 12 steps and 75° or more, the skin of the knuckles folds over in each play sample.
@@ -364,7 +364,7 @@ twist p95 stays 37° on the left and goes from 32° to 29° on the right (`pnpm 
 A larger tilt makes the left forearm of the table smaller (-41.5° to -43.6° in the play at 60°), but
 the paw then bends sideways on the wrist past the limit of the gate (107° p95 at 65°).
 
-**Maps** (`tools/tripo-maps.py dog`). The tool scales the color map to 2048 pixels (Lanczos) and
+**Maps** (`tools/rig/tripo-maps.py dog`). The tool scales the color map to 2048 pixels (Lanczos) and
 writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color: the fur, the ears, and
 the eye paint stay. In the play view and in the high hall view of the app, the gaze reads as a look
 at the viewer, so no iris moves. The same run writes `dog-normal.webp` from the normal map of the
