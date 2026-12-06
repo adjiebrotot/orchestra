@@ -35,16 +35,8 @@ const DEMOS = await shotDemos();
 
 const SCENES = DEMOS.map((demo) => shotSceneOf(demo.file, demo.bytes));
 
-/** The chamber test files: a piano solo, a duo, a string quartet, and a wind quintet. */
 const CHAMBER = chamberShotScenes();
 
-/**
- * Gives the group of a section or solo shot.
- *
- * @param score The score.
- * @param shot The shot.
- * @returns The group, or `null` for a wide, a high, or a conductor shot.
- */
 function groupOf(score: Score, shot: Shot): SectionGroup | null {
   if (shot.kind !== 'section' && shot.kind !== 'solo') {
     return null;
@@ -56,10 +48,6 @@ function groupOf(score: Score, shot: Shot): SectionGroup | null {
 /**
  * Moves each item of a layout away from the stage center by a factor in the stage plane, so that
  * no player blocks the view of another. The heights stay.
- *
- * @param layout The layout.
- * @param factor The factor.
- * @returns The spread layout.
  */
 function spreadLayout(layout: SceneLayout, factor: number): SceneLayout {
   const away = (p: Vec3): Vec3 => [p[0] * factor, p[1], p[2] * factor];
@@ -79,10 +67,6 @@ function spreadLayout(layout: SceneLayout, factor: number): SceneLayout {
 /**
  * Gives the elevations of the section and solo cameras of a plan, in degrees. A piano shot is
  * 20° higher, so that it looks down on the keys, and it does not count.
- *
- * @param score The score.
- * @param shots The shots of the plan.
- * @returns The elevations at the start of each shot.
  */
 function closeElevations(score: Score, shots: readonly Shot[]): number[] {
   return shots
@@ -94,12 +78,6 @@ function closeElevations(score: Score, shots: readonly Shot[]): number[] {
     .map((shot) => MathUtils.radToDeg(shot.from.elevation));
 }
 
-/**
- * Tells if a shot is a wide or a high shot.
- *
- * @param shot The shot.
- * @returns True for a wide or a high shot.
- */
 function isWide(shot: Shot): boolean {
   return shot.kind === 'wide' || shot.kind === 'high';
 }
@@ -129,7 +107,6 @@ describe('the cut points of prepareShots() (design 5.6)', () => {
           onBeat++;
         }
       }
-      // Nearly all cuts fall on a downbeat or on the middle beat of a bar.
       expect(onBeat).toBeLessThanOrEqual(Math.ceil(plan.shots.length * 0.1));
     },
   );
@@ -186,7 +163,6 @@ describe('the cut points of prepareShots() (design 5.6)', () => {
       const last = plan.shots.at(-1);
       expect(first?.startSec).toBe(-Infinity);
       // The first screen shows the default view of design 4.5, so the click on play makes no cut.
-      // The view pushes in over the first phrase.
       expect(first?.kind).toBe('wide');
       expect(first?.from.azimuth).toBeCloseTo(DEFAULT_AZIMUTH, 9);
       expect(first?.from.elevation).toBeCloseTo(DEFAULT_ELEVATION, 9);
@@ -281,8 +257,7 @@ describe('the choice of the shots of prepareShots() (design 5.6)', () => {
       const { plan } = scene;
       const conductor = plan.shots.flatMap((shot, i) => (shot.kind === 'conductor' ? [i] : []));
       expect(conductor.length / plan.shots.length).toBeLessThanOrEqual(0.2);
-      // The first conductor shot comes after five other shots. Each camera stands on the audience
-      // side, as views 02 and 05 of scene.png.
+      // Each camera stands on the audience side, as views 02 and 05 of scene.png.
       const first = conductor[0] ?? -1;
       expect(first).toBeGreaterThanOrEqual(SHOT_TIMES.conductorSpacing);
       for (const i of conductor) {
@@ -466,7 +441,6 @@ describe('the choice of the shots of prepareShots() (design 5.6)', () => {
     const last = plan.shots.at(-1);
     expect(last?.kind).toBe('wide');
     expect(plan.shots.slice(-1 - SHOT_TIMES.wideSpacing, -1).some(isWide)).toBe(false);
-    // The shot at the start of the rest holds into it, or the conductor fills it.
     const inRest = plan.shots.filter((shot) => shot.endSec > 44 && shot.startSec < 66);
     expect(inRest.every((shot) => !isWide(shot) || shot === last)).toBe(true);
     for (const shot of plan.shots.slice(1, -1)) {
@@ -488,19 +462,8 @@ describe('the choice of the shots of prepareShots() (design 5.6)', () => {
 /** A quarter note in ticks. At 120 BPM, it is 0.5 s, and a bar of 4/4 is 2 s. */
 const QUARTER = 480;
 
-/** A bar of 4/4 in ticks. */
 const BAR = QUARTER * 4;
 
-/**
- * Makes a held note on a channel for a range of bars.
- *
- * @param channel The channel.
- * @param key The key.
- * @param from The first bar.
- * @param to The bar after the last bar.
- * @param velocity The velocity.
- * @returns The events, one note for each bar.
- */
 function bars(
   channel: number,
   key: number,
@@ -519,10 +482,8 @@ function bars(
 }
 
 /**
- * Makes the horn test file: soft strings play 40 bars, and the horns rest from the start and
- * enter at bar 12 (24 s), on a phrase line. The single horn stands behind the strings.
- *
- * @returns The bytes of the file.
+ * Soft strings play 40 bars, and the horns rest from the start and enter at bar 12 (24 s), on a
+ * phrase line. The single horn stands behind the strings.
  */
 function hornEntryFile(): Uint8Array {
   const file: SmfFile = {
@@ -561,7 +522,6 @@ describe('the soloist and the first voice (design 5.6, UX audit 2026-10-05, SC4)
     // the soloist, so its solo shot of 93.9 s drops out, and 2 solo shots of the soloist stay.
     expect(shots.length).toBeGreaterThanOrEqual(2);
     for (const shot of shots) {
-      // The target is above the soloist, and the camera looks at its front from the audience.
       expect(shot.target[0]).toBeCloseTo(place?.position[0] ?? NaN, 6);
       expect(shot.target[2]).toBeCloseTo(place?.position[2] ?? NaN, 6);
       const front = Math.atan2(-Math.sin(place?.facing ?? 0), -Math.cos(place?.facing ?? 0));
@@ -587,20 +547,11 @@ describe('the soloist and the first voice (design 5.6, UX audit 2026-10-05, SC4)
   });
 });
 
-/** The scene of the Ode to Joy demo and its choir seat. */
 interface ChoirScene {
-  /** The scene and the shot plan of the demo. */
   readonly scene: ShotScene;
-  /** The index of the choir seat. */
   readonly choir: number;
 }
 
-/**
- * Finds the scene of the Ode to Joy demo, with its choir seat.
- *
- * @returns The scene and the choir seat.
- * @throws Error if the demo or its choir is missing.
- */
 function odeToJoy(): ChoirScene {
   const scene = SCENES.find((s) => s.file === 'beethoven-9.mid');
   const choir = scene?.score.seats.findIndex((s) => s.section === 'choir') ?? -1;
@@ -638,7 +589,6 @@ describe('the choir shots of prepareShots() (design 5.6)', () => {
       ((first[0]?.position[0] ?? NaN) + (first[1]?.position[0] ?? NaN)) / 2,
       6,
     );
-    // The other sections keep their rule: no floor.
     const violins = score.seats.findIndex((s) => s.section === 'violin');
     expect(sectionSubject(subjects, [violins])?.floor).toEqual([]);
   });
@@ -656,9 +606,8 @@ describe('the choir shots of prepareShots() (design 5.6)', () => {
   });
 
   it('films the sopranos of the Ode to Joy, who sing the top of the tune', () => {
-    // The sopranos are the first two of the 8 singers, at the left end of the risers, behind
-    // the contrabasses. They have a part shot in the theme, and each part shot shows them while
-    // they sing the top of the tune.
+    // The sopranos are the first two of the 8 singers, at the left end of the risers, behind the
+    // contrabasses.
     const { scene, choir } = odeToJoy();
     const music = prepareMusic(scene.score);
     const parts = scene.plan.shots.filter((s) => s.seats[0] === choir && s.part);
@@ -673,12 +622,9 @@ describe('the choir shots of prepareShots() (design 5.6)', () => {
 });
 
 /**
- * Makes the soloist test file: a soft contrabass and a soft harp play 30 bars, and from bar 13
- * (26 s) the violins, the violas, and the cellos play loud chords under a soloist with the top
- * line. The soloist rests from the start.
- *
- * @param program The program of the soloist: 0 for a piano, the soloist of the score.
- * @returns The bytes of the file.
+ * A soft contrabass and a soft harp play 30 bars, and from bar 13 (26 s) the violins, the violas,
+ * and the cellos play loud chords under a soloist (`program` 0 is a piano) with the top line. The
+ * soloist rests from the start.
  */
 function soloistEntryFile(program: number): Uint8Array {
   const file: SmfFile = {
@@ -799,7 +745,6 @@ describe('the music of the shots of prepareShots() (design 5.6)', () => {
 });
 
 describe('the shots of a chamber group (design 4.2, 5.6)', () => {
-  /** Gives the kinds of the shots of a plan after the opening, with the seats. */
   const kindsOf = (file: string): string[] => {
     const scene = CHAMBER.find((c) => c.file === file);
     if (!scene) {
@@ -856,15 +801,7 @@ describe('the shots of a chamber group (design 4.2, 5.6)', () => {
   });
 });
 
-/**
- * Moves each player of a layout by a distance in a seeded direction in the stage plane. Its
- * footprint boxes, its head, and its sight points move with it.
- *
- * @param layout The layout.
- * @param seed The seed of the directions.
- * @param distance The distance, in meters.
- * @returns The layout with the moved players.
- */
+/** Moves each player by `distance` meters in a seeded direction in the stage plane. */
 function movePlayers(layout: SceneLayout, seed: number, distance: number): SceneLayout {
   const random = mulberry32(seed);
   return {
@@ -881,16 +818,14 @@ function movePlayers(layout: SceneLayout, seed: number, distance: number): Scene
 }
 
 describe('the stability of prepareShots() against small moves of the players (design 5.6)', () => {
-  /** The move of each player, in meters. */
+  /** In meters. */
   const MOVE = 0.02;
 
   /** The seeds of the directions of the moves. */
   const MOVES = [1, 2, 3, 4];
 
-  /** Gives the start of a shot as a key, in 0.01 s. */
   const startOf = (shot: Shot): string => shot.startSec.toFixed(2);
 
-  /** Gives the start, the kind, and the seats of a shot as a key. */
   const labelOf = (shot: Shot): string =>
     `${startOf(shot)} ${shot.kind} ${shot.seats.toSorted((a, b) => a - b).join('+')}`;
 

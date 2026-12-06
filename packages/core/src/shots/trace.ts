@@ -50,9 +50,9 @@ export type KeptRefusal = Exclude<CameraRefusal, 'axis' | 'look' | 'jump' | 'rep
 export interface CameraTrace {
   /** The azimuth of the camera at the start of the move, in radians. */
   readonly azimuth: number;
-  /** The elevation of the camera, in radians. */
+  /** In radians. */
   readonly elevation: number;
-  /** The arc of the move, in radians. */
+  /** In radians. */
   readonly arc: number;
   /** The reason of the refusal, or `null` for the camera of the shot. */
   readonly refusal: CameraRefusal | null;
@@ -69,9 +69,9 @@ export interface CameraTrace {
 export interface SearchTrace {
   /** The subject, such as `solo 3`, `conductor back`, or `conductor close`. */
   readonly subject: string;
-  /** The front of the subject, in radians. */
+  /** In radians. */
   readonly front: number;
-  /** The wanted azimuth of the camera, in radians. */
+  /** In radians. */
   readonly wantedAzimuth: number;
   /**
    * The elevation band with the lift of the subject, in radians: the elevation above which the
@@ -95,22 +95,18 @@ export interface AttemptTrace {
   readonly band: number | null;
   /** The searches of the try: none for a wide or a high shot or for no subject, else one or two. */
   readonly searches: SearchTrace[];
-  /** True when the try found a framing. */
   found: boolean;
 }
 
 /** The rank of a candidate before its score, highest last (design 5.6). */
 export type TierName = 'other' | 'entry' | 'soloist' | 'forced';
 
-/** A candidate of a cut, after the rules of the choice. */
 export interface CandidateTrace {
   /** The kind and the subject, such as `solo 3`. */
   readonly id: string;
-  /** The kind of the shot. */
   readonly kind: ShotKind;
   /** The score after the rules of variety and the seeded jitter. */
   readonly score: number;
-  /** The rank before the score. */
   readonly tier: TierName;
   /** The seats of the subject that enter at the cut. */
   readonly entering: readonly number[];
@@ -140,13 +136,10 @@ export type ChoiceRule =
   | 'conductorSpacing'
   | 'sideSpacing';
 
-/** A candidate that a rule of the choice drops before the scores. */
 interface DroppedTrace {
   /** The kind and the subject, such as `solo 3`. */
   readonly id: string;
-  /** The kind of the shot. */
   readonly kind: ShotKind;
-  /** The rule that drops it. */
   readonly rule: ChoiceRule;
 }
 
@@ -156,11 +149,9 @@ interface DroppedTrace {
  */
 export type CutOutcome = 'candidate' | 'hold' | 'conductor' | 'wide';
 
-/** The choice of the shot at one cut. */
 export interface CutTrace {
-  /** The cut, in song seconds. */
+  /** In song seconds. */
   readonly cutSec: number;
-  /** The candidates that the rules drop, in the order of the list. */
   readonly dropped: DroppedTrace[];
   /** The other candidates, in the order of the search. */
   readonly candidates: CandidateTrace[];
@@ -172,19 +163,15 @@ export interface CutTrace {
   chosen: number | null;
   /** The tries of the conductor that fills the time, when no candidate fits. */
   readonly fill: AttemptTrace[];
-  /** The end of the choice. */
   outcome: CutOutcome;
 }
 
 /** The range of the cuts of a trace, in song seconds, with both ends. */
 export interface TraceRange {
-  /** The first cut. */
   readonly fromSec: number;
-  /** The last cut. */
   readonly toSec: number;
 }
 
-/** The plan of a score with the choice at each cut of a range. `traceShots()` makes it. */
 export interface ShotTrace {
   /** The plan, the same as the plan of `prepareShots()`. */
   readonly plan: ShotPlan;

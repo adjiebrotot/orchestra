@@ -94,15 +94,12 @@ export const SHOT_SEED = 1;
 
 /** The times of the shots, in song seconds (design 5.6). */
 export const SHOT_TIMES = {
-  /** The shortest shot. */
   minSec: 4,
   /** The longest conductor, section, or solo shot. */
   maxSec: 14,
   /** The longest wide or high shot. */
   maxWideSec: 18,
-  /** The range of the seeded wanted length of a conductor, section, or solo shot. */
   closeWanted: [5, 12],
-  /** The range of the seeded wanted length of a wide or high shot. */
   wideWanted: [9, 12],
   /** A cut loses 1 for each this many seconds between its length and the wanted length. */
   lengthScale: 3,
@@ -166,10 +163,7 @@ const CUT_BONUS = {
   sameLength: -1.0,
 } as const;
 
-/**
- * The reach of an entry (design 5.6), in bars: a cut from a quarter of a bar before the entry to
- * one bar after it is a cut at the entry.
- */
+/** In bars (design 5.6). */
 const ENTRY_REACH = { before: 0.25, after: 1 } as const;
 
 /** The weights of the choice of the next shot (design 5.6). */
@@ -183,15 +177,11 @@ const CHOICE_WEIGHTS = {
    */
   high: -1,
   highTutti: 1.6,
-  /** For a high shot with 6 or more active seats. */
   highBusy: 0.4,
   conductor: 1.1,
-  /** For a conductor shot with 5 or more active seats. */
   conductorBusy: 0.5,
   side: 0.4,
-  /** For the share of the activity of the seats of the side. */
   sideShare: 2,
-  /** For a side view with a seat that enters at the cut. */
   sideEntry: 0.8,
   /** For a side view with the piano, which view 03 of `scene.png` shows. */
   sidePiano: 0.6,
@@ -199,7 +189,6 @@ const CHOICE_WEIGHTS = {
   sectionShare: 3,
   sectionEntry: 1.5,
   sectionTutti: -0.8,
-  /** For a section shot of a group with a seat that carries the lead. */
   sectionLead: 0.6,
   solo: 0.2,
   soloShare: 2.5,
@@ -216,7 +205,6 @@ const CHOICE_WEIGHTS = {
   soloTutti: -1.0,
   /** For a subject in the last 4 shots. */
   recent: -1.6,
-  /** For each earlier use of a section or solo subject. */
   reuse: -0.5,
   /** The seeded jitter goes from -0.25 to 0.25. */
   jitter: 0.5,
@@ -233,10 +221,9 @@ const BLEND_RULES = {
   slowBeatSec: 0.75,
   /** A mean loudness of this value or less is soft music. */
   softLoudness: 0.35,
-  /** The shortest and the longest blend. A blend lasts one beat. */
+  /** A blend lasts one beat. */
   minSec: 0.5,
   maxSec: 1.2,
-  /** The two cameras are less than this many stage sides apart. */
   nearInSides: 0.35,
 } as const;
 
@@ -252,13 +239,8 @@ const BLEND_RULES = {
 const CAMERA_LOWER = 0.45;
 
 /**
- * Gives the elevation of a camera at {@link CAMERA_LOWER} of the height of a nominal elevation
- * above the stage top (design 5.6).
- *
- * @param target The target of the key.
- * @param distance The distance from the camera to the target, in meters.
- * @param nominal The nominal elevation, in radians.
- * @returns The elevation of the lower camera, in radians.
+ * Gives the elevation of a camera at {@link CAMERA_LOWER} of the height of `nominal` above the
+ * stage top (design 5.6). `distance` is in meters; `nominal` and the result are in radians.
  */
 function lowered(target: Vec3, distance: number, nominal: number): number {
   const height = target[1] + distance * Math.sin(nominal);
@@ -267,13 +249,8 @@ function lowered(target: Vec3, distance: number, nominal: number): number {
 }
 
 /**
- * Gives the distance of the camera of a wide or a high shot from its target, at the aspect of
- * Cinematic mode.
- *
- * @param stageSide The stage side `S`.
- * @param wide True for a wide shot, which takes the landscape rule of `cameraAt()`.
- * @param zoom The zoom of the key.
- * @returns The distance, in meters.
+ * Gives the distance of a wide or a high camera from its target at `CINEMA_ASPECT`, in meters. A
+ * wide shot takes the landscape rule of `cameraAt()`.
  */
 function farDistance(stageSide: number, wide: boolean, zoom: number): number {
   const landscape = wide ? landscapeZoom(CINEMA_ASPECT) : 1;
@@ -305,7 +282,6 @@ const KEY_SEARCH = {
    * stopped at the top of a band.
    */
   elevationSteps: [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40].map((d) => d * DEG),
-  /** The camera stays within this angle of the front of the subject. */
   maxFromFront: 75 * DEG,
   /**
    * The camera of a side view stays within this angle of the front of its side, so that it shows
@@ -350,7 +326,6 @@ const KEY_SEARCH = {
  */
 const FACE_TURN = 90 * DEG;
 
-/** The samples of a move that the planner tests, as parts of the move. */
 const MOVE_SAMPLES = [0, 0.25, 0.5, 0.75, 1] as const;
 
 /**
@@ -374,19 +349,12 @@ const LINE_SAMPLES = Array.from({ length: 17 }, (...[, i]) => i / 16).filter(
  */
 const NEAR_SAMPLES = Array.from({ length: 17 }, (...[, i]) => i / 16);
 
-/**
- * The index in {@link NEAR_SAMPLES} of each sample of {@link MOVE_SAMPLES}. The tests of a move
- * share the camera of each sample ({@link MoveCameras}).
- */
 const MOVE_INDICES = MOVE_SAMPLES.map((u) => NEAR_SAMPLES.indexOf(u));
 
-/** The index in {@link NEAR_SAMPLES} of each sample of {@link LINE_SAMPLES}. */
 const LINE_INDICES = LINE_SAMPLES.map((u) => NEAR_SAMPLES.indexOf(u));
 
-/** The samples of a move at which the planner tests the sight lines of the subject. */
 const SIGHT_MOVE_SAMPLES = new Set<number>([0, 0.5, 1]);
 
-/** The samples of the line of sight along a blend: 1/64 of the move apart. */
 const SIGHT_SAMPLES = Array.from({ length: 65 }, (...[, i]) => i / 64);
 
 /** The smallest distance of a camera from the surface of the cone of the beam, in meters. */
@@ -400,11 +368,8 @@ const BEAM_MARGIN = 0.3;
 export const CLOSE_DISTANCE_SHARE = FREE_BEAM_FADE[1] - 0.01;
 
 /**
- * Tells on which side of the cone of the visible beam a camera is (design 4.5, 5.6).
- *
- * @param stageSide The stage side `S`.
- * @param point The camera.
- * @returns `inside` or `outside` with a margin of {@link BEAM_MARGIN}, else `edge`.
+ * Tells if a camera is `inside` or `outside` the cone of the beam with a margin of
+ * {@link BEAM_MARGIN}, else `edge` (design 4.5, 5.6).
  */
 function beamSide(stageSide: number, point: Vec3): 'inside' | 'outside' | 'edge' {
   if (insideBeam(stageSide, point, BEAM_MARGIN)) {
@@ -413,19 +378,11 @@ function beamSide(stageSide: number, point: Vec3): 'inside' | 'outside' | 'edge'
   return insideBeam(stageSide, point, -BEAM_MARGIN) ? 'edge' : 'outside';
 }
 
-/**
- * Mixes two points.
- *
- * @param a The point at 0.
- * @param b The point at 1.
- * @param t The weight of `b`.
- * @returns The mixed point.
- */
 function mixPoints(a: Vec3, b: Vec3, t: number): Vec3 {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-/** One of the four wide shots: the azimuth and the elevation in degrees, and the zoom. */
+/** The azimuth and the elevation are in degrees. */
 interface WideVariant {
   readonly azimuth: number;
   readonly elevation: number;
@@ -444,7 +401,6 @@ export const WIDE_VARIANTS: readonly WideVariant[] = [
   { azimuth: 0, elevation: 17, zoom: 1 },
 ];
 
-/** The default view as a wide variant. */
 const DEFAULT_WIDE: WideVariant = {
   azimuth: DEFAULT_AZIMUTH / DEG,
   elevation: DEFAULT_ELEVATION / DEG,
@@ -460,12 +416,6 @@ const DEFAULT_WIDE: WideVariant = {
  */
 const WIDE_TARGET: Vec3 = [DEFAULT_TARGET[0], DEFAULT_TARGET[1] + 1, DEFAULT_TARGET[2]];
 
-/**
- * Gives the key of the default view of design 4.5 at a zoom.
- *
- * @param zoom The zoom of the key: 1 for the default view.
- * @returns The key.
- */
 function defaultKey(zoom: number): ShotKey {
   return { azimuth: DEFAULT_AZIMUTH, elevation: DEFAULT_ELEVATION, zoom, fov: FIELD_OF_VIEW };
 }
@@ -518,9 +468,7 @@ const SHOT_KEYS = {
  */
 export const SMALL_GROUP_SEATS = 3;
 
-/** A candidate for the next shot. */
 interface Candidate {
-  /** The kind of the shot. */
   readonly kind: ShotKind;
   /** The kind and the subject, for example `solo 3`. */
   readonly id: string;
@@ -535,9 +483,7 @@ interface Candidate {
   readonly seats: readonly number[];
   /** The players of a choir part by their number in the seat, or `null` for all players. */
   readonly part: readonly number[] | null;
-  /** The score of the choice, after the rules of the choice. */
   readonly score: number;
-  /** The seats of the subject that enter at the cut. */
   readonly entering: readonly number[];
   /**
    * The rank of the candidate before its score (design 5.6): a wide view that cannot wait, then a
@@ -547,13 +493,10 @@ interface Candidate {
   readonly tier: Tier;
 }
 
-/** The ranks of the candidates before their scores, highest first (design 5.6). */
 const TIERS = { other: 0, entry: 1, soloist: 2, forced: 3 } as const;
 
-/** The rank of a candidate before its score. */
 type Tier = (typeof TIERS)[keyof typeof TIERS];
 
-/** The name of each rank of a candidate, for a trace. */
 const TIER_NAMES: Readonly<Record<Tier, TierName>> = {
   [TIERS.other]: 'other',
   [TIERS.entry]: 'entry',
@@ -561,7 +504,6 @@ const TIER_NAMES: Readonly<Record<Tier, TierName>> = {
   [TIERS.forced]: 'forced',
 };
 
-/** A shot of the plan, with the data of the choice of the next shot. */
 interface PlannedShot {
   readonly shot: Shot;
   readonly id: string;
@@ -574,7 +516,6 @@ interface PlannedShot {
   readonly held: ReadonlySet<ClearBox>;
 }
 
-/** The data of the planner of one score. */
 interface Planner {
   readonly music: ScoreMusic;
   readonly subjects: StageSubjects;
@@ -584,21 +525,18 @@ interface Planner {
   readonly stageSide: number;
   /** The camera of the master shot: the default view at the aspect of Cinematic mode. */
   readonly master: Vec3;
-  /** The seed of the plan. */
   readonly seed: number;
-  /** The cut of the shot that the planner chooses now, in song seconds. */
+  /** In song seconds. */
   cut: number;
-  /** The music of the window after the cut, which chooses the hero of a shot. */
   window: WindowMusic;
-  /** The start of the last shot, in song seconds. */
+  /** In song seconds. */
   readonly lastStart: number;
   readonly planned: PlannedShot[];
   /** The body boxes and the sight lines of each subject so far, by its target and its owner. */
   readonly sightCache: Map<string, SubjectLines>;
   /**
    * The result of the foreground and the clearance tests of each close move so far: one map for
-   * each subject and move, by the place of the camera on the grid. The same subject comes back at
-   * many cuts, with the same cameras.
+   * each subject and move, by the place of the camera on the grid.
    */
   readonly moveCache: Map<string, Map<number, boolean>>;
   /**
@@ -620,7 +558,6 @@ interface Planner {
   readonly staged: readonly number[];
   /** The number of shots since the last conductor shot, or since the start. */
   sinceConductor: number;
-  /** The number of conductor shots so far. */
   conductorShots: number;
   /** The number of shots since the last side view, or since the start. */
   sinceSide: number;
@@ -645,23 +582,18 @@ interface Planner {
    * the arc to the other side. The low band always searches in full.
    */
   fullSearch: boolean;
-  /** The trace of the choice, or `null` for a plan with no trace. */
   readonly trace: TraceSink | null;
 }
 
 /** The result of a kept test of a camera that refuses it, for a trace. */
 interface KeptResult {
-  /** The refusal. */
   readonly refusal: KeptRefusal;
   /** The largest share of the default distance for a refusal by the distance, else `null`. */
   readonly share: number | null;
 }
 
-/** The trace that the planner writes during a plan (`traceShots()`). */
 interface TraceSink {
-  /** The range of the traced cuts. */
   readonly range: TraceRange;
-  /** The traced cuts, in their order. */
   readonly cuts: CutTrace[];
   /**
    * The refusal of each camera that failed a kept test at any cut, also outside the range: one map
@@ -671,21 +603,16 @@ interface TraceSink {
   readonly kept: Map<string, Map<number, KeptResult>>;
   /** The cut that the planner traces now, or `null` outside the range. */
   cut: CutTrace | null;
-  /** The try that the planner traces now, or `null`. */
   attempt: AttemptTrace | null;
 }
 
 /** The keys and the subject of a new shot, before its times. */
 interface Framing {
-  /** The point that the camera looks at. */
   readonly target: Vec3;
   /** Half the height of the frame at the target, or 0 for a wide or a high shot. */
   readonly halfHeight: number;
-  /** The camera at the start of the move. */
   readonly from: ShotKey;
-  /** The camera at the end of the move. */
   readonly to: ShotKey;
-  /** The seats of the subject. */
   readonly seats: readonly number[];
   /** The players of a choir part, or `null` for all players. */
   readonly part: readonly number[] | null;
@@ -700,46 +627,20 @@ interface Framing {
   readonly hero: number | null;
 }
 
-/**
- * Gives a seeded number in a range.
- *
- * @param random The seeded generator.
- * @param range The lowest and the highest value.
- * @returns A number in the range.
- */
 function between(random: () => number, range: readonly [number, number]): number {
   return range[0] + (range[1] - range[0]) * random();
 }
 
-/**
- * Rounds an angle to the azimuth grid of the search (design 5.6).
- *
- * @param degrees The angle, in degrees.
- * @returns The nearest multiple of 6°, in radians.
- */
+/** Rounds an angle in degrees to the 6° azimuth grid, in radians (design 5.6). */
 function onGrid(degrees: number): number {
   const grid = KEY_SEARCH.azimuthGrid;
   return Math.round(degrees / grid) * grid * DEG;
 }
 
-/**
- * Gives a seeded sign.
- *
- * @param random The seeded generator.
- * @returns 1 or -1.
- */
 function signOf(random: () => number): number {
   return random() < 0.5 ? -1 : 1;
 }
 
-/**
- * Mixes two keys.
- *
- * @param a The key at 0.
- * @param b The key at 1.
- * @param u The part of the move, from 0 to 1.
- * @returns The mixed key.
- */
 function mixKeys(a: ShotKey, b: ShotKey, u: number): ShotKey {
   return {
     azimuth: a.azimuth + (b.azimuth - a.azimuth) * u,
@@ -749,16 +650,7 @@ function mixKeys(a: ShotKey, b: ShotKey, u: number): ShotKey {
   };
 }
 
-/**
- * Calculates the camera position of a key.
- *
- * @param stageSide The stage side `S`.
- * @param target The target.
- * @param halfHeight Half the height of the frame at the target, or 0 for a wide or a high shot.
- * @param key The key.
- * @param aspect The aspect of the view.
- * @returns The position.
- */
+/** Calculates the camera position of a key. `halfHeight` is 0 for a wide or a high shot. */
 export function keyPosition(
   stageSide: number,
   target: Vec3,
@@ -772,25 +664,15 @@ export function keyPosition(
   return out;
 }
 
-/** A refusal of the tests of the camera of a move. */
 type MoveRefusal = Extract<
   KeptRefusal,
   'beamEdge' | 'distance' | 'beamSide' | 'camera' | 'sight' | 'line'
 >;
 
 /**
- * Tests if a move keeps its camera clear (design 5.6) at the samples of the move, at the aspect of
- * Cinematic mode. The camera also stays inside or outside the cone of the visible beam for the
- * full move, because the beam draws only its outer faces, and it stays nearer to the stage center
- * than 0.44 of the default distance.
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @param held The boxes of the body of the subject.
- * @param sights The lines of sight to the head, the hands, and the instrument of a solo or a
- *   conductor shot, or `null`. Each camera of the move sees them (design 5.6).
- * @returns `null` if the move is clear, else the first test that fails: the beam at the start,
- *   the distance, the side of the beam, the camera, the sight lines, or the line to the target.
+ * Tests if a move keeps its camera clear at `CINEMA_ASPECT` (design 5.6). The camera stays on one
+ * side of the cone of the visible beam for the full move, because the beam draws only its outer
+ * faces.
  */
 function moveRefusal(
   planner: Planner,
@@ -801,8 +683,6 @@ function moveRefusal(
   const S = planner.stageSide;
   const aspect = CINEMA_ASPECT;
   const { target } = move.subject;
-  // A camera that crosses the cone of the beam in a shot sees the beam come or go at once. The
-  // camera stays on one side for the full move, with a margin.
   const side = beamSide(S, sampleCamera(planner, move, 0));
   if (side === 'edge') {
     return 'beamEdge';
@@ -848,15 +728,7 @@ function moveRefusal(
 }
 
 /**
- * Gives the largest share of the default distance of the cameras of a move, over the samples of
- * the move. A close camera stays at or below {@link CLOSE_DISTANCE_SHARE}. Only a trace reads it.
- *
- * @param stageSide The stage side `S`.
- * @param target The target.
- * @param halfHeight Half the height of the frame at the target.
- * @param from The key at the start.
- * @param to The key at the end.
- * @returns The largest share.
+ * Gives the largest share of the default distance of the cameras of a move. Only a trace reads it.
  */
 function moveShare(
   stageSide: number,
@@ -876,14 +748,9 @@ function moveShare(
 }
 
 /**
- * Gives the size of the frame of a key for the jump cut rule (design 5.6): half the height of the
- * frame at the distance of the target, at the aspect of Cinematic mode.
- *
- * @param stageSide The stage side `S`.
- * @param wide True for a wide shot, which takes the landscape rule of `cameraAt()`.
- * @param halfHeight Half the height of the frame at the target, or 0 for a wide or a high shot.
- * @param key The key.
- * @returns The size, in meters.
+ * Gives half the height of the frame at the target at `CINEMA_ASPECT`, in meters, for the jump
+ * cut rule (design 5.6). A wide shot takes the landscape rule of `cameraAt()`, and `halfHeight`
+ * is 0 for a wide or a high shot.
  */
 function frameSize(stageSide: number, wide: boolean, halfHeight: number, key: ShotKey): number {
   const landscape = wide ? landscapeZoom(CINEMA_ASPECT) : 1;
@@ -892,14 +759,8 @@ function frameSize(stageSide: number, wide: boolean, halfHeight: number, key: Sh
 }
 
 /**
- * Tells if a new shot is a jump cut after the previous shot (design 5.6): the view turns less
- * than 30°, and the size of the frame changes less than 1.5 times. The planner tests it after
+ * Tells if a new shot is a jump cut after `previous` (design 5.6). The planner tests it after
  * each shot, also of another subject, so the 30° rule holds for each shot of the same subject.
- *
- * @param previous The previous shot.
- * @param from The first key of the new shot.
- * @param size The size of the frame of the new shot ({@link frameSize}).
- * @returns True for a jump cut.
  */
 function jumpCut(previous: PlannedShot | undefined, from: ShotKey, size: number): boolean {
   if (!previous) {
@@ -910,7 +771,6 @@ function jumpCut(previous: PlannedShot | undefined, from: ShotKey, size: number)
   return viewAngle(previous.shot.to, from) < rules.jumpAngle && ratio < rules.jumpSize;
 }
 
-/** The move of a close shot. */
 interface CloseMove {
   readonly wantedAzimuth: number;
   readonly elevation: number;
@@ -925,39 +785,22 @@ interface CloseMove {
   readonly fov: number;
   /** The azimuth of the last shot of the same subject, or `null`. */
   readonly avoid: number | null;
-  /** The camera stays within this angle of the front of the subject, in radians. */
+  /** In radians. */
   readonly maxFromFront: number;
-  /** The shot size, which sets the frame of each camera. */
   readonly size: ShotSize;
   /** The highest elevation of the camera, in radians: `Infinity` for no limit but the bands. */
   readonly ceiling: number;
 }
 
-/** The body boxes and the sight lines of a subject. */
 interface SubjectLines {
   readonly held: ReadonlySet<ClearBox>;
   readonly sights: SubjectSightLines | null;
 }
 
-/**
- * Gives the key of a subject for the caches of the planner: its target and the owner of its
- * sight points.
- *
- * @param subject The subject.
- * @returns The key.
- */
 function subjectKey(subject: Subject): string {
   return `${subject.target.join()} ${subject.sights?.owner ?? 'none'}`;
 }
 
-/**
- * Gives the body boxes and the sight lines of a subject. The planner keeps them for each subject,
- * because the same subject comes back at many cuts.
- *
- * @param planner The planner.
- * @param subject The subject.
- * @returns The body boxes and the sight lines.
- */
 function subjectLines(planner: Planner, subject: Subject): SubjectLines {
   const key = subjectKey(subject);
   const known = planner.sightCache.get(key);
@@ -979,16 +822,6 @@ interface ComposedCamera {
   readonly middle: readonly [number, number];
 }
 
-/**
- * Gives the camera of a close key and the point that it looks at (design 5.6).
- *
- * @param planner The planner.
- * @param subject The subject.
- * @param halfHeight Half the height of the frame at the target.
- * @param composition The place of the subject in the frame, or `null`.
- * @param key The key.
- * @returns The camera.
- */
 function composedCamera(
   planner: Planner,
   subject: Subject,
@@ -1000,15 +833,6 @@ function composedCamera(
   return composeAt(subject, camera, composition, key.fov);
 }
 
-/**
- * Gives the point that a close camera looks at for the composition of its shot (design 5.6).
- *
- * @param subject The subject.
- * @param camera The camera.
- * @param composition The place of the subject in the frame, or `null`.
- * @param fov The vertical field of view, in degrees.
- * @returns The camera.
- */
 function composeAt(
   subject: Subject,
   camera: Vec3,
@@ -1028,9 +852,7 @@ function composeAt(
  * it.
  */
 interface MoveCameras {
-  /** The subject of the move. */
   readonly subject: Subject;
-  /** Half the height of the frame at the target. */
   readonly halfHeight: number;
   /**
    * The factor of the part of the frame over the subject in the head test (`foregroundHead()`):
@@ -1043,38 +865,20 @@ interface MoveCameras {
   readonly to: ShotKey;
   /** The key of each sample of {@link NEAR_SAMPLES}: `from`, then the mixed keys. */
   readonly keys: readonly ShotKey[];
-  /** The camera of each sample, after its first use. */
   readonly cameras: (Vec3 | undefined)[];
 }
 
-/** The cameras of a close move with the composition of its shot. */
 interface ComposedMove extends MoveCameras {
-  /** The place of the subject in the frame, or `null`. */
   readonly composition: Composition | null;
-  /** The composed camera of each sample, after its first use. */
   readonly composed: (ComposedCamera | undefined)[];
-  /** The composed cameras of `from` and `to`, after their first use. */
   readonly ends: MoveEnds;
 }
 
-/** The composed cameras of the end keys of a close move, after their first use. */
 interface MoveEnds {
-  /** The composed camera of `from`. */
   from?: ComposedCamera;
-  /** The composed camera of `to`. */
   to?: ComposedCamera;
 }
 
-/**
- * Starts the cameras of a close move ({@link MoveCameras}).
- *
- * @param subject The subject.
- * @param halfHeight Half the height of the frame at the target.
- * @param from The key at the start.
- * @param to The key at the end.
- * @param scale The factor of the part of the frame over the subject ({@link MoveCameras}.scale).
- * @returns The cameras, with none calculated.
- */
 function moveCameras(
   subject: Subject,
   halfHeight: number,
@@ -1086,14 +890,6 @@ function moveCameras(
   return { subject, halfHeight, scale, from, to, keys, cameras: [] };
 }
 
-/**
- * Gives the camera of a sample of a close move.
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @param i The index of the sample in {@link NEAR_SAMPLES}.
- * @returns The camera.
- */
 function sampleCamera(planner: Planner, move: MoveCameras, i: number): Vec3 {
   const known = move.cameras[i];
   if (known) {
@@ -1111,14 +907,6 @@ function sampleCamera(planner: Planner, move: MoveCameras, i: number): Vec3 {
   return camera;
 }
 
-/**
- * Gives the composed camera of a sample of a close move.
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @param i The index of the sample in {@link NEAR_SAMPLES}.
- * @returns The camera and its look point.
- */
 function sampleComposed(planner: Planner, move: ComposedMove, i: number): ComposedCamera {
   const known = move.composed[i];
   if (known) {
@@ -1130,14 +918,6 @@ function sampleComposed(planner: Planner, move: ComposedMove, i: number): Compos
   return composed;
 }
 
-/**
- * Gives the composed camera of an end key of a close move.
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @param end The end.
- * @returns The camera and its look point.
- */
 function endComposed(planner: Planner, move: ComposedMove, end: 'from' | 'to'): ComposedCamera {
   if (end === 'from') {
     move.ends.from ??= sampleComposed(planner, move, 0);
@@ -1155,11 +935,8 @@ function endComposed(planner: Planner, move: ComposedMove, end: 'from' | 'to'): 
 
 /**
  * Gives the place of a subject in the frame of a close move (design 5.6): its eyes on the upper
- * third line, and the target on the third line away from its look in the middle of the move.
- *
- * @param subject The subject.
- * @param middle The camera in the middle of the move.
- * @returns The composition, or `null` for a subject in the middle of the frame.
+ * third line, and the target on the third line away from its look in the middle of the move, or
+ * `null` for a subject in the middle of the frame.
  */
 function compositionAt(subject: Subject, middle: () => Vec3): Composition | null {
   if (!subject.eyes) {
@@ -1169,13 +946,6 @@ function compositionAt(subject: Subject, middle: () => Vec3): Composition | null
   return { eyes: subject.eyes, third };
 }
 
-/**
- * Adds the composition to the cameras of a close move ({@link compositionAt}).
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @returns The cameras with the composition.
- */
 function composeMove(planner: Planner, move: MoveCameras): ComposedMove {
   const middle = NEAR_SAMPLES.indexOf(0.5);
   const composition = compositionAt(move.subject, () => sampleCamera(planner, move, middle));
@@ -1184,15 +954,8 @@ function composeMove(planner: Planner, move: MoveCameras): ComposedMove {
 
 /**
  * Tells if a head, another object, or the body of another animal stands in the foreground of a
- * close move, at its start or at its end, in the frame of its composition at the aspect of
- * Cinematic mode (design 5.6). A choir subject has no body test, because the bodies of the
- * orchestra in front of the risers stand under the singers (the floor of the head test).
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @param test The test of one camera: the heads, the cover of the other objects, or the cover of
- *   the other bodies.
- * @returns True if a head, an object, or a body stands in the foreground.
+ * close move at its start or end, at `CINEMA_ASPECT` (design 5.6). A choir subject has no body
+ * test, because the bodies of the orchestra in front of the risers stand under the singers.
  */
 function moveForeground(
   planner: Planner,
@@ -1246,14 +1009,8 @@ function moveForeground(
 }
 
 /**
- * Tells if a near player of a section turns its back to the camera of a close move, at its start
- * or at its end (design 5.6). A player is near when its head is nearer to the camera than the
- * target. Its face shows when the line from its head to the camera turns at most
- * {@link FACE_TURN} from its front.
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @returns True if a near player shows the back of its head.
+ * Tells if a player nearer to the camera than the target turns its back more than
+ * {@link FACE_TURN} at the start or at the end of a close move (design 5.6).
  */
 function moveTurned(planner: Planner, move: ComposedMove): boolean {
   const { faces, target } = move.subject;
@@ -1274,13 +1031,8 @@ function moveTurned(planner: Planner, move: ComposedMove): boolean {
 }
 
 /**
- * Gives the bodies near the cameras of a path, each with only its near parts. A body or a part
- * whose sphere stays farther than `ANIMAL_FLOOR` from a sphere around the cameras is far from
- * each camera of the path, so its points need no test.
- *
- * @param planner The planner.
- * @param cameras The cameras of the path. There is at least one.
- * @returns The near bodies.
+ * Gives the bodies near `cameras` (at least one camera), each with only its parts within
+ * `ANIMAL_FLOOR` of a sphere around `cameras`.
  */
 function nearBodies(planner: Planner, cameras: readonly Vec3[]): StageBody[] {
   const first = cameras[0] ?? [0, 0, 0];
@@ -1307,13 +1059,8 @@ function nearBodies(planner: Planner, cameras: readonly Vec3[]): StageBody[] {
 }
 
 /**
- * Tells if an animal in the frame of a close move comes nearer to the camera than
- * `ANIMAL_FLOOR`, at each of {@link NEAR_SAMPLES}, in the frame of its composition (design 5.6).
- * Only the bodies near the path of the camera need the test of each sample.
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @returns True if an animal is too near.
+ * Tells if an animal in the composed frame of a close move comes nearer than `ANIMAL_FLOOR` at
+ * any of {@link NEAR_SAMPLES} (design 5.6).
  */
 function moveNear(planner: Planner, move: ComposedMove): boolean {
   const cameras = NEAR_SAMPLES.map((...[, i]) => sampleCamera(planner, move, i));
@@ -1330,22 +1077,12 @@ function moveNear(planner: Planner, move: ComposedMove): boolean {
   return false;
 }
 
-/** The keys and the frame of the shot after a blend, for the floor test of the blend. */
 type BlendShot = Pick<Shot, 'target' | 'halfHeight' | 'composition' | 'from' | 'to'>;
 
 /**
- * Tells if an animal in the frame of a blend comes nearer to the camera than `ANIMAL_FLOOR`, at
- * each of {@link NEAR_SAMPLES} of the blend (design 5.6). The samples follow `cameraAt()`: the
- * camera, the point that it looks at, and the field of view go from the end of the previous shot
- * to the camera of the next shot, which moves too. Thus the path is not a move of one shot, and
- * the tests of the two moves do not cover it.
- *
- * @param planner The planner.
- * @param previous The previous shot.
- * @param next The shot after the blend.
- * @param blendSec The time of the blend, in seconds.
- * @param spanSec The time of the move of the next shot, in seconds.
- * @returns True if an animal is too near.
+ * Tells if an animal in the frame of a blend comes nearer than `ANIMAL_FLOOR` (design 5.6). The
+ * blend follows `cameraAt()` while the next shot moves too, so the tests of the two moves do not
+ * cover it. `blendSec` and `spanSec` are in seconds.
  */
 function blendNear(
   planner: Planner,
@@ -1382,12 +1119,8 @@ function blendNear(
 }
 
 /**
- * Runs the tests of a close move that the planner keeps for each camera, because they do not
- * depend on the cut (design 5.6). The cheap tests come first, and the cover of the objects last.
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @returns The first test that fails, or `null` for a clear move.
+ * Runs the tests of a close move that do not depend on the cut (design 5.6). The cheap tests come
+ * first, and the cover of the objects last.
  */
 function keptRefusal(planner: Planner, move: ComposedMove): KeptRefusal | null {
   if (moveTurned(planner, move)) {
@@ -1412,13 +1145,8 @@ function keptRefusal(planner: Planner, move: ComposedMove): KeptRefusal | null {
 }
 
 /**
- * Tests the 180° rule of a close move (design 5.6): each camera of the move keeps the line of the
- * stage, and the subject looks to the same side of the screen as in the master shot, or the look
- * is neutral in one of the two.
- *
- * @param planner The planner.
- * @param move The cameras of the move.
- * @returns `axis` for a camera over the line, `look` for a look to the other side, else `null`.
+ * Tests the 180° rule of a close move (design 5.6): `axis` for a camera over the line of the
+ * stage, `look` for a look to the other side than the master shot, else `null`.
  */
 function lineRefusal(planner: Planner, move: ComposedMove): 'axis' | 'look' | null {
   const { subject } = move;
@@ -1437,15 +1165,8 @@ function lineRefusal(planner: Planner, move: ComposedMove): 'axis' | 'look' | nu
 }
 
 /**
- * Gives the sign of the seeded offset of a close camera from the front of its subject (design
- * 5.6): toward the side of the front where the master camera stands, so that the look of the
- * subject keeps its screen direction. A subject with a neutral look in the master shot keeps the
- * seeded sign.
- *
- * @param planner The planner.
- * @param subject The subject.
- * @param seeded The seeded sign, 1 or -1.
- * @returns 1 or -1.
+ * Gives the offset side toward the master camera so that the look of the subject keeps its screen
+ * direction (design 5.6), or `seeded` (1 or -1) when the master look is neutral.
  */
 function offsetSign(planner: Planner, subject: Subject, seeded: number): number {
   const master = azimuthFrom(planner.master, subject.center);
@@ -1456,24 +1177,8 @@ function offsetSign(planner: Planner, subject: Subject, seeded: number): number 
 }
 
 /**
- * Searches a clear camera for a close shot (design 5.6) in the elevation band of the cut. The low
- * band tries only the wanted elevation, at {@link CAMERA_LOWER} of the height of its nominal
- * elevation, with a full search. A higher band tries the wanted azimuth, then ±12° to ±72°, then
- * the same azimuths 8° to 40° higher, up to the top of the band. At each elevation, a full search
- * then tries each place of the grid with the arc of the move, and then with the arc to the other
- * side when the move of the previous shot does not fix its direction. The camera stays within 75°
- * of the front of the subject, and within {@link Subject}.faceTurn of the face of its players. A
- * camera over the line of the stage or across the look of the subject does not count (the 180°
- * rule). These cameras do not count either: a camera that makes a jump cut, a camera with a head,
- * another large object, or a large body in front of the subject, and a camera nearer than
- * `ANIMAL_FLOOR` to an animal in its frame. In a traced try, each tested camera goes into the
- * trace with its refusal.
- *
- * @param planner The planner.
- * @param subject The subject.
- * @param move The move of the shot.
- * @param name The name of the subject in a trace, such as `solo 3` or `conductor back`.
- * @returns The framing, or `null` with no clear camera.
+ * Searches a clear camera for a close shot in the elevation band of the cut (design 5.6). `name`
+ * is the name of the subject in a trace, such as `solo 3` or `conductor back`.
  */
 function searchClose(
   planner: Planner,
@@ -1491,12 +1196,9 @@ function searchClose(
   planner.lineCache.set(moveKey, lines);
   const previous = planner.planned.at(-1);
   const s = KEY_SEARCH;
-  // The band moves up with the lift of a piano shot. The wanted elevation is low (CAMERA_LOWER).
+  // The band moves up with the lift of a piano shot.
   const bottom = planner.band[0] + subject.lift;
   const top = Math.min(planner.band[1], move.ceiling) + subject.lift;
-  // The frame of a camera of the move: the subject fills the share of the width of its shot size,
-  // with its look room, the frame holds its height, and the camera keeps the distance floor of the
-  // shot size (design 5.6).
   const frameAt = (azimuth: number, elevation: number, arc: number, size = move.size): number => {
     const third = subject.eyes ? thirdOf(subject.facing, azimuth + arc / 2) : 0;
     const at = (a: number): number =>
@@ -1553,7 +1255,6 @@ function searchClose(
   if (search) {
     sink?.attempt?.searches.push(search);
   }
-  // Writes a refused camera into the trace of the search, if any.
   const refuse = (
     azimuth: number,
     elevation: number,
@@ -1565,7 +1266,6 @@ function searchClose(
     search?.cameras.push({ azimuth, elevation, arc, refusal, kept: old, share });
     return null;
   };
-  // Tells if a camera stands too far from the front of the subject, or from the face of a solo.
   const offFront = (azimuth: number): boolean =>
     Math.abs(angleDifference(azimuth, subject.front)) > move.maxFromFront ||
     Math.abs(angleDifference(azimuth, subject.facing)) > subject.faceTurn;
@@ -1587,8 +1287,8 @@ function searchClose(
       // The move does not reverse the move of the previous shot (design 5.6).
       arc = move.lateral === 0 ? -arc : 0;
     }
-    // The camera on the grid around the front, the elevation in 0.1°, and the direction of the
-    // arc. A camera that failed its tests before fails again, so it needs no other test.
+    // The key holds the camera on the grid around the front, the elevation in 0.1°, and the
+    // direction of the arc.
     const onFront = Math.round(angleDifference(azimuth, subject.front) / (s.azimuthGrid * DEG));
     const key =
       ((onFront + 32) * 1000 + Math.round((elevation / DEG) * 10)) * 3 + Math.sign(arc) + 1;
@@ -1605,7 +1305,6 @@ function searchClose(
     frames.set(key, halfHeight);
     const from: ShotKey = { azimuth, elevation, zoom: 1, fov: move.fov };
     const to: ShotKey = { azimuth: azimuth + arc, elevation, zoom: move.pushIn, fov: move.fov };
-    // The cameras of the move come only for a test that needs them.
     let cameras: ComposedMove | null = null;
     // A distance floor makes the frame larger than the fit, so the subject fills less of it.
     const scale = (): number =>
@@ -1657,7 +1356,6 @@ function searchClose(
       hero: subjectHero(planner.subjects, planner.window, subject),
     };
   };
-  // The low band tries only the wanted elevation, with a full search.
   const full = planner.fullSearch || planner.lowBand;
   const rises = planner.lowBand ? s.elevationSteps.slice(0, 1) : s.elevationSteps;
   let last = -Infinity;
@@ -1688,39 +1386,19 @@ function searchClose(
   return null;
 }
 
-/**
- * Gives the move to the right of the previous shot.
- *
- * @param planner The planner.
- * @returns -1, 0 for none or for no previous shot, or 1.
- */
 function lateralOf(planner: Planner): number {
   return planner.planned.at(-1)?.motion[0] ?? 0;
 }
 
 /**
- * Gives the direction of the arc of a new shot (design 5.6): the direction of the move of the
- * previous shot to the right, so that the move does not reverse at the cut. After a shot with no
- * such move, the seeded direction.
- *
- * @param planner The planner.
- * @param seeded The seeded direction, 1 or -1.
- * @returns 1 or -1.
+ * Gives the direction of the move of the previous shot to the right so that the move does not
+ * reverse at the cut (design 5.6), or `seeded` (1 or -1) after a shot with no such move.
  */
 function arcSign(planner: Planner, seeded: number): number {
   const lateral = lateralOf(planner);
   return lateral === 0 ? seeded : lateral;
 }
 
-/**
- * Makes the framing of a wide, high, or opening shot: a move between two cameras around a target,
- * with no subject players and no fit to a frame.
- *
- * @param target The point that the cameras look at.
- * @param from The camera at the start of the shot.
- * @param to The camera at the end of the shot.
- * @returns The framing.
- */
 function farFraming(target: Vec3, from: ShotKey, to: ShotKey): Framing {
   return {
     target,
@@ -1735,13 +1413,6 @@ function farFraming(target: Vec3, from: ShotKey, to: ShotKey): Framing {
   };
 }
 
-/**
- * Makes the framing of a wide shot: one of the four variants, with a push-in or an arc. The seeded
- * variant, or the next one that makes no jump cut, or else the seeded variant.
- *
- * @param planner The planner.
- * @returns The framing.
- */
 function wideFraming(planner: Planner): Framing {
   const random = decisionRandom(planner.seed, planner.cut, 'wide');
   const k = SHOT_KEYS.wide;
@@ -1755,7 +1426,6 @@ function wideFraming(planner: Planner): Framing {
     zoom: variant.zoom,
     fov: k.fov,
   });
-  // The seeded variant, or the next one that makes no jump cut after the previous shot.
   const first = Math.floor(random() * WIDE_VARIANTS.length);
   const previous = planner.planned.at(-1);
   const keys = WIDE_VARIANTS.map((...[, i]) =>
@@ -1775,11 +1445,8 @@ function wideFraming(planner: Planner): Framing {
 }
 
 /**
- * Makes the framing of the opening shot (design 5.6): from the default view of design 4.5, which
- * is also the view of the first screen, a crane down to the low wide view, with a push-in and a
- * zoom in to {@link WIDE_FOV}.
- *
- * @returns The framing.
+ * Cranes down and pushes in from the default view of design 4.5 to the low wide view at
+ * {@link WIDE_FOV} (design 5.6).
  */
 function openingFraming(planner: Planner): Framing {
   const from = defaultKey(1);
@@ -1794,14 +1461,9 @@ function openingFraming(planner: Planner): Framing {
 }
 
 /**
- * Makes the framing of a high shot, as view 09 of `scene.png`: a seeded azimuth of up to 12° to
- * one side and an elevation of 24° to 28°, with an arc of 8° over the middle and a rise of 3°. The
- * elevation is the true elevation of the camera, because {@link CAMERA_LOWER} does not apply. When
- * the seeded azimuth makes a jump cut, the largest azimuth on the same side takes its place, so the
- * arc keeps its direction.
- *
- * @param planner The planner.
- * @returns The framing, or `null` when both azimuths make a jump cut.
+ * Makes the framing of a high shot, as view 09 of `scene.png`, without {@link CAMERA_LOWER}. When
+ * the seeded azimuth makes a jump cut, the largest azimuth on the same side takes its place, so
+ * the arc keeps its direction.
  */
 function highFraming(planner: Planner): Framing | null {
   const random = decisionRandom(planner.seed, planner.cut, 'high');
@@ -1834,14 +1496,9 @@ function highFraming(planner: Planner): Framing | null {
 }
 
 /**
- * Makes the framing of a conductor shot (design 5.6). The shots take turns: the first one, and
- * each odd one, looks over the shoulder of the bear at the orchestra (view 02 of `scene.png`).
- * The other ones show the bear from behind, close (view 05). Both cameras stand on the audience
- * side. When the framing of the turn has no clear camera, the other one fills in.
- *
- * @param planner The planner.
- * @param window The music after the cut.
- * @returns The framing, or `null` with no clear camera or with no conductor.
+ * Makes the framing of a conductor shot (design 5.6). The shots take turns between over the
+ * shoulder of the bear (view 02 of `scene.png`) and close behind it (view 05), both on the
+ * audience side; when one has no clear camera, the other fills in.
  */
 function conductorFraming(planner: Planner, window: WindowMusic): Framing | null {
   const { subjects } = planner;
@@ -1900,11 +1557,8 @@ function conductorFraming(planner: Planner, window: WindowMusic): Framing | null
 }
 
 /**
- * Gives the subject of the rule of no repeat of a framing (design 5.6, N7): the side, the seat, or
- * the section group. A part of a choir seat, such as the sopranos, has the group of its seat.
- *
- * @param candidate The kind, the id, and the group of the shot.
- * @returns The subject, for example `section choir`.
+ * Gives the subject of the rule of no repeat of a framing (design 5.6, N7). A part of a choir
+ * seat, such as the sopranos, has the group of its seat.
  */
 function framingSubject(candidate: Pick<Candidate, 'kind' | 'id' | 'group'>): string {
   return candidate.kind === 'section' && candidate.group
@@ -1912,33 +1566,22 @@ function framingSubject(candidate: Pick<Candidate, 'kind' | 'id' | 'group'>): st
     : candidate.id;
 }
 
-/** The limits of a close framing that differ between the side, section, and solo shots. */
 interface CloseLimits {
   /** The factor of the azimuth offset: the spread of the subject, or 1. */
   readonly spread: number;
-  /** The wanted elevation, in radians. */
+  /** In radians. */
   readonly elevation: number;
-  /** The largest angle of the camera from the front of the subject, in radians. */
+  /** In radians. */
   readonly maxFromFront: number;
   /** The highest elevation of the search, in radians, or `Infinity` for the band of the cut. */
   readonly ceiling: number;
-  /** The size of the subject in the frame. */
   readonly size: ShotSize;
 }
 
 /**
- * Searches the camera of a side, section, or solo shot (design 5.6): an azimuth offset from the
- * front of the subject to a seeded side, an arc to a seeded side, and the keys of the kind. The
- * seeded draws come in a fixed order (the offset sign, the offset, the arc sign), so that each
- * plan of a seed stays the same.
- *
- * @param planner The planner.
- * @param random The seeded random function of the candidate.
- * @param candidate The candidate.
- * @param subject The subject.
- * @param k The shot keys of the kind ({@link SHOT_KEYS}).
- * @param limits The limits of the kind.
- * @returns The framing, or `null` with no clear camera.
+ * Searches the camera of a side, section, or solo shot (design 5.6). The seeded draws come in a
+ * fixed order (the offset sign, the offset, the arc sign), so that each plan of a seed stays the
+ * same.
  */
 function closeFraming(
   planner: Planner,
@@ -1975,14 +1618,6 @@ function closeFraming(
   );
 }
 
-/**
- * Makes the framing of a candidate, with a clear camera.
- *
- * @param planner The planner.
- * @param candidate The candidate.
- * @param window The music after the cut.
- * @returns The framing, or `null` with no clear camera.
- */
 function framingOf(planner: Planner, candidate: Candidate, window: WindowMusic): Framing | null {
   const { subjects } = planner;
   const random = decisionRandom(planner.seed, planner.cut, candidate.id);
@@ -2049,18 +1684,10 @@ function framingOf(planner: Planner, candidate: Candidate, window: WindowMusic):
   }
 }
 
-/**
- * Lists the candidates for the shot at a cut, with their scores (design 5.6).
- *
- * @param planner The planner.
- * @param cut The cut, in song seconds.
- * @param window The music of the window after the cut.
- * @returns The candidates, with the rules of the choice applied, best first.
- */
+/** Lists the candidates for the shot at `cut` (in song seconds), best first (design 5.6). */
 function candidatesAt(planner: Planner, cut: number, window: WindowMusic): Candidate[] {
   const w = CHOICE_WEIGHTS;
   const { music, subjects, planned } = planner;
-  // The seats that entered in the bar before the cut, or that enter at it.
   const bar = barLengthAt(music, cut);
   const entering = new Set(
     entriesIn(music, cut - ENTRY_REACH.after * bar - 1e-6, cut + ENTRY_REACH.before * bar + 1e-6),
@@ -2081,7 +1708,6 @@ function candidatesAt(planner: Planner, cut: number, window: WindowMusic): Candi
   }
   const total = Math.max(1e-9, window.totalActivity);
   const tutti = window.tutti;
-  // A group with fewer than 3 seats gets no high shot and no section shot, but a two-shot.
   const { staged } = planner;
   const small = staged.length < SMALL_GROUP_SEATS;
   const list: Candidate[] = [];
@@ -2134,7 +1760,6 @@ function candidatesAt(planner: Planner, cut: number, window: WindowMusic): Candi
       w.conductor + (window.activeCount >= 5 ? w.conductorBusy : 0),
     );
   }
-  // The side views: the seats of each side that play or enter, with the most activity first.
   if (!small) {
     for (const side of [-1, 1] as const) {
       const seats = staged
@@ -2249,7 +1874,6 @@ function candidatesAt(planner: Planner, cut: number, window: WindowMusic): Candi
   // rule of no repeat of a framing keep them apart.
   const alone = staged.length === 1;
   const dropped = planner.trace?.cut?.dropped ?? null;
-  // Writes a candidate that a rule drops into the trace of the cut, if any.
   const drop = (candidate: Candidate, rule: ChoiceRule): void => {
     dropped?.push({ id: candidate.id, kind: candidate.kind, rule });
   };
@@ -2270,7 +1894,7 @@ function candidatesAt(planner: Planner, cut: number, window: WindowMusic): Candi
       continue;
     }
     // Rule 3: three other shots between two wide or high shots, also from the start, and room for
-    // them before the last shot. Thus the wide and high shots after the opening are at most 25%.
+    // them before the last shot.
     if (wideKind && (planner.sinceWide < SHOT_TIMES.wideSpacing || !wideRoom)) {
       drop(candidate, planner.sinceWide < SHOT_TIMES.wideSpacing ? 'wideSpacing' : 'wideRoom');
       continue;
@@ -2301,25 +1925,15 @@ function candidatesAt(planner: Planner, cut: number, window: WindowMusic): Candi
 }
 
 /**
- * Gives the time that a shot leaves before the start of the last shot, so that the last wide
- * shot also has three other shots since the last wide or high shot.
- *
- * @param after The number of shots since the last wide or high shot, with this shot.
- * @returns The time in seconds, or 0 if the shot can end at the start of the last shot.
+ * Gives the time in seconds that a shot leaves before the last shot so that the last wide shot
+ * has three other shots before it. `after` counts this shot.
  */
 function roomBeforeLast(after: number): number {
   const missing = SHOT_TIMES.wideSpacing - after;
   return missing <= 0 ? 0 : missing * SHOT_TIMES.roomSec;
 }
 
-/**
- * Gives the bonus of a cut at an entry (design 5.6). A cut from a quarter of a bar before an entry
- * to one bar after it is a cut at the entry, and a later cut gets less.
- *
- * @param music The music of the score.
- * @param time The time of the cut, in song seconds.
- * @returns The bonus.
- */
+/** Gives the bonus of a cut at `time` (in song seconds) at an entry (design 5.6). */
 function entryBonus(music: ScoreMusic, time: number): number {
   const bar = barLengthAt(music, time);
   const reach = ENTRY_REACH;
@@ -2335,13 +1949,7 @@ function entryBonus(music: ScoreMusic, time: number): number {
   return bonus;
 }
 
-/**
- * Gives the middle beat of a bar with an even number of beats (design 5.6, N5).
- *
- * @param music The music of the score.
- * @param bar The index of the bar.
- * @returns The time of the middle beat, or `undefined` for a bar with no such beat or no end.
- */
+/** Gives the middle beat of a bar with an even number of beats (design 5.6, N5). */
 function middleBeat(music: ScoreMusic, bar: number): number | undefined {
   const start = music.downbeats[bar];
   const next = music.downbeats[bar + 1];
@@ -2355,20 +1963,15 @@ function middleBeat(music: ScoreMusic, bar: number): number | undefined {
 
 /** The first entry in reach of a range of cuts, with the end of its reach. */
 interface EntryReach {
-  /** The start of the entry, in song seconds. */
+  /** In song seconds. */
   readonly start: number;
   /** The last cut at the entry in the range: one bar after it, or the end of the range. */
   readonly latest: number;
 }
 
 /**
- * Finds the first entry that a cut point in a time range can show (design 5.6): a downbeat or the
- * middle beat of a bar, from a quarter of a bar before the entry to one bar after it.
- *
- * @param music The music of the score.
- * @param from The first time of the range, in song seconds.
- * @param to The last time of the range, in song seconds.
- * @returns The entry and the end of its reach, or `null` with no entry in reach of the range.
+ * Finds the first entry that a downbeat or middle beat in `from` to `to` (in song seconds) can
+ * show (design 5.6).
  */
 function firstEntryReach(music: ScoreMusic, from: number, to: number): EntryReach | null {
   const { downbeats, entryStarts } = music;
@@ -2395,17 +1998,7 @@ function firstEntryReach(music: ScoreMusic, from: number, to: number): EntryReac
   return null;
 }
 
-/**
- * Finds the best cut of a shot among the downbeats and the middle beats (design 5.6), by the
- * distance from the wanted length, the phrase lines, the length of the previous shot, and the
- * entries.
- *
- * @param planner The planner.
- * @param start The start of the shot.
- * @param wanted The wanted end of the shot.
- * @param fits Tells if a cut is in the window of the shot.
- * @returns The cut, or `undefined` if no downbeat and no middle beat fits.
- */
+/** Finds the best cut of a shot among the downbeats and the middle beats (design 5.6). */
 function bestCut(
   planner: Planner,
   start: number,
@@ -2440,7 +2033,6 @@ function bestCut(
     if (bar >= first) {
       consider(time, bar % 4 === 0 ? CUT_BONUS.phrase : bar % 2 === 0 ? CUT_BONUS.halfPhrase : 0);
     }
-    // The beat in the middle of the bar, in a bar with an even number of beats (N5).
     const middle = middleBeat(music, bar);
     if (middle !== undefined) {
       consider(middle, CUT_BONUS.midBar);
@@ -2451,17 +2043,9 @@ function bestCut(
 }
 
 /**
- * Chooses the end of a shot (design 5.6): the best downbeat from 4 s to 14 s after the start (18 s
- * for a wide or high shot), by the distance from the wanted length, the phrase lines, and the
- * entries. The first entry after the shortest length ends the shot. With no downbeat in the
- * window, the cut falls on the beat nearest to the wanted time. Each end leaves room for the
- * shots before the last shot. A short song that has no such room keeps only the window.
- *
- * @param planner The planner.
- * @param start The start of the shot.
- * @param kind The kind of the shot.
- * @param latest The latest end, in song seconds: the longest length of a shot that holds on.
- * @returns The end of the shot, in song seconds.
+ * Chooses the end of a shot in song seconds (design 5.6): the best downbeat or middle beat, or
+ * the nearest beat when none fits, leaving room for the shots before the last shot unless the
+ * song is too short. `latest` is the longest length of a shot that holds on.
  */
 function chooseEnd(planner: Planner, start: number, kind: ShotKind, latest = Infinity): number {
   const t = SHOT_TIMES;
@@ -2499,7 +2083,6 @@ function chooseEnd(planner: Planner, start: number, kind: ShotKind, latest = Inf
         return cut;
       }
     }
-    // No downbeat fits: the beat nearest to the wanted time.
     let best = Number.NaN;
     for (const time of music.beats) {
       if (fits(time) && (Number.isNaN(best) || Math.abs(time - wanted) < Math.abs(best - wanted))) {
@@ -2517,19 +2100,8 @@ function chooseEnd(planner: Planner, start: number, kind: ShotKind, latest = Inf
 }
 
 /**
- * Tells if two neighbor shots blend (design 5.6): slow or soft music, two close shots, cameras
- * less than `0.35 × S` apart, and a clear straight path between them that stays on one side of
- * the cone of the beam. Each animal in the frame of the blend keeps `ANIMAL_FLOOR`, else the
- * shots meet in a hard cut.
- *
- * @param planner The planner.
- * @param previous The previous shot.
- * @param next The framing of the next shot.
- * @param kind The kind of the next shot.
- * @param window The music after the cut.
- * @param cut The cut, in song seconds.
- * @param end The end of the move of the next shot, in song seconds.
- * @returns The blend time in seconds, or 0 for a hard cut.
+ * Gives the blend time in seconds when two close shots can blend (design 5.6), or 0 for a hard
+ * cut. `cut` and `end` are in song seconds.
  */
 function blendOf(
   planner: Planner,
@@ -2569,18 +2141,6 @@ function blendOf(
   return blendNear(planner, shot, next, blend, end - cut) ? 0 : blend;
 }
 
-/**
- * Tells if the straight path of a blend is clear: each point of it keeps its distances, and sees
- * its target.
- *
- * @param clearance The obstacles.
- * @param a The camera at the start.
- * @param b The camera at the end.
- * @param targetA The target at the start.
- * @param targetB The target at the end.
- * @param held The boxes of the bodies of the two subjects.
- * @returns True if the path is clear.
- */
 function pathClear(
   clearance: StageClearance,
   a: Vec3,
@@ -2607,14 +2167,6 @@ function pathClear(
   });
 }
 
-/**
- * Adds a shot to the plan.
- *
- * @param planner The planner.
- * @param candidate The kind and the subject.
- * @param framing The keys and the subject.
- * @param times The start, the end, the end of the move, and the blend.
- */
 function addShot(
   planner: Planner,
   candidate: Pick<Candidate, 'kind' | 'id' | 'group'>,
@@ -2659,14 +2211,10 @@ function addShot(
 }
 
 /**
- * Makes the previous shot longer when no subject fits at a cut (design 5.6). Its new end is the
- * end that a shot of its kind from the cut would get within the longest length of the previous
- * shot, and its move takes the longer time. The slower move changes the path of a blend into the
- * shot, so the blend becomes a hard cut when its path no longer keeps `ANIMAL_FLOOR`.
- *
- * @param planner The planner.
- * @param cut The cut, in song seconds.
- * @returns The new end in song seconds, or `null` if the shot would pass its longest length.
+ * Makes the previous shot longer when no subject fits at `cut` (in song seconds, design 5.6), or
+ * returns `null` if the shot would pass its longest length. The slower move changes the path of a
+ * blend into the shot, so the blend becomes a hard cut when its path no longer keeps
+ * `ANIMAL_FLOOR`.
  */
 function holdPrevious(planner: Planner, cut: number): number | null {
   const last = planner.planned.at(-1);
@@ -2696,38 +2244,16 @@ function holdPrevious(planner: Planner, cut: number): number | null {
   return end;
 }
 
-/**
- * Finds the start of the last shot: the last downbeat at least 8 s before the song end, and at
- * least 4 s after the song start.
- *
- * @param music The music of the score.
- * @param durationSec The song length.
- * @returns The start, in song seconds.
- */
 function lastStartOf(music: ScoreMusic, durationSec: number): number {
   const i = lastAtOrBefore(music.downbeats, durationSec - SHOT_TIMES.lastLeadSec);
   const time = music.downbeats[i];
   return time !== undefined && time >= SHOT_TIMES.minSec ? time : SHOT_TIMES.minSec;
 }
 
-/**
- * Makes a new trace of a cut.
- *
- * @param cutSec The cut, in song seconds.
- * @returns The trace, with no candidates, no chosen candidate, and the outcome `candidate`.
- */
 function cutTrace(cutSec: number): CutTrace {
   return { cutSec, dropped: [], candidates: [], chosen: null, fill: [], outcome: 'candidate' };
 }
 
-/**
- * Starts the trace of a try, and makes it the try that the planner traces now.
- *
- * @param sink The trace of the plan.
- * @param attempts The tries of the candidate or of the fill.
- * @param band The index of the band, or `null` for all bands.
- * @returns The trace of the try.
- */
 function startAttempt(
   sink: TraceSink,
   attempts: AttemptTrace[],
@@ -2739,17 +2265,6 @@ function startAttempt(
   return attempt;
 }
 
-/**
- * Calculates the shots of a score (design 5.6), and writes the choice at each cut of the range
- * of a trace into the trace.
- *
- * @param score The score.
- * @param layout The layout of the score, from `layoutScene()`.
- * @param seed The seed of the plan.
- * @param models The player models of the score, which the layout shares.
- * @param trace The trace to write, or `null` for a plan with no trace.
- * @returns The steps, which return the plan for `cameraAt()`.
- */
 function* planShotsSteps(
   score: Score,
   layout: SceneLayout,
@@ -2835,17 +2350,14 @@ function* planShotsSteps(
       attempts: [],
     }));
     traced?.candidates.push(...traces);
-    // The low band first, then the lowest elevation band. A candidate near the best score gets
-    // the second elevation band too. The other candidates get the higher bands only after all
-    // candidates failed (N4).
     const lead = (scored[0]?.score ?? 0) - KEY_SEARCH.bandMargin;
     const bands = KEY_SEARCH.bands.length + 1;
     for (const higher of [false, true]) {
       for (const [index, candidate] of candidates.entries()) {
-        // The first pass: the low band and the first elevation band, the second elevation band
-        // for a candidate near the best, and all bands for the best candidate at its entry. Each
-        // candidate that shows an entering seat gets the second elevation band and a full search.
-        // The second pass: the bands that the candidate did not get.
+        // The first pass (N4): the low band and the first elevation band, the second elevation
+        // band for a candidate near the best, and all bands for the best candidate at its entry.
+        // Each candidate that shows an entering seat gets the second elevation band and a full
+        // search. The second pass: the bands that the candidate did not get.
         const entering = candidate.entering.length > 0;
         const best = entering && candidate === scored[0];
         const first = best ? bands : entering || candidate.score >= lead ? 3 : 2;
@@ -2985,21 +2497,8 @@ function* planShotsSteps(
 }
 
 /**
- * Calculates the shots of a score (design 5.6): the cut points, the subjects, and the clear
- * cameras. Pure: the same score, layout, and seed give the same plan.
- *
- * - The first shot is the default view from `-Infinity`. It holds for the count-in, and it cranes
- *   down and pushes in over the first phrase.
- * - Each cut falls on a downbeat. A shot lasts 4 to 14 s, and a wide or high shot up to 18 s.
- * - The music after each cut selects its subject.
- * - The last shot is a wide shot that cranes up into the default view, and it holds after the song
- *   end.
- *
- * @param score The score.
- * @param layout The layout of the score, from `layoutScene()`.
- * @param seed The seed of the plan.
- * @param models The player models of the score, which the layout shares. A new cache by default.
- * @returns The plan for `cameraAt()`.
+ * Calculates the shots of a score for `cameraAt()` (design 5.6). Pure: the same score, layout,
+ * and seed give the same plan. `models` is the cache that `layoutScene()` shares.
  */
 export function prepareShots(
   score: Score,
@@ -3011,15 +2510,8 @@ export function prepareShots(
 }
 
 /**
- * Calculates the shots of a score as {@link prepareShots} does, in steps (design 7.2).
- *
- * @param score The score.
- * @param layout The layout of the score, from `layoutScene()`.
- * @param seed The seed of the plan.
- * @param models The player models of the score, which the layout shares.
- * @param _poses The pose plan of the score. The planner does not read it, because it makes no
- *   detail inserts. The parameter stays for the callers of the app.
- * @returns The steps, which return the plan for `cameraAt()`.
+ * Calculates the shots of a score as {@link prepareShots} does, in steps (design 7.2). `_poses`
+ * is unused because the planner makes no detail inserts, and stays for the callers of the app.
  */
 export function prepareShotsSteps(
   score: Score,
@@ -3032,26 +2524,9 @@ export function prepareShotsSteps(
 }
 
 /**
- * Calculates the shots of a score as {@link prepareShots} does, with the choice at each cut of a
- * range (design 5.6). Pure: the same inputs give the same trace.
- *
- * - The plan is the same as the plan of {@link prepareShots}.
- * - The trace holds each cut from the start to the end of the range, with both ends, in the order
- *   of the cuts. A cut at which the previous shot holds on is a cut too.
- * - Each cut gives the candidates that the rules of the choice drop, each with its rule, and the
- *   other candidates in the order of the search, with their scores and ranks.
- * - Each try of a candidate in an elevation band gives its searches, and each search gives each
- *   tested camera with its refusal. A refusal by the distance gives the largest share of the
- *   default distance, above {@link CLOSE_DISTANCE_SHARE}.
- * - A camera that failed a test at an earlier cut keeps the refusal of that test, so the trace of a
- *   cut does not depend on the range.
- *
- * @param score The score.
- * @param layout The layout of the score, from `layoutScene()`.
- * @param seed The seed of the plan.
- * @param range The range of the traced cuts, in song seconds.
- * @param models The player models of the score, which the layout shares. A new cache by default.
- * @returns The plan and the trace of each cut of the range.
+ * Calculates the same plan as {@link prepareShots}, with the choice at each cut in `range` (with
+ * both ends, in song seconds, design 5.6). A camera that failed a test at an earlier cut keeps
+ * the refusal of that test, so the trace of a cut does not depend on `range`.
  */
 export function traceShots(
   score: Score,

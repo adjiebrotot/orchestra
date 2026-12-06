@@ -12,11 +12,8 @@ import { TEST_SEED, shotDemos } from './test-shots.ts';
 const DEMOS = await shotDemos();
 
 /**
- * The most time of the work of the shots, as a multiple of the time of the reference work of
- * {@link timeRatio}. The
- * ratios on the development Mac are in the comment of each limit, and each limit is 2 times its
- * ratio. Thus a change that is 3 times slower fails, and a loaded or a slower machine passes,
- * because its reference work is slower too.
+ * Each limit is a multiple of the time of the reference work of {@link timeRatio}, and is 2 times
+ * its ratio on the development Mac, so a loaded or a slower machine passes too.
  */
 const LIMITS = {
   /**
@@ -32,10 +29,8 @@ const LIMITS = {
   camera: 0.00011,
 } as const;
 
-/** The rounds of a measurement. */
 const ROUNDS = 15;
 
-/** The calls of `cameraAt()` in one round. */
 const CALLS = 2000;
 
 describe('the time of the shots (design 9.7)', () => {

@@ -11,7 +11,7 @@ export const FIELD_OF_VIEW = 30;
  */
 export const CINEMA_ASPECT = 21 / 9;
 
-/** The near plane of the camera, in meters. */
+/** In meters. */
 export const NEAR = 0.1;
 
 /**
@@ -64,11 +64,8 @@ const LANDSCAPE_RULE = {
 } as const;
 
 /**
- * Calculates the zoom of the landscape rule at an aspect (design 4.5, camera).
- *
- * @param aspect The width of the viewport divided by its height.
- * @returns The part of the default distance: 0.58 at the aspect 1.6 and wider, and more for a
- *   narrower viewport, up to 0.928 at the aspect 1 and below.
+ * Calculates the zoom of the landscape rule (design 4.5, camera): 0.58 at the aspect 1.6 and
+ * wider, up to 0.928 at the aspect 1 and below.
  */
 export function landscapeZoom(aspect: number): number {
   const rule = LANDSCAPE_RULE;
@@ -99,16 +96,9 @@ export const ORBIT_CLEARANCE = 1;
 
 /**
  * Calculates the near orbit limit of Free mode in one direction (design 2.5, 4.5): the distance
- * from the target at which the camera leaves the box of the stage and the players. The box is
- * the stage square and the space up to the highest head, with {@link ORBIT_CLEARANCE} on each
- * side and on the top. Thus a low camera stops in front of the stage edge, and a high camera
- * stops above the heads.
- *
- * @param target The orbit target.
- * @param direction The unit vector from the target to the camera.
- * @param stageSide The stage side `S`, in meters.
- * @param playersTop The highest point of the players above the stage top, in meters.
- * @returns The distance, in meters, and at least {@link MIN_DISTANCE}.
+ * from `target` at which the camera leaves the box of the stage and the players (with
+ * {@link ORBIT_CLEARANCE} on each side and on the top). `direction` is a unit vector from the
+ * target to the camera, and `stageSide`, `playersTop`, and the result are in meters.
  */
 export function orbitMinDistance(
   target: Vec3,
@@ -138,7 +128,6 @@ export function orbitMinDistance(
 /** The far orbit limit of the distance in Free mode, as a factor of the default distance. */
 export const MAX_DISTANCE_FACTOR = 2;
 
-/** The default view of the camera for one stage and one viewport. */
 interface DefaultView {
   /** The point that the camera looks at: {@link DEFAULT_TARGET}, with the lift of the venue. */
   readonly target: Vec3;
@@ -147,14 +136,8 @@ interface DefaultView {
 }
 
 /**
- * Calculates the default distance (design 4.5, camera): the distance of the default view before
- * the portrait rule. The wide and high shots, the beam fade of Free mode, and the planner use it
- * as their unit.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param aspect The width of the viewport divided by its height.
- * @returns `3.3 × S`, multiplied by the height divided by the width when the viewport is taller
- *   than wide.
+ * Calculates the default distance before the portrait rule (design 4.5, camera): the unit of the
+ * wide and high shots, the beam fade of Free mode, and the planner. `stageSide` is in meters.
  */
 export function defaultDistance(stageSide: number, aspect: number): number {
   return DEFAULT_DISTANCE_IN_SIDES * stageSide * Math.max(1, 1 / aspect);
@@ -177,17 +160,13 @@ export const PORTRAIT_RULE = {
 } as const;
 
 /**
- * Calculates the share of the portrait rule at an aspect: a smoothstep from 0 at the aspect 1 to
- * 1 at the aspect 0.6. Thus a turn of the screen or a resize changes the view with no jump.
- *
- * @param aspect The width of the viewport divided by its height.
- * @returns The share, from 0 to 1.
+ * Gives a smoothstep from 0 at the aspect 1 to 1 at the aspect 0.6, so a turn of the screen or a
+ * resize changes the view with no jump.
  */
 export function portraitShare(aspect: number): number {
   return smoothstep((1 - aspect) / (1 - PORTRAIT_RULE.fullAspect));
 }
 
-/** The camera of a wide view after the portrait rule. */
 interface WideAngles {
   /** Radians around y, from +z (the audience) to +x. */
   readonly azimuth: number;
@@ -198,18 +177,10 @@ interface WideAngles {
 }
 
 /**
- * Applies the landscape rule and the portrait rule to the camera of a wide view (design 4.5,
- * camera; 5.6). The landscape rule moves the camera to its part of the default distance. The
- * portrait rule turns the camera to the front, lowers it by 4°, and moves it nearer, by the share
- * of the aspect. The zoom of a wide variant fits the players of its angle in a landscape view,
- * so the portrait rule removes it, and keeps the move of the shot.
- *
- * @param azimuth The azimuth of the key, in radians.
- * @param elevation The elevation of the key, in radians.
- * @param zoom The zoom of the key: 1 for the default view.
- * @param variantZoom The zoom of the variant of the shot, at rest: 1 for the default view.
- * @param aspect The width of the viewport divided by its height.
- * @returns The camera of the view. Its zoom is a factor of the default distance.
+ * Applies the landscape rule and the portrait rule to a wide view (design 4.5, camera; 5.6). The
+ * zoom of a wide variant fits the players of its angle in a landscape view, so the portrait rule
+ * removes `variantZoom` and keeps the move of the shot. `azimuth` and `elevation` are in radians,
+ * and `zoom` is a factor of the default distance.
  */
 export function wideView(
   azimuth: number,
@@ -243,31 +214,19 @@ export interface VenueView {
   readonly lift: number;
 }
 
-/** The default view with no change, for a caller with no venue. */
 export const PLAIN_VIEW: VenueView = { lower: 0, zoom: 1, lift: 0 };
 
 /**
- * Gives the lowest elevation of the orbit of Free mode in a venue (design 4.5, camera): the lower
- * limit of {@link ELEVATION_LIMITS}, or the elevation of the default view of the venue when that
- * view is lower. Thus the controls keep a default view that is lower than the limit.
- *
- * @param venue The change of the view for the venue.
- * @returns The elevation, in radians.
+ * Gives the lowest elevation of the orbit of Free mode in radians (design 4.5, camera), so the
+ * controls keep a default view that is lower than {@link ELEVATION_LIMITS}.
  */
 export function lowestElevation(venue: VenueView): number {
   return Math.min(ELEVATION_LIMITS[0], DEFAULT_ELEVATION - venue.lower);
 }
 
 /**
- * Calculates the default view (design 4.5, camera): the camera of view 01 of `scene.png`, after
- * the landscape rule and the portrait rule.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param width The width of the viewport.
- * @param height The height of the viewport.
- * @param venue The change of the view for the venue. The default is no change.
- * @returns The camera on the audience axis at 0.58 of the default distance on a desktop, and
- *   farther on a narrower viewport. A portrait viewport gets a lower and nearer camera.
+ * Calculates the default view (design 4.5, camera; view 01 of `scene.png`). `stageSide` is in
+ * meters.
  */
 export function defaultView(
   stageSide: number,
@@ -302,11 +261,8 @@ export function defaultView(
 }
 
 /**
- * Calculates the far plane of the camera (design 4.5, camera).
- *
- * @param distance The current distance from the camera to the target.
- * @param stageSide The stage side `S`, in meters.
- * @returns The distance plus `3 × S`, so that a full zoom-out still shows the stage.
+ * Adds `3 × stageSide` to `distance`, in meters, so that a full zoom-out still shows the stage
+ * (design 4.5, camera).
  */
 export function farPlane(distance: number, stageSide: number): number {
   return distance + 3 * stageSide;

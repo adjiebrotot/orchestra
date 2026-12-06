@@ -20,14 +20,6 @@ import {
 } from './clearance.ts';
 import type { ClearBox, StageClearance } from './clearance.ts';
 
-/**
- * Makes a box of 1 m × 2 m × 1 m on the stage top, turned by an angle around y.
- *
- * @param x The x of the center.
- * @param z The z of the center.
- * @param facing The turn, in radians.
- * @returns The box.
- */
 function boxAt(x: number, z: number, facing = 0, clearance = 0.6): ClearBox {
   return {
     x,
@@ -43,12 +35,6 @@ function boxAt(x: number, z: number, facing = 0, clearance = 0.6): ClearBox {
   };
 }
 
-/**
- * Makes the obstacles of a list of boxes, one obstacle for each box.
- *
- * @param boxes The boxes.
- * @returns The obstacles.
- */
 function stageOf(boxes: readonly ClearBox[]): StageClearance {
   return {
     obstacles: boxes.map((box, i) => ({
@@ -120,7 +106,6 @@ describe('cameraClear (design 5.6)', () => {
     const stage = stageOf([subject, conductor]);
     const held = bodyBoxes(stage, [0, 1, 0]);
     expect(held).toEqual(new Set([subject]));
-    // The ray to +z crosses the conductor box at z = 4.
     expect(cameraClear(stage, [0, 1, 0], [0, 1, 3], [0, 1, 9], held)).toBe(false);
     // A camera 0.8 m beside the conductor box, with the ray past it.
     expect(cameraClear(stage, [0, 1, 0], [1.3, 1, 3], [1.3, 1, 3.5], held)).toBe(false);
@@ -129,8 +114,6 @@ describe('cameraClear (design 5.6)', () => {
 });
 
 describe('sightsClear (design 5.6, UX audit 2026-10-05, SC1)', () => {
-  // The subject (owner 0) stands at the origin, and the camera at +z. A box of another player
-  // (owner 1) stands at z = 2.5, in the middle, or 0.9 m to the left or to the right.
   const camera = [0, 1, 6] as const;
   const subject = boxAt(0, 0);
   const sights = {

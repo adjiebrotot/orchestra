@@ -4,20 +4,18 @@ import { cameraAxes } from './camera-keys.ts';
 import type { CameraAxes } from './camera-keys.ts';
 import type { StageClearance } from './clearance.ts';
 
-/** The head of a player or of the conductor on the stage, for the foreground test. */
 export interface StageHead {
   /** The index of the player in `SceneLayout.players`, or `CONDUCTOR_OWNER`. */
   readonly owner: number;
   readonly center: Vec3;
-  /** The radius of a sphere around the head, in meters. */
+  /** In meters. */
   readonly radius: number;
 }
 
 /** A part of a body: a group of near points, with a sphere that holds them. */
 export interface BodyPart {
-  /** The middle of the sphere. */
   readonly center: Vec3;
-  /** The radius of the sphere, in meters. */
+  /** In meters. */
   readonly radius: number;
   /** The index of the first point of the part in {@link StageBody}.local, a third of its offset. */
   readonly start: number;
@@ -44,20 +42,15 @@ export interface StageBody {
   readonly points: Float64Array;
   /** 1 at the index of the first point of each part whose points are in `points`, else 0. */
   readonly placed: Uint8Array;
-  /** The position of the model on the stage. */
   readonly position: Vec3;
   /** The cosine of the turn of the model around y (`facing`). */
   readonly cos: number;
-  /** The sine of the turn of the model around y. */
   readonly sin: number;
   /** The middle of a sphere that holds the points. */
   readonly center: Vec3;
-  /** The radius of the sphere, in meters. */
+  /** In meters. */
   readonly radius: number;
-  /**
-   * The parts of the body. A camera near a body is far from most of its parts, so most points
-   * need no test.
-   */
+  /** A camera near a body is far from most of its parts, so most points need no test. */
   readonly parts: readonly BodyPart[];
   /**
    * The 8 corners of a box under the animal that the foreground test counts with its body: the
@@ -173,69 +166,30 @@ const FOREGROUND = {
 
 /**
  * Calculates the blur scale of the lens of a close frame (design 4.5): the blur disc at a depth
- * `d` in front of the focus is `scale × (focus / d - 1)`, as a part of the image height.
- *
- * @param camera The camera.
- * @param look The point that the camera looks at, which is in focus.
- * @param fov The vertical field of view, in degrees.
- * @param stageSide The stage side `S`, in meters.
- * @returns The scale.
+ * `d` in front of the focus is `scale × (focus / d - 1)`, as a part of the image height. `fov` is
+ * in degrees, and `stageSide` is in meters.
  */
 export function lensScale(camera: Vec3, look: Vec3, fov: number, stageSide: number): number {
   const focus = Math.hypot(look[0] - camera[0], look[1] - camera[1], look[2] - camera[2]);
   return blurScale(focus, fov, apertureAt(focus, stageSide));
 }
 
-/**
- * Tells if the depth of field blurs a point in front of the focus enough for a dirty frame.
- *
- * @param depth The view depth of the point, in meters.
- * @param focus The view depth of the focus, in meters.
- * @param lens The blur scale of {@link lensScale}, or 0 for no blur.
- * @returns True if the blur disc reaches {@link FOREGROUND}.dirtyBlur.
- */
+/** `lens` is the blur scale of {@link lensScale}, or 0 for no blur. */
 function blurred(depth: number, focus: number, lens: number): boolean {
   return depth > 0 && lens * (focus / depth - 1) >= FOREGROUND.dirtyBlur;
 }
 
 /**
- * Tells if a head of another player stands in the foreground of a close camera (design 5.6):
+ * Tells if a head of another player stands in the foreground of a close camera (design 5.6).
  *
- * - a head nearer to the camera than 0.75 times the distance of the focus of the subject, with
- *   more than a thin cap of it in the frame,
- * - a head nearer than 0.95 times that distance, with a part of it over the subject, around the
- *   place of the target in the frame,
- * - a head nearer than 0.95 times that distance, with a radius on the screen larger than 0.24 of
- *   half the height of the frame (of the geometric mean of the half sides of a portrait frame),
- *   with more than a thin cap of it in the frame,
- * - a head farther than 0.95 times that distance, with a radius on the screen larger than 0.3 of
- *   half the height of the frame, with more than a thin cap of it in the frame.
+ * A head under the singers of a choir shot (its top on the screen is lower than each chest in
+ * `chests`) covers no face and no music folder, so only the size rule applies to it. All blurred
+ * heads of a dirty frame stay at the same side edge.
  *
- * A head under the singers of a choir shot stands in front of the choir, and it covers no face
- * and no music folder: only the third rule applies to it. Its top on the screen is lower than
- * the chest of each singer of the subject (design 5.6).
- *
- * A near head that the depth of field blurs makes a dirty frame, as the shoulder of an
- * over-the-shoulder shot, and it does not count. It stays at one side edge, with its inner edge
- * in the outer fifth of the width, and all such heads stay at the same side. A head over the
- * subject and a large head always count, because the lens leaves a near head almost sharp.
- *
- * @param heads The heads of the players and of the conductor.
- * @param members The owners of the heads of the subject. Their heads do not count.
- * @param focus The point of the subject that sets the distance: the middle of the head of a
- *   solo player or of the conductor, or the target of a section.
- * @param camera The camera.
- * @param target The point that the camera looks at.
- * @param fov The vertical field of view, in degrees.
- * @param aspect The width of the frame divided by its height.
- * @param chests The chests of the singers of a choir shot, or none for the other subjects.
- * @param middle The place of the target of the subject in the frame, in the units of the view:
- *   the middle of the frame, or a third line of a composition (design 5.6).
- * @param lens The blur scale of the frame ({@link lensScale}), or 0 for a frame with no blur.
- * @param scale The factor of the part of the frame over the subject ({@link FOREGROUND}.middle):
- *   1, or less when a distance floor makes the frame larger than the fit of the subject. The
- *   subject then fills a smaller part of the frame.
- * @returns True if a head stands in the foreground.
+ * `focus` is the middle of the head of a solo player or of the conductor, or the target of a
+ * section. `fov` is in degrees, `middle` is the place of the target in the units of the view,
+ * `lens` is from {@link lensScale} (or 0 for no blur), and `scale` scales
+ * {@link FOREGROUND}.middle.
  */
 export function foregroundHead(
   heads: readonly StageHead[],
@@ -283,11 +237,9 @@ export function foregroundHead(
     if (depth <= 0 || members.includes(head.owner)) {
       continue;
     }
-    // A head at the depth of the subject or behind it counts only when it is very large.
     if (distance2 >= cover2 && head.radius / (depth * sizeTan) <= FOREGROUND.besideRadius) {
       continue;
     }
-    // The middle of the head in the units of the view, and the radius of the head.
     const right = (dx * a.rx + dz * a.rz) / (depth * tanH);
     const x = Math.abs(right);
     const up = (dx * a.ux + dy * a.uy + dz * a.uz) / (depth * tanV);
@@ -304,7 +256,6 @@ export function foregroundHead(
     if ((!near && !large) || x - outside * radiusX >= 1 || y - outside * radiusY >= 1) {
       continue;
     }
-    // A blurred head that is not large, in the outer fifth of one side edge, makes a dirty frame.
     const side = Math.sign(right);
     if (!large && blurred(depth, focusDepth, lens) && x - radiusX >= edge && dirtySide !== -side) {
       dirtySide = side;
@@ -316,13 +267,8 @@ export function foregroundHead(
 }
 
 /**
- * Finds the lowest point on the screen of a camera.
- *
- * @param points The points, in front of the camera.
- * @param camera The camera.
- * @param a The axes of the camera.
- * @param tanV Half the height of the frame at a depth of 1 m.
- * @returns The lowest y of the points, in the units of the view.
+ * `points` are in front of `camera`, and `tanV` is half the height of the frame at a depth of
+ * 1 m. Returns the lowest y in the units of the view.
  */
 function lowestOnScreen(
   points: readonly Vec3[],
@@ -355,28 +301,13 @@ let stamp = 0;
 /** The x and the y of the 8 corners of a box on the screen. */
 const corners = new Float64Array(16);
 
-/** The depth of the near plane of the cover test, in meters. */
+/** In meters. */
 const NEAR_DEPTH = 0.1;
 
 /**
- * Tells if one other object covers more than 15% of the frame of a close camera with its
- * foreground boxes (design 5.6). The objects are the players
- * with their instruments, the conductor with the podium, and the stands. The subject players and
- * the risers do not count. A box counts when its middle is nearer to the camera than 0.9 of the
- * depth of the focus. The test marks the cells of a grid of 20 × 20 over the frame that the
- * screen rectangle of each box covers, and counts the cells of each object. A box that the depth
- * of field blurs, with its screen rectangle in the outer fifth of one side edge, makes a dirty
- * frame and does not count, as a head of {@link foregroundHead}.
- *
- * @param clearance The obstacles of the stage.
- * @param members The owners of the subject players. Their boxes do not count.
- * @param focus The point of the subject that sets the depth.
- * @param camera The camera.
- * @param target The point that the camera looks at.
- * @param fov The vertical field of view, in degrees.
- * @param aspect The width of the frame divided by its height.
- * @param lens The blur scale of the frame ({@link lensScale}), or 0 for a frame with no blur.
- * @returns True if an object covers too much of the frame.
+ * Tells if one other object covers more than {@link FOREGROUND}.objectShare of the frame of a
+ * close camera with its foreground boxes (design 5.6). The subject players and the risers do not
+ * count. `fov` is in degrees, and `lens` is from {@link lensScale} (or 0 for no blur).
  */
 export function foregroundObject(
   clearance: StageClearance,
@@ -403,8 +334,6 @@ export function foregroundObject(
     if (obstacle.kind === 'risers' || members.includes(obstacle.owner)) {
       continue;
     }
-    // The sphere around the obstacle: a part of it must be in front of the depth limit and in
-    // the frame.
     const midY = (obstacle.minY + obstacle.maxY) / 2;
     const reach = Math.hypot(obstacle.radius, (obstacle.maxY - obstacle.minY) / 2);
     const ox = obstacle.x - cx;
@@ -488,13 +417,7 @@ export function foregroundObject(
   return false;
 }
 
-/**
- * Writes the points of a part of a body in the stage axes, at the first test of the part: a turn
- * around y, then the position of the model.
- *
- * @param body The body.
- * @param part The part.
- */
+/** Writes the points of a part of a body in the stage axes, at the first test of the part. */
 function placePart(body: StageBody, part: BodyPart): void {
   if (body.placed[part.start] === 1) {
     return;
@@ -523,29 +446,15 @@ const rowEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
  */
 const rowEdges = new Uint8Array(FOREGROUND.bodyGrid[1]);
 
-/** The first column of the outline of the subject in each row of the grid of the frame. */
 const subjectStarts = new Int32Array(FOREGROUND.bodyGrid[1]);
-
-/** The last column of the outline of the subject in each row of the grid of the frame, or -1. */
 const subjectEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
-
-/** The first column of the bound of a body ({@link addBounds}) in each row of the grid. */
 const boundStarts = new Int32Array(FOREGROUND.bodyGrid[1]);
-
-/** The last column of the bound of a body in each row of the grid, or -1. */
 const boundEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
-
-/** The first column of the bound of the subject bodies in each row of the grid. */
 const subjectBoundStarts = new Int32Array(FOREGROUND.bodyGrid[1]);
-
-/** The last column of the bound of the subject bodies in each row of the grid, or -1. */
 const subjectBoundEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
 
-/** The frame of a camera for the row spans of a body. */
 interface SpanView {
-  /** The camera. */
   readonly camera: Vec3;
-  /** The axes of the camera. */
   readonly axes: CameraAxes;
   /** Half the width of the frame at a depth of 1 m. */
   readonly tanH: number;
@@ -553,14 +462,6 @@ interface SpanView {
   readonly tanV: number;
 }
 
-/**
- * Tells if a sphere has a part in front of a camera and inside its frame.
- *
- * @param view The frame.
- * @param center The middle of the sphere.
- * @param radius The radius of the sphere.
- * @returns True if a part of the sphere can be in the frame.
- */
 function sphereInView(view: SpanView, center: Vec3, radius: number): boolean {
   const { axes: a, camera } = view;
   const dx = center[0] - camera[0];
@@ -578,15 +479,9 @@ function sphereInView(view: SpanView, center: Vec3, radius: number): boolean {
 }
 
 /**
- * Adds the points of a body in a frame to row spans on the grid of {@link FOREGROUND}.bodyGrid:
- * the first and the last column of the points in each row. A row with points beyond a side edge
- * of the frame reaches that edge. The box under the body ({@link StageBody}.base) adds the screen
- * rectangle of its corners.
- *
- * @param body The body.
- * @param view The frame.
- * @param starts The first column of each row, or the column count for an empty row.
- * @param ends The last column of each row, or -1 for an empty row.
+ * Adds the points of a body in a frame to row spans on {@link FOREGROUND}.bodyGrid. A row with
+ * points beyond a side edge reaches that edge, and {@link StageBody}.base adds the screen
+ * rectangle of its corners. Empty rows have the column count in `starts` and -1 in `ends`.
  */
 function addSpans(body: StageBody, view: SpanView, starts: Int32Array, ends: Int32Array): void {
   const [columns, rows] = FOREGROUND.bodyGrid;
@@ -639,16 +534,7 @@ function addSpans(body: StageBody, view: SpanView, starts: Int32Array, ends: Int
   }
 }
 
-/**
- * Adds the screen rectangle of the corners of a box to row spans on the grid of
- * {@link FOREGROUND}.bodyGrid. A corner behind the camera counts at the near plane, so the box
- * covers more.
- *
- * @param box The corners of the box.
- * @param view The frame.
- * @param starts The first column of each row, or the column count for an empty row.
- * @param ends The last column of each row, or -1 for an empty row.
- */
+/** A corner behind the camera counts at the near plane, so the box covers more. */
 function addBox(box: readonly Vec3[], view: SpanView, starts: Int32Array, ends: Int32Array): void {
   const [columns, rows] = FOREGROUND.bodyGrid;
   const { axes: a, camera, tanH, tanV } = view;
@@ -685,16 +571,10 @@ function addBox(box: readonly Vec3[], view: SpanView, starts: Int32Array, ends: 
 }
 
 /**
- * Adds a bound of the row spans of a body ({@link addSpans}) to row spans: the screen rectangle of
- * the sphere of each part in the frame, and the rectangle of the base. A part beyond a side edge
- * adds the edge column. The bound holds each cell of the spans, so a body whose bound passes the
- * tests of {@link foregroundBody} passes them with its points too, and needs no test of its points.
- *
- * @param body The body.
- * @param view The frame.
- * @param starts The first column of each row, or the column count for an empty row.
- * @param ends The last column of each row, or -1 for an empty row.
- * @returns False if a part or a corner of the base is too near to the camera for a bound.
+ * Adds a bound of the row spans of a body ({@link addSpans}) from the sphere of each part and
+ * the base. The bound holds each cell of the spans, so a body whose bound passes
+ * {@link foregroundBody} passes with its points too. Returns false if a part or a corner of the
+ * base is too near to the camera for a bound.
  */
 function addBounds(body: StageBody, view: SpanView, starts: Int32Array, ends: Int32Array): boolean {
   const [columns, rows] = FOREGROUND.bodyGrid;
@@ -746,13 +626,6 @@ function addBounds(body: StageBody, view: SpanView, starts: Int32Array, ends: In
   return true;
 }
 
-/**
- * Counts the cells of row spans.
- *
- * @param starts The first column of each row.
- * @param ends The last column of each row, or -1 for an empty row.
- * @returns The number of cells.
- */
 function spanCells(starts: Int32Array, ends: Int32Array): number {
   let cells = 0;
   for (const [row, end] of ends.entries()) {
@@ -763,15 +636,6 @@ function spanCells(starts: Int32Array, ends: Int32Array): number {
   return cells;
 }
 
-/**
- * Counts the cells that two sets of row spans share.
- *
- * @param starts The first column of each row of the first spans.
- * @param ends The last column of each row of the first spans, or -1 for an empty row.
- * @param otherStarts The first column of each row of the other spans.
- * @param otherEnds The last column of each row of the other spans, or -1 for an empty row.
- * @returns The number of cells.
- */
 function spanOverlap(
   starts: Int32Array,
   ends: Int32Array,
@@ -794,25 +658,7 @@ function spanOverlap(
 /**
  * Tells if the body of another animal in front of the subject is too large in the frame of a
  * close camera, or covers the subject (design 5.6). An animal is in front when the middle of its
- * body is nearer to the camera than the focus. Then its whole body counts, with its base, such as
- * the podium under the bear, because the eye reads a large near animal as the subject. A neighbor
- * at about the depth of the subject covers about as much of the frame as the subject, so it
- * passes when it does not cover the subject.
- *
- * Each row of the grid of {@link FOREGROUND}.bodyGrid counts the cells from the first to the last
- * column of the points of the body, and a row with points beyond a side edge reaches that edge.
- * The body fails when it covers more than {@link FOREGROUND}.bodyShare of the frame, or more than
- * {@link FOREGROUND}.subjectCover of the outline of the subject bodies. The rule also holds in a
- * dirty frame, because the lens leaves a near body almost sharp.
- *
- * @param bodies The bodies of the players and of the conductor.
- * @param members The owners of the subject players. Their bodies make the outline of the subject.
- * @param focus The point of the subject that sets the depth.
- * @param camera The camera.
- * @param target The point that the camera looks at.
- * @param fov The vertical field of view, in degrees.
- * @param aspect The width of the frame divided by its height.
- * @returns True if a body in front of the subject is too large or covers it.
+ * body is nearer to the camera than `focus`. `fov` is in degrees.
  */
 export function foregroundBody(
   bodies: readonly StageBody[],
@@ -902,16 +748,8 @@ export function foregroundBody(
 }
 
 /**
- * Tells if a point of an animal body in the frame of a camera is nearer to the camera than
- * {@link ANIMAL_FLOOR} (design 5.6). A body or a part whose sphere is farther than the floor needs
- * no test of its points.
- *
- * @param bodies The bodies of the players and of the conductor.
- * @param camera The camera.
- * @param target The point that the camera looks at.
- * @param fov The vertical field of view, in degrees.
- * @param aspect The width of the frame divided by its height.
- * @returns True if an animal in the frame is too near.
+ * Tells if a point of an animal body in the frame is nearer to the camera than
+ * {@link ANIMAL_FLOOR} (design 5.6). `fov` is in degrees.
  */
 export function animalTooNear(
   bodies: readonly StageBody[],
@@ -978,16 +816,7 @@ export function animalTooNear(
   return false;
 }
 
-/**
- * Tells if a point is in the frame of a camera.
- *
- * @param point The point.
- * @param camera The camera.
- * @param target The point that the camera looks at.
- * @param fov The vertical field of view, in degrees.
- * @param aspect The width of the frame divided by its height.
- * @returns True if the point is in front of the camera and inside the frame.
- */
+/** `fov` is in degrees. */
 export function inFrame(
   point: Vec3,
   camera: Vec3,

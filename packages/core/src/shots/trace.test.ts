@@ -22,15 +22,6 @@ import type { CutTrace, ShotTrace, TraceRange } from './trace.ts';
 /** A bar of 4/4 in ticks: 2 s at 120 BPM. */
 const BAR = 480 * 4;
 
-/**
- * Makes one note in each bar of a range.
- *
- * @param channel The channel.
- * @param key The key.
- * @param from The first bar.
- * @param to The bar after the last bar.
- * @returns The events.
- */
 function bars(channel: number, key: number, from: number, to: number): SmfEvent[] {
   const events: SmfEvent[] = [];
   for (let bar = from; bar < to; bar++) {
@@ -40,10 +31,8 @@ function bars(channel: number, key: number, from: number, to: number): SmfEvent[
 }
 
 /**
- * Makes a file in which four seats play 20 bars, rest 16 bars, and play one more bar, as the test
- * of the hold in `prepare.test.ts`. No subject fits at the cuts in the rest.
- *
- * @returns The bytes of the file.
+ * Four seats play 20 bars, rest 16 bars, and play one more bar, as in the hold test of
+ * `prepare.test.ts`, so no subject fits at the cuts in the rest.
  */
 function restFile(): Uint8Array {
   return writeSmf({
@@ -59,7 +48,6 @@ function restFile(): Uint8Array {
   });
 }
 
-/** The range of a trace of all cuts. */
 const ALL: TraceRange = { fromSec: -Infinity, toSec: Infinity };
 
 /**
@@ -75,18 +63,10 @@ const SCENES: readonly ShotScene[] = [
   shotSceneOf('rest.mid', restFile()),
 ];
 
-/**
- * Traces the shots of a scene.
- *
- * @param scene The scene.
- * @param range The range of the traced cuts.
- * @returns The trace.
- */
 function traceOf(scene: ShotScene, range: TraceRange = ALL): ShotTrace {
   return traceShots(scene.score, scene.layout, TEST_SEED, range, scene.models);
 }
 
-/** The traces of all cuts of each scene. */
 const TRACES = SCENES.map((scene) => traceOf(scene));
 
 describe('traceShots() (design 5.6)', () => {

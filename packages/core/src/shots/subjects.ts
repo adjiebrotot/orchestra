@@ -64,7 +64,7 @@ export const SUBJECT_SIZES = {
   sectionMargin: 0.75,
   /** The sphere of the two-shot of a small group holds each player plus this margin. */
   twoShotMargin: 0.46,
-  /** The largest sphere of a section shot. */
+  /** In meters. */
   sectionMaxRadius: 2.6,
   /**
    * The sphere of a choir part also holds this margin beyond the section margin: the place of
@@ -117,11 +117,9 @@ export const SUBJECT_SIZES = {
   outlineReach: 0.9,
 } as const;
 
-/** One player of a seat: its place, the point of its head, its front, and its sight points. */
 interface SubjectPlayer {
   /** The number of the player in its seat: 0 is the principal player. */
   readonly player: number;
-  /** The place of the player on the stage top or on its riser. */
   readonly position: Vec3;
   /** The point of the `head` bone of the player in the bind pose. */
   readonly head: Vec3;
@@ -147,15 +145,12 @@ interface SubjectPlayer {
   readonly top: number;
 }
 
-/** The players of one seat. */
 interface SeatPlayers {
-  /** The group of the section shots of the seat. */
   readonly group: SectionGroup;
   /** The players in the order of the layout. The first one is the principal player. */
   readonly players: readonly SubjectPlayer[];
 }
 
-/** The places of the conductor that the shots read. */
 interface ConductorSubjects {
   /** The target of the close view of the conductor: the shoulders of the bear. */
   readonly target: Vec3;
@@ -173,7 +168,6 @@ interface ConductorSubjects {
   readonly top: number;
 }
 
-/** The places of the subjects of a layout. */
 export interface StageSubjects {
   readonly stageSide: number;
   readonly podium: Vec3;
@@ -181,13 +175,11 @@ export interface StageSubjects {
   readonly seats: readonly (SeatPlayers | null)[];
   /** The conductor, or `null` for a chamber group with no conductor (design 4.2). */
   readonly conductor: ConductorSubjects | null;
-  /** The heads of all players and of the conductor, for the foreground rule. */
   readonly heads: readonly StageHead[];
   /** The seat of the soloist of the score (3.8), or `null`. */
   readonly soloist: number | null;
 }
 
-/** The head of a subject player and the direction that it faces, for the face rule. */
 interface SubjectFace {
   /** The middle of the head in the bind pose. */
   readonly head: Vec3;
@@ -195,9 +187,7 @@ interface SubjectFace {
   readonly front: number;
 }
 
-/** The subject of a shot: the target, the extent that the frame holds, and the front. */
 export interface Subject {
-  /** The point that the camera looks at. */
   readonly target: Vec3;
   /**
    * The azimuth of the front of the subject. A camera stays within 75° of it, and within
@@ -225,7 +215,6 @@ export interface Subject {
   readonly eyes: Vec3 | null;
   /** 0 at the podium, 1 at the back edge of the stage (design 5.6). */
   readonly back: number;
-  /** The seats of the subject. */
   readonly seats: readonly number[];
   /** The players of a choir part by their number in the seat, or `null` for all players. */
   readonly part: readonly number[] | null;
@@ -319,23 +308,14 @@ const KEYBOARD_VIEW = {
 const SOLO_FACE_TURN = (55 * Math.PI) / 180;
 
 /**
- * Gives the azimuth of the front of a place: the direction `(-sin f, 0, -cos f)` of its facing.
- *
- * @param facing The facing, in radians around y. 0 faces -z.
- * @returns The azimuth, in radians from +z to +x.
+ * `facing` is in radians around y (0 faces -z). Returns the azimuth of the front, in radians from
+ * +z to +x.
  */
 export function frontOf(facing: number): number {
   return azimuthOf(-Math.sin(facing), -Math.cos(facing));
 }
 
-/**
- * Moves a point of the model axes to its place on the stage: a turn of `facing` around y, then
- * the position.
- *
- * @param point The point in the model axes.
- * @param place The place of the model.
- * @returns The point on the stage.
- */
+/** Moves a point from the model axes to its place on the stage. */
 export function onStage(point: Vec3, place: Pick<PlayerPlace, 'position' | 'facing'>): Vec3 {
   const cos = Math.cos(place.facing);
   const sin = Math.sin(place.facing);
@@ -347,24 +327,16 @@ export function onStage(point: Vec3, place: Pick<PlayerPlace, 'position' | 'faci
 }
 
 /**
- * Gives the z component of the cross product of two edges in the stage plane: from `o` to `a`
- * and from `o` to `b`.
- *
- * @param o The common start.
- * @param a The end of the first edge.
- * @param b The end of the second edge.
- * @returns More than 0 for a turn from +x to +z.
+ * Gives the z component of the cross product of two edges in the stage plane, from `o` to `a` and
+ * from `o` to `b`: more than 0 for a turn from +x to +z.
  */
 function turnOf(o: Vec3, a: Vec3, b: Vec3): number {
   return (a[0] - o[0]) * (b[2] - o[2]) - (a[2] - o[2]) * (b[0] - o[0]);
 }
 
 /**
- * Gives the convex hull of points in the stage plane (the monotone chain). The spread of the
- * points across a view is the spread of their hull, which has fewer points.
- *
- * @param points The points. Their y does not count.
- * @returns The corners of the hull, with the y 0.
+ * Gives the convex hull of `points` in the stage plane, with y set to 0. The spread of the points
+ * across a view is the spread of their hull, which has fewer points.
  */
 function hullOf(points: readonly Vec3[]): Vec3[] {
   const sorted = points
@@ -404,12 +376,8 @@ export const HEAD_BONES: ReadonlySet<number> = new Set(
 const headTops = new WeakMap<PlayerModel, number>();
 
 /**
- * Gives the height of the top of the head of a model with no ears, in the model axes: the highest
- * corner of the mesh on a bone of {@link HEAD_BONES}. An instrument, such as the lid of the piano,
- * does not count.
- *
- * @param model The model.
- * @returns The height, in meters.
+ * Gives the height of the top of the head with no ears, in meters in the model axes. An
+ * instrument, such as the lid of the piano, does not count.
  */
 function headTopOf(model: PlayerModel): number {
   const known = headTops.get(model);
@@ -437,23 +405,14 @@ interface ModelBody {
   readonly points: Float64Array;
   /** The middle of a sphere that holds the points. */
   readonly center: Vec3;
-  /** The radius of the sphere, in meters. */
+  /** In meters. */
   readonly radius: number;
-  /** The parts, in the model axes. */
   readonly parts: readonly BodyPart[];
 }
 
-/** The body of each model, in the model axes. */
 const modelBodies = new WeakMap<PlayerModel, ModelBody>();
 
-/**
- * Gives the body of a model in the model axes (design 5.6): the corners of the mesh on a bone of
- * the body, with no repeats, grouped into the parts of a grid of {@link BODY_PART_CELL}. A bone of
- * the instrument, such as `instrument` or `bow`, does not count.
- *
- * @param model The model.
- * @returns The body.
- */
+/** Gives the body of a model in the model axes (design 5.6), with no repeats and no instrument bones. */
 function modelBodyOf(model: PlayerModel): ModelBody {
   const known = modelBodies.get(model);
   if (known) {
@@ -512,13 +471,7 @@ function modelBodyOf(model: PlayerModel): ModelBody {
   return body;
 }
 
-/**
- * Gives a sphere that holds points: the middle of their box, and the distance to the farthest
- * point.
- *
- * @param points The points, as x, y, z.
- * @returns The middle and the radius.
- */
+/** `points` are flat x, y, z values. */
 function sphereAround(points: ArrayLike<number>): Pick<BodyPart, 'center' | 'radius'> {
   const low = [Infinity, Infinity, Infinity];
   const high = [-Infinity, -Infinity, -Infinity];
@@ -545,15 +498,8 @@ function sphereAround(points: ArrayLike<number>): Pick<BodyPart, 'center' | 'rad
 }
 
 /**
- * Gives the body of a model at its place on the stage (design 5.6): its parts after a turn of
- * `facing` around y and the position, and a sphere that holds them. The points of a part move to
- * the place at the first test of the part (`placePart()` of `foreground.ts`).
- *
- * @param model The model.
- * @param place The place of the model.
- * @param owner The index of the player in `SceneLayout.players`, or `CONDUCTOR_OWNER`.
- * @param base The corners of the box under the animal: the podium of the conductor, or none.
- * @returns The body.
+ * Places the body of a model on the stage (design 5.6). The points of a part move to the place at
+ * its first test (`placePart()` of `foreground.ts`).
  */
 function bodyAt(
   model: PlayerModel,
@@ -587,9 +533,7 @@ function bodyAt(
   };
 }
 
-/** The outline of a model in the stage plane, and the height of its top. */
 interface PlayerOutline {
-  /** The corners of the outline. */
   readonly outline: Vec3[];
   /** The height of the top of the head with no ears, in meters. */
   readonly top: number;
@@ -597,13 +541,8 @@ interface PlayerOutline {
 
 /**
  * Gives the outline of a model at its place (design 5.6): the hull of the corners of its
- * footprint boxes and of some other points, each moved toward the place to at most
+ * footprint boxes and of `others`, each moved toward the place to at most
  * {@link SUBJECT_SIZES}.outlineReach from it.
- *
- * @param model The model.
- * @param place The place of the model.
- * @param others Other points on the stage, such as the hands of the conductor.
- * @returns The corners of the outline, and the height of the top of the head.
  */
 function outlineOf(
   model: PlayerModel,
@@ -631,13 +570,8 @@ function outlineOf(
 
 /**
  * Finds the sight points of a player in the model axes (design 5.6): the middle of the head, each
- * palm that holds the instrument in the playing pose, and one point of the instrument. That point
- * is the middle of the first play target on the instrument, such as the bow contact, the keys,
- * or the harp strings, or else the mouthpiece. A palm on the bow or on a mallet hangs in the bind
- * pose, so it does not count.
- *
- * @param model The player model.
- * @returns The head, then the other points.
+ * palm that holds the instrument in the playing pose, and one point of the instrument. A palm on
+ * the bow or on a mallet hangs in the bind pose, so it does not count.
  */
 function modelSights(model: PlayerModel): Omit<SightPoints, 'owner'> {
   const { grips, targets } = model.instrument;
@@ -661,10 +595,6 @@ function modelSights(model: PlayerModel): Omit<SightPoints, 'owner'> {
 /**
  * Finds the sight points of the conductor (design 5.6): the middle of the head, and the point of
  * beat 1 of the baton (5.4) with its mirror for the left hand.
- *
- * @param model The bear with the baton.
- * @param place The place of the conductor.
- * @returns The sight points on the stage.
  */
 function conductorSights(model: PlayerModel, place: ConductorPlace): SightPoints {
   const beat = conductorBeatPoint(model);
@@ -675,12 +605,7 @@ function conductorSights(model: PlayerModel, place: ConductorPlace): SightPoints
   };
 }
 
-/**
- * Gives the four corners of the foot of the podium on the stage top (design 5.6).
- *
- * @param podium The podium center on the stage top.
- * @returns The corners.
- */
+/** Gives the four corners of the foot of the podium on the stage top (design 5.6). */
 function podiumFeet(podium: Vec3): Vec3[] {
   const [width, , depth] = PODIUM_SIZE;
   return [-1, 1].flatMap((x) =>
@@ -688,27 +613,12 @@ function podiumFeet(podium: Vec3): Vec3[] {
   );
 }
 
-/**
- * Gives the eight corners of the podium box (design 5.6): the foot on the stage top and the top
- * under the bear.
- *
- * @param podium The podium center on the stage top.
- * @returns The corners.
- */
+/** Gives the eight corners of the podium box (design 5.6). */
 function podiumCorners(podium: Vec3): Vec3[] {
   const height = PODIUM_SIZE[1];
   return podiumFeet(podium).flatMap((foot): Vec3[] => [foot, [foot[0], foot[1] + height, foot[2]]]);
 }
 
-/**
- * Prepares the places of the subjects of a layout: the players of each seat with their heads and
- * fronts, and the head of the conductor.
- *
- * @param score The score.
- * @param layout The layout of the score.
- * @param models The player models of the score.
- * @returns The subjects.
- */
 export function prepareSubjects(
   score: Score,
   layout: SceneLayout,
@@ -784,15 +694,7 @@ export function prepareSubjects(
   };
 }
 
-/**
- * Prepares the body of each animal of a layout (design 5.6): each player and the conductor in the
- * bind pose, for the distance floor and the foreground body of a close shot. The conductor gets
- * the podium as its base.
- *
- * @param layout The layout of the score.
- * @param models The player models of the score.
- * @returns The bodies.
- */
+/** Prepares the body of each animal in the bind pose (design 5.6). The conductor gets the podium as its base. */
 export function prepareBodies(layout: SceneLayout, models: ModelCache): StageBody[] {
   const bodies = layout.players.map((place, index) => {
     const { species, instrument, kettles, support } = place.cast;
@@ -806,12 +708,8 @@ export function prepareBodies(layout: SceneLayout, models: ModelCache): StageBod
 }
 
 /**
- * Calculates the back value of a target: 0 at the podium and 1 at the back edge of the stage
- * (design 5.6). A back row gets a higher camera, which looks over the front rows.
- *
- * @param subjects The subjects.
- * @param z The z of the target.
- * @returns The back value, from 0 to 1.
+ * Returns 0 at the podium and 1 at the back edge of the stage (design 5.6). A back row gets a
+ * higher camera, which looks over the front rows.
  */
 function backOf(subjects: StageSubjects, z: number): number {
   const podiumZ = subjects.podium[2];
@@ -819,32 +717,16 @@ function backOf(subjects: StageSubjects, z: number): number {
   return clamp01(value);
 }
 
-/**
- * Calculates the distance between two points.
- *
- * @param a A point.
- * @param b Another point.
- * @returns The distance.
- */
 function distance(a: Vec3, b: Vec3): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
-/** A sphere around players. */
 interface PlayerSphere {
   readonly target: Vec3;
   readonly radius: number;
 }
 
-/**
- * Calculates the sphere of a section shot around players (design 5.6): the target 0.8 m above
- * their middle, and the radius that holds each player plus 0.75 m and each head.
- *
- * @param players The players. There is at least one.
- * @param margin The margin around each player in the stage plane: `SUBJECT_SIZES.sectionMargin`,
- *   or `SUBJECT_SIZES.twoShotMargin` for a two-shot.
- * @returns The sphere.
- */
+/** Calculates the sphere of a section shot around `players` (design 5.6). `players` has at least one entry. */
 function sphereOf(players: readonly SubjectPlayer[], margin: number): PlayerSphere {
   let x = 0;
   let y = 0;
@@ -864,12 +746,7 @@ function sphereOf(players: readonly SubjectPlayer[], margin: number): PlayerSphe
   return { target, radius };
 }
 
-/**
- * Gives the azimuth of the mean front of players.
- *
- * @param players The players.
- * @returns The azimuth, in radians.
- */
+/** In radians. */
 function meanFront(players: readonly SubjectPlayer[]): number {
   let x = 0;
   let z = 0;
@@ -880,12 +757,7 @@ function meanFront(players: readonly SubjectPlayer[]): number {
   return azimuthOf(x, z);
 }
 
-/**
- * Gives the middle of the places of players.
- *
- * @param players The players. There is at least one.
- * @returns The middle.
- */
+/** `players` has at least one entry. */
 function middleOf(players: readonly SubjectPlayer[]): Vec3 {
   let x = 0;
   let y = 0;
@@ -899,24 +771,12 @@ function middleOf(players: readonly SubjectPlayer[]): Vec3 {
   return [x / n, y / n, z / n];
 }
 
-/**
- * Gives the middle of the heads of players.
- *
- * @param players The players. There is at least one.
- * @returns The middle.
- */
+/** `players` has at least one entry. */
 function headsOf(players: readonly SubjectPlayer[]): Vec3 {
   return middleOf(players.map((p) => ({ ...p, position: p.sights.head })));
 }
 
-/**
- * Gives the extent of players that the frame of a close shot holds (design 5.6): the hull of
- * their outlines, the top of each head, and their hands, their instruments, and a target.
- *
- * @param players The players. There is at least one.
- * @param target The target of the shot.
- * @returns The outline, the tops, and the low points of the subject.
- */
+/** Gives the extent of `players` that the frame of a close shot holds (design 5.6). */
 function extentOf(
   players: readonly SubjectPlayer[],
   target: Vec3,
@@ -929,15 +789,7 @@ function extentOf(
   };
 }
 
-/**
- * Gives the subject of a solo shot (design 5.6): the principal player of a seat, with the target
- * 0.9 m above the stage. The frame holds the outline of the player, its head, its hands, and its
- * feet.
- *
- * @param subjects The subjects.
- * @param seatIndex The seat.
- * @returns The subject, or `null` for a seat with no players.
- */
+/** Gives the subject of a solo shot (design 5.6), or `null` for a seat with no players. */
 export function soloSubject(subjects: StageSubjects, seatIndex: number): Subject | null {
   const principal = subjects.seats[seatIndex]?.players[0];
   if (!principal) {
@@ -970,23 +822,13 @@ export function soloSubject(subjects: StageSubjects, seatIndex: number): Subject
 }
 
 /**
- * Gives the subject of a section shot (design 5.6): the players of the active seats of a group.
- * When the sphere is larger than 2.6 m, the shot keeps the seat with the most activity, and the
- * next seat if both still fit. When one seat alone is too large, the shot keeps the players
+ * Gives the subject of a section shot (design 5.6) for `seats`, with the most activity first.
+ * When the sphere is larger than 2.6 m, the shot keeps two seats, one seat, or the players
  * nearest to its principal player.
  *
- * A choir subject films the singers over the orchestra. All singers of its seats are subject
- * players, and the chests of the singers in the sphere are its floor. A part shot holds only the
- * players of one part of one choir seat, for example the sopranos, and its sphere holds the
- * place of one more singer on each side.
- *
- * @param subjects The subjects.
- * @param seats The active seats of the group, with the most activity first.
- * @param margin The margin around each player in the stage plane: `SUBJECT_SIZES.sectionMargin`,
- *   or `SUBJECT_SIZES.twoShotMargin` for the two-shot of a small group.
- * @param part The players of a part of the first seat by their number in the seat, or `null`
- *   for all players.
- * @returns The subject, or `null` with no players.
+ * A choir subject films the singers over the orchestra, with all singers of its seats as subject
+ * players. `part` holds the players of one part of the first seat by their number in the seat,
+ * or `null` for all players.
  */
 export function sectionSubject(
   subjects: StageSubjects,
@@ -1060,13 +902,8 @@ export function sectionSubject(
 
 /**
  * Gives the subject of the close view of the conductor from behind (design 5.6, view 05 of
- * `scene.png`): the shoulders of the bear. The frame holds the bear and its hands from the foot
- * of the podium to the top of its head. The camera stands on the
- * audience side, so the front of the subject points to +z. The baton and the hands are in front
- * of the bear, so the camera needs a clear line to the head only.
- *
- * @param conductor The places of the conductor.
- * @returns The subject.
+ * `scene.png`). The camera stands on the audience side, so the front points to +z. The baton and
+ * the hands are in front of the bear, so the camera needs a clear line to the head only.
  */
 export function conductorCloseSubject(conductor: ConductorSubjects): Subject {
   const { head } = conductor.sights;
@@ -1096,17 +933,10 @@ export function conductorCloseSubject(conductor: ConductorSubjects): Subject {
 
 /**
  * Gives the subject of the view over the shoulder of the conductor (design 5.6, view 02 of
- * `scene.png`): the camera looks over the bear at the middle of the orchestra, toward the players
- * who play. The bear stands at the bottom of the frame, and the lit players fill it. The line
- * from the bear to the target turns at most 20° from the line to the back of the stage. The frame
- * holds the bear from the top of its head to the foot of its podium, and the place of each
- * player above its bottom edge, so it cuts no animal at its bottom edge. From that distance, the
- * bear also stayed inside the side edges in each frame of the demos.
- *
- * @param subjects The subjects.
- * @param conductor The places of the conductor.
- * @param toward The middle of the players who play, or the podium with no such players.
- * @returns The subject.
+ * `scene.png`), looking toward `toward` (the middle of the players who play, or the podium). The
+ * frame holds the bear and the place of each player above its bottom edge, so it cuts no animal
+ * at its bottom edge. From that distance, the bear also stayed inside the side edges in each
+ * frame of the demos.
  */
 export function conductorBackSubject(
   subjects: StageSubjects,
@@ -1158,12 +988,8 @@ export function conductorBackSubject(
 export type StageSide = -1 | 1;
 
 /**
- * Gives the side of the stage of a seat: the side of its principal player, or `null` for a
- * player on the middle line or a seat with no players.
- *
- * @param subjects The subjects.
- * @param seat The seat.
- * @returns The side, or `null`.
+ * Gives the side of the principal player of `seat`, or `null` on the middle line or with no
+ * players.
  */
 export function sideOf(subjects: StageSubjects, seat: number): StageSide | null {
   const x = subjects.seats[seat]?.players[0]?.position[0] ?? 0;
@@ -1174,18 +1000,8 @@ export function sideOf(subjects: StageSubjects, seat: number): StageSide | null 
 }
 
 /**
- * Gives the subject of a side view (design 5.6, views 03 and 04 of `scene.png`): the players of
- * some seats on one side of the stage, from the front of that side and low. The target is the
- * middle of the players, 1.0 m high, and at least `0.15 × S` from the middle line on its side.
- * The sphere of `SUBJECT_SIZES.sideRadius` holds about the front half of the side, and the frame
- * cuts the rest. Only the players in the sphere are subject players, so a head of another player
- * or of the conductor in front of them counts in the foreground rule. The players of the seats in
- * the sphere give the eyes, the look, and the extent of the frame.
- *
- * @param subjects The subjects.
- * @param seats The seats of the side view. There is at least one with players.
- * @param side The side of the stage.
- * @returns The subject, or `null` with no players.
+ * Gives the subject of a side view (design 5.6, views 03 and 04 of `scene.png`): the front half
+ * of one side of the stage, from the front of that side and low.
  */
 export function sideSubject(
   subjects: StageSubjects,
@@ -1252,11 +1068,8 @@ export function sideSubject(
 }
 
 /**
- * Gives the middle of the principal players of some seats, weighted by their activity.
- *
- * @param subjects The subjects.
- * @param activity The activity of each seat.
- * @returns The middle, or the podium with no activity.
+ * Gives the middle of the principal players weighted by `activity`, or the podium with no
+ * activity.
  */
 export function activeMiddle(subjects: StageSubjects, activity: ArrayLike<number>): Vec3 {
   let x = 0;

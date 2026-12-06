@@ -37,21 +37,17 @@ const MUSIC_RULES = {
   passageSec: 8,
 } as const;
 
-/** The notes of one seat, for the windows of the shots. */
+/** The notes of one seat, sorted by start time. */
 interface SeatNotes {
   /** The merged spans of the notes: a start, then an end, for each span. Sorted. */
   readonly spans: Float64Array;
-  /** The starts of the notes, sorted. */
   readonly starts: Float64Array;
-  /** The end of each note, in the order of `starts`. */
   readonly ends: Float64Array;
-  /** The loudness of each note, in the order of `starts` (design 5.3). */
+  /** The loudness of each note (design 5.3). */
   readonly loudness: Float32Array;
-  /** The MIDI key of each note, in the order of `starts`. */
   readonly pitches: Uint8Array;
-  /** The number of the player of each note in its seat, in the order of `starts`. */
+  /** The number of the player of each note in its seat. */
   readonly players: Uint8Array;
-  /** The longest note, in seconds. */
   readonly longestSec: number;
   /**
    * The latest end of the notes up to each note, in the order of `starts`. A scan back from a
@@ -62,22 +58,19 @@ interface SeatNotes {
 
 /** The music of a score that the shot plan reads (design 5.6). */
 export interface ScoreMusic {
-  /** One entry for each seat. */
   readonly seats: readonly SeatNotes[];
   /** True for each seat with players. The sound-only seat has none. */
   readonly hasPlayers: readonly boolean[];
-  /** The number of seats with players. */
   readonly playerSeats: number;
   /**
    * True for each seat with players and a pitched instrument. The timpani and the percussion do
    * not carry a melody.
    */
   readonly pitched: readonly boolean[];
-  /** True for each choir seat with players: the voices, which sing the words. */
+  /** True for each choir seat with players. */
   readonly voices: readonly boolean[];
   /** The start of each entry after a long rest that starts a passage (design 5.6), sorted. */
   readonly entryStarts: Float64Array;
-  /** The seat of each entry, in the order of `entryStarts`. */
   readonly entrySeats: Int32Array;
   /** The start of the rest before each entry, in the order of `entryStarts`. */
   readonly entryRests: Float64Array;
@@ -93,17 +86,12 @@ export interface WindowMusic {
   readonly coverage: Float64Array;
   /** The highest loudness of the notes of each seat in the window, from 0 to 1. */
   readonly loudness: Float64Array;
-  /** `coverage × (0.3 + loudness)` for each seat with players, else 0. */
   readonly activity: Float64Array;
-  /** The sum of the activity of all seats. */
   readonly totalActivity: number;
-  /** True for each seat with players and a coverage of at least 0.3. */
   readonly active: readonly boolean[];
-  /** The number of active seats. */
   readonly activeCount: number;
   /** The mean loudness of the active seats, or 0 with no active seat. */
   readonly meanLoudness: number;
-  /** True if 65% or more of the seats with players are active, with a mean loudness of 0.55. */
   readonly tutti: boolean;
   /**
    * True for each seat that carries the lead (design 5.6): an active, pitched seat that holds the
@@ -124,13 +112,7 @@ export interface WindowMusic {
   readonly tunePlayers: readonly (readonly number[] | null)[];
 }
 
-/**
- * Merges the spans of sorted notes.
- *
- * @param starts The starts, sorted.
- * @param ends The ends, in the order of the starts.
- * @returns A start, then an end, for each merged span.
- */
+/** `starts` are sorted, and the result holds a start, then an end, for each merged span. */
 function mergeSpans(starts: Float64Array, ends: Float64Array): Float64Array {
   const out: number[] = [];
   for (let i = 0; i < starts.length; i++) {
@@ -146,13 +128,6 @@ function mergeSpans(starts: Float64Array, ends: Float64Array): Float64Array {
   return Float64Array.from(out);
 }
 
-/**
- * Prepares the music of a score for the windows of the shots: the notes and the merged spans of
- * each seat, the entries, and the beats.
- *
- * @param score The score.
- * @returns The music.
- */
 export function prepareMusic(score: Score): ScoreMusic {
   const loudness = noteLoudness(score);
   const bySeat = score.seats.map((): number[] => []);
@@ -225,16 +200,9 @@ export function prepareMusic(score: Score): ScoreMusic {
   };
 }
 
-/**
- * Calculates the part of a window that the merged spans of a seat cover.
- *
- * @param spans The merged spans: a start, then an end, for each span.
- * @param from The start of the window.
- * @param to The end of the window, after `from`.
- * @returns The covered part, from 0 to 1.
- */
+/** `to` is after `from`. Returns the covered part, from 0 to 1. */
 function coverageOf(spans: Float64Array, from: number, to: number): number {
-  // The spans are sorted and apart, so their ends are sorted too. Find the first end after `from`.
+  // The spans are sorted and apart, so their ends are sorted too.
   let low = 0;
   let high = spans.length / 2;
   while (low < high) {
@@ -256,14 +224,6 @@ function coverageOf(spans: Float64Array, from: number, to: number): number {
   return covered / (to - from);
 }
 
-/**
- * Finds the highest loudness of the notes of a seat that sound in a window.
- *
- * @param seat The notes of the seat.
- * @param from The start of the window.
- * @param to The end of the window.
- * @returns The loudness, or 0 with no note in the window.
- */
 function loudnessIn(seat: SeatNotes, from: number, to: number): number {
   let loudest = 0;
   for (let k = lastAtOrBefore(seat.starts, to - 1e-9); k >= 0; k--) {
@@ -278,13 +238,7 @@ function loudnessIn(seat: SeatNotes, from: number, to: number): number {
   return loudest;
 }
 
-/**
- * Finds the highest key that a seat sounds at a time.
- *
- * @param seat The notes of the seat.
- * @param time The time, in song seconds.
- * @returns The key, or -1 with no note at the time.
- */
+/** `time` is in song seconds. Returns -1 with no note at the time. */
 function highestAt(seat: SeatNotes, time: number): number {
   let highest = -1;
   for (let k = lastAtOrBefore(seat.starts, time); k >= 0; k--) {
@@ -298,14 +252,6 @@ function highestAt(seat: SeatNotes, time: number): number {
   return highest;
 }
 
-/**
- * Counts the players of a seat that sound a key at a time.
- *
- * @param seat The notes of the seat.
- * @param time The time, in song seconds.
- * @param key The key.
- * @param counts The count of each player, which the function adds to.
- */
 function countPlayersAt(
   seat: SeatNotes,
   time: number,
@@ -323,7 +269,6 @@ function countPlayersAt(
   }
 }
 
-/** The top line of a window, read every 0.25 s. */
 interface TopLine {
   /** The part of the window in which each seat holds the top line. */
   readonly held: Float64Array;
@@ -341,16 +286,7 @@ interface TopLine {
   readonly singers: readonly (Map<number, number> | null)[];
 }
 
-/**
- * Reads the top line of a window: the highest key of the pitched seats. The window is read every
- * 0.25 s. A tie gives the step to each seat of the tie. A choir seat also counts the steps in
- * which its top voice sings the top line in octaves, and the players of that voice.
- *
- * @param music The music of the score.
- * @param from The start of the window.
- * @param to The end of the window.
- * @returns The top line of the window.
- */
+/** A tie gives the step to each seat of the tie. */
 function topLineOf(music: ScoreMusic, from: number, to: number): TopLine {
   const count = music.seats.length;
   const held = new Float64Array(count);
@@ -393,15 +329,7 @@ function topLineOf(music: ScoreMusic, from: number, to: number): TopLine {
   return { held, tune, sung, singers };
 }
 
-/**
- * Reads the music of a window (design 5.6): the coverage, the loudness, and the activity of each
- * seat, and the tutti rule.
- *
- * @param music The music of the score.
- * @param from The start of the window, in song seconds.
- * @param to The end of the window, after `from`.
- * @returns The music of the window.
- */
+/** Reads the music of a window, in song seconds, with `to` after `from` (design 5.6). */
 export function musicIn(music: ScoreMusic, from: number, to: number): WindowMusic {
   const r = MUSIC_RULES;
   const count = music.seats.length;
@@ -476,12 +404,8 @@ export function musicIn(music: ScoreMusic, from: number, to: number): WindowMusi
 }
 
 /**
- * Finds the seats with an entry in a time range (design 5.6).
- *
- * @param music The music of the score.
- * @param from The start of the range, in song seconds.
- * @param to The end of the range, in song seconds. The range holds both ends.
- * @returns The seats, in the order of the entries.
+ * Finds the seats with an entry from `from` to `to`, in song seconds, with both ends included
+ * (design 5.6).
  */
 export function entriesIn(music: ScoreMusic, from: number, to: number): number[] {
   // Each rest starts before the end of time, so each entry of the range counts.
@@ -489,14 +413,8 @@ export function entriesIn(music: ScoreMusic, from: number, to: number): number[]
 }
 
 /**
- * Finds the seats that rest at a time and enter later in a time range (design 5.6): an entry in
- * the range whose rest starts at the time or before it.
- *
- * @param music The music of the score.
- * @param time The time of the rest, in song seconds.
- * @param from The start of the range of the entries, in song seconds.
- * @param to The end of the range, in song seconds. The range holds both ends.
- * @returns The seats, in the order of the entries.
+ * Finds the seats that rest at `time` and enter from `from` to `to`, in song seconds, with both
+ * ends included (design 5.6).
  */
 export function restingIn(music: ScoreMusic, time: number, from: number, to: number): number[] {
   const seats: number[] = [];
@@ -511,13 +429,7 @@ export function restingIn(music: ScoreMusic, time: number, from: number, to: num
   return seats.toReversed();
 }
 
-/**
- * Gives the length of the bar at a time: from its downbeat to the next downbeat.
- *
- * @param music The music of the score.
- * @param time The time, in song seconds.
- * @returns The bar length in seconds, or 2 s with fewer than two downbeats.
- */
+/** `time` is in song seconds. Returns the bar length in seconds, or 2 s with fewer than two downbeats. */
 export function barLengthAt(music: ScoreMusic, time: number): number {
   const { downbeats } = music;
   const i = Math.max(0, Math.min(lastAtOrBefore(downbeats, time), downbeats.length - 2));
@@ -526,13 +438,7 @@ export function barLengthAt(music: ScoreMusic, time: number): number {
   return start !== undefined && next !== undefined ? next - start : 2;
 }
 
-/**
- * Gives the length of the beat at a time: from its beat to the next beat.
- *
- * @param music The music of the score.
- * @param time The time, in song seconds.
- * @returns The beat length in seconds, or 0.5 s with fewer than two beats.
- */
+/** `time` is in song seconds. Returns the beat length in seconds, or 0.5 s with fewer than two beats. */
 export function beatLengthAt(music: ScoreMusic, time: number): number {
   const { beats } = music;
   const i = Math.max(0, Math.min(lastAtOrBefore(beats, time + 1e-6), beats.length - 2));

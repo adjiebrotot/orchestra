@@ -90,14 +90,6 @@ describe('musicIn (design 5.6)', () => {
 });
 
 describe('the lead of musicIn (design 5.6, UX audit 2026-10-05, SC4)', () => {
-  /**
-   * Makes a held note with a velocity.
-   *
-   * @param channel The channel.
-   * @param key The key.
-   * @param velocity The velocity.
-   * @returns The note on at 0 and the note off after 4 bars.
-   */
   const held = (channel: number, key: number, velocity: number) => [
     noteOn(0, channel, key, velocity),
     noteOff(QUARTER * 16, channel, key),
@@ -148,13 +140,7 @@ describe('the lead of musicIn (design 5.6, UX audit 2026-10-05, SC4)', () => {
     expect(lead[score.seats.findIndex((s) => s.section === 'violin')]).toBe(true);
   });
 
-  /**
-   * Makes a file of a choir of four voices under a flute and the violins: an orchestral file,
-   * so the choir has 8 singers that divide each chord (design 3.8).
-   *
-   * @param flute The key of the flute.
-   * @returns The score.
-   */
+  /** Makes an orchestral file, so the choir has 8 singers that divide each chord (design 3.8). */
   const choirUnder = (flute: number) =>
     scoreOf({
       tracks: [

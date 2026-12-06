@@ -28,12 +28,8 @@ import { BAR_COVER, viewFrame, viewOffset } from './frame.ts';
 import { clamp01 } from '../math.ts';
 
 /**
- * Gives the smallest count of checks of a test of a scene, so that the test of a demo is not
- * empty. A chamber test file is short, and a player alone has no other heads, so it can have none.
- *
- * @param scene The scene.
- * @param count The smallest count for a demo.
- * @returns The count, or -1 for a chamber test file.
+ * Returns `count` for a demo, or -1 for a chamber test file. A chamber test file is short, and a
+ * player alone has no other heads, so it can have none.
  */
 function leastChecks(scene: ShotScene, count: number): number {
   return SHOT_DEMOS.some((file) => file === scene.file) ? count : -1;
@@ -42,15 +38,10 @@ function leastChecks(scene: ShotScene, count: number): number {
 /** The aspects of the tests: a phone in portrait, a square, a desktop, and a wide screen. */
 const ASPECTS = [390 / 844, 1, 1.6, 2.4] as const;
 
-/** The step of the samples of the song time, in seconds. */
+/** In seconds. */
 const STEP = 0.2;
 
-/**
- * Gives the size in pixels of a view of an aspect.
- *
- * @param aspect The aspect.
- * @returns The width and the height.
- */
+/** Gives the size in pixels of a view of an aspect. */
 function sizeOf(aspect: number): [number, number] {
   return aspect < 1 ? [390, 844] : [Math.round(900 * aspect), 900];
 }
@@ -62,15 +53,12 @@ function sizeOf(aspect: number): [number, number] {
  */
 const FREE_AREA = { top: 1 - (2 * 92) / 844, bottom: -1 + (2 * 64) / 844 } as const;
 
-/** The full view, in the units of the view. */
 const FULL_VIEW = { top: 1, bottom: -1 } as const;
 
 /** The page with the drawer closed: nothing covers the canvas but the bar. */
 const NO_COVER = { right: 0, lift: 0, strip: 0 } as const;
 
-/**
- * The frame rule of design 5.6 for the close shots, as numbers of the design.
- */
+/** The frame rule of design 5.6 for the close shots, as numbers of the design. */
 const FRAME_RULES = {
   /** The boxes of another object nearer than this part of the depth of the focus count. */
   objectNear: 0.9,
@@ -83,7 +71,6 @@ const FRAME_RULES = {
    * in the geometric mean of the half sides of a portrait frame.
    */
   edgeRadius: 0.24,
-  /** The aspects of the test. */
   aspects: [1.6, 0.46],
 } as const;
 
@@ -101,19 +88,11 @@ const RULES = {
   sightStart: 0.3,
 } as const;
 
-/** An obstacle of the layout, with the clearance of design 5.6. */
 interface TestObstacle {
   readonly obstacle: Obstacle;
   readonly clearance: number;
 }
 
-/**
- * Gives the boxes within 0.4 m of a point: the body of the subject.
- *
- * @param obstacles The obstacles.
- * @param point The point.
- * @returns The boxes.
- */
 function bodyOf(obstacles: readonly TestObstacle[], point: Vec3): Set<PlacedBox> {
   return new Set(
     obstacles.flatMap(({ obstacle }) =>
@@ -122,16 +101,6 @@ function bodyOf(obstacles: readonly TestObstacle[], point: Vec3): Set<PlacedBox>
   );
 }
 
-/**
- * Tells if a segment crosses a box of the stage, except some boxes. The circle of each obstacle
- * is the only broad phase.
- *
- * @param obstacles The obstacles.
- * @param a The start of the segment.
- * @param b The end of the segment.
- * @param skip The boxes that do not count.
- * @returns True if the segment crosses a box.
- */
 function crossesBox(
   obstacles: readonly TestObstacle[],
   a: Vec3,
@@ -151,14 +120,6 @@ function crossesBox(
   });
 }
 
-/**
- * Samples the camera of a scene every 200 ms ({@link STEP}), from before the song start to after
- * its end.
- *
- * @param scene The scene.
- * @param aspect The aspect of the view.
- * @param visit Gets the time, the camera, the index of the shot, and the shot.
- */
 function sampleCamera(
   scene: ShotScene,
   aspect: number,
@@ -185,10 +146,6 @@ function sampleCamera(
 /**
  * Gives the subject of a conductor shot: the close view, with the target at the shoulders of the
  * bear, or the view over its shoulder, with the target in front of the bear.
- *
- * @param subjects The subjects of the scene.
- * @param shot The conductor shot.
- * @returns The subject.
  */
 function conductorOf(subjects: StageSubjects, shot: Shot): Subject {
   const { conductor } = subjects;
@@ -202,14 +159,7 @@ function conductorOf(subjects: StageSubjects, shot: Shot): Subject {
     : conductorBackSubject(subjects, conductor, shot.target);
 }
 
-/**
- * Finds the obstacle of the owner of sight points: a player of the layout, or the conductor.
- *
- * @param scene The scene.
- * @param obstacles The obstacles of the layout.
- * @param owner The index of the player in the layout, or -1 for the conductor.
- * @returns The obstacle.
- */
+/** `owner` is the index of the player in the layout, or -1 for the conductor. */
 function ownObstacle(scene: ShotScene, obstacles: readonly Obstacle[], owner: number): Obstacle {
   const place = scene.layout.players[owner];
   const label = place
@@ -222,27 +172,12 @@ function ownObstacle(scene: ShotScene, obstacles: readonly Obstacle[], owner: nu
   return found;
 }
 
-/**
- * Gives the times of a shot that the frame tests read: its start after the blend, its middle,
- * and its end.
- *
- * @param scene The scene.
- * @param shot The shot.
- * @returns The song times.
- */
 function shotTimes(scene: ShotScene, shot: Shot): number[] {
   const start = Math.max(shot.startSec, 0) + shot.blendSec;
   const end = Math.min(shot.endSec, scene.score.durationSec + 1) - 1e-3;
   return [start, (start + end) / 2, end];
 }
 
-/**
- * Gives the subject of a close shot.
- *
- * @param subjects The subjects of the scene.
- * @param shot The shot.
- * @returns The subject, or `null` for a wide or a high shot.
- */
 function closeSubject(subjects: StageSubjects, shot: Shot): Subject | null {
   switch (shot.kind) {
     case 'conductor':
@@ -265,13 +200,6 @@ function closeSubject(subjects: StageSubjects, shot: Shot): Subject | null {
  */
 export const SHOT_FRAME_SHARDS = 3;
 
-/**
- * Registers the tests of the camera frames of some scenes (design 5.6). The tests check the
- * clearance of the camera, the angle to the front of the subject, the beam, the subject in the
- * frame, and the subject behind other items.
- *
- * @param scenes The scenes.
- */
 export function describeShotFrames(scenes: readonly ShotScene[]): void {
   describe('the clearance of the camera (design 5.6)', () => {
     it.each(scenes)(
@@ -303,7 +231,6 @@ export function describeShotFrames(scenes: readonly ShotScene[]): void {
                 expect(d, `${where}, ${obstacle.label}`).toBeGreaterThanOrEqual(clearance - 1e-6);
               }
             }
-            // The line of sight from 0.3 m outside the target to the camera.
             const skip = new Set([
               ...(held[index] ?? []),
               ...(shot.blendSec > 0 ? (held[index - 1] ?? []) : []),
@@ -548,7 +475,6 @@ export function describeShotFrames(scenes: readonly ShotScene[]): void {
           if (!subject) {
             continue;
           }
-          // The rule reads the start and the end of the move, in a desktop view.
           for (const key of [shot.from, shot.to]) {
             const position = new Vector3(
               ...keyPosition(plan.stageSide, shot.target, shot.halfHeight, key, 1.6),
@@ -574,7 +500,6 @@ export function describeShotFrames(scenes: readonly ShotScene[]): void {
               }
               const center = new Vector3(...head.center);
               const share = position.distanceTo(center) / focus;
-              // The top of the head on the screen: the middle moved up in the view by its radius.
               const top = new Vector3(...head.center).addScaledVector(up, head.radius);
               const p = center.project(camera);
               if (subject.floor.length > 0 && top.project(camera).y < floor) {
@@ -598,8 +523,6 @@ export function describeShotFrames(scenes: readonly ShotScene[]): void {
         const { score, layout, models, plan } = scene;
         const subjects = prepareSubjects(score, layout, models);
         const obstacles = layoutObstacles(layout, models);
-        // The owner of each obstacle: the index of the player, -1 for the conductor, or null for a
-        // stand or the risers.
         const labels = layout.players.map(
           (p) =>
             `${p.cast.species} ${p.cast.instrument} (seat ${p.cast.seatIndex}, player ${p.cast.player})`,
@@ -635,12 +558,6 @@ export function describeShotFrames(scenes: readonly ShotScene[]): void {
               camera.updateMatrixWorld();
               const tanV = Math.tan(((key.fov / 2) * Math.PI) / 180);
               const tanH = tanV * aspect;
-              /**
-               * Gives the depth of a point in front of the camera, and its place on the screen.
-               *
-               * @param point The point.
-               * @returns The depth, the x, and the y in the units of the view.
-               */
               const toScreen = (point: Vec3): [number, number, number] => {
                 view.set(...point).applyMatrix4(camera.matrixWorldInverse);
                 const depth = -view.z;
@@ -708,8 +625,6 @@ export function describeShotFrames(scenes: readonly ShotScene[]): void {
                 if (depth <= 0 || distance >= 0.95 * focus) {
                   continue;
                 }
-                // The unit of the size: half the height of a landscape frame, and the geometric
-                // mean of the half sides of a portrait frame.
                 const size = head.radius / (depth * Math.sqrt(tanV * Math.min(tanV, tanH)));
                 // More than a thin cap shows: the middle is less than half the radius outside the
                 // frame edge. The test reads the view axes, because a head near the plane of the
@@ -806,11 +721,8 @@ export function describeShotFrames(scenes: readonly ShotScene[]): void {
 }
 
 /**
- * Builds the demos of one shard of {@link SHOT_DEMOS} and registers their tests of the camera
- * frames. Each shard file calls it with its own shard, so that Vitest runs the shards in separate
- * workers, and a new demo joins a shard with no new file.
- *
- * @param shard The shard, from 1 to {@link SHOT_FRAME_SHARDS}.
+ * Each shard file calls this with its own shard (from 1 to {@link SHOT_FRAME_SHARDS}), so that
+ * Vitest runs the shards in separate workers, and a new demo joins a shard with no new file.
  */
 export async function describeShotFrameShard(shard: number): Promise<void> {
   const demos = shardOf(await shotDemos(), shard, SHOT_FRAME_SHARDS);

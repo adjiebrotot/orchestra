@@ -42,18 +42,14 @@ const NO_OWNER = -2;
 /** The number of steps of the search for the closest point of a segment to a box. */
 const SEARCH_STEPS = 24;
 
-/** The part of the search interval that each golden section step keeps. */
 const GOLDEN = (Math.sqrt(5) - 1) / 2;
 
-/** One box of an obstacle, with its sphere for the broad phase and its clearance. */
 export interface ClearBox extends PlacedBox {
   /** Half of the diagonal of the box: a sphere of this radius around its center holds it. */
   readonly reach: number;
-  /** The smallest distance from the camera to the box. */
   readonly clearance: number;
 }
 
-/** The kinds of obstacle on the stage. */
 type ObstacleKind = 'conductor' | 'player' | 'stand' | 'risers';
 
 /** One obstacle: its boxes and a circle around them in the stage plane. */
@@ -67,7 +63,6 @@ interface ClearObstacle {
   readonly x: number;
   readonly z: number;
   readonly radius: number;
-  /** The lowest bottom of its boxes. */
   readonly minY: number;
   readonly maxY: number;
   readonly clearance: number;
@@ -80,14 +75,8 @@ export interface StageClearance {
 }
 
 /**
- * Prepares the obstacles of a layout for the camera tests: the boxes of `layoutObstacles()`,
- * with the clearance, the owner, and the kind of each one. `layoutObstacles()` gives the
- * conductor first, if the layout has one, then the players in the order of the layout, then the
- * stands, then the risers.
- *
- * @param layout The layout.
- * @param models The player models of the score.
- * @returns The obstacles.
+ * `layoutObstacles()` gives the conductor first, if the layout has one, then the players in the
+ * order of the layout, then the stands, then the risers.
  */
 export function prepareClearance(layout: SceneLayout, models: ModelCache): StageClearance {
   // A chamber group has no conductor, so its first obstacle is its first player (design 4.2).
@@ -134,14 +123,10 @@ export function prepareClearance(layout: SceneLayout, models: ModelCache): Stage
 }
 
 /**
- * Finds the boxes of the body of a subject: each box within 0.4 m of the target. A footprint has
- * one box for the parts of each bone in each band of 0.2 m, so the body of the subject and the
- * instrument at its chest are several boxes around the target. The line of sight skips them, and
- * a far part of a large instrument, such as the piano case, still counts (design 5.6).
- *
- * @param clearance The obstacles.
- * @param point The target.
- * @returns The boxes of the body.
+ * A footprint has one box for the parts of each bone in each band of 0.2 m, so the body of the
+ * subject and the instrument at its chest are several boxes around `point`. The line of sight
+ * skips them, and a far part of a large instrument, such as the piano case, still counts (design
+ * 5.6).
  */
 export function bodyBoxes(clearance: StageClearance, point: Vec3): Set<ClearBox> {
   const held = new Set<ClearBox>();
@@ -159,15 +144,7 @@ export function bodyBoxes(clearance: StageClearance, point: Vec3): Set<ClearBox>
   return held;
 }
 
-/**
- * Calculates the distance from a point to a box.
- *
- * @param box The box.
- * @param x The x of the point.
- * @param y The y of the point.
- * @param z The z of the point.
- * @returns The distance, 0 inside the box.
- */
+/** Returns 0 inside the box. */
 export function pointBoxDistance(box: PlacedBox, x: number, y: number, z: number): number {
   const dx = x - box.x;
   const dz = z - box.z;
@@ -177,7 +154,7 @@ export function pointBoxDistance(box: PlacedBox, x: number, y: number, z: number
   return Math.hypot(Math.max(0, lx), Math.max(0, ly), Math.max(0, lz));
 }
 
-/** A segment in the stage axes: from a to b. */
+/** In the stage axes. */
 export interface Segment {
   ax: number;
   ay: number;
@@ -189,25 +166,13 @@ export interface Segment {
 
 /** The part of a segment inside the slabs of a box, from 0 at its start to 1 at its end. */
 interface SlabRange {
-  /** The part where the segment enters all slabs so far. */
   enter: number;
-  /** The earliest part where the segment leaves a slab so far. */
   exit: number;
 }
 
 /** The scratch range of {@link segmentCrossesGrownBox}. Each call writes it before it reads it. */
 const SLAB: SlabRange = { enter: 0, exit: 1 };
 
-/**
- * Cuts the range of a segment to one slab of a box.
- *
- * @param range The range to cut.
- * @param a The coordinate of the start of the segment on the axis of the slab.
- * @param b The coordinate of the end of the segment on the axis of the slab.
- * @param min The low side of the slab.
- * @param max The high side of the slab.
- * @returns True if a part of the segment stays inside all slabs so far.
- */
 function clipSlab(range: SlabRange, a: number, b: number, min: number, max: number): boolean {
   const d = b - a;
   if (Math.abs(d) < 1e-12) {
@@ -221,13 +186,8 @@ function clipSlab(range: SlabRange, a: number, b: number, min: number, max: numb
 }
 
 /**
- * Tells if a segment crosses a box that grows by a margin on each side (the slab test in the axes
- * of the box). A segment that misses the grown box keeps more than the margin from the box.
- *
- * @param box The box.
- * @param s The segment.
- * @param grow The margin, in meters.
- * @returns True if a point of the segment is inside the grown box.
+ * `grow` is the margin on each side, in meters. A segment that misses the grown box keeps more
+ * than the margin from the box.
  */
 function segmentCrossesGrownBox(box: PlacedBox, s: Segment, grow: number): boolean {
   const ax = s.ax - box.x;
@@ -245,24 +205,13 @@ function segmentCrossesGrownBox(box: PlacedBox, s: Segment, grow: number): boole
   );
 }
 
-/**
- * Tells if a segment crosses a box (the slab test in the axes of the box).
- *
- * @param box The box.
- * @param s The segment.
- * @returns True if a point of the segment is inside the box.
- */
 export function segmentCrossesBox(box: PlacedBox, s: Segment): boolean {
   return segmentCrossesGrownBox(box, s, 0);
 }
 
 /**
- * Calculates the distance from a segment to a box. The distance from a point of the segment to
- * the box is convex along the segment, so a golden section search finds its least value.
- *
- * @param box The box.
- * @param s The segment.
- * @returns The distance, 0 if the segment crosses the box.
+ * The distance from a point of the segment to the box is convex along the segment, so a golden
+ * section search finds its least value. Returns 0 if the segment crosses the box.
  */
 export function segmentBoxDistance(box: PlacedBox, s: Segment): number {
   if (segmentCrossesBox(box, s)) {
@@ -290,13 +239,8 @@ export function segmentBoxDistance(box: PlacedBox, s: Segment): number {
 }
 
 /**
- * Calculates the square of the distance from a point to a segment in the stage plane. The broad
- * phase compares squares, because a square root costs more than a product.
- *
- * @param x The x of the point.
- * @param z The z of the point.
- * @param s The segment. Its y values do not count.
- * @returns The square of the distance in the plane.
+ * The broad phase compares squares in the stage plane, because a square root costs more than a
+ * product.
  */
 function flatDistanceSquared(x: number, z: number, s: Segment): number {
   const dx = s.bx - s.ax;
@@ -308,15 +252,6 @@ function flatDistanceSquared(x: number, z: number, s: Segment): number {
   return ex * ex + ez * ez;
 }
 
-/**
- * Calculates the square of the distance from a point to a segment.
- *
- * @param x The x of the point.
- * @param y The y of the point.
- * @param z The z of the point.
- * @param s The segment.
- * @returns The square of the distance.
- */
 function pointSegmentDistanceSquared(x: number, y: number, z: number, s: Segment): number {
   const dx = s.bx - s.ax;
   const dy = s.by - s.ay;
@@ -330,16 +265,7 @@ function pointSegmentDistanceSquared(x: number, y: number, z: number, s: Segment
   return ex * ex + ey * ey + ez * ez;
 }
 
-/**
- * Tells if a segment keeps a margin from the boxes. The broad phase skips each obstacle whose
- * square, circle, or top is far from the segment, then each box whose sphere is far from it.
- *
- * @param clearance The obstacles.
- * @param s The segment.
- * @param margin The margin for each box: its clearance (design 5.6), or 0 for a line of sight.
- * @param skip The boxes that the test skips: the body of the subject.
- * @returns True if no box comes closer than its margin.
- */
+/** `margin` is the clearance of each box (design 5.6), or 0 for a line of sight. */
 export function segmentClear(
   clearance: StageClearance,
   s: Segment,
@@ -357,7 +283,6 @@ export function segmentClear(
     if (lowY >= obstacle.maxY + gap) {
       continue;
     }
-    // The square around the circle of the obstacle misses the box around the segment.
     const reach = obstacle.radius + gap;
     if (
       obstacle.x + reach < minX ||
@@ -393,16 +318,9 @@ export function segmentClear(
 }
 
 /**
- * Gives the obstacles that can come near a segment between two of some points, such as the
- * cameras, the target, and the sight points of one camera move (design 5.6). An obstacle whose top
- * with its clearance is below each point, or whose square with its clearance misses the box around
- * the points, also passes the broad phase of {@link segmentClear} for each such segment. Thus the
- * tests of these segments give the same results with the near obstacles alone, and each test
- * reads fewer obstacles.
- *
- * @param clearance The obstacles.
- * @param points The points. There is at least one.
- * @returns The near obstacles, in their order.
+ * Gives the obstacles that can come near a segment between two of `points` (design 5.6). Each
+ * dropped obstacle also passes the broad phase of {@link segmentClear} for each such segment, so
+ * the tests give the same results with the near obstacles alone. `points` has at least one entry.
  */
 export function nearClearance(clearance: StageClearance, points: readonly Vec3[]): StageClearance {
   let lowY = Infinity;
@@ -434,14 +352,6 @@ export function nearClearance(clearance: StageClearance, points: readonly Vec3[]
   return { obstacles };
 }
 
-/**
- * Writes a segment.
- *
- * @param out The segment to write.
- * @param a The start.
- * @param b The end.
- * @returns `out`.
- */
 function setSegment(out: Segment, a: Vec3, b: Vec3): Segment {
   out.ax = a[0];
   out.ay = a[1];
@@ -454,20 +364,8 @@ function setSegment(out: Segment, a: Vec3, b: Vec3): Segment {
 
 /**
  * Tells if a camera sees its target and keeps its distances (design 5.6). The camera of a
- * narrower view stands farther out on the same ray, so one test covers a range of views.
- *
- * - The camera is at least 0.6 m above the stage top.
- * - The line of sight from 0.3 m outside the target to the farthest camera crosses no box, except
- *   the boxes of the body of the subject.
- * - Each camera from the nearest to the farthest keeps 0.6 m from each box, and 1.0 m from each
- *   box of the podium and the conductor.
- *
- * @param clearance The obstacles.
- * @param target The target.
- * @param near The camera of the widest view.
- * @param far The camera of the narrowest view, on the ray from the target through `near`.
- * @param skip The boxes of the body of the subject.
- * @returns True if the camera is clear.
+ * narrower view stands farther out on the same ray, so one test covers a range of views: `far` is
+ * on the ray from `target` through `near`.
  */
 export function cameraClear(
   clearance: StageClearance,
@@ -489,12 +387,6 @@ export function cameraClear(
 /**
  * Tells if the line of sight from 0.3 m outside the target to a camera crosses no box, except
  * the boxes of the body of the subject (design 5.6).
- *
- * @param clearance The obstacles.
- * @param target The target.
- * @param camera The camera.
- * @param skip The boxes of the body of the subject.
- * @returns True if the line is clear.
  */
 export function targetLineClear(
   clearance: StageClearance,
@@ -515,7 +407,6 @@ export function targetLineClear(
   return segmentClear(clearance, segment, 'none', skip);
 }
 
-/** The sight points of a subject: the owner of the points, the head, and the other points. */
 export interface SightPoints {
   /** The owner of the points, as in the obstacles. Its boxes do not hide its head. */
   readonly owner: number;
@@ -523,28 +414,20 @@ export interface SightPoints {
   readonly parts: readonly Vec3[];
 }
 
-/** One line of sight of a subject: its point and the boxes that it skips. */
 interface SightLine {
   readonly point: Vec3;
   readonly skip: ReadonlySet<ClearBox>;
 }
 
-/** The lines of sight of a subject, for {@link sightsClear}. */
 export interface SubjectSightLines {
   readonly head: SightLine;
   readonly parts: readonly SightLine[];
 }
 
 /**
- * Prepares the lines of sight of a subject (design 5.6). Each line skips the body of the
- * subject. The line to the head also skips all boxes of its owner, because a footprint box of
- * the head band holds the head. A line to a hand or to the instrument also skips each box within
- * 0.25 m of its point. A far part of a large instrument, such as the piano case, still counts.
- *
- * @param clearance The obstacles.
- * @param sights The sight points.
- * @param body The boxes of the body of the subject.
- * @returns The lines of sight.
+ * Prepares the lines of sight of a subject (design 5.6). The line to the head also skips all
+ * boxes of its owner, because a footprint box of the head band holds the head. A far part of a
+ * large instrument, such as the piano case, still counts.
  */
 export function prepareSightLines(
   clearance: StageClearance,
@@ -573,16 +456,6 @@ export function prepareSightLines(
   return { head: { point: sights.head, skip: headSkip }, parts };
 }
 
-/**
- * Tells if one line of sight from its point to a camera crosses no box. The line starts 0.15 m
- * from its point, toward the camera.
- *
- * @param clearance The obstacles.
- * @param line The line of sight.
- * @param camera The camera.
- * @param out The segment to write.
- * @returns True if the line is clear.
- */
 function sightClear(
   clearance: StageClearance,
   line: SightLine,
@@ -601,15 +474,7 @@ function sightClear(
   return segmentClear(clearance, out, 'none', line.skip);
 }
 
-/**
- * Tells if a camera sees the sight points of a subject (design 5.6): the line of sight to the
- * head crosses no box, and at most one line to a hand or to the instrument crosses a box.
- *
- * @param clearance The obstacles.
- * @param lines The lines of sight of the subject.
- * @param camera The camera.
- * @returns True if the camera sees the subject.
- */
+/** Tells if a camera sees the sight points of a subject (design 5.6). */
 export function sightsClear(
   clearance: StageClearance,
   lines: SubjectSightLines,

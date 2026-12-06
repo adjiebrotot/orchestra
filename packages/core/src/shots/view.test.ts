@@ -17,20 +17,15 @@ import type { Vec3 } from '../models/tuples.ts';
 describe('defaultView', () => {
   it('puts the camera in front of the stage on the audience axis (design 4.5, scene.png 01)', () => {
     const view = defaultView(10, 1440, 900);
-    // The landscape rule: 0.58 of the default distance of 33 m on a desktop.
     expect(view.distance).toBeCloseTo(0.58 * 33, 9);
-    // The target is 0.25 m below the stage top and 0.7 m behind the stage center.
     expect(view.target).toEqual([0, -0.25, -0.7]);
     const [x, y, z] = view.position.map((v, k) => v - (DEFAULT_TARGET[k] ?? NaN));
     expect(Math.hypot(x ?? NaN, y ?? NaN, z ?? NaN)).toBeCloseTo(view.distance, 9);
-    // On the audience axis (+z), as orchestra-latest.png.
     expect(x).toBeCloseTo(0, 9);
     expect(z).toBeGreaterThan(0);
   });
 
   it('keeps the width of the orchestra on a narrower landscape viewport', () => {
-    // A wider viewport keeps the distance of the desktop. A narrower one moves the camera back
-    // with the width, up to the aspect 1.
     expect(defaultView(10, 1920, 900).distance).toBeCloseTo(0.58 * 33, 9);
     expect(defaultView(10, 1200, 900).distance).toBeCloseTo(0.58 * 33 * (1.6 / (4 / 3)), 9);
     expect(defaultView(10, 800, 800).distance).toBeCloseTo(0.58 * 1.6 * 33, 9);
@@ -39,7 +34,6 @@ describe('defaultView', () => {
   it('gives the portrait camera the distance of its rule (design 4.5, SC8)', () => {
     const view = defaultView(10, 390, 844);
     const [x, , z] = view.position.map((v, k) => v - (view.target[k] ?? NaN));
-    // The full rule: 0.68 of the default distance.
     expect(view.distance).toBeCloseTo((0.68 * 33 * 844) / 390, 9);
     expect(x).toBeCloseTo(0, 9);
     expect(z).toBeGreaterThan(0);
@@ -101,12 +95,6 @@ describe('orbitMinDistance', () => {
   /** The highest point of the players above the stage top, in meters. */
   const top = 2.5;
 
-  /**
-   * Gives the unit vector from the target to a camera at an elevation on the audience axis.
-   *
-   * @param degrees The elevation, in degrees.
-   * @returns The unit vector.
-   */
   function up(degrees: number): Vec3 {
     const e = (degrees * Math.PI) / 180;
     return [0, Math.sin(e), Math.cos(e)];
