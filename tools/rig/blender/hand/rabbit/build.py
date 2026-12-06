@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
 OUT = os.path.join(ROOT, 'scratch', 'hand', os.path.basename(HERE))
 os.makedirs(OUT, exist_ok=True)
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'rig', 'blender'))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import redits as ce

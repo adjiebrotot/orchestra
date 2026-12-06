@@ -1127,7 +1127,7 @@ def belly_key(body, rig):
     rule = P.get('belly')
     if not rule:
         return
-    sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'rig', 'blender'))
     import bind_edit as be
 
     me = body.data

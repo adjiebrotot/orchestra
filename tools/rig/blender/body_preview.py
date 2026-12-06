@@ -17,7 +17,7 @@ never holds it.
 In a live Blender, call only the functions below. No function resets Blender or loads a file:
 
     import sys
-    sys.path.insert(0, '<repo>/tools/blender')
+    sys.path.insert(0, '<repo>/tools/rig/blender')
     import body_preview as sp
     sp.load_preview('cat', '<repo>/scratch/pose-preview/violist.json')
     sp.refresh_preview()
@@ -49,7 +49,7 @@ from mathutils import Matrix, Quaternion, Vector
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 #: The export script of a hand rig.
-EXPORT = os.path.join(ROOT, 'tools', 'blender', 'export_rig.py')
+EXPORT = os.path.join(ROOT, 'tools', 'rig', 'blender', 'export_rig.py')
 
 #: The names of the collection, the Action, and the objects of the preview.
 COLLECTION, ACTION = 'app_preview', 'app_preview'
