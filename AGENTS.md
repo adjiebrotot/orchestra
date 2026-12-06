@@ -98,5 +98,5 @@ Read only those sections of it: its other sections serve a person who sends a pu
   checklist, and the images of a mesh. Read it before you brief or start a rigging round.
 - [`perf-work.md`](docs/agents/perf-work.md): the measure lock and the traps of a speed or load
   round. Read it before work on the frame time or the load time.
-- [`look-work.md`](docs/agents/look-work.md): the look rounds. Read it before work on the light,
-  the colors, or the grade.
+- [`look-work.md`](docs/agents/look-work.md): the look rounds and the steps of a new venue. Read
+  it before work on the light, the colors, the grade, or a venue.
