@@ -50,17 +50,14 @@ that stay on. Each other check of this module runs on request.
 
 ### The check script
 
-`tools/measure/check-commits.sh` runs on request. Its head comment gives the cache and the exit
-codes.
-
+`tools/measure/check-commits.sh` runs only on request. Its head comment gives the cache and the
+exit codes. When the manager asks for it:
 
 - Before your report, run `tools/measure/check-commits.sh --tip <base>` one time. `<base>` is
   `main` on a branch. On `main`, `<base>` is the parent of your first commit.
 - The script caches each passed result by tree, so the merge gets a `hit` for each commit.
 - Run it in the background, and wait for its exit notice ("Probes and the shell"). A new commit
   during the run gives the exit code 4: run it again.
-- Also run `tools/measure/check-commits.sh HEAD~1` after each commit that moves code between
-  files, before the next commit.
 
 ## Where to work
 
