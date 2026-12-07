@@ -1346,10 +1346,11 @@ sources. This section gives the rules and the code of each part.
   `packages/render/src/hall/hall-splay.ts`, kind `slat`). The slats are lighter than the case
   (`HALL_COLORS.slat`), and each slat has a small change of tone and of hue toward red
   (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), so that no slat turns olive or gray in the dark. A
-  hidden lamp at the foot (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`), a wash along the wall
-  (`HALL_WOOD.slatWash`, `HALL_WOOD.slatWashReach`), and a soft band on each slat
-  (`HALL_WOOD.slatBand`) make the wall glow amber, below the players in the rank of the light. The
-  wall reaches `SPLAY.bays` bays of the side wall.
+  hidden lamp at the foot (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`) and a soft band on each
+  slat (`HALL_WOOD.slatBand`) light the base. The wall wash (`HALL_WOOD.slatWash`,
+  `HALL_WOOD.slatWashReach`) falls toward a dark top. Thus the slats stay amber and stay below the
+  stage floor and the players in the rank of the light. The wall reaches `SPLAY.bays` bays of the
+  side wall.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of
   `packages/render/src/hall/hall-ceiling.ts`), with coffers (`ceilingPlan()`, `CEILING.coffer`), beams
   (`CEILING.beam`, `addBeams()`, `ceilingUniforms()`), a cove (`COVE`, `addCove()` of

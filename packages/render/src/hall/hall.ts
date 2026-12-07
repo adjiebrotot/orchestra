@@ -149,11 +149,11 @@ export const HALL_WOOD = {
   /** The share of red against yellow from one slat to the next. */
   slatHue: 0.12,
   /** In linear values, for the hidden lamp along the foot of a slat wall. */
-  slatGlow: 0.38,
+  slatGlow: 0.5,
   /** The height over which that lamp falls to 1/e, in hall units. */
-  slatReach: 0.13,
+  slatReach: 0.2,
   /** As a factor of the color of the wood: from the floor, from the ceiling, and a base. */
-  slatWash: { floor: 0.7, top: 0.42, base: 0.13 },
+  slatWash: { floor: 0.55, top: 0.2, base: 0.1 },
   /**
    * The height over which the wash falls to 1/e, from the floor and from the ceiling, in hall
    * units.
