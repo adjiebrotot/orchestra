@@ -32,10 +32,10 @@ export const FINISHES = {
   matte: { roughness: 0.85, metalness: 0, reflection: 1, crease: 0 },
   varnish: { roughness: 0.3, metalness: 0, reflection: 1.8, crease: 60 },
   lacquer: { roughness: 0.16, metalness: 0, reflection: 2.2, crease: 60 },
-  metal: { roughness: 0.26, metalness: 0.6, reflection: 2.4, crease: 60 },
+  metal: { roughness: 0.18, metalness: 0.9, reflection: 4, crease: 60 },
   eye: { roughness: 0.16, metalness: 0, reflection: 2.2, crease: 60 },
   polish: { roughness: 0.08, metalness: 0, reflection: 1.1, crease: 60 },
-  string: { roughness: 0.26, metalness: 0.6, reflection: 2.4, crease: 60 },
+  string: { roughness: 0.18, metalness: 0.9, reflection: 4, crease: 60 },
   felt: { roughness: 0.9, metalness: 0, reflection: 1, crease: 60 },
 } as const satisfies Readonly<Record<Finish, FinishValues>>;
 

@@ -995,7 +995,7 @@ axes of the mesh, and the mesh uses the detached bind mode of three.js with the 
 | `matte`   | Cloth, raw wood, the stage, the props, and the bodies.    | No gloss. A body smooths the angles below its crease angle.    |
 | `varnish` | The varnished wood of the bowed strings, the harp, the bassoon, the drums, and the xylophone. | A soft gloss.                                                         |
 | `lacquer` | The black lacquer of the piano bench, the woodwinds, and the timpani frame, and the bead eyes. | A sharp gloss.                                                        |
-| `metal`   | Brass, bronze, copper, chrome, nickel silver, and silver. | Sharp highlights, and a half metal look with the color of the metal.  |
+| `metal`   | Brass, bronze, copper, chrome, nickel silver, and silver. | High metalness with low roughness and a strong environment reflection, so brass and copper show dark bodies and colored highlights. |
 | `eye`     | The eyeballs of a hand rig.                               | The gloss of `lacquer`, and the only finish that the eye light reaches. |
 | `polish`  | The case, the lid, the desk, the legs, and the lyre of the grand piano. | A mirror gloss with a weak reflection, because a stronger reflection of the warm lamps turned the black case brown. |
 | `string`  | The strings in the open piano.                            | The values of `metal`. A string thinner than a pixel fades toward the color of the plate below it (`STRING_FADE`), because thin strings make a moiré. |
