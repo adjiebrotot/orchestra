@@ -23,8 +23,8 @@ import type { ShotUniforms } from './shot-light.ts';
 
 /**
  * Makes the finish table of design 4.5: the roughness in the green channel and the metalness in
- * the blue channel, as three.js reads them. The red channel holds a quarter of the factor of the
- * reflection ({@link addFinishReflection}).
+ * the blue channel, as three.js reads them. The red channel holds a quarter of `reflection`, and
+ * the alpha channel holds `(graze - 1) / 7` ({@link addFinishReflection}).
  */
 function createFinishTexture(): DataTexture {
   const texels = new Uint8Array(FINISH_ORDER.length * 4);
@@ -32,7 +32,7 @@ function createFinishTexture(): DataTexture {
     texels[i * 4] = Math.round(Math.min(FINISHES[finish].reflection / 4, 1) * 255);
     texels[i * 4 + 1] = Math.round(FINISHES[finish].roughness * 255);
     texels[i * 4 + 2] = Math.round(FINISHES[finish].metalness * 255);
-    texels[i * 4 + 3] = 255;
+    texels[i * 4 + 3] = Math.round(Math.min(Math.max(FINISHES[finish].graze - 1, 0) / 7, 1) * 255);
   }
   const texture = new DataTexture(texels, FINISH_ORDER.length, 1, RGBAFormat);
   texture.magFilter = NearestFilter;
@@ -57,8 +57,8 @@ function addPlayerFill(shader: WebGLProgramParametersWithUniforms): void {
 }
 
 /**
- * Scales the reflection of the environment by the red channel of the finish table (design 4.5,
- * materials). Call it in `onBeforeCompile`.
+ * Scales the reflection of the environment by the red and alpha channels of the finish table
+ * (design 4.5, materials). Call it in `onBeforeCompile`.
  */
 function addFinishReflection(shader: WebGLProgramParametersWithUniforms): void {
   if (!shader.fragmentShader.includes('#include <lights_fragment_end>')) {
@@ -66,7 +66,12 @@ function addFinishReflection(shader: WebGLProgramParametersWithUniforms): void {
   }
   shader.fragmentShader = shader.fragmentShader.replace(
     '#include <lights_fragment_end>',
-    '#include <lights_fragment_end>\nreflectedLight.indirectSpecular *= texture2D(roughnessMap, vRoughnessMapUv).r * 4.0;',
+    [
+      '#include <lights_fragment_end>',
+      'vec4 finishTexel = texture2D(roughnessMap, vRoughnessMapUv);',
+      'float finishGraze = pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 5.0);',
+      'reflectedLight.indirectSpecular *= finishTexel.r * 4.0 * (1.0 + finishTexel.a * 7.0 * finishGraze);',
+    ].join('\n'),
   );
 }
 

@@ -997,16 +997,17 @@ axes of the mesh, and the mesh uses the detached bind mode of three.js with the 
 | `lacquer` | The black lacquer of the piano bench, the woodwinds, and the timpani frame, and the bead eyes. | A sharp gloss.                                                        |
 | `metal`   | Brass, bronze, copper, chrome, nickel silver, and silver. | High metalness with low roughness and a strong environment reflection, so brass and copper show dark bodies and colored highlights. |
 | `eye`     | The eyeballs of a hand rig.                               | The gloss of `lacquer`, and the only finish that the eye light reaches. |
-| `polish`  | The case, the lid, the desk, the legs, and the lyre of the grand piano. | A mirror gloss with a weak reflection, because a stronger reflection of the warm lamps turned the black case brown. |
+| `polish`  | The case, the lid, the desk, the legs, and the lyre of the grand piano. | A mirror gloss with a weak face-on reflection and a stronger grazing reflection (`graze`), so the case stays black from the front and catches light at flat angles. |
 | `string`  | The strings in the open piano.                            | The values of `metal`. A string thinner than a pixel fades toward the color of the plate below it (`STRING_FADE`), because thin strings make a moiré. |
 | `felt`    | The felt and the yarn heads of the mallets and the beater. | No gloss, as `matte`, with smooth normals, so that a small round head does not shade as a cut stone. |
 
-Each finish also has a factor of the reflection of the environment (`reflection`). The red
-channel of the finish table holds it, and the player shader scales the reflection by it
-(`addFinishReflection()` of `packages/render/src/geometry.ts`). Reason: the hall is dark, so the
-physical reflection of a polished finish shows almost nothing, and a full metalness looks black.
-With the factor, the brass, the copper, the lacquer, and the string varnish show the warm lamps and
-the lit stage. The fur stays matte with the factor 1.
+Each finish also has two environment reflection factors: `reflection` in the red channel of the
+finish table, and `graze` in the alpha channel (`addFinishReflection()` of
+`packages/render/src/geometry.ts`). `graze` boosts the reflection at flat view angles through a
+Schlick fifth power. Reason: the hall is dark, so the physical reflection of a polished finish shows
+almost nothing, and a full metalness looks black. With both factors, the metal, the lacquer, the
+piano polish, and the varnish catch the warm lamps while the piano stays black from the front. The
+fur stays matte with both factors at 1.
 
 A body shows a color map of its fur in place of its face colors (`Body.texture`). The module
 holds the image path and the code of the texture point of each fur corner, and the module

@@ -23,20 +23,22 @@ interface FinishValues {
   readonly metalness: number;
   /** Environment reflection factor, from 0 to 4 (design 4.5, materials). */
   readonly reflection: number;
+  /** Extra reflection factor at a flat view angle, from 1 to 8 (design 4.5, materials). */
+  readonly graze: number;
   /** Crease angle in degrees; 0 keeps each face flat (design 4.5, materials). */
   readonly crease: number;
 }
 
 /** Design 4.5, materials. The key order sets the indices in {@link MeshData.finishes}. */
 export const FINISHES = {
-  matte: { roughness: 0.85, metalness: 0, reflection: 1, crease: 0 },
-  varnish: { roughness: 0.3, metalness: 0, reflection: 1.8, crease: 60 },
-  lacquer: { roughness: 0.16, metalness: 0, reflection: 2.2, crease: 60 },
-  metal: { roughness: 0.18, metalness: 0.9, reflection: 4, crease: 60 },
-  eye: { roughness: 0.16, metalness: 0, reflection: 2.2, crease: 60 },
-  polish: { roughness: 0.08, metalness: 0, reflection: 1.1, crease: 60 },
-  string: { roughness: 0.18, metalness: 0.9, reflection: 4, crease: 60 },
-  felt: { roughness: 0.9, metalness: 0, reflection: 1, crease: 60 },
+  matte: { roughness: 0.85, metalness: 0, reflection: 1, graze: 1, crease: 0 },
+  varnish: { roughness: 0.3, metalness: 0, reflection: 1.8, graze: 1, crease: 60 },
+  lacquer: { roughness: 0.16, metalness: 0, reflection: 2.2, graze: 1, crease: 60 },
+  metal: { roughness: 0.18, metalness: 0.9, reflection: 4, graze: 1, crease: 60 },
+  eye: { roughness: 0.16, metalness: 0, reflection: 2.2, graze: 1, crease: 60 },
+  polish: { roughness: 0.08, metalness: 0, reflection: 1.1, graze: 5, crease: 60 },
+  string: { roughness: 0.18, metalness: 0.9, reflection: 4, graze: 1, crease: 60 },
+  felt: { roughness: 0.9, metalness: 0, reflection: 1, graze: 1, crease: 60 },
 } as const satisfies Readonly<Record<Finish, FinishValues>>;
 
 export const FINISH_ORDER: readonly Finish[] = Object.keys(FINISHES).filter(
