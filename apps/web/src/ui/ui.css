@@ -71,6 +71,21 @@
   touch-action: pan-x pan-y;
 }
 
+/* On a touch screen, a fast double tap or a long press selects no text of the UI (design 2.5).
+   The text fields keep their selection. */
+@media (pointer: coarse) {
+  :root {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
 *,
 *::before,
 *::after {

@@ -267,6 +267,9 @@ page starts in Free mode (`app/camera-mode.ts`).
 - A pinch never zooms the page, because the page is the frame of the stage. On the stage, a pinch
   zooms the camera. The root takes `touch-action: pan-x pan-y`, and the app stops the gesture
   events of Safari, which does not obey that rule for a pinch.
+- On a touch screen (`(pointer: coarse)`), a fast double tap or a long press selects no text: the
+  root takes `user-select: none`, and only the text fields keep their selection. A mouse can still
+  select text.
 - With reduced motion, Free mode has no inertia, a shot holds its first camera with no drift
   (5.6), and each transition is a hard cut, also a change of the mode.
 - A new piece keeps the mode and makes new shots. The shots do not follow a solo, because they come
