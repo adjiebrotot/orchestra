@@ -279,6 +279,8 @@ export function kettleHeadRadius(index: number): number {
 /** In meters, or in kettle or head radii where noted (design 4.6). */
 const KETTLE = {
   hoop: { width: 0.016, chrome: 0.014, band: 0.034 },
+  /** The inner radius of the shaded head rim as a share of the head radius, and its linear shade. */
+  headRim: { inner: 0.92, shade: 0.72 },
   rods: 8,
   rod: [0.013, 0.008],
   lug: [0.02, 0.03, 0.012],
@@ -642,18 +644,42 @@ function addKettle(piece: PieceBuilder, center: Vec3, r: number): void {
       colors.silver,
       'metal',
     ],
-    [
-      [
-        [head, y],
-        [0, y],
-      ],
-      colors.drumHead,
-      'matte',
-    ],
   ];
   for (const [profile, color, finish] of steps) {
     piece.add(latheBand(profile, KETTLE_SEGMENTS), color, at, finish);
   }
+  const innerHead = head * KETTLE.headRim.inner;
+  const rimCorners = latheBand(
+    [
+      [head, y],
+      [innerHead, y],
+    ],
+    KETTLE_SEGMENTS,
+  );
+  const rimMid = (head + innerHead) / 2;
+  const rimColors: number[] = [];
+  for (let i = 0; i < rimCorners.length; i += 3) {
+    const scale =
+      Math.hypot(rimCorners[i] ?? 0, rimCorners[i + 2] ?? 0) > rimMid ? KETTLE.headRim.shade : 1;
+    rimColors.push(
+      colors.drumHead[0] * scale,
+      colors.drumHead[1] * scale,
+      colors.drumHead[2] * scale,
+    );
+  }
+  piece.add(rimCorners, colors.drumHead, at, 'drumhead', rimColors);
+  piece.add(
+    latheBand(
+      [
+        [innerHead, y],
+        [0, y],
+      ],
+      KETTLE_SEGMENTS,
+    ),
+    colors.drumHead,
+    at,
+    'drumhead',
+  );
   const low = y - base.below * r;
   const [lugWidth, lugHeight, lugDepth] = KETTLE.lug;
   const around = (radius: number, height: number, turn: number): Vec3 => [

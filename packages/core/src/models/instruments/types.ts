@@ -68,6 +68,8 @@ export interface InstrumentPart {
   /** 9 numbers for each triangle, counterclockwise from outside, in meters. */
   readonly corners: readonly number[];
   readonly color: Rgb;
+  /** Optional per-corner linear RGB (9 numbers for each triangle). */
+  readonly colors?: readonly number[];
   readonly finish: Finish;
   /** The MIDI key of a keyboard key that depresses when played (design 4.6, 5.3). */
   readonly key?: number;

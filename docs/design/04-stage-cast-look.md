@@ -971,8 +971,10 @@ when no light value can match the lit pixels of the reference.
   strings and dark blue F strings. The timpani are a deep red-brown copper in a black frame with
   chrome lugs (`kettle`), because a lighter copper read as a peach plastic in the hall light. The
   heads of the timpani and the drums are a warm cream (`drumHead`), because a white head clipped
-  to white. The drums are a red lacquered wood with chrome or wood hoops, the cymbals are bronze
-  with darker lathe rings, and the xylophone is rosewood over aluminum tubes.
+  to white. Each timpani head uses the `drumhead` finish. Its outer rim darkens toward the hoop
+  (`KETTLE.headRim`) for a soft shade. The drums are a red lacquered wood with chrome or wood
+  hoops, the cymbals are bronze with darker lathe rings, and the xylophone is rosewood over
+  aluminum tubes.
 
 **Materials**
 
@@ -1000,14 +1002,15 @@ axes of the mesh, and the mesh uses the detached bind mode of three.js with the 
 | `polish`  | The case, the lid, the desk, the legs, and the lyre of the grand piano. | A mirror gloss with a weak face-on reflection and a stronger grazing reflection (`graze`), so the case stays black from the front and catches light at flat angles. |
 | `string`  | The strings in the open piano.                            | The values of `metal`. A string thinner than a pixel fades toward the color of the plate below it (`STRING_FADE`), because thin strings make a moiré. |
 | `felt`    | The felt and the yarn heads of the mallets and the beater. | No gloss, as `matte`, with smooth normals, so that a small round head does not shade as a cut stone. |
+| `drumhead` | The heads of the timpani.                                 | A soft satin sheen between `matte` and `varnish`, with smooth normals. |
 
 Each finish also has two environment reflection factors: `reflection` in the red channel of the
 finish table, and `graze` in the alpha channel (`addFinishReflection()` of
 `packages/render/src/geometry.ts`). `graze` boosts the reflection at flat view angles through a
 Schlick fifth power. Reason: the hall is dark, so the physical reflection of a polished finish shows
 almost nothing, and a full metalness looks black. With both factors, the metal, the lacquer, the
-piano polish, and the varnish catch the warm lamps while the piano stays black from the front. The
-fur stays matte with both factors at 1.
+piano polish, the varnish, and the drumheads catch the warm lamps. The piano stays black from the
+front. The fur stays matte with both factors at 1.
 
 A body shows a color map of its fur in place of its face colors (`Body.texture`). The module
 holds the image path and the code of the texture point of each fur corner, and the module

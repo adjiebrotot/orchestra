@@ -172,7 +172,17 @@ export function attachInstrument(
     const bone = boneIndex(piece.bone);
     for (const part of piece.parts) {
       const start = builder.triangleCount * 3;
-      builder.add(part.corners, { color: part.color, finish: part.finish, bone, at });
+      if (part.colors) {
+        builder.add(part.corners, {
+          color: part.color,
+          colors: part.colors,
+          finish: part.finish,
+          bone,
+          at,
+        });
+      } else {
+        builder.add(part.corners, { color: part.color, finish: part.finish, bone, at });
+      }
       const end = builder.triangleCount * 3;
       if (part.copy !== undefined) {
         copied.push({ index: part.copy, start, end, hide: at.position });

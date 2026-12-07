@@ -27,6 +27,17 @@ export function placeCorners(corners: readonly number[], at: Transform): number[
   return out;
 }
 
+function flipCornerTriples(values: readonly number[]): number[] {
+  const out: number[] = [];
+  for (let t = 0; t < values.length / 9; t++) {
+    for (const k of [0, 2, 1]) {
+      const i = t * 9 + k * 3;
+      out.push(values[i] ?? 0, values[i + 1] ?? 0, values[i + 2] ?? 0);
+    }
+  }
+  return out;
+}
+
 function turnYTo(direction: Vector3): Quat {
   return toQuat(
     new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), direction.clone().normalize()),
@@ -76,8 +87,15 @@ export class PieceBuilder implements PartSink {
     color: Rgb,
     at: Transform = transform(),
     finish: Finish = 'matte',
+    colors?: readonly number[],
   ): void {
-    this.#parts.push({ corners: this.#place(corners, at), color, finish });
+    if (colors) {
+      const mirrored = at.scale[0] * at.scale[1] * at.scale[2] < 0;
+      const placedColors = mirrored ? flipCornerTriples(colors) : colors;
+      this.#parts.push({ corners: this.#place(corners, at), color, colors: placedColors, finish });
+    } else {
+      this.#parts.push({ corners: this.#place(corners, at), color, finish });
+    }
   }
 
   footprint(corners: readonly number[], at: Transform = transform()): void {

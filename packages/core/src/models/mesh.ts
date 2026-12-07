@@ -14,7 +14,8 @@ export type Finish =
   | 'eye'
   | 'polish'
   | 'string'
-  | 'felt';
+  | 'felt'
+  | 'drumhead';
 
 interface FinishValues {
   /** From 0 to 1. */
@@ -39,6 +40,7 @@ export const FINISHES = {
   polish: { roughness: 0.08, metalness: 0, reflection: 1.1, graze: 5, crease: 60 },
   string: { roughness: 0.18, metalness: 0.9, reflection: 4, graze: 1, crease: 60 },
   felt: { roughness: 0.9, metalness: 0, reflection: 1, graze: 1, crease: 60 },
+  drumhead: { roughness: 0.45, metalness: 0, reflection: 1.5, graze: 1, crease: 60 },
 } as const satisfies Readonly<Record<Finish, FinishValues>>;
 
 export const FINISH_ORDER: readonly Finish[] = Object.keys(FINISHES).filter(
@@ -105,6 +107,8 @@ export function applyTransform(t: Transform, p: Vec3): Vec3 {
 interface PartOptions {
   /** In linear values. */
   readonly color: Rgb;
+  /** Optional per-corner linear RGB (9 numbers for each triangle). */
+  readonly colors?: readonly number[];
   readonly bone?: number;
   readonly at?: Transform;
   readonly finish?: Finish;
@@ -171,7 +175,15 @@ export class MeshBuilder {
         const i = t * 9 + k * 3;
         const p = applyTransform(at, [corners[i] ?? 0, corners[i + 1] ?? 0, corners[i + 2] ?? 0]);
         this.#positions.push(p[0], p[1], p[2]);
-        this.#colors.push(options.color[0], options.color[1], options.color[2]);
+        if (options.colors) {
+          this.#colors.push(
+            options.colors[i] ?? options.color[0],
+            options.colors[i + 1] ?? options.color[1],
+            options.colors[i + 2] ?? options.color[2],
+          );
+        } else {
+          this.#colors.push(options.color[0], options.color[1], options.color[2]);
+        }
         this.#pushSkin({ bone, blendBone: bone, blendWeight: 0 });
       }
       this.#finishes.push(finish);
