@@ -1818,10 +1818,10 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   also has a finer film grain (`grain` of `VenueGlow`), because the grain of the hall shows as
   noise over the large dark snow.
 - **Toe** (`HALL_AIR.toe`, `toe` of `VenueLook` and of `VenueGlow`). After the grade, the final
-  pass raises each channel to a power above 1 that falls to 1 toward white. The deep shadows go
-  deeper, as the toe of a film curve, and the lit parts and the white fur keep their values. Thus
-  the dark upper hall and the house are a deep rich black brown, and the night of the town is a
-  deep blue (`TOWN_GLOW`). The island has a toe of 0.
+  pass raises the three channels to one power above 1. That power comes from the red channel and
+  falls to 1 toward white. The deep shadows go deeper, as the toe of a film curve, and the lit parts
+  and the white fur keep their values. Thus the dark upper hall and the house are a deep rich black
+  brown, and the night of the town is a deep blue (`TOWN_GLOW`). The island has a toe of 0.
 - **Floor of the hall** (`HALL_AIR.black`, `black` of `VenueLook`). At the end of the final pass,
   a soft maximum with a small knee lifts each channel of the hall to a deep warm brown, so no part
   of the hall is pure black. Only the letterbox bars are black. The other venues have a floor

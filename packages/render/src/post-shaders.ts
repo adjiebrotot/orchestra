@@ -436,8 +436,9 @@ void main() {
   #include <colorspace_fragment>
   // The grade works on the display values (sRGB).
   vec3 c = grade(gl_FragColor.rgb);
-  // The toe of the hall: a power above 1 that fades to 1 toward white, so that the deep shadows go
-  // deeper and the lights and the fur keep their values. 0 gives no change.
+  // The toe: one power above 1 for the three channels comes from the red channel and falls to 1
+  // toward white. Deep shadows go deeper, and the lights and the fur keep their values. 0 gives
+  // no change.
   if (uToe > 0.0) {
     c = pow(max(c, vec3(0.0)), vec3(1.0 + uToe * (1.0 - c.r) * (1.0 - c.r)));
   }
