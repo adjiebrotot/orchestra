@@ -1179,10 +1179,12 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
     the stage (`BEAM_LOOK.floorFade`, `BeamPalette.floorFade`), so the low part of the cones over
     the players adds no milky veil.
   - The other venues keep a density that is brightest at the lamp (`BEAM_LOOK.source`). A slow
-    noise and dust motes move in each beam. A camera inside a cone sees its back faces. The camera
-    dims the beams in a close shot, because a near camera sees the additive haze as a veil (5.6).
-    The cone of the shot planner (`insideBeam()` of `models/beam.ts`) is another cone, which keeps
-    the plans of the shots.
+    noise and dust motes move in each beam. In a growing beam, the motes follow the same rise along
+    the axis. They take their own density (`BEAM_LOOK.ceiling.motes`), separate from the haze
+    `plateau`. A camera inside a cone sees its back faces. The camera dims the beams in a close
+    shot, because a near camera sees the additive haze as a veil (5.6). The cone of the shot
+    planner (`insideBeam()` of `models/beam.ts`) is another cone, which keeps the plans of the
+    shots.
 - **Beams in Free mode** (`freeBeamOpacity()`). The beams dim with the distance from the camera to
   the stage center over the range `FREE_BEAM_FADE`, down to `CLOSE_BEAM_OPACITY`. The fade is a
   smoothstep on the logarithm of the distance, because a wheel step multiplies the distance by a

@@ -79,6 +79,11 @@ export const BEAM_LOOK = {
      */
     plateau: 0.05,
     /**
+     * The light of a mote on the axis at the full density, as a part of
+     * {@link BEAM_LOOK}.moteStrength. It replaces `plateau` for the motes.
+     */
+    motes: 0.05,
+    /**
      * The most light that one view ray gets from a shaft, in linear values. A camera that looks
      * along a shaft meets a long path of haze, and the sum of the light would lay a veil over the
      * wall behind it.
@@ -251,16 +256,21 @@ uniform vec2 uSpan;
 uniform float uSource;
 uniform vec3 uGrow;
 
-// The density along the axis at the distance s from the tip. With no growth, it is highest at the
-// lens and falls with the square of the distance. With growth (the distance of full density, the
-// density at the lens, and the full density), it rises from the lens by a smoothstep.
-float axialDensity(float s) {
+// The relative density along the axis at the distance s from the tip, from 0 to 1. With no
+// growth, it is highest at the lens and falls with the square of the distance. With growth (the
+// distance of full density and the density at the lens), it rises from the lens by a smoothstep.
+float axialShape(float s) {
   float d = max(s - uSpan.x, 0.0);
   if (uGrow.x > 0.0) {
-    return uGrow.z * mix(uGrow.y, 1.0, smoothstep(0.0, uGrow.x, d));
+    return mix(uGrow.y, 1.0, smoothstep(0.0, uGrow.x, d));
   }
   float e = d / uSource;
   return 1.0 / (1.0 + e * e);
+}
+
+// The density along the axis, scaled by the full density when the beam grows from its lens.
+float axialDensity(float s) {
+  return uGrow.x > 0.0 ? uGrow.z * axialShape(s) : axialShape(s);
 }
 `;
 
@@ -395,6 +405,7 @@ uniform float uTime;
 uniform float uSize;
 uniform float uPixels;
 uniform float uCore;
+uniform float uMoteGrow;
 ${CONE_UNIFORMS}
 varying float vLight;
 varying vec3 vWorld;
@@ -415,8 +426,8 @@ void main() {
   float twinkle = 0.75 + 0.25 * sin(uTime * (0.8 + seed.w * 1.6) + seed.x * 50.0);
   // A mote smaller than one pixel spreads its light over the pixel.
   float size = uSize * projectionMatrix[1][1] * uPixels * 0.5 / -view.z;
-  // The motes near the lamp are brighter, as the haze.
-  float axial = axialDensity(s);
+  // The motes follow the rise of the beam along the axis, scaled by their own density.
+  float axial = axialShape(s) * uMoteGrow;
   vLight = radial * twinkle * min(1.0, size * size) * axial;
   vWorld = p;
   vViewZ = view.z;
@@ -452,6 +463,11 @@ interface BeamGrowth {
   readonly rise: number;
   readonly start: number;
   readonly plateau: number;
+  /**
+   * The light of a mote on the axis at the full density, as a part of
+   * {@link BEAM_LOOK}.moteStrength. It replaces `plateau` for the motes.
+   */
+  readonly motes: number;
   readonly core: number;
   readonly noise: number;
 }
@@ -561,6 +577,7 @@ function createMotes(stageSide: number, count: number, color: string): Points {
       uSize: { value: BEAM_LOOK.moteSize },
       uPixels: { value: 900 },
       uStrength: { value: BEAM_LOOK.moteStrength },
+      uMoteGrow: { value: 1 },
     },
     transparent: true,
     blending: AdditiveBlending,
@@ -855,6 +872,7 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
       }
     } else {
       setUniform(u, 'uStrength', BEAM_LOOK.moteStrength * factor * scale);
+      setUniform(u, 'uMoteGrow', growth?.motes ?? 1);
       setUniform(u, 'uTime', timeSec);
       setUniform(u, 'uPixels', height);
     }
