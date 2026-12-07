@@ -1,6 +1,8 @@
 import { Matrix4, Vector2, Vector4 } from 'three';
 import type { PerspectiveCamera, ShaderMaterial } from 'three';
 
+import { setUniform } from './programs.ts';
+
 /**
  * The contact shade from the depth of the scene at half size, or a quarter on the medium tier
  * (design 4.5, post effects).
@@ -35,6 +37,8 @@ export const FLOOR_GLOSS = {
   reach: 1.6,
   /** The half angle of the cone of the jitter of the mirror ray, in radians. */
   spread: 0.09,
+  /** The largest part of the light that the floor reflects, from 0 to 1. */
+  limit: 1,
 } as const;
 
 export function surfaceUniforms() {
@@ -47,6 +51,7 @@ export function surfaceUniforms() {
     uFloor: { value: new Vector4(0, 1, 0, 0) },
     uContact: { value: new Vector4() },
     uGloss: { value: new Vector4() },
+    uGlossLimit: { value: FLOOR_GLOSS.limit },
     uClamp: { value: new Vector4(0, 0, 1, 1) },
   };
 }
@@ -92,6 +97,7 @@ export function setSurfaceCamera(
       FLOOR_GLOSS.spread,
     );
   }
+  setUniform(uniforms, 'uGlossLimit', FLOOR_GLOSS.limit);
 }
 
 const GLOSS_STEPS = 14;
@@ -117,6 +123,7 @@ uniform vec4 uFloor;
 uniform vec4 uContact;
 // The strength, the f0, the reach, and the spread of the floor gloss.
 uniform vec4 uGloss;
+uniform float uGlossLimit;
 uniform vec4 uClamp;
 varying vec2 vUv;
 
@@ -251,7 +258,7 @@ void main() {
         color += texture(uScene, inSource(hu + d * vec2(1.0, -1.0))).rgb;
         color += texture(uScene, inSource(hu + d * vec2(-1.0, 1.0))).rgb;
         color += texture(uScene, inSource(hu + d * vec2(1.0, 1.0))).rgb;
-        reflection = min(color * 0.25, vec3(8.0)) * fresnel * uGloss.x * fade;
+        reflection = min(color * 0.25, vec3(8.0)) * min(fresnel * uGloss.x, uGlossLimit) * fade;
         break;
       }
       before = t;

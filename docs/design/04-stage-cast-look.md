@@ -1852,8 +1852,9 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   - The jitter is fixed on the screen and the pass keeps no history, so a still camera shows a
     still reflection, and a seek or a cut needs no reset.
   - The Fresnel term of the lacquer makes the reflection stronger at a flat angle, and a factor
-    makes it visible on the dark players. The hall takes a larger factor
-    (`HALL_FINISH.floorGloss`, `VenueLook.floorGloss`) and a stronger clear layer
+    makes it visible on the dark players. A cap (`FLOOR_GLOSS.limit`) keeps the reflected share at
+    most one, so a low close shot shows no bright glow under pale feet. The hall takes a larger
+    factor (`HALL_FINISH.floorGloss`, `VenueLook.floorGloss`) and a stronger clear layer
     (`STAGE_FINISH.clearcoat`, `HALL_FLOOR.gloss`), so that the polished floor of
     `hall-target.webp` shows a soft reflection of the players and the light. The floor stays below
     the players in the rank of the light, so it never reads as a wet surface.
