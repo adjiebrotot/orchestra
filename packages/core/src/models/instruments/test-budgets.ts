@@ -20,7 +20,7 @@ export const INSTRUMENT_BUDGETS = {
   trumpet: 1000,
   trombone: 1000,
   tuba: 1200,
-  timpani: 2400,
+  timpani: 3400,
   'bass-drum': 800,
   'snare-drum': 1000,
   cymbals: 1000,
