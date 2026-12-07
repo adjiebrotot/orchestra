@@ -52,7 +52,7 @@ export const ORGAN = {
    * `share` is the part of its place that a pipe fills, and `tin` is in linear values, which the
    * shader also uses for the shine of the pipe.
    */
-  pipe: { foot: 0.045, mouth: 0.012, share: 0.86, depth: 0.003, tin: [0.62, 0.59, 0.52] },
+  pipe: { foot: 0.045, mouth: 0.012, share: 0.86, depth: 0.003, tin: [0.62, 0.52, 0.38] },
   shadeGap: 0.004,
   impost: [
     { height: 0.014, out: 0.008, color: 'wood', kind: HALL_KIND.ornament },

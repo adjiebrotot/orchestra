@@ -1337,9 +1337,10 @@ sources. This section gives the rules and the code of each part.
   axis. The case has towers and flats (`ORGAN.sections`). A pipe shade of gilded carving fills the
   space over the pipes (kind `tracery`). The carving is a trellis of diagonal bars, because a
   lattice of quatrefoils reads as the tracery of a church. The shader draws the mouth of each pipe
-  (`uPipe` of `organUniforms()`) and the bands of polished tin (`ORGAN.pipe.tin`). A warm wash from
-  above (`HALL_LIGHT.organWash`) tints the upper part of the pipes a soft gold. Each other face of
-  the case has the kind offset `ORGAN_KIND`, so that the wash of the stage end lights it. No window
+  (`uPipe` of `organUniforms()`) and the bands of polished tin (`ORGAN.pipe.tin`). The tin takes a
+  warm champagne tone, because polished metal mirrors the amber hall. A warm wash from above
+  (`HALL_LIGHT.organWash`) tints the upper part of the pipes a soft gold. Each other face of the
+  case has the kind offset `ORGAN_KIND`, so that the wash of the stage end lights it. No window
   stands in the part of the wall behind the organ.
 - **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
   toward the audience like a shell around the stage (`SPLAY`, `addSplay()`, `splayWalls()` of
