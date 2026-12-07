@@ -266,10 +266,10 @@ const TRIANGLE_PINCH = {
 /** The grip line of the clip in the bind pose of the hanging left paw. */
 export const TRIANGLE_GRIP_LINE: Vec3 = [0, Math.sin(PAW_TILT), Math.cos(PAW_TILT)];
 
-const KETTLE_SEGMENTS = 16;
+const KETTLE_SEGMENTS = 32;
 
-/** Scales the 16-face kettle radius so its bounding box matches the earlier 8-face kettle. */
-const KETTLE_FIT = Math.cos(Math.PI / 8) / Math.cos(Math.PI / 16);
+/** Scales the 32-face kettle radius so its bounding box matches the earlier 8-face kettle. */
+const KETTLE_FIT = Math.cos(Math.PI / 8) / Math.cos(Math.PI / 32);
 
 /** In meters. `index` 0 is the largest kettle. */
 export function kettleHeadRadius(index: number): number {
@@ -742,10 +742,14 @@ function addKettle(piece: PieceBuilder, center: Vec3, r: number): void {
   );
 }
 
+const KETTLE_SPACE_SEGMENTS = 16;
+
+const KETTLE_SPACE_FIT = Math.cos(Math.PI / 8) / Math.cos(Math.PI / 16);
+
 /** Adds the layout footprint of one kettle so detail changes do not move seats (design 4.6). */
 function addKettleSpace(piece: PieceBuilder, center: Vec3, r: number): void {
   const y = TIMPANI.headHeight;
-  const head = KETTLE_FIT * r;
+  const head = KETTLE_SPACE_FIT * r;
   const profile: readonly ProfilePoint[] = [
     [0, y - 1.05 * r],
     [0.45 * head, y - 0.98 * r],
@@ -755,7 +759,7 @@ function addKettleSpace(piece: PieceBuilder, center: Vec3, r: number): void {
     [head, y - 0.035],
     [head, y],
   ];
-  piece.footprint(lathe(profile, KETTLE_SEGMENTS), transform(center));
+  piece.footprint(lathe(profile, KETTLE_SPACE_SEGMENTS), transform(center));
   for (let leg = 0; leg < 3; leg++) {
     const turn = ((leg + 0.5) / 3) * 2 * Math.PI + Math.PI / 2;
     const top = new Vector3(
