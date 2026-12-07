@@ -463,10 +463,6 @@ interface BeamGrowth {
   readonly rise: number;
   readonly start: number;
   readonly plateau: number;
-  /**
-   * The light of a mote on the axis at the full density, as a part of
-   * {@link BEAM_LOOK}.moteStrength. It replaces `plateau` for the motes.
-   */
   readonly motes: number;
   readonly core: number;
   readonly noise: number;
