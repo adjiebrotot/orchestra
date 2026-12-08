@@ -1555,7 +1555,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Look** (`WOOD_HALL_LOOK` of `venue.ts`). The venue keeps the lights of the players and the
     post values of the concert hall. Its own values are the clear color, the tint of the stage, the
     black point, a low toe (`WOOD_HALL_LOOK.toe`) so that the shade of the room stays warm and
-    open, and a thinner haze and a weaker beam than the concert hall, for a crisp image. The haze
+    open, a highlight saturation (`WOOD_HALL_LOOK.highlightSaturation`) so that the bright wood
+    stays a saturated amber and goes pale only in a thin highlight, and a thinner haze and a weaker beam than the concert hall, for a crisp image. The haze
     is a deep orange, so the far wood keeps its hue.
     The room haze fills the box of the room (`woodHallBox()`).
   - **Camera.** The venue uses the shared default view (`VENUE_VIEW`). Its camera room is
@@ -1918,6 +1919,13 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   falls to 1 toward white. The deep shadows go deeper, as the toe of a film curve, and the lit parts
   and the white fur keep their values. Thus the dark upper hall and the house are a deep rich black
   brown, and the night of the town is a deep blue (`TOWN_GLOW`). The island has a toe of 0.
+- **Highlight saturation** (`highlightSaturation` of `VenueLook`, `uHighSat` of the final pass).
+  After the toe, a venue can lift the saturation of its bright, colored pixels: the pass scales the
+  distance of each channel from the brightest channel. The weight is 0 for gray and white pixels, for
+  dark pixels, for pixels that are already strong, and for pink pixels. The tone map pales the lit
+  amber wood of the wood hall (`WOOD_HALL_LOOK.highlightSaturation`), so this lift keeps it a
+  saturated amber, and it also warms the bright orange fur of the cast a little. All other venues
+  have a lift of 0.
 - **Floor of the hall** (`HALL_AIR.black`, `black` of `VenueLook`). At the end of the final pass,
   a soft maximum with a small knee lifts each channel of the hall to a deep warm brown, so no part
   of the hall is pure black. Only the letterbox bars are black. The other venues have a floor
