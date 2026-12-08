@@ -112,7 +112,7 @@ export const RIM_LIGHT = {
  * (`orchestra-latest.png`), warm ground from the lit stage. The players and the props take the
  * part `players` of the fill and diffuse environment light so their shade sides stay dark.
  */
-export const FILL = { sky: '#2c2c2e', ground: '#2c241e', intensity: 3.5, players: 0.857 } as const;
+export const FILL = { sky: '#2c2c2e', ground: '#8a5a30', intensity: 3.5, players: 0.857 } as const;
 
 /**
  * The normal bias of the shadow beyond the blur radius of the tier, in shadow map texels (design

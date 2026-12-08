@@ -1134,6 +1134,9 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   front corners. They cast no shadow (2.6), so the key light alone casts the shadows. The
   back-row lights keep the back rows almost as bright as the front rows. These lights are a warm
   white, so white, gray, and purple fur keep their colors.
+- **Fill light** (`FILL`). A `HemisphereLight` with a neutral gray sky keeps white and gray fur
+  neutral. Its warm amber ground lifts the undersides of the players, as light bouncing off the
+  lit walnut stage does. Each non-hall venue sets its own sky and ground colors (`VenueLook`).
 - **Pool** (`LIGHT_POOL`, `addLightPool()`). A factor in the shaders makes a pool on the
   conductor and the middle of the orchestra, because a separate light costs GPU time. A hot spot
   holds only the podium on the players, so the white fur of the front rows does not clip. On the
