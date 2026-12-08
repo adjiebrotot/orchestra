@@ -1,5 +1,14 @@
 import { WOOD_GRAIN_GLSL } from '../stage.ts';
 import { WOOD_KIND } from './wood-hall-mesh.ts';
+import { WOOD_TIERS } from './wood-hall-tiers.ts';
+
+/**
+ * The light on a wall of slats from the lamps at its foot: the albedo of the gap, the strength of
+ * the light (a factor of `uWash`), and the height in hall units at which it falls to 1/e. The
+ * light starts at the gallery floor.
+ */
+const SLAT_LIGHT = { gap: 0.3, wash: 3.0, reach: 0.2 } as const;
+const GALLERY_FLOOR = WOOD_TIERS.count * WOOD_TIERS.rise;
 
 /** The shader of the wood hall (design 4.5, wood hall). The mesh takes no scene light. */
 export const WOOD_HALL_VERTEX = /* glsl */ `
@@ -129,8 +138,9 @@ void main() {
     float h = woodHash(vec2(id, 3.7));
     float width = 0.6 + 0.3 * h;
     float fill = smoothstep(0.0, 0.08, f) * (1.0 - smoothstep(width - 0.08, width, f));
-    albedo *= mix(0.18, 0.75 + 0.5 * woodHash(vec2(id, 9.1)), fill);
-    light += uWash.rgb * 1.4 * exp(-max(vWorld.y - uStage.y, 0.0) / (3.0 * uUnit));
+    albedo *= mix(${SLAT_LIGHT.gap.toFixed(2)}, 0.8 + 0.4 * woodHash(vec2(id, 9.1)), fill);
+    light += uWash.rgb * ${SLAT_LIGHT.wash.toFixed(1)} *
+      exp(-max(vWorld.y - ${GALLERY_FLOOR.toFixed(3)} * uUnit, 0.0) / (${SLAT_LIGHT.reach.toFixed(2)} * uUnit));
   } else if (kind == ${WOOD_KIND.seat}) {
     // A seat is darker at its foot, where the next row hides the light.
     albedo *= mix(0.4, 1.0, smoothstep(0.0, 0.75, vUv.y));
