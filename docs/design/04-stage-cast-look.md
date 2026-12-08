@@ -1483,9 +1483,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     audience (`WOOD_HALL_COLORS.floor`), in arcs around the front of the stage, with a center
     aisle. A seat is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its
     colors are a warm red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the
-    app image. The seats of the terraces have a light brown beige
-    (`WOOD_HALL_COLORS.balconySeat`, `WOOD_HALL_COLORS.balconyCushion`), lighter than the
-    parapet, as in the app image. The top of a seat back is lit and the gap between two rows stays
+    app image. The seats of the terraces have a muted warm brown
+    (`WOOD_HALL_COLORS.balconySeat`, `WOOD_HALL_COLORS.balconyCushion`) with lit tops, as in the
+    app image. The top of a seat back is lit and the gap between two rows stays
     dark, so the stalls read as rows and not as one dark mass.
   - **Walls** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is smooth,
     dark warm wood (`WOOD_HALL_COLORS.wall`) around the stage end, so the ribbons stand out

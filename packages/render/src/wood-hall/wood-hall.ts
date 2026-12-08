@@ -52,9 +52,9 @@ export const WOOD_HALL_COLORS = {
   plaster: '#d8bd9c',
   seat: '#b85a32',
   cushion: '#a24a29',
-  /** The seats of the side terraces: a light brown beige, lighter than the parapet. */
-  balconySeat: '#eedccb',
-  balconyCushion: '#e2cab4',
+  /** The seats of the side terraces: a muted warm brown with lit tops, as in the app image. */
+  balconySeat: '#b48c78',
+  balconyCushion: '#a47a66',
   deck: '#6f4a2c',
   floor: '#a8784a',
   tin: '#a8742e',
