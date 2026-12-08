@@ -302,9 +302,11 @@ const DEGREE = Math.PI / 180;
 
 /** The strip of light under the lip of the stage, in meters. */
 export const WOOD_STAGE_LIP = {
-  /** The height of the strip, and how far its top is below the stage top. */
-  height: 0.05,
-  drop: 0.07,
+  /** The height of one band of the glow, and how far its top is below the stage top. */
+  height: 0.025,
+  drop: 0.03,
+  /** The brightness of each band from the top down, as a part of a full lamp. The glow falls off. */
+  shares: [0.2, 0.12, 0.075, 0.05, 0.035],
   /** How far the strip stands out of the front face, so that the face does not hide it. */
   out: 0.02,
   /** The angle between two points of the arc, in degrees. */
@@ -319,19 +321,21 @@ export function addStageLip(faces: WoodHallFaces, stageSide: number, look: FaceL
   const lip = WOOD_STAGE_LIP;
   const arc = woodStageArc(stageSide);
   const radius = arc.radius + lip.out;
-  const top = -lip.drop;
-  const low = top - lip.height;
   const count = Math.round(180 / lip.step);
   const at = (k: number, y: number): Vec3 => {
     const angle = (-90 + (180 * k) / count) * DEGREE;
     return [radius * Math.sin(angle), y, arc.centerZ + radius * Math.cos(angle)];
   };
-  for (let k = 0; k < count; k++) {
-    const middle = (-90 + (180 * (k + 0.5)) / count) * DEGREE;
-    faces.addQuad([at(k, low), at(k + 1, low), at(k + 1, top), at(k, top)], look, [
-      Math.sin(middle),
-      0,
-      Math.cos(middle),
-    ]);
+  for (const [band, share] of lip.shares.entries()) {
+    const top = -lip.drop - band * lip.height;
+    const low = top - lip.height;
+    for (let k = 0; k < count; k++) {
+      const middle = (-90 + (180 * (k + 0.5)) / count) * DEGREE;
+      faces.addQuad([at(k, low), at(k + 1, low), at(k + 1, top), at(k, top)], { ...look, share }, [
+        Math.sin(middle),
+        0,
+        Math.cos(middle),
+      ]);
+    }
   }
 }

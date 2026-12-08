@@ -1494,10 +1494,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     arcs from the back edge of the stage top (`WOOD_STAGE.back`). The rise of a step is in hall
     units, so the tiers, the organ, and the shells keep their fit for each stage size. Each step
     ends a little before the one below it, and the end of each step is a flight of five low steps
-    (`WOOD_TIERS.flight`) down to the stage top, with dark risers and a thin lit line under each
-    tread. The flights stand outside the seats of the players. A lamp runs along the edge of each
-    tread. A flat gallery floor goes from the last step to the
-    wall (`galleryHeight()`). No terrace front stands behind the stage.
+    (`WOOD_TIERS.flight`) down to the stage top, with dark risers. The flights stand outside the
+    seats of the players. A soft glow runs along the edge of each tread and falls down the riser
+    (`WOOD_TIERS.glow`), so a tread shows no hard stripe. A flat gallery floor goes from the last
+    step to the wall (`galleryHeight()`). No terrace front stands behind the stage.
   - **Organ** (`WOOD_ORGAN`, `ORGAN_GROUPS`, `organPipes()` of `wood-hall-organ.ts`). A wide fan
     of tin pipes stands on the gallery floor behind the stage. A middle fan of many thin pipes
     stands between two flanks of tall, thick pipes. The length of the pipes of each group
@@ -1522,8 +1522,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
-    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`). A thin
-    lamp strip runs under the lip of the half circle (`WOOD_STAGE_LIP`, `addStageLip()`), as the cove strips do. No
+    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`). A soft
+    amber glow falls down the front face from under the lip of the half circle
+    (`WOOD_STAGE_LIP`, `addStageLip()`): a few bands that get dimmer toward the bottom, so no sharp
+    line shows. No
     riser stands under a row of the orchestra.
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow

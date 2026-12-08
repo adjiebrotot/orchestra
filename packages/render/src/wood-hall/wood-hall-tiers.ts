@@ -29,6 +29,9 @@ export const WOOD_TIERS = {
   /** The count of steps of the flight at each end of a tier, and the angle that one step takes. */
   flight: 5,
   flightStep: 1,
+  /** The height of one band of the glow under a tread, and the brightness of each band from the top. */
+  glowHeight: 0.04,
+  glow: [0.55, 0.25, 0.1, 0.04],
   /** The plan scale of the wall behind the gallery. */
   wall: 1.68,
 } as const;
@@ -66,6 +69,23 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
   const tread: FaceLook = { color: look.tread, kind: WOOD_KIND.deck, share: look.share };
   const riser: FaceLook = { color: look.riser, kind: WOOD_KIND.deck, share: look.share };
   const lamp: FaceLook = { color: look.tread, kind: WOOD_KIND.lamp, share: 1 };
+  // A glow under the edge of a tread: bands that fall off down the riser, down to `limit`.
+  const glow = (
+    left: (y: number) => Vec3,
+    right: (y: number) => Vec3,
+    top: number,
+    limit: number,
+    normal: Vec3,
+  ): void => {
+    for (const [band, share] of tiers.glow.entries()) {
+      const high = top - 0.02 - band * tiers.glowHeight;
+      const low = high - tiers.glowHeight;
+      if (low < limit) {
+        break;
+      }
+      faces.addQuad([left(low), right(low), right(high), left(high)], { ...lamp, share }, normal);
+    }
+  };
 
   for (let k = 0; k < tiers.count; k++) {
     const front = tiers.from + k * tiers.depth;
@@ -91,14 +111,11 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
       );
       // The strip lights the edge of the tread, a little out from the face of the riser.
       const out = front - 0.0006;
-      faces.addQuad(
-        [
-          at(a0, out, top - 0.07),
-          at(a1, out, top - 0.07),
-          at(a1, out, top - 0.02),
-          at(a0, out, top - 0.02),
-        ],
-        lamp,
+      glow(
+        (y) => at(a0, out, y),
+        (y) => at(a1, out, y),
+        top,
+        bottom,
         toward(mid),
       );
     }
@@ -118,14 +135,11 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
           riser,
           outward(a0, side),
         );
-        faces.addQuad(
-          [
-            at(a0 + side * 0.02, front, above - 0.07),
-            at(a0 + side * 0.02, back, above - 0.07),
-            at(a0 + side * 0.02, back, above - 0.02),
-            at(a0 + side * 0.02, front, above - 0.02),
-          ],
-          lamp,
+        glow(
+          (y) => at(a0 + side * 0.02, front, y),
+          (y) => at(a0 + side * 0.02, back, y),
+          above,
+          below,
           outward(a0, side),
         );
         if (j < stairs - 1) {
