@@ -57,8 +57,8 @@ export const WOOD_HALL_COLORS = {
   slat: '#a8693a',
   tier: '#c98a4e',
   riser: '#a8642c',
-  /** The dark panel behind the pipes of the organ. */
-  gap: '#1d120b',
+  /** The smooth dark wood of the walls behind the shells and under the terrace fronts. */
+  wall: '#a85a22',
   /** The slat wall at the base of the organ. */
   base: '#5c3519',
 } as const;
@@ -221,7 +221,7 @@ interface Palette {
   readonly slat: Rgb;
   readonly tier: Rgb;
   readonly riser: Rgb;
-  readonly gap: Rgb;
+  readonly wall: Rgb;
   readonly base: Rgb;
 }
 
@@ -305,17 +305,17 @@ function addRoom(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: P
     8,
     heart,
   );
-  const walls: readonly (readonly [SurfaceGrid, WoodKind])[] = [
-    [wallGrid(0, slats, 24), WOOD_KIND.slat],
-    [wallGrid(slats, 1 - slats, 48), WOOD_KIND.plaster],
-    [wallGrid(1 - slats, 1, 24), WOOD_KIND.slat],
-    [dome, WOOD_KIND.plaster],
+  const walls: readonly (readonly [SurfaceGrid, Rgb])[] = [
+    [wallGrid(0, slats, 24), palette.wall],
+    [wallGrid(slats, 1 - slats, 48), palette.plaster],
+    [wallGrid(1 - slats, 1, 24), palette.wall],
+    [dome, palette.plaster],
   ];
-  for (const [grid, kind] of walls) {
+  for (const [grid, color] of walls) {
     faces.addGrid(
       grid,
-      kind === WOOD_KIND.slat ? palette.slat : palette.plaster,
-      kind,
+      color,
+      WOOD_KIND.plaster,
       gridShares(grid, bake.lights, bake.occluders, -1),
     );
   }
@@ -434,7 +434,7 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     slat: srgb(WOOD_HALL_COLORS.slat),
     tier: srgb(WOOD_HALL_COLORS.tier),
     riser: srgb(WOOD_HALL_COLORS.riser),
-    gap: srgb(WOOD_HALL_COLORS.gap),
+    wall: srgb(WOOD_HALL_COLORS.wall),
     base: srgb(WOOD_HALL_COLORS.base),
   };
   const faces = new WoodHallFaces();
@@ -501,8 +501,8 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
       addTerrace(faces, terraceRows(shell.spec, stageSide), index, bake, palette);
       faces.addGrid(
         plinthGrid(shell.spec, stageSide),
-        palette.base,
-        WOOD_KIND.slat,
+        palette.wall,
+        WOOD_KIND.plaster,
         WOOD_PLINTH.share,
       );
       yield;

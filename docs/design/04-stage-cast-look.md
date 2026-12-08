@@ -1473,7 +1473,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
     the parapet of a balcony. The first pair of balconies wraps the back corners of the stage, so
     the default view and the app view show a block of seats at each side. The hull of a balcony
-    floats above the floor, and its foot holds a cove lamp. A dark wall of slats stands under the
+    floats above the floor, and its foot holds a cove lamp. A smooth dark wall stands under the
     foot (`WOOD_PLINTH`), so the foot shows a lit lower edge and a dark recess below it. The top
     edge of a parapet is nearly level, and each row stands higher than the row in front (`WOOD_SEATS.rise`), so the rows show
     above the parapet as a clear rake. The balconies stand at different heights around the stage.
@@ -1482,10 +1482,11 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     aisle. A seat is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its
     colors are red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the app
     image.
-  - **Slat wall** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is a
-    wall of vertical slats of different width, with a dark gap between them. The slats cover the
-    part of the wall around the stage end. The rest of the wall is plaster. The lamps at the foot
-    of the wall light the slats from below.
+  - **Walls** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is smooth,
+    dark warm wood (`WOOD_HALL_COLORS.wall`) around the stage end, so the ribbons stand out
+    against it. The rest of the wall is plaster. Vertical slats of different width, with a dark
+    gap between them, show only behind the organ (`WOOD_ORGAN_CASE`), as a lit backdrop. The
+    lamps at the foot of the organ wall light the slats from below.
   - **Tiers** (`WOOD_TIERS`, `addTiers()` of `wood-hall-tiers.ts`). Three low curved steps rise in
     arcs from the back edge of the stage top (`WOOD_STAGE.back`). The rise of a step is in hall
     units, so the tiers, the organ, and the shells keep their fit for each stage size. Each step
