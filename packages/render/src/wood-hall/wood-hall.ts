@@ -11,7 +11,13 @@ import { loftSurface } from './wood-hall-loft.ts';
 import type { SurfaceGrid } from './wood-hall-loft.ts';
 import { WOOD_KIND, WoodHallFaces } from './wood-hall-mesh.ts';
 import type { FaceLook, WoodKind } from './wood-hall-mesh.ts';
-import { WOOD_ORGAN, organBaseGrid, organPipes, pipeGrid } from './wood-hall-organ.ts';
+import {
+  WOOD_ORGAN,
+  organBaseGrid,
+  organCaseGrid,
+  organPipes,
+  pipeGrid,
+} from './wood-hall-organ.ts';
 import { WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall-room.ts';
 import { gridOccluder, gridShares, lightShare } from './wood-hall-shade.ts';
 import type { Occluder } from './wood-hall-shade.ts';
@@ -353,6 +359,13 @@ function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: 
     const shine = 0.8 + 0.4 * pipeShine(pipe.foot[0] + pipe.foot[2] * 3.1);
     faces.addGrid(pipeGrid(pipe), scaled(palette.tin, shine), WOOD_KIND.pipe, shareAt(bake, front));
   }
+  const wall = organCaseGrid(unit);
+  faces.addGrid(
+    wall,
+    palette.slat,
+    WOOD_KIND.slat,
+    gridShares(wall, bake.lights, bake.occluders, -1),
+  );
   const base = organBaseGrid(unit);
   faces.addGrid(
     base,

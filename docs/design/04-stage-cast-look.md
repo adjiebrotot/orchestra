@@ -1473,7 +1473,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     units, so the organ keeps its size against the room. The pipes are longest at the middle and
     shorter at the sides, with a small change of length in each group. The metal is gold-tin with a warm
     shine along each pipe, and each pipe differs a little. A dark panel stands behind each pipe, so
-    a dark gap shows between the pipes. A wall of slats stands at the base of the pipes, and a wave
+    a dark gap shows between the pipes. A wall of slats stands behind the pipes (`WOOD_ORGAN_CASE`), as the
+    bright slat field around the organ. A wall of slats stands at the base of the pipes, and a wave
     makes its top edge (`WOOD_ORGAN_BASE`). Two low ribbons cross in front of the base, one from
     each side.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a

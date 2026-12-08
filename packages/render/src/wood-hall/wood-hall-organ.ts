@@ -43,6 +43,18 @@ export const WOOD_ORGAN_BASE = {
   extra: 4,
 } as const;
 
+/** The wall of slats behind the pipes: the bright field of slats around the organ. */
+export const WOOD_ORGAN_CASE = {
+  /** The plan scale of the wall: behind the pipes. */
+  reach: 1.41,
+  /** Half of the width of the wall, in degrees. */
+  halfSpan: 22,
+  /** The height of its top above the stage top, in hall units. */
+  top: 0.8,
+  /** The count of cells along its width and along its height. */
+  cells: [32, 4],
+} as const;
+
 /** One pipe of the organ, in meters. */
 export interface OrganPipe {
   /** The middle of its foot. */
@@ -120,6 +132,22 @@ export function organBaseGrid(unit: number): SurfaceGrid {
     },
     64,
     1,
+    [0, 0, 100 * unit],
+  );
+}
+
+/** Gives the wall behind the pipes as a grid, with `unit` in meters. */
+export function organCaseGrid(unit: number): SurfaceGrid {
+  const wall = WOOD_ORGAN_CASE;
+  const half = wall.halfSpan * MathUtils.DEG2RAD;
+  const floor = galleryHeight(unit);
+  return loftSurface(
+    (s, t) => {
+      const [x, z] = planPoint((2 * s - 1) * half, wall.reach);
+      return [x * unit, floor + (wall.top * unit - floor) * t, z * unit];
+    },
+    wall.cells[0],
+    wall.cells[1],
     [0, 0, 100 * unit],
   );
 }
