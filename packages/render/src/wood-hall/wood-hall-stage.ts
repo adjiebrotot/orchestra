@@ -12,7 +12,7 @@ import {
 import type { StageParts } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { WALNUT_STAGE } from '../stage.ts';
-import type { StageStyle } from '../stage.ts';
+import type { StageStyle, StageSurface } from '../stage.ts';
 import type { FaceLook, WoodHallFaces } from './wood-hall-mesh.ts';
 import { WOOD_ROOM, woodHallUnit } from './wood-hall-room.ts';
 
@@ -37,6 +37,8 @@ export const WOOD_STAGE = {
   /** The width of one slat of the front face of the stage, and of the groove between two, in meters. */
   slat: 0.11,
   groove: 0.014,
+  /** How far inside the bake of the props the front arc reads the bake, in meters. */
+  bakeInset: 0.1,
 } as const;
 
 /** The half circle at the front of the stage, in meters. */
@@ -293,9 +295,28 @@ function woodStageParts(stageSide: number): StageParts {
   };
 }
 
+/**
+ * The bake of the props covers the square outline of a normal stage, with no data in its cut
+ * corners. The front arc leaves that square, so each point of it reads the nearest texel inside.
+ */
+const BAKE_REACH_GLSL = /* glsl */ `
+{
+  vec2 bakeAt = clamp(vStagePosition.xz, vec2(-uHalfSide), vec2(uHalfSide));
+  float bakeOver = max(0.0, abs(bakeAt.x) + abs(bakeAt.y) - (2.0 * uHalfSide - uCornerCut - ${WOOD_STAGE.bakeInset.toFixed(4)})) * 0.5;
+  bakeAt -= sign(bakeAt) * bakeOver;
+  stageBake = stageBakeAt(vec3(bakeAt.x, vStagePosition.y, bakeAt.y), normalize(vStageNormal));
+}
+`;
+
+const WOOD_SURFACE: StageSurface = {
+  ...WALNUT_STAGE.surface,
+  name: 'wood-hall',
+  color: BAKE_REACH_GLSL + WALNUT_STAGE.surface.color,
+};
+
 /** Gives the style of the stage of the wood hall (design 4.5, wood hall; `stageSide` in meters). */
 export function woodHallStage(stageSide: number): StageStyle {
-  return { parts: woodStageParts(stageSide), surface: WALNUT_STAGE.surface };
+  return { parts: woodStageParts(stageSide), surface: WOOD_SURFACE };
 }
 
 const DEGREE = Math.PI / 180;
