@@ -32,6 +32,7 @@ they set.
 | `town-target.webp` | The Christmas town venue in the app, with the settings drawer | Only the 3D scene of the town |
 | `island-target.webp` | The sunny island venue in the app, with the settings drawer | Only the 3D scene of the island |
 | `hall-target.webp` | The concert hall: the stage end, the organ, the boxes, and the warm light | The look of the hall only: the cast, the clothes, and the risers do not apply |
+| `wood-hall-app-target.webp` | The wood hall in the app from the default view, with the drawer | Only the 3D scene of the wood hall, over `wood-hall-target.webp` |
 | `wood-hall-target.webp` | The wood hall: curved shells and canopies of light wood, the side balconies, the slat wall, and the warm cove light | The look of the wood hall only: the piano and the seating of the orchestra do not apply |
 | `cat-views.png`, `*-turnaround.png` | One species from each side | The form, the face, and the colors of the species |
 
@@ -47,8 +48,10 @@ These rules decide where two sources differ:
   the colors, and the light. It wins over the hall of `scene.png` and `mockup.png`. The image is a
   guide that the app does not copy. `docs/reference/hall-reference.md` gives the real forms and
   sizes.
-- The wood hall follows `wood-hall-target.webp` for the forms, the colors, and the light. The
-  image is a guide that the app does not copy.
+- The wood hall follows `wood-hall-app-target.webp` for the forms, the colors, and the light
+  in the default view. `wood-hall-target.webp` adds the details of the shells, the cove light,
+  and the canopies. Where the two differ, the image of the app wins. Each image is a guide that
+  the app does not copy.
 - The orchestra sits on a flat stage floor. Only the choir stands on risers (4.5), also where
   `hall-target.webp` shows risers under the orchestra.
 - The rows of the orchestra follow the seating of a real orchestra
