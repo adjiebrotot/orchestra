@@ -18,15 +18,29 @@ export const WOOD_KIND = {
   deck: 6,
   /** The face of a tall shell: a shell with a wash of light from a hidden lamp at its foot. */
   sail: 7,
+  /** A lamp: a bright strip or a disc that shows its own color. */
+  lamp: 8,
+  /** The face of a wall of vertical slats. */
+  slat: 9,
 } as const;
 
 export type WoodKind = (typeof WOOD_KIND)[keyof typeof WOOD_KIND];
 
-/** The look of a flat face: its linear color, its kind, and its share of the stage light. */
+/**
+ * The distance of a point from the nearest cove lamp along its surface, when no lamp is near, in
+ * meters.
+ */
+export const NO_COVE = 99;
+
+/**
+ * The look of a flat face: its linear color, its kind, its share of the stage light, and its
+ * distance from the nearest cove lamp (`edge`, in meters).
+ */
 export interface FaceLook {
   readonly color: Rgb;
   readonly kind: WoodKind;
   readonly share: number;
+  readonly edge?: number;
 }
 
 type Quad = readonly [Vec3, Vec3, Vec3, Vec3];
@@ -52,6 +66,7 @@ export class WoodHallFaces {
   readonly #uvs: number[] = [];
   readonly #kinds: number[] = [];
   readonly #shares: number[] = [];
+  readonly #edges: number[] = [];
   readonly #indices: number[] = [];
 
   #point(
@@ -61,6 +76,7 @@ export class WoodHallFaces {
     color: Rgb,
     kind: number,
     share: number,
+    edge: number,
   ): number {
     this.#positions.push(p[0], p[1], p[2]);
     this.#normals.push(n[0], n[1], n[2]);
@@ -68,13 +84,15 @@ export class WoodHallFaces {
     this.#uvs.push(uv[0], uv[1]);
     this.#kinds.push(kind);
     this.#shares.push(share);
+    this.#edges.push(edge);
     return this.#kinds.length - 1;
   }
 
   /**
    * Adds a grid. It shows to the side of its normals, or to the other side when `lift` is less
    * than 0. `lift` moves each point along its normal, in meters. `shares` gives the light share of
-   * each point, or one value for all points.
+   * each point, or one value for all points. `edges` gives the distance of each point from the
+   * nearest cove lamp.
    */
   addGrid(
     grid: SurfaceGrid,
@@ -82,6 +100,7 @@ export class WoodHallFaces {
     kind: WoodKind,
     shares: Float32Array | number,
     lift = 0,
+    edges?: Float32Array,
   ): void {
     const { positions, normals, uvs, columns, rows } = grid;
     const width = columns + 1;
@@ -100,6 +119,7 @@ export class WoodHallFaces {
         color,
         kind,
         shares instanceof Float32Array ? (shares[k] ?? 0) : shares,
+        edges?.[k] ?? NO_COVE,
       );
     }
 
@@ -138,9 +158,10 @@ export class WoodHallFaces {
     thickness: number,
     look: { readonly color: Rgb; readonly edge: Rgb; readonly kind: WoodKind },
     shares: Float32Array,
+    edges?: Float32Array,
   ): void {
     const { color, edge, kind } = look;
-    this.addGrid(grid, color, kind, shares);
+    this.addGrid(grid, color, kind, shares, 0, edges);
     this.addGrid(grid, edge, WOOD_KIND.edge, 0.5, -thickness);
 
     const { positions, normals, columns, rows } = grid;
@@ -179,9 +200,15 @@ export class WoodHallFaces {
 
   /**
    * Adds a flat quad that shows to `facing`, whatever the order of its corners. The first two
-   * corners are at the foot of the face.
+   * corners are at the foot of the face. `uvs` replaces the distances of the corners from the
+   * first corner.
    */
-  addQuad(corners: Quad, look: FaceLook, facing: Vec3): void {
+  addQuad(
+    corners: Quad,
+    look: FaceLook,
+    facing: Vec3,
+    uvs?: readonly (readonly [number, number])[],
+  ): void {
     const [a, b, , d] = corners;
     const n = cross(a, b, d);
     const length = Math.hypot(...n) || 1;
@@ -190,20 +217,60 @@ export class WoodHallFaces {
     const normal: Vec3 = [(n[0] / length) * sign, (n[1] / length) * sign, (n[2] / length) * sign];
     const run = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const rise = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
-    const uvs: readonly (readonly [number, number])[] = [
+    const corner: readonly (readonly [number, number])[] = uvs ?? [
       [0, 0],
       [run, 0],
       [run, rise],
       [0, rise],
     ];
     const first = this.#kinds.length;
-    for (const [k, corner] of corners.entries()) {
-      this.#point(corner, normal, uvs[k] ?? [0, 0], look.color, look.kind, look.share);
+    for (const [k, point] of corners.entries()) {
+      this.#point(
+        point,
+        normal,
+        corner[k] ?? [0, 0],
+        look.color,
+        look.kind,
+        look.share,
+        look.edge ?? NO_COVE,
+      );
     }
     if (turned) {
       this.#indices.push(first, first + 2, first + 1, first, first + 3, first + 2);
     } else {
       this.#indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+    }
+  }
+
+  /** Adds a flat triangle that shows to `facing`, whatever the order of its corners. */
+  addTriangle(
+    corners: readonly [Vec3, Vec3, Vec3],
+    look: FaceLook,
+    facing: Vec3,
+    uvs: readonly (readonly [number, number])[],
+  ): void {
+    const [a, b, c] = corners;
+    const n = cross(a, b, c);
+    const length = Math.hypot(...n) || 1;
+    const turned = n[0] * facing[0] + n[1] * facing[1] + n[2] * facing[2] < 0;
+    const sign = turned ? -1 : 1;
+    const normal: Vec3 = [(n[0] / length) * sign, (n[1] / length) * sign, (n[2] / length) * sign];
+    const first = this.#kinds.length;
+    for (const [k, point] of corners.entries()) {
+      this.#point(
+        point,
+        normal,
+        uvs[k] ?? [0, 0],
+        look.color,
+        look.kind,
+        look.share,
+        look.edge ?? NO_COVE,
+      );
+    }
+    if (turned) {
+      this.#indices.push(first, first + 2, first + 1);
+    } else {
+      this.#indices.push(first, first + 1, first + 2);
     }
   }
 
@@ -235,6 +302,72 @@ export class WoodHallFaces {
     this.addQuad([at(-w, h, d), at(w, h, d), at(w, h, -d), at(-w, h, -d)], look, [0, 1, 0]);
   }
 
+  /**
+   * Adds a prism with no bottom: the polygon `profile` of (forward, height) pairs in meters, in
+   * order around its edge, extruded over `halfWidth` to each side. `center` is the middle of its
+   * foot, and `turn` is in radians around y. The second value of each `uvs` is the height above
+   * the foot.
+   */
+  addPrism(
+    center: Vec3,
+    turn: number,
+    halfWidth: number,
+    profile: readonly (readonly [number, number])[],
+    look: FaceLook,
+  ): void {
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const at = (x: number, forward: number, y: number): Vec3 => [
+      center[0] + x * cos + forward * sin,
+      center[1] + y,
+      center[2] - x * sin + forward * cos,
+    ];
+    const count = profile.length;
+    const middle = profile.reduce<[number, number]>(
+      (sum, [f, y]) => [sum[0] + f / count, sum[1] + y / count],
+      [0, 0],
+    );
+    const width = 2 * halfWidth;
+    for (let k = 0; k < count; k++) {
+      const [f0, y0] = profile[k] ?? middle;
+      const [f1, y1] = profile[(k + 1) % count] ?? middle;
+      if (y0 === 0 && y1 === 0) {
+        continue;
+      }
+      const out = at(0, (f0 + f1) / 2 - middle[0], (y0 + y1) / 2 - middle[1]);
+      this.addQuad(
+        [
+          at(-halfWidth, f0, y0),
+          at(halfWidth, f0, y0),
+          at(halfWidth, f1, y1),
+          at(-halfWidth, f1, y1),
+        ],
+        look,
+        [out[0] - center[0], out[1] - center[1], out[2] - center[2]],
+        [
+          [0, y0],
+          [width, y0],
+          [width, y1],
+          [0, y1],
+        ],
+      );
+    }
+    for (const side of [-1, 1]) {
+      const x = side * halfWidth;
+      const outward: Vec3 = [side * cos, 0, -side * sin];
+      for (let k = 1; k + 1 < count; k++) {
+        const [f0, y0] = profile[0] ?? middle;
+        const [f1, y1] = profile[k] ?? middle;
+        const [f2, y2] = profile[k + 1] ?? middle;
+        this.addTriangle([at(x, f0, y0), at(x, f1, y1), at(x, f2, y2)], look, outward, [
+          [0, y0],
+          [0, y1],
+          [0, y2],
+        ]);
+      }
+    }
+  }
+
   build(): BufferGeometry {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.#positions), 3));
@@ -243,6 +376,7 @@ export class WoodHallFaces {
     geometry.setAttribute('uv', new BufferAttribute(new Float32Array(this.#uvs), 2));
     geometry.setAttribute('kind', new BufferAttribute(new Float32Array(this.#kinds), 1));
     geometry.setAttribute('share', new BufferAttribute(new Float32Array(this.#shares), 1));
+    geometry.setAttribute('edge', new BufferAttribute(new Float32Array(this.#edges), 1));
     geometry.setIndex(new BufferAttribute(new Uint32Array(this.#indices), 1));
     return geometry;
   }
