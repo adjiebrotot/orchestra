@@ -1525,8 +1525,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
-    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`) that keeps the
-    lit floor a pale honey maple and not an orange. A soft
+    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`) that keeps
+    the lit floor a pale honey maple and not an orange. A soft
     amber glow falls down the front face from under the lip of the half circle
     (`WOOD_STAGE_LIP`, `addStageLip()`): a few bands that get dimmer toward the bottom, so no sharp
     line shows. The tone of a slat stays away from the exact skirt color (`WOOD_STAGE.skirtGap`),
@@ -1541,7 +1541,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     does not follow the shadows. No riser stands under a row of the orchestra.
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
-    of the lit stage, which falls with the distance, and a light from below near the floor. The glow and the wash of the foot (`WOOD_HALL_LIGHT.glow`, `wash`) have a deep red, so the shade of the wood stays a saturated brown. A
+    of the lit stage, which falls with the distance, and a light from below near the floor. The
+    glow and the wash of the foot (`WOOD_HALL_LIGHT.glow`, `wash`) have a deep red, so the shade of
+    the wood stays a saturated brown. A
     hidden lamp washes the foot of each tall shell. Hidden lamps also light the plaster, most at
     the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as warm plaster with the soft shade of the
     shells on it. The light has a high contrast: the lit and the dark parts of the room wood differ
