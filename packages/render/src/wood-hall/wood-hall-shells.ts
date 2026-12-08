@@ -40,12 +40,18 @@ export interface ShellSpec {
    */
   readonly curl: number;
   /**
-   * The part of its height that the shell keeps at each end, from 0 to 1. A value below 1 gives
-   * the outline of a petal, and 1 gives straight ends.
+   * The part of its height that the shell keeps at its first end and at its second end, from 0 to
+   * 1. A value below 1 gives the outline of a petal, and 1 gives a straight end. A pair such as
+   * [1, 0.04] gives a blade: the full height at the low end and a point at the high end.
    */
-  readonly tip: number;
+  readonly tip: readonly [number, number];
   /** The place of each narrow end across the shell, from 0 at the foot to 1 at the top. */
   readonly anchor: number;
+  /**
+   * The exponent of the climb of the foot and of the top edge along the shell. 1 is a line. A
+   * value above 1 keeps the shell low for a long way and then lifts it fast.
+   */
+  readonly sweep: number;
 }
 
 /** The layers of the shells, from the stage up (design 4.5, wood hall). */
@@ -89,8 +95,9 @@ const FRONT: ShellSpec = {
   arch: 0,
   rake: [-2, 2],
   curl: 0.12,
-  tip: 1,
+  tip: [1, 1],
   anchor: 0,
+  sweep: 1,
 };
 
 /**
@@ -144,8 +151,9 @@ const RIBBON: ShellSpec = {
   arch: 0.02,
   rake: [-3, 5],
   curl: 0.02,
-  tip: 0.06,
+  tip: [0.06, 0.06],
   anchor: 0,
+  sweep: 1,
 };
 
 /** Gives the mirror image of a shell on the other side of the stage axis. */
@@ -173,7 +181,7 @@ const RIBBONS_RIGHT: readonly ShellSpec[] = [
     top: [0.24, 0.34],
     lean: [0, -0.12],
     rake: [-2, 3],
-    tip: 0.04,
+    tip: [0.04, 0.04],
     anchor: 0.1,
   },
   {
@@ -231,8 +239,9 @@ const PETAL: ShellSpec = {
   arch: 0.07,
   rake: [0, 0],
   curl: 0.06,
-  tip: 0.3,
+  tip: [0.3, 0.3],
   anchor: 0.5,
+  sweep: 1,
 };
 
 /**
@@ -350,13 +359,14 @@ const TIP_POWER = 1;
 
 /** Gives the height of the top edge of a shell at `s`, in hall units. */
 export function shellTop(spec: ShellSpec, s: number): number {
-  return blend(spec.top, s) + spec.crown * 4 * s * (1 - s);
+  return blend(spec.top, s ** spec.sweep) + spec.crown * 4 * s * (1 - s);
 }
 
 /** Gives the surface of a shell in meters, with `unit` in meters. */
 export function shellSurface(spec: ShellSpec, unit: number): SurfacePoint {
   return (s, t) => {
-    const keep = spec.tip + (1 - spec.tip) * Math.sin(Math.PI * s) ** TIP_POWER;
+    const end = blend(spec.tip, s);
+    const keep = end + (1 - end) * Math.sin(Math.PI * s) ** TIP_POWER;
     const across = spec.anchor + (t - spec.anchor) * keep;
     const bulge = Math.sin(Math.PI * across);
     const angle = (blend(spec.span, s) + blend(spec.rake, s) * across) * MathUtils.DEG2RAD;
@@ -365,7 +375,7 @@ export function shellSurface(spec: ShellSpec, unit: number): SurfacePoint {
       blend(spec.lean, s) * across +
       spec.bow * bulge +
       spec.curl * (2 * s - 1) ** 2;
-    const foot = blend(spec.foot, s);
+    const foot = blend(spec.foot, s ** spec.sweep);
     const [x, z] = planPoint(angle, scale);
     return [
       x * unit,
