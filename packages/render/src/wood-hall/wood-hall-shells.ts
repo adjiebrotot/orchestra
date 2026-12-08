@@ -75,6 +75,21 @@ export const COVE_SIDES: Readonly<Record<ShellLayer, CoveSide>> = {
 /** The height of the foot of a terrace front: the hull floats above the floor. */
 const HULL_FOOT = 0.035;
 
+/**
+ * The dark wall of slats under the foot of a terrace front (design 4.5, wood hall): it goes from
+ * below the floor of the hall up to a little above the foot. The wall stands a little behind the
+ * foot, so the foot shows a lit lower edge and a dark recess below it.
+ */
+export const WOOD_PLINTH = {
+  /** The height of its bottom and of its top, in hall units. */
+  bottom: -0.07,
+  top: HULL_FOOT + 0.01,
+  /** The plan scale that it stands behind the foot. */
+  setBack: 0.018,
+  /** The light share of the wall. The shells do not shade it. */
+  share: 0.3,
+} as const;
+
 type ShellPart = Partial<ShellSpec> & Pick<ShellSpec, 'reach' | 'top'>;
 
 /** Gives a shell around `center`, `width` wide, both in degrees. */
@@ -351,6 +366,9 @@ export function downlightSpots(grid: SurfaceGrid, lines: number, perLine: number
   return spots;
 }
 
+/** The count of cells along a plinth. */
+const PLINTH_COLUMNS = 24;
+
 /** The wanted distance between two points of the grid of a shell, in meters. */
 const GRID_STEP = 0.45;
 
@@ -412,6 +430,24 @@ export function shellGrid(spec: ShellSpec, stageSide: number): SurfaceGrid {
     surface,
     clampCount(along / GRID_STEP, GRID_LIMITS.columns),
     clampCount(across / GRID_STEP, GRID_LIMITS.rows),
+    roomHeart(unit),
+  );
+}
+
+/** Gives the wall of slats under the foot of a terrace front, with `stageSide` in meters. */
+export function plinthGrid(spec: ShellSpec, stageSide: number): SurfaceGrid {
+  const unit = woodHallUnit(stageSide);
+  const plinth = WOOD_PLINTH;
+  return loftSurface(
+    (s, t) => {
+      const [x, z] = planPoint(
+        blend(spec.span, s) * MathUtils.DEG2RAD,
+        blend(spec.reach, s) + spec.curl * (2 * s - 1) ** 2 + plinth.setBack,
+      );
+      return [x * unit, (plinth.bottom + (plinth.top - plinth.bottom) * t) * unit, z * unit];
+    },
+    PLINTH_COLUMNS,
+    1,
     roomHeart(unit),
   );
 }

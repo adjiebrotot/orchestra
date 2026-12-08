@@ -1454,7 +1454,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
     the parapet of a balcony. The first pair of balconies wraps the back corners of the stage, so
     the default view and the app view show a block of seats at each side. The hull of a balcony
-    floats above the floor, and its foot holds a cove lamp. The top edge of a parapet is nearly
+    floats above the floor, and its foot holds a cove lamp. A dark wall of slats stands under the foot (`WOOD_PLINTH`), so the foot shows a lit lower edge and a dark recess below it. The top edge of a parapet is nearly
     level, and each row stands higher than the row in front (`WOOD_SEATS.rise`), so the rows show
     above the parapet as a clear rake. The balconies stand at different heights around the stage.
     The terraces behind the stage hold no player. The stalls stand on the warm wood floor of the

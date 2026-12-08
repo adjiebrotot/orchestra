@@ -25,9 +25,11 @@ import { WOOD_HALL_FRAGMENT, WOOD_HALL_VERTEX } from './wood-hall-shader.ts';
 import {
   COVE_SIDES,
   DOWNLIGHT_LAYERS,
+  WOOD_PLINTH,
   WOOD_SHELLS,
   coveDistances,
   downlightSpots,
+  plinthGrid,
   roomHeart,
   shellGrid,
 } from './wood-hall-shells.ts';
@@ -486,6 +488,12 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
   for (const [index, shell] of WOOD_SHELLS.entries()) {
     if (shell.layer === 'front') {
       addTerrace(faces, terraceRows(shell.spec, stageSide), index, bake, palette);
+      faces.addGrid(
+        plinthGrid(shell.spec, stageSide),
+        palette.base,
+        WOOD_KIND.slat,
+        WOOD_PLINTH.share,
+      );
       yield;
     }
   }
