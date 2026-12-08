@@ -167,6 +167,17 @@ function mirrored(spec: ShellSpec): ShellSpec {
 const RIBBONS_RIGHT: readonly ShellSpec[] = [
   {
     ...RIBBON,
+    span: [50, 7],
+    reach: [1.42, 1.46],
+    foot: [0.12, 0.13],
+    top: [0.24, 0.34],
+    lean: [0, -0.12],
+    rake: [-2, 3],
+    tip: 0.04,
+    anchor: 0.1,
+  },
+  {
+    ...RIBBON,
     span: [56, 16],
     reach: [1.45, 1.47],
     foot: [0.13, 0.3],

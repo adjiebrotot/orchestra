@@ -1471,7 +1471,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     at the sides, with a small change of length in each group. The metal is gold-tin with a warm
     shine along each pipe, and each pipe differs a little. A dark panel stands behind each pipe, so
     a dark gap shows between the pipes. A wall of slats stands at the base of the pipes, and a wave
-    makes its top edge (`WOOD_ORGAN_BASE`).
+    makes its top edge (`WOOD_ORGAN_BASE`). Two low ribbons cross in front of the base, one from
+    each side.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
