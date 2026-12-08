@@ -49,8 +49,8 @@ export const WOOD_HALL_COLORS = {
   /** The thin edge and the back of a shell. */
   edge: '#8a4f22',
   plaster: '#d8bd9c',
-  seat: '#8c3b25',
-  cushion: '#7a321f',
+  seat: '#b85a32',
+  cushion: '#a24a29',
   deck: '#6f4a2c',
   floor: '#a8784a',
   tin: '#d9a24e',
