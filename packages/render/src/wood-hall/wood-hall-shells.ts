@@ -49,7 +49,7 @@ export interface ShellSpec {
 }
 
 /** The layers of the shells, from the stage up (design 4.5, wood hall). */
-export type ShellLayer = 'front' | 'sail' | 'crown' | 'petal';
+export type ShellLayer = 'front' | 'ribbon' | 'petal';
 
 /** The edge of a shell that holds a cove lamp: the foot (across 0), the top (across 1), or none. */
 export type CoveSide = 'foot' | 'top' | 'none';
@@ -62,8 +62,7 @@ export interface PlacedShell {
 /** The edge of each layer that holds a cove lamp. */
 export const COVE_SIDES: Readonly<Record<ShellLayer, CoveSide>> = {
   front: 'top',
-  sail: 'foot',
-  crown: 'foot',
+  ribbon: 'foot',
   petal: 'foot',
 };
 
@@ -133,229 +132,82 @@ const FRONTS: readonly ShellSpec[] = [
 /** How far the terrace of a front goes back from its top edge, as a plan scale. */
 export const TERRACE_DEPTH = 0.2;
 
-const SAIL: ShellSpec = {
-  span: [0, 0],
-  reach: [1.5, 1.5],
-  foot: [0.3, 0.3],
-  top: [0.95, 0.95],
-  crown: 0.04,
-  lean: [0, 0],
-  bow: -0.09,
-  arch: 0,
-  rake: [0, 0],
-  curl: 0.14,
-  tip: 0.1,
-  anchor: 0.2,
+/** The base of a ribbon on the right side: a long blade that climbs along its length. */
+const RIBBON: ShellSpec = {
+  span: [66, 12],
+  reach: [1.44, 1.46],
+  foot: [0.14, 0.5],
+  top: [0.42, 0.95],
+  crown: 0,
+  lean: [0, -0.3],
+  bow: -0.06,
+  arch: 0.02,
+  rake: [-3, 5],
+  curl: 0.02,
+  tip: 0.06,
+  anchor: 0,
 };
 
-/** A smaller petal that hangs in front of the tall petals. */
-const HANG: ShellSpec = { ...SAIL, bow: -0.05, tip: 0.06, anchor: 0.5 };
+/** Gives the mirror image of a shell on the other side of the stage axis. */
+function mirrored(spec: ShellSpec): ShellSpec {
+  return {
+    ...spec,
+    span: [-spec.span[0], -spec.span[1]],
+    rake: [-spec.rake[0], -spec.rake[1]],
+  };
+}
 
 /**
- * The tall petals behind the terraces, in two rows. A petal of the back row stands behind the last
- * row of a terrace. A smaller petal of the front row hangs in front of the place where two petals
- * of the back row meet. The plaster wall shows between the narrow ends. The two petals nearest to
- * the stage axis leave a gap for the organ.
+ * The ribbons: long bent blades that start low near the balcony fronts, sweep up and toward the
+ * back with a twist, and end near the ceiling or above the organ. The foot and the top edge climb
+ * along each ribbon, and the lean grows from a wall to an overhang. Some ribbons climb toward the
+ * stage axis, and some climb away from it, so they cross as seen from the room. Each ribbon stands
+ * at its own reach, so no two touch, and the plaster wall shows between them.
  */
-const SAILS: readonly ShellSpec[] = [
-  shellAt(-31, 32, SAIL, {
-    reach: [1.52, 1.45],
-    top: [1.02, 0.84],
-    lean: [-0.1, 0.06],
-    rake: [-8, 3],
-    curl: 0.04,
-  }),
-  shellAt(32, 32, SAIL, {
-    reach: [1.45, 1.52],
-    top: [0.8, 1.06],
-    lean: [0.06, -0.1],
-    rake: [-3, 8],
-    curl: 0.04,
-  }),
-  shellAt(-75, 38, SAIL, {
-    reach: [1.5, 1.53],
-    top: [0.86, 1.12],
-    lean: [0.07, -0.12],
-    rake: [4, 9],
-  }),
-  shellAt(77, 38, SAIL, {
+const RIBBONS_RIGHT: readonly ShellSpec[] = [
+  {
+    ...RIBBON,
+    span: [56, 16],
+    reach: [1.45, 1.47],
+    foot: [0.13, 0.3],
+    top: [0.3, 0.6],
+    lean: [0, -0.3],
+    rake: [-3, 4],
+    anchor: 0.1,
+  },
+  {
+    ...RIBBON,
+    span: [15, 66],
     reach: [1.53, 1.5],
-    top: [1.16, 0.9],
-    lean: [-0.12, 0.07],
-    rake: [-9, -4],
-  }),
-  shellAt(-120, 38, SAIL, {
-    reach: [1.5, 1.52],
-    top: [1.04, 0.82],
-    lean: [-0.1, 0.06],
-    rake: [-7, 2],
-  }),
-  shellAt(121, 38, SAIL, {
-    reach: [1.52, 1.5],
-    top: [0.86, 1.08],
-    lean: [0.06, -0.1],
-    rake: [-2, 7],
-  }),
-  shellAt(-161, 34, SAIL, {
-    reach: [1.5, 1.5],
-    top: [0.84, 1.0],
-    lean: [0.05, -0.08],
-    rake: [3, 6],
-  }),
-  shellAt(162, 34, SAIL, {
-    reach: [1.5, 1.5],
-    top: [1.02, 0.86],
-    lean: [-0.08, 0.05],
-    rake: [-6, -3],
-  }),
-
-  shellAt(-53, 28, HANG, {
-    reach: [1.38, 1.36],
-    foot: [0.5, 0.58],
-    top: [0.86, 1.0],
-    lean: [0.1, -0.08],
-    rake: [6, 12],
-  }),
-  shellAt(55, 28, HANG, {
-    reach: [1.36, 1.38],
-    foot: [0.6, 0.52],
-    top: [1.02, 0.88],
-    lean: [-0.08, 0.1],
-    rake: [-12, -6],
-  }),
-  shellAt(-97, 30, HANG, {
-    reach: [1.37, 1.39],
-    foot: [0.56, 0.48],
-    top: [1.0, 0.84],
-    lean: [-0.09, 0.09],
-    rake: [-10, -3],
-  }),
-  shellAt(99, 30, HANG, {
-    reach: [1.39, 1.37],
-    foot: [0.5, 0.58],
-    top: [0.86, 1.02],
-    lean: [0.09, -0.09],
-    rake: [3, 10],
-  }),
-  shellAt(-141, 28, HANG, {
-    reach: [1.38, 1.38],
-    foot: [0.48, 0.54],
-    top: [0.84, 0.96],
-    lean: [0.08, -0.07],
-    rake: [4, 9],
-  }),
-  shellAt(142, 28, HANG, {
-    reach: [1.38, 1.38],
-    foot: [0.56, 0.5],
-    top: [1.0, 0.86],
-    lean: [-0.07, 0.08],
-    rake: [-9, -4],
-  }),
-  shellAt(-12, 26, HANG, {
-    reach: [1.42, 1.4],
-    foot: [0.34, 0.42],
-    top: [0.62, 0.84],
-    lean: [0.05, -0.04],
-    bow: -0.04,
-    rake: [2, 8],
-    curl: 0.03,
-    anchor: 0.3,
-  }),
-  shellAt(11, 28, HANG, {
-    reach: [1.36, 1.39],
-    foot: [0.5, 0.4],
-    top: [0.92, 0.7],
-    lean: [-0.04, 0.05],
-    bow: -0.04,
-    rake: [-8, -2],
-    curl: 0.03,
-    anchor: 0.65,
-  }),
-  shellAt(180, 30, HANG, {
-    reach: [1.37, 1.37],
-    foot: [0.5, 0.52],
-    top: [0.9, 0.96],
-    lean: [0.06, -0.06],
-    rake: [-4, 4],
-  }),
+    foot: [0.12, 0.62],
+    top: [0.34, 0.98],
+    lean: [0, -0.5],
+    rake: [3, -4],
+    anchor: 0.15,
+  },
+  {
+    ...RIBBON,
+    span: [78, 18],
+    reach: [1.5, 1.56],
+    foot: [0.42, 0.8],
+    top: [0.72, 1.2],
+    lean: [-0.1, -0.7],
+    rake: [-5, 5],
+    anchor: 0.5,
+  },
+  {
+    ...RIBBON,
+    span: [72, 26],
+    reach: [1.6, 1.6],
+    foot: [0.18, 0.44],
+    top: [0.45, 0.8],
+    lean: [0, -0.25],
+    rake: [-3, 3],
+    anchor: 0.2,
+  },
 ];
 
-const CROWN: ShellSpec = {
-  span: [0, 0],
-  reach: [1.5, 1.5],
-  foot: [0.8, 0.8],
-  top: [1.3, 1.3],
-  crown: 0.04,
-  lean: [-0.24, -0.24],
-  bow: 0.05,
-  arch: 0.04,
-  rake: [0, 0],
-  curl: 0.1,
-  tip: 0.16,
-  anchor: 0.5,
-};
-
-/**
- * The high petals that lean into the room above the sails. The first hangs above the organ and
- * hides the tops of the pipes.
- */
-const CROWNS: readonly ShellSpec[] = [
-  shellAt(1, 46, CROWN, {
-    reach: [1.42, 1.44],
-    foot: [0.94, 0.86],
-    top: [1.3, 1.24],
-    rake: [2, 6],
-    tip: 0.3,
-  }),
-  shellAt(-44, 46, CROWN, {
-    reach: [1.5, 1.52],
-    foot: [0.76, 0.92],
-    top: [1.36, 1.28],
-    lean: [-0.3, -0.16],
-    rake: [-9, -3],
-  }),
-  shellAt(46, 46, CROWN, {
-    reach: [1.52, 1.5],
-    foot: [0.94, 0.8],
-    top: [1.26, 1.38],
-    lean: [-0.16, -0.3],
-    rake: [3, 9],
-  }),
-  shellAt(-92, 50, CROWN, {
-    reach: [1.46, 1.48],
-    foot: [0.9, 0.76],
-    top: [1.28, 1.36],
-    lean: [-0.18, -0.3],
-    rake: [2, 8],
-  }),
-  shellAt(94, 50, CROWN, {
-    reach: [1.48, 1.46],
-    foot: [0.74, 0.9],
-    top: [1.38, 1.26],
-    lean: [-0.3, -0.18],
-    rake: [-8, -2],
-  }),
-  shellAt(-140, 48, CROWN, {
-    reach: [1.52, 1.5],
-    foot: [0.76, 0.88],
-    top: [1.32, 1.24],
-    lean: [-0.28, -0.18],
-    rake: [-7, -2],
-  }),
-  shellAt(141, 48, CROWN, {
-    reach: [1.5, 1.52],
-    foot: [0.9, 0.78],
-    top: [1.22, 1.34],
-    lean: [-0.18, -0.28],
-    rake: [2, 7],
-  }),
-  shellAt(180, 42, CROWN, {
-    reach: [1.45, 1.45],
-    foot: [0.82, 0.86],
-    top: [1.26, 1.3],
-    rake: [-3, 5],
-  }),
-];
+const RIBBONS: readonly ShellSpec[] = [...RIBBONS_RIGHT, ...RIBBONS_RIGHT.map(mirrored)];
 
 const PETAL: ShellSpec = {
   span: [0, 0],
@@ -413,8 +265,7 @@ const PETALS: readonly ShellSpec[] = [
 /** The shells of the wood hall, in the order of the layers. */
 export const WOOD_SHELLS: readonly PlacedShell[] = [
   ...FRONTS.map((spec): PlacedShell => ({ layer: 'front', spec })),
-  ...SAILS.map((spec): PlacedShell => ({ layer: 'sail', spec })),
-  ...CROWNS.map((spec): PlacedShell => ({ layer: 'crown', spec })),
+  ...RIBBONS.map((spec): PlacedShell => ({ layer: 'ribbon', spec })),
   ...PETALS.map((spec): PlacedShell => ({ layer: 'petal', spec })),
 ];
 
@@ -443,7 +294,7 @@ export interface DownlightSpot {
 }
 
 /** The layers that hold downlights. */
-export const DOWNLIGHT_LAYERS: readonly ShellLayer[] = ['crown', 'petal'];
+export const DOWNLIGHT_LAYERS: readonly ShellLayer[] = ['petal'];
 
 /**
  * Gives the places of the downlights of a shell: `lines` rows of points along its middle part,

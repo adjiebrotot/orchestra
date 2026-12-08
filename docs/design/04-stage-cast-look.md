@@ -1438,13 +1438,16 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     arch, rake, curl, tip, and anchor. The bow curves a shell across its height, and the curl
     curves it along its length, so its light is a gradient. Two different lean values twist it.
     The tip is the part of its height that a shell keeps at each end. A tip below 1 gives the
-    outline of a petal with two points. Four layers stand from the stage up: the fronts of the
-    terraces, the tall petals, the crowns, and the petals of the ceiling.
+    outline of a petal with two points. Three layers stand from the stage up: the fronts of the
+    terraces, the ribbons, and the petals of the ceiling.
     - A terrace front is a low hull. Its rim rises from a low end to a high end, and the high end
       leads its foot, so it is a point. Each second front stands behind its neighbors.
-    - The tall petals stand in two rows. The back row stands behind the terraces, with slots
-      between its petals. A smaller petal of the front row hangs in front of each slot. The pale
-      plaster wall shows in the slots and between the points.
+    - The ribbons (`RIBBONS_RIGHT` of `wood-hall-shells.ts`, and their mirror images) are long
+      bent blades. Each starts low and narrow near the side, climbs along its length, and gains an
+      overhang, so its lean grows from a wall to a ceiling. Some ribbons climb toward the stage
+      axis, and some climb away from it, so they cross as seen from the room. Each ribbon stands at
+      its own reach, so no two touch. The organ stands in the gap between the two inner ends, and
+      the pale plaster wall shows between the ribbons.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`).
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
@@ -1463,8 +1466,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     from the last step to the wall. No terrace front stands behind the stage.
   - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). A mountain of tin pipes
     stands on the gallery floor behind the stage. The pipes are longest at the middle and shorter
-    at the sides, with a small change of length in each group. Two small petals hang in front of
-    the pipes and hide a part of them.
+    at the sides, with a small change of length in each group.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow

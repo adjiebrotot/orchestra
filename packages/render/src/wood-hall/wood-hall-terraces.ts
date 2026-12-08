@@ -70,7 +70,7 @@ function between(a: FloorPoint, b: FloorPoint): number {
 
 /**
  * Gives the rows of the terrace behind a parapet, with `stageSide` in meters. The rows follow the
- * top edge of the parapet and rise toward the feet of the sails.
+ * top edge of the parapet and rise toward the feet of the ribbons.
  */
 export function terraceRows(parapet: ShellSpec, stageSide: number): TerraceRow[] {
   const unit = woodHallUnit(stageSide);

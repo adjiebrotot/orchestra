@@ -8,7 +8,7 @@ import { GALLERY_HEIGHT } from './wood-hall-tiers.ts';
 
 /**
  * The organ of the wood hall (design 4.5, wood hall): a mountain of plain pipes that stands on the
- * gallery floor, high behind the stage, in the gap between the two sails at the stage axis. An
+ * gallery floor, high behind the stage, in the gap between the two inner ends of the ribbons. An
  * angle is in degrees around the middle of the plan.
  */
 export const WOOD_ORGAN = {
