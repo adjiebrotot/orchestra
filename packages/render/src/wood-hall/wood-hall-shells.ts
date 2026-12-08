@@ -104,7 +104,7 @@ const FRONT: ShellSpec = {
   top: [0.16, 0.16],
   crown: -0.008,
   lean: [0.05, 0.12],
-  bow: -0.08,
+  bow: -0.06,
   arch: 0,
   rake: [-2, 2],
   curl: 0.12,
@@ -127,7 +127,7 @@ const FRONTS: readonly ShellSpec[] = [
     lean: [0.09, 0.03],
     rake: [-5, 1],
     curl: 0.02,
-    bow: -0.07,
+    bow: -0.035,
   }),
   shellAt(55, 42, FRONT, {
     reach: [1.04, 1.06],
@@ -135,7 +135,7 @@ const FRONTS: readonly ShellSpec[] = [
     lean: [0.03, 0.09],
     rake: [-1, 5],
     curl: 0.02,
-    bow: -0.07,
+    bow: -0.035,
   }),
   shellAt(-98, 40, FRONT, {
     reach: [1.1, 1.09],
