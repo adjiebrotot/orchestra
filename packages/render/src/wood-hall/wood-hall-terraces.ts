@@ -19,11 +19,11 @@ export const WOOD_SEATS = {
    */
   row: 0.95,
   /** The rise from one row of a terrace to the next. */
-  rise: 0.38,
+  rise: 0.5,
   /** The floor of the first row of a terrace, below the lowest point of the top of its parapet. */
-  drop: 0.85,
+  drop: 0.6,
   /** The most rows of one terrace. */
-  rows: 5,
+  rows: 6,
   /** The wall behind the last row of a terrace. */
   backWall: 1.1,
   /** From the top edge of the parapet to the floor of the first row. */

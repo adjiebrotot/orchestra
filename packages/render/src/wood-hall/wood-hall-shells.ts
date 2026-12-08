@@ -101,36 +101,36 @@ const FRONT: ShellSpec = {
 const FRONTS: readonly ShellSpec[] = [
   shellAt(-68, 42, FRONT, {
     reach: [1.06, 1.07],
-    top: [0.25, 0.12],
+    top: [0.34, 0.28],
     lean: [0.15, 0.03],
     rake: [-7, 1],
   }),
   shellAt(69, 42, FRONT, {
     reach: [1.07, 1.06],
-    top: [0.13, 0.26],
+    top: [0.3, 0.36],
     lean: [0.03, 0.15],
     rake: [-1, 7],
   }),
   shellAt(-103, 40, FRONT, {
     reach: [1.12, 1.11],
-    top: [0.3, 0.16],
+    top: [0.43, 0.35],
     lean: [0.16, 0.04],
     rake: [-7, 1],
   }),
   shellAt(104, 40, FRONT, {
     reach: [1.11, 1.12],
-    top: [0.17, 0.31],
+    top: [0.37, 0.45],
     lean: [0.04, 0.16],
     rake: [-1, 7],
   }),
-  shellAt(-137, 40, FRONT, { reach: [1.06, 1.06], top: [0.12, 0.22], curl: 0.08, rake: [-1, 6] }),
-  shellAt(138, 40, FRONT, { reach: [1.06, 1.06], top: [0.23, 0.12], curl: 0.08, rake: [-6, 1] }),
-  shellAt(-168, 36, FRONT, { reach: [1.1, 1.11], top: [0.26, 0.15], curl: 0.07, rake: [-6, 1] }),
-  shellAt(169, 36, FRONT, { reach: [1.11, 1.1], top: [0.14, 0.27], curl: 0.07, rake: [-1, 6] }),
+  shellAt(-137, 40, FRONT, { reach: [1.06, 1.06], top: [0.26, 0.31], curl: 0.08, rake: [-1, 6] }),
+  shellAt(138, 40, FRONT, { reach: [1.06, 1.06], top: [0.32, 0.27], curl: 0.08, rake: [-6, 1] }),
+  shellAt(-168, 36, FRONT, { reach: [1.1, 1.11], top: [0.38, 0.32], curl: 0.07, rake: [-6, 1] }),
+  shellAt(169, 36, FRONT, { reach: [1.11, 1.1], top: [0.32, 0.38], curl: 0.07, rake: [-1, 6] }),
 ];
 
 /** How far the terrace of a front goes back from its top edge, as a plan scale. */
-export const TERRACE_DEPTH = 0.2;
+export const TERRACE_DEPTH = 0.4;
 
 /** The base of a ribbon on the right side: a long blade that climbs along its length. */
 const RIBBON: ShellSpec = {

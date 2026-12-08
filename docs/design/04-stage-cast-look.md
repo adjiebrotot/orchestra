@@ -1440,7 +1440,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     The tip is the part of its height that a shell keeps at each end. A tip below 1 gives the
     outline of a petal with two points. Three layers stand from the stage up: the fronts of the
     terraces, the ribbons, and the petals of the ceiling.
-    - A terrace front is a low hull. Its rim rises from a low end to a high end, and the high end
+    - A terrace front is a low hull. Its rim rises a little from a low end to a high end, and the high end
       leads its foot, so it is a point. Each second front stands behind its neighbors.
     - The ribbons (`RIBBONS_RIGHT` of `wood-hall-shells.ts`, and their mirror images) are long
       bent blades. Each starts low and narrow near the side, climbs along its length, and gains an
@@ -1451,8 +1451,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`).
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
-    `wood-hall-terraces.ts`). Rows of wood seats rise behind each terrace front, at different
-    heights around the stage. The terraces behind the stage hold no player. The stalls stand on the
+    `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
+    the parapet of a balcony. The top edge of a parapet is nearly level, and each row stands higher
+    than the row in front (`WOOD_SEATS.rise`), so the rows show above the parapet as a clear rake.
+    The balconies stand at different heights around the stage. The terraces behind the stage hold no player. The stalls stand on the
     warm wood floor of the audience (`WOOD_HALL_COLORS.floor`), in arcs around the front of the stage, with a center aisle. A seat
     is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its colors are
     red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the app image.
