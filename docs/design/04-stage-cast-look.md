@@ -1450,7 +1450,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Rows of wood seats rise behind each terrace front, at different
     heights around the stage. The terraces behind the stage hold no player. The stalls stand on the
-    dark floor of the audience, in arcs around the front of the stage, with a center aisle. A seat
+    warm wood floor of the audience (`WOOD_HALL_COLORS.floor`), in arcs around the front of the stage, with a center aisle. A seat
     is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its colors are
     red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the app image.
   - **Slat wall** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is a
