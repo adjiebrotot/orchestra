@@ -1490,15 +1490,18 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     ends a little before the one below it, so each end is a short flight to the terrace beside it.
     A lamp runs along the edge of each tread. A flat gallery floor goes from the last step to the
     wall (`galleryHeight()`). No terrace front stands behind the stage.
-  - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). A mountain of tin pipes
-    stands on the gallery floor behind the stage. The front is narrow, and each length is in hall
-    units, so the organ keeps its size against the room. The pipes are longest at the middle and
-    shorter at the sides, with a small change of length in each group. The metal is gold-tin with
-    a warm shine along each pipe, and each pipe differs a little. A dark panel stands behind each
-    pipe, so a dark gap shows between the pipes. A wall of slats stands behind the pipes
-    (`WOOD_ORGAN_CASE`), as the bright slat field around the organ. A wall of slats stands at the
-    base of the pipes, and a wave makes its top edge (`WOOD_ORGAN_BASE`). The two valley ribbons
-    cross in front of the base.
+  - **Organ** (`WOOD_ORGAN`, `ORGAN_GROUPS`, `organPipes()` of `wood-hall-organ.ts`). A wide fan
+    of tin pipes stands on the gallery floor behind the stage. A middle fan of many thin pipes
+    stands between two flanks of tall, thick pipes, and each group has a length that falls from
+    its middle to its edges (`OrganGroup`). Each length is in hall units, so the organ keeps its
+    size against the room, and the tallest pipe stays below the height rule. The metal is
+    gold-tin with a warm shine along each pipe, and each pipe differs a little. The flanks are
+    a deeper gold than the fan, so the middle of the fan is the brightest part. One dark brown
+    wall stands right behind the pipes (`WOOD_ORGAN_BACK`), so a dark gap shows between them and
+    no stepped panel shows. A wall of slats stands behind that wall (`WOOD_ORGAN_CASE`), as the
+    bright slat field around the organ. A wall of slats stands at the base of the pipes, and a
+    wave makes its top edge (`WOOD_ORGAN_BASE`). The two valley ribbons cross in front of the
+    base.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow

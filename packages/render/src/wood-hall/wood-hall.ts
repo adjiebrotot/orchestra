@@ -13,6 +13,7 @@ import { WOOD_KIND, WoodHallFaces } from './wood-hall-mesh.ts';
 import type { FaceLook, WoodKind } from './wood-hall-mesh.ts';
 import {
   WOOD_ORGAN,
+  organBackGrid,
   organBaseGrid,
   organCaseGrid,
   organPipes,
@@ -52,7 +53,7 @@ export const WOOD_HALL_COLORS = {
   cushion: '#7a321f',
   deck: '#6f4a2c',
   floor: '#a8784a',
-  tin: '#e3b76a',
+  tin: '#d9a24e',
   slat: '#a8693a',
   tier: '#c98a4e',
   riser: '#a8642c',
@@ -355,22 +356,9 @@ function pipeShine(place: number): number {
 
 /** Adds the pipes of the organ. */
 function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
-  const dark: FaceLook = { color: palette.gap, kind: WOOD_KIND.deck, share: 0.5 };
+  const back = organBackGrid(unit);
+  faces.addGrid(back, palette.base, WOOD_KIND.deck, 1);
   for (const pipe of organPipes(unit)) {
-    // A dark panel behind each pipe fills the gap between the pipes.
-    const [bx, bz] = pipe.toRoom;
-    const half = pipe.radius / WOOD_ORGAN.radius / 2;
-    const back = pipe.radius * 2.4;
-    const at = (side: number, up: number): Vec3 => [
-      pipe.foot[0] - bx * back + bz * half * side,
-      pipe.foot[1] + up,
-      pipe.foot[2] - bz * back - bx * half * side,
-    ];
-    faces.addQuad(
-      [at(-1, 0), at(1, 0), at(1, pipe.length + 0.12), at(-1, pipe.length + 0.12)],
-      dark,
-      [bx, 0, bz],
-    );
     const [fx, fz] = pipe.toRoom;
     const front: Vec3 = [
       pipe.foot[0] + fx * pipe.radius * 2,
@@ -378,7 +366,7 @@ function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: 
       pipe.foot[2] + fz * pipe.radius * 2,
     ];
     // Each pipe takes a slightly different shine, as the metal of a real organ does.
-    const shine = 0.8 + 0.4 * pipeShine(pipe.foot[0] + pipe.foot[2] * 3.1);
+    const shine = (0.8 + 0.4 * pipeShine(pipe.foot[0] + pipe.foot[2] * 3.1)) * pipe.tone;
     faces.addGrid(pipeGrid(pipe), scaled(palette.tin, shine), WOOD_KIND.pipe, shareAt(bake, front));
   }
   const wall = organCaseGrid(unit);
