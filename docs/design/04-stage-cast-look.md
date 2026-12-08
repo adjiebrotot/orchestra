@@ -1483,7 +1483,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     of the lit stage, which falls with the distance, and a light from below near the floor. A
     hidden lamp washes the foot of each tall petal. Hidden lamps also light the plaster, most at
     the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as pale plaster with the soft shade of the
-    shells on it. A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1, so the
+    shells on it. The light is high key: the glow reaches far (`WOOD_HALL_LIGHT.reach`), so the edges
+    of the room stay bright, and the boards of the stage are the brightest part of the frame
+    (`WOOD_HALL_LOOK.stageTint`). A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1, so the
     bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
     shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top edge of a terrace front,

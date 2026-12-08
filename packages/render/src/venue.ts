@@ -277,7 +277,7 @@ function nightValues(far = 0): DaylightValues {
 export const WOOD_HALL_LOOK = {
   clearColor: '#0d0a08',
   /** In linear values. It lifts the walnut of the stage boards to a light maple. */
-  stageTint: [1.45, 1.6, 1.7],
+  stageTint: [2.1, 2.3, 2.4],
   /** In linear values. It makes the dark skirt read as the maple steps of the stage edge. */
   stepTone: [3.6, 3.1, 2.5],
   /** In linear values, before the phase. */

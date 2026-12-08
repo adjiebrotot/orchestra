@@ -34,7 +34,7 @@ export { woodHallStage } from './wood-hall-stage.ts';
 /** The colors of the wood hall, as sRGB (design 4.5, wood hall). */
 export const WOOD_HALL_COLORS = {
   /** Light maple. Each shell changes it a little (`WOOD_HALL.tone`). */
-  shell: '#c27a38',
+  shell: '#b8662b',
   /** The thin edge and the back of a shell. */
   edge: '#d9a56a',
   plaster: '#ecd9bc',
@@ -86,9 +86,9 @@ export const WOOD_HALL_LIGHT = {
     [0, 0.2, 0.36],
   ],
   /** In linear values. */
-  glow: [1.3, 0.98, 0.62],
+  glow: [1.85, 1.3, 0.75],
   /** The distance at which the glow halves, in hall units. */
-  reach: 1.25,
+  reach: 1.6,
   /** How far the glow goes around a face that turns away, from 0 to 1. */
   wrap: 0.3,
   /** The light from the lit stage and the floor on a face that turns down. */
@@ -96,13 +96,13 @@ export const WOOD_HALL_LIGHT = {
   /** The height at which that light falls to 1/e, in hall units. */
   belowReach: 0.9,
   /** In linear values: the pale light of the dome on a face that turns up, high in the room. */
-  sky: [0.22, 0.13, 0.06],
+  sky: [0.29, 0.17, 0.08],
   /** In linear values. */
-  ambient: [0.08, 0.05, 0.028],
+  ambient: [0.1, 0.064, 0.036],
   /** The strength and the exponent of the sheen of the wood, and the strength of its rim. */
   sheen: [0.1, 18, 0.35],
   /** The strength of the veneer bands of a shell, and of the fine grain near the camera. */
-  grain: [0.26, 0.06],
+  grain: [0.18, 0.06],
   /** In linear values: the even light of the hidden lamps on the plaster behind the shells. */
   plaster: [0.62, 0.5, 0.36],
   /** The part of that light that the plaster keeps at the top of the wall. */
