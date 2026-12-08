@@ -289,6 +289,8 @@ export const WOOD_HALL_LOOK = {
   floorGloss: 1.4,
   /** In linear values. */
   shadowTint: [0.012, 0.006, 0.003],
+  /** The strength of the toe of the grade. A low value keeps the shade of the room warm and open. */
+  toe: 0.12,
   /** In display values. */
   black: [0.07, 0.045, 0.028],
 } as const;
@@ -391,7 +393,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       bloomStrength: POST_LOOK.bloomStrength,
       bloomDiffusion: HALL_AIR.diffusion,
       shadowTint: wood?.shadowTint ?? HALL_AIR.shadowTint,
-      toe: HALL_AIR.toe,
+      toe: wood?.toe ?? HALL_AIR.toe,
       black: wood?.black ?? HALL_AIR.black,
       grain: POST_LOOK.grain,
     };
