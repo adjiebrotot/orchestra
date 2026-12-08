@@ -11,6 +11,7 @@ import {
 } from '@pawchestra/core/models/stage.ts';
 import type { StageParts } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { Vector3 } from 'three';
 import { WALNUT_STAGE } from '../stage.ts';
 import type { StageStyle, StageSurface } from '../stage.ts';
 import type { FaceLook, WoodHallFaces } from './wood-hall-mesh.ts';
@@ -308,10 +309,45 @@ const BAKE_REACH_GLSL = /* glsl */ `
 }
 `;
 
+/**
+ * A warm fill on the boards of the stage that grows toward the edge of the half circle, so the
+ * outer boards stay honey wood and the seams between them stay soft. `from` and `to` are the
+ * distances from the middle of the half circle, as a part of its radius. `color` is in linear
+ * values. `keep` is the part of the fill that follows the tone of each board.
+ */
+export const WOOD_STAGE_FILL = {
+  from: 0.3,
+  to: 1,
+  color: [0.3, 0.11, 0.02],
+  keep: 0.5,
+} as const;
+
+const FILL_GLSL = /* glsl */ `
+float woodRim = smoothstep(uWoodFill.x, uWoodFill.y, length(vec2(vStagePosition.x, vStagePosition.z - uWoodArc.x)) / uWoodArc.y);
+float woodTone = mix(1.0, clamp(dot(diffuseColor.rgb, vec3(0.3333)) / 0.4, 0.4, 1.6), uWoodFill.z);
+totalEmissiveRadiance += onPlank * woodRim * woodTone * uWoodFillColor;
+`;
+
 const WOOD_SURFACE: StageSurface = {
   ...WALNUT_STAGE.surface,
   name: 'wood-hall',
+  uniforms: (stageSide) => {
+    const arc = woodStageArc(stageSide);
+    return {
+      ...WALNUT_STAGE.surface.uniforms(stageSide),
+      uWoodArc: { value: new Vector3(arc.centerZ, arc.radius, 0) },
+      uWoodFill: {
+        value: new Vector3(WOOD_STAGE_FILL.from, WOOD_STAGE_FILL.to, WOOD_STAGE_FILL.keep),
+      },
+      uWoodFillColor: { value: new Vector3(...WOOD_STAGE_FILL.color) },
+    };
+  },
+  declarations: `${WALNUT_STAGE.surface.declarations}
+uniform vec3 uWoodArc;
+uniform vec3 uWoodFill;
+uniform vec3 uWoodFillColor;`,
   color: BAKE_REACH_GLSL + WALNUT_STAGE.surface.color,
+  emissive: WALNUT_STAGE.surface.emissive + FILL_GLSL,
 };
 
 /** Gives the style of the stage of the wood hall (design 4.5, wood hall; `stageSide` in meters). */
