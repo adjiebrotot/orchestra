@@ -16,7 +16,13 @@ import { WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall-room.ts';
 import { gridOccluder, gridShares, lightShare } from './wood-hall-shade.ts';
 import type { Occluder } from './wood-hall-shade.ts';
 import { WOOD_HALL_FRAGMENT, WOOD_HALL_VERTEX } from './wood-hall-shader.ts';
-import { WOOD_SHELLS, roomHeart, shellGrid } from './wood-hall-shells.ts';
+import {
+  COVE_SIDES,
+  WOOD_SHELLS,
+  coveDistances,
+  roomHeart,
+  shellGrid,
+} from './wood-hall-shells.ts';
 import { WOOD_SEATS, stallSeats, terraceRows } from './wood-hall-terraces.ts';
 import { addTiers } from './wood-hall-tiers.ts';
 import type { SeatPlace, TerraceRow } from './wood-hall-terraces.ts';
@@ -99,6 +105,13 @@ export const WOOD_HALL_LIGHT = {
   wash: [0.5, 0.33, 0.18],
   /** The distance along the shell at which that light falls to 1/e, in hall units. */
   washReach: 0.3,
+  /** In linear values: the light that the room gives back to a seat, from any side. */
+  fill: [0.3, 0.14, 0.07],
+  /** In linear values: the light of a cove lamp on the wood next to it, at its edge. */
+  cove: [0.95, 0.5, 0.18],
+  /** The distance at which that light falls to 1/e, in hall units, and the width of the lamp in meters. */
+  coveReach: 0.11,
+  coveWidth: 0.05,
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
@@ -328,6 +341,9 @@ function hallMaterial(unit: number): ShaderMaterial {
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth) },
       uPlaster: { value: new Vector4(...light.plaster, light.plasterTop) },
       uLamp: { value: new Vector3(...light.lamp) },
+      uCove: { value: new Vector4(...light.cove, light.coveReach) },
+      uBand: { value: light.coveWidth },
+      uFill: { value: new Vector3(...light.fill) },
     },
   });
   material.allowOverride = false;
@@ -370,15 +386,17 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
   for (const [index, grid] of grids.entries()) {
     const tone = 1 + WOOD_HALL.tone * (random() - 0.5);
     const shares = gridShares(grid, bake.lights, bake.occluders, index);
+    const layer = WOOD_SHELLS[index]?.layer ?? 'front';
     faces.addShell(
       grid,
       WOOD_HALL.thickness,
       {
         color: scaled(palette.shell, tone),
         edge: scaled(palette.edge, tone),
-        kind: WOOD_SHELLS[index]?.layer === 'front' ? WOOD_KIND.shell : WOOD_KIND.sail,
+        kind: layer === 'front' ? WOOD_KIND.shell : WOOD_KIND.sail,
       },
       shares,
+      coveDistances(grid, COVE_SIDES[layer]),
     );
     yield;
   }

@@ -51,6 +51,12 @@ uniform vec2 uMouth;
 uniform vec4 uPlaster;
 // The color of a lamp, in linear values.
 uniform vec3 uLamp;
+// The light of a cove lamp at its edge, and its reach in hall units.
+uniform vec4 uCove;
+// The light that the room gives back to a seat, from any side.
+uniform vec3 uFill;
+// The width of the lit strip of a cove lamp, in meters.
+uniform float uBand;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -91,6 +97,10 @@ void main() {
   light += uSky * (0.5 + 0.5 * n.y) * smoothstep(0.0, 1.2 * uUnit, vWorld.y);
   light += uAmbient;
 
+  // The light of a cove lamp falls off with the distance along the surface from its edge.
+  light += uCove.rgb * exp(-vEdge / (uCove.w * uUnit));
+  float strip = 0.0;
+
   vec3 albedo = vColor;
   vec3 gloss = vec3(0.0);
   if (kind == ${WOOD_KIND.shell} || kind == ${WOOD_KIND.sail}) {
@@ -105,6 +115,8 @@ void main() {
     float lobe = pow(max(dot(n, h), 0.0), uSheen.y);
     float rim = pow(1.0 - max(dot(n, view), 0.0), 4.0);
     gloss = uGlow * (uSheen.x * lobe * fall * vShare) + albedo * light * (uSheen.z * rim);
+    float width = max(uBand, fwidth(vEdge) * 1.5);
+    strip = (1.0 - smoothstep(0.5 * width, width, vEdge)) * (uBand / width);
   } else if (kind == ${WOOD_KIND.plaster}) {
     float high = smoothstep(0.0, 1.2 * uUnit, vWorld.y);
     light += uPlaster.rgb * mix(1.0, uPlaster.w, high) * (0.45 + 0.55 * vShare);
@@ -122,6 +134,7 @@ void main() {
   } else if (kind == ${WOOD_KIND.seat}) {
     // A seat is darker at its foot, where the next row hides the light.
     albedo *= mix(0.4, 1.0, smoothstep(0.0, 0.75, vUv.y));
+    light += uFill * (0.5 + 0.5 * n.y);
   } else if (kind == ${WOOD_KIND.pipe}) {
     // Polished tin: dark at the two edges of a pipe, with a streak of the light of the stage.
     float across = max(dot(n, view), 0.0);
@@ -131,7 +144,7 @@ void main() {
     float mouth = step(abs(vUv.x), 0.5) * step(uMouth.x, vUv.y) * step(vUv.y, uMouth.y);
     albedo *= 1.0 - 0.85 * mouth;
   }
-  gl_FragColor = vec4(albedo * light + gloss, 1.0);
+  gl_FragColor = vec4(albedo * light + gloss + uLamp * strip, 1.0);
   #include <colorspace_fragment>
 }
 `;

@@ -51,10 +51,21 @@ export interface ShellSpec {
 /** The layers of the shells, from the stage up (design 4.5, wood hall). */
 export type ShellLayer = 'front' | 'sail' | 'crown' | 'petal';
 
+/** The edge of a shell that holds a cove lamp: the foot (across 0), the top (across 1), or none. */
+export type CoveSide = 'foot' | 'top' | 'none';
+
 export interface PlacedShell {
   readonly layer: ShellLayer;
   readonly spec: ShellSpec;
 }
+
+/** The edge of each layer that holds a cove lamp. */
+export const COVE_SIDES: Readonly<Record<ShellLayer, CoveSide>> = {
+  front: 'top',
+  sail: 'foot',
+  crown: 'foot',
+  petal: 'foot',
+};
 
 /**
  * Below the floor, so that the foot of a terrace front meets the stage and the floor with no gap.
@@ -406,6 +417,24 @@ export const WOOD_SHELLS: readonly PlacedShell[] = [
   ...CROWNS.map((spec): PlacedShell => ({ layer: 'crown', spec })),
   ...PETALS.map((spec): PlacedShell => ({ layer: 'petal', spec })),
 ];
+
+/**
+ * Gives the distance of each point of a grid from the edge with the cove lamp, in meters, or
+ * `undefined` for a shell with no lamp.
+ */
+export function coveDistances(grid: SurfaceGrid, side: CoveSide): Float32Array | undefined {
+  if (side === 'none') {
+    return undefined;
+  }
+  const width = grid.columns + 1;
+  const total = grid.uvs[grid.rows * width * 2 + 1] ?? 0;
+  const distances = new Float32Array(width * (grid.rows + 1));
+  for (let k = 0; k < distances.length; k++) {
+    const across = grid.uvs[k * 2 + 1] ?? 0;
+    distances[k] = side === 'foot' ? across : total - across;
+  }
+  return distances;
+}
 
 /** The wanted distance between two points of the grid of a shell, in meters. */
 const GRID_STEP = 0.45;
