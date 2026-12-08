@@ -45,6 +45,8 @@ export interface ShellSpec {
    * [1, 0.04] gives a blade: the full height at the low end and a point at the high end.
    */
   readonly tip: readonly [number, number];
+  /** The exponent of the outline at the ends. A value below 1 gives rounder ends. */
+  readonly tipPower: number;
   /** The place of each narrow end across the shell, from 0 at the foot to 1 at the top. */
   readonly anchor: number;
   /**
@@ -109,6 +111,7 @@ const FRONT: ShellSpec = {
   rake: [-2, 2],
   curl: 0.12,
   tip: [1, 1],
+  tipPower: 1,
   anchor: 0,
   sweep: 1,
 };
@@ -173,6 +176,7 @@ const RIBBON: ShellSpec = {
   rake: [0, 0],
   curl: 0,
   tip: [1, 1],
+  tipPower: 1,
   anchor: 0,
   sweep: 1,
 };
@@ -258,11 +262,12 @@ const RIBBONS: readonly ShellSpec[] = [
   ...RIBBONS_SIDE.map(mirrored),
 ];
 
-/** The base of a leaf of the canopy: a short blade with a point at each end and a hollow face. */
+/** The base of a leaf of the canopy: a broad shell with a round end and a hollow face. */
 const LEAF: ShellSpec = {
   ...RIBBON,
   arch: -0.015,
-  tip: [0.08, 0.08],
+  tip: [0.1, 0.1],
+  tipPower: 0.5,
   anchor: 0.5,
 };
 
@@ -299,18 +304,18 @@ const LEAVES: readonly ShellSpec[] = [
   },
   {
     ...LEAF,
-    span: [-18, -2],
+    span: [-34, -13],
     reach: [1.26, 1.25],
-    foot: [0.25, 0.31],
-    top: [0.33, 0.4],
+    foot: [0.23, 0.29],
+    top: [0.34, 0.42],
     lean: [-0.16, -0.16],
   },
   {
     ...LEAF,
-    span: [2, 16],
+    span: [13, 34],
     reach: [1.245, 1.26],
-    foot: [0.3, 0.265],
-    top: [0.385, 0.34],
+    foot: [0.28, 0.25],
+    top: [0.4, 0.36],
     lean: [-0.15, -0.15],
   },
 ];
@@ -390,9 +395,6 @@ function blend(pair: readonly [number, number], s: number): number {
   return pair[0] + (pair[1] - pair[0]) * s;
 }
 
-/** The exponent of the outline of a leaf. A lower value gives rounder ends. */
-const TIP_POWER = 1;
-
 /** Gives the height of the top edge of a shell at `s`, in hall units. */
 export function shellTop(spec: ShellSpec, s: number): number {
   return blend(spec.top, s ** spec.sweep) + spec.crown * 4 * s * (1 - s);
@@ -402,7 +404,7 @@ export function shellTop(spec: ShellSpec, s: number): number {
 export function shellSurface(spec: ShellSpec, unit: number): SurfacePoint {
   return (s, t) => {
     const end = blend(spec.tip, s);
-    const keep = end + (1 - end) * Math.sin(Math.PI * s) ** TIP_POWER;
+    const keep = end + (1 - end) * Math.sin(Math.PI * s) ** spec.tipPower;
     const across = spec.anchor + (t - spec.anchor) * keep;
     const bulge = Math.sin(Math.PI * across);
     const angle = (blend(spec.span, s) + blend(spec.rake, s) * across) * MathUtils.DEG2RAD;

@@ -141,8 +141,8 @@ export const WOOD_HALL_LIGHT = {
    * the far edge keeps.
    */
   ribbon: [0.25, 0.7, 0.15, 0.1],
-  /** The part of the light that a canopy leaf loses in the middle of its width. */
-  leafDip: 0.3,
+  /** The part of the light that a canopy leaf keeps at its far edge. */
+  leafFar: 0.5,
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
@@ -401,7 +401,7 @@ function hallMaterial(unit: number): ShaderMaterial {
       uSheen: { value: new Vector3(...light.sheen) },
       uGrain: { value: new Vector3(...light.grain) },
       uRibbon: { value: new Vector4(...light.ribbon) },
-      uDip: { value: light.leafDip },
+      uLeafFar: { value: light.leafFar },
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth).multiplyScalar(unit) },

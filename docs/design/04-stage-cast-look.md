@@ -1445,7 +1445,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     arch, rake, curl, tip, and anchor. The bow curves a shell across its height, and the curl
     curves it along its length, so its light is a gradient. Two different lean values twist it.
     The tip is the part of its height that a shell keeps at each end. A tip below 1 gives the
-    outline of a leaf with two points. Three layers stand from the stage up: the fronts of the
+    outline of a leaf, and the tip power (`ShellSpec.tipPower`) sets the ends: 1 gives a point
+    and a value below 1 gives a round end. Three layers stand from the stage up: the fronts of the
     terraces, the ribbons, and the leaves of the canopy.
     - A terrace front is a low hull that floats above the floor. Its rim rises a little from a
       low end to a high end, and the high end leads its foot, so it is a point. Each second front
@@ -1459,8 +1460,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       the organ and comes down outward. The foot and the top edge of a ribbon climb along its
       length with an exponent (`ShellSpec.sweep`), and a tip pair gives it a point at one end. The
       plaster wall shows between the layers.
-    - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five leaves that hang over the stage at
-      different heights and overlap. A leaf leans over the tiers: its foot is the low back edge,
+    - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five broad leaves with round ends that
+      hang over the stage at different heights and overlap. The two small leaves stand beside the
+      organ, so the arch of the organ stays clear. A leaf leans over the tiers: its foot is the low back edge,
       and its top edge is high and near the stage, so its underside shows to each camera. The
       leaves stand outside the camera room.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
@@ -1532,9 +1534,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     Each ribbon and canopy leaf has a light structure across its width, from the lit edge to the
     far edge. A bright band lies along the lit edge and falls to a deep orange in the middle. The
     far side darkens to a dark brown. Fine low-contrast lines run along the wood
-    (`WOOD_HALL_LIGHT.grain`). A canopy leaf (the face kind `WOOD_KIND.leaf`) is also darker in the
-    middle of its width (`WOOD_HALL_LIGHT.leafDip`), so it reads as a concave leaf with a bright
-    rim.
+    (`WOOD_HALL_LIGHT.grain`). The light of a canopy leaf (the face kind `WOOD_KIND.leaf`) falls
+    in a soft gradient from its lit front edge to a warm far edge (`WOOD_HALL_LIGHT.leafFar`), with
+    no hard split between a bright half and a dark half.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
     `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
     underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps
