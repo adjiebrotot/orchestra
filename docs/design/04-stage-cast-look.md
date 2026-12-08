@@ -1541,7 +1541,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     does not follow the shadows. No riser stands under a row of the orchestra.
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
-    of the lit stage, which falls with the distance, and a light from below near the floor. A
+    of the lit stage, which falls with the distance, and a light from below near the floor. The glow and the wash of the foot (`WOOD_HALL_LIGHT.glow`, `wash`) have a deep red, so the shade of the wood stays a saturated brown. A
     hidden lamp washes the foot of each tall shell. Hidden lamps also light the plaster, most at
     the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as warm plaster with the soft shade of the
     shells on it. The light has a high contrast: the lit and the dark parts of the room wood differ

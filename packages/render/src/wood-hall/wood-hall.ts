@@ -108,7 +108,7 @@ export const WOOD_HALL_LIGHT = {
     [0, 0.2, 0.36],
   ],
   /** In linear values. */
-  glow: [1.8, 1.12, 0.56],
+  glow: [1.8, 0.98, 0.4],
   /** The distance at which the glow halves, in hall units. */
   reach: 1.0,
   /** How far the glow goes around a face that turns away, from 0 to 1. */
@@ -135,7 +135,7 @@ export const WOOD_HALL_LIGHT = {
   /** The least light share of a terrace and of its seats, behind the front that hides the stage. */
   houseShare: 0.4,
   /** In linear values: the light of the hidden lamp at the foot of a tall shell. */
-  wash: [0.5, 0.28, 0.1],
+  wash: [0.5, 0.25, 0.07],
   /** The distance along the shell at which that light falls to 1/e, in hall units. */
   washReach: 0.22,
   /** In linear values: the light that the room gives back to a seat, from any side. */
