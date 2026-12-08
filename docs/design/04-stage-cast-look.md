@@ -1453,10 +1453,12 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     - A terrace front is a low hull that floats above the floor. Its rim rises a little from a
       low end to a high end, and the high end leads its foot, so it is a point. Each second front
       stands behind its neighbors.
-    - The ribbons (`VALLEY`, `RIBBONS_SIDE` of `wood-hall-shells.ts`, and their mirror images) are
-      long bent blades in layers. Two valley ribbons stand in front of the organ. Each is a
-      broad twisted sheet that falls steeply from a high outer end beside a side terrace to a low
-      end at the foot of the organ. The two together make a V, and the organ shows inside it. Three ribbons stand behind each
+    - The back wall (`VALLEY` of `wood-hall-shells.ts` and its mirror image) is one solid wall right
+      behind the top tier. Its foot is on the floor, so no dark space shows under its edge. Its top
+      edge is a wave: low at the foot of the organ, rising to both sides, and ending in a point
+      at each outer end. The organ stands behind the wave, and its pipes show above it.
+    - The ribbons (`RIBBONS_SIDE` of `wood-hall-shells.ts` and their mirror images) are long bent
+      blades in layers. Three ribbons stand behind each
       terrace. The first rises outward behind the terrace at the back corner, the second is a
       tall wall that comes down from the side to the back corner, and the third stands high beside
       the organ and comes down outward. The foot and the top edge of a ribbon climb along its
@@ -1522,9 +1524,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     (`shares`), and it stays darker than the canopies and the ribbons, so they stand out. A wall of slats stands behind that wall
     (`WOOD_ORGAN_CASE`), as a lit backdrop around the organ. The slats stay darker than the pipes,
     so the pipes stand out in front of them. A wall of slats stands at the base of the pipes, and a
-    wave makes its top edge (`WOOD_ORGAN_BASE`). The two valley ribbons stand in front of the
-    base. Their low ends meet on the middle line, so they make one saddle that hides the base
-    and the foot of the pipes, and the pipes show above it.
+    wave makes its top edge (`WOOD_ORGAN_BASE`). The back wall stands in front of the base. Its
+    low ends meet on the middle line, so it hides the base and the foot of the pipes, and the
+    pipes show above it.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
@@ -1574,7 +1576,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     stage (`WOOD_HALL_LIGHT.ribbonTurn`), so each ribbon has three parts: a bright lit edge along
     its top, a deep orange body, and a dark lower face. A twist of a ribbon changes the angle to
     the stage, so the twist shows as a change of the shade. Fine low-contrast lines run along the wood
-    (`WOOD_HALL_LIGHT.grain`). The light of a canopy leaf (the face kind `WOOD_KIND.leaf`) falls
+    (`WOOD_HALL_LIGHT.grain`). A tall wall keeps the same gradient as a low ribbon, because the
+    width of the structure has a limit in meters (`ACROSS_LIMIT`), so the wall is lit near its
+    top edge and has its far side from that distance down. The light of a canopy leaf (the face kind `WOOD_KIND.leaf`) falls
     in a soft gradient from its lit front edge to a warm far edge (`WOOD_HALL_LIGHT.leafFar`), with
     no hard split between a bright half and a dark half.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,

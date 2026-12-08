@@ -199,26 +199,28 @@ function mirrored(spec: ShellSpec): ShellSpec {
 }
 
 /**
- * The valley ribbon in front of the organ: a broad twisted sheet that falls from a high outer end
- * beside the terrace to a low end at the foot of the organ. The foot and the top climb late
- * (`sweep`).
+ * Half of the back wall in front of the organ. The wall stands right behind the top tier. Its foot
+ * is on the floor, and its top edge is a wave: low at the foot of the organ and high at the outer
+ * end, where the wall ends in a point. The top climbs late (`sweep`).
  */
 const VALLEY: ShellSpec = {
   ...RIBBON,
   span: [0, 46],
   reach: [1.215, 1.3],
-  foot: [0.066, 0.2],
+  foot: [0, 0],
   top: [0.15, 0.56],
   lean: [0, 0.05],
-  bow: -0.03,
-  tip: [0.7, 0.15],
+  bow: 0,
+  tip: [1, 0],
+  tipPower: 0.5,
   anchor: 1,
   sweep: 1.6,
 };
 
 /**
  * The ribbons: long bent blades that wrap the room in layers, as seen from the stage. The two
- * valley ribbons make a V, and the organ shows inside it. Three ribbons stand behind each terrace and rise toward the ceiling. The first
+ * halves of the back wall make one wave, and the organ shows above it. Three ribbons stand behind
+ * each terrace and rise toward the ceiling. The first
  * rises outward behind the terrace at the back corner of the stage, the second is the tall wall
  * that comes down from the side to the back corner, and the third stands high beside the organ and
  * comes down outward. The pale plaster wall shows between the layers.

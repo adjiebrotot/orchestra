@@ -45,6 +45,13 @@ export interface FaceLook {
 }
 
 /**
+ * The longest distance, in meters, over which the light structure of a shell goes from the lit
+ * edge to the far edge. A taller shell has its far side from this distance on, so a wall keeps a
+ * narrow lit band along its cove.
+ */
+const ACROSS_LIMIT = 4;
+
+/**
  * Gives the place of a point across a grid, from 0 at the edge with the cove lamp to 1 at the far
  * edge. A grid with no lamp gives 0.
  */
@@ -53,8 +60,8 @@ function litShare(edges: Float32Array | undefined, k: number, width: number, row
     return 0;
   }
   const i = k % width;
-  const total = Math.max(edges[i] ?? 0, edges[rows * width + i] ?? 0);
-  return total > 0 ? (edges[k] ?? 0) / total : 0;
+  const total = Math.min(Math.max(edges[i] ?? 0, edges[rows * width + i] ?? 0), ACROSS_LIMIT);
+  return total > 0 ? Math.min((edges[k] ?? 0) / total, 1) : 0;
 }
 
 type Quad = readonly [Vec3, Vec3, Vec3, Vec3];
