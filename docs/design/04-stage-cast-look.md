@@ -1148,7 +1148,7 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   and a soft edge, and it follows the slant of the beam. A mirror pair of lamps has mirror pools.
   Only the hall has pools (`lampPool` of the venue look).
 - **Eye light** (`EYE_LIGHT_LOOK`, `packages/render/src/eye-light.ts`). As the eye light of a film
-  set, a lamp up and to the left of the camera gives each eyeball of the finish `eye` a soft
+  set, a lamp up and to the left of the camera gives each eyeball of the finish `eye` a crisp
   highlight. Only these pixels see it, and it follows the camera in each camera mode. Reason: the
   key light comes from the back, so the stage lamps give such an eye no clear highlight from the
   front.

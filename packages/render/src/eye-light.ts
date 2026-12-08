@@ -20,7 +20,7 @@ export const EYE_LIGHT_LOOK = {
   /** In linear values, before the pool of the stage lights. */
   strength: 2.5,
   /** With the GGX alpha of three.js (the square of the roughness). */
-  roughness: 0.25,
+  roughness: 0.18,
   /**
    * The share by which the middle of the highlight turns from the mirror direction to the axis of
    * the eye. The eyes of a rabbit face about 50° to the side, so in a front view the mirror point
