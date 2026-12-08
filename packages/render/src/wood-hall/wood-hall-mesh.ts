@@ -151,16 +151,22 @@ export class WoodHallFaces {
 
   /**
    * Adds a shell with a thickness in meters: its face, its back, and the thin edge between them.
-   * The back and the edge take the color `edge` of `look`.
+   * The back and the edge take the color `edge` of `look`. With `lamp`, the thin edge of the top
+   * border is a line of the lamp kind.
    */
   addShell(
     grid: SurfaceGrid,
     thickness: number,
-    look: { readonly color: Rgb; readonly edge: Rgb; readonly kind: WoodKind },
+    look: {
+      readonly color: Rgb;
+      readonly edge: Rgb;
+      readonly kind: WoodKind;
+      readonly lamp?: boolean;
+    },
     shares: Float32Array,
     edges?: Float32Array,
   ): void {
-    const { color, edge, kind } = look;
+    const { color, edge, kind, lamp = false } = look;
     this.addGrid(grid, color, kind, shares, 0, edges);
     this.addGrid(grid, edge, WOOD_KIND.edge, 0.5, -thickness);
 
@@ -180,22 +186,46 @@ export class WoodHallFaces {
     const borders: (readonly [from: number, to: number, inner: number])[] = [];
     for (let i = 0; i < columns; i++) {
       borders.push([i, i + 1, i + width]);
-      borders.push([rows * width + i, rows * width + i + 1, (rows - 1) * width + i]);
+      const top: readonly [number, number, number] = [
+        rows * width + i,
+        rows * width + i + 1,
+        (rows - 1) * width + i,
+      ];
+      if (lamp) {
+        this.#addEdge(top, front, back, { color: edge, kind: WOOD_KIND.lamp, share: 1 });
+      } else {
+        borders.push(top);
+      }
     }
     for (let j = 0; j < rows; j++) {
       borders.push([j * width, (j + 1) * width, j * width + 1]);
       borders.push([j * width + columns, (j + 1) * width + columns, j * width + columns - 1]);
     }
-    for (const [from, to, inner] of borders) {
-      const a = front(from);
-      const b = front(to);
-      const inside = front(inner);
-      this.addQuad(
-        [a, b, back(to), back(from)],
-        { color: edge, kind: WOOD_KIND.edge, share: ((shares[from] ?? 0) + (shares[to] ?? 0)) / 2 },
-        [a[0] - inside[0], a[1] - inside[1], a[2] - inside[2]],
-      );
+    for (const border of borders) {
+      const [from, to] = border;
+      this.#addEdge(border, front, back, {
+        color: edge,
+        kind: WOOD_KIND.edge,
+        share: ((shares[from] ?? 0) + (shares[to] ?? 0)) / 2,
+      });
     }
+  }
+
+  /** Adds the thin quad between the front and the back of one border segment of a shell. */
+  #addEdge(
+    [from, to, inner]: readonly [number, number, number],
+    front: (k: number) => Vec3,
+    back: (k: number) => Vec3,
+    look: FaceLook,
+  ): void {
+    const a = front(from);
+    const b = front(to);
+    const inside = front(inner);
+    this.addQuad([a, b, back(to), back(from)], look, [
+      a[0] - inside[0],
+      a[1] - inside[1],
+      a[2] - inside[2],
+    ]);
   }
 
   /**

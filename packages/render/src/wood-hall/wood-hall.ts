@@ -64,7 +64,7 @@ export const WOOD_HALL_COLORS = {
 /** The build values of the wood hall (design 4.5, wood hall). */
 export const WOOD_HALL = {
   /** The thickness of a shell, in meters. */
-  thickness: 0.035,
+  thickness: 0.06,
   /** The downlights of a leaf of the canopy: rows along it, lamps in each row, and a radius in meters. */
   downlights: { lines: 1, perLine: 4, radius: 0.07 },
   /** The largest change of the tone of the wood from one shell to the next, as a factor. */
@@ -452,6 +452,7 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
         color: scaled(palette.shell, tone),
         edge: scaled(palette.edge, tone),
         kind: layer === 'front' ? WOOD_KIND.shell : WOOD_KIND.sail,
+        lamp: true,
       },
       shares,
       coveDistances(grid, COVE_SIDES[layer]),

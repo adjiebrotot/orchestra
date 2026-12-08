@@ -1456,7 +1456,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       and its top edge is high and near the stage, so its underside shows to each camera. The
       leaves stand outside the camera room.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
-      Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`).
+      Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`). The thin rim of the top border is a lamp line, so each shell has a bright edge against the dark gap behind it.
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
     the parapet of a balcony. The first pair of balconies wraps the back corners of the stage, so
