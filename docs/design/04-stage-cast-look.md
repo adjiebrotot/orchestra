@@ -1425,7 +1425,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which wrap the
   room in layers. Pale plaster shows in the gaps between the shells. The stage is flat, and the
   orchestra stands on one floor. The mood is calm and warm. The module loads when a layout first
-  needs it.
+  needs it. `wood-hall-app-target.webp` is the target of the forms, the colors, and the light that
+  the default view shows. `wood-hall-target.webp` adds the detail of the shells, the cove light,
+  and the canopies. The app image wins where they differ (design 1).
   - **Plan** (`WOOD_ROOM`, `planPoint()` of `wood-hall-room.ts`). The plan is an egg of two half
     ellipses. The stage stands in the short half, and the audience sits in the long half. A place
     in the room is an angle around the middle of the plan and a plan scale. The scale 1 is the wall
@@ -1448,7 +1450,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Rows of wood seats rise behind each terrace front, at different
     heights around the stage. The terraces behind the stage hold no player. The stalls stand on the
-    dark floor of the audience, in arcs around the front of the stage, with a center aisle.
+    dark floor of the audience, in arcs around the front of the stage, with a center aisle. A seat
+    is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its colors are
+    red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the app image.
   - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). Groups of tin pipes stand
     high behind the stage on a ledge, in front of a plaster wall. Two small petals hang in front of
     the pipes and hide a part of them.

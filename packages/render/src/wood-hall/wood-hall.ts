@@ -28,8 +28,8 @@ export const WOOD_HALL_COLORS = {
   /** The thin edge and the back of a shell. */
   edge: '#d9a56a',
   plaster: '#e9e2d6',
-  seat: '#b07a45',
-  cushion: '#70452a',
+  seat: '#8c3b25',
+  cushion: '#7a321f',
   deck: '#6f4a2c',
   floor: '#241a13',
   tin: '#b9b2a6',
@@ -47,7 +47,7 @@ export const WOOD_HALL = {
    * The seat: its width, the depth and the height of its cushion, and the height and the depth of
    * its back, in meters.
    */
-  seat: { width: 0.46, depth: 0.44, height: 0.42, back: 0.86, backDepth: 0.07 },
+  seat: { width: 0.46, depth: 0.44, height: 0.42, back: 0.86, backDepth: 0.14 },
   /** The height of the top of the plaster wall, in hall units above the stage top. */
   wallTop: 1.2,
 } as const;
@@ -123,20 +123,32 @@ function shareAt(bake: BakeLight, point: Vec3): number {
 function addSeat(faces: WoodHallFaces, seat: SeatPlace, share: number, palette: Palette): void {
   const size = WOOD_HALL.seat;
   const [x, y, z] = seat.position;
-  const sin = Math.sin(seat.facing);
-  const cos = Math.cos(seat.facing);
   faces.addBox([x, y, z], [size.width / 2, size.height, size.depth / 2], seat.facing, {
     color: palette.cushion,
     kind: WOOD_KIND.seat,
     share,
   });
-  const back = size.depth / 2 + size.backDepth / 2;
-  faces.addBox(
-    [x - sin * back, y, z - cos * back],
-    [size.width / 2, size.back, size.backDepth / 2],
-    seat.facing,
-    { color: palette.seat, kind: WOOD_KIND.seat, share },
-  );
+
+  // The back has a round top: half of a circle of the radius of half its thickness.
+  const r = size.backDepth / 2;
+  const top = size.back;
+  const profile = [
+    [-r, 0],
+    [-r, top - r],
+    [-r * Math.SQRT1_2, top - r + r * Math.SQRT1_2],
+    [0, top],
+    [r * Math.SQRT1_2, top - r + r * Math.SQRT1_2],
+    [r, top - r],
+    [r, 0],
+  ] as const;
+  const back = size.depth / 2 + r;
+  const sin = Math.sin(seat.facing);
+  const cos = Math.cos(seat.facing);
+  faces.addPrism([x - sin * back, y, z - cos * back], seat.facing, size.width / 2, profile, {
+    color: palette.seat,
+    kind: WOOD_KIND.seat,
+    share,
+  });
 }
 
 interface Palette {
