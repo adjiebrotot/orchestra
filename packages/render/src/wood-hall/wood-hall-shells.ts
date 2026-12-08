@@ -160,19 +160,19 @@ const FRONTS: readonly ShellSpec[] = [
 /** How far the terrace of a front goes back from its top edge, as a plan scale. */
 export const TERRACE_DEPTH = 0.3;
 
-/** The base of a ribbon on the right side: a long blade that climbs along its length. */
+/** The base of a ribbon: straight, with no twist, and with the same plan scale along its length. */
 const RIBBON: ShellSpec = {
-  span: [66, 12],
-  reach: [1.44, 1.46],
-  foot: [0.14, 0.5],
-  top: [0.42, 0.95],
+  span: [0, 0],
+  reach: [1.5, 1.5],
+  foot: [0, 0],
+  top: [0.3, 0.3],
   crown: 0,
-  lean: [0, -0.3],
-  bow: -0.06,
-  arch: 0.02,
-  rake: [-3, 5],
-  curl: 0.02,
-  tip: [0.06, 0.06],
+  lean: [0, 0],
+  bow: 0,
+  arch: 0,
+  rake: [0, 0],
+  curl: 0,
+  tip: [1, 1],
   anchor: 0,
   sweep: 1,
 };
@@ -187,67 +187,76 @@ function mirrored(spec: ShellSpec): ShellSpec {
 }
 
 /**
- * The ribbons: long bent blades that start low near the balcony fronts, sweep up and toward the
- * back with a twist, and end near the ceiling or above the organ. The foot and the top edge climb
- * along each ribbon, and the lean grows from a wall to an overhang. Some ribbons climb toward the
- * stage axis, and some climb away from it, so they cross as seen from the room. Each ribbon stands
- * at its own reach, so no two touch, and the plaster wall shows between them.
+ * The valley ribbon in front of the organ: a blade with a low wall at the foot of the organ and a
+ * sharp tip at the other end. The foot and the top climb late (`sweep`).
  */
-const RIBBONS_RIGHT: readonly ShellSpec[] = [
+const VALLEY: ShellSpec = {
+  ...RIBBON,
+  span: [-16, 31],
+  reach: [1.215, 1.3],
+  foot: [0.066, 0.1],
+  top: [0.11, 0.37],
+  lean: [0, 0.04],
+  bow: -0.02,
+  tip: [1, 0.04],
+  anchor: 1,
+  sweep: 2.2,
+};
+
+/**
+ * The ribbons: long bent blades that wrap the room in layers, as seen from the stage. The two
+ * valley ribbons cross in front of the organ, and each of them has its own reach, so they do not
+ * cut each other. Three ribbons stand behind each terrace and rise toward the ceiling. The first
+ * rises outward behind the terrace at the back corner of the stage, the second is the tall wall
+ * that comes down from the side to the back corner, and the third stands high beside the organ and
+ * comes down outward. The pale plaster wall shows between the layers.
+ */
+const RIBBONS_SIDE: readonly ShellSpec[] = [
   {
     ...RIBBON,
-    span: [50, 7],
-    reach: [1.42, 1.46],
-    foot: [0.12, 0.13],
-    top: [0.24, 0.34],
-    lean: [0, -0.12],
-    rake: [-2, 3],
-    tip: [0.04, 0.04],
-    anchor: 0.1,
+    span: [16, 64],
+    reach: [1.47, 1.5],
+    foot: [0.1, 0.38],
+    top: [0.2, 0.58],
+    lean: [0.02, -0.12],
+    bow: -0.04,
+    rake: [0, 3],
+    tip: [1, 0.05],
+    anchor: 1,
+    sweep: 1.5,
   },
   {
     ...RIBBON,
-    span: [56, 16],
-    reach: [1.45, 1.47],
-    foot: [0.13, 0.3],
-    top: [0.3, 0.6],
-    lean: [0, -0.3],
-    rake: [-3, 4],
-    anchor: 0.1,
+    span: [28, 112],
+    reach: [1.53, 1.58],
+    foot: [0.2, 0.54],
+    top: [0.3, 0.84],
+    lean: [0, -0.22],
+    bow: -0.05,
+    arch: 0.02,
+    rake: [0, 4],
+    tip: [0.6, 0.3],
+    sweep: 0.8,
   },
   {
     ...RIBBON,
-    span: [15, 66],
-    reach: [1.53, 1.5],
-    foot: [0.12, 0.62],
-    top: [0.34, 0.98],
-    lean: [0, -0.5],
-    rake: [3, -4],
-    anchor: 0.15,
-  },
-  {
-    ...RIBBON,
-    span: [78, 18],
-    reach: [1.5, 1.56],
-    foot: [0.42, 0.8],
-    top: [0.72, 1.2],
-    lean: [-0.1, -0.7],
-    rake: [-5, 5],
-    anchor: 0.5,
-  },
-  {
-    ...RIBBON,
-    span: [72, 26],
-    reach: [1.6, 1.6],
-    foot: [0.18, 0.44],
-    top: [0.45, 0.8],
-    lean: [0, -0.25],
-    rake: [-3, 3],
-    anchor: 0.2,
+    span: [22, 74],
+    reach: [1.61, 1.63],
+    foot: [0.5, 0.3],
+    top: [0.78, 0.44],
+    lean: [-0.12, 0],
+    bow: -0.03,
+    tip: [0.5, 0.05],
+    anchor: 0.3,
   },
 ];
 
-const RIBBONS: readonly ShellSpec[] = [...RIBBONS_RIGHT, ...RIBBONS_RIGHT.map(mirrored)];
+const RIBBONS: readonly ShellSpec[] = [
+  VALLEY,
+  { ...mirrored(VALLEY), reach: [1.24, 1.325] },
+  ...RIBBONS_SIDE,
+  ...RIBBONS_SIDE.map(mirrored),
+];
 
 const PETAL: ShellSpec = {
   span: [0, 0],

@@ -1442,12 +1442,15 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     terraces, the ribbons, and the petals of the ceiling.
     - A terrace front is a low hull. Its rim rises a little from a low end to a high end, and the high end
       leads its foot, so it is a point. Each second front stands behind its neighbors.
-    - The ribbons (`RIBBONS_RIGHT` of `wood-hall-shells.ts`, and their mirror images) are long
-      bent blades. Each starts low and narrow near the side, climbs along its length, and gains an
-      overhang, so its lean grows from a wall to a ceiling. Some ribbons climb toward the stage
-      axis, and some climb away from it, so they cross as seen from the room. Each ribbon stands at
-      its own reach, so no two touch. The organ stands in the gap between the two inner ends, and
-      the pale plaster wall shows between the ribbons.
+    - The ribbons (`VALLEY`, `RIBBONS_SIDE` of `wood-hall-shells.ts`, and their mirror images) are
+      long bent blades in layers. Two valley ribbons stand in front of the organ. Each is a low
+      wall at the foot of the organ and ends in a sharp tip, and they cross as seen from the room.
+      Each has its own reach, so they do not cut each other. Three ribbons stand behind each
+      terrace. The first rises outward behind the terrace at the back corner, the second is a
+      tall wall that comes down from the side to the back corner, and the third stands high beside
+      the organ and comes down outward. The foot and the top edge of a ribbon climb along its
+      length with an exponent (`ShellSpec.sweep`), and a tip pair gives it a point at one end. The
+      pale plaster wall shows between the layers.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`).
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
