@@ -1446,7 +1446,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     curves it along its length, so its light is a gradient. Two different lean values twist it.
     The tip is the part of its height that a shell keeps at each end. A tip below 1 gives the
     outline of a leaf, and the tip power (`ShellSpec.tipPower`) sets the ends: 1 gives a point
-    and a value below 1 gives a round end. Three layers stand from the stage up: the fronts of the
+    and a value below 1 gives a round end. The skew (`ShellSpec.skew`) moves the widest part
+    toward one end, so a shell has a broad end and a tapered end, as a blade has. Three layers stand from the stage up: the fronts of the
     terraces, the ribbons, and the leaves of the canopy.
     - A terrace front is a low hull that floats above the floor. Its rim rises a little from a
       low end to a high end, and the high end leads its foot, so it is a point. Each second front
@@ -1460,8 +1461,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       the organ and comes down outward. The foot and the top edge of a ribbon climb along its
       length with an exponent (`ShellSpec.sweep`), and a tip pair gives it a point at one end. The
       plaster wall shows between the layers.
-    - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five broad leaves with round ends that
-      hang over the stage at different heights and overlap. The two small leaves stand beside the
+    - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five broad leaves, each with a rounded
+      broad end and a tapered end like a blade, that hang over the stage at different heights and overlap. The two small leaves stand beside the
       organ, so the arch of the organ stays clear. A leaf leans over the tiers: its foot is the low back edge,
       and its top edge is high and near the stage, so its underside shows to each camera. The
       leaves stand outside the camera room.
