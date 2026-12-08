@@ -205,7 +205,7 @@ function mirrored(spec: ShellSpec): ShellSpec {
  */
 const VALLEY: ShellSpec = {
   ...RIBBON,
-  span: [5, 46],
+  span: [0, 46],
   reach: [1.215, 1.3],
   foot: [0.066, 0.2],
   top: [0.15, 0.56],
