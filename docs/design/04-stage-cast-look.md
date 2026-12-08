@@ -1468,8 +1468,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       leaves stand outside the camera room.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`). The
-      thin rim of the top border is a lamp line, so each shell has a bright edge against the dark
-      gap behind it.
+      thin rim of the top border of a front and of a ribbon is a lamp line, so each of them has a
+      bright edge against the dark gap behind it. A canopy leaf has no lamp line: its rim is dark
+      wood on every side.
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
     the parapet of a balcony. The first pair of balconies wraps the back corners of the stage, so
@@ -1539,7 +1540,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     so the bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
     shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of a ribbon, and the foot
-    of a front and of a canopy leaf. The wood next to the strip takes a warm light that falls off
+    of a front and of a canopy leaf. The strip of a leaf is a soft glow, wider and weaker than a cove
+    strip (`WOOD_HALL_LIGHT.leafRim`), so a canopy shows no line. The wood next to the strip takes a warm light that falls off
     with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`), so each shell shows
     a bright lit edge and a dark far side. A seat takes a fill light that the room gives back
     (`WOOD_HALL_LIGHT.fill`), so its back is not black.
@@ -1558,8 +1560,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     no hard split between a bright half and a dark half.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
     `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
-    underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps
-    and the bloom makes a small glow around it.
+    underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps. It
+    is small and dimmer than a cove lamp (the `share` of its face, `WOOD_HALL.downlights.glow`),
+    so it reads as a small lamp and not as a spot.
   - **Baked shade** (`gridShares()`, `lightShare()` of `wood-hall-shade.ts`). At build time, each
     point of a shell gets the share of a few lights above the stage that the other shells do not
     stop. A blur over the grid makes the edge of each shade soft. A terrace does not count its own

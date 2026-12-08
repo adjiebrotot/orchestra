@@ -75,6 +75,8 @@ uniform vec4 uCove;
 uniform vec3 uFill;
 // The width of the lit strip of a cove lamp, in meters.
 uniform float uBand;
+// The strength of that strip on a canopy leaf, and how many times wider it is there.
+uniform vec2 uLeafRim;
 // The light structure of a ribbon, across its width from 0 at the foot to 1 at the top: the fall
 // of the lit band at the foot, the strength of that band, where the dark far side starts, and the
 // light that the far side keeps.
@@ -106,7 +108,8 @@ float veneer(vec2 uv) {
 void main() {
   int kind = int(vKind + 0.5);
   if (kind == ${WOOD_KIND.lamp}) {
-    gl_FragColor = vec4(uLamp, 1.0);
+    // The share of a lamp face sets its brightness.
+    gl_FragColor = vec4(uLamp * vShare, 1.0);
     #include <colorspace_fragment>
     return;
   }
@@ -150,8 +153,11 @@ void main() {
     float lobe = pow(max(dot(n, h), 0.0), uSheen.y);
     float rim = pow(1.0 - max(dot(n, view), 0.0), 4.0);
     gloss = uGlow * (uSheen.x * lobe * fall * vShare) + albedo * light * (uSheen.z * rim);
-    float width = max(uBand, fwidth(vEdge) * 1.5);
-    strip = (1.0 - smoothstep(0.5 * width, width, vEdge)) * (uBand / width);
+    bool leaf = kind == ${WOOD_KIND.leaf};
+    float reach = leaf ? uBand * uLeafRim.y : uBand;
+    float width = max(reach, fwidth(vEdge) * 1.5);
+    strip = (1.0 - smoothstep(0.5 * width, width, vEdge)) * (reach / width);
+    strip *= leaf ? uLeafRim.x : 1.0;
   } else if (kind == ${WOOD_KIND.plaster}) {
     float high = smoothstep(0.0, 1.2 * uUnit, vWorld.y);
     light += uPlaster.rgb * mix(1.0, uPlaster.w, high) * (0.45 + 0.55 * vShare);

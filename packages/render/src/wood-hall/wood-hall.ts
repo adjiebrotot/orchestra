@@ -72,8 +72,11 @@ export const WOOD_HALL_COLORS = {
 export const WOOD_HALL = {
   /** The thickness of a shell, in meters. */
   thickness: 0.06,
-  /** The downlights of a leaf of the canopy: rows along it, lamps in each row, and a radius in meters. */
-  downlights: { lines: 1, perLine: 4, radius: 0.07 },
+  /**
+   * The downlights of a leaf of the canopy: rows along it, lamps in each row, a radius in meters, and
+   * the brightness of a lamp as a part of a full lamp.
+   */
+  downlights: { lines: 1, perLine: 4, radius: 0.04, glow: 0.7 },
   /** The largest change of the tone of the wood from one shell to the next, as a factor. */
   tone: 0.24,
   /** The stride of the grid of a shell in its occluder (`gridOccluder()`). */
@@ -148,6 +151,11 @@ export const WOOD_HALL_LIGHT = {
   ribbon: [0.25, 0.7, 0.15, 0.14],
   /** The part of the light that a canopy leaf keeps at its far edge. */
   leafFar: 0.5,
+  /**
+   * The strength of the lit strip along the front edge of a canopy leaf, as a part of a cove strip,
+   * and how many times wider it is. The strip is thus a soft glow and not a line.
+   */
+  leafRim: [0.3, 3],
   /**
    * The part of the light that a ribbon keeps on a face that turns away from the stage, and the
    * range of the cosine to the stage over which the face goes from dark to lit. A twist of the
@@ -429,6 +437,7 @@ function hallMaterial(unit: number): ShaderMaterial {
       uGrain: { value: new Vector3(...light.grain) },
       uRibbon: { value: new Vector4(...light.ribbon) },
       uLeafFar: { value: light.leafFar },
+      uLeafRim: { value: new Vector2(...light.leafRim) },
       uTurn: { value: new Vector3(...light.ribbonTurn) },
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
@@ -494,13 +503,17 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
         color: scaled(palette.shell, tone),
         edge: scaled(palette.edge, tone),
         kind: LAYER_KINDS[layer],
-        lamp: true,
+        lamp: layer !== 'canopy',
       },
       shares,
       coveDistances(grid, COVE_SIDES[layer]),
     );
     if (DOWNLIGHT_LAYERS.includes(layer)) {
-      const lamp: FaceLook = { color: palette.shell, kind: WOOD_KIND.lamp, share: 1 };
+      const lamp: FaceLook = {
+        color: palette.shell,
+        kind: WOOD_KIND.lamp,
+        share: WOOD_HALL.downlights.glow,
+      };
       for (const spot of downlightSpots(
         grid,
         WOOD_HALL.downlights.lines,
