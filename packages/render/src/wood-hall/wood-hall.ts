@@ -117,9 +117,9 @@ export const WOOD_HALL_LIGHT = {
   /** In linear values: the light that the room gives back to a seat, from any side. */
   fill: [0.3, 0.14, 0.07],
   /** In linear values: the light of a cove lamp on the wood next to it, at its edge. */
-  cove: [0.95, 0.5, 0.18],
+  cove: [1.25, 0.64, 0.2],
   /** The distance at which that light falls to 1/e, in hall units, and the width of the lamp in meters. */
-  coveReach: 0.11,
+  coveReach: 0.2,
   coveWidth: 0.05,
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
