@@ -148,6 +148,7 @@ uniform vec3 uLampWash;
 uniform float uBoxWash;
 uniform float uApronSpill;
 uniform float uGlint;
+uniform float uFrameRelief;
 uniform vec2 uCeilingLight;
 uniform float uEndWash;
 uniform float uTop;
@@ -283,17 +284,68 @@ vec4 doorLeaves(float across, float a) {
   return vec4(0.0);
 }
 
+// Mixes in the gold by a part f, and takes note of the part of the point that is gilded metal.
+vec3 gild(vec3 base, vec3 gold, float f, inout float metal) {
+  metal = max(metal, clamp(f, 0.0, 1.0));
+  return mix(base, gold, f);
+}
+
+// Tilts the normal across a rectangular gilded moulding from the exact gradient of its box
+// distance. Fades out where the moulding is narrower than 3 screen pixels.
+vec3 frameNormal(
+  vec3 n,
+  vec3 alongDir,
+  float cellSign,
+  float dBot,
+  float dTop,
+  float dSide,
+  float dVal,
+  float center,
+  float halfW,
+  vec2 wallStep,
+  float strength
+) {
+  float u = (dVal - center) / halfW;
+  if (abs(u) >= 1.0) {
+    return n;
+  }
+  vec3 g = dBot <= dTop && dBot <= dSide
+    ? vec3(0.0, 1.0, 0.0)
+    : (dTop <= dSide ? vec3(0.0, -1.0, 0.0) : -cellSign * alongDir);
+  float stepAxis = abs(g.y) > 0.5 ? wallStep.y : wallStep.x;
+  float fade = smoothstep(2.5, 4.5, (2.0 * halfW) / max(stepAxis, 1e-5));
+  return normalize(n + g * (u * strength * fade));
+}
+
 // A panelled front of wood: a framed panel for each step along the face, and a gilded rail on top.
 // s is the place along the face, y the height from its foot, and relief the shade of the panel.
-vec3 panelFront(vec3 wood, float s, float pitch, float y, float height, out float relief) {
-  float e = (0.5 - abs(fract(s / pitch) - 0.5)) * pitch;
+vec3 panelFront(
+  vec3 wood,
+  float s,
+  float pitch,
+  float y,
+  float height,
+  vec3 n,
+  vec2 wallStep,
+  inout float metal,
+  inout vec3 sn,
+  out float relief
+) {
+  float frac = fract(s / pitch) - 0.5;
+  float e = (0.5 - abs(frac)) * pitch;
   float margin = 0.14 * height;
-  float frame = min(min(y - margin, 0.8 * height - y), e - 0.1 * pitch);
+  float dBot = y - margin;
+  float dTop = 0.8 * height - y;
+  float dSide = e - 0.1 * pitch;
+  float frame = min(min(dBot, dTop), dSide);
   vec3 color = wood * 0.7;
   relief = 1.0;
   if (frame > 0.0) {
     color = wood * 1.15;
-    color = mix(color, uGold * 0.7, smoothstep(0.012 * height, 0.0, abs(frame - 0.03 * height)));
+    float halfW = 0.012 * height;
+    float center = 0.03 * height;
+    color = gild(color, uGold * 0.7, smoothstep(halfW, 0.0, abs(frame - center)), metal);
+    sn = frameNormal(n, vec3(1.0, 0.0, 0.0), frac >= 0.0 ? 1.0 : -1.0, dBot, dTop, dSide, frame, center, halfW, wallStep, uFrameRelief);
     relief = 0.8 + 0.3 * (1.0 - y / height);
   }
   float rail = smoothstep(0.84 * height, 0.88 * height, y) * smoothstep(1.0, 0.96, y / height);
@@ -310,12 +362,6 @@ bool onSideWall(vec3 p, vec3 n) {
     return false;
   }
   return abs(p.x - uRoom.x) * uRoom.w > abs(p.z - uRoom.y) * uRoom.z;
-}
-
-// Mixes in the gold by a part f, and takes note of the part of the point that is gilded metal.
-vec3 gild(vec3 base, vec3 gold, float f, inout float metal) {
-  metal = max(metal, clamp(f, 0.0, 1.0));
-  return mix(base, gold, f);
 }
 
 // A classical rosette: six round petals around a round boss with a groove between them, so that it
@@ -405,10 +451,14 @@ void main() {
   // and x from the left wall on a wall at an end. A bay is one pilaster and one panel.
   float arc = side ? uBay.x : uBay.y;
   float along = side ? p.z - (uRoom.y - uRoom.w) : p.x - (uRoom.x - uRoom.z);
+  vec3 alongDir = side ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
   float bay = along / arc;
   float cell = fract(bay) - 0.5;
+  float cellSign = cell >= 0.0 ? 1.0 : -1.0;
   float dx = cell * arc;
   float a = p.y - uFloorY;
+  vec2 wallStep = vec2(fwidth(along), fwidth(a));
+  float acrossStep = fwidth(vAcross);
   vec3 albedo = vColor;
   vec3 glowAdd = vec3(0.0);
   float poolScale = 1.0;
@@ -419,6 +469,7 @@ void main() {
   // velvet.
   float metal = 0.0;
   vec3 sn = n;
+  vec3 lightN = n;
   float velvet = 0.0;
   // The color of the shine of the metal: gold, or the light silver of the tin of a pipe.
   vec3 shineColor = uGold;
@@ -446,10 +497,16 @@ void main() {
     ao = (1.0 - uAo.x * exp(-a / (uAo.y * uUnit))) * (1.0 - uAo.x * exp(-hi / (uAo.y * uUnit)));
     if (a < wainscot) {
       albedo = uWood * 0.9;
-      float frame = min(min(a - 0.02 * uUnit, wainscot - 0.02 * uUnit - a), e - pw - 0.03 * uUnit);
+      float dBot = a - 0.02 * uUnit;
+      float dTop = wainscot - 0.02 * uUnit - a;
+      float dSide = e - pw - 0.03 * uUnit;
+      float frame = min(min(dBot, dTop), dSide);
       if (frame > 0.0) {
         albedo = uWood * 1.1;
-        albedo = gild(albedo, uGold * 0.6, smoothstep(0.006 * uUnit, 0.0, abs(frame - 0.008 * uUnit)), metal);
+        float halfW = 0.006 * uUnit;
+        float center = 0.008 * uUnit;
+        albedo = gild(albedo, uGold * 0.6, smoothstep(halfW, 0.0, abs(frame - center)), metal);
+        sn = frameNormal(n, alongDir, cellSign, dBot, dTop, dSide, frame, center, halfW, wallStep, uFrameRelief);
         relief = 0.85 + 0.25 * (1.0 - a / wainscot);
       }
       albedo = gild(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(a - wainscot)), metal);
@@ -472,10 +529,16 @@ void main() {
         vec2 span = uSpans[i];
         float spanTop = i == 2 ? min(span.y, uOrder.y) : span.y;
         if (a > span.x && a < spanTop) {
-          float edge = min(min(a - span.x, spanTop - a), e - pw);
+          float dBot = a - span.x;
+          float dTop = spanTop - a;
+          float dSide = e - pw;
+          float edge = min(min(dBot, dTop), dSide);
           if (edge > m) {
             albedo = uShell * 0.95 * grain;
-            albedo = gild(albedo, uGold * 0.8, aa(abs(edge - m - 0.004 * uUnit) - 0.0025 * uUnit), metal);
+            float halfW = 0.0025 * uUnit;
+            float center = m + 0.004 * uUnit;
+            albedo = gild(albedo, uGold * 0.8, aa(abs(edge - center) - halfW), metal);
+            sn = frameNormal(n, alongDir, cellSign, dBot, dTop, dSide, edge, center, halfW, wallStep, uFrameRelief);
             // The top of the recess is in shade, and the bottom takes the light.
             float t = (a - span.x) / (spanTop - span.x);
             relief = 0.75 + 0.35 * (1.0 - t) * smoothstep(m, m + 0.012 * uUnit, edge);
@@ -568,10 +631,16 @@ void main() {
     ao = 1.0 - uAo.x * exp(-max(p.y, 0.0) / (uAo.y * uUnit));
     if (a < dado) {
       albedo = uWood * tone * (0.7 + 0.3 * seam);
-      float frame = min(min(a - 0.015 * uUnit, dado - 0.015 * uUnit - a), e - 0.06 * uUnit);
+      float dBot = a - 0.015 * uUnit;
+      float dTop = dado - 0.015 * uUnit - a;
+      float dSide = e - 0.06 * uUnit;
+      float frame = min(min(dBot, dTop), dSide);
       if (frame > 0.0) {
         albedo = uWood * (0.85 + 0.2 * tone);
-        albedo = gild(albedo, uGold * 0.6, smoothstep(0.008 * uUnit, 0.0, abs(frame - 0.006 * uUnit)), metal);
+        float halfW = 0.008 * uUnit;
+        float center = 0.006 * uUnit;
+        albedo = gild(albedo, uGold * 0.6, smoothstep(halfW, 0.0, abs(frame - center)), metal);
+        sn = frameNormal(n, alongDir, cellSign, dBot, dTop, dSide, frame, center, halfW, wallStep, uFrameRelief);
         relief = 0.8 + 0.3 * (1.0 - a / dado);
       }
     } else if (below < cornice) {
@@ -582,17 +651,23 @@ void main() {
       float band = smoothstep(0.0, 0.006 * uUnit, fromTop) * smoothstep(frieze, frieze - 0.006 * uUnit, fromTop);
       albedo = gild(uShell * 0.7, uGold * (0.45 + 0.4 * dent), band, metal);
     } else {
-      float panel = min(min(a - dado - 0.025 * uUnit, below - cornice - frieze - 0.03 * uUnit), e - 0.06 * uUnit);
+      float dBot = a - dado - 0.025 * uUnit;
+      float dTop = below - cornice - frieze - 0.03 * uUnit;
+      float dSide = e - 0.06 * uUnit;
+      float panel = min(min(dBot, dTop), dSide);
       if (panel > 0.0) {
         albedo = uShell * (0.85 + 0.2 * tone) * 1.1;
-        albedo = gild(albedo, uGold * 0.8, smoothstep(0.008 * uUnit, 0.0, abs(panel - 0.01 * uUnit)), metal);
+        float halfW = 0.008 * uUnit;
+        float center = 0.01 * uUnit;
+        albedo = gild(albedo, uGold * 0.8, smoothstep(halfW, 0.0, abs(panel - center)), metal);
+        sn = frameNormal(n, alongDir, cellSign, dBot, dTop, dSide, panel, center, halfW, wallStep, uFrameRelief);
         float t = (a - dado) / (h - cornice - frieze - dado);
         relief = 0.75 + 0.35 * (1.0 - t);
       }
     }
   } else if (kind == ${HALL_KIND.ledge}) {
     // The front of the ledge of the organ.
-    albedo = panelFront(vColor, p.x, uBay.y, vLocal * uFront.y, uFront.y, relief);
+    albedo = panelFront(vColor, p.x, uBay.y, vLocal * uFront.y, uFront.y, n, wallStep, metal, sn, relief);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.apron}) {
     // The panelled skirt of the stage, between the plinth (uFront.z) and the foot of the lip
@@ -829,7 +904,15 @@ void main() {
     // A fluted shaft: seven flutes across each face between two plain fillets at its edges, and
     // the foot is in shade.
     float t = (abs(vAcross) - 0.86) / 0.86;
-    float flute = abs(n.y) > 0.5 || t > 0.0 ? 1.0 : 0.5 + 0.5 * cos(t * 3.5 * 6.28318);
+    float flutePhase = t * 3.5 * 6.28318;
+    float flute = abs(n.y) > 0.5 || t > 0.0 ? 1.0 : 0.5 + 0.5 * cos(flutePhase);
+    if (abs(n.y) <= 0.5 && t <= 0.0) {
+      vec3 colT = vec3(-n.z, 0.0, n.x);
+      float flutePx = (0.86 / 3.5) / max(acrossStep, 1e-5);
+      float fluteFade = smoothstep(2.5, 4.5, flutePx);
+      float tilt = sin(flutePhase) * (vAcross >= 0.0 ? 1.0 : -1.0) * uFrameRelief * 0.65 * fluteFade;
+      lightN = normalize(n + colT * tilt);
+    }
     albedo = vColor * (0.55 + 0.3 * flute) * (0.7 + 0.4 * smoothstep(0.0, 0.3, vLocal));
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.capital}) {
@@ -1083,7 +1166,7 @@ void main() {
     poolScale = 0.0;
   }
 
-  vec3 light = roomLight(p, n) + uPoolColor * (lampPools(p.y, dx, kind == ${HALL_KIND.wall}) + lampWash(p.y)) * poolScale;
+  vec3 light = roomLight(p, lightN) + uPoolColor * (lampPools(p.y, dx, kind == ${HALL_KIND.wall}) + lampWash(p.y)) * poolScale;
   bool organCase = vKind > ${ORGAN_KIND}.0 - 0.5;
   if (kind == ${HALL_KIND.stageWall} || kind == ${HALL_KIND.organCase} || kind == ${HALL_KIND.ledge} || organCase) {
     // The warm wash of the lamps on the stage end: the wall behind the players and the case of the

@@ -1296,7 +1296,10 @@ sources. This section gives the rules and the code of each part.
   a flat angle, and a highlight of the lit stage that moves with the camera, as the highlight on
   real gilding does. A tight lobe toward each chandelier adds a glint
   (`HALL_MATERIAL.metalGlint`), so the gilding sparkles as the camera moves. A glint is small and
-  never a wet or a plastic sheen. The seats add a soft light at a flat angle, as velvet does.
+  never a wet or a plastic sheen. Gilded panel frames tilt their shine normal from the exact box
+  gradient (`HALL_MATERIAL.frameRelief`), and fluted columns tilt their light normal. Both tilts
+  fade out where a moulding or a flute is narrower than a few screen pixels. The seats add a soft
+  light at a flat angle, as velvet does.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL`,
   `addStageWall()` of `packages/render/src/hall/hall-stage-wall.ts`), the backdrop of nearly each shot.
   Its parts have a fixed kind (`FIXED_KIND`), so that they never fade. A warm wash

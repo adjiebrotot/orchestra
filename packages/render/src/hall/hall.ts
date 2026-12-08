@@ -183,6 +183,8 @@ export const HALL_MATERIAL = {
    * sparkles and never looks wet or plastic.
    */
   metalGlint: 1.5,
+  /** Normal tilt on gilded panel frames and fluted columns. Fades out below 3 pixels. */
+  frameRelief: 0.45,
 } as const;
 
 /**
@@ -495,6 +497,7 @@ function shellMaterial(
       uSeatGlow: { value: light.seatGlow },
       uSeatSheen: { value: light.seatSheen },
       uGlint: { value: HALL_MATERIAL.metalGlint },
+      uFrameRelief: { value: HALL_MATERIAL.frameRelief },
       uLampWash: { value: new Vector3(...light.lampWash) },
       uBoxWash: { value: light.boxWash },
       uApronSpill: { value: light.apronSpill },
