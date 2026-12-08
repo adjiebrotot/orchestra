@@ -1040,8 +1040,8 @@ faces: the faces with texture points and the finish `matte`. The eyeballs, the g
   faces the view, so the outline gets a soft light and the front keeps its shading. The rim
   lights are no lights of three.js, so the shader adds their sheen on each fur pixel, and the rim
   lights give a warm light on the outline of the heads and the shoulders. A low roughness keeps
-  the lobe near the outline. The sheen falls with the luma of the fur below `fullLuma`, because
-  dark fur passes less light, and dark socks with the full sheen look cream.
+  the lobe near the outline. Below `fullLuma`, the sheen falls toward a low `floor`, so black fur
+  keeps a faint grazing rim while dark socks and the back of the bear stay dark.
 - **Strand normals.** A normal map beside the color map (`<name>-normal.webp`) tilts the normal
   of each fur pixel. The tangent frame comes from the screen derivatives of the view position and
   of the texture points, so the skin needs no tangents. The map uses the green of OpenGL, and

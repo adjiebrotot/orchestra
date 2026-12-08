@@ -18,10 +18,12 @@ export const FUR_LOOK = {
     roughness: 0.35,
     /**
      * The linear luma of the fur color at and above which the sheen has its full strength. Below
-     * it, the sheen falls with the luma, so dark fur stays dark while the cream fur of the rabbit
-     * (luma 0.53 and more) keeps the full sheen.
+     * it, the sheen falls toward `floor`, so dark fur keeps a faint grazing sheen while the cream
+     * fur of the rabbit (luma 0.53 and more) keeps the full sheen.
      */
     fullLuma: 0.5,
+    /** The lowest sheen share on dark fur, from 0 to 1. */
+    floor: 0.1,
   },
   /** 1 gives the strand relief of the Tripo bake, and 0 turns the normal map off. */
   normal: 1.5,
@@ -84,9 +86,12 @@ if ( bodyNormalOn > 0.5 && furFace > 0.5 ) {
 }
 `;
 
-const FUR_SHEEN_MASK = /* glsl */ `
-material.sheenColor *= furFace * saturate( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${FUR_LOOK.sheen.fullLuma.toFixed(3)} );
+function furSheenMask(): string {
+  const { fullLuma, floor } = FUR_LOOK.sheen;
+  return /* glsl */ `
+material.sheenColor *= furFace * mix( ${floor.toFixed(3)}, 1.0, saturate( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${fullLuma.toFixed(3)} ) );
 `;
+}
 
 /**
  * The rim lights are no lights of three.js (`rim-light.ts`), so the sheen code of three.js
@@ -142,7 +147,7 @@ export function addFurShading(
     .replace('#include <normal_fragment_maps>', FUR_NORMAL)
     .replace(
       '#include <lights_physical_fragment>',
-      `#include <lights_physical_fragment>\n${FUR_SHEEN_MASK}`,
+      `#include <lights_physical_fragment>\n${furSheenMask()}`,
     )
     .replace(
       '#include <lights_fragment_end>',
