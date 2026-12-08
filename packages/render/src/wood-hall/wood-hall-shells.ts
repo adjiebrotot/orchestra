@@ -100,13 +100,13 @@ const FRONT: ShellSpec = {
  */
 const FRONTS: readonly ShellSpec[] = [
   shellAt(-68, 42, FRONT, {
-    reach: [1.06, 1.07],
+    reach: [1.15, 1.16],
     top: [0.34, 0.28],
     lean: [0.15, 0.03],
     rake: [-7, 1],
   }),
   shellAt(69, 42, FRONT, {
-    reach: [1.07, 1.06],
+    reach: [1.16, 1.15],
     top: [0.3, 0.36],
     lean: [0.03, 0.15],
     rake: [-1, 7],

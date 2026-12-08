@@ -1466,6 +1466,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     arcs from the back edge of the stage top. Each step ends a little before the one below it, so
     each end is a short flight. A lamp runs along the edge of each tread. A flat gallery floor goes
     from the last step to the wall. No terrace front stands behind the stage.
+  - **Flights** (`WOOD_FLIGHT`, `addFlights()` of `wood-hall-tiers.ts`). At each side, a flight of
+    steps leaves the end of the first tier and climbs along the front of the first balcony up to
+    its floor. It stands outside the camera room.
   - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). A mountain of tin pipes
     stands on the gallery floor behind the stage. The pipes are longest at the middle and shorter
     at the sides, with a small change of length in each group. The metal is gold-tin with a warm
