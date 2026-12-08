@@ -1040,8 +1040,8 @@ faces: the faces with texture points and the finish `matte`. The eyeballs, the g
   faces the view, so the outline gets a soft light and the front keeps its shading. The rim
   lights are no lights of three.js, so the shader adds their sheen on each fur pixel, and the rim
   lights give a warm light on the outline of the heads and the shoulders. A low roughness keeps
-  the lobe near the outline. Below `fullLuma`, the sheen falls toward a low `floor`, so black fur
-  keeps a faint grazing rim while dark socks and the back of the bear stay dark.
+  the lobe near the outline. Below `fullLuma`, the sheen falls toward a low `floor`. Thus black fur
+  keeps a faint rim at a flat view angle, and dark socks and the back of the bear stay dark.
 - **Strand normals.** A normal map beside the color map (`<name>-normal.webp`) tilts the normal
   of each fur pixel. The tangent frame comes from the screen derivatives of the view position and
   of the texture points, so the skin needs no tangents. The map uses the green of OpenGL, and
@@ -1135,8 +1135,8 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   back-row lights keep the back rows almost as bright as the front rows. These lights are a warm
   white, so white, gray, and purple fur keep their colors.
 - **Fill light** (`FILL`). A `HemisphereLight` with a neutral gray sky keeps white and gray fur
-  neutral. Its warm amber ground lifts the undersides of the players, as light bouncing off the
-  lit walnut stage does. Each non-hall venue sets its own sky and ground colors (`VenueLook`).
+  neutral. Its warm amber ground lights the undersides of the players, as the light from the lit
+  walnut stage does. Each other venue sets its own sky and ground colors (`VenueLook`).
 - **Pool** (`LIGHT_POOL`, `addLightPool()`). A factor in the shaders makes a pool on the
   conductor and the middle of the orchestra, because a separate light costs GPU time. A hot spot
   holds only the podium on the players, so the white fur of the front rows does not clip. On the
@@ -1839,8 +1839,9 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   the depth of the beam pass and finds the soft dark where two surfaces meet: under the feet, the
   chairs, and the stands, and in the crease between an arm and the trunk. The final pass multiplies
   the scene by it before the haze, as the ambient occlusion of a film render. Off the stage floor,
-  the final pass applies the Jimenez multi-bounce curve from the clamped scene color so bright fur
-  folds stay warm. Stage floor pixels keep the gray factor so contact shadows stay dark. A sample
+  the final pass uses the multi-bounce curve of Jimenez, with the scene color (clamped to 0 to 1)
+  as the albedo, so that the folds of bright fur stay warm. The pixels of the stage floor keep the
+  gray factor, so that the contact shadows stay dark. A sample
   counts only above a small angle over the face (`bias`), so a curved body gives no shade on
   itself. Each pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the
   pattern. The room of the hall gets no shade, because the depth pass has no hall. In the hall, the
