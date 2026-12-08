@@ -1509,8 +1509,11 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     a little. The
     flanks are a deeper bronze than the fan, so the middle of the fan is the brightest part. The
     saturation lift of the final pass keeps the gold from going pale. One dark brown wall
-    (`WOOD_HALL_COLORS.gap`) stands right behind the pipes (`WOOD_ORGAN_BACK`), so a dark gap shows
-    between them and no stepped panel shows. A wall of slats stands behind that wall
+    (`WOOD_HALL_COLORS.gap`) stands right behind the pipes (`WOOD_ORGAN_BACK`) and ends a little
+    above the longest pipe at each angle (`margin`), so a dark gap shows between the pipes and no
+    stepped panel shows. A dim warm plaster wall (`WOOD_HALL_COLORS.backdrop`) stands above that
+    line, up to the top of the organ. It is dimmer near the pipes and brighter toward its top
+    (`shares`), and it stays darker than the canopies and the ribbons, so they stand out. A wall of slats stands behind that wall
     (`WOOD_ORGAN_CASE`), as a lit backdrop around the organ. The slats stay darker than the pipes,
     so the pipes stand out in front of them. A wall of slats stands at the base of the pipes, and a
     wave makes its top edge (`WOOD_ORGAN_BASE`). The two valley ribbons stand in front of the

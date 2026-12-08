@@ -84,6 +84,10 @@ export const WOOD_ORGAN_BACK = {
   extra: 1,
   /** How far the wall goes above the longest pipe, in hall units. */
   over: 0.05,
+  /** How far the dark part of the wall goes above the pipe at each angle, in hall units. */
+  margin: 0.012,
+  /** The light share of the lit wall above the dark part, at its foot and at its top. */
+  shares: [0.5, 1],
 } as const;
 
 /** The wall of slats behind the pipes: the bright field of slats around the organ. */
@@ -203,18 +207,42 @@ export function organCaseGrid(unit: number): SurfaceGrid {
   );
 }
 
-/** Gives the dark wall behind the pipes as a grid, with `unit` in meters. */
-export function organBackGrid(unit: number): SurfaceGrid {
+/** The count of cells along the walls behind the pipes. */
+const BACK_COLUMNS = 64;
+
+/** Gives the height of the longest pipe at an angle in degrees, in meters, with `unit` in meters. */
+function pipeEnvelope(angle: number, unit: number): number {
+  const organ = WOOD_ORGAN;
+  let height = 0;
+  for (const group of ORGAN_GROUPS) {
+    const across = Math.min(Math.abs(angle - group.center) / group.half, 1);
+    const length =
+      group.length[0] +
+      (group.length[1] - group.length[0]) * Math.cos((Math.PI / 2) * across) ** group.slope;
+    height = Math.max(height, length + organ.ripple / 2);
+  }
+  return height * unit;
+}
+
+/**
+ * Gives a wall behind the pipes as a grid, with `unit` in meters. The `gap` wall goes up to a
+ * little above the longest pipe at each angle, so a dark gap shows between the pipes. The `above`
+ * wall goes from there up to the top of the organ.
+ */
+export function organBackGrid(unit: number, part: 'gap' | 'above'): SurfaceGrid {
   const wall = WOOD_ORGAN_BACK;
-  const half = (ORGAN_HALF_SPAN + wall.extra) * MathUtils.DEG2RAD;
+  const span = ORGAN_HALF_SPAN + wall.extra;
   const floor = galleryHeight(unit);
   const top = Math.max(...organPipes(unit).map((pipe) => pipe.length)) + wall.over * unit;
   return loftSurface(
     (s, t) => {
-      const [x, z] = planPoint((2 * s - 1) * half, wall.reach);
-      return [x * unit, floor + top * t, z * unit];
+      const angle = (2 * s - 1) * span;
+      const [x, z] = planPoint(angle * MathUtils.DEG2RAD, wall.reach);
+      const edge = Math.min(pipeEnvelope(angle, unit) + wall.margin * unit, top);
+      const height = part === 'gap' ? edge * t : edge + (top - edge) * t;
+      return [x * unit, floor + height, z * unit];
     },
-    16,
+    BACK_COLUMNS,
     1,
     [0, 0, 100 * unit],
   );
