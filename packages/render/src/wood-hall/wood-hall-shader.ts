@@ -74,6 +74,8 @@ uniform float uBand;
 // of the lit band at the foot, the strength of that band, where the dark far side starts, and the
 // light that the far side keeps.
 uniform vec4 uRibbon;
+// The part of the light that a canopy leaf loses in the middle of its width.
+uniform float uDip;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -121,10 +123,14 @@ void main() {
 
   vec3 albedo = vColor;
   vec3 gloss = vec3(0.0);
-  if (kind == ${WOOD_KIND.shell} || kind == ${WOOD_KIND.sail}) {
-    if (kind == ${WOOD_KIND.sail}) {
+  if (kind == ${WOOD_KIND.shell} || kind == ${WOOD_KIND.sail} || kind == ${WOOD_KIND.leaf}) {
+    if (kind != ${WOOD_KIND.shell}) {
       light += uWash.rgb * exp(-vUv.y / (uWash.w * uUnit));
       light *= mix(1.0, uRibbon.w, smoothstep(uRibbon.z, 1.0, vAcross));
+      if (kind == ${WOOD_KIND.leaf}) {
+        float middle = sin(3.14159 * vAcross);
+        light *= 1.0 - uDip * middle * middle;
+      }
       light += uCove.rgb * uRibbon.y * exp(-vAcross / uRibbon.x);
       float lines = sin(vUv.y * 150.0 + 4.0 * woodNoise(vec2(vUv.x * 0.06, vUv.y * 2.0)));
       albedo *= 1.0 + uGrain.z * lines;

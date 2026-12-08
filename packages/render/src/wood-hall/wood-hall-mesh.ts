@@ -22,6 +22,8 @@ export const WOOD_KIND = {
   lamp: 8,
   /** The face of a wall of vertical slats. */
   slat: 9,
+  /** The face of a leaf of the canopy: a tall shell with a concave shade across its width. */
+  leaf: 10,
 } as const;
 
 export type WoodKind = (typeof WOOD_KIND)[keyof typeof WOOD_KIND];

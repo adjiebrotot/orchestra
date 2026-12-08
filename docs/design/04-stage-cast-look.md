@@ -1528,7 +1528,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     Each ribbon and canopy leaf has a light structure across its width, from the lit edge to the
     far edge. A bright band lies along the lit edge and falls to a deep orange in the middle. The
     far side darkens to a dark brown. Fine low-contrast lines run along the wood
-    (`WOOD_HALL_LIGHT.grain`).
+    (`WOOD_HALL_LIGHT.grain`). A canopy leaf (the face kind `WOOD_KIND.leaf`) is also darker in the
+    middle of its width (`WOOD_HALL_LIGHT.leafDip`), so it reads as a concave leaf with a bright
+    rim.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
     `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
     underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps

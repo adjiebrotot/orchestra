@@ -33,6 +33,7 @@ import {
   roomHeart,
   shellGrid,
 } from './wood-hall-shells.ts';
+import type { ShellLayer } from './wood-hall-shells.ts';
 import { WOOD_SEATS, stallSeats, terraceRows } from './wood-hall-terraces.ts';
 import { addTiers } from './wood-hall-tiers.ts';
 import type { SeatPlace, TerraceRow } from './wood-hall-terraces.ts';
@@ -139,6 +140,8 @@ export const WOOD_HALL_LIGHT = {
    * the far edge keeps.
    */
   ribbon: [0.25, 0.7, 0.15, 0.1],
+  /** The part of the light that a canopy leaf loses in the middle of its width. */
+  leafDip: 0.3,
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
@@ -149,6 +152,13 @@ export const WOOD_HALL_LIGHT = {
 
 /** The seed of the tones of the shells. */
 const TONE_SEED = 7;
+
+/** The kind of face that each shell layer takes. */
+const LAYER_KINDS: Readonly<Record<ShellLayer, WoodKind>> = {
+  front: WOOD_KIND.shell,
+  ribbon: WOOD_KIND.sail,
+  canopy: WOOD_KIND.leaf,
+};
 
 function scaled(color: Rgb, factor: number): Rgb {
   return [color[0] * factor, color[1] * factor, color[2] * factor];
@@ -403,6 +413,7 @@ function hallMaterial(unit: number): ShaderMaterial {
       uSheen: { value: new Vector3(...light.sheen) },
       uGrain: { value: new Vector3(...light.grain) },
       uRibbon: { value: new Vector4(...light.ribbon) },
+      uDip: { value: light.leafDip },
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth).multiplyScalar(unit) },
@@ -462,7 +473,7 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
       {
         color: scaled(palette.shell, tone),
         edge: scaled(palette.edge, tone),
-        kind: layer === 'front' ? WOOD_KIND.shell : WOOD_KIND.sail,
+        kind: LAYER_KINDS[layer],
         lamp: true,
       },
       shares,
