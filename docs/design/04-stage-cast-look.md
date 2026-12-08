@@ -1492,8 +1492,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Tiers** (`WOOD_TIERS`, `addTiers()` of `wood-hall-tiers.ts`). Three low curved steps rise in
     arcs from the back edge of the stage top (`WOOD_STAGE.back`). The rise of a step is in hall
     units, so the tiers, the organ, and the shells keep their fit for each stage size. Each step
-    ends a little before the one below it, so each end is a short flight to the terrace beside it.
-    A lamp runs along the edge of each tread. A flat gallery floor goes from the last step to the
+    ends a little before the one below it, and the end of each step is a flight of five low steps
+    (`WOOD_TIERS.flight`) down to the stage top, with dark risers and a thin lit line under each
+    tread. The flights stand outside the seats of the players. A lamp runs along the edge of each
+    tread. A flat gallery floor goes from the last step to the
     wall (`galleryHeight()`). No terrace front stands behind the stage.
   - **Organ** (`WOOD_ORGAN`, `ORGAN_GROUPS`, `organPipes()` of `wood-hall-organ.ts`). A wide fan
     of tin pipes stands on the gallery floor behind the stage. A middle fan of many thin pipes

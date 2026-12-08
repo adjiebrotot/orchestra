@@ -26,6 +26,9 @@ export const WOOD_TIERS = {
   taper: 2,
   /** The angle between two points of the arc of a tier. */
   step: 2.5,
+  /** The count of steps of the flight at each end of a tier, and the angle that one step takes. */
+  flight: 5,
+  flightStep: 1,
   /** The plan scale of the wall behind the gallery. */
   wall: 1.68,
 } as const;
@@ -100,13 +103,52 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
       );
     }
 
+    // Each end of a tier is a short flight that goes down to the stage top.
+    const stairs = tiers.flight;
     for (const side of [-1, 1]) {
       const end = side * half;
-      faces.addQuad(
-        [at(end, front, ground), at(end, back, ground), at(end, back, top), at(end, front, top)],
-        riser,
-        outward(end, side),
-      );
+      for (let j = 0; j < stairs; j++) {
+        const a0 = end + side * j * tiers.flightStep;
+        const a1 = a0 + side * tiers.flightStep;
+        const above = top * (1 - j / stairs);
+        const below = j === stairs - 1 ? ground : top * (1 - (j + 1) / stairs);
+        // The riser at the start of the step, with a lit line under the edge of the tread above it.
+        faces.addQuad(
+          [at(a0, front, below), at(a0, back, below), at(a0, back, above), at(a0, front, above)],
+          riser,
+          outward(a0, side),
+        );
+        faces.addQuad(
+          [
+            at(a0 + side * 0.02, front, above - 0.07),
+            at(a0 + side * 0.02, back, above - 0.07),
+            at(a0 + side * 0.02, back, above - 0.02),
+            at(a0 + side * 0.02, front, above - 0.02),
+          ],
+          lamp,
+          outward(a0, side),
+        );
+        if (j < stairs - 1) {
+          const lo = Math.min(a0, a1);
+          const hi = Math.max(a0, a1);
+          faces.addQuad(
+            [at(lo, front, below), at(hi, front, below), at(hi, back, below), at(lo, back, below)],
+            tread,
+            [0, 1, 0],
+          );
+          // The side of the flight toward the stage.
+          faces.addQuad(
+            [
+              at(lo, front, ground),
+              at(hi, front, ground),
+              at(hi, front, below),
+              at(lo, front, below),
+            ],
+            riser,
+            toward((a0 + a1) / 2),
+          );
+        }
+      }
     }
   }
 
