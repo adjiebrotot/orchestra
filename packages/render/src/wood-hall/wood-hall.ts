@@ -26,7 +26,7 @@ import {
   shellGrid,
 } from './wood-hall-shells.ts';
 import { WOOD_SEATS, stallSeats, terraceRows } from './wood-hall-terraces.ts';
-import { addFlights, addTiers } from './wood-hall-tiers.ts';
+import { addTiers } from './wood-hall-tiers.ts';
 import type { SeatPlace, TerraceRow } from './wood-hall-terraces.ts';
 import { addStageLip } from './wood-hall-stage.ts';
 
@@ -467,7 +467,6 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     share: shareAt(bake, [0, 3, -WOOD_ROOM.reach[0] * unit]),
   };
   addTiers(faces, unit, tierLook);
-  addFlights(faces, unit, tierLook);
   addStageLip(faces, stageSide, { color: palette.tier, kind: WOOD_KIND.lamp, share: 1 });
   yield;
 

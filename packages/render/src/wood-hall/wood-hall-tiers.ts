@@ -29,19 +29,6 @@ export const WOOD_TIERS = {
   wall: 1.68,
 } as const;
 
-/**
- * The flight of steps at each side of the tiers: it leaves the end of the first tier and climbs
- * along the front of the balcony. The angle is in degrees from the stage end, the plan scales are
- * the two sides of the flight, and the rise is in meters.
- */
-export const WOOD_FLIGHT = {
-  from: 45,
-  steps: 9,
-  step: 2.1,
-  rise: 0.36,
-  scales: [1.02, 1.11],
-} as const;
-
 /** The height of the gallery floor above the stage top, in meters. */
 export const GALLERY_HEIGHT = WOOD_TIERS.count * WOOD_TIERS.rise;
 
@@ -137,51 +124,5 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
       tread,
       [0, 1, 0],
     );
-  }
-}
-
-/** Adds the flight of steps of each side, with `unit` in meters. */
-export function addFlights(faces: WoodHallFaces, unit: number, look: TierLook): void {
-  const flight = WOOD_FLIGHT;
-  const ground = -STAGE_THICKNESS - 0.05;
-  const [near, far] = flight.scales;
-  const tread: FaceLook = { color: look.tread, kind: WOOD_KIND.deck, share: look.share };
-  const riser: FaceLook = { color: look.riser, kind: WOOD_KIND.deck, share: look.share };
-  for (const side of [-1, 1]) {
-    const angleOf = (step: number): number =>
-      side * (flight.from + step * flight.step) * MathUtils.DEG2RAD;
-    const at = (step: number, scale: number, y: number): Vec3 => {
-      const [x, z] = planPoint(angleOf(step), scale);
-      return [x * unit, y, z * unit];
-    };
-    for (let k = 0; k < flight.steps; k++) {
-      const top = (k + 1) * flight.rise;
-      const low = k * flight.rise;
-      const [nx, nz] = planNormal(angleOf(k + 0.5));
-      // The tangent of the arc, from the stage end toward the balcony.
-      const [ax, az] = planPoint(angleOf(k + 1), 1);
-      const [bx, bz] = planPoint(angleOf(k), 1);
-      const run: Vec3 = [bx - ax, 0, bz - az];
-      faces.addQuad(
-        [at(k, near, top), at(k + 1, near, top), at(k + 1, far, top), at(k, far, top)],
-        tread,
-        [0, 1, 0],
-      );
-      faces.addQuad(
-        [at(k, near, low), at(k, far, low), at(k, far, top), at(k, near, top)],
-        riser,
-        run,
-      );
-      faces.addQuad(
-        [at(k, near, ground), at(k + 1, near, ground), at(k + 1, near, top), at(k, near, top)],
-        riser,
-        [-nx, 0, -nz],
-      );
-      faces.addQuad(
-        [at(k, far, ground), at(k + 1, far, ground), at(k + 1, far, top), at(k, far, top)],
-        riser,
-        [nx, 0, nz],
-      );
-    }
   }
 }
