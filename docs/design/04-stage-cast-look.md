@@ -1423,8 +1423,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
 
 - **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall/wood-hall.ts`, and the
   modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which wrap the
-  room in layers. Warm plaster shows in the gaps between the shells. The back of each shell and the tiers are a deep orange-brown, so no plane is pale. The stage is flat, and the
-  orchestra stands on one floor. The mood is calm and warm. The module loads when a layout first
+  room in layers. Warm plaster shows in the gaps between the shells. The back of each shell and
+  the tiers are a deep orange-brown, so no plane is pale. The stage is flat, and the orchestra
+  stands on one floor. The mood is calm and warm. The module loads when a layout first
   needs it. `wood-hall-app-target.webp` is the target of the forms, the colors, and the light that
   the default view shows. `wood-hall-target.webp` adds the detail of the shells, the cove light,
   and the canopies. The app image wins where they differ (design 1).
@@ -1433,6 +1434,12 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     in the room is an angle around the middle of the plan and a plan scale. The scale 1 is the wall
     of the camera room, and each part of the hall stands at a larger scale. The hall unit is the
     stage side, with a least value for a small stage (`woodHallUnit()`).
+  - **Height rule.** No camera of the app looks up. In the app view and in the default view, the
+    top of the frame is 0.5 hall units above the stage top at the back of the stage, and a form
+    beside the stage center (more than 55 degrees from the stage end) is outside the frame. The
+    room of the target thus stands in a band behind the stage: the tiers, the organ, the ribbons,
+    and the canopy all stay below 0.7 hall units, so each frame shows them. Each form below
+    `WOOD_ROOM.top` stands at a plan scale of 1.03 or more, so it cannot touch a camera.
   - **Shells** (`ShellSpec`, `WOOD_SHELLS`, `shellSurface()` of `wood-hall-shells.ts`). A shell is
     a thin smooth surface from plain values: its span, its foot, its top edge, and its lean, bow,
     arch, rake, curl, tip, and anchor. The bow curves a shell across its height, and the curl
@@ -1440,8 +1447,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     The tip is the part of its height that a shell keeps at each end. A tip below 1 gives the
     outline of a leaf with two points. Three layers stand from the stage up: the fronts of the
     terraces, the ribbons, and the leaves of the canopy.
-    - A terrace front is a low hull. Its rim rises a little from a low end to a high end, and the high end
-      leads its foot, so it is a point. Each second front stands behind its neighbors.
+    - A terrace front is a low hull that floats above the floor. Its rim rises a little from a
+      low end to a high end, and the high end leads its foot, so it is a point. Each second front
+      stands behind its neighbors.
     - The ribbons (`VALLEY`, `RIBBONS_SIDE` of `wood-hall-shells.ts`, and their mirror images) are
       long bent blades in layers. Two valley ribbons stand in front of the organ. Each is a low
       wall at the foot of the organ and ends in a sharp tip, and they cross as seen from the room.
@@ -1456,13 +1464,16 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       and its top edge is high and near the stage, so its underside shows to each camera. The
       leaves stand outside the camera room.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
-      Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`). The thin rim of the top border is a lamp line, so each shell has a bright edge against the dark gap behind it.
+      Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`). The
+      thin rim of the top border is a lamp line, so each shell has a bright edge against the dark
+      gap behind it.
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
     the parapet of a balcony. The first pair of balconies wraps the back corners of the stage, so
     the default view and the app view show a block of seats at each side. The hull of a balcony
-    floats above the floor, and its foot holds a cove lamp. A dark wall of slats stands under the foot (`WOOD_PLINTH`), so the foot shows a lit lower edge and a dark recess below it. The top edge of a parapet is nearly
-    level, and each row stands higher than the row in front (`WOOD_SEATS.rise`), so the rows show
+    floats above the floor, and its foot holds a cove lamp. A dark wall of slats stands under the
+    foot (`WOOD_PLINTH`), so the foot shows a lit lower edge and a dark recess below it. The top
+    edge of a parapet is nearly level, and each row stands higher than the row in front (`WOOD_SEATS.rise`), so the rows show
     above the parapet as a clear rake. The balconies stand at different heights around the stage.
     The terraces behind the stage hold no player. The stalls stand on the warm wood floor of the
     audience (`WOOD_HALL_COLORS.floor`), in arcs around the front of the stage, with a center
@@ -1482,32 +1493,35 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). A mountain of tin pipes
     stands on the gallery floor behind the stage. The front is narrow, and each length is in hall
     units, so the organ keeps its size against the room. The pipes are longest at the middle and
-    shorter at the sides, with a small change of length in each group. The metal is gold-tin with a warm
-    shine along each pipe, and each pipe differs a little. A dark panel stands behind each pipe, so
-    a dark gap shows between the pipes. A wall of slats stands behind the pipes (`WOOD_ORGAN_CASE`), as the
-    bright slat field around the organ. A wall of slats stands at the base of the pipes, and a wave
-    makes its top edge (`WOOD_ORGAN_BASE`). Two low ribbons cross in front of the base, one from
-    each side.
+    shorter at the sides, with a small change of length in each group. The metal is gold-tin with
+    a warm shine along each pipe, and each pipe differs a little. A dark panel stands behind each
+    pipe, so a dark gap shows between the pipes. A wall of slats stands behind the pipes
+    (`WOOD_ORGAN_CASE`), as the bright slat field around the organ. A wall of slats stands at the
+    base of the pipes, and a wave makes its top edge (`WOOD_ORGAN_BASE`). The two valley ribbons
+    cross in front of the base.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
-    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`). A thin lamp strip runs
-    under the lip of the half circle (`WOOD_STAGE_LIP`, `addStageLip()`), as the cove strips do. No
+    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`). A thin
+    lamp strip runs under the lip of the half circle (`WOOD_STAGE_LIP`, `addStageLip()`), as the cove strips do. No
     riser stands under a row of the orchestra.
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
     of the lit stage, which falls with the distance, and a light from below near the floor. A
     hidden lamp washes the foot of each tall shell. Hidden lamps also light the plaster, most at
     the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as warm plaster with the soft shade of the
-    shells on it. The light has a high contrast, about 15 between the lit and
-    the dark parts of the room wood, as the app image has (14). The glow of the stage falls fast
-    with the distance (`WOOD_HALL_LIGHT.reach`), and the room gives back little light
-    (`WOOD_HALL_LIGHT.sky`, `ambient`), so the far wood stays a deep orange in its dark parts and
-    the stage boards are the brightest part of the frame (`WOOD_HALL_LOOK.stageTint`). A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1, so the
-    bloom gives the lamp a glow.
+    shells on it. The light has a high contrast: the lit and the dark parts of the room wood differ
+    by a factor of about 15, as in the app image. The glow of the stage falls fast with the
+    distance (`WOOD_HALL_LIGHT.reach`), and the room gives back little light
+    (`WOOD_HALL_LIGHT.sky`, `ambient`), so the far wood stays a deep orange in its dark parts, and
+    the stage boards are the brightest part of the frame (`WOOD_HALL_LOOK.stageTint`). The slats of
+    the organ wall take the light of the lamps at the gallery floor, so they are bright at the foot
+    and dark above it. A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1,
+    so the bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
-    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the foot of each shell. The wood next to the strip takes a warm light that falls off
-    with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`). A seat takes a fill
+    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the foot of each shell. The wood next to
+    the strip takes a warm light that falls off with the distance along the surface
+    (`WOOD_HALL_LIGHT.cove`, `coveReach`), so each shell shows a bright foot and a dark top. A seat takes a fill
     light that the room gives back (`WOOD_HALL_LIGHT.fill`), so its back is not black.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
     `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
@@ -1524,7 +1538,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Look** (`WOOD_HALL_LOOK` of `venue.ts`). The venue keeps the lights of the players and the
     post values of the concert hall. Its own values are the clear color, the tint of the stage, the
     black point, a low toe (`WOOD_HALL_LOOK.toe`) so that the shade of the room stays warm and
-    open, and a thinner haze and a weaker beam than the concert hall, for a crisp image.
+    open, and a thinner haze and a weaker beam than the concert hall, for a crisp image. The haze
+    is a deep orange, so the far wood keeps its hue.
     The room haze fills the box of the room (`woodHallBox()`).
   - **Camera.** The venue uses the shared default view (`VENUE_VIEW`). Its camera room is
     `woodHallCameraRoom()` (5.6).
