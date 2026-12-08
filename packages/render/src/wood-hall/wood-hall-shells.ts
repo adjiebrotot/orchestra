@@ -67,15 +67,13 @@ export interface PlacedShell {
 
 /** The edge of each layer that holds a cove lamp. */
 export const COVE_SIDES: Readonly<Record<ShellLayer, CoveSide>> = {
-  front: 'top',
+  front: 'foot',
   ribbon: 'foot',
   petal: 'foot',
 };
 
-/**
- * Below the floor, so that the foot of a terrace front meets the stage and the floor with no gap.
- */
-const GROUND = -0.07;
+/** The height of the foot of a terrace front: the hull floats above the floor. */
+const HULL_FOOT = 0.035;
 
 type ShellPart = Partial<ShellSpec> & Pick<ShellSpec, 'reach' | 'top'>;
 
@@ -87,11 +85,11 @@ function shellAt(center: number, width: number, base: ShellSpec, part: ShellPart
 const FRONT: ShellSpec = {
   span: [0, 0],
   reach: [1.055, 1.055],
-  foot: [GROUND, GROUND],
+  foot: [HULL_FOOT, HULL_FOOT],
   top: [0.16, 0.16],
   crown: -0.008,
   lean: [0.05, 0.12],
-  bow: -0.055,
+  bow: -0.08,
   arch: 0,
   rake: [-2, 2],
   curl: 0.12,
@@ -101,43 +99,51 @@ const FRONT: ShellSpec = {
 };
 
 /**
- * The fronts of the seat terraces around the room: low hulls that bulge into the room and lean
- * away from it. The rim of a hull rises from a low end to a high end, and the high end leads its
- * foot, so it is a point. Each second front stands behind its neighbors, so the ends overlap.
+ * The fronts of the seat terraces around the room: low hulls that float above the floor, bulge
+ * into the room, and lean away from it. The first pair wraps the back corners of the stage. The
+ * rim of a hull rises from a low end to a high end, and the high end leads its foot, so it is a
+ * point. Each second front stands behind its neighbors, so the ends overlap. Each front stands at
+ * a plan scale of 1.04 or more, so no front is in the camera room.
  */
 const FRONTS: readonly ShellSpec[] = [
-  shellAt(-68, 42, FRONT, {
-    reach: [1.15, 1.16],
-    top: [0.34, 0.28],
-    lean: [0.15, 0.03],
+  shellAt(-55, 42, FRONT, {
+    reach: [1.06, 1.04],
+    top: [0.26, 0.1],
+    lean: [0.09, 0.03],
+    rake: [-5, 1],
+    curl: 0.02,
+    bow: -0.07,
+  }),
+  shellAt(55, 42, FRONT, {
+    reach: [1.04, 1.06],
+    top: [0.1, 0.26],
+    lean: [0.03, 0.09],
+    rake: [-1, 5],
+    curl: 0.02,
+    bow: -0.07,
+  }),
+  shellAt(-98, 40, FRONT, {
+    reach: [1.1, 1.09],
+    top: [0.3, 0.22],
+    lean: [0.12, 0.03],
     rake: [-7, 1],
+    curl: 0.06,
   }),
-  shellAt(69, 42, FRONT, {
-    reach: [1.16, 1.15],
-    top: [0.3, 0.36],
-    lean: [0.03, 0.15],
+  shellAt(98, 40, FRONT, {
+    reach: [1.09, 1.1],
+    top: [0.22, 0.3],
+    lean: [0.03, 0.12],
     rake: [-1, 7],
+    curl: 0.06,
   }),
-  shellAt(-103, 40, FRONT, {
-    reach: [1.12, 1.11],
-    top: [0.43, 0.35],
-    lean: [0.16, 0.04],
-    rake: [-7, 1],
-  }),
-  shellAt(104, 40, FRONT, {
-    reach: [1.11, 1.12],
-    top: [0.37, 0.45],
-    lean: [0.04, 0.16],
-    rake: [-1, 7],
-  }),
-  shellAt(-137, 40, FRONT, { reach: [1.06, 1.06], top: [0.26, 0.31], curl: 0.08, rake: [-1, 6] }),
-  shellAt(138, 40, FRONT, { reach: [1.06, 1.06], top: [0.32, 0.27], curl: 0.08, rake: [-6, 1] }),
-  shellAt(-168, 36, FRONT, { reach: [1.1, 1.11], top: [0.38, 0.32], curl: 0.07, rake: [-6, 1] }),
-  shellAt(169, 36, FRONT, { reach: [1.11, 1.1], top: [0.32, 0.38], curl: 0.07, rake: [-1, 6] }),
+  shellAt(-137, 40, FRONT, { reach: [1.06, 1.06], top: [0.2, 0.25], curl: 0.08, rake: [-1, 6] }),
+  shellAt(138, 40, FRONT, { reach: [1.06, 1.06], top: [0.25, 0.2], curl: 0.08, rake: [-6, 1] }),
+  shellAt(-168, 36, FRONT, { reach: [1.1, 1.11], top: [0.3, 0.26], curl: 0.07, rake: [-6, 1] }),
+  shellAt(169, 36, FRONT, { reach: [1.11, 1.1], top: [0.26, 0.3], curl: 0.07, rake: [-1, 6] }),
 ];
 
 /** How far the terrace of a front goes back from its top edge, as a plan scale. */
-export const TERRACE_DEPTH = 0.4;
+export const TERRACE_DEPTH = 0.3;
 
 /** The base of a ribbon on the right side: a long blade that climbs along its length. */
 const RIBBON: ShellSpec = {

@@ -1452,12 +1452,16 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`).
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
-    the parapet of a balcony. The top edge of a parapet is nearly level, and each row stands higher
-    than the row in front (`WOOD_SEATS.rise`), so the rows show above the parapet as a clear rake.
-    The balconies stand at different heights around the stage. The terraces behind the stage hold no player. The stalls stand on the
-    warm wood floor of the audience (`WOOD_HALL_COLORS.floor`), in arcs around the front of the stage, with a center aisle. A seat
-    is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its colors are
-    red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the app image.
+    the parapet of a balcony. The first pair of balconies wraps the back corners of the stage, so
+    the default view and the app view show a block of seats at each side. The hull of a balcony
+    floats above the floor, and its foot holds a cove lamp. The top edge of a parapet is nearly
+    level, and each row stands higher than the row in front (`WOOD_SEATS.rise`), so the rows show
+    above the parapet as a clear rake. The balconies stand at different heights around the stage.
+    The terraces behind the stage hold no player. The stalls stand on the warm wood floor of the
+    audience (`WOOD_HALL_COLORS.floor`), in arcs around the front of the stage, with a center
+    aisle. A seat is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its
+    colors are red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the app
+    image.
   - **Slat wall** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is a
     wall of vertical slats of different width, with a dark gap between them. The slats cover the
     part of the wall around the stage end. The rest of the wall is plaster. The lamps at the foot
@@ -1493,8 +1497,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     (`WOOD_HALL_LOOK.stageTint`). A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1, so the
     bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
-    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top edge of a terrace front,
-    and the foot of each other shell. The wood next to the strip takes a warm light that falls off
+    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the foot of each shell. The wood next to the strip takes a warm light that falls off
     with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`). A seat takes a fill
     light that the room gives back (`WOOD_HALL_LIGHT.fill`), so its back is not black.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
