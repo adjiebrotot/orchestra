@@ -1457,9 +1457,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     high behind the stage on a ledge, in front of a plaster wall. Two small petals hang in front of
     the pipes and hide a part of them.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
-    half circle at the audience side, and curved steps go down to the floor along its edge. The
-    boards follow the plank rules of `models/stage.ts`, with a maple tint
-    (`WOOD_HALL_LOOK.stageTint`). No riser stands under a row of the orchestra.
+    half circle at the audience side. The half circle has a flat front face of vertical slats
+    (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
+    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`). No riser
+    stands under a row of the orchestra.
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
     of the lit stage, which falls with the distance, and a light from below near the floor. A

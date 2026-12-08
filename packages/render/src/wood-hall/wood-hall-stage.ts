@@ -33,6 +33,9 @@ export const WOOD_STAGE = {
   tread: 0.36,
   /** The plan scale of the back edge of the stage top, behind the feet of the parapets. */
   back: 1.1,
+  /** The width of one slat of the front face of the stage, and of the groove between two, in meters. */
+  slat: 0.11,
+  groove: 0.014,
 } as const;
 
 /** The half circle at the front of the stage, in meters. */
@@ -147,11 +150,27 @@ function addBoards(builder: MeshBuilder, stageSide: number): void {
   }
 }
 
+/** The point of the edge, and its direction away from the stage. */
+type EdgePoint = readonly [Corner, Corner];
+
+function between(a: EdgePoint, b: EdgePoint, t: number): EdgePoint {
+  const mix = (p: Corner, q: Corner): Corner => [
+    p[0] + (q[0] - p[0]) * t,
+    p[1] + (q[1] - p[1]) * t,
+  ];
+  return [mix(a[0], b[0]), mix(a[1], b[1])];
+}
+
+function tinted(color: Rgb, factor: number): Rgb {
+  return [color[0] * factor, color[1] * factor, color[2] * factor];
+}
+
 /**
- * Adds the steps along the edge of the stage. The points of the edge are at the borders of the
- * rows of the boards, so the steps meet the boards with no crack.
+ * Adds the edge of the stage. The front half circle has a flat face of vertical slats. The straight
+ * sides have steps down to the floor. The points of the edge are at the borders of the rows of the
+ * boards, so the edge meets the boards with no crack.
  */
-function addSteps(builder: MeshBuilder, stageSide: number): void {
+function addEdge(builder: MeshBuilder, stageSide: number): void {
   const unit = woodHallUnit(stageSide);
   const arc = woodStageArc(stageSide);
   const back = stageBack(unit);
@@ -161,7 +180,7 @@ function addSteps(builder: MeshBuilder, stageSide: number): void {
 
   // The edge on the +x side from the back to the front: each point, and its direction away from
   // the stage. The straight side needs only its two ends.
-  const edge: (readonly [Corner, Corner])[] = [
+  const edge: EdgePoint[] = [
     [
       [arc.radius, back],
       [1, 0],
@@ -180,7 +199,7 @@ function addSteps(builder: MeshBuilder, stageSide: number): void {
   }
 
   for (const side of [-1, 1]) {
-    const at = ([point, away]: readonly [Corner, Corner], out: number, y: number): Vec3 => [
+    const at = ([point, away]: EdgePoint, out: number, y: number): Vec3 => [
       side * (point[0] + away[0] * out),
       y,
       point[1] + away[1] * out,
@@ -189,6 +208,35 @@ function addSteps(builder: MeshBuilder, stageSide: number): void {
       // The corners go counterclockwise, seen from outside the stage.
       const [from, to] = side > 0 ? [edge[k + 1], edge[k]] : [edge[k], edge[k + 1]];
       if (!from || !to) {
+        continue;
+      }
+      const isArc = (edge[k]?.[0][1] ?? 0) >= arc.centerZ - 1e-6;
+      if (isArc) {
+        const length = Math.hypot(to[0][0] - from[0][0], to[0][1] - from[0][1]);
+        const count = Math.max(1, Math.round(length / (WOOD_STAGE.slat + WOOD_STAGE.groove)));
+        const gap = WOOD_STAGE.groove / length;
+        for (let i = 0; i < count; i++) {
+          const t0 = i / count;
+          const t1 = (i + 1) / count;
+          const a = between(from, to, t0);
+          const b = between(from, to, t1 - gap);
+          const wood = tinted(STAGE_COLORS.skirt, 0.85 + 0.3 * plankHash(k, i));
+          builder.add(
+            quad(at(a, 0, -STAGE_THICKNESS), at(b, 0, -STAGE_THICKNESS), at(b, 0, 0), at(a, 0, 0)),
+            {
+              color: wood,
+            },
+          );
+          builder.add(
+            quad(
+              at(b, 0, -STAGE_THICKNESS),
+              at(between(from, to, t1), 0, -STAGE_THICKNESS),
+              at(between(from, to, t1), 0, 0),
+              at(b, 0, 0),
+            ),
+            { color: STAGE_COLORS.groove },
+          );
+        }
         continue;
       }
       for (let step = 0; step < WOOD_STAGE.steps; step++) {
@@ -210,6 +258,26 @@ function addSteps(builder: MeshBuilder, stageSide: number): void {
         }
       }
     }
+
+    // The end of the steps, where the front face starts.
+    const joint = edge.find((point) => point[0][1] >= arc.centerZ - 1e-6);
+    if (joint) {
+      for (let step = 0; step < WOOD_STAGE.steps; step++) {
+        const near = step * WOOD_STAGE.tread;
+        const far = near + WOOD_STAGE.tread;
+        const top = -step * rise;
+        const corners: Vec3[] = [
+          at(joint, near, -STAGE_THICKNESS),
+          at(joint, far, -STAGE_THICKNESS),
+          at(joint, far, top),
+          at(joint, near, top),
+        ];
+        const [a, b, c, d] = side > 0 ? corners : [corners[1], corners[0], corners[3], corners[2]];
+        if (a && b && c && d) {
+          builder.add(quad(a, b, c, d), { color: STAGE_COLORS.skirt });
+        }
+      }
+    }
   }
 }
 
@@ -219,7 +287,7 @@ function woodStageParts(stageSide: number): StageParts {
       addBoards(builder, stageSide);
     },
     addEdge: (builder) => {
-      addSteps(builder, stageSide);
+      addEdge(builder, stageSide);
     },
   };
 }
