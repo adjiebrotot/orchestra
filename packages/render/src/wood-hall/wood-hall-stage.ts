@@ -38,6 +38,11 @@ export const WOOD_STAGE = {
   /** The width of one slat of the front face of the stage, and of the groove between two, in meters. */
   slat: 0.11,
   groove: 0.014,
+  /**
+   * The stage shader reads a face with the exact skirt color as a step face, which is lighter. A
+   * slat tone closer than this to 1 moves to the edge of this gap, so no slat shows as a pale post.
+   */
+  skirtGap: 0.02,
   /** How far inside the bake of the props the front arc reads the bake, in meters. */
   bakeInset: 0.1,
 } as const;
@@ -169,6 +174,12 @@ function tinted(color: Rgb, factor: number): Rgb {
   return [color[0] * factor, color[1] * factor, color[2] * factor];
 }
 
+/** Gives the tone of the slat `index` of the segment `row` of the front face. */
+function slatTone(row: number, index: number): number {
+  const tone = 0.85 + 0.3 * plankHash(row, index);
+  return Math.abs(tone - 1) < WOOD_STAGE.skirtGap ? 1 - WOOD_STAGE.skirtGap : tone;
+}
+
 /**
  * Adds the edge of the stage. The front half circle has a flat face of vertical slats. The straight
  * sides have steps down to the floor. The points of the edge are at the borders of the rows of the
@@ -224,7 +235,7 @@ function addEdge(builder: MeshBuilder, stageSide: number): void {
           const t1 = (i + 1) / count;
           const a = between(from, to, t0);
           const b = between(from, to, t1 - gap);
-          const wood = tinted(STAGE_COLORS.skirt, 0.85 + 0.3 * plankHash(k, i));
+          const wood = tinted(STAGE_COLORS.skirt, slatTone(k, i));
           builder.add(
             quad(at(a, 0, -STAGE_THICKNESS), at(b, 0, -STAGE_THICKNESS), at(b, 0, 0), at(a, 0, 0)),
             {

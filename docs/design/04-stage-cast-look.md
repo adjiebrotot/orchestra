@@ -1528,7 +1528,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`). A soft
     amber glow falls down the front face from under the lip of the half circle
     (`WOOD_STAGE_LIP`, `addStageLip()`): a few bands that get dimmer toward the bottom, so no sharp
-    line shows. The half circle leaves the square that the bake of the props covers, and the
+    line shows. The tone of a slat stays away from the exact skirt color (`WOOD_STAGE.skirtGap`),
+    because the stage shader reads that color as a lighter step face. The half circle leaves the
+    square that the bake of the props covers, and the
     cut corners of that square hold no bake. So the stage surface of the wood hall reads the
     bake at the nearest texel inside the square (`WOOD_STAGE.bakeInset`), and no dark panel shows
     in the front face. A warm fill (`WOOD_STAGE_FILL`) grows on the boards toward the edge of the
