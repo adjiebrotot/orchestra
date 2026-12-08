@@ -1586,7 +1586,12 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     two shells that overlap stay apart. The wood has a soft sheen toward the stage and at grazing
     angles (`WOOD_HALL_LIGHT.sheen`).
   - **Look** (`WOOD_HALL_LOOK` of `venue.ts`). The venue keeps the lights of the players and the
-    post values of the concert hall. Its own values are the clear color, the tint of the stage, the
+    post values of the concert hall, but the key light and the rim lights are a warm white
+    (`WOOD_HALL_LOOK.keyColor`), and the sky of the fill light is a warm brown
+    (`WOOD_HALL_LOOK.fillSky`). Thus the wood gives its own color, the lit stage and the white fur
+    read as natural maple and cream, and the shade stays a deep brown. The post pass has no
+    saturation lift, so the saturation of the wood falls as the light rises, as in the reference.
+    Its own values are the clear color, the tint of the stage, the
     black point, a low toe (`WOOD_HALL_LOOK.toe`) so that the shade of the room stays warm and
     open, and a thinner haze and a weaker beam than the concert hall, for a crisp image. The haze
     is a deep orange, so the far wood keeps its hue.

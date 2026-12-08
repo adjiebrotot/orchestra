@@ -276,6 +276,10 @@ function nightValues(far = 0): DaylightValues {
  */
 export const WOOD_HALL_LOOK = {
   clearColor: '#0d0a08',
+  /** In sRGB. A warm white, so that the wood gives its own color to the lit stage and the cast. */
+  keyColor: '#ffd9b4',
+  /** In sRGB. A warm brown in place of the gray of the concert hall, so that the shade stays brown. */
+  fillSky: '#3a2410',
   /** In linear values. It lifts the walnut of the stage boards to a light maple. */
   stageTint: [2.1, 2.3, 2.4],
   /** In linear values. It makes the dark skirt read as the maple steps of the stage edge. */
@@ -354,19 +358,19 @@ export function venueLookOf(scene: SceneId): VenueLook {
     return {
       clearColor: wood?.clearColor ?? CLEAR_COLOR,
       lights: {
-        keyColor: KEY_LIGHT.color,
+        keyColor: wood?.keyColor ?? KEY_LIGHT.color,
         keyIlluminance: KEY_LIGHT.illuminance,
         sideColor: SIDE_LIGHT.color,
         sideIlluminance: SIDE_LIGHT.illuminance,
         backRowIlluminance: BACK_ROW_LIGHT.illuminance,
-        rimColor: RIM_LIGHT.color,
+        rimColor: wood?.keyColor ?? RIM_LIGHT.color,
         rimIlluminance: RIM_LIGHT.illuminance,
         rimFloor: RIM_LIGHT.floor,
         lampPool: LAMP_POOL.level,
         keyContact: STAGE_BAKE.keyContact,
         stageTint: wood?.stageTint ?? HALL_WOOD.stageTint,
         stepTone: wood?.stepTone ?? HALL_WOOD.stepTone,
-        fillSky: FILL.sky,
+        fillSky: wood?.fillSky ?? FILL.sky,
         fillGround: FILL.ground,
         fillIntensity: FILL.intensity,
       },
