@@ -136,7 +136,7 @@ void main() {
     if (kind == ${WOOD_KIND.leaf}) {
       light *= mix(1.0, uLeafFar, smoothstep(0.0, 1.0, vAcross));
     } else {
-      light *= mix(1.0, uRibbon.w, smoothstep(uRibbon.z, 0.75, vAcross));
+      light *= mix(1.0, uRibbon.w, smoothstep(uRibbon.z, 0.55, vAcross));
       light += uCove.rgb * uRibbon.y * exp(-vAcross / uRibbon.x);
       light *= mix(uTurn.x, 1.0, smoothstep(uTurn.y, uTurn.z, dot(n, l)));
     }

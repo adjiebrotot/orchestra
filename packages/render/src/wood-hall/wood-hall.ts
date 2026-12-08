@@ -142,7 +142,7 @@ export const WOOD_HALL_LIGHT = {
    * the cove light, the place where the far side starts to darken, and the part of the light that
    * the far edge keeps.
    */
-  ribbon: [0.25, 0.7, 0.15, 0.06],
+  ribbon: [0.25, 0.7, 0.15, 0.14],
   /** The part of the light that a canopy leaf keeps at its far edge. */
   leafFar: 0.5,
   /**
