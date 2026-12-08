@@ -1367,7 +1367,6 @@ export class StageScene {
           bloomDiffusion: view.look.bloomDiffusion,
           shadowTint: view.look.shadowTint,
           toe: view.look.toe,
-          highlightSaturation: view.look.highlightSaturation,
           black: view.look.black,
           grain: view.look.grain,
           floorGloss: view.look.floorGloss,

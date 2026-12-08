@@ -154,8 +154,6 @@ interface PostFrame {
   readonly shadowTint: readonly [number, number, number];
   /** Added after the grade to lower the dark parts. */
   readonly toe: number;
-  /** The saturation lift of the bright, colored pixels after the grade. */
-  readonly highlightSaturation: number;
   /** The soft floor of each display channel after the grade. */
   readonly black: readonly [number, number, number];
   readonly grain: number;
@@ -557,7 +555,6 @@ export class PostPipeline {
       tint.set(...frame.shadowTint);
     }
     setUniform(final.uniforms, 'uToe', frame.toe);
-    setUniform(final.uniforms, 'uHighSat', frame.highlightSaturation);
     const black = final.uniforms['uBlack']?.value;
     if (black instanceof Vector3) {
       black.set(...frame.black);
@@ -1023,7 +1020,6 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uHalation: { value: new Vector3(...look.halation) },
       uShadowTint: { value: new Vector3() },
       uToe: { value: 0 },
-      uHighSat: { value: 0 },
       uBlack: { value: new Vector3() },
       uSceneDepth: { value: null },
       uHazeOn: { value: 0 },

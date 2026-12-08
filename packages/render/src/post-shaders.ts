@@ -268,8 +268,6 @@ uniform float uBloomStrength;
 uniform vec3 uHalation;
 uniform vec3 uShadowTint;
 uniform float uToe;
-// The strength of the saturation lift of the bright, colored pixels. 0 gives no change.
-uniform float uHighSat;
 uniform vec3 uBlack;
 uniform sampler2D uSceneDepth;
 uniform float uHazeOn;
@@ -456,19 +454,6 @@ void main() {
   // no change.
   if (uToe > 0.0) {
     c = pow(max(c, vec3(0.0)), vec3(1.0 + uToe * (1.0 - c.r) * (1.0 - c.r)));
-  }
-  // The saturation lift of the lights: it scales the distance of a bright, colored pixel from its
-  // brightest channel, so that the tone map keeps amber wood saturated. Gray and white pixels, and
-  // pixels that are already strong, stay as they are.
-  if (uHighSat > 0.0) {
-    float top = max(c.r, max(c.g, c.b));
-    float spread = top - min(c.r, min(c.g, c.b));
-    float colored = smoothstep(0.25, 0.45, spread / max(top, 1e-4));
-    float strong = 1.0 - smoothstep(0.7, 0.85, spread / max(top, 1e-4));
-    // Pink pixels (the red channel far above the green one) stay as they are.
-    float amber = smoothstep(0.24, 0.34, (c.g - min(c.r, c.b)) / max(top - min(c.r, c.b), 1e-4));
-    float weight = smoothstep(0.7, 0.9, top) * colored * strong * amber;
-    c = max(vec3(top) - (vec3(top) - c) * (1.0 + uHighSat * weight), vec3(0.0));
   }
   // The cold tint of the shadows of a night venue: it fades toward the lit parts with the square
   // of their distance from white, so that the lights keep their colors.

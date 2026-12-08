@@ -75,8 +75,6 @@ export interface VenueLook {
   readonly shadowTint: Rgb;
   /** The strength of the toe after the grade. */
   readonly toe: number;
-  /** The saturation lift of the bright, colored pixels after the grade: 0 for most venues. */
-  readonly highlightSaturation: number;
   /** The darkest display value of each channel that the final pass keeps. */
   readonly black: Rgb;
   /** In display values. */
@@ -293,11 +291,6 @@ export const WOOD_HALL_LOOK = {
   shadowTint: [0.012, 0.006, 0.003],
   /** The strength of the toe of the grade. A low value keeps the shade of the room warm and open. */
   toe: 0.12,
-  /**
-   * The saturation lift of the bright, colored pixels after the grade. The tone map pales the lit
-   * amber wood, so this venue lifts it back toward the saturated amber of the target.
-   */
-  highlightSaturation: 0.3,
   /** In display values. */
   black: [0.07, 0.045, 0.028],
 } as const;
@@ -401,7 +394,6 @@ export function venueLookOf(scene: SceneId): VenueLook {
       bloomDiffusion: HALL_AIR.diffusion,
       shadowTint: wood?.shadowTint ?? HALL_AIR.shadowTint,
       toe: wood?.toe ?? HALL_AIR.toe,
-      highlightSaturation: wood?.highlightSaturation ?? 0,
       black: wood?.black ?? HALL_AIR.black,
       grain: POST_LOOK.grain,
     };
@@ -456,7 +448,6 @@ export function venueLookOf(scene: SceneId): VenueLook {
     bloomDiffusion: glow?.bloomDiffusion ?? POST_LOOK.diffusion,
     shadowTint: glow?.shadowTint ?? NO_TINT,
     toe: glow?.toe ?? 0,
-    highlightSaturation: 0,
     black: glow?.black ?? NO_TINT,
     grain: glow?.grain ?? POST_LOOK.grain,
     backdrop,
