@@ -1462,10 +1462,12 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     wall of vertical slats of different width, with a dark gap between them. The slats cover the
     part of the wall around the stage end. The rest of the wall is plaster. The lamps at the foot
     of the wall light the slats from below.
-  - **Tiers** (`WOOD_TIERS`, `addTiers()` of `wood-hall-tiers.ts`). Four broad curved steps rise in
-    arcs from the back edge of the stage top. Each step ends a little before the one below it, so
-    each end is a short flight to the terrace beside it. A lamp runs along the edge of each tread. A flat gallery floor goes
-    from the last step to the wall. No terrace front stands behind the stage.
+  - **Tiers** (`WOOD_TIERS`, `addTiers()` of `wood-hall-tiers.ts`). Three low curved steps rise in
+    arcs from the back edge of the stage top (`WOOD_STAGE.back`). The rise of a step is in hall
+    units, so the tiers, the organ, and the shells keep their fit for each stage size. Each step
+    ends a little before the one below it, so each end is a short flight to the terrace beside it.
+    A lamp runs along the edge of each tread. A flat gallery floor goes from the last step to the
+    wall (`galleryHeight()`). No terrace front stands behind the stage.
   - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). A mountain of tin pipes
     stands on the gallery floor behind the stage. The pipes are longest at the middle and shorter
     at the sides, with a small change of length in each group. The metal is gold-tin with a warm

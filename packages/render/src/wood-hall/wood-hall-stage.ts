@@ -32,8 +32,8 @@ export const WOOD_STAGE = {
   /** The count of steps down to the floor, and the depth of a step in meters. */
   steps: 3,
   tread: 0.36,
-  /** The plan scale of the back edge of the stage top, behind the feet of the parapets. */
-  back: 1.1,
+  /** The plan scale of the back edge of the stage top: the front of the first tier. */
+  back: 1.03,
   /** The width of one slat of the front face of the stage, and of the groove between two, in meters. */
   slat: 0.11,
   groove: 0.014,

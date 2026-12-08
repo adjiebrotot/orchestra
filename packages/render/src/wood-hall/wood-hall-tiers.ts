@@ -6,6 +6,7 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { WOOD_KIND } from './wood-hall-mesh.ts';
 import type { FaceLook, WoodHallFaces } from './wood-hall-mesh.ts';
 import { planNormal, planPoint } from './wood-hall-room.ts';
+import { WOOD_STAGE } from './wood-hall-stage.ts';
 
 /**
  * The tiers behind the stage (design 4.5, wood hall): broad curved steps that rise in arcs from the
@@ -13,24 +14,26 @@ import { planNormal, planPoint } from './wood-hall-room.ts';
  * the plan (`planPoint()`), and an angle is in degrees from the stage end.
  */
 export const WOOD_TIERS = {
-  count: 4,
+  count: 3,
   /** The plan scale of the front of the first tier: the back edge of the stage top. */
-  from: 1.1,
+  from: WOOD_STAGE.back,
   /** The plan scale that each tier adds. */
-  depth: 0.075,
-  /** The rise of each tier, in meters. */
-  rise: 0.46,
+  depth: 0.055,
+  /** The rise of each tier, in hall units. Thus the tiers keep their fit to the room. */
+  rise: 0.022,
   /** The half span of the first tier, and what each next tier takes off each end. */
-  halfSpan: 44,
-  taper: 4,
+  halfSpan: 33,
+  taper: 2,
   /** The angle between two points of the arc of a tier. */
   step: 2.5,
   /** The plan scale of the wall behind the gallery. */
   wall: 1.68,
 } as const;
 
-/** The height of the gallery floor above the stage top, in meters. */
-export const GALLERY_HEIGHT = WOOD_TIERS.count * WOOD_TIERS.rise;
+/** Gives the height of the gallery floor above the stage top, in meters, with `unit` in meters. */
+export function galleryHeight(unit: number): number {
+  return WOOD_TIERS.count * WOOD_TIERS.rise * unit;
+}
 
 /** The light that a tier takes from the lamps above the stage. */
 export interface TierLook {
@@ -64,8 +67,8 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
   for (let k = 0; k < tiers.count; k++) {
     const front = tiers.from + k * tiers.depth;
     const back = front + tiers.depth;
-    const top = (k + 1) * tiers.rise;
-    const bottom = k === 0 ? ground : k * tiers.rise;
+    const top = (k + 1) * tiers.rise * unit;
+    const bottom = k === 0 ? ground : k * tiers.rise * unit;
     const half = tiers.halfSpan - k * tiers.taper;
     const parts = Math.ceil((2 * half) / tiers.step);
 
@@ -108,6 +111,7 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
   }
 
   // The gallery floor, from the last tier to the wall.
+  const floor = galleryHeight(unit);
   const last = tiers.from + tiers.count * tiers.depth;
   const half = tiers.halfSpan - (tiers.count - 1) * tiers.taper;
   const parts = Math.ceil((2 * half) / tiers.step);
@@ -116,10 +120,10 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
     const a1 = -half + (2 * half * (i + 1)) / parts;
     faces.addQuad(
       [
-        at(a0, last, GALLERY_HEIGHT),
-        at(a1, last, GALLERY_HEIGHT),
-        at(a1, tiers.wall, GALLERY_HEIGHT),
-        at(a0, tiers.wall, GALLERY_HEIGHT),
+        at(a0, last, floor),
+        at(a1, last, floor),
+        at(a1, tiers.wall, floor),
+        at(a0, tiers.wall, floor),
       ],
       tread,
       [0, 1, 0],

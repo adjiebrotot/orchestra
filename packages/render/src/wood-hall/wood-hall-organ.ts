@@ -4,7 +4,7 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { loftSurface } from './wood-hall-loft.ts';
 import type { SurfaceGrid } from './wood-hall-loft.ts';
 import { planNormal, planPoint } from './wood-hall-room.ts';
-import { GALLERY_HEIGHT } from './wood-hall-tiers.ts';
+import { galleryHeight } from './wood-hall-tiers.ts';
 
 /**
  * The organ of the wood hall (design 4.5, wood hall): a mountain of plain pipes that stands on the
@@ -65,7 +65,7 @@ export function organPipes(unit: number): OrganPipe[] {
     const [x, z] = planPoint(angle, organ.reach);
     const [nx, nz] = planNormal(angle);
     pipes.push({
-      foot: [x * unit, GALLERY_HEIGHT, z * unit],
+      foot: [x * unit, galleryHeight(unit), z * unit],
       radius: space * organ.radius,
       length: organ.length[0] + organ.length[1] * (1 - Math.abs(across)) ** organ.slope + ripple,
       toRoom: [-nx, -nz],
@@ -115,7 +115,7 @@ export function organBaseGrid(unit: number): SurfaceGrid {
       const wave = 0.5 + 0.5 * Math.sin(2 * Math.PI * (base.waves * s + 0.25));
       const height = base.height[0] + (base.height[1] - base.height[0]) * wave;
       const [x, z] = planPoint((2 * s - 1) * half, base.reach);
-      return [x * unit, GALLERY_HEIGHT * 1 + t * height, z * unit];
+      return [x * unit, galleryHeight(unit) + t * height, z * unit];
     },
     64,
     1,
