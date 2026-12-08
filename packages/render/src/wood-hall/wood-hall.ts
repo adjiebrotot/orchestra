@@ -68,7 +68,7 @@ export const WOOD_HALL = {
   /** The downlights of a leaf of the canopy: rows along it, lamps in each row, and a radius in meters. */
   downlights: { lines: 1, perLine: 4, radius: 0.07 },
   /** The largest change of the tone of the wood from one shell to the next, as a factor. */
-  tone: 0.14,
+  tone: 0.24,
   /** The stride of the grid of a shell in its occluder (`gridOccluder()`). */
   occluderStride: 2,
   /**
@@ -95,9 +95,9 @@ export const WOOD_HALL_LIGHT = {
     [0, 0.2, 0.36],
   ],
   /** In linear values. */
-  glow: [1.85, 1.3, 0.75],
+  glow: [1.8, 1.12, 0.56],
   /** The distance at which the glow halves, in hall units. */
-  reach: 1.6,
+  reach: 1.0,
   /** How far the glow goes around a face that turns away, from 0 to 1. */
   wrap: 0.3,
   /** The light from the lit stage and the floor on a face that turns down. */
@@ -105,36 +105,36 @@ export const WOOD_HALL_LIGHT = {
   /** The height at which that light falls to 1/e, in hall units. */
   belowReach: 0.9,
   /** In linear values: the pale light of the dome on a face that turns up, high in the room. */
-  sky: [0.29, 0.17, 0.08],
+  sky: [0.08, 0.04, 0.02],
   /** In linear values. */
-  ambient: [0.1, 0.064, 0.036],
+  ambient: [0.045, 0.022, 0.01],
   /** The strength and the exponent of the sheen of the wood, and the strength of its rim. */
   sheen: [0.1, 18, 0.35],
   /** The strength of the veneer bands of a shell, and of the fine grain near the camera. */
-  grain: [0.18, 0.06],
+  grain: [0.26, 0.08],
   /** In linear values: the even light of the hidden lamps on the plaster behind the shells. */
-  plaster: [0.62, 0.5, 0.36],
+  plaster: [0.3, 0.22, 0.15],
   /** The part of that light that the plaster keeps at the top of the wall. */
   plasterTop: 0.45,
   /** The least light share of a terrace and of its seats, behind the front that hides the stage. */
   houseShare: 0.4,
   /** In linear values: the light of the hidden lamp at the foot of a tall shell. */
-  wash: [0.5, 0.33, 0.18],
+  wash: [0.5, 0.28, 0.1],
   /** The distance along the shell at which that light falls to 1/e, in hall units. */
-  washReach: 0.3,
+  washReach: 0.22,
   /** In linear values: the light that the room gives back to a seat, from any side. */
   fill: [0.3, 0.14, 0.07],
   /** In linear values: the light of a cove lamp on the wood next to it, at its edge. */
-  cove: [1.25, 0.64, 0.2],
+  cove: [3.0, 1.45, 0.42],
   /** The distance at which that light falls to 1/e, in hall units, and the width of the lamp in meters. */
-  coveReach: 0.2,
+  coveReach: 0.13,
   coveWidth: 0.05,
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
    * The part of the light that a shell keeps at the floor, and the height of this shade in meters.
    */
-  contact: [0.4, 1.8],
+  contact: [0.75, 0.8],
 } as const;
 
 /** The seed of the tones of the shells. */
