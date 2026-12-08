@@ -19,7 +19,7 @@ export interface OrganGroup {
   readonly pipes: number;
   /** The length of a pipe at the edge of the group, and the length at its middle. */
   readonly length: readonly [edge: number, middle: number];
-  /** The exponent of the fall of the lengths from the middle to the edges. */
+  /** The exponent of the cosine arch that the lengths follow from the middle to the edges. */
   readonly slope: number;
   /** The radius of a pipe, as a part of the space of one pipe. */
   readonly radius: number;
@@ -36,12 +36,12 @@ export const WOOD_ORGAN = {
   /** The plan scale of the line of the pipes. */
   reach: 1.33,
   /** The middle fan. */
-  fan: { center: 0, half: 6.5, pipes: 37, length: [0.12, 0.34], slope: 1.2, radius: 0.38, tone: 1 },
+  fan: { center: 0, half: 8, pipes: 45, length: [0.17, 0.34], slope: 0.8, radius: 0.38, tone: 1 },
   /** The flank on the right side. The flank on the left side is its mirror image. */
   flank: {
-    center: 13.7,
-    half: 6.7,
-    pipes: 15,
+    center: 15.8,
+    half: 7.8,
+    pipes: 18,
     length: [0.4, 0.58],
     slope: 1,
     radius: 0.36,
@@ -91,7 +91,7 @@ export const WOOD_ORGAN_CASE = {
   /** The plan scale of the wall: behind the pipes. */
   reach: 1.41,
   /** Half of the width of the wall, in degrees. */
-  halfSpan: 22,
+  halfSpan: 26,
   /** The height of its top above the stage top, in hall units. */
   top: 0.8,
   /** The count of cells along its width and along its height. */
@@ -128,7 +128,7 @@ export function organPipes(unit: number): OrganPipe[] {
         tone: group.tone,
         length:
           (group.length[0] +
-            (group.length[1] - group.length[0]) * (1 - Math.abs(across)) ** group.slope +
+            (group.length[1] - group.length[0]) * Math.cos((Math.PI / 2) * across) ** group.slope +
             ripple) *
           unit,
         toRoom: [-nx, -nz],

@@ -1492,8 +1492,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     wall (`galleryHeight()`). No terrace front stands behind the stage.
   - **Organ** (`WOOD_ORGAN`, `ORGAN_GROUPS`, `organPipes()` of `wood-hall-organ.ts`). A wide fan
     of tin pipes stands on the gallery floor behind the stage. A middle fan of many thin pipes
-    stands between two flanks of tall, thick pipes, and each group has a length that falls from
-    its middle to its edges (`OrganGroup`). Each length is in hall units, so the organ keeps its
+    stands between two flanks of tall, thick pipes. The length of the pipes of each group
+    follows a cosine arch from its middle to its edges (`OrganGroup`), so the top line of the
+    fan is a smooth arch with no point. Each length is in hall units, so the organ keeps its
     size against the room, and the tallest pipe stays below the height rule. The metal is
     gold-tin with a warm shine along each pipe, and each pipe differs a little. The flanks are
     a deeper gold than the fan, so the middle of the fan is the brightest part. One dark brown
