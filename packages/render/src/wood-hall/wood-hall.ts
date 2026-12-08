@@ -52,6 +52,9 @@ export const WOOD_HALL_COLORS = {
   plaster: '#d8bd9c',
   seat: '#b85a32',
   cushion: '#a24a29',
+  /** The seats of the side terraces: a light brown beige, lighter than the parapet. */
+  balconySeat: '#eedccb',
+  balconyCushion: '#e2cab4',
   deck: '#6f4a2c',
   floor: '#a8784a',
   tin: '#a8742e',
@@ -205,11 +208,16 @@ function shareAt(bake: BakeLight, point: Vec3): number {
   return lightShare(point, bake.lights, bake.occluders, -1);
 }
 
-function addSeat(faces: WoodHallFaces, seat: SeatPlace, share: number, palette: Palette): void {
+function addSeat(
+  faces: WoodHallFaces,
+  seat: SeatPlace,
+  share: number,
+  colors: { readonly back: Rgb; readonly cushion: Rgb },
+): void {
   const size = WOOD_HALL.seat;
   const [x, y, z] = seat.position;
   faces.addBox([x, y, z], [size.width / 2, size.height, size.depth / 2], seat.facing, {
-    color: palette.cushion,
+    color: colors.cushion,
     kind: WOOD_KIND.seat,
     share,
   });
@@ -230,7 +238,7 @@ function addSeat(faces: WoodHallFaces, seat: SeatPlace, share: number, palette: 
   const sin = Math.sin(seat.facing);
   const cos = Math.cos(seat.facing);
   faces.addPrism([x - sin * back, y, z - cos * back], seat.facing, size.width / 2, profile, {
-    color: palette.seat,
+    color: colors.back,
     kind: WOOD_KIND.seat,
     share,
   });
@@ -242,6 +250,8 @@ interface Palette {
   readonly plaster: Rgb;
   readonly seat: Rgb;
   readonly cushion: Rgb;
+  readonly balconySeat: Rgb;
+  readonly balconyCushion: Rgb;
   readonly deck: Rgb;
   readonly floor: Rgb;
   readonly tin: Rgb;
@@ -299,7 +309,7 @@ function addTerrace(
       );
     }
     for (const seat of row.seats) {
-      addSeat(faces, seat, share, palette);
+      addSeat(faces, seat, share, { back: palette.balconySeat, cushion: palette.balconyCushion });
     }
   }
 }
@@ -467,6 +477,8 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     plaster: srgb(WOOD_HALL_COLORS.plaster),
     seat: srgb(WOOD_HALL_COLORS.seat),
     cushion: srgb(WOOD_HALL_COLORS.cushion),
+    balconySeat: srgb(WOOD_HALL_COLORS.balconySeat),
+    balconyCushion: srgb(WOOD_HALL_COLORS.balconyCushion),
     deck: srgb(WOOD_HALL_COLORS.deck),
     floor: srgb(WOOD_HALL_COLORS.floor),
     tin: srgb(WOOD_HALL_COLORS.tin),
@@ -556,7 +568,10 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
   const stalls = stallSeats(stageSide);
   for (const [index, seat] of stalls.entries()) {
     const [x, y, z] = seat.position;
-    addSeat(faces, seat, shareAt(bake, [x, y + WOOD_SEATS.rise, z]), palette);
+    addSeat(faces, seat, shareAt(bake, [x, y + WOOD_SEATS.rise, z]), {
+      back: palette.seat,
+      cushion: palette.cushion,
+    });
     if (index % 200 === 199) {
       yield;
     }
