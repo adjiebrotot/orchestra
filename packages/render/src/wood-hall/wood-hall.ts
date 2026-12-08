@@ -43,7 +43,7 @@ export { woodHallStage } from './wood-hall-stage.ts';
 /** The colors of the wood hall, as sRGB (design 4.5, wood hall). */
 export const WOOD_HALL_COLORS = {
   /** Light maple. Each shell changes it a little (`WOOD_HALL.tone`). */
-  shell: '#b8662b',
+  shell: '#b8721a',
   /** The thin edge and the back of a shell. */
   edge: '#8a4f22',
   plaster: '#d8bd9c',

@@ -1537,8 +1537,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     point of a shell gets the share of a few lights above the stage that the other shells do not
     stop. A blur over the grid makes the edge of each shade soft. A terrace does not count its own
     front, and it keeps a least share (`WOOD_HALL_LIGHT.houseShare`), so its seats stay visible.
-  - **Veneer** (`veneer()` of the shader). Bands of grain run along each shell, and fine lines
-    show near the camera. Each shell changes the tone of the wood a little (`WOOD_HALL.tone`), so
+  - **Veneer** (`veneer()` of the shader). The color of the shell (`WOOD_HALL_COLORS.shell`) gives
+    a lit wood with a hue of about 24 degrees, an amber orange, as in the app image. Bands of grain
+    run along each shell, and fine lines show near the camera. Each shell changes the tone of the wood a little (`WOOD_HALL.tone`), so
     two shells that overlap stay apart. The wood has a soft sheen toward the stage and at grazing
     angles (`WOOD_HALL_LIGHT.sheen`).
   - **Look** (`WOOD_HALL_LOOK` of `venue.ts`). The venue keeps the lights of the players and the
