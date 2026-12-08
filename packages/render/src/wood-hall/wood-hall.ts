@@ -75,6 +75,8 @@ export const WOOD_HALL_COLORS = {
 export const WOOD_HALL = {
   /** The thickness of a shell, in meters. */
   thickness: 0.06,
+  /** The thickness of a terrace front, in meters: a parapet is a thick band. */
+  parapet: 0.3,
   /**
    * The downlights of a leaf of the canopy: rows along it, lamps in each row, a radius in meters, and
    * the brightness of a lamp as a part of a full lamp.
@@ -511,12 +513,12 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     const layer = WOOD_SHELLS[index]?.layer ?? 'front';
     faces.addShell(
       grid,
-      WOOD_HALL.thickness,
+      layer === 'front' ? WOOD_HALL.parapet : WOOD_HALL.thickness,
       {
         color: scaled(palette.shell, tone),
         edge: scaled(palette.edge, tone),
         kind: LAYER_KINDS[layer],
-        lamp: layer === 'front' || layer === 'ribbon',
+        lamp: layer === 'ribbon',
       },
       shares,
       coveDistances(grid, COVE_SIDES[layer]),
@@ -559,8 +561,8 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
       addTerrace(faces, terraceRows(shell.spec, stageSide), index, bake, palette);
       faces.addGrid(
         plinthGrid(shell.spec, stageSide),
-        palette.wall,
-        WOOD_KIND.plaster,
+        palette.slat,
+        WOOD_KIND.slat,
         WOOD_PLINTH.share,
       );
       yield;

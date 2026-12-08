@@ -82,12 +82,12 @@ export const COVE_SIDES: Readonly<Record<ShellLayer, CoveSide>> = {
 };
 
 /** The height of the foot of a terrace front: the hull floats above the floor. */
-const HULL_FOOT = 0.035;
+const HULL_FOOT = 0.065;
 
 /**
- * The dark wall of slats under the foot of a terrace front (design 4.5, wood hall): it goes from
- * below the floor of the hall up to a little above the foot. The wall stands a little behind the
- * foot, so the foot shows a lit lower edge and a dark recess below it.
+ * The wall of slats under the foot of a terrace front (design 4.5, wood hall): it goes from below
+ * the floor of the hall up to a little above the foot. The wall stands a little behind the foot,
+ * so the foot shows a lit lower edge and a lit slat wall below it.
  */
 export const WOOD_PLINTH = {
   /** The height of its bottom and of its top, in hall units. */

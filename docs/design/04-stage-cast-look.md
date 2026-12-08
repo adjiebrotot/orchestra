@@ -1474,17 +1474,19 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       only in a low Cinematic shot that looks up. The leaves stand outside the camera room.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`). The
-      thin rim of the top border of a front and of a ribbon is a lamp line, so each of them has a
-      bright edge against the dark gap behind it. A canopy leaf has no lamp line: its rim is dark
-      wood on every side.
+      thin rim of the top border of the back wall is a lamp line, so it has a bright edge against
+      the dark space behind it. A front, a wing, and a canopy leaf have no lamp line: their rim is
+      wood on every side. A front is a thick parapet (`WOOD_HALL.parapet`), so its top shows as
+      a band of wood.
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
     the parapet of a balcony. The first pair of balconies wraps the back corners of the stage, so
     the default view and the app view show a block of seats at each side. The hull of a balcony
-    floats above the floor, and its foot holds a cove lamp. A smooth dark wall stands under the
-    foot (`WOOD_PLINTH`), so the foot shows a lit lower edge and a dark recess below it. The top
-    edge of a parapet is nearly level, and each row stands higher than the row in front (`WOOD_SEATS.rise`), so the rows show
-    above the parapet as a clear rake. The balconies stand at different heights around the stage.
+    floats above the floor, and its foot holds a cove lamp. A wall of vertical slats stands under
+    the foot (`WOOD_PLINTH`), so the foot shows a lit lower edge and a lit slat wall below it, and
+    no dark space. The top edge of a parapet is nearly level, and each row stands higher than the
+    row in front (`WOOD_SEATS.rise`), so the rows show above the parapet as a clear rake. The
+    balconies stand at different heights around the stage.
     The terraces behind the stage hold no player. The stalls stand on the warm wood floor of the
     audience (`WOOD_HALL_COLORS.floor`), in arcs around the front of the stage, with a center
     aisle. A seat is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its
