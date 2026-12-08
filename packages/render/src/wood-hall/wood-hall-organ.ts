@@ -87,7 +87,7 @@ export const WOOD_ORGAN_BACK = {
   /** How far the dark part of the wall goes above the pipe at each angle, in hall units. */
   margin: 0.012,
   /** The light share of the lit wall above the dark part, at its foot and at its top. */
-  shares: [0.5, 1],
+  shares: [0.2, 0.4],
 } as const;
 
 /** The wall of slats behind the pipes: the bright field of slats around the organ. */

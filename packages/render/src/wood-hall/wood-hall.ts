@@ -49,7 +49,7 @@ export const WOOD_HALL_COLORS = {
   shell: '#b8721a',
   /** The thin edge and the back of a shell. */
   edge: '#8a4f22',
-  plaster: '#d8bd9c',
+  plaster: '#e6ddd2',
   seat: '#b85a32',
   cushion: '#a24a29',
   /** The seats of the side terraces: a muted warm brown with lit tops, as in the app image. */
@@ -68,7 +68,7 @@ export const WOOD_HALL_COLORS = {
   /** The dark wall behind the pipes of the organ. */
   gap: '#1a0c03',
   /** The lit wall above the pipes of the organ. */
-  backdrop: '#8c7660',
+  backdrop: '#e6ddd2',
 } as const;
 
 /** The build values of the wood hall (design 4.5, wood hall). */

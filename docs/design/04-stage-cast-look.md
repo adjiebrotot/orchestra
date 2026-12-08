@@ -1423,7 +1423,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
 
 - **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall/wood-hall.ts`, and the
   modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which wrap the
-  room in layers. Warm plaster shows in the gaps between the shells. The back of each shell and
+  room in layers. Light warm off-white plaster shows in the gaps between the shells. The back of each shell and
   the tiers are a deep orange-brown, so no plane is pale. The stage is flat, and the orchestra
   stands on one floor. The mood is calm and warm. The module loads when a layout first
   needs it. `wood-hall-app-target.webp` is the target of the forms, the colors, and the light that
@@ -1522,9 +1522,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     saturation lift of the final pass keeps the gold from going pale. One dark brown wall
     (`WOOD_HALL_COLORS.gap`) stands right behind the pipes (`WOOD_ORGAN_BACK`) and ends a little
     above the longest pipe at each angle (`margin`), so a dark gap shows between the pipes and no
-    stepped panel shows. A dim warm plaster wall (`WOOD_HALL_COLORS.backdrop`) stands above that
-    line, up to the top of the organ. It is dimmer near the pipes and brighter toward its top
-    (`shares`), and it stays darker than the canopies and the ribbons, so they stand out. A wall of slats stands behind that wall
+    stepped panel shows. A light warm off-white plaster wall (`WOOD_HALL_COLORS.backdrop`, the same
+    color as `plaster`) stands above that line, up to the top of the organ. It is dimly lit: it
+    is dimmer near the pipes and brighter toward its top (`shares`), so it stays darker than the
+    walls and the wings. A wall of slats stands behind that wall
     (`WOOD_ORGAN_CASE`), as a lit backdrop around the organ. The slats stay darker than the pipes,
     so the pipes stand out in front of them. A wall of slats stands at the base of the pipes, and a
     wave makes its top edge (`WOOD_ORGAN_BASE`). The back wall stands in front of the base. Its
