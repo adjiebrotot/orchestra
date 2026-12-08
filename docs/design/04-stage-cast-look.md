@@ -1453,6 +1453,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     dark floor of the audience, in arcs around the front of the stage, with a center aisle. A seat
     is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its colors are
     red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the app image.
+  - **Slat wall** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is a
+    wall of vertical slats of different width, with a dark gap between them. The slats cover the
+    part of the wall around the stage end. The rest of the wall is plaster. The lamps at the foot
+    of the wall light the slats from below.
   - **Tiers** (`WOOD_TIERS`, `addTiers()` of `wood-hall-tiers.ts`). Four broad curved steps rise in
     arcs from the back edge of the stage top. Each step ends a little before the one below it, so
     each end is a short flight. A lamp runs along the edge of each tread. A flat gallery floor goes

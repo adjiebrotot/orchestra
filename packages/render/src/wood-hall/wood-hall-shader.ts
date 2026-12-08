@@ -108,6 +108,17 @@ void main() {
   } else if (kind == ${WOOD_KIND.plaster}) {
     float high = smoothstep(0.0, 1.2 * uUnit, vWorld.y);
     light += uPlaster.rgb * mix(1.0, uPlaster.w, high) * (0.45 + 0.55 * vShare);
+  } else if (kind == ${WOOD_KIND.slat}) {
+    // Vertical slats of different width, with a dark gap between them. The lamps at the foot of
+    // the wall light them from below.
+    float cell = vUv.x / 0.16;
+    float id = floor(cell);
+    float f = fract(cell);
+    float h = woodHash(vec2(id, 3.7));
+    float width = 0.6 + 0.3 * h;
+    float fill = smoothstep(0.0, 0.08, f) * (1.0 - smoothstep(width - 0.08, width, f));
+    albedo *= mix(0.18, 0.75 + 0.5 * woodHash(vec2(id, 9.1)), fill);
+    light += uWash.rgb * 1.4 * exp(-max(vWorld.y - uStage.y, 0.0) / (3.0 * uUnit));
   } else if (kind == ${WOOD_KIND.seat}) {
     // A seat is darker at its foot, where the next row hides the light.
     albedo *= mix(0.4, 1.0, smoothstep(0.0, 0.75, vUv.y));

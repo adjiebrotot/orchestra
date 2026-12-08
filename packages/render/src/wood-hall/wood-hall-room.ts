@@ -30,6 +30,8 @@ export const WOOD_ROOM = {
   wall: 1.68,
   /** The height of the top of the plaster dome above the stage top. */
   dome: 1.75,
+  /** The part of the wall around the stage end that has slats, on each side, from 0 to 0.5. */
+  slatShare: 0.2,
 } as const;
 
 /** In meters. */

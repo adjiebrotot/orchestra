@@ -8,8 +8,9 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { loftSurface } from './wood-hall-loft.ts';
+import type { SurfaceGrid } from './wood-hall-loft.ts';
 import { WOOD_KIND, WoodHallFaces } from './wood-hall-mesh.ts';
-import type { FaceLook } from './wood-hall-mesh.ts';
+import type { FaceLook, WoodKind } from './wood-hall-mesh.ts';
 import { WOOD_ORGAN, organPipes, pipeGrid } from './wood-hall-organ.ts';
 import { WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall-room.ts';
 import { gridOccluder, gridShares, lightShare } from './wood-hall-shade.ts';
@@ -34,6 +35,7 @@ export const WOOD_HALL_COLORS = {
   deck: '#6f4a2c',
   floor: '#241a13',
   tin: '#cfb48d',
+  slat: '#a8693a',
   tier: '#dca66a',
   riser: '#c68f56',
 } as const;
@@ -165,6 +167,7 @@ interface Palette {
   readonly deck: Rgb;
   readonly floor: Rgb;
   readonly tin: Rgb;
+  readonly slat: Rgb;
   readonly tier: Rgb;
   readonly riser: Rgb;
 }
@@ -221,37 +224,52 @@ function addTerrace(
 
 /** Adds the plaster wall and the dome behind the shells, and the floor of the hall. */
 function addRoom(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
-  const { wall, dome } = WOOD_ROOM;
+  const { wall } = WOOD_ROOM;
   const wallTop = WOOD_HALL.wallTop;
   const heart = roomHeart(unit);
   const around = (s: number, scale: number, y: number): Vec3 => {
     const [x, z] = planPoint(2 * Math.PI * s, scale);
     return [x * unit, y * unit, z * unit];
   };
-  const grids = [
-    loftSurface((s, t) => around(s, wall, -0.07 + (wallTop + 0.07) * t), 72, 6, heart),
+  const wallGrid = (from: number, to: number, columns: number): SurfaceGrid =>
     loftSurface(
-      (s, t) => {
-        const turn = (t * 0.97 * Math.PI) / 2;
-        return around(s, wall * Math.cos(turn), wallTop + (dome - wallTop) * Math.sin(turn));
-      },
-      72,
-      8,
+      (s, t) => around(from + (to - from) * s, wall, -0.07 + (wallTop + 0.07) * t),
+      columns,
+      6,
       heart,
-    ),
+    );
+  const slats = WOOD_ROOM.slatShare;
+  const dome = loftSurface(
+    (s, t) => {
+      const turn = (t * 0.97 * Math.PI) / 2;
+      return around(
+        s,
+        wall * Math.cos(turn),
+        wallTop + (WOOD_ROOM.dome - wallTop) * Math.sin(turn),
+      );
+    },
+    72,
+    8,
+    heart,
+  );
+  const walls: readonly (readonly [SurfaceGrid, WoodKind])[] = [
+    [wallGrid(0, slats, 24), WOOD_KIND.slat],
+    [wallGrid(slats, 1 - slats, 48), WOOD_KIND.plaster],
+    [wallGrid(1 - slats, 1, 24), WOOD_KIND.slat],
+    [dome, WOOD_KIND.plaster],
   ];
-  for (const grid of grids) {
+  for (const [grid, kind] of walls) {
     faces.addGrid(
       grid,
-      palette.plaster,
-      WOOD_KIND.plaster,
+      kind === WOOD_KIND.slat ? palette.slat : palette.plaster,
+      kind,
       gridShares(grid, bake.lights, bake.occluders, -1),
     );
   }
 
   // The cap closes the small hole at the top of the dome.
   const cap = 0.1 * wall;
-  const capY = wallTop + (dome - wallTop) * Math.sin((0.97 * Math.PI) / 2) - 0.002;
+  const capY = wallTop + (WOOD_ROOM.dome - wallTop) * Math.sin((0.97 * Math.PI) / 2) - 0.002;
   const shade: FaceLook = { color: palette.plaster, kind: WOOD_KIND.plaster, share: 0 };
   faces.addQuad(
     [
@@ -331,6 +349,7 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     deck: srgb(WOOD_HALL_COLORS.deck),
     floor: srgb(WOOD_HALL_COLORS.floor),
     tin: srgb(WOOD_HALL_COLORS.tin),
+    slat: srgb(WOOD_HALL_COLORS.slat),
     tier: srgb(WOOD_HALL_COLORS.tier),
     riser: srgb(WOOD_HALL_COLORS.riser),
   };
