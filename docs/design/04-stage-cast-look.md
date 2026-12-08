@@ -1525,7 +1525,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
-    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`). A soft
+    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`) that keeps the
+    lit floor a pale honey maple and not an orange. A soft
     amber glow falls down the front face from under the lip of the half circle
     (`WOOD_STAGE_LIP`, `addStageLip()`): a few bands that get dimmer toward the bottom, so no sharp
     line shows. The tone of a slat stays away from the exact skirt color (`WOOD_STAGE.skirtGap`),

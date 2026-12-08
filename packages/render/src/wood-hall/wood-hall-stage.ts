@@ -329,7 +329,7 @@ const BAKE_REACH_GLSL = /* glsl */ `
 export const WOOD_STAGE_FILL = {
   from: 0.3,
   to: 1,
-  color: [0.3, 0.11, 0.02],
+  color: [0.3, 0.1, 0.015],
   keep: 0.5,
 } as const;
 

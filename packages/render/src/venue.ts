@@ -281,7 +281,7 @@ export const WOOD_HALL_LOOK = {
   /** In sRGB. A warm brown in place of the gray of the concert hall, so that the shade stays brown. */
   fillSky: '#3a2410',
   /** In linear values. It lifts the walnut of the stage boards to a light maple. */
-  stageTint: [2.1, 2.3, 2.4],
+  stageTint: [2.1, 2.55, 3.0],
   /** In linear values. It makes the dark skirt read as the maple steps of the stage edge. */
   stepTone: [3.6, 3.1, 2.5],
   /** In linear values, before the phase. */
