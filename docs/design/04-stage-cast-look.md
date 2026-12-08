@@ -1457,8 +1457,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     arcs from the back edge of the stage top. Each step ends a little before the one below it, so
     each end is a short flight. A lamp runs along the edge of each tread. A flat gallery floor goes
     from the last step to the wall. No terrace front stands behind the stage.
-  - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). Groups of tin pipes stand
-    high behind the stage on a ledge, in front of a plaster wall. Two small petals hang in front of
+  - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). A mountain of tin pipes
+    stands on the gallery floor behind the stage. The pipes are longest at the middle and shorter
+    at the sides, with a small change of length in each group. Two small petals hang in front of
     the pipes and hide a part of them.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats

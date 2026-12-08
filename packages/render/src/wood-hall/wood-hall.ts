@@ -1,4 +1,4 @@
-import { Group, MathUtils, Mesh, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { Group, Mesh, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 
 import { srgb } from '@pawchestra/core/models/mesh.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
@@ -33,7 +33,7 @@ export const WOOD_HALL_COLORS = {
   cushion: '#7a321f',
   deck: '#6f4a2c',
   floor: '#241a13',
-  tin: '#b9b2a6',
+  tin: '#cfb48d',
   tier: '#dca66a',
   riser: '#c68f56',
 } as const;
@@ -277,50 +277,8 @@ function addRoom(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: P
   );
 }
 
-/** Adds the organ: the ledge, the plaster wall behind the pipes, and the pipes. */
+/** Adds the pipes of the organ. */
 function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
-  const organ = WOOD_ORGAN;
-  const pieces = 12;
-  const at = (k: number, scale: number, y: number): Vec3 => {
-    const angle = ((k / pieces) * 2 - 1) * (organ.halfSpan + 2.5) * MathUtils.DEG2RAD;
-    const [x, z] = planPoint(angle, scale);
-    return [x * unit, y * unit, z * unit];
-  };
-  const toRoom: Vec3 = [0, 0, 1];
-  const middle = at(pieces / 2, organ.ledge, organ.foot);
-  const share = shareAt(bake, [middle[0], middle[1] + 1, middle[2]]);
-  const ledge: FaceLook = { color: palette.deck, kind: WOOD_KIND.deck, share };
-  const panel: FaceLook = { color: palette.plaster, kind: WOOD_KIND.plaster, share: share * 0.6 };
-  // The wall below the ledge goes down behind the terrace.
-  const base = loftSurface(
-    (s, t) => at(s * pieces, organ.ledge, organ.foot * t),
-    pieces,
-    2,
-    roomHeart(unit),
-  );
-  faces.addGrid(base, palette.plaster, WOOD_KIND.plaster, share * 0.6);
-  for (let k = 0; k < pieces; k++) {
-    faces.addQuad(
-      [
-        at(k, organ.ledge, organ.foot),
-        at(k + 1, organ.ledge, organ.foot),
-        at(k + 1, organ.panel, organ.foot),
-        at(k, organ.panel, organ.foot),
-      ],
-      ledge,
-      [0, 1, 0],
-    );
-    faces.addQuad(
-      [
-        at(k, organ.panel, organ.foot),
-        at(k + 1, organ.panel, organ.foot),
-        at(k + 1, organ.panel, organ.top),
-        at(k, organ.panel, organ.top),
-      ],
-      panel,
-      toRoom,
-    );
-  }
   for (const pipe of organPipes(unit)) {
     const [fx, fz] = pipe.toRoom;
     const front: Vec3 = [

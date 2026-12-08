@@ -4,33 +4,29 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { loftSurface } from './wood-hall-loft.ts';
 import type { SurfaceGrid } from './wood-hall-loft.ts';
 import { planNormal, planPoint } from './wood-hall-room.ts';
+import { GALLERY_HEIGHT } from './wood-hall-tiers.ts';
 
 /**
- * The organ of the wood hall (design 4.5, wood hall): a front of plain pipes on a wood ledge, high
- * behind the stage, in the gap between the two sails at the stage axis. An angle is in degrees
- * around the middle of the plan, and a height is in hall units above the stage top.
+ * The organ of the wood hall (design 4.5, wood hall): a mountain of plain pipes that stands on the
+ * gallery floor, high behind the stage, in the gap between the two sails at the stage axis. An
+ * angle is in degrees around the middle of the plan.
  */
 export const WOOD_ORGAN = {
-  /**
-   * The plan scale of the line of the pipes, of the front of the ledge, and of the panel behind the
-   * pipes.
-   */
-  reach: 1.52,
-  ledge: 1.45,
-  panel: 1.57,
+  /** The plan scale of the line of the pipes. */
+  reach: 1.56,
   /** Half of the width of the front, in degrees. */
-  halfSpan: 11.5,
-  /** The top of the ledge. */
-  foot: 0.31,
-  /** The top of the panel behind the pipes. */
-  top: 1.15,
-  /** The groups of pipes across the front, and the pipes of one group. */
-  groups: 5,
-  pipes: 7,
-  /** The length of the shortest pipe, and what the longest pipe of a group adds. */
-  length: [0.42, 0.26],
-  /** The radius of the shortest pipe and of the longest pipe, as parts of the space of one pipe. */
-  radius: [0.3, 0.46],
+  halfSpan: 14,
+  /** The count of pipes across the front. */
+  pipes: 96,
+  /** In meters: the length of the shortest pipe, and what the middle adds. */
+  length: [2.2, 6.3],
+  /** The exponent of the fall of the lengths from the middle to the sides. */
+  slope: 1.35,
+  /** The pipes of one group, and the change of length across a group, in meters. */
+  group: 7,
+  ripple: 0.35,
+  /** The radius of a pipe, as a part of the space of one pipe. */
+  radius: 0.36,
   /** The foot and the top of the mouth of a pipe above its foot, in meters. */
   mouth: [0.5, 0.62],
 } as const;
@@ -48,22 +44,18 @@ export interface OrganPipe {
 /** Gives the pipes of the front from -x to +x, with `unit` in meters. */
 export function organPipes(unit: number): OrganPipe[] {
   const organ = WOOD_ORGAN;
-  const count = organ.groups * organ.pipes;
-  const space = (2 * organ.halfSpan * MathUtils.DEG2RAD * organ.reach * unit) / count;
+  const space = (2 * organ.halfSpan * MathUtils.DEG2RAD * organ.reach * unit) / organ.pipes;
   const pipes: OrganPipe[] = [];
-  for (let k = 0; k < count; k++) {
-    const angle = (((k + 0.5) / count) * 2 - 1) * organ.halfSpan * MathUtils.DEG2RAD;
-    const group = Math.floor(k / organ.pipes);
-    // From 0 at the two ends of a group to 1 at its middle. Each second group has its long pipes
-    // at its ends, so the tops of the front make a wave.
-    const peak = 1 - Math.abs(((k % organ.pipes) + 0.5) / organ.pipes - 0.5) * 2;
-    const share = group % 2 === 0 ? peak : 1 - peak;
+  for (let k = 0; k < organ.pipes; k++) {
+    const across = ((k + 0.5) / organ.pipes) * 2 - 1;
+    const angle = across * organ.halfSpan * MathUtils.DEG2RAD;
+    const ripple = ((k % organ.group) / (organ.group - 1) - 0.5) * organ.ripple;
     const [x, z] = planPoint(angle, organ.reach);
     const [nx, nz] = planNormal(angle);
     pipes.push({
-      foot: [x * unit, organ.foot * unit, z * unit],
-      radius: space * (organ.radius[0] + (organ.radius[1] - organ.radius[0]) * share),
-      length: (organ.length[0] + organ.length[1] * share) * unit,
+      foot: [x * unit, GALLERY_HEIGHT, z * unit],
+      radius: space * organ.radius,
+      length: organ.length[0] + organ.length[1] * (1 - Math.abs(across)) ** organ.slope + ripple,
       toRoom: [-nx, -nz],
     });
   }
