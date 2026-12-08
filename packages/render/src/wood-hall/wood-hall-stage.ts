@@ -13,6 +13,7 @@ import type { StageParts } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { WALNUT_STAGE } from '../stage.ts';
 import type { StageStyle } from '../stage.ts';
+import type { FaceLook, WoodHallFaces } from './wood-hall-mesh.ts';
 import { WOOD_ROOM, woodHallUnit } from './wood-hall-room.ts';
 
 /**
@@ -295,4 +296,42 @@ function woodStageParts(stageSide: number): StageParts {
 /** Gives the style of the stage of the wood hall (design 4.5, wood hall; `stageSide` in meters). */
 export function woodHallStage(stageSide: number): StageStyle {
   return { parts: woodStageParts(stageSide), surface: WALNUT_STAGE.surface };
+}
+
+const DEGREE = Math.PI / 180;
+
+/** The strip of light under the lip of the stage, in meters. */
+export const WOOD_STAGE_LIP = {
+  /** The height of the strip, and how far its top is below the stage top. */
+  height: 0.05,
+  drop: 0.07,
+  /** How far the strip stands out of the front face, so that the face does not hide it. */
+  out: 0.02,
+  /** The angle between two points of the arc, in degrees. */
+  step: 3,
+} as const;
+
+/**
+ * Adds a lamp strip along the front face of the half circle of the stage. `stageSide` is in
+ * meters.
+ */
+export function addStageLip(faces: WoodHallFaces, stageSide: number, look: FaceLook): void {
+  const lip = WOOD_STAGE_LIP;
+  const arc = woodStageArc(stageSide);
+  const radius = arc.radius + lip.out;
+  const top = -lip.drop;
+  const low = top - lip.height;
+  const count = Math.round(180 / lip.step);
+  const at = (k: number, y: number): Vec3 => {
+    const angle = (-90 + (180 * k) / count) * DEGREE;
+    return [radius * Math.sin(angle), y, arc.centerZ + radius * Math.cos(angle)];
+  };
+  for (let k = 0; k < count; k++) {
+    const middle = (-90 + (180 * (k + 0.5)) / count) * DEGREE;
+    faces.addQuad([at(k, low), at(k + 1, low), at(k + 1, top), at(k, top)], look, [
+      Math.sin(middle),
+      0,
+      Math.cos(middle),
+    ]);
+  }
 }
