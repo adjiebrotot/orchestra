@@ -1533,9 +1533,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     a bright lit edge and a dark far side. A seat takes a fill light that the room gives back
     (`WOOD_HALL_LIGHT.fill`), so its back is not black.
   - **Ribbon light** (`WOOD_HALL_LIGHT.ribbon`, the attribute `across` of `wood-hall-mesh.ts`).
-    Each ribbon and canopy leaf has a light structure across its width, from the lit edge to the
-    far edge. A bright band lies along the lit edge and falls to a deep orange in the middle. The
-    far side darkens to a dark brown. A ribbon is also darker on a face that turns away from the
+    Each terrace front, ribbon, and canopy leaf has a light structure across its width, from the
+    lit edge to the far edge. A front is thus dark warm wood above a lit cove line, and it shows no
+    large pale plane beside the stage. A bright band lies along the lit edge and falls to a deep
+    orange in the middle. The far side darkens to a dark brown. A ribbon is also darker on a face that turns away from the
     stage (`WOOD_HALL_LIGHT.ribbonTurn`), so each ribbon has three parts: a bright lit edge along
     its top, a deep orange body, and a dark lower face. A twist of a ribbon changes the angle to
     the stage, so the twist shows as a change of the shade. Fine low-contrast lines run along the wood

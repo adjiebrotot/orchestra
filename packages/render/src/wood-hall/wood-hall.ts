@@ -162,7 +162,7 @@ const TONE_SEED = 7;
 
 /** The kind of face that each shell layer takes. */
 const LAYER_KINDS: Readonly<Record<ShellLayer, WoodKind>> = {
-  front: WOOD_KIND.shell,
+  front: WOOD_KIND.sail,
   ribbon: WOOD_KIND.sail,
   canopy: WOOD_KIND.leaf,
 };
