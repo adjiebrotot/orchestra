@@ -1540,7 +1540,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     Each terrace front, ribbon, and canopy leaf has a light structure across its width, from the
     lit edge to the far edge. A front is thus dark warm wood above a lit cove line, and it shows no
     large pale plane beside the stage. A bright band lies along the lit edge and falls to a deep
-    orange in the middle. The far side darkens to a dark brown. A ribbon is also darker on a face that turns away from the
+    orange in the middle. The far side darkens to a dark brown, and it is darkest from three
+    quarters of the width on, so the lower face of a ribbon is a dark brown and its lit body keeps
+    its tone. A ribbon is also darker on a face that turns away from the
     stage (`WOOD_HALL_LIGHT.ribbonTurn`), so each ribbon has three parts: a bright lit edge along
     its top, a deep orange body, and a dark lower face. A twist of a ribbon changes the angle to
     the stage, so the twist shows as a change of the shade. Fine low-contrast lines run along the wood
