@@ -408,7 +408,7 @@ export function frameOptions(flags: readonly string[], xctraceFound: boolean): F
     throw new Error('The flag --gpu-only needs the Metal trace, so it refuses --no-metal.');
   }
   if (switches.has('gpu-only') && !xctraceFound) {
-    throw new Error('The flag --gpu-only needs the Metal trace, and xcrun finds no xctrace.');
+    throw new Error(`The flag --gpu-only needs the Metal trace. ${noXctraceText()}`);
   }
   const positive = (name: string, fallback: number): number => {
     const text = values.get(name);
@@ -783,6 +783,14 @@ function hasXctrace(): boolean {
   }
 }
 
+/** A `DEVELOPER_DIR` at the Command Line Tools hides the xctrace of Xcode from xcrun. */
+function noXctraceText(): string {
+  const dir = process.env['DEVELOPER_DIR'];
+  return dir
+    ? `xcrun finds no xctrace with DEVELOPER_DIR=${dir}. Unset DEVELOPER_DIR to use Xcode.`
+    : 'xcrun finds no xctrace. Install Xcode for the Metal trace.';
+}
+
 function isSize(value: unknown): value is readonly [number, number] {
   return (
     Array.isArray(value) &&
@@ -1086,7 +1094,12 @@ function loadText(load: number): string {
 
 async function main(): Promise<void> {
   const started = Date.now();
-  const options = frameOptions(process.argv.slice(2), hasXctrace());
+  const args = process.argv.slice(2);
+  const xctraceFound = hasXctrace();
+  const options = frameOptions(args, xctraceFound);
+  if (!xctraceFound && !args.includes('--no-metal')) {
+    console.warn(`No Metal trace: ${noXctraceText()} The GPU rows only inform.`);
+  }
   if (options.keep) {
     await mkdir(options.keep, { recursive: true });
   }

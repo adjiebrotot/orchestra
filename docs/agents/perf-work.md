@@ -21,6 +21,8 @@ long. Design 9.7 gives the targets.
   audits the live site. Use `--quick` while you change the page, and the default runs for a report.
 - An ablation of a GPU cost reads the Metal trace of `pnpm frame`. With no frame cap, the main
   thread limits the frame rate, so the frame time alone does not show a GPU change.
+- The Metal trace needs the `xctrace` of Xcode. A `DEVELOPER_DIR` at the Command Line Tools hides
+  it, and `pnpm frame` then gives only the timer-query rows, which only inform.
 - A change of the material IDs can change the order of the draws, and thus the pixels. Run
   `pnpm frozen` after such a change.
 - `pnpm frozen` and `pnpm close-views` do not repeat exactly: one tree against itself
