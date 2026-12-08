@@ -379,7 +379,7 @@ function hallMaterial(unit: number): ShaderMaterial {
       uGrain: { value: new Vector2(...light.grain) },
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
-      uMouth: { value: new Vector2(...WOOD_ORGAN.mouth) },
+      uMouth: { value: new Vector2(...WOOD_ORGAN.mouth).multiplyScalar(unit) },
       uPlaster: { value: new Vector4(...light.plaster, light.plasterTop) },
       uLamp: { value: new Vector3(...light.lamp) },
       uCove: { value: new Vector4(...light.cove, light.coveReach) },

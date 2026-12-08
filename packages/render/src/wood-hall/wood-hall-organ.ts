@@ -8,37 +8,37 @@ import { galleryHeight } from './wood-hall-tiers.ts';
 
 /**
  * The organ of the wood hall (design 4.5, wood hall): a mountain of plain pipes that stands on the
- * gallery floor, high behind the stage, in the gap between the two inner ends of the ribbons. An
- * angle is in degrees around the middle of the plan.
+ * gallery floor, high behind the stage, in front of a wall of slats. An angle is in degrees around
+ * the middle of the plan. A length is in hall units, so the organ keeps its size against the room.
  */
 export const WOOD_ORGAN = {
   /** The plan scale of the line of the pipes. */
-  reach: 1.56,
+  reach: 1.33,
   /** Half of the width of the front, in degrees. */
-  halfSpan: 14,
+  halfSpan: 7,
   /** The count of pipes across the front. */
-  pipes: 96,
-  /** In meters: the length of the shortest pipe, and what the middle adds. */
-  length: [2.2, 6.3],
+  pipes: 44,
+  /** The length of the shortest pipe, and what the middle adds. */
+  length: [0.0865, 0.169],
   /** The exponent of the fall of the lengths from the middle to the sides. */
   slope: 1.35,
-  /** The pipes of one group, and the change of length across a group, in meters. */
+  /** The pipes of one group, and the change of length across a group. */
   group: 7,
-  ripple: 0.35,
+  ripple: 0.014,
   /** The radius of a pipe, as a part of the space of one pipe. */
   radius: 0.36,
-  /** The foot and the top of the mouth of a pipe above its foot, in meters. */
-  mouth: [0.5, 0.62],
+  /** The foot and the top of the mouth of a pipe above its foot. */
+  mouth: [0.022, 0.028],
 } as const;
 
 /** The wall of slats at the base of the organ, with a wave for its top edge. */
 export const WOOD_ORGAN_BASE = {
   /** The plan scale of the wall: a little before the pipes. */
-  reach: 1.535,
-  /** The height of the wave at its lowest and at its highest point above the gallery, in meters. */
-  height: [0.9, 2.4],
+  reach: 1.3,
+  /** The height of the wave at its lowest and at its highest point above the gallery, in hall units. */
+  height: [0.0275, 0.063],
   /** The count of crests along the wall. */
-  waves: 2.5,
+  waves: 2,
   /** How far the wall goes past the pipes on each side, in degrees. */
   extra: 4,
 } as const;
@@ -67,7 +67,8 @@ export function organPipes(unit: number): OrganPipe[] {
     pipes.push({
       foot: [x * unit, galleryHeight(unit), z * unit],
       radius: space * organ.radius,
-      length: organ.length[0] + organ.length[1] * (1 - Math.abs(across)) ** organ.slope + ripple,
+      length:
+        (organ.length[0] + organ.length[1] * (1 - Math.abs(across)) ** organ.slope + ripple) * unit,
       toRoom: [-nx, -nz],
     });
   }
@@ -113,7 +114,7 @@ export function organBaseGrid(unit: number): SurfaceGrid {
   return loftSurface(
     (s, t) => {
       const wave = 0.5 + 0.5 * Math.sin(2 * Math.PI * (base.waves * s + 0.25));
-      const height = base.height[0] + (base.height[1] - base.height[0]) * wave;
+      const height = (base.height[0] + (base.height[1] - base.height[0]) * wave) * unit;
       const [x, z] = planPoint((2 * s - 1) * half, base.reach);
       return [x * unit, galleryHeight(unit) + t * height, z * unit];
     },
