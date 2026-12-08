@@ -1316,9 +1316,9 @@ sources. This section gives the rules and the code of each part.
   stands `SEATS.stalls.frontGap` in front of the curved edge, and the front of the stalls follows
   the curve in steps. A seat has the size of a person in meters, for each size of the stage. A red
   carpet lies in front of the stage and in each aisle (`addCarpets()`). The seats stay empty, and
-  the house is the lowest rank of the light. A soft warm fall of the light
-  (`HALL_LIGHT.seatGlow`) and a faint warm edge (`HALL_LIGHT.seatEdge`) keep the rows from black
-  slabs, and the rows nearest to the camera fall into a deep warm shade.
+  the house is the lowest rank of the light. A soft base glow (`HALL_LIGHT.seatGlow`), a top rim
+  (`HALL_LIGHT.seatEdge`), and a broad upper velvet sheen (`HALL_LIGHT.seatSheen`) keep the rows
+  from black slabs. The rows nearest to the camera fall into a deep warm shade.
 - **Apron.** The front of the stage runs along its curved front edge (`addApron()` of
   `packages/render/src/hall/hall-apron.ts`, `frontCorners()`): a dark plinth, a panelled skirt of warm
   wood, a gilded bead (`SKIRT`), and a round lip of polished wood (`NOSING`, kind `lip`) that covers

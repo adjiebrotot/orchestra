@@ -143,6 +143,7 @@ uniform vec4 uGlow;
 uniform vec3 uOrganWash;
 uniform vec3 uSeatEdge;
 uniform float uSeatGlow;
+uniform float uSeatSheen;
 uniform vec3 uLampWash;
 uniform float uBoxWash;
 uniform float uApronSpill;
@@ -640,11 +641,20 @@ void main() {
     // A seat. The backrest of each seat is a fan from its middle, so the local value is 1 at the
     // middle and 0 at the outline. Its front is red velvet, padded toward the middle, in a frame
     // of wood with a gilded bead on the inner edge of the frame. Its rear, which the audience sees,
-    // is red velvet with a thin rim of wood and a gilded bead, and a faint warm edge. The cushion is
-    // red velvet with an arm rest of wood on each side. The seats of a row stand in a line along x,
-    // or along z on a side balcony.
+    // is red velvet with a thin rim of wood and a gilded bead, and a warm rim across its top. The
+    // cushion is red velvet with an arm rest of wood on each side. The seats of a row stand in a
+    // line along x, or along z on a side balcony.
     float across = abs(n.x) > 0.5 ? p.z : p.x;
     float edgeX = min(fract(across / uSeat), 1.0 - fract(across / uSeat));
+    vec3 toStage = vec3(-p.x, 0.25 * uUnit - p.y, -p.z);
+    float stageDist = length(toStage);
+    float stageFall = exp(-stageDist / (uGlow.w * uUnit));
+    // Floor of the stalls or of either balcony tier, in meters above uFloorY.
+    float tier1 = uSpans[0].y + 0.03 * uUnit;
+    float tier2 = uSpans[1].y + 0.03 * uUnit;
+    float seatBase = a > tier2 - 0.05 ? tier2 : (a > tier1 - 0.05 ? tier1 : 0.0);
+    float upShare = clamp((a - seatBase - 0.46) / 0.54, 0.0, 1.0);
+    float topRim = smoothstep(0.3, 0.9, upShare);
     if (kind == ${HALL_KIND.seatTop}) {
       albedo = vColor * 0.9;
       albedo = mix(albedo, uWood * 0.8, smoothstep(0.1, 0.07, edgeX));
@@ -657,22 +667,21 @@ void main() {
       albedo = mix(albedo, uWood * 0.85, frame);
       albedo = gild(albedo, uGold, bead, metal);
       velvet = 1.0 - frame;
-      // A faint warm edge on the frame, so that the rows of the empty house read. It falls with the
-      // distance from the stage, so the rows near the camera fall into a deep shade.
-      glowAdd = uSeatEdge * frame * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
+      glowAdd = uSeatEdge * frame * topRim * stageFall;
     } else {
       float rim = aa(vLocal - 0.05);
       albedo = vColor * (0.7 + 0.35 * smoothstep(0.08, 0.6, vLocal));
       albedo = mix(albedo, uWood * 0.85, rim);
       albedo = gild(albedo, uGold, aa(abs(vLocal - 0.065) - 0.01), metal);
       velvet = 1.0 - rim;
-      // The warm edge takes the red of the velvet, so that the rows read as red velvet.
+      // The warm rim takes the red of the velvet, strongest along the top arch toward the stage.
       vec3 edge = mix(uSeatEdge, uSeatEdge.r * vColor / max(vColor.r, 1e-3), 0.6);
-      glowAdd = edge * smoothstep(0.5, 0.05, vLocal) * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
+      glowAdd = edge * smoothstep(0.5, 0.05, vLocal) * topRim * stageFall;
     }
-    // The red cloth takes a soft fall of the warm light, so that a seat reads as rich red velvet
-    // and not as a black slab. The fall ends with the distance from the stage, as the edge does.
-    glowAdd += albedo * uWarm * uSeatGlow * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
+    // Broad velvet sheen across the upper backrest toward the stage keeps the rows warm.
+    float stageLift = max(toStage.y / max(stageDist, 1e-4), 0.0);
+    float sheenBand = velvet * smoothstep(0.05, 0.85, upShare) * (0.45 + 0.55 * smoothstep(0.05, 0.75, vLocal));
+    glowAdd += albedo * uWarm * (uSeatGlow + uSeatSheen * sheenBand * (0.5 + 0.5 * stageLift)) * stageFall;
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.trim}) {
     // The front of a balcony: ivory plaster with a band of gilded rosettes along the slab, a red

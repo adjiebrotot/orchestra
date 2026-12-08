@@ -215,6 +215,8 @@ export const HALL_LIGHT = {
   seatEdge: [0.15, 0.068, 0.022],
   /** As a factor of the seat color, so a seat reads as red velvet and not as a black slab. */
   seatGlow: 0.5,
+  /** Broad velvet sheen across the upper backrest toward the stage, as a factor of seat color. */
+  seatSheen: 0.65,
   /** The strength, and the reach above and below a row, in hall units. */
   lampWash: [0.2, 0.5, 0.08],
   /** As a factor of the pool color, on the fronts of the boxes and of the balconies. */
@@ -491,6 +493,7 @@ function shellMaterial(
       uOrganWash: { value: new Vector3(...light.organWash) },
       uSeatEdge: { value: new Vector3(...light.seatEdge) },
       uSeatGlow: { value: light.seatGlow },
+      uSeatSheen: { value: light.seatSheen },
       uGlint: { value: HALL_MATERIAL.metalGlint },
       uLampWash: { value: new Vector3(...light.lampWash) },
       uBoxWash: { value: light.boxWash },
