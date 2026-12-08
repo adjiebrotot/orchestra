@@ -1501,11 +1501,14 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     follows a cosine arch from its middle to its edges (`OrganGroup`), so the top line of the
     fan is a smooth arch with no point. Each length is in hall units, so the organ keeps its
     size against the room, and the tallest pipe stays below the height rule. The metal is
-    gold-tin with a warm shine along each pipe, and each pipe differs a little. The flanks are
-    a deeper gold than the fan, so the middle of the fan is the brightest part. One dark brown
-    wall stands right behind the pipes (`WOOD_ORGAN_BACK`), so a dark gap shows between them and
-    no stepped panel shows. A wall of slats stands behind that wall (`WOOD_ORGAN_CASE`), as the
-    bright slat field around the organ. A wall of slats stands at the base of the pipes, and a
+    bronze: a darker body that is darkest at the two edges of a pipe, with a narrow gold
+    highlight along one side (`WOOD_HALL_LIGHT.gold`, `pipe`), and each pipe differs a little. The
+    flanks are a deeper bronze than the fan, so the middle of the fan is the brightest part. The
+    saturation lift of the final pass keeps the gold from going pale. One dark brown wall
+    (`WOOD_HALL_COLORS.gap`) stands right behind the pipes (`WOOD_ORGAN_BACK`), so a dark gap shows
+    between them and no stepped panel shows. A wall of slats stands behind that wall
+    (`WOOD_ORGAN_CASE`), as a lit backdrop around the organ. The slats stay darker than the pipes,
+    so the pipes stand out in front of them. A wall of slats stands at the base of the pipes, and a
     wave makes its top edge (`WOOD_ORGAN_BASE`). The two valley ribbons stand in front of the
     base, with a gap between their low ends.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a

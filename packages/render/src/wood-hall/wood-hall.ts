@@ -53,7 +53,7 @@ export const WOOD_HALL_COLORS = {
   cushion: '#a24a29',
   deck: '#6f4a2c',
   floor: '#a8784a',
-  tin: '#d9a24e',
+  tin: '#a8742e',
   slat: '#a8693a',
   tier: '#c98a4e',
   riser: '#a8642c',
@@ -61,6 +61,8 @@ export const WOOD_HALL_COLORS = {
   wall: '#a85a22',
   /** The slat wall at the base of the organ. */
   base: '#5c3519',
+  /** The dark wall behind the pipes of the organ. */
+  gap: '#4a2a10',
 } as const;
 
 /** The build values of the wood hall (design 4.5, wood hall). */
@@ -149,6 +151,13 @@ export const WOOD_HALL_LIGHT = {
    * ribbon thus shows as a change of the shade.
    */
   ribbonTurn: [0.3, -0.3, 0.4],
+  /** In linear values: the gold highlight of a pipe. */
+  gold: [1.9, 1.05, 0.3],
+  /**
+   * The place of that highlight across a pipe, from -1 to 1, its width, and the part of the light
+   * that the bronze body keeps at the edge of a pipe.
+   */
+  pipe: [-0.3, 0.25, 0.35],
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
@@ -229,6 +238,7 @@ interface Palette {
   readonly riser: Rgb;
   readonly wall: Rgb;
   readonly base: Rgb;
+  readonly gap: Rgb;
 }
 
 /** Adds the terrace behind a front. `front` is the index of the occluder of that front. */
@@ -363,7 +373,7 @@ function pipeShine(place: number): number {
 /** Adds the pipes of the organ. */
 function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
   const back = organBackGrid(unit);
-  faces.addGrid(back, palette.base, WOOD_KIND.deck, 1);
+  faces.addGrid(back, palette.gap, WOOD_KIND.deck, 1);
   for (const pipe of organPipes(unit)) {
     const [fx, fz] = pipe.toRoom;
     const front: Vec3 = [
@@ -412,6 +422,8 @@ function hallMaterial(unit: number): ShaderMaterial {
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth).multiplyScalar(unit) },
+      uGold: { value: new Vector3(...light.gold) },
+      uPipe: { value: new Vector3(...light.pipe) },
       uPlaster: { value: new Vector4(...light.plaster, light.plasterTop) },
       uLamp: { value: new Vector3(...light.lamp) },
       uCove: { value: new Vector4(...light.cove, light.coveReach) },
@@ -443,6 +455,7 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     riser: srgb(WOOD_HALL_COLORS.riser),
     wall: srgb(WOOD_HALL_COLORS.wall),
     base: srgb(WOOD_HALL_COLORS.base),
+    gap: srgb(WOOD_HALL_COLORS.gap),
   };
   const faces = new WoodHallFaces();
 
