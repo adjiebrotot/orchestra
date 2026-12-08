@@ -242,6 +242,32 @@ export class WoodHallFaces {
     }
   }
 
+  /** Adds a flat disc around `center` that shows to `normal`, as a fan of `segments` triangles. */
+  addDisc(center: Vec3, normal: Vec3, radius: number, look: FaceLook, segments = 10): void {
+    const axis: Vec3 = Math.abs(normal[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const u = cross([0, 0, 0], normal, axis);
+    const length = Math.hypot(...u) || 1;
+    const unit: Vec3 = [u[0] / length, u[1] / length, u[2] / length];
+    const v = cross([0, 0, 0], normal, unit);
+    const rim = (k: number): Vec3 => {
+      const angle = (2 * Math.PI * k) / segments;
+      const c = Math.cos(angle) * radius;
+      const s = Math.sin(angle) * radius;
+      return [
+        center[0] + unit[0] * c + v[0] * s,
+        center[1] + unit[1] * c + v[1] * s,
+        center[2] + unit[2] * c + v[2] * s,
+      ];
+    };
+    for (let k = 0; k < segments; k++) {
+      this.addTriangle([center, rim(k), rim(k + 1)], look, normal, [
+        [0, 0],
+        [0, 0],
+        [0, 0],
+      ]);
+    }
+  }
+
   /** Adds a flat triangle that shows to `facing`, whatever the order of its corners. */
   addTriangle(
     corners: readonly [Vec3, Vec3, Vec3],
