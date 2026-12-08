@@ -143,6 +143,12 @@ export const WOOD_HALL_LIGHT = {
   ribbon: [0.25, 0.7, 0.15, 0.1],
   /** The part of the light that a canopy leaf keeps at its far edge. */
   leafFar: 0.5,
+  /**
+   * The part of the light that a ribbon keeps on a face that turns away from the stage, and the
+   * range of the cosine to the stage over which the face goes from dark to lit. A twist of the
+   * ribbon thus shows as a change of the shade.
+   */
+  ribbonTurn: [0.3, -0.3, 0.4],
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
@@ -402,6 +408,7 @@ function hallMaterial(unit: number): ShaderMaterial {
       uGrain: { value: new Vector3(...light.grain) },
       uRibbon: { value: new Vector4(...light.ribbon) },
       uLeafFar: { value: light.leafFar },
+      uTurn: { value: new Vector3(...light.ribbonTurn) },
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth).multiplyScalar(unit) },

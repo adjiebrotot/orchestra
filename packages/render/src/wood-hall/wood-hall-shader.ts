@@ -76,6 +76,9 @@ uniform float uBand;
 uniform vec4 uRibbon;
 // The part of the light that a canopy leaf keeps at its far edge.
 uniform float uLeafFar;
+// The part of the light that a ribbon keeps on a face that turns away from the stage, and the
+// range of the cosine to the stage over which the face goes from dark to lit.
+uniform vec3 uTurn;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -131,6 +134,7 @@ void main() {
       } else {
         light *= mix(1.0, uRibbon.w, smoothstep(uRibbon.z, 1.0, vAcross));
         light += uCove.rgb * uRibbon.y * exp(-vAcross / uRibbon.x);
+        light *= mix(uTurn.x, 1.0, smoothstep(uTurn.y, uTurn.z, dot(n, l)));
       }
       float lines = sin(vUv.y * 150.0 + 4.0 * woodNoise(vec2(vUv.x * 0.06, vUv.y * 2.0)));
       albedo *= 1.0 + uGrain.z * lines;
