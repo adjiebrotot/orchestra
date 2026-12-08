@@ -436,6 +436,44 @@ export function coveDistances(grid: SurfaceGrid, side: CoveSide): Float32Array |
   return distances;
 }
 
+/** The place of a downlight on a shell: a point of its grid and the normal there. */
+export interface DownlightSpot {
+  readonly center: Vec3;
+  readonly normal: Vec3;
+}
+
+/** The layers that hold downlights. */
+export const DOWNLIGHT_LAYERS: readonly ShellLayer[] = ['crown', 'petal'];
+
+/**
+ * Gives the places of the downlights of a shell: `lines` rows of points along its middle part,
+ * each row `perLine` points. The points are on the grid, so a lamp sits on the wood.
+ */
+export function downlightSpots(grid: SurfaceGrid, lines: number, perLine: number): DownlightSpot[] {
+  const width = grid.columns + 1;
+  const spots: DownlightSpot[] = [];
+  for (let line = 0; line < lines; line++) {
+    const j = Math.round(grid.rows * (0.3 + (0.4 * (line + 0.5)) / lines));
+    for (let k = 0; k < perLine; k++) {
+      const i = Math.round(grid.columns * (0.2 + (0.6 * (k + 0.5)) / perLine));
+      const index = j * width + i;
+      spots.push({
+        center: [
+          grid.positions[index * 3] ?? 0,
+          grid.positions[index * 3 + 1] ?? 0,
+          grid.positions[index * 3 + 2] ?? 0,
+        ],
+        normal: [
+          grid.normals[index * 3] ?? 0,
+          grid.normals[index * 3 + 1] ?? 0,
+          grid.normals[index * 3 + 2] ?? 0,
+        ],
+      });
+    }
+  }
+  return spots;
+}
+
 /** The wanted distance between two points of the grid of a shell, in meters. */
 const GRID_STEP = 0.45;
 

@@ -1482,6 +1482,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     and the foot of each other shell. The wood next to the strip takes a warm light that falls off
     with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`). A seat takes a fill
     light that the room gives back (`WOOD_HALL_LIGHT.fill`), so its back is not black.
+  - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
+    `WOOD_HALL.downlights`). Each crown and each ceiling petal holds rows of small round lamps on
+    its underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps
+    and the bloom makes a small glow around it.
   - **Baked shade** (`gridShares()`, `lightShare()` of `wood-hall-shade.ts`). At build time, each
     point of a shell gets the share of a few lights above the stage that the other shells do not
     stop. A blur over the grid makes the edge of each shade soft. A terrace does not count its own

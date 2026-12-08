@@ -18,8 +18,10 @@ import type { Occluder } from './wood-hall-shade.ts';
 import { WOOD_HALL_FRAGMENT, WOOD_HALL_VERTEX } from './wood-hall-shader.ts';
 import {
   COVE_SIDES,
+  DOWNLIGHT_LAYERS,
   WOOD_SHELLS,
   coveDistances,
+  downlightSpots,
   roomHeart,
   shellGrid,
 } from './wood-hall-shells.ts';
@@ -50,6 +52,8 @@ export const WOOD_HALL_COLORS = {
 export const WOOD_HALL = {
   /** The thickness of a shell, in meters. */
   thickness: 0.035,
+  /** The downlights of a ceiling shell: rows along it, lamps in each row, and a radius in meters. */
+  downlights: { lines: 2, perLine: 5, radius: 0.16 },
   /** The largest change of the tone of the wood from one shell to the next, as a factor. */
   tone: 0.14,
   /** The stride of the grid of a shell in its occluder (`gridOccluder()`). */
@@ -398,6 +402,22 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
       shares,
       coveDistances(grid, COVE_SIDES[layer]),
     );
+    if (DOWNLIGHT_LAYERS.includes(layer)) {
+      const lamp: FaceLook = { color: palette.shell, kind: WOOD_KIND.lamp, share: 1 };
+      for (const spot of downlightSpots(
+        grid,
+        WOOD_HALL.downlights.lines,
+        WOOD_HALL.downlights.perLine,
+      )) {
+        const lift = WOOD_HALL.thickness * 0.1;
+        const center: Vec3 = [
+          spot.center[0] + spot.normal[0] * lift,
+          spot.center[1] + spot.normal[1] * lift,
+          spot.center[2] + spot.normal[2] * lift,
+        ];
+        faces.addDisc(center, spot.normal, WOOD_HALL.downlights.radius, lamp);
+      }
+    }
     yield;
   }
 
