@@ -39,7 +39,7 @@ export const WOOD_HALL_COLORS = {
   seat: '#8c3b25',
   cushion: '#7a321f',
   deck: '#6f4a2c',
-  floor: '#5a3b26',
+  floor: '#a8784a',
   tin: '#cfb48d',
   slat: '#a8693a',
   tier: '#e0a868',
