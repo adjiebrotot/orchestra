@@ -61,9 +61,9 @@ uniform vec2 uContact;
 uniform vec2 uMouth;
 // The color of the gold highlight of a pipe, in linear values.
 uniform vec3 uGold;
-// The place of that highlight across a pipe, its width, and the part of the light that the bronze
-// body keeps at the edge of a pipe.
-uniform vec3 uPipe;
+// The place of the main highlight across a pipe, its width, the part of the light that the bronze
+// body keeps at the edge of a pipe, and the strength of the second highlight on the other side.
+uniform vec4 uPipe;
 // The light of the hidden lamps on the plaster at the floor, and the part of it at the top of the
 // wall.
 uniform vec4 uPlaster;
@@ -175,11 +175,13 @@ void main() {
     // Bronze metal: a darker body that is darkest at the two edges of a pipe, and a narrow gold
     // highlight along one side.
     float across = max(dot(n, view), 0.0);
-    albedo *= uPipe.z + (1.0 - uPipe.z) * across * across;
+    albedo *= uPipe.z + (1.0 - uPipe.z) * across * across * across;
     float side = (vUv.x - uPipe.x) / uPipe.y;
-    gloss = uGold * (exp(-side * side) * fall * vShare);
+    float other = (vUv.x + uPipe.x) / uPipe.y;
+    float lobes = exp(-side * side) + uPipe.w * exp(-other * other);
+    gloss = uGold * (lobes * fall * vShare);
     float mouth = step(abs(vUv.x), 0.5) * step(uMouth.x, vUv.y) * step(vUv.y, uMouth.y);
-    albedo *= 1.0 - 0.85 * mouth;
+    gloss += uGold * (0.45 * mouth * fall * vShare);
   }
   gl_FragColor = vec4(albedo * light + gloss + uLamp * strip, 1.0);
   #include <colorspace_fragment>

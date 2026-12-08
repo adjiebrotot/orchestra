@@ -62,7 +62,7 @@ export const WOOD_HALL_COLORS = {
   /** The slat wall at the base of the organ. */
   base: '#5c3519',
   /** The dark wall behind the pipes of the organ. */
-  gap: '#4a2a10',
+  gap: '#1a0c03',
 } as const;
 
 /** The build values of the wood hall (design 4.5, wood hall). */
@@ -152,12 +152,13 @@ export const WOOD_HALL_LIGHT = {
    */
   ribbonTurn: [0.3, -0.3, 0.4],
   /** In linear values: the gold highlight of a pipe. */
-  gold: [1.9, 1.05, 0.3],
+  gold: [4.5, 3.1, 1.05],
   /**
-   * The place of that highlight across a pipe, from -1 to 1, its width, and the part of the light
-   * that the bronze body keeps at the edge of a pipe.
+   * The place of the main highlight across a pipe, from -1 to 1, its width, the part of the light
+   * that the bronze body keeps at the edge of a pipe, and the strength of the second highlight on
+   * the other side.
    */
-  pipe: [-0.3, 0.25, 0.35],
+  pipe: [-0.3, 0.17, 0.05, 0.15],
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
@@ -423,7 +424,7 @@ function hallMaterial(unit: number): ShaderMaterial {
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth).multiplyScalar(unit) },
       uGold: { value: new Vector3(...light.gold) },
-      uPipe: { value: new Vector3(...light.pipe) },
+      uPipe: { value: new Vector4(...light.pipe) },
       uPlaster: { value: new Vector4(...light.plaster, light.plasterTop) },
       uLamp: { value: new Vector3(...light.lamp) },
       uCove: { value: new Vector4(...light.cove, light.coveReach) },
