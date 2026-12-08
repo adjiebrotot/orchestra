@@ -1423,8 +1423,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
 
 - **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall/wood-hall.ts`, and the
   modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which wrap the
-  room in layers. Light warm off-white plaster shows in the gaps between the shells. The back of each shell and
-  the tiers are a deep orange-brown, so no plane is pale. The stage is flat, and the orchestra
+  room in layers. Light warm off-white plaster shows in the gaps between the shells. The back of
+  each shell and the tiers are a deep orange-brown, so no plane is pale. The stage is flat, and the orchestra
   stands on one floor. The mood is calm and warm. The module loads when a layout first
   needs it. `wood-hall-app-target.webp` is the target of the forms, the colors, and the light that
   the default view shows. `wood-hall-target.webp` adds the detail of the shells, the cove light,
