@@ -1453,6 +1453,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     dark floor of the audience, in arcs around the front of the stage, with a center aisle. A seat
     is an upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its colors are
     red-brown (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), as in the app image.
+  - **Tiers** (`WOOD_TIERS`, `addTiers()` of `wood-hall-tiers.ts`). Four broad curved steps rise in
+    arcs from the back edge of the stage top. Each step ends a little before the one below it, so
+    each end is a short flight. A lamp runs along the edge of each tread. A flat gallery floor goes
+    from the last step to the wall. No terrace front stands behind the stage.
   - **Organ** (`WOOD_ORGAN`, `organPipes()` of `wood-hall-organ.ts`). Groups of tin pipes stand
     high behind the stage on a ledge, in front of a plaster wall. Two small petals hang in front of
     the pipes and hide a part of them.
@@ -1466,7 +1470,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     of the lit stage, which falls with the distance, and a light from below near the floor. A
     hidden lamp washes the foot of each tall petal. Hidden lamps also light the plaster, most at
     the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as pale plaster with the soft shade of the
-    shells on it. The hall has no visible lamp.
+    shells on it. A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1, so the
+    bloom gives the lamp a glow.
   - **Baked shade** (`gridShares()`, `lightShare()` of `wood-hall-shade.ts`). At build time, each
     point of a shell gets the share of a few lights above the stage that the other shells do not
     stop. A blur over the grid makes the edge of each shade soft. A terrace does not count its own

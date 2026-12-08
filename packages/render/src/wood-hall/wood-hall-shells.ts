@@ -89,24 +89,6 @@ const FRONT: ShellSpec = {
  * foot, so it is a point. Each second front stands behind its neighbors, so the ends overlap.
  */
 const FRONTS: readonly ShellSpec[] = [
-  shellAt(0, 42, FRONT, {
-    reach: [1.06, 1.06],
-    top: [0.15, 0.21],
-    lean: [0.05, 0.1],
-    rake: [-2, 5],
-  }),
-  shellAt(-34, 38, FRONT, {
-    reach: [1.12, 1.11],
-    top: [0.17, 0.3],
-    lean: [0.03, 0.09],
-    rake: [-1, 8],
-  }),
-  shellAt(35, 38, FRONT, {
-    reach: [1.11, 1.125],
-    top: [0.32, 0.18],
-    lean: [0.09, 0.03],
-    rake: [-8, 1],
-  }),
   shellAt(-68, 42, FRONT, {
     reach: [1.06, 1.07],
     top: [0.25, 0.12],

@@ -17,6 +17,7 @@ import type { Occluder } from './wood-hall-shade.ts';
 import { WOOD_HALL_FRAGMENT, WOOD_HALL_VERTEX } from './wood-hall-shader.ts';
 import { WOOD_SHELLS, roomHeart, shellGrid } from './wood-hall-shells.ts';
 import { WOOD_SEATS, stallSeats, terraceRows } from './wood-hall-terraces.ts';
+import { addTiers } from './wood-hall-tiers.ts';
 import type { SeatPlace, TerraceRow } from './wood-hall-terraces.ts';
 
 export { woodHallStage } from './wood-hall-stage.ts';
@@ -33,6 +34,8 @@ export const WOOD_HALL_COLORS = {
   deck: '#6f4a2c',
   floor: '#241a13',
   tin: '#b9b2a6',
+  tier: '#dca66a',
+  riser: '#c68f56',
 } as const;
 
 /** The build values of the wood hall (design 4.5, wood hall). */
@@ -94,6 +97,8 @@ export const WOOD_HALL_LIGHT = {
   wash: [0.5, 0.33, 0.18],
   /** The distance along the shell at which that light falls to 1/e, in hall units. */
   washReach: 0.3,
+  /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
+  lamp: [2.8, 1.2, 0.36],
   /**
    * The part of the light that a shell keeps at the floor, and the height of this shade in meters.
    */
@@ -160,6 +165,8 @@ interface Palette {
   readonly deck: Rgb;
   readonly floor: Rgb;
   readonly tin: Rgb;
+  readonly tier: Rgb;
+  readonly riser: Rgb;
 }
 
 /** Adds the terrace behind a front. `front` is the index of the occluder of that front. */
@@ -344,6 +351,7 @@ function hallMaterial(unit: number): ShaderMaterial {
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth) },
       uPlaster: { value: new Vector4(...light.plaster, light.plasterTop) },
+      uLamp: { value: new Vector3(...light.lamp) },
     },
   });
   material.allowOverride = false;
@@ -365,6 +373,8 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     deck: srgb(WOOD_HALL_COLORS.deck),
     floor: srgb(WOOD_HALL_COLORS.floor),
     tin: srgb(WOOD_HALL_COLORS.tin),
+    tier: srgb(WOOD_HALL_COLORS.tier),
+    riser: srgb(WOOD_HALL_COLORS.riser),
   };
   const faces = new WoodHallFaces();
 
@@ -397,7 +407,13 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
   }
 
   addRoom(faces, unit, bake, palette);
+  addTiers(faces, unit, {
+    tread: palette.tier,
+    riser: palette.riser,
+    share: shareAt(bake, [0, 3, -WOOD_ROOM.reach[0] * unit]),
+  });
   yield;
+
   for (const [index, shell] of WOOD_SHELLS.entries()) {
     if (shell.layer === 'front') {
       addTerrace(faces, terraceRows(shell.spec, stageSide), index, bake, palette);

@@ -5,16 +5,19 @@ import { WOOD_KIND } from './wood-hall-mesh.ts';
 export const WOOD_HALL_VERTEX = /* glsl */ `
 attribute float kind;
 attribute float share;
+attribute float edge;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec2 vUv;
 varying float vKind;
 varying float vShare;
+varying float vEdge;
 void main() {
   vColor = color;
   vKind = kind;
   vShare = share;
+  vEdge = edge;
   vUv = uv;
   vNormal = normal;
   vec4 world = modelMatrix * vec4(position, 1.0);
@@ -46,12 +49,15 @@ uniform vec2 uMouth;
 // The light of the hidden lamps on the plaster at the floor, and the part of it at the top of the
 // wall.
 uniform vec4 uPlaster;
+// The color of a lamp, in linear values.
+uniform vec3 uLamp;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec2 vUv;
 varying float vKind;
 varying float vShare;
+varying float vEdge;
 
 ${WOOD_GRAIN_GLSL}
 // The veneer of a shell, from 0 to 1: broad bands along the shell with clear edges, and fine
@@ -65,6 +71,11 @@ float veneer(vec2 uv) {
 
 void main() {
   int kind = int(vKind + 0.5);
+  if (kind == ${WOOD_KIND.lamp}) {
+    gl_FragColor = vec4(uLamp, 1.0);
+    #include <colorspace_fragment>
+    return;
+  }
   vec3 n = normalize(vNormal);
   vec3 view = normalize(cameraPosition - vWorld);
   vec3 toStage = uStage - vWorld;
