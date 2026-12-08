@@ -131,19 +131,17 @@ void main() {
 
   vec3 albedo = vColor;
   vec3 gloss = vec3(0.0);
-  if (kind == ${WOOD_KIND.shell} || kind == ${WOOD_KIND.sail} || kind == ${WOOD_KIND.leaf}) {
-    if (kind != ${WOOD_KIND.shell}) {
-      light += uWash.rgb * exp(-vUv.y / (uWash.w * uUnit));
-      if (kind == ${WOOD_KIND.leaf}) {
-        light *= mix(1.0, uLeafFar, smoothstep(0.0, 1.0, vAcross));
-      } else {
-        light *= mix(1.0, uRibbon.w, smoothstep(uRibbon.z, 0.75, vAcross));
-        light += uCove.rgb * uRibbon.y * exp(-vAcross / uRibbon.x);
-        light *= mix(uTurn.x, 1.0, smoothstep(uTurn.y, uTurn.z, dot(n, l)));
-      }
-      float lines = sin(vUv.y * 150.0 + 4.0 * woodNoise(vec2(vUv.x * 0.06, vUv.y * 2.0)));
-      albedo *= 1.0 + uGrain.z * lines;
+  if (kind == ${WOOD_KIND.sail} || kind == ${WOOD_KIND.leaf}) {
+    light += uWash.rgb * exp(-vUv.y / (uWash.w * uUnit));
+    if (kind == ${WOOD_KIND.leaf}) {
+      light *= mix(1.0, uLeafFar, smoothstep(0.0, 1.0, vAcross));
+    } else {
+      light *= mix(1.0, uRibbon.w, smoothstep(uRibbon.z, 0.75, vAcross));
+      light += uCove.rgb * uRibbon.y * exp(-vAcross / uRibbon.x);
+      light *= mix(uTurn.x, 1.0, smoothstep(uTurn.y, uTurn.z, dot(n, l)));
     }
+    float lines = sin(vUv.y * 150.0 + 4.0 * woodNoise(vec2(vUv.x * 0.06, vUv.y * 2.0)));
+    albedo *= 1.0 + uGrain.z * lines;
     // A shell is darker at the floor, where it meets the stage.
     light *= mix(uContact.x, 1.0, smoothstep(-0.4, uContact.y, vWorld.y));
     albedo *= mix(1.0 - uGrain.x, 1.0 + 0.4 * uGrain.x, veneer(vUv));

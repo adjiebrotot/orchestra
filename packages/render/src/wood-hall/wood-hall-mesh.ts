@@ -6,8 +6,6 @@ import type { SurfaceGrid } from './wood-hall-loft.ts';
 
 /** The kind of a face of the wood hall, for its shader (`wood-hall-shader.ts`). */
 export const WOOD_KIND = {
-  /** The face of a low shell, with the grain along the shell. */
-  shell: 0,
   /** The thin edge and the back of a shell. */
   edge: 1,
   plaster: 2,
