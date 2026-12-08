@@ -283,7 +283,7 @@ export const WOOD_HALL_LOOK = {
   /** In linear values, before the phase. */
   hazeColor: [0.3, 0.2, 0.12],
   /** For each stage side of distance. Half of the haze of the concert hall, for a crisp room. */
-  hazeDensity: 0.25,
+  hazeDensity: 0.06,
   /** Relative to the concert hall. The light of this hall is calm and even. */
   beamScale: 0.5,
   floorGloss: 1.4,
