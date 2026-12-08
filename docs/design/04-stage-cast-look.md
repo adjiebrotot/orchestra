@@ -1448,8 +1448,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     The tip is the part of its height that a shell keeps at each end. A tip below 1 gives the
     outline of a leaf, and the tip power (`ShellSpec.tipPower`) sets the ends: 1 gives a point
     and a value below 1 gives a round end. The skew (`ShellSpec.skew`) moves the widest part
-    toward one end, so a shell has a broad end and a tapered end, as a blade has. Three layers stand from the stage up: the fronts of the
-    terraces, the ribbons, and the leaves of the canopy.
+    toward one end, so a shell has a broad end and a tapered end, as a blade has. Four layers stand
+    from the stage up: the fronts of the terraces, the back wall, the wings, and the leaves of the
+    canopy.
     - A terrace front is a low hull that floats above the floor. Its rim rises a little from a
       low end to a high end, and the high end leads its foot, so it is a point. Each second front
       stands behind its neighbors.
@@ -1457,13 +1458,13 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       behind the top tier. Its foot is on the floor, so no dark space shows under its edge. Its top
       edge is a wave: low at the foot of the organ, rising to both sides, and ending in a point
       at each outer end. The organ stands behind the wave, and its pipes show above it.
-    - The ribbons (`RIBBONS_SIDE` of `wood-hall-shells.ts` and their mirror images) are long bent
-      blades in layers. Three ribbons stand behind each
-      terrace. The first rises outward behind the terrace at the back corner, the second is a
-      tall wall that comes down from the side to the back corner, and the third stands high beside
-      the organ and comes down outward. The foot and the top edge of a ribbon climb along its
-      length with an exponent (`ShellSpec.sweep`), and a tip pair gives it a point at one end. The
-      plaster wall shows between the layers.
+    - The wings (`WINGS` of `wood-hall-shells.ts` and their mirror images) are three solid walls
+      at each side of the stage, one over the other, behind the terraces. Each wall starts low near
+      the back corner of the stage and rises outward toward the side wall. The foot of a wall is
+      at the top edge of the wall below it, and a wall stands a little behind the wall below, so
+      only a narrow step shows between two walls. The first wall has its foot on the floor,
+      behind the seats. No wing is in the camera room, because each stands at a plan scale of
+      1.4 or more.
     - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five broad leaves, each with a rounded
       broad end and a tapered end like a blade, that hang over the stage at different heights and
       overlap. The two small leaves stand beside the organ, so the arch of the organ stays clear.
@@ -1493,7 +1494,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     app image. The top of a seat back is lit and the gap between two rows stays
     dark, so the stalls read as rows and not as one dark mass.
   - **Walls** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is smooth,
-    dark warm wood (`WOOD_HALL_COLORS.wall`) around the stage end, so the ribbons stand out
+    dark warm wood (`WOOD_HALL_COLORS.wall`) around the stage end, so the walls stand out
     against it. The rest of the wall is plaster. Vertical slats of different width, with a dark
     gap between them, show only behind the organ (`WOOD_ORGAN_CASE`), as a lit backdrop. The
     lamps at the foot of the organ wall light the slats from below.
@@ -1560,14 +1561,16 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     and dark above it. A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1,
     so the bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
-    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of a ribbon, and the foot
-    of a front and of a canopy leaf. The strip of a leaf is a soft glow, wider and weaker than a cove
-    strip (`WOOD_HALL_LIGHT.leafRim`), so a canopy shows no line. The wood next to the strip takes a warm light that falls off
+    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of the back wall, and the
+    foot of a front, of a wing, and of a canopy leaf. The strip of a leaf is a soft glow, wider and
+    weaker than a cove strip (`WOOD_HALL_LIGHT.leafRim`), so a canopy shows no line. A wing has
+    no lamp line on its top rim, so the lit line of a wing is the cove under it. The wood next
+    to the strip takes a warm light that falls off
     with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`), so each shell shows
     a bright lit edge and a dark far side. A seat takes a fill light that the room gives back
     (`WOOD_HALL_LIGHT.fill`), so its back is not black.
   - **Ribbon light** (`WOOD_HALL_LIGHT.ribbon`, the attribute `across` of `wood-hall-mesh.ts`).
-    Each terrace front, ribbon, and canopy leaf has a light structure across its width, from the
+    Each terrace front, wall, wing, and canopy leaf has a light structure across its width, from the
     lit edge to the far edge. A front is thus dark warm wood above a lit cove line, and it shows no
     large pale plane beside the stage. A bright band lies along the lit edge and falls to a deep
     orange in the middle. The far side darkens to a dark brown, and it is darkest from just over half
@@ -1578,9 +1581,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     the stage, so the twist shows as a change of the shade. Fine low-contrast lines run along the wood
     (`WOOD_HALL_LIGHT.grain`). A tall wall keeps the same gradient as a low ribbon, because the
     width of the structure has a limit in meters (`ACROSS_LIMIT`), so the wall is lit near its
-    top edge and has its far side from that distance down. The light of a canopy leaf (the face kind `WOOD_KIND.leaf`) falls
-    in a soft gradient from its lit front edge to a warm far edge (`WOOD_HALL_LIGHT.leafFar`), with
-    no hard split between a bright half and a dark half.
+    top edge and has its far side from that distance down. The light of a canopy leaf (the face
+    kind `WOOD_KIND.leaf`) falls in a soft gradient from its lit front edge to a warm far edge
+    (`WOOD_HALL_LIGHT.leafFar`), with no hard split between a bright half and a dark half.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
     `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
     underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps. It

@@ -188,6 +188,7 @@ const TONE_SEED = 7;
 const LAYER_KINDS: Readonly<Record<ShellLayer, WoodKind>> = {
   front: WOOD_KIND.sail,
   ribbon: WOOD_KIND.sail,
+  wing: WOOD_KIND.sail,
   canopy: WOOD_KIND.leaf,
 };
 
@@ -515,7 +516,7 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
         color: scaled(palette.shell, tone),
         edge: scaled(palette.edge, tone),
         kind: LAYER_KINDS[layer],
-        lamp: layer !== 'canopy',
+        lamp: layer === 'front' || layer === 'ribbon',
       },
       shares,
       coveDistances(grid, COVE_SIDES[layer]),

@@ -63,7 +63,7 @@ export interface ShellSpec {
 }
 
 /** The layers of the shells, from the stage up (design 4.5, wood hall). */
-export type ShellLayer = 'front' | 'ribbon' | 'canopy';
+export type ShellLayer = 'front' | 'ribbon' | 'wing' | 'canopy';
 
 /** The edge of a shell that holds a cove lamp: the foot (across 0), the top (across 1), or none. */
 export type CoveSide = 'foot' | 'top' | 'none';
@@ -77,6 +77,7 @@ export interface PlacedShell {
 export const COVE_SIDES: Readonly<Record<ShellLayer, CoveSide>> = {
   front: 'foot',
   ribbon: 'top',
+  wing: 'foot',
   canopy: 'foot',
 };
 
@@ -218,59 +219,37 @@ const VALLEY: ShellSpec = {
 };
 
 /**
- * The ribbons: long bent blades that wrap the room in layers, as seen from the stage. The two
- * halves of the back wall make one wave, and the organ shows above it. Three ribbons stand behind
- * each terrace and rise toward the ceiling. The first
- * rises outward behind the terrace at the back corner of the stage, the second is the tall wall
- * that comes down from the side to the back corner, and the third stands high beside the organ and
- * comes down outward. The pale plaster wall shows between the layers.
+ * The wings: three walls at each side of the stage that stand behind the terraces, one over the
+ * other. Each wall starts low near the back corner of the stage, rises outward toward the side
+ * wall, and has its foot at the top edge of the wall below it, so only a narrow step shows between
+ * two walls. The first wall has its foot on the floor, behind the seats. Each wall has a cove lamp
+ * at its foot. Each wall stands at a plan scale of 1.4 or more, so no wing is in the camera room.
  */
-const RIBBONS_SIDE: readonly ShellSpec[] = [
+const WINGS: readonly ShellSpec[] = [
   {
     ...RIBBON,
-    span: [16, 64],
-    reach: [1.47, 1.5],
-    foot: [0.1, 0.38],
-    top: [0.2, 0.58],
-    lean: [0.02, -0.12],
-    bow: -0.04,
-    rake: [0, 3],
-    tip: [1, 0.05],
-    anchor: 1,
-    sweep: 1.5,
+    span: [38, 112],
+    reach: [1.43, 1.55],
+    foot: [0, 0],
+    top: [0.32, 0.55],
   },
   {
     ...RIBBON,
-    span: [28, 112],
-    reach: [1.53, 1.58],
-    foot: [0.2, 0.54],
-    top: [0.3, 0.84],
-    lean: [0, -0.22],
-    bow: -0.05,
-    arch: 0.02,
-    rake: [0, 4],
-    tip: [0.6, 0.3],
-    sweep: 0.8,
+    span: [40, 112],
+    reach: [1.5, 1.62],
+    foot: [0.32, 0.55],
+    top: [0.52, 0.85],
   },
   {
     ...RIBBON,
-    span: [22, 74],
-    reach: [1.61, 1.63],
-    foot: [0.5, 0.3],
-    top: [0.78, 0.44],
-    lean: [-0.12, 0],
-    bow: -0.03,
-    tip: [0.5, 0.05],
-    anchor: 0.3,
+    span: [42, 112],
+    reach: [1.57, 1.66],
+    foot: [0.52, 0.85],
+    top: [0.72, 1.12],
   },
 ];
 
-const RIBBONS: readonly ShellSpec[] = [
-  VALLEY,
-  mirrored(VALLEY),
-  ...RIBBONS_SIDE,
-  ...RIBBONS_SIDE.map(mirrored),
-];
+const BACK_WALL: readonly ShellSpec[] = [VALLEY, mirrored(VALLEY)];
 
 /** The base of a leaf of the canopy: a broad shell with a round end and a hollow face. */
 const LEAF: ShellSpec = {
@@ -344,7 +323,8 @@ const CANOPY_LIFT = 0.45;
 /** The shells of the wood hall, in the order of the layers. */
 export const WOOD_SHELLS: readonly PlacedShell[] = [
   ...FRONTS.map((spec): PlacedShell => ({ layer: 'front', spec })),
-  ...RIBBONS.map((spec): PlacedShell => ({ layer: 'ribbon', spec })),
+  ...BACK_WALL.map((spec): PlacedShell => ({ layer: 'ribbon', spec })),
+  ...[...WINGS, ...WINGS.map(mirrored)].map((spec): PlacedShell => ({ layer: 'wing', spec })),
   ...LEAVES.map((spec): PlacedShell => ({
     layer: 'canopy',
     spec: {
