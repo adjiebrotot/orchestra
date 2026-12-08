@@ -110,8 +110,11 @@ export const WOOD_HALL_LIGHT = {
   ambient: [0.045, 0.022, 0.01],
   /** The strength and the exponent of the sheen of the wood, and the strength of its rim. */
   sheen: [0.1, 18, 0.35],
-  /** The strength of the veneer bands of a shell, and of the fine grain near the camera. */
-  grain: [0.26, 0.08],
+  /**
+   * The strength of the veneer bands of a shell, of the fine grain near the camera, and of the fine
+   * lines along a ribbon.
+   */
+  grain: [0.26, 0.08, 0.05],
   /** In linear values: the even light of the hidden lamps on the plaster behind the shells. */
   plaster: [0.3, 0.22, 0.15],
   /** The part of that light that the plaster keeps at the top of the wall. */
@@ -129,6 +132,13 @@ export const WOOD_HALL_LIGHT = {
   /** The distance at which that light falls to 1/e, in hall units, and the width of the lamp in meters. */
   coveReach: 0.13,
   coveWidth: 0.05,
+  /**
+   * The light structure of a ribbon across its width, from the lit edge at 0 to the far edge at 1:
+   * the part of the width in which the lit band falls to 1/e, the strength of that band as a part of
+   * the cove light, the place where the far side starts to darken, and the part of the light that
+   * the far edge keeps.
+   */
+  ribbon: [0.25, 0.7, 0.15, 0.1],
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
@@ -391,7 +401,8 @@ function hallMaterial(unit: number): ShaderMaterial {
       uSky: { value: new Vector3(...light.sky) },
       uAmbient: { value: new Vector3(...light.ambient) },
       uSheen: { value: new Vector3(...light.sheen) },
-      uGrain: { value: new Vector2(...light.grain) },
+      uGrain: { value: new Vector3(...light.grain) },
+      uRibbon: { value: new Vector4(...light.ribbon) },
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth).multiplyScalar(unit) },

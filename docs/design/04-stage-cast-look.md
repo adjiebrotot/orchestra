@@ -1519,10 +1519,16 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     and dark above it. A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1,
     so the bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
-    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the foot of each shell. The wood next to
-    the strip takes a warm light that falls off with the distance along the surface
-    (`WOOD_HALL_LIGHT.cove`, `coveReach`), so each shell shows a bright foot and a dark top. A seat takes a fill
-    light that the room gives back (`WOOD_HALL_LIGHT.fill`), so its back is not black.
+    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of a ribbon, and the foot
+    of a front and of a canopy leaf. The wood next to the strip takes a warm light that falls off
+    with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`), so each shell shows
+    a bright lit edge and a dark far side. A seat takes a fill light that the room gives back
+    (`WOOD_HALL_LIGHT.fill`), so its back is not black.
+  - **Ribbon light** (`WOOD_HALL_LIGHT.ribbon`, the attribute `across` of `wood-hall-mesh.ts`).
+    Each ribbon and canopy leaf has a light structure across its width, from the lit edge to the
+    far edge. A bright band lies along the lit edge and falls to a deep orange in the middle. The
+    far side darkens to a dark brown. Fine low-contrast lines run along the wood
+    (`WOOD_HALL_LIGHT.grain`).
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
     `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
     underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps

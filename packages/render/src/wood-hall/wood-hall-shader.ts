@@ -15,6 +15,7 @@ export const WOOD_HALL_VERTEX = /* glsl */ `
 attribute float kind;
 attribute float share;
 attribute float edge;
+attribute float across;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -22,11 +23,13 @@ varying vec2 vUv;
 varying float vKind;
 varying float vShare;
 varying float vEdge;
+varying float vAcross;
 void main() {
   vColor = color;
   vKind = kind;
   vShare = share;
   vEdge = edge;
+  vAcross = across;
   vUv = uv;
   vNormal = normal;
   vec4 world = modelMatrix * vec4(position, 1.0);
@@ -47,8 +50,9 @@ uniform vec3 uSky;
 uniform vec3 uAmbient;
 // The strength and the exponent of the sheen of the wood, and the strength of its rim.
 uniform vec3 uSheen;
-// The strength of the veneer bands of a shell, and of the fine grain near the camera.
-uniform vec2 uGrain;
+// The strength of the veneer bands of a shell, of the fine grain near the camera, and of the fine
+// lines along a ribbon.
+uniform vec3 uGrain;
 // The color of the wash of a tall shell, and its reach in hall units.
 uniform vec4 uWash;
 // The part of the light at the floor, and the height of this shade in meters.
@@ -66,6 +70,10 @@ uniform vec4 uCove;
 uniform vec3 uFill;
 // The width of the lit strip of a cove lamp, in meters.
 uniform float uBand;
+// The light structure of a ribbon, across its width from 0 at the foot to 1 at the top: the fall
+// of the lit band at the foot, the strength of that band, where the dark far side starts, and the
+// light that the far side keeps.
+uniform vec4 uRibbon;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -73,6 +81,7 @@ varying vec2 vUv;
 varying float vKind;
 varying float vShare;
 varying float vEdge;
+varying float vAcross;
 
 ${WOOD_GRAIN_GLSL}
 // The veneer of a shell, from 0 to 1: broad bands along the shell with clear edges, and fine
@@ -115,6 +124,10 @@ void main() {
   if (kind == ${WOOD_KIND.shell} || kind == ${WOOD_KIND.sail}) {
     if (kind == ${WOOD_KIND.sail}) {
       light += uWash.rgb * exp(-vUv.y / (uWash.w * uUnit));
+      light *= mix(1.0, uRibbon.w, smoothstep(uRibbon.z, 1.0, vAcross));
+      light += uCove.rgb * uRibbon.y * exp(-vAcross / uRibbon.x);
+      float lines = sin(vUv.y * 150.0 + 4.0 * woodNoise(vec2(vUv.x * 0.06, vUv.y * 2.0)));
+      albedo *= 1.0 + uGrain.z * lines;
     }
     // A shell is darker at the floor, where it meets the stage.
     light *= mix(uContact.x, 1.0, smoothstep(-0.4, uContact.y, vWorld.y));

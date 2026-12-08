@@ -68,7 +68,7 @@ export interface PlacedShell {
 /** The edge of each layer that holds a cove lamp. */
 export const COVE_SIDES: Readonly<Record<ShellLayer, CoveSide>> = {
   front: 'foot',
-  ribbon: 'foot',
+  ribbon: 'top',
   canopy: 'foot',
 };
 

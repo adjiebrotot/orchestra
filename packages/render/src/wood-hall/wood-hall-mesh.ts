@@ -34,13 +34,27 @@ export const NO_COVE = 99;
 
 /**
  * The look of a flat face: its linear color, its kind, its share of the stage light, and its
- * distance from the nearest cove lamp (`edge`, in meters).
+ * distance from the nearest cove lamp (`edge`, in meters). A grid also gives each point its place
+ * across the grid, from the lit edge at 0 to the far edge at 1 (`across`).
  */
 export interface FaceLook {
   readonly color: Rgb;
   readonly kind: WoodKind;
   readonly share: number;
   readonly edge?: number;
+}
+
+/**
+ * Gives the place of a point across a grid, from 0 at the edge with the cove lamp to 1 at the far
+ * edge. A grid with no lamp gives 0.
+ */
+function litShare(edges: Float32Array | undefined, k: number, width: number, rows: number): number {
+  if (!edges) {
+    return 0;
+  }
+  const i = k % width;
+  const total = Math.max(edges[i] ?? 0, edges[rows * width + i] ?? 0);
+  return total > 0 ? (edges[k] ?? 0) / total : 0;
 }
 
 type Quad = readonly [Vec3, Vec3, Vec3, Vec3];
@@ -67,6 +81,7 @@ export class WoodHallFaces {
   readonly #kinds: number[] = [];
   readonly #shares: number[] = [];
   readonly #edges: number[] = [];
+  readonly #acrosses: number[] = [];
   readonly #indices: number[] = [];
 
   #point(
@@ -77,6 +92,7 @@ export class WoodHallFaces {
     kind: number,
     share: number,
     edge: number,
+    across = 0,
   ): number {
     this.#positions.push(p[0], p[1], p[2]);
     this.#normals.push(n[0], n[1], n[2]);
@@ -85,6 +101,7 @@ export class WoodHallFaces {
     this.#kinds.push(kind);
     this.#shares.push(share);
     this.#edges.push(edge);
+    this.#acrosses.push(across);
     return this.#kinds.length - 1;
   }
 
@@ -120,6 +137,7 @@ export class WoodHallFaces {
         kind,
         shares instanceof Float32Array ? (shares[k] ?? 0) : shares,
         edges?.[k] ?? NO_COVE,
+        litShare(edges, k, width, rows),
       );
     }
 
@@ -433,6 +451,7 @@ export class WoodHallFaces {
     geometry.setAttribute('kind', new BufferAttribute(new Float32Array(this.#kinds), 1));
     geometry.setAttribute('share', new BufferAttribute(new Float32Array(this.#shares), 1));
     geometry.setAttribute('edge', new BufferAttribute(new Float32Array(this.#edges), 1));
+    geometry.setAttribute('across', new BufferAttribute(new Float32Array(this.#acrosses), 1));
     geometry.setIndex(new BufferAttribute(new Uint32Array(this.#indices), 1));
     return geometry;
   }
