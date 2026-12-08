@@ -1437,8 +1437,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Height rule.** No camera of the app looks up. In the app view and in the default view, the
     top of the frame is 0.5 hall units above the stage top at the back of the stage, and a form
     beside the stage center (more than 55 degrees from the stage end) is outside the frame. The
-    room of the target thus stands in a band behind the stage: the tiers, the organ, the ribbons,
-    and the canopy all stay below 0.7 hall units, so each frame shows them. Each form below
+    room of the target thus stands in a band behind the stage: the tiers, the organ, and the
+    ribbons stay below 0.7 hall units, so each frame shows them. The canopy is a ceiling above
+    that band (`CANOPY_LIFT`), so no frame of those views shows it. Each form below
     `WOOD_ROOM.top` stands at a plan scale of 1.03 or more, so it cannot touch a camera.
   - **Shells** (`ShellSpec`, `WOOD_SHELLS`, `shellSurface()` of `wood-hall-shells.ts`). A shell is
     a thin smooth surface from plain values: its span, its foot, its top edge, and its lean, bow,
@@ -1462,10 +1463,12 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       length with an exponent (`ShellSpec.sweep`), and a tip pair gives it a point at one end. The
       plaster wall shows between the layers.
     - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five broad leaves, each with a rounded
-      broad end and a tapered end like a blade, that hang over the stage at different heights and overlap. The two small leaves stand beside the
-      organ, so the arch of the organ stays clear. A leaf leans over the tiers: its foot is the low back edge,
-      and its top edge is high and near the stage, so its underside shows to each camera. The
-      leaves stand outside the camera room.
+      broad end and a tapered end like a blade, that hang over the stage at different heights and
+      overlap. The two small leaves stand beside the organ, so the arch of the organ stays clear.
+      A leaf leans over the tiers: its foot is the low back edge, and its top edge is high and
+      near the stage. The leaves stand high in the room (`CANOPY_LIFT`), as the ceiling of the
+      target. The app view and the default view look at the band below them, so the leaves show
+      only in a low Cinematic shot that looks up. The leaves stand outside the camera room.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`). The
       thin rim of the top border of a front and of a ribbon is a lamp line, so each of them has a

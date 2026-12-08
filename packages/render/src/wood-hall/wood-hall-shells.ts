@@ -333,11 +333,24 @@ const LEAVES: readonly ShellSpec[] = [
   },
 ];
 
+/**
+ * How far the canopy stands above its drawn height, in hall units. The leaves make a ceiling over
+ * the room, so no frame of the app view or of the default view shows one.
+ */
+const CANOPY_LIFT = 0.45;
+
 /** The shells of the wood hall, in the order of the layers. */
 export const WOOD_SHELLS: readonly PlacedShell[] = [
   ...FRONTS.map((spec): PlacedShell => ({ layer: 'front', spec })),
   ...RIBBONS.map((spec): PlacedShell => ({ layer: 'ribbon', spec })),
-  ...LEAVES.map((spec): PlacedShell => ({ layer: 'canopy', spec })),
+  ...LEAVES.map((spec): PlacedShell => ({
+    layer: 'canopy',
+    spec: {
+      ...spec,
+      foot: [spec.foot[0] + CANOPY_LIFT, spec.foot[1] + CANOPY_LIFT],
+      top: [spec.top[0] + CANOPY_LIFT, spec.top[1] + CANOPY_LIFT],
+    },
+  })),
 ];
 
 /**
