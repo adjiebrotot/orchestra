@@ -1423,7 +1423,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
 
 - **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall/wood-hall.ts`, and the
   modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which wrap the
-  room in layers. Pale plaster shows in the gaps between the shells. The stage is flat, and the
+  room in layers. Warm plaster shows in the gaps between the shells. The back of each shell and the tiers are a deep orange-brown, so no plane is pale. The stage is flat, and the
   orchestra stands on one floor. The mood is calm and warm. The module loads when a layout first
   needs it. `wood-hall-app-target.webp` is the target of the forms, the colors, and the light that
   the default view shows. `wood-hall-target.webp` adds the detail of the shells, the cove light,
@@ -1450,7 +1450,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       tall wall that comes down from the side to the back corner, and the third stands high beside
       the organ and comes down outward. The foot and the top edge of a ribbon climb along its
       length with an exponent (`ShellSpec.sweep`), and a tip pair gives it a point at one end. The
-      pale plaster wall shows between the layers.
+      plaster wall shows between the layers.
     - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five leaves that hang over the stage at
       different heights and overlap. A leaf leans over the tiers: its foot is the low back edge,
       and its top edge is high and near the stage, so its underside shows to each camera. The
@@ -1498,7 +1498,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
     of the lit stage, which falls with the distance, and a light from below near the floor. A
     hidden lamp washes the foot of each tall shell. Hidden lamps also light the plaster, most at
-    the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as pale plaster with the soft shade of the
+    the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as warm plaster with the soft shade of the
     shells on it. The light is high key: the glow reaches far (`WOOD_HALL_LIGHT.reach`), so the edges
     of the room stay bright, and the boards of the stage are the brightest part of the frame
     (`WOOD_HALL_LOOK.stageTint`). A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1, so the

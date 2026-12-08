@@ -45,16 +45,16 @@ export const WOOD_HALL_COLORS = {
   /** Light maple. Each shell changes it a little (`WOOD_HALL.tone`). */
   shell: '#b8662b',
   /** The thin edge and the back of a shell. */
-  edge: '#d9a56a',
-  plaster: '#ecd9bc',
+  edge: '#8a4f22',
+  plaster: '#d8bd9c',
   seat: '#8c3b25',
   cushion: '#7a321f',
   deck: '#6f4a2c',
   floor: '#a8784a',
   tin: '#e3b76a',
   slat: '#a8693a',
-  tier: '#e0a868',
-  riser: '#c68f56',
+  tier: '#c98a4e',
+  riser: '#a8642c',
   /** The dark panel behind the pipes of the organ. */
   gap: '#1d120b',
   /** The slat wall at the base of the organ. */
