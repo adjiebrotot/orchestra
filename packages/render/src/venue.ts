@@ -281,9 +281,9 @@ export const WOOD_HALL_LOOK = {
   /** In linear values. It makes the dark skirt read as the maple steps of the stage edge. */
   stepTone: [3.6, 3.1, 2.5],
   /** In linear values, before the phase. */
-  hazeColor: [0.3, 0.2, 0.12],
+  hazeColor: [0.26, 0.13, 0.05],
   /** For each stage side of distance. Half of the haze of the concert hall, for a crisp room. */
-  hazeDensity: 0.06,
+  hazeDensity: 0.03,
   /** Relative to the concert hall. The light of this hall is calm and even. */
   beamScale: 0.5,
   floorGloss: 1.4,
