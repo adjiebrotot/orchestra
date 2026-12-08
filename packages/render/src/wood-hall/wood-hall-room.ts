@@ -18,8 +18,8 @@ export const WOOD_ROOM = {
   /** From the middle of the plan to the stage end, and to the audience end. */
   reach: [1.05, 2.15],
   /**
-   * The top of the camera room above the stage top. The petals of the ceiling hang above it, and
-   * the default view of a wide window stands below it.
+   * The top of the camera room above the stage top. Each form below it stands outside the plan
+   * scale 1, and the default view of a wide window stands below it.
    */
   top: 1.05,
   /** The count of flat walls of the camera room. With 16, a corner stands 2% beyond the plan. */

@@ -41,7 +41,7 @@ export interface ShellSpec {
   readonly curl: number;
   /**
    * The part of its height that the shell keeps at its first end and at its second end, from 0 to
-   * 1. A value below 1 gives the outline of a petal, and 1 gives a straight end. A pair such as
+   * 1. A value below 1 gives the outline of a leaf, and 1 gives a straight end. A pair such as
    * [1, 0.04] gives a blade: the full height at the low end and a point at the high end.
    */
   readonly tip: readonly [number, number];
@@ -55,7 +55,7 @@ export interface ShellSpec {
 }
 
 /** The layers of the shells, from the stage up (design 4.5, wood hall). */
-export type ShellLayer = 'front' | 'ribbon' | 'petal';
+export type ShellLayer = 'front' | 'ribbon' | 'canopy';
 
 /** The edge of a shell that holds a cove lamp: the foot (across 0), the top (across 1), or none. */
 export type CoveSide = 'foot' | 'top' | 'none';
@@ -69,7 +69,7 @@ export interface PlacedShell {
 export const COVE_SIDES: Readonly<Record<ShellLayer, CoveSide>> = {
   front: 'foot',
   ribbon: 'foot',
-  petal: 'foot',
+  canopy: 'foot',
 };
 
 /** The height of the foot of a terrace front: the hull floats above the floor. */
@@ -258,65 +258,68 @@ const RIBBONS: readonly ShellSpec[] = [
   ...RIBBONS_SIDE.map(mirrored),
 ];
 
-const PETAL: ShellSpec = {
-  span: [0, 0],
-  reach: [1.3, 1.3],
-  foot: [1.14, 1.14],
-  top: [1.44, 1.44],
-  crown: 0,
-  lean: [-0.95, -0.95],
-  bow: 0,
-  arch: 0.07,
-  rake: [0, 0],
-  curl: 0.06,
-  tip: [0.3, 0.3],
+/** The base of a leaf of the canopy: a short blade with a point at each end and a hollow face. */
+const LEAF: ShellSpec = {
+  ...RIBBON,
+  arch: -0.015,
+  tip: [0.08, 0.08],
   anchor: 0.5,
-  sweep: 1,
 };
 
 /**
- * The petals of the ceiling. A petal goes from the wall to the middle of the room above
- * `WOOD_ROOM.top`, so its end near the middle is narrow. The plaster dome shows between them.
+ * The leaves of the canopy: five leaves that hang over the stage at different heights and overlap.
+ * A leaf leans over the tiers. Its foot is the low back edge, and its top edge is high and near
+ * the stage, so each camera sees its underside. Each leaf stands at a plan scale of 1.245 or more,
+ * so the leaves stay outside the camera room.
  */
-const PETALS: readonly ShellSpec[] = [
-  shellAt(1, 70, PETAL, { reach: [1.3, 1.3], top: [1.43, 1.45], rake: [4, 8] }),
-  shellAt(-71, 74, PETAL, {
-    reach: [1.34, 1.28],
-    foot: [1.22, 1.28],
-    top: [1.52, 1.5],
-    rake: [-12, -8],
-  }),
-  shellAt(73, 75, PETAL, {
-    reach: [1.28, 1.34],
-    foot: [1.29, 1.22],
-    top: [1.5, 1.53],
-    rake: [8, 12],
-  }),
-  shellAt(-140, 64, PETAL, {
-    reach: [1.3, 1.32],
-    foot: [1.12, 1.16],
-    top: [1.4, 1.44],
-    rake: [6, 10],
-  }),
-  shellAt(142, 64, PETAL, {
-    reach: [1.32, 1.3],
-    foot: [1.16, 1.12],
-    top: [1.44, 1.4],
-    rake: [-10, -6],
-  }),
-  shellAt(182, 40, PETAL, {
-    reach: [1.28, 1.28],
-    foot: [1.26, 1.24],
-    top: [1.56, 1.55],
-    rake: [3, 7],
-  }),
+const LEAVES: readonly ShellSpec[] = [
+  {
+    ...LEAF,
+    span: [-24, 22],
+    reach: [1.38, 1.38],
+    foot: [0.45, 0.43],
+    top: [0.66, 0.62],
+    lean: [-0.33, -0.33],
+  },
+  {
+    ...LEAF,
+    span: [-42, -6],
+    reach: [1.34, 1.31],
+    foot: [0.41, 0.33],
+    top: [0.57, 0.47],
+    lean: [-0.28, -0.26],
+  },
+  {
+    ...LEAF,
+    span: [5, 42],
+    reach: [1.3, 1.34],
+    foot: [0.34, 0.43],
+    top: [0.49, 0.6],
+    lean: [-0.25, -0.28],
+  },
+  {
+    ...LEAF,
+    span: [-18, -2],
+    reach: [1.26, 1.25],
+    foot: [0.25, 0.31],
+    top: [0.33, 0.4],
+    lean: [-0.16, -0.16],
+  },
+  {
+    ...LEAF,
+    span: [2, 16],
+    reach: [1.245, 1.26],
+    foot: [0.3, 0.265],
+    top: [0.385, 0.34],
+    lean: [-0.15, -0.15],
+  },
 ];
 
 /** The shells of the wood hall, in the order of the layers. */
 export const WOOD_SHELLS: readonly PlacedShell[] = [
   ...FRONTS.map((spec): PlacedShell => ({ layer: 'front', spec })),
   ...RIBBONS.map((spec): PlacedShell => ({ layer: 'ribbon', spec })),
-  ...PETALS.map((spec): PlacedShell => ({ layer: 'petal', spec })),
+  ...LEAVES.map((spec): PlacedShell => ({ layer: 'canopy', spec })),
 ];
 
 /**
@@ -344,7 +347,7 @@ export interface DownlightSpot {
 }
 
 /** The layers that hold downlights. */
-export const DOWNLIGHT_LAYERS: readonly ShellLayer[] = ['petal'];
+export const DOWNLIGHT_LAYERS: readonly ShellLayer[] = ['canopy'];
 
 /**
  * Gives the places of the downlights of a shell: `lines` rows of points along its middle part,
@@ -387,7 +390,7 @@ function blend(pair: readonly [number, number], s: number): number {
   return pair[0] + (pair[1] - pair[0]) * s;
 }
 
-/** The exponent of the outline of a petal. A lower value gives rounder ends. */
+/** The exponent of the outline of a leaf. A lower value gives rounder ends. */
 const TIP_POWER = 1;
 
 /** Gives the height of the top edge of a shell at `s`, in hall units. */

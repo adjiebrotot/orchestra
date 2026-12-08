@@ -1438,8 +1438,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     arch, rake, curl, tip, and anchor. The bow curves a shell across its height, and the curl
     curves it along its length, so its light is a gradient. Two different lean values twist it.
     The tip is the part of its height that a shell keeps at each end. A tip below 1 gives the
-    outline of a petal with two points. Three layers stand from the stage up: the fronts of the
-    terraces, the ribbons, and the petals of the ceiling.
+    outline of a leaf with two points. Three layers stand from the stage up: the fronts of the
+    terraces, the ribbons, and the leaves of the canopy.
     - A terrace front is a low hull. Its rim rises a little from a low end to a high end, and the high end
       leads its foot, so it is a point. Each second front stands behind its neighbors.
     - The ribbons (`VALLEY`, `RIBBONS_SIDE` of `wood-hall-shells.ts`, and their mirror images) are
@@ -1451,6 +1451,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       the organ and comes down outward. The foot and the top edge of a ribbon climb along its
       length with an exponent (`ShellSpec.sweep`), and a tip pair gives it a point at one end. The
       pale plaster wall shows between the layers.
+    - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five leaves that hang over the stage at
+      different heights and overlap. A leaf leans over the tiers: its foot is the low back edge,
+      and its top edge is high and near the stage, so its underside shows to each camera. The
+      leaves stand outside the camera room.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`).
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
@@ -1493,7 +1497,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
     of the lit stage, which falls with the distance, and a light from below near the floor. A
-    hidden lamp washes the foot of each tall petal. Hidden lamps also light the plaster, most at
+    hidden lamp washes the foot of each tall shell. Hidden lamps also light the plaster, most at
     the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as pale plaster with the soft shade of the
     shells on it. The light is high key: the glow reaches far (`WOOD_HALL_LIGHT.reach`), so the edges
     of the room stay bright, and the boards of the stage are the brightest part of the frame
@@ -1504,8 +1508,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`). A seat takes a fill
     light that the room gives back (`WOOD_HALL_LIGHT.fill`), so its back is not black.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
-    `WOOD_HALL.downlights`). Each crown and each ceiling petal holds rows of small round lamps on
-    its underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps
+    `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
+    underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps
     and the bloom makes a small glow around it.
   - **Baked shade** (`gridShares()`, `lightShare()` of `wood-hall-shade.ts`). At build time, each
     point of a shell gets the share of a few lights above the stage that the other shells do not

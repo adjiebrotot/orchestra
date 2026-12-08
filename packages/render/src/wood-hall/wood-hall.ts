@@ -65,8 +65,8 @@ export const WOOD_HALL_COLORS = {
 export const WOOD_HALL = {
   /** The thickness of a shell, in meters. */
   thickness: 0.035,
-  /** The downlights of a ceiling shell: rows along it, lamps in each row, and a radius in meters. */
-  downlights: { lines: 2, perLine: 5, radius: 0.16 },
+  /** The downlights of a leaf of the canopy: rows along it, lamps in each row, and a radius in meters. */
+  downlights: { lines: 1, perLine: 4, radius: 0.07 },
   /** The largest change of the tone of the wood from one shell to the next, as a factor. */
   tone: 0.14,
   /** The stride of the grid of a shell in its occluder (`gridOccluder()`). */
