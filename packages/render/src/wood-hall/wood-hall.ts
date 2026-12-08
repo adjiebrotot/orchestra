@@ -11,7 +11,7 @@ import { loftSurface } from './wood-hall-loft.ts';
 import type { SurfaceGrid } from './wood-hall-loft.ts';
 import { WOOD_KIND, WoodHallFaces } from './wood-hall-mesh.ts';
 import type { FaceLook, WoodKind } from './wood-hall-mesh.ts';
-import { WOOD_ORGAN, organPipes, pipeGrid } from './wood-hall-organ.ts';
+import { WOOD_ORGAN, organBaseGrid, organPipes, pipeGrid } from './wood-hall-organ.ts';
 import { WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall-room.ts';
 import { gridOccluder, gridShares, lightShare } from './wood-hall-shade.ts';
 import type { Occluder } from './wood-hall-shade.ts';
@@ -42,10 +42,14 @@ export const WOOD_HALL_COLORS = {
   cushion: '#7a321f',
   deck: '#6f4a2c',
   floor: '#a8784a',
-  tin: '#cfb48d',
+  tin: '#e3b76a',
   slat: '#a8693a',
   tier: '#e0a868',
   riser: '#c68f56',
+  /** The dark panel behind the pipes of the organ. */
+  gap: '#1d120b',
+  /** The slat wall at the base of the organ. */
+  base: '#5c3519',
 } as const;
 
 /** The build values of the wood hall (design 4.5, wood hall). */
@@ -187,6 +191,8 @@ interface Palette {
   readonly slat: Rgb;
   readonly tier: Rgb;
   readonly riser: Rgb;
+  readonly gap: Rgb;
+  readonly base: Rgb;
 }
 
 /** Adds the terrace behind a front. `front` is the index of the occluder of that front. */
@@ -312,17 +318,47 @@ function addRoom(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: P
   );
 }
 
+/** Gives a stable value from 0 to 1 for the place of a pipe. */
+function pipeShine(place: number): number {
+  const wave = Math.sin(place * 12.9898) * 43758.5453;
+  return wave - Math.floor(wave);
+}
+
 /** Adds the pipes of the organ. */
 function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
+  const dark: FaceLook = { color: palette.gap, kind: WOOD_KIND.deck, share: 0.5 };
   for (const pipe of organPipes(unit)) {
+    // A dark panel behind each pipe fills the gap between the pipes.
+    const [bx, bz] = pipe.toRoom;
+    const half = pipe.radius / WOOD_ORGAN.radius / 2;
+    const back = pipe.radius * 2.4;
+    const at = (side: number, up: number): Vec3 => [
+      pipe.foot[0] - bx * back + bz * half * side,
+      pipe.foot[1] + up,
+      pipe.foot[2] - bz * back - bx * half * side,
+    ];
+    faces.addQuad(
+      [at(-1, 0), at(1, 0), at(1, pipe.length + 0.12), at(-1, pipe.length + 0.12)],
+      dark,
+      [bx, 0, bz],
+    );
     const [fx, fz] = pipe.toRoom;
     const front: Vec3 = [
       pipe.foot[0] + fx * pipe.radius * 2,
       pipe.foot[1] + pipe.length / 2,
       pipe.foot[2] + fz * pipe.radius * 2,
     ];
-    faces.addGrid(pipeGrid(pipe), palette.tin, WOOD_KIND.pipe, shareAt(bake, front));
+    // Each pipe takes a slightly different shine, as the metal of a real organ does.
+    const shine = 0.8 + 0.4 * pipeShine(pipe.foot[0] + pipe.foot[2] * 3.1);
+    faces.addGrid(pipeGrid(pipe), scaled(palette.tin, shine), WOOD_KIND.pipe, shareAt(bake, front));
   }
+  const base = organBaseGrid(unit);
+  faces.addGrid(
+    base,
+    palette.base,
+    WOOD_KIND.slat,
+    gridShares(base, bake.lights, bake.occluders, -1),
+  );
 }
 
 function hallMaterial(unit: number): ShaderMaterial {
@@ -372,6 +408,8 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     slat: srgb(WOOD_HALL_COLORS.slat),
     tier: srgb(WOOD_HALL_COLORS.tier),
     riser: srgb(WOOD_HALL_COLORS.riser),
+    gap: srgb(WOOD_HALL_COLORS.gap),
+    base: srgb(WOOD_HALL_COLORS.base),
   };
   const faces = new WoodHallFaces();
 

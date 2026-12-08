@@ -31,6 +31,18 @@ export const WOOD_ORGAN = {
   mouth: [0.5, 0.62],
 } as const;
 
+/** The wall of slats at the base of the organ, with a wave for its top edge. */
+export const WOOD_ORGAN_BASE = {
+  /** The plan scale of the wall: a little before the pipes. */
+  reach: 1.535,
+  /** The height of the wave at its lowest and at its highest point above the gallery, in meters. */
+  height: [0.9, 2.4],
+  /** The count of crests along the wall. */
+  waves: 2.5,
+  /** How far the wall goes past the pipes on each side, in degrees. */
+  extra: 4,
+} as const;
+
 /** One pipe of the organ, in meters. */
 export interface OrganPipe {
   /** The middle of its foot. */
@@ -92,4 +104,21 @@ export function pipeGrid(pipe: OrganPipe): SurfaceGrid {
     grid.uvs[k * 2 + 1] = k < width ? 0 : pipe.length;
   }
   return grid;
+}
+
+/** Gives the wall at the base of the organ as a grid, with `unit` in meters. */
+export function organBaseGrid(unit: number): SurfaceGrid {
+  const base = WOOD_ORGAN_BASE;
+  const half = (WOOD_ORGAN.halfSpan + base.extra) * MathUtils.DEG2RAD;
+  return loftSurface(
+    (s, t) => {
+      const wave = 0.5 + 0.5 * Math.sin(2 * Math.PI * (base.waves * s + 0.25));
+      const height = base.height[0] + (base.height[1] - base.height[0]) * wave;
+      const [x, z] = planPoint((2 * s - 1) * half, base.reach);
+      return [x * unit, GALLERY_HEIGHT * 1 + t * height, z * unit];
+    },
+    64,
+    1,
+    [0, 0, 100 * unit],
+  );
 }

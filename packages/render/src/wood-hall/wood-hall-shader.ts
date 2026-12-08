@@ -140,7 +140,9 @@ void main() {
     float across = max(dot(n, view), 0.0);
     float streak = pow(max(dot(reflect(-view, n), l), 0.0), 14.0);
     albedo *= 0.3 + 0.7 * across * across;
-    gloss = uGlow * (1.4 * streak * fall * vShare);
+    // The metal also gives back a warm light along the middle of each pipe.
+    float body = pow(across, 5.0);
+    gloss = uGlow * ((1.1 * streak + 0.3 * body) * fall * vShare) + uCove.rgb * body * 0.25;
     float mouth = step(abs(vUv.x), 0.5) * step(uMouth.x, vUv.y) * step(vUv.y, uMouth.y);
     albedo *= 1.0 - 0.85 * mouth;
   }
