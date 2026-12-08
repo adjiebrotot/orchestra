@@ -191,26 +191,26 @@ function mirrored(spec: ShellSpec): ShellSpec {
 }
 
 /**
- * The valley ribbon in front of the organ: a blade with a low wall at the foot of the organ and a
- * sharp tip at the other end. The foot and the top climb late (`sweep`).
+ * The valley ribbon in front of the organ: a broad twisted sheet that falls from a high outer end
+ * beside the terrace to a low end at the foot of the organ. The foot and the top climb late
+ * (`sweep`).
  */
 const VALLEY: ShellSpec = {
   ...RIBBON,
-  span: [-16, 31],
+  span: [5, 46],
   reach: [1.215, 1.3],
-  foot: [0.066, 0.1],
-  top: [0.11, 0.37],
-  lean: [0, 0.04],
-  bow: -0.02,
-  tip: [1, 0.04],
+  foot: [0.066, 0.2],
+  top: [0.15, 0.56],
+  lean: [0, 0.05],
+  bow: -0.03,
+  tip: [0.7, 0.15],
   anchor: 1,
-  sweep: 2.2,
+  sweep: 1.6,
 };
 
 /**
  * The ribbons: long bent blades that wrap the room in layers, as seen from the stage. The two
- * valley ribbons cross in front of the organ, and each of them has its own reach, so they do not
- * cut each other. Three ribbons stand behind each terrace and rise toward the ceiling. The first
+ * valley ribbons make a V, and the organ shows inside it. Three ribbons stand behind each terrace and rise toward the ceiling. The first
  * rises outward behind the terrace at the back corner of the stage, the second is the tall wall
  * that comes down from the side to the back corner, and the third stands high beside the organ and
  * comes down outward. The pale plaster wall shows between the layers.
@@ -257,7 +257,7 @@ const RIBBONS_SIDE: readonly ShellSpec[] = [
 
 const RIBBONS: readonly ShellSpec[] = [
   VALLEY,
-  { ...mirrored(VALLEY), reach: [1.24, 1.325] },
+  mirrored(VALLEY),
   ...RIBBONS_SIDE,
   ...RIBBONS_SIDE.map(mirrored),
 ];

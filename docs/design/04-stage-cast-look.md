@@ -1452,9 +1452,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       low end to a high end, and the high end leads its foot, so it is a point. Each second front
       stands behind its neighbors.
     - The ribbons (`VALLEY`, `RIBBONS_SIDE` of `wood-hall-shells.ts`, and their mirror images) are
-      long bent blades in layers. Two valley ribbons stand in front of the organ. Each is a low
-      wall at the foot of the organ and ends in a sharp tip, and they cross as seen from the room.
-      Each has its own reach, so they do not cut each other. Three ribbons stand behind each
+      long bent blades in layers. Two valley ribbons stand in front of the organ. Each is a
+      broad twisted sheet that falls steeply from a high outer end beside a side terrace to a low
+      end at the foot of the organ. The two together make a V, and the organ shows inside it. Three ribbons stand behind each
       terrace. The first rises outward behind the terrace at the back corner, the second is a
       tall wall that comes down from the side to the back corner, and the third stands high beside
       the organ and comes down outward. The foot and the top edge of a ribbon climb along its
@@ -1503,8 +1503,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     wall stands right behind the pipes (`WOOD_ORGAN_BACK`), so a dark gap shows between them and
     no stepped panel shows. A wall of slats stands behind that wall (`WOOD_ORGAN_CASE`), as the
     bright slat field around the organ. A wall of slats stands at the base of the pipes, and a
-    wave makes its top edge (`WOOD_ORGAN_BASE`). The two valley ribbons cross in front of the
-    base.
+    wave makes its top edge (`WOOD_ORGAN_BASE`). The two valley ribbons stand in front of the
+    base, with a gap between their low ends.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
