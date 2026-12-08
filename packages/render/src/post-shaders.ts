@@ -414,14 +414,27 @@ void main() {
 #ifdef SURFACE
   if (uSurfaceOn > 0.5) {
     vec4 surface = texture(uSurface, clamp(vUv, uSurfaceClamp.xy, uSurfaceClamp.zw));
+    // The depth of the haze comes with each frame of the surface pass.
+    vec4 world = uHazeInverse * vec4(vUv * 2.0 - 1.0, texture(uSceneDepth, vUv).x * 2.0 - 1.0, 1.0);
+    float onFloor = step(abs(world.y / world.w), 0.01);
 #ifdef FLOOR_GLOSS
     // The reflection comes from a smaller pass, so it covers only the pixels of the floor at full
-    // size, and not the edge of a foot or a chair leg on the floor. The depth of the haze comes
-    // with each frame of the surface pass.
-    vec4 world = uHazeInverse * vec4(vUv * 2.0 - 1.0, texture(uSceneDepth, vUv).x * 2.0 - 1.0, 1.0);
-    surface.rgb *= step(abs(world.y / world.w), 0.01);
+    // size, and not the edge of a foot or a chair leg on the floor.
+    surface.rgb *= onFloor;
 #endif
-    color = color * surface.a + surface.rgb;
+    float ao = surface.a;
+    vec3 shade = vec3(ao);
+    if (ao < 0.999 && onFloor < 0.5) {
+      // Multi-bounce shade (Jimenez 2016) keeps bright fur warm in folds. Floor pixels keep gray
+      // shade.
+      vec3 albedo = clamp(color, 0.0, 1.0);
+      vec3 mA = 2.0404 * albedo - 0.3324;
+      vec3 mB = -4.7951 * albedo + 0.6417;
+      vec3 mC = 2.7552 * albedo + 0.6903;
+      vec3 bounce = clamp(((ao * mA + mB) * ao + mC) * ao, vec3(ao), vec3(1.0));
+      shade = bounce;
+    }
+    color = color * shade + surface.rgb;
   }
 #endif
   color = hazed(color);

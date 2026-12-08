@@ -1838,12 +1838,14 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
 - **Contact shade** (`CONTACT_SHADE` of `packages/render/src/surface.ts`). A pass at half size reads
   the depth of the beam pass and finds the soft dark where two surfaces meet: under the feet, the
   chairs, and the stands, and in the crease between an arm and the trunk. The final pass multiplies
-  the scene by it, before the haze, as the ambient occlusion of a film render. A sample counts only
-  above a small angle over the face (`bias`), so a curved body gives no shade on itself. Each
-  pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the pattern. The
-  room of the hall gets no shade, because the depth pass has no hall. In the hall, the stage takes
-  a stronger and wider shade (`HALL_FINISH.contactShade`, `VenueLook.contactShade`), below
-  `CONTACT_SHADE.limit`. The high tier reads the depth many times for each pixel
+  the scene by it before the haze, as the ambient occlusion of a film render. Off the stage floor,
+  the final pass applies the Jimenez multi-bounce curve from the clamped scene color so bright fur
+  folds stay warm. Stage floor pixels keep the gray factor so contact shadows stay dark. A sample
+  counts only above a small angle over the face (`bias`), so a curved body gives no shade on
+  itself. Each pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the
+  pattern. The room of the hall gets no shade, because the depth pass has no hall. In the hall, the
+  stage takes a stronger and wider shade (`HALL_FINISH.contactShade`, `VenueLook.contactShade`),
+  below `CONTACT_SHADE.limit`. The high tier reads the depth many times for each pixel
   (`TIER_SETTINGS.high.contactSamples`). The medium tier has a cheap shade at a quarter size with
   fewer samples (`surfaceLevel`, `contactSamples`), because a phone image with no shade looks flat.
   The low tier has none (2.6).
