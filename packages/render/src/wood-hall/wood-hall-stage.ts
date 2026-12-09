@@ -39,8 +39,8 @@ export const WOOD_STAGE = {
   /** How far inside the bake of the props the front arc reads the bake, in meters. */
   bakeInset: 0.1,
   /**
-   * The boards of the stage top, as in a real concert stage: narrow and long, in meters, with a thin
-   * seam, and a small change of the tone from one board to the next.
+   * The boards of the stage top, as on a real concert stage: narrow and long, in meters, with a
+   * thin seam, and a small change of the tone from one board to the next.
    */
   boards: { width: 0.115, seam: 0.006, length: { min: 1.5, extra: 1.0 }, tone: 0.18 },
 } as const;
