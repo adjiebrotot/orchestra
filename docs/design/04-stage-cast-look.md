@@ -1495,13 +1495,17 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     front (`WOOD_SEATS.rise`), so the rows show above the parapet as a clear rake. The balconies
     stand at different heights around the stage. The terraces behind the stage hold no player. The
     stalls stand on the light wood floor of the audience (`WOOD_HALL_COLORS.floor`), in arcs around
-    the front of the stage, with a center aisle. A seat is an upholstered block with a back that has
-    a round top (`WOOD_HALL.seat`). Its colors are a muted terracotta (`WOOD_HALL_COLORS.seat`,
-    `WOOD_HALL_COLORS.cushion`), so the seats stay clear of the light wood and do not glow orange.
-    The seats of the terraces have a muted warm brown (`WOOD_HALL_COLORS.balconySeat`,
-    `WOOD_HALL_COLORS.balconyCushion`) with lit tops, as in the app image. The top of a seat back is
-    lit and the gap between two rows stays dark, so the stalls read as rows and not as one dark
-    mass.
+    the front of the stage, with a center aisle. The floor is made of narrow boards that run toward
+    the stage (`FLOOR_BOARDS` of `wood-hall-shader.ts`): 12 cm wide and 2.2 m long, with the end
+    joints at a different place in each row, a thin seam that is a little darker than the boards,
+    and a small tone and a fine grain for each board. A seam is never thinner than a pixel, and the
+    fine grain fades out with the pixel footprint, so the far floor shows no shimmer. A seat is an
+    upholstered block with a back that has a round top (`WOOD_HALL.seat`). Its colors are a muted
+    terracotta (`WOOD_HALL_COLORS.seat`, `WOOD_HALL_COLORS.cushion`), so the seats stay clear of the
+    light wood and do not glow orange. The seats of the terraces have a muted warm brown
+    (`WOOD_HALL_COLORS.balconySeat`, `WOOD_HALL_COLORS.balconyCushion`) with lit tops, as in the app
+    image. The top of a seat back is lit and the gap between two rows stays dark, so the stalls read
+    as rows and not as one dark mass.
   - **Walls** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is smooth,
     mid-tone wood (`WOOD_HALL_COLORS.wall`) around the stage end, so the walls stand out against it.
     The rest of the wall is plaster. Vertical slats of different width, with a dark gap between

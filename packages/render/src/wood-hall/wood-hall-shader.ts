@@ -11,6 +11,19 @@ const SLAT_LIGHT = { gap: 0.2, wash: 2.0, reach: 0.9 } as const;
 
 /** The broad grain of a wall: the strength, and the width and length of a band in meters. */
 const WALL_GRAIN = { strength: 0.42, width: 1.3, length: 18 } as const;
+/**
+ * The boards of the audience floor, in meters: the width and the length of a board, the width of a
+ * seam, and the largest change of the color of a board by its tone, its grain, and its seam, as a
+ * factor. The boards run toward the stage.
+ */
+const FLOOR_BOARDS = {
+  width: 0.12,
+  length: 2.2,
+  seam: 0.005,
+  tone: 0.1,
+  grain: 0.08,
+  seamDark: 0.4,
+} as const;
 const GALLERY_FLOOR = WOOD_TIERS.count * WOOD_TIERS.rise;
 
 /** The shader of the wood hall (design 4.5, wood hall). The mesh takes no scene light. */
@@ -199,6 +212,28 @@ void main() {
     albedo *= mix(${SLAT_LIGHT.gap.toFixed(2)}, 0.8 + 0.4 * woodHash(vec2(id, 9.1)), fill);
     light += uWash.rgb * ${SLAT_LIGHT.wash.toFixed(1)} *
       exp(-max(vWorld.y - ${GALLERY_FLOOR.toFixed(3)} * uUnit, 0.0) / (${SLAT_LIGHT.reach.toFixed(2)} * uUnit));
+  } else if (kind == ${WOOD_KIND.floor}) {
+    // Narrow boards with staggered end joints, a thin seam, and a tone and a grain for each board.
+    // A seam is never thinner than a pixel, and the fine grain fades out with the pixel footprint.
+    float across = vWorld.x / ${FLOOR_BOARDS.width.toFixed(3)};
+    float row = floor(across);
+    float along = vWorld.z / ${FLOOR_BOARDS.length.toFixed(2)} + 9.0 * woodHash(vec2(row, 5.1));
+    float tone = woodHash(vec2(row, floor(along)));
+    float edgeAcross = min(fract(across), 1.0 - fract(across)) * ${FLOOR_BOARDS.width.toFixed(3)};
+    float edgeAlong = min(fract(along), 1.0 - fract(along)) * ${FLOOR_BOARDS.length.toFixed(2)};
+    float halfSeam = ${(FLOOR_BOARDS.seam / 2).toFixed(4)};
+    float wide = max(halfSeam, 0.75 * max(fwidth(vWorld.x), fwidth(vWorld.z)));
+    float seamAcross = 1.0 - smoothstep(0.5 * wide, wide, edgeAcross);
+    float seamAlong = 1.0 - smoothstep(0.5 * wide, wide, edgeAlong);
+    float boardSeam = max(seamAcross, seamAlong) * (halfSeam / wide);
+    vec2 offset = vec2(tone * 53.0, tone * 17.0);
+    float lines = woodOctave(vec2(vWorld.z * 0.9 + offset.x, vWorld.x * 140.0 + offset.y));
+    float fine = woodOctave(vec2(vWorld.z * 2.2 + offset.x, vWorld.x * 380.0 + offset.y));
+    float figure = woodOctave(vec2(vWorld.z * 0.5 + offset.y, vWorld.x * 11.0 + offset.x));
+    float grain = clamp((lines - 0.5) * 1.1 + (fine - 0.5) * 0.6 + (figure - 0.5) * 0.9, -1.0, 1.0);
+    albedo *= 1.0 + ${FLOOR_BOARDS.tone.toFixed(2)} * (2.0 * tone - 1.0);
+    albedo *= 1.0 + ${FLOOR_BOARDS.grain.toFixed(2)} * grain;
+    albedo *= 1.0 - ${FLOOR_BOARDS.seamDark.toFixed(2)} * boardSeam;
   } else if (kind == ${WOOD_KIND.seat}) {
     // A seat is darker at its foot, where the next row hides the light.
     albedo *= mix(0.4, 1.0, smoothstep(0.0, 0.75, vUv.y));
