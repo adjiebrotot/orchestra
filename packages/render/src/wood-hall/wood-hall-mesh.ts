@@ -24,7 +24,7 @@ export const WOOD_KIND = {
   leaf: 10,
   /** The face of a big wall of the room: a lit top edge and a wash that falls to a mid wood tone. */
   wall: 11,
-  /** The top of a tier: boards along its arc. Its `uv` gives the place along the arc and across it. */
+  /** The top of a tier: boards along its arc. The `uv` is the place along the arc and across. */
   tread: 12,
 } as const;
 

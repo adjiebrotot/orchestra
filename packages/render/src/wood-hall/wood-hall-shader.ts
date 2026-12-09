@@ -21,9 +21,9 @@ const FLOOR_BOARDS = {
   width: 0.12,
   length: 2.2,
   seam: 0.005,
-  tone: 0.1,
+  tone: 0.07,
   grain: 0.08,
-  seamDark: 0.4,
+  seamDark: 0.55,
 } as const;
 const GALLERY_FLOOR = WOOD_TIERS.count * WOOD_TIERS.rise;
 
