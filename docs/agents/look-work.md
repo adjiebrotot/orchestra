@@ -42,7 +42,8 @@ files.
    `look-values.ts`.
 3. In `apps/web/`, add the option and its help text (`app/settings.ts`), and the paths of the two
    pictures (`ui/settings.ts`, `ui/postcard.ts`).
-4. Add the crop of the venue to `tools/site/src/scene-pictures.ts`, and run `pnpm scene-pictures`.
+4. Add the crop of the small picture of the venue to `tools/site/src/scene-pictures.ts`, and run
+   `pnpm scene-pictures`. The postcard picture needs no crop.
 5. Describe the venue in design 4.5, its camera room in design 5.6, and the setting in design 2.8.
 6. Check `pnpm size`, a still of each view, and `pnpm frozen --base main` for the other venues.
    Compare `pnpm frame --free --scene=<id>` with `--scene=hall`. For a venue with walls, add its

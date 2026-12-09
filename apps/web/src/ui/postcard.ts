@@ -10,7 +10,11 @@ export interface VenueChange {
   readonly venue: SceneId;
 }
 
-/** The 1280 × 800 px pictures in `public/scenes/postcards/` (`pnpm scene-pictures`, design 2.8). */
+/**
+ * The pictures in `public/scenes/postcards/` (`pnpm scene-pictures`, design 2.8). Each one shows the
+ * box of {@link copiedBox} at a window of 1440 × 900 px with the open drawer, so its aspect ratio
+ * fits the box and `object-fit: cover` shows all of it.
+ */
 const POSTCARD_PICTURES: Readonly<Record<SceneId, string>> = {
   hall: 'scenes/postcards/hall.webp',
   'wood-hall': 'scenes/postcards/wood-hall.webp',
@@ -118,9 +122,10 @@ function delay(ms: number): Promise<void> {
 
 /**
  * Gives the largest box inside `free` centered on the camera frame middle, in CSS pixels, so that
- * the stage stands in the middle of the card with no panel on it (design 2.8).
+ * the stage stands in the middle of the card with no panel on it (design 2.8). The tool
+ * `scene-pictures.ts` calls it to crop the postcard pictures.
  */
-function copiedBox(free: ScreenBox, view: ViewFrame | null): ScreenBox {
+export function copiedBox(free: ScreenBox, view: ViewFrame | null): ScreenBox {
   if (!view) {
     return free;
   }

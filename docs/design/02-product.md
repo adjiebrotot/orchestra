@@ -572,9 +572,16 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     and fades into the live view.
   - The steps animate only the transform and the opacity, so the compositor runs them while a
     build blocks the page. The card stands over the canvas and below the UI.
-  - The pictures are frames of the app at 1280 × 800 px in `apps/web/public/scenes/postcards/`
-    (`pnpm scene-pictures`). They load at the first pointer or focus on the setting "Scene", so the
-    first download does not hold them (7.2). The small picture of the setting shows until the
+  - The pictures in `apps/web/public/scenes/postcards/` (`pnpm scene-pictures`) show the venue as
+    the live view shows it just after a change: the default view, with the stage and the light
+    effects. They show no player and no prop, because these depend on the piece, and the players
+    fade in on the empty stage. Each picture is the box of `copiedBox()` at a window of 1440 × 900
+    px with the open drawer on the tab "Settings". The tool reads the box from the app, so the card
+    ends on the place and at the scale of the live canvas below it. The stage keeps the baked
+    shadows of the chairs and the stands of the default piece. In a window of another size,
+    `object-fit: cover` fits the picture to the box, and a wider window shows the picture larger
+    than the live view. The pictures load at the first pointer or focus on the setting "Scene", so
+    the first download does not hold them (7.2). The small picture of the setting shows until the
     large picture loads.
   - The fade stays for each other build, with reduced motion (2.5), when the stage draws no frame
     in `FRAME_COPY_WAIT_MS`, and when the free part of the window is too small for a card
