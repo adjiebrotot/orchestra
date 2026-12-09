@@ -31,7 +31,7 @@ export const WOOD_TIERS = {
   flightStep: 1,
   /** The height of one band of the glow under a tread, and the brightness of each band from the top. */
   glowHeight: 0.04,
-  glow: [0.55, 0.25, 0.1, 0.04],
+  glow: [0.85, 0.36, 0.13, 0.05],
   /** The plan scale of the wall behind the gallery. */
   wall: 1.68,
 } as const;
