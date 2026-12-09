@@ -13,7 +13,6 @@ import { WOOD_KIND, WoodHallFaces } from './wood-hall-mesh.ts';
 import type { FaceLook, WoodKind } from './wood-hall-mesh.ts';
 import {
   WOOD_ORGAN,
-  WOOD_ORGAN_BACK,
   organBackGrid,
   organBaseGrid,
   organCaseGrid,
@@ -67,8 +66,6 @@ export const WOOD_HALL_COLORS = {
   base: '#5c3519',
   /** The dark wall behind the pipes of the organ. */
   gap: '#1a0c03',
-  /** The lit wall above the pipes of the organ. */
-  backdrop: '#e6ddd2',
 } as const;
 
 /** The build values of the wood hall (design 4.5, wood hall). */
@@ -277,7 +274,6 @@ interface Palette {
   readonly wall: Rgb;
   readonly base: Rgb;
   readonly gap: Rgb;
-  readonly backdrop: Rgb;
 }
 
 /** Adds the terrace behind a front. `front` is the index of the occluder of that front. */
@@ -411,14 +407,7 @@ function pipeShine(place: number): number {
 
 /** Adds the pipes of the organ. */
 function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
-  faces.addGrid(organBackGrid(unit, 'gap'), palette.gap, WOOD_KIND.deck, 1);
-  const above = organBackGrid(unit, 'above');
-  const ramp = WOOD_ORGAN_BACK.shares;
-  const shares = new Float32Array((above.columns + 1) * (above.rows + 1));
-  for (let k = 0; k < shares.length; k++) {
-    shares[k] = k < above.columns + 1 ? ramp[0] : ramp[1];
-  }
-  faces.addGrid(above, palette.backdrop, WOOD_KIND.plaster, shares);
+  faces.addGrid(organBackGrid(unit), palette.gap, WOOD_KIND.deck, 1);
   for (const pipe of organPipes(unit)) {
     const [fx, fz] = pipe.toRoom;
     const front: Vec3 = [
@@ -506,7 +495,6 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     wall: srgb(WOOD_HALL_COLORS.wall),
     base: srgb(WOOD_HALL_COLORS.base),
     gap: srgb(WOOD_HALL_COLORS.gap),
-    backdrop: srgb(WOOD_HALL_COLORS.backdrop),
   };
   const faces = new WoodHallFaces();
 

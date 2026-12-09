@@ -7,7 +7,7 @@ import { WOOD_TIERS } from './wood-hall-tiers.ts';
  * the light (a factor of `uWash`), and the height in hall units at which it falls to 1/e. The
  * light starts at the gallery floor.
  */
-const SLAT_LIGHT = { gap: 0.2, wash: 1.9, reach: 0.2 } as const;
+const SLAT_LIGHT = { gap: 0.2, wash: 1.9, reach: 0.3 } as const;
 const GALLERY_FLOOR = WOOD_TIERS.count * WOOD_TIERS.rise;
 
 /** The shader of the wood hall (design 4.5, wood hall). The mesh takes no scene light. */

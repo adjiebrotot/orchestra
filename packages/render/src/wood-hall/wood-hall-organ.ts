@@ -86,8 +86,6 @@ export const WOOD_ORGAN_BACK = {
   over: 0.05,
   /** How far the dark part of the wall goes above the pipe at each angle, in hall units. */
   margin: 0.012,
-  /** The light share of the lit wall above the dark part, at its foot and at its top. */
-  shares: [0.2, 0.4],
 } as const;
 
 /** The wall of slats behind the pipes: the bright field of slats around the organ. */
@@ -95,7 +93,7 @@ export const WOOD_ORGAN_CASE = {
   /** The plan scale of the wall: behind the pipes. */
   reach: 1.41,
   /** Half of the width of the wall, in degrees. */
-  halfSpan: 26,
+  halfSpan: 36,
   /** The height of its top above the stage top, in hall units. */
   top: 0.8,
   /** The count of cells along its width and along its height. */
@@ -225,11 +223,11 @@ function pipeEnvelope(angle: number, unit: number): number {
 }
 
 /**
- * Gives a wall behind the pipes as a grid, with `unit` in meters. The `gap` wall goes up to a
- * little above the longest pipe at each angle, so a dark gap shows between the pipes. The `above`
- * wall goes from there up to the top of the organ.
+ * Gives the dark wall behind the pipes as a grid, with `unit` in meters. It goes up to a little
+ * above the longest pipe at each angle, so a dark gap shows between the pipes. The wall of slats
+ * shows above it.
  */
-export function organBackGrid(unit: number, part: 'gap' | 'above'): SurfaceGrid {
+export function organBackGrid(unit: number): SurfaceGrid {
   const wall = WOOD_ORGAN_BACK;
   const span = ORGAN_HALF_SPAN + wall.extra;
   const floor = galleryHeight(unit);
@@ -239,8 +237,7 @@ export function organBackGrid(unit: number, part: 'gap' | 'above'): SurfaceGrid 
       const angle = (2 * s - 1) * span;
       const [x, z] = planPoint(angle * MathUtils.DEG2RAD, wall.reach);
       const edge = Math.min(pipeEnvelope(angle, unit) + wall.margin * unit, top);
-      const height = part === 'gap' ? edge * t : edge + (top - edge) * t;
-      return [x * unit, floor + height, z * unit];
+      return [x * unit, floor + edge * t, z * unit];
     },
     BACK_COLUMNS,
     1,

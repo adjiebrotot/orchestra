@@ -1522,12 +1522,11 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     saturation lift of the final pass keeps the gold from going pale. One dark brown wall
     (`WOOD_HALL_COLORS.gap`) stands right behind the pipes (`WOOD_ORGAN_BACK`) and ends a little
     above the longest pipe at each angle (`margin`), so a dark gap shows between the pipes and no
-    stepped panel shows. A light warm off-white plaster wall (`WOOD_HALL_COLORS.backdrop`, the same
-    color as `plaster`) stands above that line, up to the top of the organ. It is dimly lit: it
-    is dimmer near the pipes and brighter toward its top (`shares`), so it stays darker than the
-    walls and the wings. A wall of slats stands behind that wall
-    (`WOOD_ORGAN_CASE`), as a lit backdrop around the organ. The slats stay darker than the pipes,
-    so the pipes stand out in front of them. A wall of slats stands at the base of the pipes, and a
+    stepped panel shows. A tall wall of vertical slats stands behind that wall (`WOOD_ORGAN_CASE`).
+    It shows above the dark wall, so the slats rise above the pipes and around the organ, up to
+    the ceiling, and it is wider than the organ, so it shows beside the ends of the back wall. A
+    warm glow comes from below (`SLAT_LIGHT` of the shader) and falls off with the height. The
+    slats stay darker than the pipes, so the pipes stand out in front of them. A wall of slats stands at the base of the pipes, and a
     wave makes its top edge (`WOOD_ORGAN_BASE`). The back wall stands in front of the base. Its
     low ends meet on the middle line, so it hides the base and the foot of the pipes, and the
     pipes show above it.
