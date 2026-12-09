@@ -131,6 +131,12 @@ float veneer(vec2 uv) {
 // The color factor of narrow boards at the place p, in meters, along the boards and then across
 // them. The boards have staggered end joints, a thin seam, and a tone and a grain for each board. A
 // seam is never thinner than a pixel, and the fine grain fades out with the pixel footprint.
+float boardOctave(vec2 q) {
+  vec2 w = fwidth(q);
+  float fade = smoothstep(0.12, 0.3, max(w.x, w.y));
+  return fade >= 1.0 ? 0.5 : mix(woodNoise(q), 0.5, fade);
+}
+
 float boardsFactor(vec2 p) {
   float across = p.y / ${FLOOR_BOARDS.width.toFixed(3)};
   float row = floor(across);
@@ -144,9 +150,9 @@ float boardsFactor(vec2 p) {
   float seamAlong = 1.0 - smoothstep(0.5 * wide, wide, edgeAlong);
   float seam = max(seamAcross, seamAlong) * (halfSeam / wide);
   vec2 offset = vec2(tone * 53.0, tone * 17.0);
-  float lines = woodOctave(vec2(p.x * 0.9 + offset.x, p.y * 140.0 + offset.y));
-  float fine = woodOctave(vec2(p.x * 2.2 + offset.x, p.y * 380.0 + offset.y));
-  float figure = woodOctave(vec2(p.x * 0.5 + offset.y, p.y * 11.0 + offset.x));
+  float lines = boardOctave(vec2(p.x * 0.9 + offset.x, p.y * 140.0 + offset.y));
+  float fine = boardOctave(vec2(p.x * 2.2 + offset.x, p.y * 380.0 + offset.y));
+  float figure = boardOctave(vec2(p.x * 0.5 + offset.y, p.y * 11.0 + offset.x));
   float grain = clamp((lines - 0.5) * 1.1 + (fine - 0.5) * 0.6 + (figure - 0.5) * 0.9, -1.0, 1.0);
   return (1.0 + ${FLOOR_BOARDS.tone.toFixed(2)} * (2.0 * tone - 1.0)) *
     (1.0 + ${FLOOR_BOARDS.grain.toFixed(2)} * grain) *

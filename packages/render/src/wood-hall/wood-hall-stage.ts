@@ -405,13 +405,20 @@ uniform vec3 uWoodFillColor;
 uniform float uWoodPale;
 uniform vec3 uWoodSheen;
 uniform float uBoardGrain;
+// One octave of the grain. It is the same as woodOctave(), but it skips the noise when the octave is
+// faded out, which is most of the floor, so the grain costs little.
+float boardOctave(vec2 q) {
+  vec2 w = fwidth(q);
+  float fade = smoothstep(0.12, 0.3, max(w.x, w.y));
+  return fade >= 1.0 ? 0.5 : mix(woodNoise(q), 0.5, fade);
+}
 // The fine grain of a board, from -1 to 1: long lines along the board, a finer noise on them, and a
 // soft figure. Each board has its own offset.
 float boardGrain(vec3 p, float plank) {
   vec2 o = vec2(plank * 53.0, plank * 17.0);
-  float lines = woodOctave(vec2(p.x * 0.9 + o.x, p.z * 140.0 + o.y));
-  float fine = woodOctave(vec2(p.x * 2.2 + o.x, p.z * 380.0 + o.y));
-  float figure = woodOctave(vec2(p.x * 0.5 + o.y, p.z * 11.0 + o.x));
+  float lines = boardOctave(vec2(p.x * 0.9 + o.x, p.z * 140.0 + o.y));
+  float fine = boardOctave(vec2(p.x * 2.2 + o.x, p.z * 380.0 + o.y));
+  float figure = boardOctave(vec2(p.x * 0.5 + o.y, p.z * 11.0 + o.x));
   return clamp((lines - 0.5) * 1.1 + (fine - 0.5) * 0.6 + (figure - 0.5) * 1.6, -1.0, 1.0);
 }`,
   roughness: WOOD_STAGE_FINISH.roughness,
