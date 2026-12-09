@@ -360,7 +360,7 @@ export const WOOD_STAGE_FINISH = {
   plankRoughness: 0.06,
   plankGloss: 0.2,
   seamGloss: 0.5,
-  sheen: [1.0, 0.78, 0.5],
+  sheen: [0.8, 0.62, 0.4],
 } as const;
 
 const FILL_GLSL = /* glsl */ `
