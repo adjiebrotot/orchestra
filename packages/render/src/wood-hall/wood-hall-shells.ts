@@ -206,10 +206,10 @@ function mirrored(spec: ShellSpec): ShellSpec {
  */
 const VALLEY: ShellSpec = {
   ...RIBBON,
-  span: [0, 46],
-  reach: [1.215, 1.3],
+  span: [0, 40],
+  reach: [1.215, 1.28],
   foot: [0, 0],
-  top: [0.15, 0.56],
+  top: [0.15, 0.5],
   lean: [0, 0.05],
   bow: 0,
   tip: [1, 0],
@@ -230,21 +230,21 @@ const VALLEY: ShellSpec = {
 const WINGS: readonly ShellSpec[] = [
   {
     ...RIBBON,
-    span: [38, 112],
+    span: [34, 112],
     reach: [1.43, 1.55],
     foot: [0, 0],
     top: [0.3, 0.42],
   },
   {
     ...RIBBON,
-    span: [40, 112],
+    span: [32, 112],
     reach: [1.5, 1.62],
     foot: [0.3, 0.42],
     top: [0.42, 0.58],
   },
   {
     ...RIBBON,
-    span: [42, 112],
+    span: [30, 112],
     reach: [1.57, 1.66],
     foot: [0.42, 0.58],
     top: [0.58, 0.78],

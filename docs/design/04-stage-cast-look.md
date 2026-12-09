@@ -1457,7 +1457,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     - The back wall (`VALLEY` of `wood-hall-shells.ts` and its mirror image) is one solid wall right
       behind the top tier. Its foot is on the floor, so no dark space shows under its edge. Its top
       edge is a wave: low at the foot of the organ, rising to both sides, and ending in a point
-      at each outer end. The organ stands behind the wave, and its pipes show above it.
+      at each outer end. The wings start behind the ends of the back wall, so the default view
+      shows the layers of the wings beside the wave. The organ stands behind the wave, and its
+      pipes show above it.
     - The wings (`WINGS` of `wood-hall-shells.ts` and their mirror images) are three solid walls
       at each side of the stage, one over the other, behind the terraces. Each wall starts low near
       the back corner of the stage and rises outward toward the side wall. The foot of a wall is
