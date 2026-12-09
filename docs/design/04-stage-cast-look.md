@@ -1541,20 +1541,20 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
-    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`) that keeps
-    the lit floor a pale honey maple and not an orange. A soft
-    amber glow falls down the front face from under the lip of the half circle
-    (`WOOD_STAGE_LIP`, `addStageLip()`): a few bands that get dimmer toward the bottom, so no sharp
-    line shows. The tone of a slat stays away from the exact skirt color (`WOOD_STAGE.skirtGap`),
-    because the stage shader reads that color as a lighter step face. The half circle leaves the
-    square that the bake of the props covers, and the
-    cut corners of that square hold no bake. So the stage surface of the wood hall reads the
-    bake at the nearest texel inside the square (`WOOD_STAGE.bakeInset`), and no dark panel shows
-    in the front face. A warm fill (`WOOD_STAGE_FILL`) grows on the boards toward the edge of the
-    half circle, so the outer boards stay honey wood to the edge and the seams between them stay
-    soft, as in the app image. Part of the fill follows the tone of each board
-    (`WOOD_STAGE_FILL.keep`), so the boards keep their grain. The fill is an added light, so it
-    does not follow the shadows. No riser stands under a row of the orchestra.
+    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`), and a part
+    of the board color goes to gray on the top boards (`WOOD_STAGE_FILL.pale`), so the lit floor is
+    a pale natural maple and not an orange. A soft warm glow falls down the front face from under
+    the lip of the half circle (`WOOD_STAGE_LIP`, `addStageLip()`): a few bands that get dimmer
+    toward the bottom, so no sharp line shows. The tone of a slat stays away from the exact skirt
+    color (`WOOD_STAGE.skirtGap`), because the stage shader reads that color as a lighter step face.
+    The half circle leaves the square that the bake of the props covers, and the cut corners of that
+    square hold no bake. So the stage surface of the wood hall reads the bake at the nearest texel
+    inside the square (`WOOD_STAGE.bakeInset`), and no dark panel shows in the front face. A pale
+    warm fill (`WOOD_STAGE_FILL`) grows on the boards toward the edge of the half circle, so the
+    outer boards stay light maple to the edge and the seams between them stay soft, as in the app
+    image. Part of the fill follows the tone of each board (`WOOD_STAGE_FILL.keep`), so the boards
+    keep their grain. The fill is an added light, so it does not follow the shadows. No riser stands
+    under a row of the orchestra.
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
     of the lit stage, which falls with the distance, and a light from below near the floor. The glow
@@ -1619,16 +1619,17 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     the wood a little (`WOOD_HALL.tone`), so two shells that overlap stay apart. The wood has a soft
     sheen toward the stage and at grazing angles (`WOOD_HALL_LIGHT.sheen`).
   - **Look** (`WOOD_HALL_LOOK` of `venue.ts`). The venue keeps the lights of the players and the
-    post values of the concert hall, but the key light and the rim lights are a warm white
-    (`WOOD_HALL_LOOK.keyColor`), and the sky of the fill light is a warm brown
+    post values of the concert hall, but the key light and the rim lights are a near-white light of
+    about 5000 K (`WOOD_HALL_LOOK.keyColor`), and the sky of the fill light is a mid brown
     (`WOOD_HALL_LOOK.fillSky`). Thus the wood gives its own color, the lit stage and the white fur
-    read as natural maple and cream, and the shade stays a deep brown. The post pass has no
+    read as natural maple and white, and the shade stays a mid brown. The post pass has no
     saturation lift, so the saturation of the wood falls as the light rises, as in the reference.
-    Its own values are the clear color, the tint of the stage, the
-    black point, a low toe (`WOOD_HALL_LOOK.toe`) so that the shade of the room stays warm and
-    open, and a thinner haze and a weaker beam than the concert hall, for a crisp image. The haze
-    is a deep orange, so the far wood keeps its hue.
-    The room haze fills the box of the room (`woodHallBox()`).
+    Its own values are the clear color, the tint of the stage, the black point, a low toe
+    (`WOOD_HALL_LOOK.toe`) so that the shade of the room stays warm and open, and a thinner haze and
+    a weaker beam than the concert hall, for a crisp image. The haze is a pale warm gray
+    (`hazeColor`), so the far wood stays clean. The vignette of the frame is weak
+    (`WOOD_HALL_LOOK.vignette`), so the corners stay light. The room haze fills the box of the room
+    (`woodHallBox()`).
   - **Camera.** The venue uses the shared default view (`VENUE_VIEW`). Its camera room is
     `woodHallCameraRoom()` (5.6).
 - **Christmas town** (`TOWN` and `TOWN_COLORS` of `packages/render/src/christmas-town/christmas-town.ts`, and the

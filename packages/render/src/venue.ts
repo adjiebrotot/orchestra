@@ -276,18 +276,20 @@ function nightValues(far = 0): DaylightValues {
  */
 export const WOOD_HALL_LOOK = {
   clearColor: '#0d0a08',
-  /** In sRGB. A warm white, so that the wood gives its own color to the lit stage and the cast. */
-  keyColor: '#ffd9b4',
-  /** In sRGB. A warm brown in place of the gray of the concert hall, so that the shade stays brown. */
-  fillSky: '#3a2410',
+  /** In sRGB. A near-white light of about 5000 K, so that the wood gives its own color. */
+  keyColor: '#ffe6cf',
+  /** In sRGB. A mid brown in place of the gray of the concert hall, so that the shade stays brown. */
+  fillSky: '#46372a',
   /** In linear values. It lifts the walnut of the stage boards to a light maple. */
-  stageTint: [2.1, 2.55, 3.0],
+  stageTint: [1.8, 2.9, 3.6],
   /** In linear values. It makes the dark skirt read as the maple steps of the stage edge. */
   stepTone: [3.6, 3.1, 2.5],
-  /** In linear values, before the phase. */
-  hazeColor: [0.26, 0.13, 0.05],
+  /** In linear values, before the phase. A pale warm gray, so that the far wood stays clean. */
+  hazeColor: [0.3, 0.24, 0.17],
   /** For each stage side of distance. A thin haze, so that the far wood keeps its hue. */
-  hazeDensity: 0.03,
+  hazeDensity: 0.02,
+  /** The factor of the vignette of the frame. A weak vignette, so that the corners stay light. */
+  vignette: 0.45,
   /** Relative to the concert hall. The light of this hall is calm and even. */
   beamScale: 0.5,
   floorGloss: 1.4,
@@ -391,6 +393,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       environment: ENVIRONMENT,
       view: VENUE_VIEW,
       ...nightValues(),
+      vignette: wood?.vignette ?? 1,
       floorGloss: wood?.floorGloss ?? HALL_FINISH.floorGloss,
       contactShade: HALL_FINISH.contactShade,
       backdrop: null,

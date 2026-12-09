@@ -324,19 +324,22 @@ const BAKE_REACH_GLSL = /* glsl */ `
  * A warm fill on the boards of the stage that grows toward the edge of the half circle, so the
  * outer boards stay honey wood and the seams between them stay soft. `from` and `to` are the
  * distances from the middle of the half circle, as a part of its radius. `color` is in linear
- * values. `keep` is the part of the fill that follows the tone of each board.
+ * values. `keep` is the part of the fill that follows the tone of each board. `pale` is the part of
+ * the color of a top board that goes to gray, so the boards read as natural maple.
  */
 export const WOOD_STAGE_FILL = {
   from: 0.3,
   to: 1,
-  color: [0.3, 0.1, 0.015],
+  color: [0.28, 0.2, 0.12],
   keep: 0.5,
+  pale: 0.5,
 } as const;
 
 const FILL_GLSL = /* glsl */ `
 float woodRim = smoothstep(uWoodFill.x, uWoodFill.y, length(vec2(vStagePosition.x, vStagePosition.z - uWoodArc.x)) / uWoodArc.y);
 float woodTone = mix(1.0, clamp(dot(diffuseColor.rgb, vec3(0.3333)) / 0.4, 0.4, 1.6), uWoodFill.z);
 totalEmissiveRadiance += onPlank * woodRim * woodTone * uWoodFillColor;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), onPlank * uWoodPale);
 `;
 
 const WOOD_SURFACE: StageSurface = {
@@ -351,12 +354,14 @@ const WOOD_SURFACE: StageSurface = {
         value: new Vector3(WOOD_STAGE_FILL.from, WOOD_STAGE_FILL.to, WOOD_STAGE_FILL.keep),
       },
       uWoodFillColor: { value: new Vector3(...WOOD_STAGE_FILL.color) },
+      uWoodPale: { value: WOOD_STAGE_FILL.pale },
     };
   },
   declarations: `${WALNUT_STAGE.surface.declarations}
 uniform vec3 uWoodArc;
 uniform vec3 uWoodFill;
-uniform vec3 uWoodFillColor;`,
+uniform vec3 uWoodFillColor;
+uniform float uWoodPale;`,
   color: BAKE_REACH_GLSL + WALNUT_STAGE.surface.color,
   emissive: WALNUT_STAGE.surface.emissive + FILL_GLSL,
 };
