@@ -42,7 +42,7 @@ export const WOOD_STAGE = {
    * The boards of the stage top, as in a real concert stage: narrow and long, in meters, with a thin
    * seam, and a small change of the tone from one board to the next.
    */
-  boards: { width: 0.115, seam: 0.006, length: { min: 1.5, extra: 1.0 }, tone: 0.14 },
+  boards: { width: 0.115, seam: 0.006, length: { min: 1.5, extra: 1.0 }, tone: 0.18 },
 } as const;
 
 const BOARD = WOOD_STAGE.boards;
@@ -352,10 +352,10 @@ export const WOOD_STAGE_FILL = {
  */
 export const WOOD_STAGE_FINISH = {
   roughness: 0.45,
-  clearcoat: 0.35,
+  clearcoat: 0.3,
   clearcoatRoughness: 0.3,
-  specular: 0.45,
-  grain: 0.09,
+  specular: 0.35,
+  grain: 0.1,
   coarseGrain: 0.07,
   plankRoughness: 0.06,
   plankGloss: 0.2,
@@ -412,7 +412,7 @@ float boardGrain(vec3 p, float plank) {
   float lines = woodOctave(vec2(p.x * 0.9 + o.x, p.z * 140.0 + o.y));
   float fine = woodOctave(vec2(p.x * 2.2 + o.x, p.z * 380.0 + o.y));
   float figure = woodOctave(vec2(p.x * 0.5 + o.y, p.z * 11.0 + o.x));
-  return clamp((lines - 0.5) * 1.1 + (fine - 0.5) * 0.6 + (figure - 0.5) * 0.9, -1.0, 1.0);
+  return clamp((lines - 0.5) * 1.1 + (fine - 0.5) * 0.6 + (figure - 0.5) * 1.6, -1.0, 1.0);
 }`,
   roughness: WOOD_STAGE_FINISH.roughness,
   clearcoat: WOOD_STAGE_FINISH.clearcoat,
@@ -420,7 +420,7 @@ float boardGrain(vec3 p, float plank) {
   color:
     BAKE_REACH_GLSL +
     WALNUT_STAGE.surface.color +
-    'diffuseColor.rgb *= (1.0 + uBoardGrain * boardGrain(vStagePosition, stagePlank)) * (1.0 - 0.4 * stageSeam);\n',
+    'diffuseColor.rgb *= (1.0 + uBoardGrain * boardGrain(vStagePosition, stagePlank)) * (1.0 - 0.55 * stageSeam);\n',
   emissive: WALNUT_STAGE.surface.emissive + FILL_GLSL,
 };
 
