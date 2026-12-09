@@ -9,7 +9,7 @@ import { WOOD_TIERS } from './wood-hall-tiers.ts';
  */
 const SLAT_LIGHT = { gap: 0.2, wash: 1.9, reach: 0.3 } as const;
 
-/** The broad bands of grain of a wall: their strength, and their width across the wall in metres. */
+/** The broad grain of a wall: the strength, and the width and length of a band in meters. */
 const WALL_GRAIN = { strength: 0.42, width: 1.3, length: 18 } as const;
 const GALLERY_FLOOR = WOOD_TIERS.count * WOOD_TIERS.rise;
 
@@ -164,7 +164,10 @@ void main() {
     albedo *= 1.0 + uGrain.y * woodGrain(vec3(vUv.x, 0.0, vUv.y));
     if (wall) {
       float bend = woodNoise(vec2(vUv.x / ${WALL_GRAIN.length.toFixed(1)}, 7.0));
-      float band = woodNoise(vec2(vUv.x / ${WALL_GRAIN.length.toFixed(1)} + bend, vUv.y / ${WALL_GRAIN.width.toFixed(1)}));
+      float band = woodNoise(vec2(
+        vUv.x / ${WALL_GRAIN.length.toFixed(1)} + bend,
+        vUv.y / ${WALL_GRAIN.width.toFixed(1)}
+      ));
       albedo *= 1.0 + ${WALL_GRAIN.strength.toFixed(2)} * (smoothstep(0.2, 0.8, band) - 0.5);
     }
     vec3 h = normalize(l + view);
