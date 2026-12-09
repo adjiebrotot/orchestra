@@ -45,25 +45,25 @@ export { woodHallStage } from './wood-hall-stage.ts';
 /** The colors of the wood hall, as sRGB (design 4.5, wood hall). */
 export const WOOD_HALL_COLORS = {
   /** Light maple. Each shell changes it a little (`WOOD_HALL.tone`). */
-  shell: '#b8721a',
+  shell: '#d3ae7f',
   /** The thin edge and the back of a shell. */
-  edge: '#8a4f22',
+  edge: '#a07a52',
   plaster: '#e6ddd2',
   seat: '#b85a32',
   cushion: '#a24a29',
   /** The seats of the side terraces: a muted warm brown with lit tops, as in the app image. */
   balconySeat: '#b48c78',
   balconyCushion: '#a47a66',
-  deck: '#6f4a2c',
+  deck: '#a48460',
   floor: '#a8784a',
   tin: '#a8742e',
-  slat: '#a8693a',
-  tier: '#c98a4e',
-  riser: '#a8642c',
-  /** The smooth dark wood of the walls behind the shells and under the terrace fronts. */
-  wall: '#a85a22',
+  slat: '#c49c70',
+  tier: '#d6b88c',
+  riser: '#c39c70',
+  /** The smooth wood of the walls behind the shells and under the terrace fronts. */
+  wall: '#cda67a',
   /** The slat wall at the base of the organ. */
-  base: '#5c3519',
+  base: '#9c7a56',
   /** The dark wall behind the pipes of the organ. */
   gap: '#1a0c03',
 } as const;
@@ -107,7 +107,7 @@ export const WOOD_HALL_LIGHT = {
     [0, 0.2, 0.36],
   ],
   /** In linear values. */
-  glow: [1.8, 0.98, 0.4],
+  glow: [2.2, 1.9, 1.5],
   /** The distance at which the glow halves, in hall units. */
   reach: 1.0,
   /** How far the glow goes around a face that turns away, from 0 to 1. */
@@ -117,9 +117,9 @@ export const WOOD_HALL_LIGHT = {
   /** The height at which that light falls to 1/e, in hall units. */
   belowReach: 0.9,
   /** In linear values: the pale light of the dome on a face that turns up, high in the room. */
-  sky: [0.08, 0.04, 0.02],
+  sky: [0.1, 0.085, 0.07],
   /** In linear values. */
-  ambient: [0.045, 0.022, 0.01],
+  ambient: [0.06, 0.05, 0.04],
   /** The strength and the exponent of the sheen of the wood, and the strength of its rim. */
   sheen: [0.1, 18, 0.35],
   /**
@@ -128,19 +128,19 @@ export const WOOD_HALL_LIGHT = {
    */
   grain: [0.26, 0.08, 0.05],
   /** In linear values: the even light of the hidden lamps on the plaster behind the shells. */
-  plaster: [0.3, 0.22, 0.15],
+  plaster: [0.32, 0.27, 0.22],
   /** The part of that light that the plaster keeps at the top of the wall. */
   plasterTop: 0.45,
   /** The least light share of a terrace and of its seats, behind the front that hides the stage. */
   houseShare: 0.4,
   /** In linear values: the light of the hidden lamp at the foot of a tall shell. */
-  wash: [0.5, 0.25, 0.07],
+  wash: [0.6, 0.48, 0.34],
   /** The distance along the shell at which that light falls to 1/e, in hall units. */
   washReach: 0.22,
   /** In linear values: the light that the room gives back to a seat, from any side. */
-  fill: [0.3, 0.14, 0.07],
+  fill: [0.32, 0.26, 0.2],
   /** In linear values: the light of a cove lamp on the wood next to it, at its edge. */
-  cove: [3.0, 1.45, 0.42],
+  cove: [3.0, 2.45, 1.7],
   /** The distance at which that light falls to 1/e, in hall units, and the width of the lamp in meters. */
   coveReach: 0.13,
   coveWidth: 0.05,
@@ -173,7 +173,7 @@ export const WOOD_HALL_LIGHT = {
    */
   pipe: [-0.3, 0.17, 0.05, 0.15],
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
-  lamp: [2.8, 1.2, 0.36],
+  lamp: [2.8, 2.3, 1.7],
   /**
    * The light structure of a big wall across its width, from the lit edge at 0 to the far edge at
    * 1: the part of the width in which the lit band falls to 1/e, the strength of that band as a
@@ -186,7 +186,7 @@ export const WOOD_HALL_LIGHT = {
    * In linear values: the pale core color of the lit edge of a big wall, and how many times wider
    * than a cove strip the edge is.
    */
-  wallLine: [2.8, 1.9, 1, 3],
+  wallLine: [2.8, 2.45, 1.95, 3],
   /**
    * The part of the light that a shell keeps at the floor, and the height of this shade in meters.
    */

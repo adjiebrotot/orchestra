@@ -1421,14 +1421,16 @@ the vignette, and the factor of the floor gloss (`ISLAND_DAYLIGHT`). The night v
 values of the hall (`nightValues()`). A venue with a beam scale of 0 draws no beam. `StageScene`
 rebuilds only the venue scene on a venue switch, so playback and seat state stay intact.
 
-- **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall/wood-hall.ts`, and the
-  modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which wrap the
-  room in layers. Light warm off-white plaster shows in the gaps between the shells. The back of
-  each shell and the tiers are a deep orange-brown, so no plane is pale. The stage is flat, and
-  the orchestra stands on one floor. The mood is calm and warm. The module loads when a layout
-  first needs it. `wood-hall-app-target.webp` is the target of the forms, the colors, and the light that
-  the default view shows. `wood-hall-target.webp` adds the detail of the shells, the cove light,
-  and the canopies. The app image wins where they differ (design 1).
+- **Wood hall** (`WOOD_HALL` and `WOOD_HALL_COLORS` of `packages/render/src/wood-hall/wood-hall.ts`,
+  and the modules `wood-hall-*.ts`). A modern concert hall of curved shells of light maple, which
+  wrap the room in layers. Light warm off-white plaster shows in the gaps between the shells. The
+  back of each shell and the tiers are a mid tan wood, a little darker than the face of the shell,
+  so no plane is pale. The stage is flat, and the orchestra stands on one floor. The mood is calm,
+  light, and clean. The module loads when a layout first needs it. `wood-hall-app-target.webp` is
+  the target of the forms, the colors, and the light that the default view shows.
+  `wood-hall-target.webp` adds the detail of the shells, the cove light, and the canopies. The app
+  image wins where they differ (design 1). The color is the exception: the wood is a light, natural
+  maple under a near-white light, and not the strong orange of the two images.
   - **Plan** (`WOOD_ROOM`, `planPoint()` of `wood-hall-room.ts`). The plan is an egg of two half
     ellipses. The stage stands in the short half, and the audience sits in the long half. A place
     in the room is an angle around the middle of the plan and a plan scale. The scale 1 is the wall
@@ -1501,10 +1503,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     app image. The top of a seat back is lit and the gap between two rows stays
     dark, so the stalls read as rows and not as one dark mass.
   - **Walls** (`WOOD_ROOM.slatShare` of `wood-hall-room.ts`). The wall behind the stage is smooth,
-    dark warm wood (`WOOD_HALL_COLORS.wall`) around the stage end, so the walls stand out
-    against it. The rest of the wall is plaster. Vertical slats of different width, with a dark
-    gap between them, show only behind the organ (`WOOD_ORGAN_CASE`), as a lit backdrop. The
-    lamps at the foot of the organ wall light the slats from below.
+    mid-tone wood (`WOOD_HALL_COLORS.wall`) around the stage end, so the walls stand out against it.
+    The rest of the wall is plaster. Vertical slats of different width, with a dark gap between
+    them, show only behind the organ (`WOOD_ORGAN_CASE`), as a lit backdrop. The lamps at the foot
+    of the organ wall light the slats from below.
   - **Tiers** (`WOOD_TIERS`, `addTiers()` of `wood-hall-tiers.ts`). Three low curved steps rise in
     arcs from the back edge of the stage top (`WOOD_STAGE.back`). The rise of a step is in hall
     units, so the tiers, the organ, and the shells keep their fit for each stage size. Each step
@@ -1555,19 +1557,18 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     does not follow the shadows. No riser stands under a row of the orchestra.
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
-    of the lit stage, which falls with the distance, and a light from below near the floor. The
-    glow and the wash of the foot (`WOOD_HALL_LIGHT.glow`, `wash`) have a deep red, so the shade of
-    the wood stays a saturated brown. A
-    hidden lamp washes the foot of each tall shell. Hidden lamps also light the plaster, most at
-    the floor (`WOOD_HALL_LIGHT.plaster`), so it reads as warm plaster with the soft shade of the
-    shells on it. The light has a high contrast: the lit and the dark parts of the room wood differ
-    by a factor of about 15, as in the app image. The glow of the stage falls fast with the
-    distance (`WOOD_HALL_LIGHT.reach`), and the room gives back little light
-    (`WOOD_HALL_LIGHT.sky`, `ambient`), so the far wood stays a deep orange in its dark parts, and
-    the stage boards are the brightest part of the frame (`WOOD_HALL_LOOK.stageTint`). The slats of
-    the organ wall take the light of the lamps at the gallery floor, so they are bright at the foot
-    and dark above it. A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1,
-    so the bloom gives the lamp a glow.
+    of the lit stage, which falls with the distance, and a light from below near the floor. The glow
+    and the wash of the foot (`WOOD_HALL_LIGHT.glow`, `wash`) are a warm white of about 5000 K, so
+    the wood gives its own color and the shade stays a mid brown. A hidden lamp washes the foot of
+    each tall shell. Hidden lamps also light the plaster, most at the floor
+    (`WOOD_HALL_LIGHT.plaster`), so it reads as warm plaster with the soft shade of the shells on
+    it. The light keeps a clear contrast between the lit and the dark parts of the room wood. The
+    glow of the stage falls fast with the distance (`WOOD_HALL_LIGHT.reach`), and the room gives
+    back little light (`WOOD_HALL_LIGHT.sky`, `ambient`), so the far wood stays a mid tan in its
+    dark parts, and the stage boards are the brightest part of the frame
+    (`WOOD_HALL_LOOK.stageTint`). The slats of the organ wall take the light of the lamps at the
+    gallery floor, so they are bright at the foot and dark above it. A lamp (`WOOD_HALL_LIGHT.lamp`)
+    shows its own color. The color is above 1, so the bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
     shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of the back wall and of the
     side wall, and the foot of a front, of a wing, and of a canopy leaf. The strip of a leaf is a
@@ -1612,11 +1613,11 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     point of a shell gets the share of a few lights above the stage that the other shells do not
     stop. A blur over the grid makes the edge of each shade soft. A terrace does not count its own
     front, and it keeps a least share (`WOOD_HALL_LIGHT.houseShare`), so its seats stay visible.
-  - **Veneer** (`veneer()` of the shader). The color of the shell (`WOOD_HALL_COLORS.shell`) gives
-    a lit wood with a hue of about 24 degrees, an amber orange, as in the app image. Bands of grain
-    run along each shell, and fine lines show near the camera. Each shell changes the tone of the wood a little (`WOOD_HALL.tone`), so
-    two shells that overlap stay apart. The wood has a soft sheen toward the stage and at grazing
-    angles (`WOOD_HALL_LIGHT.sheen`).
+  - **Veneer** (`veneer()` of the shader). The color of the shell (`WOOD_HALL_COLORS.shell`) gives a
+    lit wood with a hue of about 34 degrees and a low saturation, a light natural maple. Bands of
+    grain run along each shell, and fine lines show near the camera. Each shell changes the tone of
+    the wood a little (`WOOD_HALL.tone`), so two shells that overlap stay apart. The wood has a soft
+    sheen toward the stage and at grazing angles (`WOOD_HALL_LIGHT.sheen`).
   - **Look** (`WOOD_HALL_LOOK` of `venue.ts`). The venue keeps the lights of the players and the
     post values of the concert hall, but the key light and the rim lights are a warm white
     (`WOOD_HALL_LOOK.keyColor`), and the sky of the fill light is a warm brown
