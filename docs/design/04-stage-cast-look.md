@@ -1512,9 +1512,11 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     step to the wall (`galleryHeight()`). No terrace front stands behind the stage.
   - **Organ** (`WOOD_ORGAN`, `ORGAN_GROUPS`, `organPipes()` of `wood-hall-organ.ts`). A wide fan
     of tin pipes stands on the gallery floor behind the stage. A middle fan of many thin pipes
-    stands between two flanks of tall, thick pipes. The length of the pipes of each group
-    follows a cosine arch from its middle to its edges (`OrganGroup`), so the top line of the
-    fan is a smooth arch with no point. Each length is in hall units, so the organ keeps its
+    stands between two flanks of thick pipes. The fan is the tallest part, with an arched top, and
+    the flanks are lower, so the top line steps down to each side. The length of the pipes of
+    each group follows a cosine arch from its middle to its edges (`OrganGroup`), so each top
+    line is a smooth arch with no point. The dark wall behind the pipes follows the pipes of
+    the groups only, so no dark panel shows between the groups. Each length is in hall units, so the organ keeps its
     size against the room, and the tallest pipe stays below the height rule. The metal is
     polished bronze: a dark body that is darkest at the two edges of a pipe, a narrow highlight
     line of near-white gold along one side, and a weaker second highlight on the other side

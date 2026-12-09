@@ -29,20 +29,20 @@ export interface OrganGroup {
 
 /**
  * The organ of the wood hall (design 4.5, wood hall): a wide fan of tin pipes that stands on the
- * gallery floor, high behind the stage, in front of a wall of slats. A middle fan of many thin pipes
- * stands between two flanks of tall, thick pipes.
+ * gallery floor, high behind the stage, in front of a wall of slats. A tall middle fan of many thin
+ * pipes stands between two lower flanks of thick pipes.
  */
 export const WOOD_ORGAN = {
   /** The plan scale of the line of the pipes. */
   reach: 1.33,
   /** The middle fan. */
-  fan: { center: 0, half: 8, pipes: 45, length: [0.17, 0.34], slope: 0.8, radius: 0.38, tone: 1 },
+  fan: { center: 0, half: 8, pipes: 45, length: [0.3, 0.62], slope: 0.8, radius: 0.38, tone: 1 },
   /** The flank on the right side. The flank on the left side is its mirror image. */
   flank: {
     center: 15.8,
     half: 7.8,
     pipes: 18,
-    length: [0.4, 0.58],
+    length: [0.18, 0.38],
     slope: 1,
     radius: 0.36,
     tone: 0.8,
@@ -213,7 +213,10 @@ function pipeEnvelope(angle: number, unit: number): number {
   const organ = WOOD_ORGAN;
   let height = 0;
   for (const group of ORGAN_GROUPS) {
-    const across = Math.min(Math.abs(angle - group.center) / group.half, 1);
+    const across = Math.abs(angle - group.center) / group.half;
+    if (across > 1) {
+      continue;
+    }
     const length =
       group.length[0] +
       (group.length[1] - group.length[0]) * Math.cos((Math.PI / 2) * across) ** group.slope;
