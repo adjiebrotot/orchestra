@@ -521,7 +521,6 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
         color: scaled(palette.shell, tone),
         edge: scaled(palette.edge, tone),
         kind: LAYER_KINDS[layer],
-        lamp: false,
       },
       shares,
       coveDistances(grid, COVE_SIDES[layer]),

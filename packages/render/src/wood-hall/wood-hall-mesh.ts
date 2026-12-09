@@ -178,8 +178,7 @@ export class WoodHallFaces {
 
   /**
    * Adds a shell with a thickness in meters: its face, its back, and the thin edge between them.
-   * The back and the edge take the color `edge` of `look`. With `lamp`, the thin edge of the top
-   * border is a line of the lamp kind.
+   * The back and the edge take the color `edge` of `look`.
    */
   addShell(
     grid: SurfaceGrid,
@@ -188,12 +187,11 @@ export class WoodHallFaces {
       readonly color: Rgb;
       readonly edge: Rgb;
       readonly kind: WoodKind;
-      readonly lamp?: boolean;
     },
     shares: Float32Array,
     edges?: Float32Array,
   ): void {
-    const { color, edge, kind, lamp = false } = look;
+    const { color, edge, kind } = look;
     this.addGrid(grid, color, kind, shares, 0, edges);
     this.addGrid(grid, edge, WOOD_KIND.edge, 0.5, -thickness);
 
@@ -213,16 +211,7 @@ export class WoodHallFaces {
     const borders: (readonly [from: number, to: number, inner: number])[] = [];
     for (let i = 0; i < columns; i++) {
       borders.push([i, i + 1, i + width]);
-      const top: readonly [number, number, number] = [
-        rows * width + i,
-        rows * width + i + 1,
-        (rows - 1) * width + i,
-      ];
-      if (lamp) {
-        this.#addEdge(top, front, back, { color: edge, kind: WOOD_KIND.lamp, share: 1 });
-      } else {
-        borders.push(top);
-      }
+      borders.push([rows * width + i, rows * width + i + 1, (rows - 1) * width + i]);
     }
     for (let j = 0; j < rows; j++) {
       borders.push([j * width, (j + 1) * width, j * width + 1]);
