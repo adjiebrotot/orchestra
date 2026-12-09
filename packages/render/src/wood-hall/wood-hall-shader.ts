@@ -8,6 +8,9 @@ import { WOOD_TIERS } from './wood-hall-tiers.ts';
  * light starts at the gallery floor.
  */
 const SLAT_LIGHT = { gap: 0.2, wash: 1.9, reach: 0.3 } as const;
+
+/** The broad bands of grain of a wall: their strength, and their width across the wall in metres. */
+const WALL_GRAIN = { strength: 0.42, width: 1.3, length: 18 } as const;
 const GALLERY_FLOOR = WOOD_TIERS.count * WOOD_TIERS.rise;
 
 /** The shader of the wood hall (design 4.5, wood hall). The mesh takes no scene light. */
@@ -159,6 +162,11 @@ void main() {
     light *= mix(uContact.x, 1.0, smoothstep(-0.4, uContact.y, vWorld.y));
     albedo *= mix(1.0 - uGrain.x, 1.0 + 0.4 * uGrain.x, veneer(vUv));
     albedo *= 1.0 + uGrain.y * woodGrain(vec3(vUv.x, 0.0, vUv.y));
+    if (wall) {
+      float bend = woodNoise(vec2(vUv.x / ${WALL_GRAIN.length.toFixed(1)}, 7.0));
+      float band = woodNoise(vec2(vUv.x / ${WALL_GRAIN.length.toFixed(1)} + bend, vUv.y / ${WALL_GRAIN.width.toFixed(1)}));
+      albedo *= 1.0 + ${WALL_GRAIN.strength.toFixed(2)} * (smoothstep(0.2, 0.8, band) - 0.5);
+    }
     vec3 h = normalize(l + view);
     float lobe = pow(max(dot(n, h), 0.0), uSheen.y);
     float rim = pow(1.0 - max(dot(n, view), 0.0), 4.0);
