@@ -1454,20 +1454,23 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     - A terrace front is a low hull that floats above the floor. Its rim rises a little from a
       low end to a high end, and the high end leads its foot, so it is a point. Each second front
       stands behind its neighbors.
-    - The back wall (`VALLEY` of `wood-hall-shells.ts` and its mirror image) is one solid wall right
-      behind the top tier. Its foot is on the floor, so no dark space shows under its edge. Its top
-      edge is a wave: low at the foot of the organ, rising to both sides, and ending in a point
-      at each outer end. The wings start behind the ends of the back wall, so the default view
-      shows the layers of the wings beside the wave. The organ stands behind the wave, and its
-      pipes show above it.
-    - The wings (`WINGS` of `wood-hall-shells.ts` and their mirror images) are three solid walls
-      at each side of the stage, one over the other, behind the terraces. Each wall starts low near
-      the back corner of the stage and rises outward toward the side wall. The foot of a wall is
-      at the top edge of the wall below it, and a wall stands a little behind the wall below, so
-      only a narrow step shows between two walls. The first wall has its foot on the floor,
-      behind the seats. The edges of the walls stand at heights in the band that the views show,
-      so each view shows the three walls as separate layers. No wing is in the camera room,
-      because each stands at a plan scale of 1.4 or more.
+    - The back wall (`VALLEY` and `SIDE_WALL` of `wood-hall-shells.ts`, and their mirror images) is
+      one solid wall right behind the top tier. Its foot is on the floor, so no dark space shows
+      under its edge. Its top edge is a wave: low at the foot of the organ, and rising to both
+      sides. The back wall runs on into the side wall: the first wall at each side starts at the
+      outer end of the back wall, at the same plan scale and the same height, so the two walls make
+      one surface. The top edge of the wave thus becomes the top edge of the side wall and leaves
+      the frame at the top corner, and no free tip shows. The plan of the wall sweeps back as it
+      rises, so the wall passes behind the organ and clears the seats of the terraces. The organ
+      stands in front of the wall at the outer end of the wave and behind it at the foot, and its
+      pipes show above the wave.
+    - The wings (`WINGS` of `wood-hall-shells.ts` and their mirror images) are two solid walls at
+      each side of the stage, one over the other, behind the side wall. Each wall rises outward
+      toward the side wall of the room. The foot of a wall is at the top edge of the wall below it,
+      and a wall stands a little behind the wall below, so only a narrow step shows between two
+      walls. The edges of the walls stand at heights in the band that the views show, so each view
+      shows the side wall and the two wings as separate layers. No wall is in the camera room,
+      because each stands at a plan scale of 1.2 or more.
     - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five broad leaves, each with a rounded
       broad end and a tapered end like a blade, that hang over the stage at different heights and
       overlap. The two small leaves stand beside the organ, so the arch of the organ stays clear.
@@ -1566,14 +1569,14 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     and dark above it. A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The color is above 1,
     so the bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
-    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of the back wall, and the
-    foot of a front, of a wing, and of a canopy leaf. The strip of a leaf is a soft glow, wider and
-    weaker than a cove strip (`WOOD_HALL_LIGHT.leafRim`), so a canopy shows no line. The strip of
-    a wall and of a wing is a pale cream line (see the wall light). The wood next
-    to the strip takes a warm light that falls off
-    with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`), so each shell shows
-    a bright lit edge and a dark far side. A seat takes a fill light that the room gives back
-    (`WOOD_HALL_LIGHT.fill`), so its back is not black.
+    shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of the back wall and of the
+    side wall, and the foot of a front, of a wing, and of a canopy leaf. The strip of a leaf is a
+    soft glow, wider and weaker than a cove strip (`WOOD_HALL_LIGHT.leafRim`), so a canopy shows no
+    line. The strip of a wall and of a wing is a pale cream line (see the wall light). The wood next
+    to the strip takes a warm light that falls off with the distance along the surface
+    (`WOOD_HALL_LIGHT.cove`, `coveReach`), so each shell shows a bright lit edge and a dark far
+    side. A seat takes a fill light that the room gives back (`WOOD_HALL_LIGHT.fill`), so its back
+    is not black.
   - **Ribbon light** (`WOOD_HALL_LIGHT.ribbon`, the attribute `across` of `wood-hall-mesh.ts`).
     Each terrace front, wall, wing, and canopy leaf has a light structure across its width, from the
     lit edge to the far edge. A front is thus dark warm wood above a lit cove line, and it shows no

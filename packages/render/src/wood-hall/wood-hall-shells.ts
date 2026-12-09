@@ -201,57 +201,64 @@ function mirrored(spec: ShellSpec): ShellSpec {
 
 /**
  * Half of the back wall in front of the organ. The wall stands right behind the top tier. Its foot
- * is on the floor, and its top edge is a wave: low at the foot of the organ and high at the outer
- * end, where the wall ends in a point. The top climbs late (`sweep`).
+ * is on the floor, and its top edge is a wave: low at the foot of the organ, and rising toward the
+ * side. The plan of the wall sweeps back as it rises, so its outer end stands where the side wall
+ * starts. The top climbs late (`sweep`).
  */
 const VALLEY: ShellSpec = {
   ...RIBBON,
   span: [0, 40],
   reach: [1.215, 1.28],
   foot: [0, 0],
-  top: [0.15, 0.5],
-  lean: [0, 0.05],
-  bow: 0,
-  tip: [1, 0],
-  tipPower: 0.5,
-  anchor: 1,
+  top: [0.15, 0.46],
   sweep: 1.6,
 };
 
 /**
- * The wings: three walls at each side of the stage that stand behind the terraces, one over the
- * other. Each wall starts low near the back corner of the stage, rises outward toward the side
- * wall, and has its foot at the top edge of the wall below it, so only a narrow step shows between
- * two walls. The first wall has its foot on the floor, behind the seats. Each wall has a cove lamp
- * at its foot. The top edges stand in the band that the views show, so each view shows the three
+ * The side wall: the first wall at each side. It starts at the outer end of the back wall, at the
+ * same plan scale and the same height, so the two walls make one surface. The top edge of the back
+ * wall thus runs on as the top edge of the side wall, and it rises on toward the side.
+ */
+const SIDE_WALL: ShellSpec = {
+  ...RIBBON,
+  span: [40, 112],
+  reach: [1.3475, 1.6175],
+  foot: [0, 0],
+  top: [0.46, 0.6],
+  curl: -0.0675,
+  sweep: 0.8,
+};
+
+/**
+ * The wings: two walls at each side of the stage that stand behind the side wall, one over the
+ * other. Each wall rises outward toward the side wall of the room, and has its foot at the top
+ * edge of the wall below it, so only a narrow step shows between two walls. Each wall has a cove
+ * lamp at its foot. The top edges stand in the band that the views show, so each view shows the
  * walls as layers. Each wall stands at a plan scale of 1.4 or more, so no wing is in the camera
  * room.
  */
 const WINGS: readonly ShellSpec[] = [
   {
     ...RIBBON,
-    span: [34, 112],
-    reach: [1.43, 1.55],
-    foot: [0, 0],
-    top: [0.3, 0.42],
+    span: [38, 112],
+    reach: [1.4075, 1.6775],
+    foot: [0.46, 0.6],
+    top: [0.6, 0.72],
+    curl: -0.0675,
+    sweep: 0.8,
   },
   {
     ...RIBBON,
-    span: [32, 112],
-    reach: [1.5, 1.62],
-    foot: [0.3, 0.42],
-    top: [0.42, 0.58],
-  },
-  {
-    ...RIBBON,
-    span: [30, 112],
-    reach: [1.57, 1.66],
-    foot: [0.42, 0.58],
-    top: [0.58, 0.78],
+    span: [36, 112],
+    reach: [1.4675, 1.7375],
+    foot: [0.6, 0.72],
+    top: [0.72, 0.9],
+    curl: -0.0675,
+    sweep: 0.8,
   },
 ];
 
-const BACK_WALL: readonly ShellSpec[] = [VALLEY, mirrored(VALLEY)];
+const BACK_WALL: readonly ShellSpec[] = [VALLEY, SIDE_WALL, mirrored(VALLEY), mirrored(SIDE_WALL)];
 
 /** The base of a leaf of the canopy: a broad shell with a round end and a hollow face. */
 const LEAF: ShellSpec = {
