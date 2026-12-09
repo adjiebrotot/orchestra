@@ -1510,30 +1510,29 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     seats of the players. A soft glow runs along the edge of each tread and falls down the riser
     (`WOOD_TIERS.glow`), so a tread shows no hard stripe. A flat gallery floor goes from the last
     step to the wall (`galleryHeight()`). No terrace front stands behind the stage.
-  - **Organ** (`WOOD_ORGAN`, `ORGAN_GROUPS`, `organPipes()` of `wood-hall-organ.ts`). A wide fan
-    of tin pipes stands on the gallery floor behind the stage. A middle fan of many thin pipes
-    stands between two flanks of thick pipes. The fan is the tallest part, with an arched top, and
-    the flanks are lower, so the top line steps down to each side. The length of the pipes of
-    each group follows a cosine arch from its middle to its edges (`OrganGroup`), so each top
-    line is a smooth arch with no point. The dark wall behind the pipes follows the pipes of
-    the groups only, so no dark panel shows between the groups. Each length is in hall units, so the organ keeps its
-    size against the room, and the tallest pipe stays below the height rule. The metal is
-    polished bronze: a dark body that is darkest at the two edges of a pipe, a narrow highlight
-    line of near-white gold along one side, and a weaker second highlight on the other side
-    (`WOOD_HALL_LIGHT.gold`, `pipe`). The mouth at the foot of each pipe is lit. Each pipe differs
-    a little. The
-    flanks are a deeper bronze than the fan, so the middle of the fan is the brightest part. The
-    saturation lift of the final pass keeps the gold from going pale. One dark brown wall
+  - **Organ** (`WOOD_ORGAN`, `ORGAN_GROUPS`, `organPipes()` of `wood-hall-organ.ts`). A wide fan of
+    tin pipes stands on the gallery floor behind the stage. A middle fan of many thin pipes stands
+    between two flanks of thick pipes. The fan is the tallest part, with an arched top, and the
+    flanks are lower, so the top line steps down to each side. The length of the pipes of each group
+    follows a cosine arch from its middle to its edges (`OrganGroup`), so each top line is a smooth
+    arch with no point. The dark wall behind the pipes follows the pipes of the groups only, so no
+    dark panel shows between the groups. Each length is in hall units, so the organ keeps its size
+    against the room, and the tallest pipe stays below the height rule. The metal is polished
+    bronze: a dark body that is darkest at the two edges of a pipe, a narrow highlight line of
+    near-white gold along one side, and a weaker second highlight on the other side
+    (`WOOD_HALL_LIGHT.gold`, `pipe`). The mouth at the foot of each pipe is lit. Each pipe differs a
+    little. The flanks are a deeper bronze than the fan, so the middle of the fan is the brightest
+    part. The saturation lift of the final pass keeps the gold from going pale. One dark brown wall
     (`WOOD_HALL_COLORS.gap`) stands right behind the pipes (`WOOD_ORGAN_BACK`) and ends a little
     above the longest pipe at each angle (`margin`), so a dark gap shows between the pipes and no
     stepped panel shows. A tall wall of vertical slats stands behind that wall (`WOOD_ORGAN_CASE`).
-    It shows above the dark wall, so the slats rise above the pipes and around the organ, up to
-    the ceiling, and it is wider than the organ, so it shows beside the ends of the back wall. A
-    warm glow comes from below (`SLAT_LIGHT` of the shader) and falls off with the height. The
-    slats stay darker than the pipes, so the pipes stand out in front of them. A wall of slats
-    stands at the base of the pipes, and a wave makes its top edge (`WOOD_ORGAN_BASE`). The back
-    wall stands in front of the base. Its low ends meet on the middle line, so it hides the base
-    and the foot of the pipes, and the pipes show above it.
+    It shows above the dark wall, so the slats rise above the pipes and around the organ, up to the
+    ceiling, and it is wider than the organ, so it shows beside the ends of the back wall. A warm
+    glow comes from below (`SLAT_LIGHT` of the shader) and falls off with the height. The slats stay
+    darker than the pipes, so the pipes stand out in front of them. A wall of slats stands at the
+    base of the pipes, and a wave makes its top edge (`WOOD_ORGAN_BASE`). The back wall stands in
+    front of the base. Its low ends meet on the middle line, so it hides the base and the foot of
+    the pipes, and the pipes show above it.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
