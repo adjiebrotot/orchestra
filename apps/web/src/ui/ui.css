@@ -1676,15 +1676,26 @@ body.is-building #stage {
   transform: rotateY(180deg);
 }
 
-/* The small picture of the setting "Scene" shows behind the large picture until it loads. */
-.postcard-face > :is(canvas, img) {
+.postcard-face > canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+}
+
+/* The art holds the border scale. The small picture of the setting "Scene" shows behind the large
+   picture until it loads. `ui/postcard.ts` sets the place and the size of the picture. */
+.postcard-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   background-position: center;
   background-size: cover;
+}
+
+.postcard-art > img {
+  position: absolute;
+  max-width: none;
 }
 
 /* The top of the drawer: the tabs at the left and the close button at the right (design 2.8).

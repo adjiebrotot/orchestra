@@ -1,5 +1,6 @@
 import type { SceneId } from '@pawchestra/render/venue.ts';
 import type { ScreenBox, ViewFrame } from '@pawchestra/core/shots/frame.ts';
+import { defaultView } from '@pawchestra/core/shots/view.ts';
 import { createElement } from './dom.ts';
 import { SCENE_PICTURES } from './settings.ts';
 
@@ -11,10 +12,23 @@ export interface VenueChange {
 }
 
 /**
- * The pictures in `public/scenes/postcards/` (`pnpm scene-pictures`, design 2.8). Each one shows the
- * box of {@link copiedBox} at a window of 1440 × 900 px with the open drawer, so its aspect ratio
- * fits the box and `object-fit: cover` shows all of it.
+ * The capture of the postcard pictures (design 2.8). A picture is the box of {@link copiedBox} of
+ * a window of `window` px with the open drawer, so it has room around the view middle for a larger
+ * or smaller window. `view` is the frame of the camera at the capture, and the box has its left
+ * and top edges at 0. `pnpm scene-pictures` fails when the app gives another geometry: copy the
+ * values of its message here, and make the pictures again. All sizes are in CSS pixels.
  */
+export const POSTCARD_CAPTURE = {
+  window: { width: 2560, height: 1440 },
+  view: { scale: 0.6925773165841376, x: 1104, y: 606.1268963836409 },
+  picture: { width: 2208, height: 1212 },
+} as const satisfies {
+  readonly window: { readonly width: number; readonly height: number };
+  readonly view: ViewFrame;
+  readonly picture: { readonly width: number; readonly height: number };
+};
+
+/** The pictures in `public/scenes/postcards/` (`pnpm scene-pictures`, design 2.8). */
 const POSTCARD_PICTURES: Readonly<Record<SceneId, string>> = {
   hall: 'scenes/postcards/hall.webp',
   'wood-hall': 'scenes/postcards/wood-hall.webp',
@@ -142,6 +156,52 @@ export function copiedBox(free: ScreenBox, view: ViewFrame | null): ScreenBox {
   };
 }
 
+/**
+ * Gives the size of the stage on the screen, in CSS pixels for a stage of one meter. The vertical
+ * field of view is fixed, so the frame of the camera has the height of the canvas times
+ * `scale`. The camera also moves with the aspect of the window (landscape and portrait rules of
+ * `defaultView()`, design 4.5), so the size is the frame height over the default distance.
+ */
+function stageSize(width: number, height: number, scale: number): number {
+  return (height * scale) / defaultView(1, width, height).distance;
+}
+
+/**
+ * Places the picture so that its view middle stands on the view middle of the window, with the
+ * size of the stage that the live view shows (design 2.8). The place is in CSS pixels from the
+ * top left corner of `box`. A box that the picture cannot cover, such as the box of a window much
+ * wider than the capture window, makes the picture larger until it covers the box.
+ */
+function placePicture(box: ScreenBox, view: ViewFrame | null, width: number, height: number) {
+  const boxWidth = box.right - box.left;
+  const boxHeight = box.bottom - box.top;
+  const from = POSTCARD_CAPTURE.view;
+  const picture = POSTCARD_CAPTURE.picture;
+  const live = view ?? {
+    scale: from.scale,
+    x: box.left + boxWidth / 2,
+    y: box.top + boxHeight / 2,
+  };
+  const middleX = live.x - box.left;
+  const middleY = live.y - box.top;
+  const ratio =
+    stageSize(width, height, live.scale) /
+    stageSize(POSTCARD_CAPTURE.window.width, POSTCARD_CAPTURE.window.height, from.scale);
+  const least = Math.max(
+    middleX / from.x,
+    (boxWidth - middleX) / (picture.width - from.x),
+    middleY / from.y,
+    (boxHeight - middleY) / (picture.height - from.y),
+  );
+  const scale = Math.max(ratio, least);
+  return {
+    left: middleX - from.x * scale,
+    top: middleY - from.y * scale,
+    width: picture.width * scale,
+    height: picture.height * scale,
+  };
+}
+
 function cropFrame(
   frame: HTMLCanvasElement,
   box: ScreenBox,
@@ -189,6 +249,8 @@ export class Postcard {
   readonly #view: HTMLElement;
   readonly #card: HTMLElement;
   readonly #front: HTMLElement;
+  /** Holds the border scale of the picture and the small picture behind it. */
+  readonly #art: HTMLElement;
   readonly #picture: HTMLImageElement;
   readonly #still: MediaQueryList;
   readonly #target: Window;
@@ -215,10 +277,12 @@ export class Postcard {
     this.#card = createElement('div', 'postcard-card');
     this.#front = createElement('div', 'postcard-face');
     const back = createElement('div', 'postcard-face postcard-back');
+    this.#art = createElement('div', 'postcard-art');
     this.#picture = createElement('img');
     this.#picture.alt = '';
     this.#picture.decoding = 'async';
-    back.append(this.#picture);
+    this.#art.append(this.#picture);
+    back.append(this.#art);
     this.#card.append(this.#front, back);
     this.#view.append(this.#card);
     this.element.append(this.#backdrop, this.#view);
@@ -291,7 +355,8 @@ export class Postcard {
     this.#card.style.inset = `${box.top}px ${width - box.right}px ${height - box.bottom}px ${box.left}px`;
     this.#view.style.perspective = `${PERSPECTIVE * width}px`;
     this.#view.style.perspectiveOrigin = `${centerX}px ${centerY}px`;
-    this.#picture.style.transform = scaleText(this.#border);
+    this.#art.style.transform = scaleText(this.#border);
+    this.#placePicture(box, change.view, width, height);
     this.#front.replaceChildren(frame);
     this.element.hidden = false;
     this.#step = 'covering';
@@ -362,7 +427,7 @@ export class Postcard {
     this.#step = 'opening';
     const full: CardPose = { ...FULL_FRONT, turn: 180 };
     this.#play(
-      this.#picture,
+      this.#art,
       [scaleFrame(this.#border), scaleFrame(NO_BORDER)],
       POSTCARD_MS.grow,
       POSTCARD_EASE.grow,
@@ -389,8 +454,17 @@ export class Postcard {
   /** Shows the small scene picture behind the postcard picture until it loads. */
   #showPicture(venue: SceneId): void {
     const base = import.meta.env.BASE_URL;
-    this.#picture.style.backgroundImage = `url("${base}${SCENE_PICTURES[venue]}")`;
+    this.#art.style.backgroundImage = `url("${base}${SCENE_PICTURES[venue]}")`;
     this.#picture.src = `${base}${POSTCARD_PICTURES[venue]}`;
+  }
+
+  #placePicture(box: ScreenBox, view: ViewFrame | null, width: number, height: number): void {
+    const place = placePicture(box, view, width, height);
+    const style = this.#picture.style;
+    style.left = `${place.left}px`;
+    style.top = `${place.top}px`;
+    style.width = `${place.width}px`;
+    style.height = `${place.height}px`;
   }
 
   #play(

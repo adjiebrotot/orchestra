@@ -510,10 +510,12 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     the sheet music take one place, so "Show notes" selects one of them or none (11.6). "Wireframe"
     starts off, and the page does not store its state (2.7).
   - **Scene pictures**: each button of "Scene" is a card with a picture of its venue above its name,
-    and the current scene has a gold line around its picture. The cards stand in two columns. A picture shows the venue with no
-    stage and no players, because the scene changes only the place around the stage. The pictures
-    are frames of the app at 192 × 120 px in `apps/web/public/scenes/` (`pnpm scene-pictures`), and
-    they load lazily, so the first download does not hold them (7.2).
+    and the current scene has a gold line around its picture. The cards stand in two columns. A picture shows the venue with its
+    empty stage and its light effects, and no players and no props, because they depend on the
+    piece. A hidden stage left a black floor. The pictures are crops of a frame of the app at 192 ×
+    120 px in `apps/web/public/scenes/` (`pnpm scene-pictures`). The crop of a hall shows the room
+    and the whole stage, and the crop of the town and the island shows the scenery above the stage.
+    The pictures load lazily, so the first download does not hold them (7.2).
   - **Credits**: the link "Credits" at the end of the tab "Settings" is a `button` with
     `aria-haspopup="dialog"`, because it opens a native `<dialog>` and goes to no page. The dialog
     has the layout of the end credits of a film: a title card with the author, then "Now playing"
@@ -573,15 +575,23 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - The steps animate only the transform and the opacity, so the compositor runs them while a
     build blocks the page. The card stands over the canvas and below the UI.
   - The pictures in `apps/web/public/scenes/postcards/` (`pnpm scene-pictures`) show the venue as
-    the live view shows it just after a change: the default view, with the stage and the light
-    effects. They show no player and no prop, because these depend on the piece, and the players
-    fade in on the empty stage. Each picture is the box of `copiedBox()` at a window of 1440 × 900
-    px with the open drawer on the tab "Settings". The tool reads the box from the app, so the card
-    ends on the place and at the scale of the live canvas below it. The stage keeps the baked
-    shadows of the chairs and the stands of the default piece. In a window of another size,
-    `object-fit: cover` fits the picture to the box, and a wider window shows the picture larger
-    than the live view. The pictures load at the first pointer or focus on the setting "Scene", so
-    the first download does not hold them (7.2). The small picture of the setting shows until the
+    the live view shows it just after a change: the default view, with the empty stage and the
+    light effects. They show no player, no prop, and no baked shadow of them, because these depend
+    on the piece, and the players fade in on a clean stage. The conductor stand stays, because it
+    is part of the stage. Each picture is the box of `copiedBox()` at the window of
+    `POSTCARD_CAPTURE` with the open drawer on the tab "Settings". The window is larger than a
+    common window, so the picture has room around the view middle. The tool reads the geometry
+    from the app, and it fails when the geometry differs from the constant.
+  - At the cover, `placePicture()` puts the view middle of the picture on the view middle of the
+    window, and scales the picture by the ratio of the stage size on the screen, live against
+    capture. The stage size is the frame height (`ViewFrame.scale` times the canvas height) over
+    the default distance, because the field of view is vertical and fixed, and the distance
+    changes with the aspect only (4.5, camera). The card thus ends on the place and at the scale of
+    the live canvas, in each window size. A box that the picture cannot cover, such as the box of a
+    window much wider or larger than the capture window, makes the picture larger until it covers
+    the box. The border scale stays on a wrapper of the picture, so that the steps run on the
+    compositor. The pictures load at the first pointer or focus on the setting "Scene", so the
+    first download does not hold them (7.2). The small picture of the setting shows until the
     large picture loads.
   - The fade stays for each other build, with reduced motion (2.5), when the stage draws no frame
     in `FRAME_COPY_WAIT_MS`, and when the free part of the window is too small for a card
