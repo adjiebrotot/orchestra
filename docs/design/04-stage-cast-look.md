@@ -1527,9 +1527,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     the ceiling, and it is wider than the organ, so it shows beside the ends of the back wall. A
     warm glow comes from below (`SLAT_LIGHT` of the shader) and falls off with the height. The
     slats stay darker than the pipes, so the pipes stand out in front of them. A wall of slats
-    stands at the base of the pipes, and a wave makes its top edge (`WOOD_ORGAN_BASE`). The back wall stands in front of the base. Its
-    low ends meet on the middle line, so it hides the base and the foot of the pipes, and the
-    pipes show above it.
+    stands at the base of the pipes, and a wave makes its top edge (`WOOD_ORGAN_BASE`). The back
+    wall stands in front of the base. Its low ends meet on the middle line, so it hides the base
+    and the foot of the pipes, and the pipes show above it.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
     (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
