@@ -7,7 +7,7 @@ import { WOOD_TIERS } from './wood-hall-tiers.ts';
  * the light (a factor of `uWash`), and the height in hall units at which it falls to 1/e. The
  * light starts at the gallery floor.
  */
-const SLAT_LIGHT = { gap: 0.2, wash: 1.9, reach: 0.3 } as const;
+const SLAT_LIGHT = { gap: 0.2, wash: 2.0, reach: 0.9 } as const;
 
 /** The broad grain of a wall: the strength, and the width and length of a band in meters. */
 const WALL_GRAIN = { strength: 0.42, width: 1.3, length: 18 } as const;

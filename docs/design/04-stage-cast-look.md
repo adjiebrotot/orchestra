@@ -1567,8 +1567,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     back little light (`WOOD_HALL_LIGHT.sky`, `ambient`), so the far wood stays a mid tan in its
     dark parts, and the stage boards are the brightest part of the frame
     (`WOOD_HALL_LOOK.stageTint`). The slats of the organ wall take the light of the lamps at the
-    gallery floor, so they are bright at the foot and dark above it. A lamp (`WOOD_HALL_LIGHT.lamp`)
-    shows its own color. The color is above 1, so the bloom gives the lamp a glow.
+    gallery floor, so they are bright at the foot and still lit high up (`SLAT_LIGHT` of the
+    shader), and no dark upper part shows. A lamp (`WOOD_HALL_LIGHT.lamp`) shows its own color. The
+    color is above 1, so the bloom gives the lamp a glow.
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
     shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of the back wall and of the
     side wall, and the foot of a front, of a wing, and of a canopy leaf. The strip of a leaf is a
