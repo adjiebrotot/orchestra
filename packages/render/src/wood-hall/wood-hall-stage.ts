@@ -1,14 +1,7 @@
 import type { MeshBuilder, Rgb } from '@pawchestra/core/models/mesh.ts';
 import { quad } from '@pawchestra/core/models/primitives.ts';
 import { STAGE_COLORS } from '@pawchestra/core/models/props.ts';
-import {
-  PLANK_LENGTH,
-  PLANK_LINE_WIDTH,
-  PLANK_WIDTH,
-  STAGE_THICKNESS,
-  plankColor,
-  plankHash,
-} from '@pawchestra/core/models/stage.ts';
+import { STAGE_THICKNESS, plankHash } from '@pawchestra/core/models/stage.ts';
 import type { StageParts } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { Vector3 } from 'three';
@@ -45,7 +38,21 @@ export const WOOD_STAGE = {
   skirtGap: 0.02,
   /** How far inside the bake of the props the front arc reads the bake, in meters. */
   bakeInset: 0.1,
+  /**
+   * The boards of the stage top, as in a real concert stage: narrow and long, in meters, with a thin
+   * seam, and a small change of the tone from one board to the next.
+   */
+  boards: { width: 0.115, seam: 0.006, length: { min: 1.5, extra: 1.0 }, tone: 0.14 },
 } as const;
+
+const BOARD = WOOD_STAGE.boards;
+
+/** In linear values. A board of the stage top with its own tone. */
+function boardColor(row: number, index: number): Rgb {
+  const tone = 1 + BOARD.tone * (2 * plankHash(row + 977, index + 31) - 1);
+  const [r, g, b] = STAGE_COLORS.plank;
+  return [r * tone, g * tone, b * tone];
+}
 
 /** The half circle at the front of the stage, in meters. */
 export interface StageArc {
@@ -101,18 +108,18 @@ function stageBack(unit: number): number {
 }
 
 /**
- * Adds the boards of the stage top, with the plank rules of `packages/core/src/models/stage.ts`.
+ * Adds the boards of the stage top (`WOOD_STAGE.boards`).
  */
 function addBoards(builder: MeshBuilder, stageSide: number): void {
   const unit = woodHallUnit(stageSide);
   const arc = woodStageArc(stageSide);
   const back = stageBack(unit);
   const front = arc.centerZ + arc.radius;
-  const half = PLANK_LINE_WIDTH / 2;
-  const rows = Math.ceil((front - back) / PLANK_WIDTH - 1e-9);
+  const half = BOARD.seam / 2;
+  const rows = Math.ceil((front - back) / BOARD.width - 1e-9);
   for (let row = 0; row < rows; row++) {
-    const z0 = back + row * PLANK_WIDTH;
-    const z1 = Math.min(z0 + PLANK_WIDTH, front);
+    const z0 = back + row * BOARD.width;
+    const z1 = Math.min(z0 + BOARD.width, front);
     const w0 = topHalfWidth(arc, unit, z0);
     const w1 = topHalfWidth(arc, unit, z1);
     const reach = Math.max(w0, w1);
@@ -143,13 +150,13 @@ function addBoards(builder: MeshBuilder, stageSide: number): void {
     const plankZ1 = isLast ? z1 : z1 - half;
     piece(-reach, reach, z0, plankZ0, STAGE_COLORS.seam);
     piece(-reach, reach, plankZ1, z1, STAGE_COLORS.seam);
-    let x0 = -reach - plankHash(row, -1) * (PLANK_LENGTH.min + PLANK_LENGTH.extra);
+    let x0 = -reach - plankHash(row, -1) * (BOARD.length.min + BOARD.length.extra);
     for (let index = 0; x0 < reach - 1e-9; index++) {
-      const x1 = x0 + PLANK_LENGTH.min + PLANK_LENGTH.extra * plankHash(row, index);
+      const x1 = x0 + BOARD.length.min + BOARD.length.extra * plankHash(row, index);
       const plankLeft = x0 <= -reach ? -reach : x0 + half;
       const plankRight = x1 >= reach ? reach : x1 - half;
       if (plankRight > plankLeft) {
-        piece(plankLeft, plankRight, plankZ0, plankZ1, plankColor(row, index));
+        piece(plankLeft, plankRight, plankZ0, plankZ1, boardColor(row, index));
       }
       if (x1 < reach) {
         piece(plankRight, x1 + half, plankZ0, plankZ1, STAGE_COLORS.seam);
@@ -190,7 +197,7 @@ function addEdge(builder: MeshBuilder, stageSide: number): void {
   const arc = woodStageArc(stageSide);
   const back = stageBack(unit);
   const front = arc.centerZ + arc.radius;
-  const rows = Math.ceil((front - back) / PLANK_WIDTH - 1e-9);
+  const rows = Math.ceil((front - back) / BOARD.width - 1e-9);
   const rise = STAGE_THICKNESS / WOOD_STAGE.steps;
 
   // The edge on the +x side from the back to the front: each point, and its direction away from
@@ -202,8 +209,8 @@ function addEdge(builder: MeshBuilder, stageSide: number): void {
     ],
   ];
   for (let row = 0; row <= rows; row++) {
-    const z = Math.min(back + row * PLANK_WIDTH, front);
-    if (z > arc.centerZ - PLANK_WIDTH) {
+    const z = Math.min(back + row * BOARD.width, front);
+    if (z > arc.centerZ - BOARD.width) {
       const x = arcHalfWidth(arc, z);
       const ahead = Math.max(0, z - arc.centerZ);
       edge.push([
@@ -335,10 +342,33 @@ export const WOOD_STAGE_FILL = {
   pale: 0.5,
 } as const;
 
+/**
+ * The finish of the stage boards: a satin lacquer, as on a real concert stage. The roughness is
+ * for the wood below the lacquer, and the lacquer has its own broad gloss. `grain` is the largest
+ * change of the board color by the fine grain, as a factor. Each octave of that grain fades to its
+ * mean when its cells are smaller than a few pixels, so a far floor shows a calm tone and no
+ * shimmer. The gloss and the roughness change only a little from one board to the next. `sheen` is
+ * the light of the lit walls in the floor, in linear values, and it grows at a low view angle.
+ */
+export const WOOD_STAGE_FINISH = {
+  roughness: 0.45,
+  clearcoat: 0.35,
+  clearcoatRoughness: 0.3,
+  specular: 0.45,
+  grain: 0.09,
+  coarseGrain: 0.07,
+  plankRoughness: 0.06,
+  plankGloss: 0.2,
+  seamGloss: 0.5,
+  sheen: [1.0, 0.78, 0.5],
+} as const;
+
 const FILL_GLSL = /* glsl */ `
 float woodRim = smoothstep(uWoodFill.x, uWoodFill.y, length(vec2(vStagePosition.x, vStagePosition.z - uWoodArc.x)) / uWoodArc.y);
 float woodTone = mix(1.0, clamp(dot(diffuseColor.rgb, vec3(0.3333)) / 0.4, 0.4, 1.6), uWoodFill.z);
 totalEmissiveRadiance += onPlank * woodRim * woodTone * uWoodFillColor;
+vec3 woodToEye = normalize(cameraPosition - vStagePosition);
+totalEmissiveRadiance += onPlank * pow(1.0 - clamp(woodToEye.y, 0.0, 1.0), 3.0) * uWoodSheen;
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), onPlank * uWoodPale);
 `;
 
@@ -355,14 +385,42 @@ const WOOD_SURFACE: StageSurface = {
       },
       uWoodFillColor: { value: new Vector3(...WOOD_STAGE_FILL.color) },
       uWoodPale: { value: WOOD_STAGE_FILL.pale },
+      uWoodSheen: { value: new Vector3(...WOOD_STAGE_FINISH.sheen) },
+      uBoardGrain: { value: WOOD_STAGE_FINISH.grain },
+      uGrain: { value: WOOD_STAGE_FINISH.coarseGrain },
+      uSpecular: { value: WOOD_STAGE_FINISH.specular },
+      uPlank: {
+        value: new Vector3(
+          WOOD_STAGE_FINISH.plankRoughness,
+          WOOD_STAGE_FINISH.plankGloss,
+          WOOD_STAGE_FINISH.seamGloss,
+        ),
+      },
     };
   },
   declarations: `${WALNUT_STAGE.surface.declarations}
 uniform vec3 uWoodArc;
 uniform vec3 uWoodFill;
 uniform vec3 uWoodFillColor;
-uniform float uWoodPale;`,
-  color: BAKE_REACH_GLSL + WALNUT_STAGE.surface.color,
+uniform float uWoodPale;
+uniform vec3 uWoodSheen;
+uniform float uBoardGrain;
+// The fine grain of a board, from -1 to 1: long lines along the board, a finer noise on them, and a
+// soft figure. Each board has its own offset.
+float boardGrain(vec3 p, float plank) {
+  vec2 o = vec2(plank * 53.0, plank * 17.0);
+  float lines = woodOctave(vec2(p.x * 0.9 + o.x, p.z * 140.0 + o.y));
+  float fine = woodOctave(vec2(p.x * 2.2 + o.x, p.z * 380.0 + o.y));
+  float figure = woodOctave(vec2(p.x * 0.5 + o.y, p.z * 11.0 + o.x));
+  return clamp((lines - 0.5) * 1.1 + (fine - 0.5) * 0.6 + (figure - 0.5) * 0.9, -1.0, 1.0);
+}`,
+  roughness: WOOD_STAGE_FINISH.roughness,
+  clearcoat: WOOD_STAGE_FINISH.clearcoat,
+  clearcoatRoughness: WOOD_STAGE_FINISH.clearcoatRoughness,
+  color:
+    BAKE_REACH_GLSL +
+    WALNUT_STAGE.surface.color +
+    'diffuseColor.rgb *= (1.0 + uBoardGrain * boardGrain(vStagePosition, stagePlank)) * (1.0 - 0.4 * stageSeam);\n',
   emissive: WALNUT_STAGE.surface.emissive + FILL_GLSL,
 };
 

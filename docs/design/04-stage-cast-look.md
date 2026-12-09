@@ -1540,21 +1540,31 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     the pipes, and the pipes show above it.
   - **Stage** (`WOOD_STAGE`, `woodHallStage()` of `wood-hall-stage.ts`). The stage top ends in a
     half circle at the audience side. The half circle has a flat front face of vertical slats
-    (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards follow
-    the plank rules of `models/stage.ts`, with a maple tint (`WOOD_HALL_LOOK.stageTint`), and a part
-    of the board color goes to gray on the top boards (`WOOD_STAGE_FILL.pale`), so the lit floor is
-    a pale natural maple and not an orange. A soft warm glow falls down the front face from under
-    the lip of the half circle (`WOOD_STAGE_LIP`, `addStageLip()`): a few bands that get dimmer
-    toward the bottom, so no sharp line shows. The tone of a slat stays away from the exact skirt
-    color (`WOOD_STAGE.skirtGap`), because the stage shader reads that color as a lighter step face.
-    The half circle leaves the square that the bake of the props covers, and the cut corners of that
-    square hold no bake. So the stage surface of the wood hall reads the bake at the nearest texel
-    inside the square (`WOOD_STAGE.bakeInset`), and no dark panel shows in the front face. A pale
-    warm fill (`WOOD_STAGE_FILL`) grows on the boards toward the edge of the half circle, so the
-    outer boards stay light maple to the edge and the seams between them stay soft, as in the app
-    image. Part of the fill follows the tone of each board (`WOOD_STAGE_FILL.keep`), so the boards
-    keep their grain. The fill is an added light, so it does not follow the shadows. No riser stands
-    under a row of the orchestra.
+    (`WOOD_STAGE.slat`), and steps go down to the floor along the straight sides. The boards are
+    narrow and long, as on a real concert stage (`WOOD_STAGE.boards`): 11.5 cm wide and 1.5 to 2.5 m
+    long, with the end joints at a different place in each row and a thin seam of 6 mm that is a
+    little darker than the boards. Each board has its own small change of tone (`tone`) and its own
+    offset of the grain. The fine grain (`boardGrain()`, `WOOD_STAGE_FINISH.grain`) is a set of long
+    lines along the board and a soft figure, with a low contrast. Each octave of it fades to its
+    mean when its cells are smaller than a few pixels, so a far floor shows a calm tone with no
+    shimmer, and a near floor shows the grain. The finish is a satin lacquer (`WOOD_STAGE_FINISH`):
+    a base roughness of 0.45 with a broad clear layer, a small change of the gloss from board to
+    board, and a soft sheen of the lit walls (`sheen`) that grows at a low view angle, as a Fresnel
+    term does. A low shot thus shows a soft glow on the far floor, and the floor is not a mirror.
+    The boards have a maple tint (`WOOD_HALL_LOOK.stageTint`), and a part of the board color goes to
+    gray on the top boards (`WOOD_STAGE_FILL.pale`), so the lit floor is a pale natural maple and
+    not an orange. A soft warm glow falls down the front face from under the lip of the half circle
+    (`WOOD_STAGE_LIP`, `addStageLip()`): a few bands that get dimmer toward the bottom, so no sharp
+    line shows. The tone of a slat stays away from the exact skirt color (`WOOD_STAGE.skirtGap`),
+    because the stage shader reads that color as a lighter step face. The half circle leaves the
+    square that the bake of the props covers, and the cut corners of that square hold no bake. So
+    the stage surface of the wood hall reads the bake at the nearest texel inside the square
+    (`WOOD_STAGE.bakeInset`), and no dark panel shows in the front face. A pale warm fill
+    (`WOOD_STAGE_FILL`) grows on the boards toward the edge of the half circle, so the outer boards
+    stay light maple to the edge and the seams between them stay soft, as in the app image. Part of
+    the fill follows the tone of each board (`WOOD_STAGE_FILL.keep`), so the boards keep their
+    grain. The fill is an added light, so it does not follow the shadows. No riser stands under a
+    row of the orchestra.
   - **Light** (`WOOD_HALL_LIGHT`, `WOOD_HALL_FRAGMENT` of `wood-hall-shader.ts`). The venue is one
     mesh with one draw call, and it takes no scene light. The shader gives each face the warm glow
     of the lit stage, which falls with the distance, and a light from below near the floor. The glow
