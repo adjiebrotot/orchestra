@@ -66,7 +66,12 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
     const [x1, z1] = planPoint((end + side) * MathUtils.DEG2RAD, 1);
     return [x1 - x0, 0, z1 - z0];
   };
-  const tread: FaceLook = { color: look.tread, kind: WOOD_KIND.deck, share: look.share };
+  const tread: FaceLook = { color: look.tread, kind: WOOD_KIND.tread, share: look.share };
+  // The place on a tread in meters: along its arc, and across it from the middle of the plan.
+  const place = (angle: number, scale: number, middle: number): readonly [number, number] => [
+    angle * MathUtils.DEG2RAD * middle * unit,
+    scale * unit,
+  ];
   const riser: FaceLook = { color: look.riser, kind: WOOD_KIND.deck, share: look.share };
   const lamp: FaceLook = { color: look.tread, kind: WOOD_KIND.lamp, share: 1 };
   // A glow under the edge of a tread: bands that fall off down the riser, down to `limit`.
@@ -99,10 +104,17 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
       const a0 = -half + (2 * half * i) / parts;
       const a1 = -half + (2 * half * (i + 1)) / parts;
       const mid = (a0 + a1) / 2;
+      const middle = front + tiers.depth / 2;
       faces.addQuad(
         [at(a0, front, top), at(a1, front, top), at(a1, back, top), at(a0, back, top)],
         tread,
         [0, 1, 0],
+        [
+          place(a0, front, middle),
+          place(a1, front, middle),
+          place(a1, back, middle),
+          place(a0, back, middle),
+        ],
       );
       faces.addQuad(
         [at(a0, front, bottom), at(a1, front, bottom), at(a1, front, top), at(a0, front, top)],
@@ -174,6 +186,7 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
   for (let i = 0; i < parts; i++) {
     const a0 = -half + (2 * half * i) / parts;
     const a1 = -half + (2 * half * (i + 1)) / parts;
+    const middle = (last + tiers.wall) / 2;
     faces.addQuad(
       [
         at(a0, last, floor),
@@ -183,6 +196,12 @@ export function addTiers(faces: WoodHallFaces, unit: number, look: TierLook): vo
       ],
       tread,
       [0, 1, 0],
+      [
+        place(a0, last, middle),
+        place(a1, last, middle),
+        place(a1, tiers.wall, middle),
+        place(a0, tiers.wall, middle),
+      ],
     );
   }
 }

@@ -1518,7 +1518,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     (`WOOD_TIERS.flight`) down to the stage top, with dark risers. The flights stand outside the
     seats of the players. A soft glow runs along the edge of each tread and falls down the riser
     (`WOOD_TIERS.glow`), so a tread shows no hard stripe. A flat gallery floor goes from the last
-    step to the wall (`galleryHeight()`). No terrace front stands behind the stage.
+    step to the wall (`galleryHeight()`). The top of each step and the gallery floor are made of
+    narrow boards that run along the arc (`WOOD_KIND.tread`, `boardsFactor()` of the shader), with
+    the same boards as the audience floor: staggered end joints, a thin seam, and a tone and a fine
+    grain for each board. No terrace front stands behind the stage.
   - **Organ** (`WOOD_ORGAN`, `ORGAN_GROUPS`, `organPipes()` of `wood-hall-organ.ts`). A wide fan of
     tin pipes stands on the gallery floor behind the stage. A middle fan of many thin pipes stands
     between two flanks of thick pipes. The fan is the tallest part, with an arched top, and the
