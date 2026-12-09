@@ -405,8 +405,8 @@ uniform vec3 uWoodFillColor;
 uniform float uWoodPale;
 uniform vec3 uWoodSheen;
 uniform float uBoardGrain;
-// One octave of the grain. It is the same as woodOctave(), but it skips the noise when the octave is
-// faded out, which is most of the floor, so the grain costs little.
+// One octave of the grain. It is the same as woodOctave(), but it skips the noise when the octave
+// is faded out, which is most of the floor, so the grain costs little.
 float boardOctave(vec2 q) {
   vec2 w = fwidth(q);
   float fade = smoothstep(0.12, 0.3, max(w.x, w.y));
