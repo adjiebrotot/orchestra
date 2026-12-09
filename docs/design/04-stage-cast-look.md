@@ -1474,9 +1474,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       only in a low Cinematic shot that looks up. The leaves stand outside the camera room.
     - `loftSurface()` of `wood-hall-loft.ts` samples a surface into a grid with smooth normals.
       Each shell has a back and a thin rim (`WoodHallFaces.addShell()`, `WOOD_HALL.thickness`). The
-      thin rim of the top border of the back wall is a lamp line, so it has a bright edge against
-      the dark space behind it. A front, a wing, and a canopy leaf have no lamp line: their rim is
-      wood on every side. A front is a thick parapet (`WOOD_HALL.parapet`), so its top shows as
+      thin rim of each shell is wood. The lit edge of the back wall is a line on its face (see
+      the wall light). A front is a thick parapet (`WOOD_HALL.parapet`), so its top shows as
       a band of wood.
   - **Terraces and stalls** (`WOOD_SEATS`, `terraceRows()`, `stallSeats()` of
     `wood-hall-terraces.ts`). Four to six rows of seats rise behind each terrace front, which is
@@ -1587,6 +1586,12 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     top edge and has its far side from that distance down. The light of a canopy leaf (the face
     kind `WOOD_KIND.leaf`) falls in a soft gradient from its lit front edge to a warm far edge
     (`WOOD_HALL_LIGHT.leafFar`), with no hard split between a bright half and a dark half.
+  - **Wall light** (`WOOD_KIND.wall`, `WOOD_HALL_LIGHT.wall`, `WOOD_HALL_LIGHT.wallLine`). The back
+    wall has its own light. Its top edge carries a bright line of a pale warm cream
+    (`wallLine`), wider than a cove strip. The light washes down from the line and falls to a mid
+    wood tone, which is the part of the light that the far side keeps. The wall has no darker
+    face that turns away, so its two halves are equally lit. The thin rim of its top border has no
+    lamp, because the line on the face is the lit edge.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
     `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
     underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps. It

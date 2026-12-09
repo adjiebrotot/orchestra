@@ -178,6 +178,19 @@ export const WOOD_HALL_LIGHT = {
   /** In linear values: the color of a lamp. It is above 1, so that the bloom makes a glow. */
   lamp: [2.8, 1.2, 0.36],
   /**
+   * The light structure of a big wall across its width, from the lit edge at 0 to the far edge at
+   * 1: the part of the width in which the lit band falls to 1/e, the strength of that band as a
+   * part of the cove light, the place where the far side starts, and the part of the light that
+   * the far side keeps. A wall has no darker face that turns away, so each half is as lit as the
+   * other.
+   */
+  wall: [0.3, 0.75, 0.2, 0.5],
+  /**
+   * In linear values: the pale core color of the lit edge of a big wall, and how many times wider
+   * than a cove strip the edge is.
+   */
+  wallLine: [2.8, 1.9, 1, 3],
+  /**
    * The part of the light that a shell keeps at the floor, and the height of this shade in meters.
    */
   contact: [0.75, 0.8],
@@ -189,7 +202,7 @@ const TONE_SEED = 7;
 /** The kind of face that each shell layer takes. */
 const LAYER_KINDS: Readonly<Record<ShellLayer, WoodKind>> = {
   front: WOOD_KIND.sail,
-  ribbon: WOOD_KIND.sail,
+  ribbon: WOOD_KIND.wall,
   wing: WOOD_KIND.sail,
   canopy: WOOD_KIND.leaf,
 };
@@ -452,6 +465,8 @@ function hallMaterial(unit: number): ShaderMaterial {
       uLeafFar: { value: light.leafFar },
       uLeafRim: { value: new Vector2(...light.leafRim) },
       uTurn: { value: new Vector3(...light.ribbonTurn) },
+      uWall: { value: new Vector4(...light.wall) },
+      uWallLine: { value: new Vector4(...light.wallLine) },
       uWash: { value: new Vector4(...light.wash, light.washReach) },
       uContact: { value: new Vector2(...light.contact) },
       uMouth: { value: new Vector2(...WOOD_ORGAN.mouth).multiplyScalar(unit) },
@@ -518,7 +533,7 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
         color: scaled(palette.shell, tone),
         edge: scaled(palette.edge, tone),
         kind: LAYER_KINDS[layer],
-        lamp: layer === 'ribbon',
+        lamp: false,
       },
       shares,
       coveDistances(grid, COVE_SIDES[layer]),

@@ -86,6 +86,12 @@ uniform float uLeafFar;
 // The part of the light that a ribbon keeps on a face that turns away from the stage, and the
 // range of the cosine to the stage over which the face goes from dark to lit.
 uniform vec3 uTurn;
+// The light structure of a big wall across its width, from 0 at the lit edge to 1 at the far edge:
+// the fall of the lit band, its strength, where the far side starts, and the light that the far
+// side keeps.
+uniform vec4 uWall;
+// The pale core color of the lit edge of a wall, and how many times wider than a cove strip it is.
+uniform vec4 uWallLine;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -134,10 +140,14 @@ void main() {
 
   vec3 albedo = vColor;
   vec3 gloss = vec3(0.0);
-  if (kind == ${WOOD_KIND.sail} || kind == ${WOOD_KIND.leaf}) {
+  bool wall = kind == ${WOOD_KIND.wall};
+  if (kind == ${WOOD_KIND.sail} || kind == ${WOOD_KIND.leaf} || wall) {
     light += uWash.rgb * exp(-vUv.y / (uWash.w * uUnit));
     if (kind == ${WOOD_KIND.leaf}) {
       light *= mix(1.0, uLeafFar, smoothstep(0.0, 1.0, vAcross));
+    } else if (wall) {
+      light *= mix(1.0, uWall.w, smoothstep(uWall.z, 0.6, vAcross));
+      light += uCove.rgb * uWall.y * exp(-vAcross / uWall.x);
     } else {
       light *= mix(1.0, uRibbon.w, smoothstep(uRibbon.z, 0.55, vAcross));
       light += uCove.rgb * uRibbon.y * exp(-vAcross / uRibbon.x);
@@ -154,10 +164,15 @@ void main() {
     float rim = pow(1.0 - max(dot(n, view), 0.0), 4.0);
     gloss = uGlow * (uSheen.x * lobe * fall * vShare) + albedo * light * (uSheen.z * rim);
     bool leaf = kind == ${WOOD_KIND.leaf};
-    float reach = leaf ? uBand * uLeafRim.y : uBand;
+    float reach = leaf ? uBand * uLeafRim.y : (wall ? uBand * uWallLine.w : uBand);
     float width = max(reach, fwidth(vEdge) * 1.5);
     strip = (1.0 - smoothstep(0.5 * width, width, vEdge)) * (reach / width);
     strip *= leaf ? uLeafRim.x : 1.0;
+    if (wall) {
+      gl_FragColor = vec4(albedo * light + gloss + uWallLine.rgb * strip, 1.0);
+      #include <colorspace_fragment>
+      return;
+    }
   } else if (kind == ${WOOD_KIND.plaster}) {
     float high = smoothstep(0.0, 1.2 * uUnit, vWorld.y);
     light += uPlaster.rgb * mix(1.0, uPlaster.w, high) * (0.45 + 0.55 * vShare);
