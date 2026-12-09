@@ -223,7 +223,9 @@ const VALLEY: ShellSpec = {
  * other. Each wall starts low near the back corner of the stage, rises outward toward the side
  * wall, and has its foot at the top edge of the wall below it, so only a narrow step shows between
  * two walls. The first wall has its foot on the floor, behind the seats. Each wall has a cove lamp
- * at its foot. Each wall stands at a plan scale of 1.4 or more, so no wing is in the camera room.
+ * at its foot. The top edges stand in the band that the views show, so each view shows the three
+ * walls as layers. Each wall stands at a plan scale of 1.4 or more, so no wing is in the camera
+ * room.
  */
 const WINGS: readonly ShellSpec[] = [
   {
@@ -231,21 +233,21 @@ const WINGS: readonly ShellSpec[] = [
     span: [38, 112],
     reach: [1.43, 1.55],
     foot: [0, 0],
-    top: [0.32, 0.55],
+    top: [0.3, 0.42],
   },
   {
     ...RIBBON,
     span: [40, 112],
     reach: [1.5, 1.62],
-    foot: [0.32, 0.55],
-    top: [0.52, 0.85],
+    foot: [0.3, 0.42],
+    top: [0.42, 0.58],
   },
   {
     ...RIBBON,
     span: [42, 112],
     reach: [1.57, 1.66],
-    foot: [0.52, 0.85],
-    top: [0.72, 1.12],
+    foot: [0.42, 0.58],
+    top: [0.58, 0.78],
   },
 ];
 

@@ -203,7 +203,7 @@ const TONE_SEED = 7;
 const LAYER_KINDS: Readonly<Record<ShellLayer, WoodKind>> = {
   front: WOOD_KIND.sail,
   ribbon: WOOD_KIND.wall,
-  wing: WOOD_KIND.sail,
+  wing: WOOD_KIND.wall,
   canopy: WOOD_KIND.leaf,
 };
 

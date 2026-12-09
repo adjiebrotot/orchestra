@@ -1463,8 +1463,9 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
       the back corner of the stage and rises outward toward the side wall. The foot of a wall is
       at the top edge of the wall below it, and a wall stands a little behind the wall below, so
       only a narrow step shows between two walls. The first wall has its foot on the floor,
-      behind the seats. No wing is in the camera room, because each stands at a plan scale of
-      1.4 or more.
+      behind the seats. The edges of the walls stand at heights in the band that the views show,
+      so each view shows the three walls as separate layers. No wing is in the camera room,
+      because each stands at a plan scale of 1.4 or more.
     - The canopy (`LEAVES` of `wood-hall-shells.ts`) is five broad leaves, each with a rounded
       broad end and a tapered end like a blade, that hang over the stage at different heights and
       overlap. The two small leaves stand beside the organ, so the arch of the organ stays clear.
@@ -1565,8 +1566,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Cove lamps** (`COVE_SIDES`, `coveDistances()` of `wood-hall-shells.ts`). One edge of each
     shell holds a thin lit strip (`WOOD_HALL_LIGHT.coveWidth`): the top of the back wall, and the
     foot of a front, of a wing, and of a canopy leaf. The strip of a leaf is a soft glow, wider and
-    weaker than a cove strip (`WOOD_HALL_LIGHT.leafRim`), so a canopy shows no line. A wing has
-    no lamp line on its top rim, so the lit line of a wing is the cove under it. The wood next
+    weaker than a cove strip (`WOOD_HALL_LIGHT.leafRim`), so a canopy shows no line. The strip of
+    a wall and of a wing is a pale cream line (see the wall light). The wood next
     to the strip takes a warm light that falls off
     with the distance along the surface (`WOOD_HALL_LIGHT.cove`, `coveReach`), so each shell shows
     a bright lit edge and a dark far side. A seat takes a fill light that the room gives back
@@ -1587,11 +1588,13 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     kind `WOOD_KIND.leaf`) falls in a soft gradient from its lit front edge to a warm far edge
     (`WOOD_HALL_LIGHT.leafFar`), with no hard split between a bright half and a dark half.
   - **Wall light** (`WOOD_KIND.wall`, `WOOD_HALL_LIGHT.wall`, `WOOD_HALL_LIGHT.wallLine`). The back
-    wall has its own light. Its top edge carries a bright line of a pale warm cream
-    (`wallLine`), wider than a cove strip. The light washes down from the line and falls to a mid
-    wood tone, which is the part of the light that the far side keeps. The wall has no darker
-    face that turns away, so its two halves are equally lit. The thin rim of its top border has no
-    lamp, because the line on the face is the lit edge.
+    wall and the wings have their own light. The lit edge of the back wall is its top, and the lit
+    edge of a wing is its foot. The edge carries a bright line of a pale warm cream (`wallLine`),
+    wider than a cove strip. The light washes from the line over the wall and falls to a mid wood
+    tone, which is the part of the light that the far side keeps. A wall has no darker face that
+    turns away, so its two halves are equally lit. The thin rim of a wall has no lamp, because
+    the line on the face is the lit edge. The title shade of the page (design 2.8) dims the top
+    left of a screenshot, so the left half of the room can look darker there than the right half.
   - **Downlights** (`DOWNLIGHT_LAYERS`, `downlightSpots()` of `wood-hall-shells.ts`,
     `WOOD_HALL.downlights`). Each leaf of the canopy holds a row of small round lamps on its
     underside. A lamp is a flat disc of the lamp kind, so it takes the color of the cove lamps. It
