@@ -1,0 +1,25 @@
+{
+  "name": "@pawchestra/rig",
+  "version": "0.0.0",
+  "private": true,
+  "license": "(Apache-2.0 AND CC-BY-NC-4.0)",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@pawchestra/core": "workspace:*",
+    "@pawchestra/measure": "workspace:*",
+    "@pawchestra/render": "workspace:*",
+    "@pawchestra/site": "workspace:*",
+    "@pawchestra/web": "workspace:*",
+    "@playwright/test": "catalog:",
+    "three": "catalog:",
+    "vite": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/three": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -2,11 +2,11 @@
 
 This folder holds the Tripo P2 source mesh of the panda (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/panda.ts`, which this chain writes:
+`packages/core/src/models/bodies/panda.ts`, which this chain writes:
 
 ```text
 tripo-p2/panda.fbx             source mesh with quad faces
-   │  pnpm hand-chain panda    chain tools/blender/hand/panda/
+   │  pnpm hand-chain panda    chain tools/rig/blender/hand/panda/
    v
 tripo-hand/panda.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export panda    the same run
@@ -14,14 +14,11 @@ tripo-hand/panda.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/panda.rig.glb       rigged mesh, with its summary panda.rig.json
    │  pnpm body-module panda   the same run
    v
-src/models/bodies/panda.ts     body of the app
+packages/core/src/models/bodies/panda.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
 files, their sources, their licenses, and their checksums.
-
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
-these files and the sections of this file about them.
 
 ## Hand rig
 
@@ -30,7 +27,7 @@ by one build script in headless Blender 5.2, by the route of the Tripo wolf (`..
 "Tripo hand rig"). The body keeps the form, the colors, and the eye paint of the source. Two point
 edits change the form: the upper arms and the forearms are 1.2 times longer ("Arm stretch"), and the
 front paws are smaller ("Paw size"). The arms have no cut and no split from the trunk. The `ANIMALS`
-entry of the panda in `tools/body-module.ts` points to `tripo-hand/panda.rig.glb`. The files of the
+entry of the panda in `tools/rig/src/body-module.ts` points to `tripo-hand/panda.rig.glb`. The files of the
 old panda above do not change.
 
 | File | Origin | Rebuild |
@@ -39,7 +36,7 @@ old panda above do not change.
 | `tripo-hand/panda.blend` | Made from `tripo-p2/panda.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain panda` |
 | `tripo-hand/panda.rig.glb` | Export of `tripo-hand/panda.blend`. License as the FBX file | `pnpm rig-export panda --blend assets/models/panda/tripo-hand/panda.blend --out assets/models/panda/tripo-hand/panda.rig.glb` |
 | `tripo-hand/panda.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/panda-color.webp`, `tripo-hand/panda-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py panda` |
+| `tripo-hand/panda-color.webp`, `tripo-hand/panda-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py panda` |
 
 ### tripo-p2/panda.fbx
 
@@ -85,12 +82,12 @@ on the wolf).
 | Facts | `height` 1.133145 (the shoulder joints at 1.807249 m for each unit, so that H is 0.499711 m, the H of the panda of `panda.rig.glb` at cbc8db5e4), `crease` 180, `seatWidth` 0.66 |
 | Eyes | The eyeballs of the mesh at the size of the source, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The chain of the body is in `tools/blender/hand/panda/` (`build.py`, `make_config.py`,
+The chain of the body is in `tools/rig/blender/hand/panda/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `rimport.py`, `rings.py`, `tail.py`), and `pnpm
-hand-chain panda` runs it (`tools/blender/hand/README.md`). Its scripts follow the scripts of the
-Tripo cat and of the Tripo wolf. `make_config.py` writes `tools/mesh-rigs/simple/panda-tripo.json`:
+hand-chain panda` runs it (`tools/rig/blender/hand/README.md`). Its scripts follow the scripts of the
+Tripo cat and of the Tripo wolf. `make_config.py` writes `tools/rig/mesh-rigs/simple/panda-tripo.json`:
 the joints of the source, mapped by the paw turns, the arm stretch, and the paw edit. The edits, in
-the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the left side, y
+the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the left side, y
 the height, in the source):
 
 - **Import.** `sa.import_source('assets/models/panda/tripo-p2/panda.fbx', 1e-5)`. No vertex merges,
@@ -193,7 +190,7 @@ layout do not change: each seat of a demo moves 0.04 cm or less.
 
 **Paw size.** In the app, the front paws of the source read too large against the short arms: the
 paw is 0.66 of the arm long and 0.70 of the arm wide (the source wolf 0.56 and 0.58, the panda of
-main 0.29 and 0.39). The point edit `paw` of `redits.py` (in `params.json`: `{"kind": "paw",
+main 0.29 and 0.39). The point edit `paw` of `redits_lib.py` (in `params.json`: `{"kind": "paw",
 "length": 0.8, "wide": 0.8, "thick": 1.0, "ramp": 0.02, "width": [0, 0, 1]}`), the edit of the
 wolf, scales each front paw past the wrist joint about that joint, in the frame of the paw, with a
 smoothstep share over the first 0.02 units. The paw height, the arm, and the feet do not change.
@@ -220,8 +217,8 @@ the panda a chair as wide as its haunch. The width of the chair moves no player:
 of the new body (below) are the same with 0.42, 0.60, 0.66, and 0.72.
 
 **Tail.** The round tail is a bump of the haunch with the rows of `hips` (step 6 of the weights).
-It lies 11.6 cm over the seat top and in front of the chair back, and `tools/tail-gap.ts` finds no
-tail bone in the skin. With the tail rows of the automatic weights, it swayed 1.0 cm into the top
+It lies 11.6 cm over the seat top and in front of the chair back, and the skin has no tail
+bone. With the tail rows of the automatic weights, it swayed 1.0 cm into the top
 rail of the chair.
 
 **Lids.** A lid on each eye: 14 × 13 points from psi -60 to 60 degrees and lam -60 to 65 degrees
@@ -241,7 +238,7 @@ slight smile, and the face reads happy in the app, so the mouth takes no edit.
 
 **Arm twist.** The roll of each upper arm (from the clavicle) and the twist of each forearm (the
 paw from the upper arm), in degrees, in the moments of `pnpm pose-preview trombonist` with the
-hold `PANDA_TROMBONE` of `src/pose/winds.ts`:
+hold `PANDA_TROMBONE` of `packages/core/src/pose/winds.ts`:
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|
@@ -254,7 +251,7 @@ hold `PANDA_TROMBONE` of `src/pose/winds.ts`:
 
 With no paw turn, the forearms twisted -127 degrees on the left and 96 to 149 degrees on the right.
 
-**Maps** (`tools/tripo-maps.py panda`). The color map is the source at 2048 pixels (Lanczos), WebP
+**Maps** (`tools/rig/tripo-maps.py panda`). The color map is the source at 2048 pixels (Lanczos), WebP
 quality 60, method 6: no texel changes its color. The normal map takes the red, green, and blue of
 the PNG: each x, y tilt limited to 0.2 (1.15 % of the texels), a box scale to 1024 pixels, the tilts
 times 4 in red and green, 255 in blue, and `cwebp -q 60 -sharp_yuv -m 6` (libwebp 1.5.0).

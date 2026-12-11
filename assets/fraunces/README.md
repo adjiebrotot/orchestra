@@ -1,7 +1,7 @@
 # Fraunces wordmark
 
 The logo shows the name "Pawchestra" in the font Fraunces, as one SVG path (design 2.8).
-`WORDMARK_PATH` in `src/ui/icons.ts` and the load state of `index.html` hold the path. The app loads no font file.
+`WORDMARK_PATH` in `apps/web/src/ui/icons.ts` and the load state of `index.html` hold the path. The app loads no font file.
 
 `fraunces.ttf` in this folder is the source file with no change. Only `pnpm share-image` reads it,
 to draw the headline of the share image (design 7.4). No page of the site loads it, and the build
@@ -19,7 +19,7 @@ does not copy it.
 
 ## How the path was made
 
-`node tools/wordmark.ts --write` makes the path from `APP_NAME` and writes it into the two files.
+`node tools/site/src/wordmark.ts --write` makes the path from `APP_NAME` and writes it into the two files.
 
 1. HarfBuzz 11.0.0 shapes the word at the instance `wght=600,SOFT=100,WONK=1,opsz=72`, with
    kerning, in font units (`hb-view --font-size=upem --margin=0`).

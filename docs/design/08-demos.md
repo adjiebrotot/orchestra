@@ -73,7 +73,7 @@ Pawchestra, which a user can add with `demos/README.md`.
 | 17 | `bach-bwv1047` | Bach, Brandenburg Concerto 2, mvt 1 | Mutopia 1680 | public domain | Solo trumpet, flute, oboe, violin, harpsichord |
 | 18 | `mendelssohn-op61` | Mendelssohn, A Midsummer Night's Dream, Op. 61: V | Mutopia 80 | public domain | Woodwinds and strings |
 
-- `DEMOS` of `app/demos.ts` holds the title, the composer, and the credit line of each demo, in
+- `DEMOS` of `contract/demos.ts` holds the title, the composer, and the credit line of each demo, in
   the order of `DEMO_IDS`. Demo 1 is the default demo (`DEFAULT_DEMO`, 2.2), and it is part of
   the first download (7.2). All demos use the section size "Auto".
 - Each title has one pattern: "{work}, {catalogue number}: {movement}", with the movement as a
@@ -98,10 +98,13 @@ A demo file with wrong programs gets a repair at build time. `demos/patches.json
 program changes, and `demos/README.md` gives the reason for each one. Each change names a track by
 its index, because two tracks with one program can need different programs.
 
-- `tools/patch-demos.ts` checks the SHA-256 of each file in `demos/src/`, applies the changes,
-  and writes each file into `public/demos/`. `pnpm dev` and `pnpm build` run it first.
-- The build gzips each demo file of `dist/demos/` in place, because GitHub Pages sends a MIDI
-  file with no gzip (7.2). `fetchPlainBytes()` of `audio/plain-bytes.ts` removes the gzip layer.
+- `patchedDemos()` of `packages/core/src/test-demos.ts` checks the SHA-256 of each file in
+  `demos/src/` and applies the changes. The tests and the tools read the demos with it.
+  `tools/site/src/patch-demos.ts` writes each file into `apps/web/public/demos/`. `pnpm dev` and
+  `pnpm build` run it first.
+- The build gzips each demo file of `dist/demos/` in place, because Vercel sends a MIDI file
+  with no gzip (7.2). `fetchPlainBytes()` of `packages/audio/src/plain-bytes.ts` removes the
+  gzip layer.
 
 ```typescript
 interface DemoPatch {
@@ -114,11 +117,12 @@ interface DemoPatch {
 
 ## 8.4 The OpenScore files
 
-The default MuseScore export of an OpenScore score is not usable. It ignores the "pizz." and
-"arco" marks, it can play a whole part as Tremolo Strings, and it writes the CC BY-SA annotations
-as lyric events. Each solo and divisi staff becomes a seat, so the player count goes above 60.
+The default MuseScore export of an OpenScore score is not usable. It ignores the "pizz." and "arco"
+marks, it can play a whole part as Tremolo Strings, and it writes the CC BY-SA annotations as lyric
+events. Each solo and divisi staff becomes a seat, so the player count goes above `MAX_PLAYERS`
+(3.8).
 
-A pipeline in `tools/musescore/` makes a 16-channel file instead:
+A pipeline in `tools/site/musescore/` makes a 16-channel file instead:
 
 ```text
 score with the lyrics removed (CC0 only)
@@ -155,7 +159,7 @@ A run gives a byte-identical file. CI does not run MuseScore.
 A Vitest test (`score/demos.test.ts`) builds the `Score` of each demo, after the changes of 8.3,
 and checks three things:
 
-- The demo has no more than 60 players.
+- The demo has no more than `MAX_PLAYERS` players.
 - The sections and the seat counts are exactly those that the test lists for each demo.
 - No seat comes from a wrong program: there is no seat in another section, and no sound-only
   seat.

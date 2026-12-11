@@ -1,0 +1,229 @@
+import type { MeshBuilder, Rgb } from '@pawchestra/core/models/mesh.ts';
+import { quad } from '@pawchestra/core/models/primitives.ts';
+import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '@pawchestra/core/models/stage.ts';
+import type { StageParts } from '@pawchestra/core/models/stage.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from '../stage.ts';
+import type { StageStyle, StageSurface } from '../stage.ts';
+
+/**
+ * The timber stage of the Christmas town (design 4.5, venues): warm brown boards of pine with no
+ * lacquer, as in `town-target.webp`, over a frame of posts, a fascia, and a skirt. The values are
+ * in meters.
+ */
+const TIMBER = {
+  /** The width of a board of the top. The boards run from the left to the right. */
+  board: 0.15,
+  /** The shortest board of the top, and the length that a row of boards can add to it. */
+  length: [1.7, 1.5],
+  /** The half width of the gap between two boards. */
+  gap: 0.004,
+  skirtBoard: 0.14,
+  /** The height of the fascia board below the top, and how far it stands out of the skirt. */
+  fascia: [0.1, 0.02],
+  /** The side of a post at each corner of the outline, and how far it stands out of the skirt. */
+  post: [0.11, 0.035],
+  /** The height of the dark gap between the ground and the foot of the skirt. */
+  under: 0.06,
+  /**
+   * The strength of the fine detail of the boards, so that the top is a calm warm surface under
+   * the players at the default view. `honey` is the least share of the honey tone and the share
+   * that its age adds.
+   */
+  calm: {
+    honey: [0.5, 0.4],
+    tone: 0.3,
+    silver: 0.05,
+    grain: 0.16,
+    marks: 0.45,
+    damp: 0.16,
+    gap: 0.6,
+  },
+  roughness: { dry: 0.9, damp: 0.62, snow: 0.96 },
+  /** Weathered wood has no sheen. */
+  gloss: 0.22,
+  /**
+   * The baked light of the skirt, as a part of its base color. The key light does not reach the
+   * skirt.
+   */
+  sideGlow: 1,
+} as const;
+
+/** In linear values. */
+const TIMBER_COLORS = {
+  honey: [0.36, 0.14, 0.035],
+  /** A gray brown board made the top pale in the amber light. */
+  weathered: [0.22, 0.095, 0.03],
+  silver: [0.2, 0.19, 0.18],
+  skirt: [0.17, 0.088, 0.04],
+  under: [0.006, 0.005, 0.005],
+  snow: [0.64, 0.62, 0.64],
+} as const satisfies Record<string, Rgb>;
+
+function addBoards(builder: MeshBuilder, side: number): void {
+  addCap(builder, stageOutline(side), 0, true, TIMBER_COLORS.honey);
+}
+
+function addFrame(builder: MeshBuilder, side: number): void {
+  const outline = stageOutline(side);
+  const floor = -STAGE_THICKNESS;
+  const foot = floor + TIMBER.under;
+  const [fasciaHeight, fasciaOut] = TIMBER.fascia;
+  const color = TIMBER_COLORS.skirt;
+  addBand(builder, { points: outline, y: foot }, { points: outline, y: 0 }, color);
+  const behind = stageOutline(side, 0.05);
+  addBand(builder, { points: behind, y: floor }, { points: behind, y: foot }, TIMBER_COLORS.under);
+  addBand(builder, { points: behind, y: foot }, { points: outline, y: foot }, TIMBER_COLORS.under);
+  const proud = stageOutline(side, -fasciaOut);
+  addBand(builder, { points: proud, y: -fasciaHeight }, { points: proud, y: 0 }, color);
+  addBand(builder, { points: proud, y: 0 }, { points: outline, y: 0 }, color);
+  addBand(
+    builder,
+    { points: outline, y: -fasciaHeight },
+    { points: proud, y: -fasciaHeight },
+    color,
+  );
+  const [size, out] = TIMBER.post;
+  for (const [x, z] of outline) {
+    const reach = Math.hypot(x, z);
+    const [ox, oz] = [x / reach, z / reach];
+    const at = (across: number, outward: number, y: number): Vec3 => [
+      x - oz * across + ox * outward,
+      y,
+      z + ox * across + oz * outward,
+    ];
+    const half = size / 2;
+    const corners: [number, number][] = [
+      [-half, out],
+      [half, out],
+      [half, out - size],
+      [-half, out - size],
+    ];
+    const faces: number[] = [];
+    for (let k = 0; k < 4; k++) {
+      const [a0, o0] = corners[k]!;
+      const [a1, o1] = corners[(k + 1) % 4]!;
+      faces.push(...quad(at(a1, o1, foot), at(a0, o0, foot), at(a0, o0, 0.012), at(a1, o1, 0.012)));
+    }
+    faces.push(
+      ...quad(
+        at(corners[1]![0], corners[1]![1], 0.012),
+        at(corners[0]![0], corners[0]![1], 0.012),
+        at(corners[3]![0], corners[3]![1], 0.012),
+        at(corners[2]![0], corners[2]![1], 0.012),
+      ),
+    );
+    builder.add(faces, { color });
+  }
+}
+
+const TIMBER_PARTS: StageParts = { addTop: addBoards, addEdge: addFrame };
+
+const TIMBER_GLSL = /* glsl */ `
+${WOOD_GRAIN_GLSL}
+${BOARD_GLSL}
+`;
+
+// Each pattern runs for each pixel, with no branch, because a branch gives no valid width of a
+// pixel to the lines at its border.
+const TIMBER_COLOR_GLSL = /* glsl */ `
+vec3 timberNormal = normalize(vStageNormal);
+float timberTop = step(0.99, timberNormal.y) * step(abs(vStagePosition.y), 0.001);
+float timberEdge = stageInset(vStagePosition);
+float timberFrame = (1.0 - timberTop) * step(timberEdge, 0.12);
+float timberPodium = (1.0 - timberTop) * (1.0 - timberFrame);
+vec2 timberPlace = vStagePosition.xz;
+
+// The boards of the top: rows along x, and in each row boards of one length from a start of its
+// own, so that the end joints do not line up.
+float timberRow = floor(timberPlace.y / ${TIMBER.board.toFixed(3)});
+float timberAcross = fract(timberPlace.y / ${TIMBER.board.toFixed(3)});
+float timberLength = ${TIMBER.length[0].toFixed(2)} + ${TIMBER.length[1].toFixed(2)} * boardHash(vec2(timberRow, 3.0));
+float timberAlong = (timberPlace.x + 40.0 + timberLength * boardHash(vec2(timberRow, 9.0))) / timberLength;
+vec2 timberBoard = vec2(floor(timberAlong), timberRow);
+float timberEnd = min(fract(timberAlong), 1.0 - fract(timberAlong)) * timberLength;
+float timberSide = min(timberAcross, 1.0 - timberAcross) * ${TIMBER.board.toFixed(3)};
+float timberGap = max(boardLine(timberSide, ${TIMBER.gap.toFixed(4)}), boardLine(timberEnd, ${TIMBER.gap.toFixed(4)}));
+// Each board has its own tone between honey and gray brown, and silver streaks where the weather
+// took its color.
+float timberTone = boardHash(timberBoard);
+float timberAge = boardHash(timberBoard + 17.0);
+vec3 timberWood = mix(${glslVector(TIMBER_COLORS.weathered)}, ${glslVector(TIMBER_COLORS.honey)}, ${TIMBER.calm.honey[0].toFixed(2)} + ${TIMBER.calm.honey[1].toFixed(2)} * timberAge);
+vec3 timberGrainAt = vec3(timberPlace.x + timberTone * 37.0, 0.0, timberPlace.y + timberAge * 0.41);
+float timberGrain = woodGrain(timberGrainAt);
+float timberWeather = woodNoise(vec2(timberPlace.x * 0.9 + timberTone * 9.0, timberPlace.y * 5.0)) * 0.6 + woodNoise(timberPlace * 2.3 + 4.0) * 0.4;
+timberWood = mix(timberWood, ${glslVector(TIMBER_COLORS.silver)}, ${TIMBER.calm.silver.toFixed(2)} * smoothstep(0.5, 0.82, timberWeather));
+timberWood *= (1.0 + ${TIMBER.calm.tone.toFixed(2)} * (timberTone - 0.5)) * (1.0 + ${TIMBER.calm.grain.toFixed(2)} * timberGrain);
+// A knot in some boards: a dark oval, with the grain dark around it.
+vec2 timberKnotAt = vec2((fract(timberAlong) - 0.2 - 0.6 * boardHash(timberBoard + 5.0)) * timberLength, (timberAcross - 0.3 - 0.4 * boardHash(timberBoard + 7.0)) * ${TIMBER.board.toFixed(3)} * 1.6);
+float timberKnot = boardDot(length(timberKnotAt), 0.021) * step(0.5, boardHash(timberBoard + 11.0));
+timberWood *= 1.0 - ${TIMBER.calm.marks.toFixed(2)} * (0.62 * timberKnot + 0.22 * (1.0 - smoothstep(0.021, 0.07, length(timberKnotAt))) * step(0.5, boardHash(timberBoard + 11.0)));
+// Two nail heads at each end of a board.
+float timberNail = boardDot(length(vec2(timberEnd - 0.035, (abs(timberAcross - 0.5) - 0.27) * ${TIMBER.board.toFixed(3)})), 0.006);
+timberWood *= 1.0 - ${TIMBER.calm.marks.toFixed(2)} * 0.8 * timberNail;
+// A damp patch, where the snow melted: darker, with a little sheen.
+float timberDamp = smoothstep(0.56, 0.72, woodNoise(timberPlace * 0.42 + 13.0) * 0.7 + woodNoise(timberPlace * 1.7 + 2.0) * 0.3);
+timberWood *= 1.0 - ${TIMBER.calm.damp.toFixed(2)} * timberDamp;
+timberWood *= 1.0 - ${TIMBER.calm.gap.toFixed(2)} * timberGap;
+// The powder snow: swept to the rim and into the corners in soft drifts, in thin faint lines in
+// the gaps near the rim, and none in the middle, where the players sit.
+float timberDrift = woodNoise(timberPlace * 1.6 + 8.0) * 0.88 + woodOctave(timberPlace * 6.0) * 0.12;
+float timberCorner = 1.0 - smoothstep(0.0, 1.3, (2.0 * uHalfSide - uCornerCut - abs(timberPlace.x) - abs(timberPlace.y)) * 0.70710678);
+float timberRim = 1.0 - smoothstep(0.04, 0.5, timberEdge);
+float timberLong = woodNoise(timberPlace * 0.55 + 31.0);
+float timberFleck = woodNoise(timberPlace * 7.0 + 51.0);
+float timberSnow = 0.62 * smoothstep(0.55, 0.9, timberDrift * 0.3 + 0.7 * timberRim * (0.3 + 0.8 * timberLong) + 0.5 * timberCorner * timberCorner + 0.25 * (timberFleck - 0.5));
+float timberOuter = smoothstep(0.55, 0.95, max(abs(timberPlace.x), abs(timberPlace.y)) / uHalfSide);
+timberSnow = max(timberSnow, 0.4 * boardLine(timberSide, 0.006) * timberOuter * smoothstep(0.35, 0.6, timberDrift)) * timberTop;
+vec3 timberBoards = mix(timberWood, ${glslVector(TIMBER_COLORS.snow)}, timberSnow);
+
+// The frame: upright boards on each upright face below the fascia, each with its own tone and an
+// upright grain, and dark gaps between them. The fascia and the posts have a grain alone.
+vec2 timberOut = vec2(-timberNormal.z, timberNormal.x);
+float timberRun = dot(timberPlace, timberOut / max(length(timberOut), 1e-3));
+float timberUpright = (1.0 - smoothstep(0.5, 0.8, abs(timberNormal.y))) * step(vStagePosition.y, -${(TIMBER.fascia[0] + 0.002).toFixed(3)}) * step(timberEdge, 0.005) * step(-0.005, timberEdge);
+float timberPlank = floor(timberRun / ${TIMBER.skirtBoard.toFixed(3)});
+float timberJoint = min(fract(timberRun / ${TIMBER.skirtBoard.toFixed(3)}), 1.0 - fract(timberRun / ${TIMBER.skirtBoard.toFixed(3)})) * ${TIMBER.skirtBoard.toFixed(3)};
+float timberSkirtGrain = woodGrain(vec3(vStagePosition.y + timberPlank * 3.7, 0.0, timberRun));
+vec3 timberSkirt = diffuseColor.rgb * (1.0 + 0.3 * timberSkirtGrain);
+timberSkirt *= mix(1.0, (0.72 + 0.56 * boardHash(vec2(timberPlank, 21.0))) * (1.0 - 0.8 * boardLine(timberJoint, 0.005)), timberUpright);
+
+// The podium: its wood takes the color of the boards, and its panels keep their own tones. The
+// conductor stand and the score keep their colors.
+float timberPeak = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+float timberLow = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+float timberIsWood = step(0.65, (timberPeak - timberLow) / max(timberPeak, 1e-4));
+vec3 timberStand = mix(${glslVector(TIMBER_COLORS.honey)}, ${glslVector(TIMBER_COLORS.weathered)}, 0.45) * (timberPeak / 0.15) * (1.0 + 0.3 * woodGrain(vStagePosition));
+timberStand = mix(diffuseColor.rgb, timberStand, timberIsWood);
+
+diffuseColor.rgb = timberTop * timberBoards + timberFrame * timberSkirt + timberPodium * timberStand;
+`;
+
+const TIMBER_ROUGHNESS_GLSL = /* glsl */ `
+float timberDry = mix(${TIMBER.roughness.dry.toFixed(3)}, ${TIMBER.roughness.damp.toFixed(3)}, timberDamp * timberTop);
+roughnessFactor = mix(timberDry, ${TIMBER.roughness.snow.toFixed(3)}, timberSnow);
+`;
+
+const TIMBER_EMISSIVE_GLSL = /* glsl */ `
+totalEmissiveRadiance += diffuseColor.rgb * ${TIMBER.sideGlow.toFixed(3)} * timberFrame * (1.0 - smoothstep(0.2, 0.7, timberNormal.y));
+`;
+
+const TIMBER_GLOSS_GLSL = /* glsl */ `
+reflectedLight.directSpecular *= ${TIMBER.gloss.toFixed(3)} * (1.0 + 1.5 * timberDamp * timberTop) * (1.0 - timberSnow);
+`;
+
+const TIMBER_SURFACE: StageSurface = {
+  name: 'timber',
+  roughness: TIMBER.roughness.dry,
+  clearcoat: 0,
+  clearcoatRoughness: 0,
+  uniforms: () => ({}),
+  declarations: TIMBER_GLSL,
+  color: TIMBER_COLOR_GLSL,
+  roughnessGlsl: TIMBER_ROUGHNESS_GLSL,
+  emissive: TIMBER_EMISSIVE_GLSL,
+  material: '',
+  gloss: TIMBER_GLOSS_GLSL,
+};
+
+export const TOWN_STAGE: StageStyle = { parts: TIMBER_PARTS, surface: TIMBER_SURFACE };

@@ -1,12 +1,12 @@
 # Dog model
 
 This folder holds the Tripo P2 source mesh of the dog (`tripo-p2/`) and its hand rig
-(`tripo-hand/`). The app does not serve these files. It loads the module `src/models/bodies/dog.ts`,
+(`tripo-hand/`). The app does not serve these files. It loads the module `packages/core/src/models/bodies/dog.ts`,
 which this chain writes:
 
 ```text
 tripo-p2/dog.fbx             source mesh with quad faces
-   │  pnpm hand-chain dog    chain tools/blender/hand/dog/
+   │  pnpm hand-chain dog    chain tools/rig/blender/hand/dog/
    v
 tripo-hand/dog.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export dog    the same run
@@ -14,14 +14,11 @@ tripo-hand/dog.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/dog.rig.glb       rigged mesh, with its summary dog.rig.json
    │  pnpm body-module dog   the same run
    v
-src/models/bodies/dog.ts     body of the app
+packages/core/src/models/bodies/dog.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
-these files and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -39,7 +36,7 @@ The arms keep the length of the source: no cut, no split from the trunk, and no 
 | `tripo-hand/dog.blend` | Made from `tripo-p2/dog.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain dog` |
 | `tripo-hand/dog.rig.glb` | Export of `tripo-hand/dog.blend`. License as the FBX file | `pnpm rig-export dog --blend assets/models/dog/tripo-hand/dog.blend --out assets/models/dog/tripo-hand/dog.rig.glb` |
 | `tripo-hand/dog.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/dog-color.webp`, `tripo-hand/dog-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py dog` |
+| `tripo-hand/dog-color.webp`, `tripo-hand/dog-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py dog` |
 
 ### tripo-p2/dog.fbx
 
@@ -70,22 +67,22 @@ muzzle, a smile line, and on each eyeball a brown iris, a black pupil, and two w
 
 ### tripo-hand/dog.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/dog/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/dog/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `eye-centers.json`, `redits.py`,
-`rimport.py`, `rings.py`), and `pnpm hand-chain dog` runs it (`tools/blender/hand/README.md`). Its
+`rimport.py`, `rings.py`), and `pnpm hand-chain dog` runs it (`tools/rig/blender/hand/README.md`). Its
 scripts are those of the Tripo wolf with the values of the beagle. `make_config.py` writes
-`tools/mesh-rigs/simple/dog-tripo.json`: the joints of the source.
+`tools/rig/mesh-rigs/simple/dog-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
-| Size | 393,883 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 392,754 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the head, the soles at z = 0, the beagle faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `dog`: 3,770 vertices and 4,020 faces (3,382 quads and 638 triangles, 7,402 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 115 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 72 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/dog/tripo-hand/dog-color.webp`) |
 | Armature | `dog_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, `lids`, and `headFactor` come from the steps below |
 | Facts | `height` 0.977184 (the shoulder joints at 1.508 m for each unit, so that H is 0.41623 m, 1.27 times the H of the dog of main: "Size" below), `crease` 180 |
 | Eyes | The eyeballs of the source, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/dog/tripo-p2/dog.fbx', 1e-5)`. No vertex merges,
@@ -132,8 +129,14 @@ the head scale):
    and the rest on the 4 roll segments. The 8 vertices of the ear tips in that reach, which the
    automatic weights give mostly to the head, the ears, and the neck, keep their rows.
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.04 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035 from
-   0.02 units before the head of `fingers_<side>`.
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 30 equal steps of 0.0025
+   from 0.045 units before the head of `fingers_<side>`, to 0.03 units past it. The stop curl of
+   the cello hold (about 72 to 92 degrees on the left) then bends the fingers along their length.
+   With 12 steps of 0.0035 from 0.02 units before the head, the whole curl fell on about 0.04
+   units at the knuckles, and the faces of the knuckle crease of the left paw folded (the folds
+   p95 of the arm gate were 17 on the left and 2 on the right, now 5 and 1). The ramp starts after
+   the wrist rows, which end 0.046 units before the head, so the rows of the wrist band do not
+   change. It ends 0.014 units before the finger tips, so the tips keep the full curl.
 4. The eyeballs and the gloss nose take {`head` 1}. The tail is the part that a flood from its
    lowest point reaches through vertices with z below -0.095 (148 vertices). It takes {`hips`
    1 - a, `tail` a (1 - c), `tail_tip` a c}, with a = smoothstep(-0.01, 0.03) along `tail` and c =
@@ -162,7 +165,7 @@ dog of main), with the short legs of the source. The tail keeps its form: it goe
 back edge of the seat, and its tip turns up behind the seat (`tailBind`).
 
 **Size.** The body scales to 1.27 times H of the dog of main (`metersPerUnit` 1.508 of
-`tools/mesh-rigs/simple/dog-tripo.json`), so that the beagle reads a little larger than the Tripo
+`tools/rig/mesh-rigs/simple/dog-tripo.json`), so that the beagle reads a little larger than the Tripo
 cat of the violas beside it. The scale changes only the fact `height` of the armature: the mesh,
 the bones, and the weights of the export stay. The seat height follows the legs. The measures in
 the app, in meters, with the seated values from the bind of each player:
@@ -186,7 +189,7 @@ head stands 1.455 m high standing and 1.354 m seated: 1.05 and 1.07 times the ca
 app, the front paws of the source read too large: the arms are short and the head is large. In
 shares of H, the source paw is about as long as the paw of the dog of main. But against the
 distance of the shoulder joints (the width of the trunk), it is 1.23 times as long and 1.55 times
-as wide. The point edit `paw` of `redits.py` (in `params.json`: `{"kind": "paw", "length": 0.82,
+as wide. The point edit `paw` of `redits_lib.py` (in `params.json`: `{"kind": "paw", "length": 0.82,
 "wide": 0.8, "thick": 1.0, "ramp": 0.02, "width": [0, 0, 1]}`) scales each front paw past the wrist
 joint of its side (x 0.31) about that joint, in the frame of the paw: the rest forearm axis, the
 width axis +z of the source turned with the paw turn, and the height axis square to the two. A
@@ -213,7 +216,7 @@ cellist --base`) has no FAIL and no WORSE: the twist p95 of the left arm goes fr
 the forearm twist p95 from 44° to 37°. The bow paw touches the stick in each sample, with the stick
 0.2 cm in the closed paw (median). The median gap from the finger tips to the bow goes from 0.4 cm
 to 0.7 cm, so the share of the play samples in which the paw holds the bow goes from 59 % to 44 %
-(the rule of `tools/wind-grip.ts` with a temporary row for the cellist). "Bow grip" below fits
+(the rule of `tools/rig/src/wind-grip.ts` with a temporary row for the cellist). "Bow grip" below fits
 the bow to the smaller paw.
 
 **Head size.** This is the second exception to the wolf route. In the app, the head of the source
@@ -229,7 +232,7 @@ joint goes to (0, 0.704, 0.029), and each ear joint to (±0.099, 0.884, 0.002) w
 (±0.1485, 0.722, 0.038). `make_config.py` writes these joints into the config. The weight rows do
 not change. The lids are made after the scale, so they fit the scaled balls.
 
-This is the head growth of `pnpm rig-mesh` (`headFactor`) with the factor 0.9. Thus the armature
+This is the head growth (`headFactor`) with the factor 0.9. Thus the armature
 has the property `headFactor` 0.9, the export writes it, and `pnpm body-module` measures H and the
 head center before the factor (design 4.4). H stays 0.41623 m, the head center moves 0.05 mm, and
 each hold in units of H keeps its place. The measures, with `scratch/beagle/head_measure.py` (the
@@ -287,11 +290,12 @@ over it, as a cellist drapes the fingers over the stick (`docs/reference/string-
 3.3). The fit has three values:
 
 - `SpeciesParams.bowGrip` of the dog puts the grip 0.7 of the way from the middle of the closed
-  paw to the mean of its finger tips (the corners of `tools/wind-grip.ts`), in the axes of the
+  paw to the mean of its finger tips (the corners of `tools/rig/src/wind-grip.ts`), in the axes of the
   hand. The paw is rigid in these axes, so one grip fits each sample.
-- The right fingers curl 65° (`DOG_HOLD.curlR`, 45° for the other holds). With 75° or more, the
-  skin of the knuckles folds over in each play sample. With 105°, the stick goes through the
-  middle of the closed paw, but 20 faces of the knuckles fold.
+- The right fingers curl 65° (`DOG_HOLD.curlR`, 45° for the other holds). With the knuckle
+  rows of 12 steps and 75° or more, the skin of the knuckles folds over in each play sample.
+  With 105°, the stick goes through the middle of the closed paw, but 20 faces of the knuckles
+  fold.
 - The bow paw turns on the stick with the forearm at 0° in the plane of the palm
   (`DOG_HOLD.stickTurnR`). With 26°, the grip at the tips bends the bow elbow further, and the
   folds p95 of the right arm go from 2 to 10 (limit 8).
@@ -357,7 +361,7 @@ twist p95 stays 37° on the left and goes from 32° to 29° on the right (`pnpm 
 A larger tilt makes the left forearm of the table smaller (-41.5° to -43.6° in the play at 60°), but
 the paw then bends sideways on the wrist past the limit of the gate (107° p95 at 65°).
 
-**Maps** (`tools/tripo-maps.py dog`). The tool scales the color map to 2048 pixels (Lanczos) and
+**Maps** (`tools/rig/tripo-maps.py dog`). The tool scales the color map to 2048 pixels (Lanczos) and
 writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color: the fur, the ears, and
 the eye paint stay. In the play view and in the high hall view of the app, the gaze reads as a look
 at the viewer, so no iris moves. The same run writes `dog-normal.webp` from the normal map of the
@@ -372,7 +376,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/dog.rig.glb` | 1,084,080 bytes | `764c55c0b4528b5b85d27da7633a2dbe353a2a8c2062c50591a4013501d64c30` |
-| `tripo-hand/dog.rig.json` | 16,214 bytes | `8f1df5b81092363bff883989308bddcc9cd04577c43fe4d947d9838aaffd51e8` |
+| `tripo-hand/dog.rig.glb` | 1,084,080 bytes | `acb3201aecf7ebd170bc8aeae6acb89ecbf1dd99b09be4b59d5e6454ae590156` |
+| `tripo-hand/dog.rig.json` | 16,214 bytes | `a74eb22f9a7a74f458b5e5faa8dbd4f30eccbaaf8430ba4938148b5919d5dd3c` |
 | `tripo-hand/dog-color.webp` | 118,948 bytes, 2048 × 2048 | `a40fcf698fb40ff0d95c1a580f93b7f9999e05e4e3adcadac2eae14abeabaded` |
 | `tripo-hand/dog-normal.webp` | 28,924 bytes, 1024 × 1024 | `9e96ae9a9353cd93673333c33a3907dbef87813ef3858a2d7c5de930786fd075` |

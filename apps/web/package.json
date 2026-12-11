@@ -1,0 +1,30 @@
+{
+  "name": "@pawchestra/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "(Apache-2.0 AND CC-BY-NC-4.0)",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --mode side-pages",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@pawchestra/audio": "workspace:*",
+    "@pawchestra/core": "workspace:*",
+    "@pawchestra/render": "workspace:*",
+    "abcjs": "catalog:",
+    "mp4-muxer": "catalog:",
+    "three": "catalog:"
+  },
+  "devDependencies": {
+    "@pawchestra/site": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/three": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

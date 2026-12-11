@@ -1,5 +1,5 @@
 {
- "sha256": "b5258d5b41874e397ed7c80b3ac8a24b84971ebcf6f229c1bc97e8e0012f68e8",
+ "sha256": "e0ca2fc99230f0e95d1a62624e6c41325b333c443c49ccf327487f4384e27b59",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -128,8 +128,8 @@
     0.597508,
     0.220626
    ],
-   "vertices": 184,
-   "weights": "602dee76de5f90bb"
+   "vertices": 254,
+   "weights": "88d8b56138e6a426"
   },
   "fingers_L": {
    "head": [
@@ -137,8 +137,8 @@
     0.593633,
     0.270349
    ],
-   "vertices": 262,
-   "weights": "9a160eca176755d7"
+   "vertices": 280,
+   "weights": "5157852c67e75929"
   },
   "clavicle_R": {
    "head": [
@@ -182,8 +182,8 @@
     0.597508,
     0.220626
    ],
-   "vertices": 184,
-   "weights": "3fc5eafcd247da15"
+   "vertices": 254,
+   "weights": "319fc917539972ff"
   },
   "fingers_R": {
    "head": [
@@ -191,8 +191,8 @@
     0.587002,
     0.272277
    ],
-   "vertices": 262,
-   "weights": "c0af565eb7c608e1"
+   "vertices": 280,
+   "weights": "d34469b89eaac7f7"
   },
   "thigh_L": {
    "head": [
@@ -469,7 +469,8 @@
   "arm_down_L": 0.004699,
   "arm_down_R": 0.00483,
   "legs_straight_L": 0.001119,
-  "legs_straight_R": 0.001168
+  "legs_straight_R": 0.001168,
+  "arm_raise_R": 0.003615
  },
  "extras": {
   "seat": {
@@ -479,6 +480,22 @@
    "back": -0.10999999940395355,
    "halfWidth": 0.15000000596046448
   },
+  "raise": [
+   {
+    "side": "R",
+    "turn": [
+     0.0068,
+     0.3281,
+     -0.2495,
+     0.9111
+    ],
+    "fade": [
+     10.0,
+     35.0
+    ],
+    "target": "arm_raise_R"
+   }
+  ],
   "hinges": {
    "L": [
     -0.576037,

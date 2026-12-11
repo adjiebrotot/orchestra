@@ -2,11 +2,11 @@
 
 This folder holds the Tripo P2 source mesh of the penguin (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/penguin.ts`, which this chain writes:
+`packages/core/src/models/bodies/penguin.ts`, which this chain writes:
 
 ```text
 tripo-p2/penguin.fbx             source mesh with quad faces
-   │  pnpm hand-chain penguin    chain tools/blender/hand/penguin/
+   │  pnpm hand-chain penguin    chain tools/rig/blender/hand/penguin/
    v
 tripo-hand/penguin.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export penguin    the same run
@@ -14,14 +14,11 @@ tripo-hand/penguin.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/penguin.rig.glb       rigged mesh, with its summary penguin.rig.json
    │  pnpm body-module penguin   the same run
    v
-src/models/bodies/penguin.ts     body of the app
+packages/core/src/models/bodies/penguin.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
-these files and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -31,7 +28,7 @@ made by one build script in a headless Blender 5.2, by the route of the Tripo wo
 the form, the colors, and the eyes of the source: no point edit changes the head, the face, the
 trunk, the flippers, the legs, the feet, or the tail. The flippers keep the length of the source: no
 cut, no split from the trunk, and no stretch. The `ANIMALS` entry of the penguin
-(`tools/body-module.ts`) points to `tripo-hand/penguin.rig.glb`. The files of the earlier penguin
+(`tools/rig/src/body-module.ts`) points to `tripo-hand/penguin.rig.glb`. The files of the earlier penguin
 above do not change.
 
 | File | Origin | Rebuild |
@@ -40,7 +37,7 @@ above do not change.
 | `tripo-hand/penguin.blend` | Made from `tripo-p2/penguin.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain penguin` |
 | `tripo-hand/penguin.rig.glb` | Export of `tripo-hand/penguin.blend`. License as the FBX file | `pnpm rig-export penguin --blend assets/models/penguin/tripo-hand/penguin.blend --out assets/models/penguin/tripo-hand/penguin.rig.glb` |
 | `tripo-hand/penguin.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/penguin-color.webp`, `tripo-hand/penguin-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py penguin` |
+| `tripo-hand/penguin-color.webp`, `tripo-hand/penguin-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py penguin` |
 
 ### tripo-p2/penguin.fbx
 
@@ -74,11 +71,11 @@ light.
 
 ### tripo-hand/penguin.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/penguin/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/penguin/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`), and `pnpm hand-chain penguin` runs it (`tools/blender/hand/README.md`). Its scripts are
+`rings.py`), and `pnpm hand-chain penguin` runs it (`tools/rig/blender/hand/README.md`). Its scripts are
 those of the Tripo monkey with the changes below. `make_config.py` writes
-`tools/mesh-rigs/simple/penguin-tripo.json`: the joints of the source.
+`tools/rig/mesh-rigs/simple/penguin-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
@@ -90,7 +87,7 @@ those of the Tripo monkey with the changes below. `make_config.py` writes
 | Facts | `height` 0.677402 (the shoulder joints at 1.050235 m for each unit, so that H is 0.217537 m, the H of the earlier penguin), `crease` 180 |
 | Eyes | The eyeballs of the mesh, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/penguin/tripo-p2/penguin.fbx', 1e-5)`. No vertex
@@ -209,7 +206,7 @@ toward the palm at the wrist (`CHOIR_HOLD.flex`) and the fingers curl 15 degrees
 as a hand holds a book. The tips stay out of the folder (0.0 cm), and the paws go 0.2 cm into it. The roots of the upper flippers
 go 2.0 cm into the sides in each pose (1.3 cm on the earlier penguin, limit 1.5 cm).
 
-**Color map** (`tools/tripo-maps.py penguin`). The tool scales the source to 2048 pixels (Lanczos)
+**Color map** (`tools/rig/tripo-maps.py penguin`). The tool scales the source to 2048 pixels (Lanczos)
 and writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color. The eye of the map
 looks forward and a little out, as the eyes of a penguin on the sides of its head, so no iris moves.
 The iris is 0.15 of the head width, near the limit of 0.14, so the eyes keep their size.

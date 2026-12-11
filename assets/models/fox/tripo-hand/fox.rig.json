@@ -1,5 +1,5 @@
 {
- "sha256": "35b9168f4e2424ac4c403a2ab6bfbca6ed4e96a15efbd30962e7ffb0a6aba7ec",
+ "sha256": "536dda398576b7a639d092ec8ba79d6e83019e6a4e40c96c744cb763faa0533e",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -128,8 +128,8 @@
     0.599507,
     0.161007
    ],
-   "vertices": 366,
-   "weights": "d7269b4a45ef2050"
+   "vertices": 349,
+   "weights": "53b267dc50b76288"
   },
   "fingers_L": {
    "head": [
@@ -137,8 +137,8 @@
     0.599016,
     0.18538
    ],
-   "vertices": 245,
-   "weights": "c4950f131c194155"
+   "vertices": 299,
+   "weights": "a906682a7a31135d"
   },
   "clavicle_R": {
    "head": [
@@ -182,8 +182,8 @@
     0.599507,
     0.161007
    ],
-   "vertices": 352,
-   "weights": "67c1e100d7fcb93b"
+   "vertices": 344,
+   "weights": "ceceee2ddc4300e9"
   },
   "fingers_R": {
    "head": [
@@ -191,8 +191,8 @@
     0.598543,
     0.195385
    ],
-   "vertices": 251,
-   "weights": "e458c443c58259e9"
+   "vertices": 298,
+   "weights": "68baefed651a958a"
   },
   "thigh_L": {
    "head": [
@@ -344,8 +344,8 @@
     0.606343,
     0.136999
    ],
-   "vertices": 38,
-   "weights": "82ed694371a6fec2"
+   "vertices": 40,
+   "weights": "8424f6254a7ff965"
   },
   "forearm_seg3_L": {
    "head": [
@@ -353,8 +353,8 @@
     0.602925,
     0.149003
    ],
-   "vertices": 18,
-   "weights": "d80aebea66f49a63"
+   "vertices": 35,
+   "weights": "315dc69de23f637b"
   },
   "elbow_L": {
    "head": [
@@ -371,8 +371,8 @@
     0.599507,
     0.161007
    ],
-   "vertices": 54,
-   "weights": "be3dcde8280fae6b"
+   "vertices": 77,
+   "weights": "079d51753867507a"
   },
   "upper_arm_seg0_R": {
    "head": [
@@ -434,8 +434,8 @@
     0.606343,
     0.136999
    ],
-   "vertices": 39,
-   "weights": "8de98ad621c3a148"
+   "vertices": 40,
+   "weights": "10b765a13ffef9c7"
   },
   "forearm_seg3_R": {
    "head": [
@@ -443,8 +443,8 @@
     0.602925,
     0.149003
    ],
-   "vertices": 18,
-   "weights": "d92fac0d9f610783"
+   "vertices": 26,
+   "weights": "70b5a9f4dc5d5fd6"
   },
   "elbow_R": {
    "head": [
@@ -461,8 +461,8 @@
     0.599507,
     0.161007
    ],
-   "vertices": 40,
-   "weights": "1d7d56fcc9c7d4ad"
+   "vertices": 57,
+   "weights": "22d170a76992f6bd"
   }
  },
  "shapes": {

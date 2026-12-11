@@ -1,7 +1,7 @@
 # Writing
 
 This module of `AGENTS.md` gives the rules of the prose: Simplified Technical English, the tells to
-avoid, the prose checks, the length limits of the docs, and TSDoc.
+avoid, the prose checks, the length limits of the docs, and the comments.
 
 Write all prose in ASD-STE100 Simplified Technical English: the docs, `AGENTS.md`, comments,
 commit messages, and UI text.
@@ -61,14 +61,11 @@ to a file in place of a copy of its text. This command counts the words:
 wc -w AGENTS.md docs/agents/*.md
 ```
 
-## TSDoc
+## Comments
 
-- Each exported class, interface, type, function, and constant carries TSDoc.
-- Each member of a class, an interface, or an object type carries TSDoc: each field, property,
-  method, getter, setter, and function-typed property. This rule includes private members and
-  the members of types that are not exported.
-- A function or method comment starts with a verb phrase, such as "Calculates" or "Creates".
-- A type, interface, variable, or constant comment starts with a noun phrase.
-- Use `@param`, `@returns`, and `@throws`, with no hyphen: `@param name Description`.
+- Write a comment only when the code cannot say it: a reason, a unit or a range that the type does
+  not show, a trap or an order dependency, a source or a design pointer for a value, a `SAFETY:`
+  note on a cast, or the options in the head comment of a tool.
+- Do not restate the name, the type, or the steps of the code. Use `@param` or `@returns` only for
+  a fact that the signature does not show.
 - Each `{@link Symbol}` target exists.
-- Each doc comment comes directly before a code member.

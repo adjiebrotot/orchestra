@@ -2,11 +2,11 @@
 
 This folder holds the Tripo P2 source mesh of the mouse (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/mouse.ts`, which this chain writes:
+`packages/core/src/models/bodies/mouse.ts`, which this chain writes:
 
 ```text
 tripo-p2/mouse.fbx              source mesh with quad faces
-   │  pnpm hand-chain mouse     chain tools/blender/hand/mouse/
+   │  pnpm hand-chain mouse     chain tools/rig/blender/hand/mouse/
    v
 tripo-hand/mouse.blend          hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export mouse     the same run
@@ -14,14 +14,11 @@ tripo-hand/mouse.blend          hand rig (design 4.4, "Hand rig")
 tripo-hand/mouse.rig.glb        rigged mesh, with its summary mouse.rig.json
    │  pnpm body-module mouse    the same run
    v
-src/models/bodies/mouse.ts      body of the app
+packages/core/src/models/bodies/mouse.ts      body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `aa8af0dd8` has
-these files and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -31,7 +28,7 @@ by one build script in a headless Blender 5.2. The chain is a copy of the chain 
 The source FBX is the target of the look: the body keeps the form, the colors, the eye paint, and
 the eyes of the source, with a crease angle of 180° and only a scale to H. The arms keep the length
 of the source: no cut, no split from the trunk, and no stretch. The `ANIMALS` entry of the mouse in
-`tools/body-module.ts` points to `tripo-hand/mouse.rig.glb`.
+`tools/rig/src/body-module.ts` points to `tripo-hand/mouse.rig.glb`.
 
 | File | Origin | Rebuild |
 |---|---|---|
@@ -39,7 +36,7 @@ of the source: no cut, no split from the trunk, and no stretch. The `ANIMALS` en
 | `tripo-hand/mouse.blend` | Made from `tripo-p2/mouse.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain mouse` |
 | `tripo-hand/mouse.rig.glb` | Export of `tripo-hand/mouse.blend`. License as the FBX file | `pnpm rig-export mouse --blend assets/models/mouse/tripo-hand/mouse.blend --out assets/models/mouse/tripo-hand/mouse.rig.glb` |
 | `tripo-hand/mouse.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/mouse-color.webp`, `tripo-hand/mouse-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/mouse-maps.py` |
+| `tripo-hand/mouse-color.webp`, `tripo-hand/mouse-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/mouse-maps.py` |
 
 ### tripo-p2/mouse.fbx
 
@@ -74,10 +71,10 @@ brown iris and a black pupil with a light rim, and no light spot.
 
 ### tripo-hand/mouse.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/mouse/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/mouse/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`, `tail.py`), and `pnpm hand-chain mouse` runs it (`tools/blender/hand/README.md`).
-`make_config.py` writes `tools/mesh-rigs/simple/mouse-tripo.json`: the joints of the source.
+`rings.py`, `tail.py`), and `pnpm hand-chain mouse` runs it (`tools/rig/blender/hand/README.md`).
+`make_config.py` writes `tools/rig/mesh-rigs/simple/mouse-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
@@ -87,7 +84,7 @@ The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blende
 | Facts | `height` 0.507275 (the shoulder joints at 0.841252 m for each unit, so that H is 0.221512 m and the lower eye of the standing mouse is 0.688 m high, as on the mouse of `7fa9d1e89`), `crease` 180 |
 | Eyes | The eyeballs of the source in their sockets, with the finish `eye` and the eye light of the app, and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/mouse/tripo-p2/mouse.fbx', 1e-5)`. No vertex merges,
@@ -184,7 +181,7 @@ tips 1.032 m, and players of 14 of 18 demos moved by up to 1.5 m.
 **Oboe hold.** The arms of the Tripo mouse reach 0.18 m from the shoulder joint to the wrist,
 against 0.27 m on the rebuilt arms of the old mesh, so the hold of the old mouse did not reach:
 the left paw missed its grip by 2.7 cm and the right paw by 5.2 cm in the play, and no note target
-lay within 5 mm. `MOUSE_OBOE` of `src/pose/winds.ts` changes (design 5.3): the reed goes between
+lay within 5 mm. `MOUSE_OBOE` of `packages/core/src/pose/winds.ts` changes (design 5.3): the reed goes between
 the lips at the front of the muzzle (`lipShift`), the oboe hangs 30 degrees from the vertical,
 the shoulders turn forward 70 degrees (right) and 45 degrees (left), each grip moves 0.08 H up the
 tube from the grip of the shared hold, onto the tone holes of its joint, and the digits curl 120
@@ -206,8 +203,8 @@ into the head at the lips (limit 2 cm). The oboe has no closed part, so `pnpm bo
 finds no row. The pink of the paws is the pink of the source: the mean color of the paw texels is
 RGB (231, 155, 135) in the source map and (229, 156, 136) in `mouse-color.webp`.
 
-**Maps** (`tools/mouse-maps.py`). The tool scales the color map of the source to 2048 pixels
-(Lanczos), adds the soft fur strands of `tools/fox-maps.py` (`strands()` of `tools/fur_maps.py`,
+**Maps** (`tools/rig/mouse-maps.py`). The tool scales the color map of the source to 2048 pixels
+(Lanczos), adds the soft fur strands of `tools/rig/fox-maps.py` (`strands()` of `tools/rig/fur_maps.py`,
 tilt 0.03, luma 0.08, half length 11 texels) to the fur, and writes WebP quality 60, method 6
 (Pillow 13.0.0). The pink skin (Oklab C from 0.06, h near 35 degrees: 24 % of the texels) and the
 eyeballs take no strands. It writes `mouse-normal.webp` from the normal map of the FBX with the

@@ -1,0 +1,33 @@
+import { HASH_GLSL } from './hash-glsl.ts';
+
+/**
+ * The GLSL of the value noise that the town and island shaders share (design 4.5, venues). Each
+ * snippet defines functions only, with no uniform or varying.
+ */
+
+/** Includes `hash2()` and `noise()`, which gives values from 0 to 1. */
+export const VALUE_NOISE_GLSL = /* glsl */ `
+${HASH_GLSL}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+`;
+
+/** Defines `noiseSlope()` with a smooth second derivative. It needs {@link HASH_GLSL}. */
+export const NOISE_SLOPE_GLSL = /* glsl */ `
+// Gives the slope of a noise (x, y) and its value (z).
+vec3 noiseSlope(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  float a = hash2(i);
+  float b = hash2(i + vec2(1.0, 0.0)) - a;
+  float c = hash2(i + vec2(0.0, 1.0)) - a;
+  float d = hash2(i + vec2(1.0, 1.0)) - a - b - c;
+  return vec3(du * vec2(b + d * u.y, c + d * u.x), a + b * u.x + c * u.y + d * u.x * u.y);
+}
+`;

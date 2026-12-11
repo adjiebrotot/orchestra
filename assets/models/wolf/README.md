@@ -2,11 +2,11 @@
 
 This folder holds the Tripo P2 source mesh of the wolf (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/wolf.ts`, which this chain writes:
+`packages/core/src/models/bodies/wolf.ts`, which this chain writes:
 
 ```text
 tripo-p2/wolf.fbx             source mesh with quad faces
-   │  pnpm hand-chain wolf    chain tools/blender/hand/wolf/
+   │  pnpm hand-chain wolf    chain tools/rig/blender/hand/wolf/
    v
 tripo-hand/wolf.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export wolf    the same run
@@ -14,14 +14,11 @@ tripo-hand/wolf.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/wolf.rig.glb       rigged mesh, with its summary wolf.rig.json
    │  pnpm body-module wolf   the same run
    v
-src/models/bodies/wolf.ts     body of the app
+packages/core/src/models/bodies/wolf.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
-these files and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -38,7 +35,7 @@ wolf points to `tripo-hand/wolf.rig.glb`.
 | `tripo-hand/wolf.blend` | Made from `tripo-p2/wolf.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain wolf` |
 | `tripo-hand/wolf.rig.glb` | Export of `tripo-hand/wolf.blend`. License as the FBX file | `pnpm rig-export wolf --blend assets/models/wolf/tripo-hand/wolf.blend --out assets/models/wolf/tripo-hand/wolf.rig.glb` |
 | `tripo-hand/wolf.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/wolf-color.webp`, `tripo-hand/wolf-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py wolf` |
+| `tripo-hand/wolf-color.webp`, `tripo-hand/wolf-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py wolf` |
 
 ### tripo-p2/wolf.fbx
 
@@ -70,23 +67,23 @@ pupil, white, a dark lash line, and a white light.
 
 ### tripo-hand/wolf.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/wolf/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/wolf/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `eye-centers.json`, `redits.py`,
-`rimport.py`, `rings.py`), and `pnpm hand-chain wolf` runs it (`tools/blender/hand/README.md`). Its
+`rimport.py`, `rings.py`), and `pnpm hand-chain wolf` runs it (`tools/rig/blender/hand/README.md`). Its
 scripts follow the scripts of the Tripo fox (`../fox/README.md`). `make_config.py` writes
-`tools/mesh-rigs/simple/wolf-tripo.json`: the joints of the source.
+`tools/rig/mesh-rigs/simple/wolf-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
-| Size | 394,536 bytes |
-| SHA-256 | `a5a3ea9ea1e9ab171b6a857e9cb8baa37dfdf050aa9cc407a678102126a570af` |
+| Size | 398,824 bytes (each run writes other bytes) |
+| SHA-256 | `4cc595e17e346f0d11ab36277171a68c58e7ab99c3b5c661b53f16c36b6f70cc` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the wolf faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `wolf`: 3,656 vertices and 4,066 faces (3,124 quads and 942 triangles, 7,190 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 82 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 48 faces of the two painted eyes have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/wolf/tripo-hand/wolf-color.webp`) |
 | Armature | `wolf_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
 | Facts | `height` 1.121345 (the shoulder joints at 1.77428 m for each unit, so that H is 0.369244 m, the H of the wolf of main), `crease` 180 |
 | Eyes | The painted eye faces of the mesh, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/wolf/tripo-p2/wolf.fbx', 1e-5)`. No vertex merges,
@@ -132,11 +129,46 @@ The weights, in the rest pose:
    falls to 0 at x 0.236,
    and the rest on the 4 roll segments.
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.04 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035 from
-   0.02 units before the head of `fingers_<side>`.
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 42 equal steps of 0.002 from
+   0.055 units before the head of `fingers_<side>`, to 0.029 units past it. The clarinet curl (115
+   to 135 degrees on the left, 106 to 126 degrees on the right) then bends the paw along the palm
+   and the fingers. With 12 steps of 0.0035 from 0.02 units before the head, the whole curl fell on
+   about 0.04 units at the knuckles, and the faces of the knuckle crease folded (the folds p95 of
+   the arm gate were 66 on the left and 55 on the right, then 28 and 13, and 7 and 2 with the raise
+   shapes below). The ramp ends 0.016 units
+   before the finger tips, so the tips take the full curl and the wind grip of each paw stays.
 4. The eye faces and the gloss nose take {`head` 1}. The tail takes {`hips` 1 - a, `tail` a (1 - c),
    `tail_tip` a c}, with a = smoothstep(-0.01, 0.03) along `tail` and c = smoothstep(-0.04, 0.04)
    along `tail_tip`.
+
+**Raise shapes.** Three keys of the clarinet hold (`raise` of the params, `raise_key()` of
+`tools/rig/blender/hand/build_lib.py`). In the hold, each arm holds one pose: 84% of the play samples
+lie within 15 degrees of the mean turn of the upper arm, and in 98% of these samples the arm bones
+turn less than 0.2 degrees from their mean. Only the fingers move: the left curl goes from 122 to 135 degrees, and the
+right curl from 105 to 125 degrees. The knuckle faces of the paws held 82% of the folded faces of
+the left arm and 63% of the right arm. The faces of the arm roots and of the top of the chest held
+the rest.
+
+| Key | Weight from | Region | Fade (degrees) | Vertices | Largest move in the bind |
+|---|---|---|---|---:|---:|
+| `arm_raise_L` | Turn of the left upper arm | `clavicle`, `upper_arm` | 25 to 50 | 20 | 0.46 cm |
+| `arm_raise_R` | Turn of the right upper arm | The clavicle and all arm bones | 30 to 50 | 59 | 0.46 cm |
+| `arm_raise_L2` | Turn of the left paw from the forearm (`bone` `hand`) | `hand`, `fingers` | 15 to 25 | 69 | 0.94 cm |
+
+The pose of each key holds the mean turns of the hold of the trunk, the head, both clavicles, both
+arms, and both paws and fingers. In that pose, the step moves the free vertices by steps of 0.0001
+units in 4000 rounds, at most 0.0022 units (0.39 cm). The right paw stays curled (105 degrees or
+more) in each sample, so one key of the upper arm covers its root and its paw. The left fingers open
+to 15 degrees in each lowering while the upper arm is still near the hold, so a key of the left
+upper arm put its full weight on a paw curled only 25 to 70 degrees. The left paw thus has its own
+key, with the weight from the turn of the paw: over the lifts and the lowerings, this key has a
+weight at most 0.22 above the curl share, at a curl of 106 degrees. At rest the paw turn lies 27.4
+degrees from the hold turn, the left upper arm 69 degrees, and the right upper arm 57 degrees, so
+each key has the weight 0 at rest. The bind and the arms-down shapes do not change. In the player
+bind with the arms straight down, `arm_raise_L2` has the weight 0.04.
+
+The folds p95 of the arm gate go from 28 to 7 (left) and from 13 to 2 (right). The wind grip, the
+clearance, and the recast `violinist@wolf` do not change.
 
 **Smooth surface.** No relax and no region colors: the form stays the form of the source. The crease
 angle 180 gives each corner the mean normal of the faces at its vertex, as the smooth shading of an
@@ -169,7 +201,7 @@ back edge leaves the head (ray casts), and the open lid lies at least 0.0236 uni
 **Paw size.** This is an exception to the route of the wolf, which keeps the form of the source. In
 the app, the front paws of the source read too large: against the distance of the shoulder joints,
 the source paw is 1.45 times as long and 1.74 times as wide as the paw of the wolf of main, and 1.15
-and 1.19 times the paw of the Tripo beagle. The point edit `paw` of `redits.py` (in `params.json`:
+and 1.19 times the paw of the Tripo beagle. The point edit `paw` of `redits_lib.py` (in `params.json`:
 `{"kind": "paw", "length": 0.8, "wide": 0.8, "thick": 1.0, "ramp": 0.02, "width": [0, 0, 1]}`)
 scales each front paw past the wrist joint of its side (x 0.30) about that joint, in the frame of
 the paw: the rest forearm axis, the width axis +z of the source turned with the paw turn, and the
@@ -194,7 +226,7 @@ The paw stays larger than the paw of the wolf of main, and it is near the paw of
 clarinet hold changes with the smaller paws ("Clarinet hold" below).
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of `WOLF_CLARINET` of `src/pose/winds.ts` (`pnpm pose-preview clarinetist`):
+of `WOLF_CLARINET` of `packages/core/src/pose/winds.ts` (`pnpm pose-preview clarinetist`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|
@@ -235,9 +267,10 @@ With the smaller paws and a curl of 115 degrees, the right finger tips stood 0.8
 the notes that open the right keys, and the right paw grasped in 79 % of the play samples. The bell
 does not reach between the knees: the clarinet is shorter than the line from the mouth to the knees.
 The folds of the arms (`pnpm arm-check`, folds p95) go from 53 to 66 (left) and from 48 to 55
-(right), over the limit of 8 before and after.
+(right), over the limit of 8 before and after. The knuckle ramp and the raise shapes take them to 7
+and 2.
 
-**Color map** (`tools/tripo-maps.py wolf`). The tool scales the source to 2048 pixels (Lanczos),
+**Color map** (`tools/rig/tripo-maps.py wolf`). The tool scales the source to 2048 pixels (Lanczos),
 keeps 0.7 of its detail finer than a blur of 2 texels (`detail` of `SPECIES`), and writes WebP
 quality 60, method 6 (Pillow 13.0.0). Reason: the full detail read as carved grooves in the hall
 light. The colors of the fur, the brows, and the eye paint stay. The eyes keep the iris place of the
@@ -256,7 +289,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/wolf.rig.glb` | 1,308,864 bytes | `fca800f9d1d79e8d1174d7bf6b0a776feff8f3b8dd455bfdb8bbf6045fa992e5` |
-| `tripo-hand/wolf.rig.json` | 15,687 bytes | `1ec320e0df89ac3992bf4fce9d7ce0fa6a52d406ae87b7c8cf7d5c2b1253a679` |
+| `tripo-hand/wolf.rig.glb` | 1,734,000 bytes | `fd126e9c6cc602ce8632f6fe7c287f88b3333b6a939124a6a592522ccaedff73` |
+| `tripo-hand/wolf.rig.json` | 16,321 bytes | `60f6b1f4fe4ebb77d32ce42c9e28eccf112d00bca097f0e1215cfc052259932f` |
 | `tripo-hand/wolf-color.webp` | 171,898 bytes, 2048 × 2048 | `bc6334af510185d4367b057c36ca289174cfc2936b3cfde64ab2b63a10215efa` |
 | `tripo-hand/wolf-normal.webp` | 62,414 bytes, 1024 × 1024 | `dd4896a3db92b8b187b31e4e9c118e5fbccbf1f9478fb43126727f8222beed59` |

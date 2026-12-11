@@ -22,7 +22,7 @@ The site ships with one demo piece, `ode-to-joy` (see "Files" below). Add your o
    `{ "text": "...", "href": "..." }`, for example the source and the license of a CC BY file.
 3. Run `pnpm build` (or push to `main`, and the Pages workflow builds the site).
 
-`pnpm build` (the step `tools/patch-demos.ts`) also helps you:
+`pnpm build` (the step `tools/site/src/patch-demos.ts`) also helps you:
 
 - A file in `demos/src/` with no entry gets one at the end of `demos/demos.json`, with the file name
   as its title. Edit the title and the composer after.

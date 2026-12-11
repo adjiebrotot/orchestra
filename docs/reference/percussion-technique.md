@@ -226,20 +226,24 @@ from the V).
 
 ## 10. Use in the app
 
-The holds are in `PERCUSSION_HOLDS` and `SUSPENDED_CYMBAL_HOLD` of `src/pose/percussion-rig.ts`,
-and the instruments in `src/models/instruments/percussion.ts`. The strokes come from
-`STRIKE_MOTION` and `alternateHands()` of `src/pose/strikes.ts`.
+The holds are in `PERCUSSION_HOLDS` and `SUSPENDED_CYMBAL_HOLD` of `packages/core/src/pose/percussion-rig.ts`,
+and the instruments in `packages/core/src/models/instruments/percussion.ts`. The strokes come from
+`STRIKE_MOTION` and `alternateHands()` of `packages/core/src/pose/strikes.ts`.
 
 ### The elephant at the timpani
 
 The app follows these facts:
 
+- **The lead of the head (derived).** Before a phrase after a rest of at least
+  `HEAD_LEAD.restBeats` beats, the head of each percussion player nods a few degrees toward the
+  instrument, a seeded `HEAD_LEAD.leadSec` before the mallets lift from rest, and comes back as
+  the phrase starts (`headLeadAt()`, design 5.1). No source gives the size or the time.
 - **The grip (sections 1 and 2).** The palm of the stump paw of the Tripo elephant faces down,
-  as in the German grip, and the shaft lies under the stump, in the skin of its palm side
-  (`TIMPANI.malletSpotL`, `malletSpotR`, `malletTilt`). The end of the stump curls 30° down
-  toward the shaft (`PercussionHold.curl`), and the head leaves the paw below the nails. The butt
-  end stays in the skin of the stump (`TIMPANI.malletButt`), so no part of the shaft goes through
-  the stump or the forearm.
+  as in the German grip, and the shaft runs along the stump and leaves its end below the nails,
+  as the head leaves the front of the fist (`TIMPANI.malletSpotL`, `malletSpotR`, `malletTilt`).
+  The end of the stump curls 30° down toward the shaft (`PercussionHold.curl`). The butt end
+  stays inside the stump (`TIMPANI.malletButt`), so no part of the shaft goes through the
+  forearm.
 - **The rest.** No source of this file gives the rest of a timpanist. At rest, the felt balls lie
   on the heads, and the paws stay over the kettles (`PercussionHold.restPitch`), because the
   hanging paws reach into the large kettles.
@@ -258,6 +262,10 @@ The app follows these facts:
   mallet at once after the attack [40], and waits at its top (`STRIKE_MOTION.legatoSec`). After a
   longer rest, the head lifts one beat before the note, at most 1 s before it
   (`STRIKE_MOTION.leadSec`), as a drumline goes to the playing position before an entrance [37].
+  The head gets over its new playing spot before the down stroke, and then comes straight down,
+  because the stroke turns the wrist and the arm moves little [4] [10]. The stroke is a toss with
+  a natural rebound [5]: a louder stroke bounces higher, and settles to the set height
+  (`STRIKE_MOTION.bounce`).
 - **The roll and the fast run (section 4).** A note within 0.25 s of the strike before it takes
   the paw that did not strike last, so a roll and a fast run are single strokes from paw to paw
   [53] (`sideHands()`, `STRIKE_MOTION.sideAlternateSec`). The two paws strike at most 12 times
@@ -274,6 +282,16 @@ The app follows these facts:
   lifts over the hoop (`FingersDamp.arc`). The upper body does
   not turn. The paw moves to the muffle and back at most at 1.2 m/s (`FingersDamp.speed`), so a
   short rest after a note has no muffle, as a rest does not always need one [58 (secondary)].
+- **The lift and the lowering (derived).** In the lift, the trunk and the side move lead the
+  paws, and the mallets settle last. The lowering takes the reverse order
+  (`MOVE_OVERLAP`, design 5.2). No source gives the times of the overlap.
+- **The accent of the trunk (derived).** The spine leans a little further over the kettles into a
+  loud stroke (`accentAt()`, `ACCENT_LEANS`), with a seeded factor of each player
+  (`PlayerPlan.effort`). The mallet heads keep their targets, so only the arms change their form.
+  The xylophonist takes the same lean, smaller, over the bars. Only a real accent counts
+  (`accentSizes()`): a loud chord that is clearly louder than the chords just before it, or a loud
+  entry, with at least `ACCENT_MOTION.gapSec` from one lean to the next. Reason: a lean on each loud
+  chord pumped the trunk and the head up to four times each second. No source gives the size.
 
 The app does not follow these facts:
 
@@ -295,8 +313,8 @@ The app does not follow these facts:
 - **The set position (section 3).** Between strikes, the shaft slopes 13° to 17° down. A real
   player holds it parallel to the floor, but the stump paws stand over the heads, and a lower grip
   put them into the kettles. At a strike, the shaft slopes 24° to 26° down, a little more than the 10° to
-  25° of a real player. Each paw keeps the roll that has no side bend at the strike
-  (`PercussionHold.strikeRoll`), so the shaft stays in the paw.
+  25° of a real player. The forearm lies in the plane of the palm (`PercussionHold.strikeRoll`),
+  so the stump does not turn around the shaft along it.
 - **The kettle of a roll (section 4).** A real roll plays with both mallets on one head. Each paw
   plays only the front kettle on its side (`PercussionHold.pair`), so the second paw of a roll or
   a fast run strikes the other front kettle, and the sound plays the pitch of the note. A slower

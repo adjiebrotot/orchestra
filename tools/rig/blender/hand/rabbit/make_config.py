@@ -1,0 +1,105 @@
+"""Writes tools/rig/mesh-rigs/simple/rabbit-tripo.json from the measured joints of the new Tripo rabbit
+and the parameters of tools/rig/blender/hand/rabbit/params.json. The joints are measured on the source mesh, then
+mapped through the paw turns and the point edits of the params (redits.py), so that the config
+holds the joints of the edited mesh.
+
+    uv run --no-project --with numpy python -I tools/rig/blender/hand/rabbit/make_config.py
+"""
+
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import make_config_lib as mcl
+
+P = mcl.read_json(HERE, 'params.json')
+
+#: The joints of the source (body units and axes: 1 unit from the soles to the ear tips, the
+#: soles at y 0, +z forward, +x the left side), measured on sections of the mesh and its loops
+#: after the source turn (sourceTurn of the params).
+SOURCE = {
+    'root': ([0, 0, 0], [0, 0, 0.1]),
+    'hips': ([0, 0.30, 0.0], 'spine'),
+    'spine': ([0, 0.36, 0.01], 'spine1'),
+    'spine1': ([0, 0.42, 0.015], 'chest'),
+    'chest': ([0, 0.485, 0.012], 'neck'),
+    'neck': ([0, 0.57, 0.0], 'head'),
+    'head': ([0, 0.598, 0.0], [0, 0.785, 0.0]),
+    'ear_L': ([0.045, 0.79, -0.035], [0.098, 1.0, -0.081]),
+    'clavicle_L': ([0.015, 0.529, 0.004], 'upper_arm_L'),
+    'upper_arm_L': ([0.07, 0.528, 0.004], 'forearm_L'),
+    'forearm_L': ([0.145, 0.525, 0.004], 'forearm_twist_L'),
+    'forearm_twist_L': ([0.195, 0.525, 0.009], 'hand_L'),
+    'hand_L': ([0.245, 0.524, 0.015], 'fingers_L'),
+    'fingers_L': ([0.297, 0.52, 0.016], [0.333, 0.516, 0.016]),
+    'thigh_L': P.get('hipJoint', ([0.062, 0.27, 0.012], 'shin_L')),
+    'shin_L': ([0.063, 0.163, -0.01], 'foot_L'),
+    'foot_L': ([0.066, 0.06, -0.024], 'toes_L'),
+    'toes_L': ([0.082, 0.02, 0.055], [0.085, 0.01, 0.115]),
+    'tail': ([0, 0.276, -0.095], [0, 0.276, -0.15]),
+}
+ROLLS = {
+    'root': [0, 1, 0],
+    'upper_arm_L': 'palm',
+    'forearm_L': 'palm',
+    'forearm_twist_L': 'palm',
+    'hand_L': 'palm',
+    'fingers_L': 'palm',
+    'foot_L': [0, 1, 0],
+    'toes_L': [0, 1, 0],
+    'tail': [0, 1, 0],
+}
+TAIL_JOINTS = set()
+
+
+P['sourceJoints'] = mcl.source_joints(SOURCE)
+
+
+def main():
+    cfg = mcl.read_json(HERE, 'base-config.json')
+    joints = mcl.mapped_joints(P, SOURCE, ROLLS, TAIL_JOINTS)
+    if not P.get('pawTurn', {}).get('R'):
+        joints.pop('fingers_R')
+    cfg['joints'] = joints
+    cfg['sourceNote'] = (
+        'The fifth Tripo P2 rabbit mesh with its quads (assets/models/rabbit/README.md). The hand rig '
+        'assets/models/rabbit/tripo-hand/rabbit.blend starts from it in headless Blender with the calls '
+        'of tools/rig/blender/body_armature.py (design 4.4, "Hand rig").'
+    )
+    cfg['palm'] = P['palm']
+    cfg['texture'] = P['sourceTexture']
+    cfg['sourceNote'] = cfg['sourceNote']
+    st = cfg['bind']
+    st.pop('legTurns', None)
+    cfg['chair'] = P['chair']
+    cfg['chairNote'] = (
+        'The seat of the rig in units of this body, as the property seat of the '
+        'armature of tripo-hand/rabbit.blend holds it.'
+    )
+    c = cfg['colors']
+    c['eyeBox'] = mcl.mapped_box(P, *P['eyeBox'])
+    c['noseBox'] = mcl.mapped_box(P, *P['noseBox'])
+    c['eyeBoxNote'] = P['eyeBoxNote']
+    cfg['body'] = P['body']
+    cfg['bodyNote'] = P['bodyNote']
+    cfg['metersPerUnit'] = P['metersPerUnit']
+    cfg['metersPerUnitNote'] = P['metersPerUnitNote']
+    cfg['eyeSize'] = P['eyeSize']
+    cfg['eyeSizeNote'] = (
+        'The head height H of the body in units, as body-module measures it on the export, before '
+        'the head size. The hand rig keeps the eyes of the mesh, so it places no pea eye.'
+    )
+    cfg['jointsNote'] = P['jointsNote']
+    path = os.path.join(ROOT, 'tools/rig/mesh-rigs/simple/rabbit-tripo.json')
+    mcl.write_config(cfg, path)
+    st['legTurns'] = mcl.leg_turns(ROOT, path, P['legTurns'])
+    st['note'] = mcl.seat_leg_note(P['legTurns'])
+    mcl.write_config(cfg, path)
+    print('wrote', path)
+
+
+if __name__ == '__main__':
+    main()

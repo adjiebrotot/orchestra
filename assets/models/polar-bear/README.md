@@ -2,11 +2,11 @@
 
 This folder holds the Tripo P2 source mesh of the polar bear (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/polar-bear.ts`, which this chain writes:
+`packages/core/src/models/bodies/polar-bear.ts`, which this chain writes:
 
 ```text
 tripo-p2/polar-bear.fbx             source mesh with quad faces
-   │  pnpm hand-chain polar-bear    chain tools/blender/hand/polar-bear/
+   │  pnpm hand-chain polar-bear    chain tools/rig/blender/hand/polar-bear/
    v
 tripo-hand/polar-bear.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export polar-bear    the same run
@@ -14,14 +14,11 @@ tripo-hand/polar-bear.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/polar-bear.rig.glb       rigged mesh, with its summary polar-bear.rig.json
    │  pnpm body-module polar-bear   the same run
    v
-src/models/bodies/polar-bear.ts     body of the app
+packages/core/src/models/bodies/polar-bear.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older bodies are removed: the route of `pnpm rig-mesh`, an older hand rig, and an
-older Tripo mesh. Commit `cbc8db5e4` has these files and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -36,7 +33,7 @@ entry of the polar bear points to `tripo-hand/polar-bear.rig.glb`.
 | `tripo-hand/polar-bear.blend` | Made from `tripo-p2/polar-bear.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain polar-bear` |
 | `tripo-hand/polar-bear.rig.glb` | Export of `tripo-hand/polar-bear.blend`. License as the FBX file | `pnpm rig-export polar-bear --blend assets/models/polar-bear/tripo-hand/polar-bear.blend --out assets/models/polar-bear/tripo-hand/polar-bear.rig.glb` |
 | `tripo-hand/polar-bear.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/polar-bear-color.webp`, `tripo-hand/polar-bear-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/polar-bear-maps.py` after the export |
+| `tripo-hand/polar-bear-color.webp`, `tripo-hand/polar-bear-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/polar-bear-maps.py` after the export |
 
 ### tripo-p2/polar-bear.fbx
 
@@ -71,11 +68,11 @@ mouth line in a smile, and brown claws.
 ### tripo-hand/polar-bear.blend
 
 The hand rig (design 4.4, "Hand rig"), made in headless Blender 5.2 (`blender -b --factory-startup`)
-by one build script. The chain of the body is in `tools/blender/hand/polar-bear/` (`build.py`,
+by one build script. The chain of the body is in `tools/rig/blender/hand/polar-bear/` (`build.py`,
 `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`, `rings.py`), and
-`pnpm hand-chain polar-bear` runs it (`tools/blender/hand/README.md`). Its scripts follow the
+`pnpm hand-chain polar-bear` runs it (`tools/rig/blender/hand/README.md`). Its scripts follow the
 scripts of the Tripo fox (`assets/models/fox/README.md`). `make_config.py` writes
-`tools/mesh-rigs/simple/polar-bear-tripo.json`: the joints of the source, mapped by the point edits.
+`tools/rig/mesh-rigs/simple/polar-bear-tripo.json`: the joints of the source, mapped by the point edits.
 
 | Item | Value |
 |---|---|
@@ -87,7 +84,7 @@ scripts of the Tripo fox (`assets/models/fox/README.md`). `make_config.py` write
 | Facts | `height` 1.346171 (the shoulder joints at 0.672 u at 2.003231 m for each unit, so that H is 0.4228 m, the H of the main polar bear), `crease` 55 |
 | Eyes | The eyeballs of the mesh, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/polar-bear/tripo-p2/polar-bear.fbx', 1e-5)`. No
@@ -156,7 +153,7 @@ Then, on the rest mesh after the weights:
 - **Nose.** The gloss faces of the nose go to the slot `fur` (`noseFur` of the params), so the
   nose takes the color map and the smooth normals of the fur. As flat gloss faces in one dark
   color, its facets showed a light square in the key light. The export then writes no gloss
-  primitive (`write_glb()` of `tools/blender/rig_mesh.py`).
+  primitive (`write_glb()` of `tools/rig/blender/body_lib.py`).
 - **Lids.** A lid on each eye: 14 × 13 points from psi -55 to 60 degrees and lam from -60 to 62
   degrees at 1.2 ball radii, and a lower strip pushed out past the farthest ball point. 156 quads
   on each side, held turned up 126 degrees into the head. The property `lids` holds the angle
@@ -188,11 +185,11 @@ on the rest mesh: the paw is 0.33 H long, 0.49 H wide, and 0.35 H high (main 0.3
 and the head is 1.10 H wide (main 0.91). The head keeps the round form of the sheet. The arms keep
 their length, so they are shorter than on main.
 
-**Color map** (`tools/polar-bear-maps.py`). The tool scales the source to 2048 pixels, and:
+**Color map** (`tools/rig/polar-bear-maps.py`). The tool scales the source to 2048 pixels, and:
 
 1. **Eyes.** `EYE_PAINT = 'centered'` keeps the eye paint of the source and moves each iris, with
    its pupil and its light, to the middle of its opening in the view of the play
-   (`shift_gaze()` and `gaze_targets()` of `tools/gaze_shift.py`). The head of the pianist turns
+   (`shift_gaze()` and `gaze_targets()` of `tools/rig/gaze_shift.py`). The head of the pianist turns
    down 5.2 degrees in the play moments (`pnpm pose-preview pianist`), and the front camera of the
    test page lies 0.3 degrees above the eyes, so the view looks down 5.5 degrees. The target then
    turns 6 degrees out and 5 up, the same on both sides. The source paints the left iris at the

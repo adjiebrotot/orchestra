@@ -36,7 +36,7 @@ values of its sources. A fact with no mark comes from the text of the source.
 
 | Value | Violin | Viola | Cello | Double bass |
 |---|---|---|---|---|
-| Open strings, low to high (`TUNINGS` of `src/pose/fingering.ts`) | G3 D4 A4 E5 | C3 G3 D4 A4 | C2 G2 D3 A3 | E1 A1 D2 G2, an octave below the written part |
+| Open strings, low to high (`TUNINGS` of `packages/core/src/pose/fingering.ts`) | G3 D4 A4 E5 | C3 G3 D4 A4 | C2 G2 D3 A3 | E1 A1 D2 G2, an octave below the written part |
 | Vibrating string length | 330 mm (Stradivari and Guarneri del Gesù) [8] | No standard. Bodies from 360 mm to 430 mm [8] | About 700 mm [8] | 1,050 mm to 1,100 mm on orchestral basses [8] |
 | First semitone at the nut (derived) | 18.5 mm | 20.8 mm at a string of 370 mm | 39.3 mm | 60.3 mm at a string of 1,075 mm |
 
@@ -400,9 +400,9 @@ and at the highest rates the wrist and the elbow move in phase [56 (abstract)].
 
 ## 3. Use in the app
 
-Each species plays with a `BowedHold` of `src/pose/bowed-rig.ts` (`DOG_HOLD`, `HIPPO_HOLD`, and
-the others). The left hand and the strokes come from `src/pose/fingering.ts` and
-`src/pose/strokes.ts`, and the pose from `poseBowed()` of `src/pose/bowed.ts`. The paws of the
+Each species plays with a `BowedHold` of `packages/core/src/pose/bowed-rig.ts` (`DOG_HOLD`, `HIPPO_HOLD`, and
+the others). The left hand and the strokes come from `packages/core/src/pose/fingering.ts` and
+`packages/core/src/pose/strokes.ts`, and the pose from `poseBowed()` of `packages/core/src/pose/bowed.ts`. The paws of the
 meshes have one finger bone for the whole digit block and a thumb with no bone, so the app shows
 no single fingers and no thumb on the neck.
 
@@ -421,7 +421,9 @@ The app follows these facts:
   position (`shiftSpan()`). No source gives the shortest shift. The time keeps the forearm turn
   below about 1000° a second.
 - **The fingers (1.6).** The finger of each stopped note lands before the note and presses at the
-  note start. An open string has no press. The hand turns a little toward the finger of the note,
+  note start. An open string has no press. A soft note presses less, and the press stops growing
+  at a gesture size near 1 (`BOWED_HANDS.pressGestureMax`), because a larger curl folds the paw
+  skin. The hand turns a little toward the finger of the note,
   and rolls around the neck to its string (`BOWED_HANDS.reachTurn`, `BOWED_HANDS.rollL`).
 - **Vibrato (1.7).** A long stopped note gets vibrato after a short delay, with a seeded rate for
   each player, and wider in a high position and in a loud note (`LEFT_HAND.vibrato`,
@@ -429,7 +431,8 @@ The app follows these facts:
   the contrabass, so it takes the lower end of the measured rates.
 - **The hand on the neck (1.9).** `stopHandAt()` puts the palm beside the neck on the side of the
   high strings, free of the edge of the fingerboard (`BowedHold.gapL`), as the open space of a
-  real hand. The finger block curls over the fingerboard, and its pads lie on the strings from
+  real hand. The large paw of the rabbit keeps a wider gap, so that it does not close into the
+  neck. The finger block curls over the fingerboard, and its pads lie on the strings from
   above (`stopCurl()`). On the cello and the contrabass, the forearm comes from behind the neck,
   and the wrist is nearly straight. The paw keeps off the pegbox (`BowedHold.stopStart`).
 - **The left elbow for each string (1.8).** `leftElbow()` turns the left elbow toward the body for
@@ -453,9 +456,11 @@ The app follows these facts:
   rest, and the violin moves up or down for the rest of the gap, so that the head stays near
   straight. The red fox turns the head to the left over the chin rest
   (`BowedHold.headTurn`), so that the left side of its long jaw lies on the chin rest and the snout
-  points over the neck, above the bow paw at the frog. No source gives the angle. The cat holds
-  the tail end of the viola on the left collarbone, left of the middle line (`CAT_HOLD.playShift`),
-  so that the bow passes its wide left cheek.
+  points over the neck, above the bow paw at the frog. No source gives the angle. The cat places
+  its viola by the same rule, with the tail end further left of the middle line
+  (`CAT_HOLD.chinFit`), so that the bow passes its wide left cheek. The viola lies against the neck
+  and the chest, and the head lifts, so that the eyes show from the stage camera. The jaw stays
+  about 2 cm above the viola in the play, because the fit reads the head of the bind pose.
 - **The thick wrist at rest (1.9).** A real player keeps the forearm free of the body of the
   instrument. At rest, the left paw of a thick wrist holds the neck of the violin nearer to the
   nut (`BowedHold.wristFit`, design 5.3), so that the wrist end of the forearm stays out of the
@@ -464,8 +469,9 @@ The app follows these facts:
   (`SHOULDER_REST`). Its high end is on the side of the E string, over the left shoulder and the
   upper arm of the animal.
 - **The size of the viola (1.10).** The cat plays a smaller viola (`SpeciesParams.violaScale`),
-  near 12 inches of the chart of [81], and the rabbit a small violin of 0.38 m
-  (`SpeciesParams.violinScale`). The chin rest lies under the long jaw, further from the shoulder
+  near the 10 inches that the chart of [81] gives for its arm of 36 cm, so that its left paw
+  reaches the nut and stops the first position at the neck. The rabbit plays a small violin of
+  0.38 m (`SpeciesParams.violinScale`). The chin rest lies under the long jaw, further from the shoulder
   along the viola than on a person.
 - **The seated rest and the lift (2.9).** The instrument stands upright on the left thigh, and the
   left paw holds the neck. In the lift, the instrument turns with the paw the short way: the
@@ -473,15 +479,26 @@ The app follows these facts:
   `BowedHold.liftPoleL`). The cat rests and lifts its viola as the red fox does its violin: the
   paw carries the upright viola out and forward with the elbow bent, and the viola tips onto the
   shoulder at the end of the lift. Thus the scroll never swings in toward the chest, and the arm
-  does not roll.
+  does not roll. At rest, the viola stands upright at the outer front of the left knee, "out in
+  front, straight up and down" [74], with its lower end against the knee, out from the round
+  belly. The left elbow hangs a little out and in front of the shoulder, and the forearm comes
+  forward and down to the neck, as on the red fox and the rabbit. The top plate faces the front, and the left paw holds the neck a little above the upper
+  bout from the outer side, as the left hand holds the neck in [73]: the back of the paw faces
+  out, the pads face the neck, the fingers close around the front of the neck, and the wrist is
+  in line with the forearm (`CAT_HOLD.rest`, `restPlace`, `restRollL`, `restPawTurnL`). The
+  fingers curl less than a fist (`restCurlL`), because the palm crease of the short paw of the cat
+  folds in a fist. The paw holds the neck a little further from the upper bout, so that the open
+  paw stays out of the viola body. The neck stays in the closed paw in the lift and the lowering. The paw supinates the short way and
+  carries the viola with it, with no turn on the neck (`CAT_HOLD.restYawL` 0), so that the scroll
+  rises in one smooth direction. The trunk sits up a moment before the instrument moves, and the
+  instrument and the paws settle last. The instrument comes to the jaw before the bow comes onto
+  the strings (`CARRY_STAGGER`). The lowering takes the reverse order (`MOVE_OVERLAP`, design
+  5.2). No source gives the times of the overlap or the order of the two arms (derived). A play or a pause in a move
+  keeps the speed of the move at the change (`carrySec()`, design 5.2), so the instrument does
+  not stop in the air (derived).
 
 The app does not follow these facts:
 
-- **The size for the arm (1.10).** The chart of [81] pairs a 10 inch viola with an arm of 36 cm,
-  the arm of the cat. The cat plays a larger viola than its arm fits, so that the instrument reads
-  at its size beside the body. Thus the left paw does not reach the nut: it stops the strings only on the part of the fingerboard that it reaches
-  (`BowedRig.stopRange`), as a player in a high position, and the bow plays a shorter part of the
-  hair (`BowedRig.bowRange`).
 - **The guide finger (1.5).** No finger slides on the string, because the four fingers are one
   block. The press lifts to a light contact.
 - **The fingers down and the next finger (1.6).** The fingers do not stay down for the lower
@@ -498,8 +515,9 @@ The app does not follow these facts:
 - **The thick wrist (1.9).** The thick wrist end of the left forearm of some bodies touches the
   upper bout of the violin in the play. The forearm of a real player keeps free of the
   body of the instrument, and the back of the hand is in a straight line with the elbow in the
-  low positions [68]. The short arm of the cat reached the fingerboard only near the upper bout,
-  so the cat plays the largest viola with which its forearm keeps out of the upper bout. The
+  low positions [68]. The short arm of the cat reached the fingerboard only near the upper bout of
+  a larger viola, so the cat plays a viola of the size for its arm, and its paw stops the first
+  position at the neck. The
   rabbit has longer arms (`armStretch`) and a violin a little larger than the rule of a violin
   shop, so its left paw stops the strings from the nut, and its forearm rises under the neck, free
   of the upper bout.
@@ -507,16 +525,17 @@ The app does not follow these facts:
   a violin student (`BowedHold.poleL`). With the elbow further in, the left paw twists too far on
   its forearm.
 - **The head (1.10).** The head of the cat and of the red fox lifts a little, because the long
-  jaw already lies on the chin rest. The cat lifts its head further, in the play and at rest
-  (`BowedHold.restHeadLift`), so that its brow does not hide its eyes from the height of the stage
-  camera. The rabbit lowers its head a little
+  jaw already lies on the chin rest. The cat lifts its head further, in the play onto the chin rest
+  (`fitViolinPlace()`) and at rest (`BowedHold.restHeadLift`), so that its brow does not hide its
+  eyes from the height of the stage camera. The rabbit lowers its head a little
   (`BowedHold.headDrop`), so that its violin sits higher out of the chest.
 
 ### 3.2 The bow arm
 
 The app follows these facts:
 
-- **The bow hold (2.1).** The stick passes through the middle of the closed right paw
+- **The bow hold (2.1).** The stick passes through the middle of the closed right paw, between
+  the fingers and the thumb side, with the frog under the little-finger side
   (`SpeciesParams.bowGrip`), as the fingers of a real player close around it.
 - **The tilt of the stick (2.1).** `heldBowAt()` turns the bow around its hair by
   `BowedHold.bowTilt`, less on the lower instruments.
@@ -546,7 +565,10 @@ The app follows these facts:
 - **The sounding point (2.4).** `soundingPointAt()` moves the contact point from
   `BowedHold.soundingPoint[0]` of the string length in piano to `soundingPoint[1]` in forte, after
   the violinists of Askenfelt and the six cellists. The bow follows a change of the loudness with
-  a time constant (`followLoudness()`). No source measures the contrabass.
+  a time constant (`followLoudness()`). The first note starts from at least
+  `BOW_MOTION.firstLoudness`, also in the wait before it, because the stretched loudness of a
+  soft first note put the bow hand far up the strings in the count-in. No source measures the
+  contrabass.
 - **The bow length (2.4).** The bow length grows with the duration of the note or of the whole
   slur (`BOW_MOTION.length`), near the measured stroke lengths. The loudness changes the length
   only a little, because real players change the sounding point and the force more than the
@@ -561,14 +583,19 @@ The app follows these facts:
   `BowedHold.restPawTurnL`), and the left elbow hangs near the side (`BowedHold.restPoleL`). In
   the shared violin hold and the hold of the rabbit, both arms hang out to the sides until they
   clear the body, and the elbows bend forward (`BowedHold.restArms`). The upright violin then stands at the left paw in
-  front of the thigh, and the upright bow at the right paw. The rabbit holds its violin upright on
-  the lap with the left elbow near the side. Its right paw rests at the top of the right thigh near
+  front of the thigh, and the upright bow at the right paw. The rabbit stands its violin upright on
+  the lap, with the tail end on the top of the left thigh, as [73] and [75] describe, and closes
+  the left paw around the neck from the outer side at 0.3 of the fingerboard, with the back of
+  the paw out and the wrist in line with the forearm (`RABBIT_HOLD.rest`, `restYawL`). Its right paw rests at the top of the right thigh near
   the hip and holds the bow at the frog in a closed paw, with the tip up, out, and
   forward, away from the music desk and the face (`RABBIT_HOLD`, [86]). In a move, its bow tip
-  turns to the left below the chin, so that the bow does not cross the face. The cat stands the viola on the
-  top of the left thigh, leaned a little forward, so that its short arm holds the neck in front of
-  the chest with the elbow bent near the side (`CAT_HOLD.rest`), and closes its paw around the
-  neck, a little off it, so that the thick wrist stays out of the viola.
+  turns to the left below the chin, so that the bow does not cross the face. The cat stands the
+  viola upright at the outer front of the left knee, with the lower end against the knee, as the
+  school orchestra of [74] rests the fiddle on the knee (`CAT_HOLD.rest`). The round belly covers
+  the top of the thigh, so a viola on the thigh stood in front of the belly. At the knee, the
+  short arm reaches the neck with the elbow a little in front of the shoulder and open to about
+  140°. Its right paw rests at the front of the lap with the elbow near the side
+  (`CAT_HOLD.restBow`, `restPoleR`).
   The red fox stands its violin on the top of the thigh at about half of the way to the knee, so
   that its short left arm reaches the rest grip,
   and holds the bow upright beside the right thigh with the upper arm near the side (`FOX_HOLD`).
@@ -576,13 +603,22 @@ The app follows these facts:
   the outer side with the palm to the neck, so that the back of the paw stays in line with the
   forearm, as the back of the hand of a player stays in line with the elbow (1.9, [68]).
 - **The long rest (2.9).** In a rest of at least `LONG_REST.minSec` of the bowed family
-  (`src/pose/long-rests.ts`), the violin goes upright onto the lap [75], and a cellist keeps the
+  (`packages/core/src/pose/long-rests.ts`), the violin goes upright onto the lap [75], and a cellist keeps the
   cello and rests the bow. The viola and the contrabass keep the playing pose
   (`LONG_REST.keepUp`), because their moves and the rest pose of the contrabass clip more.
   The lift ends at least one beat before the entry. In a shorter rest, the player keeps the
   instrument up. No source gives the shortest rest in which a violinist lowers the violin, so the
   app uses a rest longer than the rest of the winds, because the carry of the violin is a larger
   move.
+- **The accent of the trunk.** The spine of a violin, a viola, or a cello player leans a little
+  forward into a loud chord (`accentAt()`, `ACCENT_LEANS`). A seeded factor of each player scales
+  the lean (`PlayerPlan.effort`). The cello stands on the floor, and the paws keep their places on
+  it, so only the arms change their form. A bassist keeps the trunk still and nods the head into a
+  loud chord (`ACCENT_NODS`), because a lean of the trunk folded its bow arm. Only a real accent
+  counts (`accentSizes()`): a loud chord that is clearly louder than the chords just before it, or a
+  loud entry, with at least `ACCENT_MOTION.gapSec` from one lean to the next. Reason: a lean on each
+  loud chord pumped the trunk and the head up to four times each second. No source gives the size
+  (derived).
 
 The app does not follow these facts:
 
@@ -596,18 +632,24 @@ The app does not follow these facts:
   this file gives the angle of the bow to the strings.
 - **The hair near the frog (2.5).** Some holds play no hair near the frog
   (`BowedHold.frogHair`): there, the forearm of the dog and the hippo crosses the rim, and the bow
-  paw of the rabbit comes to its jaw.
+  paw of the rabbit comes to its jaw, and its large fingers go into the top plate.
 - **The part of the bow (2.5).** A player uses the whole bow in a legato [50]. Each animal plays
   only the part of the hair that its bow arm reaches on all strings with a bent elbow
   (`bowRangeOf()`): the dog 0.22 m of 0.46 m, and the hippo 0.15 m of 0.39 m. A whole bow of a
   long note takes 0.8 of this part (`BOW_MOTION.length`). The search uses the hand of the pose
   for a hold whose hand turns on the stick, so that the strokes and the arm agree, and the probe
-  tools warn about an arm that reaches less than 0.1 m (`tools/bow-warning.ts`).
+  tools warn about an arm that reaches less than 0.1 m (`tools/rig/src/bow-warning.ts`).
 - **The bow elbow (2.3).** No source gives the direction of the right elbow at the frog. Each hold
   keeps the elbow near the level of the bow (`BowedHold.poleR`, and `poleTipR` at the tip). A
-  lower elbow turns the broad side of the flat upper arm of the rabbit to the front, and puts the
-  upper arm of the cat into the trunk. The right shoulder turns forward (`BowedHold.reach`), so
-  that the bow arm keeps off the belly.
+  lower elbow turns the broad side of the flat upper arm of the rabbit to the front. The cat
+  holds its viola low on the collarbone, so its right elbow hangs low and a little forward, in
+  front of the round belly, and its hand turns on the stick (`BowedHold.stickTurnR`), so that
+  the wrist does not bend sharply. With the elbow out at the height of the bow, the arms of the
+  cat folded as a Z. The right shoulder turns forward (`BowedHold.reach`), so that the bow arm
+  keeps off the belly.
+- **The unmeasured tremolo (2.5).** The rate is left to the performer [55], so each player takes
+  its own seeded rate near `BOW_MOTION.tremoloHz` (`tremoloRate()`), and its own start phase. No
+  source gives the rate of a section.
 - **The measured tremolo (2.5).** No source gives its stroke length. `measuredTremolo()` moves
   the bow a short way and back on each note of a fast run of one pitch (`BOW_MOTION.measured`), so
   the arm stays nearly still and only the hand moves.
@@ -633,12 +675,15 @@ The app does not follow these facts:
   180°, and the forearm skin follows the paw with no jump. In the middle of the move, the wrist
   moves off its line (`BowedHold.liftReach`), so that the instrument keeps out of the body near
   the jaw. A banjo roll with the scroll to the side avoids the twist, but no source gives it as a
-  rest. On a body with a pronated bind paw, the playing grip lies more than 180° from the bind in
+  rest. The bow leaves the strings at the start of a lowering and comes onto them at the end of a
+  lift (`MOVE_LIFT` of `packages/core/src/pose/bowed.ts`), so that no part of the bow goes into the instrument
+  in the move. No source gives the path of the bow. On a body with a pronated bind paw, the
+  playing grip lies more than 180° from the bind in
   the supination. There the paw turns the other way, through the direction of no paw twist
   (`bodyPawTwist()`), so that the skin of the forearm does not turn over. No source gives this
   turn.
 - **The time of the lift.** No source gives the time of the lift. The violin and the viola take
-  the longer lift of a carried instrument (`REST_MOTION.liftSec.carried` of `src/pose/rest.ts`,
+  the longer lift of a carried instrument (`REST_MOTION.liftSec.carried` of `packages/core/src/pose/rest.ts`,
   design 5.2), with the mean time of the lowering, so that the player brings the instrument up
   calmly and is ready at least one beat before the entry.
 - **The top plate at rest (2.9).** No source gives its side in the seated rest. The top plate of
@@ -651,8 +696,11 @@ The app does not follow these facts:
 - **The bow at rest (2.9).** The source gives the bow up with a fist around the frog [86], and
   no place of the right hand. The short arms of the rabbit do not reach the top of the thigh in
   front of the hip, so its frog end stands beside the thigh and not on it. The frog end of the
-  red fox stays 16 cm above the thigh. In a move, the bow tip of the red fox turns to the left
-  below the snout, and its grip moves out and to the front (`restBow.via`). The bow tip of the cat
+  red fox stays 16 cm above the thigh. In a move, the bow tip of the red fox turns to the left and
+  the front below the snout, and its grip moves out (`restBow.via`). No source gives the path of
+  the bow arm from the lap to the strings, so the forearm turns the stick from up to the left, the
+  paw stays near the line of the forearm, and the elbow stays bent and out at the side, as in the
+  bow hold of the play. The bow tip of the cat
   turns to the left below the chin, so that the stick does not cross its face. The roll of the paw
   on the stick mixes from the roll of the rest arm to the roll of the play (`restRollOf()`), so
   the paw does not roll over where the stick points near the elbow.
@@ -674,7 +722,7 @@ The app follows these facts:
 - **The angle (2.7).** The cello leans back 25.7° and 14° to the left, 28° from the vertical, in
   the range of the handout [65]. The cello of the dog leans 20° to the left, 31° from the
   vertical, also in that range. The trunk leans 3° forward [66].
-- **The size (2.7).** The cello rule (`celloRule()` of `tools/cello-size.ts`) takes the largest
+- **The size (2.7).** The cello rule (`celloRule()` of `tools/rig/src/cello-size.ts`) takes the largest
   cello at which the left paw reaches the first position with the elbow bent, the end pin fits
   the chest, and the lower bout is not below the knees. It clamps the size from a 1/10 [84] to a
   4/4 [63]. The reach of the short arms of the Tripo beagle fails at each size, so the rule gives
@@ -706,7 +754,7 @@ The app follows these facts:
   down, as a bassist. No source of this file gives the cello pizzicato.
 - **The bow hand of the dog (2.1).** The paw holds the bow at the frog end. The stick lies across
   the fingers under the curled finger tips, and the tips close over it (`bowGrip` of the dog in
-  `src/models/species.ts`, `DOG_HOLD.curlR`). The paw stays above the stick, with the palm toward
+  `packages/core/src/models/species.ts`, `DOG_HOLD.curlR`). The paw stays above the stick, with the palm toward
   it. The bow keeps the frog end in the paw from the frog to the tip and at rest
   (`pnpm wind-grip cellist`).
 
@@ -752,7 +800,7 @@ The app follows these facts:
 
 - **The size (1.1).** The hippo plays a smaller contrabass (`SpeciesParams.bassScale`), as a child
   plays a fractional size, with a short end pin (`BASS_END_PIN` of
-  `src/models/instruments/strings.ts`). Its strings are 0.81 m long.
+  `packages/core/src/models/instruments/strings.ts`). Its strings are 0.81 m long.
 - **The contacts (2.8).** The hippo stands, as many orchestral bassists do, with `HIPPO_HOLD`. The
   end pin stands on the floor in front of it and to the left, and the contrabass stands nearly
   upright at its left side, tilted a little back, and the lower bout rests against the left

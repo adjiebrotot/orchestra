@@ -1,12 +1,12 @@
 # Pig model
 
 This folder holds the Tripo P2 source mesh of the pig (`tripo-p2/`) and its hand rig
-(`tripo-hand/`). The app does not serve these files. It loads the module `src/models/bodies/pig.ts`,
+(`tripo-hand/`). The app does not serve these files. It loads the module `packages/core/src/models/bodies/pig.ts`,
 which this chain writes:
 
 ```text
 tripo-p2/pig.fbx             source mesh with quad faces
-   │  pnpm hand-chain pig    chain tools/blender/hand/pig/
+   │  pnpm hand-chain pig    chain tools/rig/blender/hand/pig/
    v
 tripo-hand/pig.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export pig    the same run
@@ -14,14 +14,11 @@ tripo-hand/pig.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/pig.rig.glb       rigged mesh, with its summary pig.rig.json
    │  pnpm body-module pig   the same run
    v
-src/models/bodies/pig.ts     body of the app
+packages/core/src/models/bodies/pig.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
-these files and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -39,7 +36,7 @@ of the old pig above do not change.
 | `tripo-hand/pig.blend` | Made from `tripo-p2/pig.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain pig` |
 | `tripo-hand/pig.rig.glb` | Export of `tripo-hand/pig.blend`. License as the FBX file | `pnpm rig-export pig --blend assets/models/pig/tripo-hand/pig.blend --out assets/models/pig/tripo-hand/pig.rig.glb` |
 | `tripo-hand/pig.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/pig-color.webp`, `tripo-hand/pig-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py pig` |
+| `tripo-hand/pig-color.webp`, `tripo-hand/pig-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py pig` |
 
 ### tripo-p2/pig.fbx
 
@@ -72,11 +69,11 @@ paints no light in the eyes.
 
 ### tripo-hand/pig.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/pig/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/pig/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `eye-centers.json`, `redits.py`,
-`rimport.py`, `rings.py`), and `pnpm hand-chain pig` runs it (`tools/blender/hand/README.md`). Its
+`rimport.py`, `rings.py`), and `pnpm hand-chain pig` runs it (`tools/rig/blender/hand/README.md`). Its
 scripts are those of the Tripo monkey (`../monkey/README.md`) with the eye faces of the Tripo wolf
-and the changes below. `make_config.py` writes `tools/mesh-rigs/simple/pig-tripo.json`: the joints
+and the changes below. `make_config.py` writes `tools/rig/mesh-rigs/simple/pig-tripo.json`: the joints
 of the source.
 
 | Item | Value |
@@ -89,7 +86,7 @@ of the source.
 | Facts | `height` 0.851151 (the shoulder joints at 1.402226 m for each unit, so that H is 0.411693 m, the H of the pig of main), `crease` 180, and `mouthHeight` 0.75 ("Mouth") |
 | Eyes | The painted eye faces of the mesh, with the finish `eye` and the eye light, and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/pig/tripo-p2/pig.fbx', 1e-5)`. No vertex merges,
@@ -198,7 +195,7 @@ of the source. The curly tail stays behind the haunch, over the back edge of the
 
 **Sit.** The key `bind_sit` (`sit_key()` of the build, after `bind_belly`) puts the underside of
 the haunch onto the seat: `be.sit_move(pig, pig_rig, {band 0.05, most 0.07, ramp 0.03, end 0.01,
-radius 0.012, across true})` of `tools/blender/bind_edit.py`, then `be.add_bind_move(pig,
+radius 0.012, across true})` of `tools/rig/blender/bind_edit.py`, then `be.add_bind_move(pig,
 pig_rig, <move>, 'bind_sit')`. The plane is the thigh underside over the seat (Blender z 0.1509,
 the seat top of the app). Each body point behind 0.03 units in front of the hip joints moves down
 by the gap of the lowest point of its slice across the seat (0.012 units deep), less over 0.05
@@ -225,7 +222,7 @@ contact, and they lowered the seat to 0.141 m.
 The pig sits on the front half of its chair: the hip joints lie about 5 cm behind the front edge,
 and the back of the haunch about 11 cm in front of the back posts. The round back reaches about
 10 cm further back than the haunch, 21 cm over the seat, and it sets the depth of the chair
-(`chairDepthOf()` of `tools/body-module.ts`, 1 cm from the back posts). The `back` of the property
+(`chairDepthOf()` of `tools/rig/src/body-module.ts`, 1 cm from the back posts). The `back` of the property
 `seat` (-0.17) gives a shallower chair, so it sets nothing. Only a trunk that leans forward in the
 bind (`bind.trunk`) would put the haunch nearer to the chair back, and that moves each hold.
 
@@ -241,7 +238,7 @@ back edge of the closed left lid, and 5 of the right lid, lie just out of the he
 turn or a larger psi range, points of the open lid left the head.
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of `PIG_HORN` of `src/pose/winds.ts` (`pnpm pose-preview hornist`):
+of `PIG_HORN` of `packages/core/src/pose/winds.ts` (`pnpm pose-preview hornist`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|
@@ -264,7 +261,7 @@ The arm gate (`pnpm arm-check hornist --base 34d140d5c`) passes: folds p95 6 on 
 the right (8 and 23 before the new hold), skin twist p95 16 on each upper arm, and 17 and 14 on the
 forearms. The grip of the right arm takes the new median (`ACCEPTED_GRIPS`).
 
-**Color map** (`tools/tripo-maps.py pig`). The tool scales the source to 2048 pixels (Lanczos) and
+**Color map** (`tools/rig/tripo-maps.py pig`). The tool scales the source to 2048 pixels (Lanczos) and
 writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color. The eyes keep the iris
 place of the source: in the play view, the 3/4 views, and the far hall view from the default camera,
 the gaze reads as a look ahead, and the face reads happy, so no iris moves.

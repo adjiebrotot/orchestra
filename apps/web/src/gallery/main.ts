@@ -1,0 +1,696 @@
+import './style.css';
+
+import {
+  Color,
+  CubeCamera,
+  DirectionalLight,
+  Group,
+  HalfFloatType,
+  MathUtils,
+  Mesh,
+  MeshStandardMaterial,
+  PMREMGenerator,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Scene,
+  Vector3,
+  WebGLCubeRenderTarget,
+} from 'three';
+import type { SkinnedMesh } from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+import { loadBodies } from '../app/body-loads.ts';
+import type { Bounds } from '@pawchestra/core/models/bounds.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { SCENE_COLORS } from '@pawchestra/core/models/colors.ts';
+import { MeshBuilder } from '@pawchestra/core/models/mesh.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { buildSupport } from '@pawchestra/core/models/props.ts';
+import { readSourceFile } from '@pawchestra/core/models/source-clips.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { clipDuration, clipPoseAt, createClipPose } from '@pawchestra/core/pose/clip-pose.ts';
+import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
+import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import type { ScenePoseBuffer, WritablePose } from '@pawchestra/core/pose/pose-at.ts';
+import { clipTarget, retargetClip } from '@pawchestra/core/pose/retarget.ts';
+import type { PlayerClip } from '@pawchestra/core/pose/retarget.ts';
+import type { RestMotion } from '@pawchestra/core/pose/rest.ts';
+import type { AnimalPose, ScenePose } from '@pawchestra/core/pose/types.ts';
+import { bodyMapsSettled } from '@pawchestra/render/body-texture.ts';
+import {
+  CAPTURE,
+  ENVIRONMENT,
+  ENVIRONMENT_BLUR,
+  buildEnvironmentScene,
+} from '@pawchestra/render/environment.ts';
+import { createMaterials } from '@pawchestra/render/geometry.ts';
+import { createLights } from '@pawchestra/render/lights.ts';
+import {
+  applyPose,
+  applyScenePose,
+  createPlayerGeometry,
+  createPlayerMesh,
+  createStaticMesh,
+  hideBone,
+} from '@pawchestra/render/player.ts';
+import { createRenderer } from '@pawchestra/render/renderer.ts';
+import {
+  GALLERY_ELEVATION_DEG,
+  GALLERY_FOV_DEG,
+  aroundBody,
+  bodyBoundsOf,
+  boundsOf,
+  closeView,
+  galleryClip,
+  galleryMove,
+  galleryProbe,
+  gallerySupport,
+  galleryTransport,
+  galleryWall,
+  gridPlaces,
+  headBoundsOf,
+  instrumentItems,
+  moveTransport,
+  pageElement,
+  selectItems,
+  speciesItems,
+} from './items.ts';
+import type { GalleryItem } from './items.ts';
+import { DEFAULT_TEST_NOTES, keyName, notesAt, parseTestNotes } from './notes.ts';
+import type { TestNote } from './notes.ts';
+import { boxCorners, partBones, partCamera, partFrame, partView } from './parts.ts';
+import type { PartBone, PartView } from './parts.ts';
+import { galleryPlan } from './plan.ts';
+import { applyProbe } from './probe.ts';
+import type { GalleryAnimal } from './plan.ts';
+
+type GalleryPage = 'species' | 'instruments';
+
+const COLUMNS = { species: 8, instruments: 6 } as const satisfies Readonly<
+  Record<GalleryPage, number>
+>;
+
+/** In meters. */
+const GAP = 0.8;
+
+/** In meters. With less depth, the labels of two lines touch the heads of the next row. */
+const LABEL_DEPTH = 0.5;
+
+const ELEVATION = GALLERY_ELEVATION_DEG * MathUtils.DEG2RAD;
+
+/**
+ * Each model faces the camera, except the pianist. It faces +x, as on the stage, so that the
+ * camera sees it beside the piano and the open lid.
+ */
+function facingOf(item: GalleryItem): number {
+  return item.instrument === 'piano' ? -Math.PI / 2 : Math.PI;
+}
+
+interface GalleryModel {
+  readonly item: GalleryItem;
+  /** The model in its own axes: it faces -z, and the floor is at y = 0. */
+  readonly object: Group;
+  readonly bounds: Bounds;
+  readonly player: { readonly mesh: SkinnedMesh; readonly model: PlayerModel } | null;
+}
+
+const element = <T extends Element>(selector: string, type: abstract new () => T): T =>
+  pageElement('gallery', selector, type);
+
+function buildSpeciesModel(
+  item: GalleryItem,
+  materials: readonly MeshStandardMaterial[],
+): GalleryModel {
+  const model = buildPlayer(
+    item.species,
+    item.instrument,
+    4,
+    gallerySupport(search, item.instrument),
+  );
+  const seat = buildSupport(model.support, model.seat);
+  const player = createPlayerMesh(model, createPlayerGeometry(model), materials);
+  const object = new Group();
+  object.add(player);
+  if (seat) {
+    object.add(createStaticMesh(seat, materials));
+  }
+  const bounds = boundsOf(seat ? [model.mesh, seat] : [model.mesh]);
+  return { item, object, bounds, player: { mesh: player, model } };
+}
+
+function buildInstrumentModel(
+  item: GalleryItem,
+  materials: readonly MeshStandardMaterial[],
+): GalleryModel {
+  const builder = new MeshBuilder();
+  for (const { piece, at } of buildPlayer(item.species, item.instrument).pieces) {
+    for (const part of piece.parts) {
+      builder.add(part.corners, { color: part.color, finish: part.finish, at });
+    }
+  }
+  const data = builder.build();
+  const bounds = boundsOf([data]);
+  const mesh = createStaticMesh(data, materials);
+  mesh.position.y = -bounds.min[1];
+  const object = new Group();
+  object.add(mesh);
+  return { item, object, bounds, player: null };
+}
+
+const canvas = element('#gallery', HTMLCanvasElement);
+const labels = element('#labels', HTMLDivElement);
+const time = element('#time', HTMLInputElement);
+const timeValue = element('#time-value', HTMLOutputElement);
+const notesInput = element('#notes', HTMLTextAreaElement);
+const status = element('#status', HTMLParagraphElement);
+
+const search = new URLSearchParams(window.location.search);
+const page: GalleryPage = search.get('page') === 'instruments' ? 'instruments' : 'species';
+element(`#page-${page}`, HTMLAnchorElement).setAttribute('aria-current', 'page');
+
+const renderer = createRenderer(canvas, 'high', window.devicePixelRatio);
+const scene = new Scene();
+const materials = createMaterials();
+// The gallery shows each species, also a test species such as the mannequin (design 7.2).
+await loadBodies();
+const items = selectItems(
+  page === 'species' ? speciesItems() : instrumentItems(),
+  search.get('only'),
+);
+const models = items.map((item) =>
+  page === 'species' ? buildSpeciesModel(item, materials) : buildInstrumentModel(item, materials),
+);
+const probe = galleryProbe(search);
+for (const { player } of models) {
+  if (probe && player) {
+    applyProbe(player.mesh, player.model, probe);
+  }
+}
+
+const sizes = models.map(({ item, bounds }) => {
+  const across = bounds.max[0] - bounds.min[0];
+  const along = bounds.max[2] - bounds.min[2];
+  const turned = Math.abs(Math.sin(facingOf(item))) > 0.5;
+  return {
+    width: turned ? along : across,
+    depth: turned ? across : along,
+    height: bounds.max[1] - bounds.min[1],
+  };
+});
+const places = gridPlaces(sizes, COLUMNS[page], GAP, 1 / Math.tan(ELEVATION), LABEL_DEPTH);
+const labelAnchors: Vector3[] = [];
+for (const [i, model] of models.entries()) {
+  const [x, z] = places[i] ?? [0, 0];
+  const { min, max } = model.bounds;
+  const facing = facingOf(model.item);
+  // The turn around y moves the center (cx, cz) of the box to
+  // (cx cos + cz sin, -cx sin + cz cos). The model moves back by that amount.
+  const cx = (min[0] + max[0]) / 2;
+  const cz = (min[2] + max[2]) / 2;
+  const cos = Math.cos(facing);
+  const sin = Math.sin(facing);
+  model.object.position.set(x - (cx * cos + cz * sin), 0, z - (-cx * sin + cz * cos));
+  model.object.rotation.y = facing;
+  scene.add(model.object);
+  labelAnchors.push(new Vector3(x, 0, z + (sizes[i]?.depth ?? 0) / 2 + 0.15));
+  const label = document.createElement('span');
+  label.textContent = model.item.label;
+  labels.append(label);
+}
+
+const extentX = Math.max(...places.map(([x], i) => Math.abs(x) + (sizes[i]?.width ?? 0) / 2));
+const extentZ = Math.max(...places.map(([, z], i) => Math.abs(z) + (sizes[i]?.depth ?? 0) / 2));
+const floorSide = 2 * Math.max(extentX, extentZ) + 2;
+// The box of the models on the floor, for a camera that `pnpm close-views lineup` sets: the half
+// width, the half depth, and the height of the tallest model, in meters.
+canvas.dataset['row'] = [extentX, extentZ, Math.max(...sizes.map((size) => size.height))]
+  .map((value) => value.toFixed(3))
+  .join(' ');
+// The place and the turn of the first model, for a camera that `pnpm clip-views --aim` aims at a
+// posed paw: x and z in meters, and the turn around y in radians.
+const first = models[0]?.object;
+if (first) {
+  canvas.dataset['first'] = [first.position.x, first.position.z, first.rotation.y]
+    .map((value) => value.toFixed(5))
+    .join(' ');
+}
+const floor = new Mesh(
+  new PlaneGeometry(floorSide, floorSide),
+  new MeshStandardMaterial({
+    color: new Color().setRGB(...SCENE_COLORS.stageTop),
+    roughness: 0.85,
+    metalness: 0,
+  }),
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// The gallery shows the models, so it has no visible beam and no back-row lights. The shadows
+// keep the blur radius of the high tier, so the role views show the shadows of the stage.
+const lights = createLights(floorSide, 'high', null, { beam: false, backRows: false });
+scene.add(lights);
+
+/**
+ * Captures the lit floor in the room environment, as the stage does (design 4.5, 7.1). With no
+ * environment, each fold that the key light and the fill light miss is a black band, which the
+ * app does not show.
+ */
+function captureEnvironment(): void {
+  const generator = new PMREMGenerator(renderer);
+  const room = generator.fromScene(buildEnvironmentScene(), ENVIRONMENT_BLUR);
+  const cube = new WebGLCubeRenderTarget(CAPTURE.size, { type: HalfFloatType });
+  const cubeCamera = new CubeCamera(0.05, 500, cube);
+  cubeCamera.position.set(0, CAPTURE.height, 0);
+  cubeCamera.updateMatrixWorld();
+
+  for (const model of models) {
+    model.object.visible = false;
+  }
+  scene.environment = room.texture;
+  scene.environmentIntensity = ENVIRONMENT.intensity;
+  scene.background = room.texture;
+  scene.backgroundIntensity = ENVIRONMENT.intensity;
+  const saved = renderer.getRenderTarget();
+  cubeCamera.update(renderer, scene);
+  renderer.setRenderTarget(saved);
+  scene.background = null;
+  for (const model of models) {
+    model.object.visible = true;
+  }
+
+  scene.environment = generator.fromCubemap(cube.texture).texture;
+  scene.environmentIntensity = CAPTURE.intensity;
+  cube.dispose();
+  room.dispose();
+  generator.dispose();
+}
+
+captureEnvironment();
+
+const camera = new PerspectiveCamera(GALLERY_FOV_DEG, 1, 0.1, 10 * floorSide);
+// The query `fill` (an illuminance in lux) adds a light from the camera along its view, so that
+// the close views of `pnpm close-views` show the side of a body that the key light leaves dark.
+const fill = Number(search.get('fill') ?? 0);
+if (fill > 0) {
+  const light = new DirectionalLight(0xffffff, fill);
+  light.target.position.set(0, 0, -1);
+  camera.add(light, light.target);
+  scene.add(camera);
+}
+const controls = new OrbitControls(camera, canvas);
+let transport = galleryTransport(search);
+let move = galleryMove(search);
+let part = partView(search);
+let wall = galleryWall(search);
+
+function firstBox(partBounds: (mesh: PlayerModel['mesh']) => Bounds): Bounds | null {
+  const subject = models.find((model) => model.player);
+  if (!subject?.player) {
+    return null;
+  }
+  subject.object.updateMatrixWorld();
+  const local = partBounds(subject.player.model.mesh);
+  const min = new Vector3(Infinity, Infinity, Infinity);
+  const max = new Vector3(-Infinity, -Infinity, -Infinity);
+  for (const point of boxCorners(local)) {
+    const corner = subject.object.localToWorld(new Vector3(...point));
+    min.min(corner);
+    max.max(corner);
+  }
+  return { min: min.toArray(), max: max.toArray() };
+}
+
+const query = closeView(search);
+const bodyBox = query.body ? firstBox(bodyBoundsOf) : null;
+const headBox = query.body && query.head ? firstBox(headBoundsOf) : null;
+const subjectItem = models.find((model) => model.player)?.item;
+const around = bodyBox && subjectItem ? aroundBody(query, bodyBox, facingOf(subjectItem)) : query;
+const close = headBox
+  ? {
+      ...around,
+      x: (headBox.min[0] + headBox.max[0]) / 2,
+      z: (headBox.min[2] + headBox.max[2]) / 2,
+      target: (headBox.min[1] + headBox.max[1]) / 2,
+    }
+  : around;
+controls.target.set(close.x, close.target, close.z);
+
+const corners = boxCorners(
+  bodyBox ?? { min: [-extentX, 0, -extentZ], max: [extentX, 2, extentZ] },
+).map((point) => new Vector3(...point));
+
+/** `distance` and `height` are in meters. */
+function placeCamera(distance: number, height: number): void {
+  const elevation = close.elevation * MathUtils.DEG2RAD;
+  const azimuth = close.azimuth * MathUtils.DEG2RAD;
+  const across = distance * Math.cos(elevation);
+  camera.position.set(
+    close.x - across * Math.sin(azimuth),
+    height + distance * Math.sin(elevation),
+    close.z + across * Math.cos(azimuth),
+  );
+}
+
+function frameModels(): void {
+  if (close.distance !== null) {
+    placeCamera(close.distance, close.target);
+    controls.update();
+    return;
+  }
+  const height = bodyBox ? close.target : 0.6;
+  const fits = (distance: number): boolean => {
+    placeCamera(distance, height);
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld();
+    return corners.every((corner) => {
+      const p = corner.clone().project(camera);
+      return Math.abs(p.x) <= 0.95 && Math.abs(p.y) <= 0.9;
+    });
+  };
+  let distance = 1;
+  while (!fits(distance)) {
+    distance += 0.1;
+  }
+  if (close.zoom > 1 || bodyBox) {
+    placeCamera(distance / close.zoom, close.target);
+  }
+  controls.update();
+}
+
+function resize(): void {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  frameModels();
+}
+
+interface GalleryCast {
+  readonly players: readonly GalleryAnimal[];
+  readonly conductor: GalleryAnimal | null;
+  /** The meshes of the players, then of the conductor. */
+  readonly meshes: readonly SkinnedMesh[];
+}
+
+function galleryCast(): GalleryCast | null {
+  const posed = models.flatMap(({ item, object, player }) =>
+    player
+      ? [
+          {
+            mesh: player.mesh,
+            model: player.model,
+            place: {
+              position: [object.position.x, 0, object.position.z] as const,
+              facing: object.rotation.y,
+              support: player.model.support,
+              species: item.species,
+              instrument: item.instrument,
+            },
+          },
+        ]
+      : [],
+  );
+  if (posed.length === 0) {
+    return null;
+  }
+  const conductor = posed.find((p) => p.place.instrument === CONDUCTOR.instrument);
+  const players = posed.filter((p) => p !== conductor);
+  const animal = (p: (typeof posed)[number], seatIndex: number): GalleryAnimal => {
+    const { species, instrument, support, ...place } = p.place;
+    return {
+      model: p.model,
+      place: {
+        ...place,
+        cast: { seatIndex, player: 0, species, instrument, kettles: 4, support },
+      },
+    };
+  };
+  return {
+    players: players.map(animal),
+    conductor: conductor ? animal(conductor, players.length) : null,
+    meshes: [...players, ...(conductor ? [conductor] : [])].map((p) => p.mesh),
+  };
+}
+
+interface AnimalAlone {
+  readonly plan: PosePlan;
+  readonly motion: RestMotion;
+  readonly buffer: ScenePoseBuffer;
+}
+
+interface GalleryPoses {
+  readonly plan: PosePlan;
+  readonly buffer: ScenePoseBuffer;
+  /**
+   * Each animal of a move has a transport of its own, so that each animal shows the same share of
+   * its own move.
+   */
+  readonly alone: readonly AnimalAlone[];
+}
+
+function aloneOf(plan: PosePlan): AnimalAlone[] {
+  const parts: Omit<AnimalAlone, 'buffer'>[] = plan.players.map((player) => ({
+    plan: { ...plan, players: [player], conductor: null },
+    motion: player.motion,
+  }));
+  if (plan.conductor) {
+    parts.push({
+      plan: { ...plan, players: [], conductor: plan.conductor },
+      motion: plan.conductor.motion,
+    });
+  }
+  return parts.map(({ plan: one, motion }) => ({
+    plan: one,
+    motion,
+    buffer: createScenePose(one),
+  }));
+}
+
+function galleryPose(state: GalleryPoses, songTime: number, wallTime: number): ScenePose {
+  if (!move) {
+    return poseAt(state.plan, songTime, wallTime, transport, [], state.buffer);
+  }
+  const players: AnimalPose[] = [];
+  let conductor: AnimalPose | null = null;
+  for (const one of state.alone) {
+    const at = moveTransport(move, one.motion, wallTime);
+    const pose = poseAt(one.plan, songTime, wallTime, at, [], one.buffer);
+    players.push(...pose.players);
+    conductor = pose.conductor ?? conductor;
+  }
+  return { players, conductor };
+}
+
+/** In meters. */
+const CAMERA_NEAR = camera.near;
+
+/** In meters. */
+const PART_NEAR = 0.005;
+
+const posedPartPoint = new Vector3();
+
+let partPoints = part ? subjectPartBones(part) : [];
+
+function subjectPartBones(view: PartView): PartBone[] {
+  const model = models.find((one) => one.player)?.player?.model;
+  return model ? partBones(model.mesh, model.skeleton.positions, view.bones) : [];
+}
+
+/**
+ * Aims the camera at a body part of the first animal in the pose of this frame (design 7.1). The
+ * canvas gets `data-part` for the image tools: the middle and the radius of the ball of the part,
+ * then the posed head of each bone, in meters, in the axes of the gallery.
+ */
+function framePart(view: PartView): void {
+  const subject = models.find((model) => model.player);
+  if (!subject?.player || partPoints.length === 0) {
+    return;
+  }
+  const { mesh } = subject.player;
+  const posed = (bone: number, point: Vec3): Vec3 => {
+    const matrix = mesh.skeleton.bones[BODY_BONES.length + bone]?.matrix;
+    posedPartPoint.set(...point);
+    if (matrix) {
+      posedPartPoint.applyMatrix4(matrix);
+    }
+    return posedPartPoint.applyMatrix4(mesh.matrixWorld).toArray();
+  };
+  const posedCorners = partPoints.flatMap((one) =>
+    one.corners.map((corner) => posed(one.bone, corner)),
+  );
+  const heads = partPoints.map(({ bone, head }) => posed(bone, head));
+
+  const ball = partFrame(posedCorners, view.margin);
+  const placed = partCamera(ball, view, subject.object.rotation.y, GALLERY_FOV_DEG, camera.aspect);
+  // A small part puts the camera close, so the near plane comes in with the camera. A cut puts
+  // the near plane at the ball.
+  camera.near = view.cut
+    ? Math.max(PART_NEAR, placed.distance - ball.radius)
+    : Math.max(PART_NEAR, Math.min(CAMERA_NEAR, placed.distance / 5));
+  camera.updateProjectionMatrix();
+  camera.position.set(...placed.position);
+  controls.target.set(...placed.target);
+  canvas.dataset['part'] = [ball.center, [ball.radius], ...heads]
+    .flat()
+    .map((value) => value.toFixed(4))
+    .join(' ');
+}
+
+/**
+ * Reads the query of the page again. A tool changes the query with `history.replaceState()` and
+ * sends a `popstate` event (`pnpm close-views parts`).
+ */
+function readView(): void {
+  const next = new URLSearchParams(window.location.search);
+  const before = part;
+  transport = galleryTransport(next);
+  move = galleryMove(next);
+  part = partView(next);
+  partPoints = part ? subjectPartBones(part) : [];
+  wall = galleryWall(next);
+  updateNotes();
+  if (before && !part) {
+    camera.near = CAMERA_NEAR;
+    camera.updateProjectionMatrix();
+    delete canvas.dataset['part'];
+    frameModels();
+  }
+}
+
+const cast = galleryCast();
+let poses: GalleryPoses | null = null;
+
+/** A clip hides these bones, because a clip cannot hold an instrument. */
+const INSTRUMENT_BONES = ['instrument', 'slide', 'bow', 'malletL', 'malletR', 'baton'] as const;
+
+interface GalleryClip {
+  readonly clips: readonly PlayerClip[];
+  readonly poses: readonly WritablePose[];
+}
+
+let clip: GalleryClip | null = null;
+
+/**
+ * Loads the clip of the query `clip` (`clips/<file>.glb`, design 4.4, 8.1), and sets `data-clip`
+ * on the canvas for the image tools.
+ */
+async function loadClip(): Promise<void> {
+  const wanted = galleryClip(search);
+  if (!wanted || !cast) {
+    return;
+  }
+  const response = await fetch(`clips/${wanted.file}.glb`);
+  if (!response.ok) {
+    throw new Error(`The clip file clips/${wanted.file}.glb gave the status ${response.status}.`);
+  }
+  const file = readSourceFile(new Uint8Array(await response.arrayBuffer()));
+  const source = wanted.animation
+    ? file.clips.find((c) => c.name === wanted.animation)
+    : file.clips[0];
+  if (!source) {
+    throw new Error(`The clip file has no animation "${wanted.animation ?? ''}".`);
+  }
+  const animals = [...cast.players, ...(cast.conductor ? [cast.conductor] : [])];
+  const clips = animals.map(({ model }) => retargetClip(file, source, clipTarget(model)));
+  clip = { clips, poses: clips.map(() => createClipPose()) };
+  const duration = clips[0] ? clipDuration(clips[0]) : 0;
+  time.max = String(duration);
+  status.textContent = `Clip ${source.name}: ${duration.toFixed(2)} s.`;
+  canvas.dataset['clip'] = 'ready';
+}
+
+function updateTime(notes: readonly TestNote[]): void {
+  const at = Number(time.value);
+  timeValue.textContent = `${at.toFixed(2)} s`;
+  // A clip keeps its own status line (`loadClip()`): the notes do not play.
+  if (galleryClip(search)) {
+    return;
+  }
+  const sounding = notesAt(notes, at);
+  status.textContent =
+    sounding.length > 0
+      ? `Sounding: ${sounding.map((note) => keyName(note.key)).join(', ')}`
+      : 'No note sounds.';
+}
+
+function updateNotes(): void {
+  const result = parseTestNotes(notesInput.value);
+  if (!result.ok) {
+    status.textContent = `Line ${result.line} is not valid.`;
+    return;
+  }
+  const end = Math.max(0, ...result.notes.map((note) => note.start + note.length));
+  time.max = String(Math.max(4, Math.ceil(end + 1)));
+  notes = result.notes;
+  if (cast) {
+    const plan = galleryPlan(cast.players, cast.conductor, notes);
+    poses = { plan, buffer: createScenePose(plan), alone: move ? aloneOf(plan) : [] };
+  }
+  updateTime(notes);
+}
+
+let notes: readonly TestNote[] = [];
+notesInput.value = DEFAULT_TEST_NOTES;
+time.addEventListener('input', () => {
+  updateTime(notes);
+});
+notesInput.addEventListener('input', updateNotes);
+window.addEventListener('resize', resize);
+window.addEventListener('popstate', readView);
+resize();
+updateNotes();
+
+const projected = new Vector3();
+
+function frame(): void {
+  if (clip && cast) {
+    for (const [i, mesh] of cast.meshes.entries()) {
+      const one = clip.clips[i];
+      const pose = clip.poses[i];
+      if (one && pose) {
+        applyPose(mesh, clipPoseAt(one, Number(time.value), pose));
+        for (const bone of INSTRUMENT_BONES) {
+          hideBone(mesh, bone);
+        }
+      }
+    }
+  } else if (poses) {
+    applyScenePose(
+      cast?.meshes ?? [],
+      galleryPose(poses, Number(time.value), wall ?? performance.now() / 1000),
+    );
+  }
+  if (part) {
+    framePart(part);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  for (const [i, label] of [...labels.children].entries()) {
+    const anchor = labelAnchors[i];
+    if (!(label instanceof HTMLElement) || !anchor) {
+      continue;
+    }
+    projected.copy(anchor).project(camera);
+    const x = ((projected.x + 1) / 2) * width;
+    const y = ((1 - projected.y) / 2) * height;
+    label.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
+  }
+  // The screenshot script (tools/measure/src/screenshots.ts) waits for this attribute, and thus for
+  // the color map of each body whose load the render started (design 4.5).
+  if (bodyMapsSettled()) {
+    canvas.dataset['ready'] = page;
+  }
+  requestAnimationFrame(frame);
+}
+
+loadClip().catch((error: Error) => {
+  status.textContent = error.message;
+  canvas.dataset['clip'] = 'failed';
+});
+requestAnimationFrame(frame);
