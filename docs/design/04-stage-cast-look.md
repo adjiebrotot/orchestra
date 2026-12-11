@@ -1197,8 +1197,10 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   hall walls and out of each frame. Thus a spotlight on a yoke below a batten over the back of the
   stage gives each beam a visible source. The batten stands at the height
   `BEAM_SOURCE_HEIGHT_IN_SIDES` on the line from the stage top under the rim light up to the rim
-  light (`beamSourcePlace()` of `models/beam.ts`). Two cables go up from the batten into the dark.
-  The haze cone starts at the lens, a little smaller than the lens (`BEAM_LAMP.hazeLens`), so the
+  light (`beamSourcePlace()` of `models/beam.ts`). In the halls, two cables go up from the batten
+  into the dark. In the town and on the island, no ceiling holds a cable, so the batten runs
+  past the sides of the stage to two truss towers on the ground (`LampBatten.towers`,
+  `BEAM_LAMP.towers`, `towerLamps()` of `beam-lamp.ts`). The haze cone starts at the lens, a little smaller than the lens (`BEAM_LAMP.hazeLens`), so the
   bezel hides its edge. The lens glows as a disc that faces the camera, and a camera behind the
   lamp sees no glow. The lamp has a narrower cone than a lamp of `LAMP_RIG` (`BEAM_LAMP.halfAngle`),
   because it hangs farther from the feet, so its pool keeps about the same size. A tall frame shows

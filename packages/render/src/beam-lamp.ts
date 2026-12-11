@@ -1,6 +1,7 @@
 import {
   AdditiveBlending,
   BufferAttribute,
+  BoxGeometry,
   BufferGeometry,
   Color,
   CylinderGeometry,
@@ -10,12 +11,14 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   Points,
+  Quaternion,
   ShaderMaterial,
   Vector3,
 } from 'three';
 import type { Object3D } from 'three';
 
 import { beamSourcePlace, lampXs } from '@pawchestra/core/models/beam.ts';
+import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
 import type { LampSet } from '@pawchestra/core/models/beam.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { setUniform } from './programs.ts';
@@ -47,6 +50,12 @@ export const BEAM_LAMP = {
   batten: { halfSpan: 0.5, radius: 0.045 },
   /** The cables of the batten: their place from the middle, in stage sides, and their length. */
   cables: { at: 0.4, length: 20, radius: 0.008 },
+  /**
+   * The truss towers of a batten in the open air, where no ceiling holds a cable: the side of the
+   * square tower, the radius of a chord and of a rung, the step between two rungs, the height of
+   * the top above the batten, the side of the foot plate, and the gap from the stage side.
+   */
+  towers: { side: 0.32, chord: 0.025, rung: 0.012, step: 0.55, above: 0.45, foot: 0.8, gap: 0.6 },
   /** The color of the housing, the yoke, and the batten, in sRGB: dark stage metal. */
   color: '#1f1b18',
   /**
@@ -70,6 +79,11 @@ export interface LampBatten {
   readonly y: number;
   readonly z: number;
   readonly halfSpan: number;
+  /**
+   * The y of the ground under a pair of truss towers at the ends of the batten, or `null` for a
+   * batten on cables from the ceiling.
+   */
+  readonly towers: number | null;
 }
 
 /** The lamps of the visible beams of a venue and the batten that holds them (design 4.5). */
@@ -93,21 +107,43 @@ function battenLamps(stageSide: number): StageLampRig {
       halfAngle: BEAM_LAMP.halfAngle,
       lens: BEAM_LAMP.hazeLens,
     },
-    batten: { y: y + BEAM_LAMP.mount, z, halfSpan: BEAM_LAMP.batten.halfSpan * stageSide },
+    batten: {
+      y: y + BEAM_LAMP.mount,
+      z,
+      halfSpan: BEAM_LAMP.batten.halfSpan * stageSide,
+      towers: null,
+    },
+  };
+}
+
+/**
+ * Gives the lamps of a venue in the open air: the lamps of {@link battenLamps} on a batten that
+ * two truss towers hold, one beside each side of the stage, because no ceiling holds a cable.
+ * `stageSide` is in meters.
+ */
+function towerLamps(stageSide: number): StageLampRig {
+  const rig = battenLamps(stageSide);
+  const batten = rig.batten;
+  return {
+    lamps: rig.lamps,
+    batten: batten && {
+      ...batten,
+      halfSpan: stageSide / 2 + BEAM_LAMP.towers.gap,
+      towers: -STAGE_THICKNESS,
+    },
   };
 }
 
 /**
  * The lamps of the visible beams of each venue (design 4.5). Each beam comes from a lamp that the
- * camera can see, so no frame shows light with no source. Each venue takes the batten over the
- * back of the stage for now. A venue that needs another rig, such as truss towers in the open
- * air, gets its own entry.
+ * camera can see, so no frame shows light with no source. The halls hang the batten on cables
+ * from the ceiling. The town and the island stand the batten on truss towers.
  */
 const VENUE_LAMPS: Readonly<Record<SceneId, (stageSide: number) => StageLampRig>> = {
   hall: battenLamps,
   'wood-hall': battenLamps,
-  'christmas-town': battenLamps,
-  'sunny-island': battenLamps,
+  'christmas-town': towerLamps,
+  'sunny-island': towerLamps,
 };
 
 /**
@@ -199,24 +235,117 @@ export function createLamp(place: Vec3): Group {
 
 /**
  * Creates the batten that holds the lamps of the beams (design 4.5): a pipe across the stage at the
- * height of the yokes, with two cables up into the dark above the frame.
+ * height of the yokes, with two cables up into the dark above the frame, or on two truss towers
+ * that stand on the ground (`LampBatten.towers`).
  *
  * @param batten The place of the batten.
  * @returns The group.
  */
 export function createLampBatten(batten: LampBatten): Group {
   const { cables } = BEAM_LAMP;
-  const { y: top, z, halfSpan: half } = batten;
+  const { y: top, z, halfSpan: half, towers } = batten;
   const metal = darkMetal();
   const group = new Group().add(
     bar(metal, [-half, top, z], [half, top, z], BEAM_LAMP.batten.radius),
   );
   for (const side of [-1, 1]) {
-    const cx = (side * cables.at * half) / BEAM_LAMP.batten.halfSpan;
-    group.add(bar(metal, [cx, top, z], [cx, top + cables.length, z], cables.radius));
+    if (towers === null) {
+      const cx = (side * cables.at * half) / BEAM_LAMP.batten.halfSpan;
+      group.add(bar(metal, [cx, top, z], [cx, top + cables.length, z], cables.radius));
+    } else {
+      addTower(group, metal, [side * half, towers, z], top + BEAM_LAMP.towers.above);
+    }
   }
   group.name = 'lamp-batten';
   return group;
+}
+
+/**
+ * Adds a square truss tower as one mesh: four chords, a rung between each two chords at each step,
+ * and a foot plate.
+ *
+ * @param group The group.
+ * @param metal The material.
+ * @param foot The middle of the foot of the tower.
+ * @param top The y of the top of the tower.
+ */
+function addTower(group: Group, metal: MeshStandardMaterial, foot: Vec3, top: number): void {
+  const { side, chord, rung, step, foot: plate } = BEAM_LAMP.towers;
+  const [x, ground, z] = foot;
+  const h = side / 2;
+  const corners: readonly (readonly [number, number])[] = [
+    [-h, -h],
+    [h, -h],
+    [h, h],
+    [-h, h],
+  ];
+  const parts: BufferGeometry[] = [];
+  for (const [dx, dz] of corners) {
+    parts.push(barGeometry([x + dx, ground, z + dz], [x + dx, top, z + dz], chord));
+  }
+  for (let y = ground + step / 2; y < top; y += step) {
+    for (const [k, [ax, az]] of corners.entries()) {
+      const [bx, bz] = corners[(k + 1) % corners.length] ?? [ax, az];
+      parts.push(barGeometry([x + ax, y, z + az], [x + bx, y, z + bz], rung));
+    }
+  }
+  const base = new BoxGeometry(plate, 0.04, plate).toNonIndexed();
+  base.translate(x, ground + 0.02, z);
+  parts.push(base);
+  const mesh = new Mesh(joinGeometries(parts), metal);
+  mesh.name = 'lamp-tower';
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  group.add(mesh);
+}
+
+/**
+ * Gives the geometry of a round bar between two points, with no index.
+ *
+ * @param from One end.
+ * @param to The other end.
+ * @param radius The radius.
+ * @returns The geometry.
+ */
+function barGeometry(from: Vec3, to: Vec3, radius: number): BufferGeometry {
+  const a = new Vector3(...from);
+  const b = new Vector3(...to);
+  const geometry = new CylinderGeometry(radius, radius, a.distanceTo(b), 6, 1, true).toNonIndexed();
+  const turn = new Quaternion().setFromUnitVectors(
+    new Vector3(0, 1, 0),
+    b.clone().sub(a).normalize(),
+  );
+  geometry.applyQuaternion(turn);
+  const middle = a.add(b).multiplyScalar(0.5);
+  geometry.translate(middle.x, middle.y, middle.z);
+  return geometry;
+}
+
+/**
+ * Joins geometries with no index into one, with their positions and normals, and frees them.
+ *
+ * @param parts The geometries.
+ * @returns The geometry.
+ */
+function joinGeometries(parts: readonly BufferGeometry[]): BufferGeometry {
+  const count = parts.reduce((sum, part) => sum + part.getAttribute('position').count, 0);
+  const positions = new Float32Array(count * 3);
+  const normals = new Float32Array(count * 3);
+  let offset = 0;
+  for (const part of parts) {
+    const position = part.getAttribute('position');
+    const normal = part.getAttribute('normal');
+    for (let i = 0; i < position.count; i++) {
+      positions.set([position.getX(i), position.getY(i), position.getZ(i)], (offset + i) * 3);
+      normals.set([normal.getX(i), normal.getY(i), normal.getZ(i)], (offset + i) * 3);
+    }
+    offset += position.count;
+    part.dispose();
+  }
+  const joined = new BufferGeometry();
+  joined.setAttribute('position', new BufferAttribute(positions, 3));
+  joined.setAttribute('normal', new BufferAttribute(normals, 3));
+  return joined;
 }
 
 /** A scratch vector of {@link aimLamp}. */
