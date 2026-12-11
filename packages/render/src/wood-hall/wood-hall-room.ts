@@ -34,6 +34,13 @@ export const WOOD_ROOM = {
   slatShare: 0.2,
 } as const;
 
+/**
+ * The tiers behind the stage (`WOOD_TIERS` of `wood-hall-tiers.ts`): their count, the plan scale
+ * that each tier adds, and the rise of each tier in hall units. The first download holds them,
+ * because the stage dressing stands on the gallery behind the tiers.
+ */
+export const WOOD_GALLERY = { tiers: 3, depth: 0.055, rise: 0.022 } as const;
+
 /** In meters. */
 export function woodHallUnit(stageSide: number): number {
   return Math.max(stageSide, WOOD_ROOM.minUnit);

@@ -5,7 +5,7 @@ import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { WOOD_KIND } from './wood-hall-mesh.ts';
 import type { FaceLook, WoodHallFaces } from './wood-hall-mesh.ts';
-import { planNormal, planPoint } from './wood-hall-room.ts';
+import { WOOD_GALLERY, planNormal, planPoint } from './wood-hall-room.ts';
 import { WOOD_STAGE } from './wood-hall-stage.ts';
 
 /**
@@ -14,13 +14,13 @@ import { WOOD_STAGE } from './wood-hall-stage.ts';
  * the plan (`planPoint()`), and an angle is in degrees from the stage end.
  */
 export const WOOD_TIERS = {
-  count: 3,
+  count: WOOD_GALLERY.tiers,
   /** The plan scale of the front of the first tier: the back edge of the stage top. */
   from: WOOD_STAGE.back,
   /** The plan scale that each tier adds. */
-  depth: 0.055,
+  depth: WOOD_GALLERY.depth,
   /** The rise of each tier, in hall units. Thus the tiers keep their fit to the room. */
-  rise: 0.022,
+  rise: WOOD_GALLERY.rise,
   /** The half span of the first tier, and what each next tier takes off each end. */
   halfSpan: 33,
   taper: 2,
