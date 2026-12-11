@@ -1744,7 +1744,11 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     `packages/render/src/christmas-town/christmas-town.ts`). The flakes are few, large, soft, and slow, because a
     dense fall of small flakes puts bright points over all of the frame. A flake leaves the view
     when the line of sight through it goes near the players (`TOWN.snow.clear`), so no flake covers
-    a player.
+    a player. The flakes drift with the wind of the stage dressing (`windDrift()` of `wind.ts`,
+    `setChristmasTownWind()`). The houses shelter the square, so the drift is a part of the wind
+    (`TOWN.snowWind`). The drift is the sum of the wind over the effect time, so a seek or a pause
+    needs no state. The flakes fill a square around the column, which wraps as they drift, and only
+    the round column shows.
   - **Sky** (`SKY_FRAGMENT` of `packages/render/src/christmas-town/christmas-town-sky.ts`). A clear winter dusk in
     a deep blue violet, with the last glow of the sunset, stars, the moon with a halo, thin low
     clouds, and a gentle aurora of two curtains. The dome has few faces, because the shader reads
@@ -2046,6 +2050,9 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
     between their top and bottom edges, as a banner with a weighted hem. A flag on a staff has its
     fly pinned a little nearer to the staff than its width (`BACKDROP.fixedSlack`), so its free
     edges sag in soft curves and it still reads as cloth. A change of it builds the cloths again.
+  - The stand banners sway a little in the wind, and the falling snow of the town drifts with it
+    (`StageScene.setWind()`). "Fix position" stops the sway of the stand banners. The snow still
+    follows the wind.
   - An older page that had the checkbox "Waving" on gets the medium wind (`readBackdrop()`).
 - **Screen.** An LED wall, or a projection cloth with less contrast and a hot spot. The setting
   "Aspect ratio" (`SCREEN_ASPECTS`) sets the shape of the screen. Its default "Follow the image"
@@ -2256,6 +2263,12 @@ the cloth color, the fringe, and one image.
   sheets, so it takes the stage light and the shadows. It joins the props after the bake and the
   capture of the layout, so a change of it later gives the same light as at the build.
 - The conductor stand faces the orchestra, so its banner faces the orchestra.
+- The banner is the cloth that the wind moves the least, because it is short, it has a weighted
+  fringe, and it hangs among the players. Its hanging part is a grid (`STAND_SWAY.cells`), and
+  the vertex shader swings its lower part out from the desk (`SWAY_GLSL`, `standSway()`). The
+  swing grows with the speed of the wind at the stage, up to `STAND_SWAY.max`. Thus a draft gives
+  a swing of a few millimeters, and a strong wind a few centimeters. The swing goes only out from
+  the desk, so the cloth never goes into the stand. Still air and "Fix position" give no swing.
 
 **Folder logo**
 

@@ -9,6 +9,7 @@ import {
   NormalBlending,
   Points,
   ShaderMaterial,
+  Vector2,
   Vector3,
 } from 'three';
 
@@ -319,15 +320,24 @@ const TOWN = {
    * the space around the players that no flake covers, as a part of the half stage side.
    */
   snow: { radius: 1.25, height: 1.0, clear: 1.25 },
+  /**
+   * The share of the wind (`windDrift()` of `wind.ts`) that moves the falling snow. The houses
+   * around the square shelter it, so the flakes drift with the wind but still fall.
+   */
+  snowWind: 0.45,
 } as const;
 
-/** The flakes are few and large, so that the snow is calm and the lights of the town stay clear. */
+/**
+ * The flakes are few and large, so that the snow is calm and the lights of the town stay clear.
+ * The flakes fill a square around the column, which wraps as the wind moves them, and only the
+ * round column in it shows, so the counts are a quarter more than the flakes of the column.
+ */
 const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
-  high: 800,
-  medium: 650,
-  'medium-125': 600,
-  'medium-100': 500,
-  low: 350,
+  high: 1000,
+  medium: 820,
+  'medium-125': 760,
+  'medium-100': 640,
+  low: 450,
 };
 
 /** In linear values. A light value above 1 goes into the bloom. */
@@ -1019,6 +1029,8 @@ uniform float uHeight;
 uniform float uFloor;
 uniform float uPixels;
 uniform float uClear;
+uniform float uRadius;
+uniform vec2 uDrift;
 varying float vAlpha;
 varying float vBlur;
 varying vec3 vTint;
@@ -1026,6 +1038,10 @@ void main() {
   vec3 p = position;
   float fall = uTime * (0.2 + 0.25 * seed.x);
   p.y = uFloor + mod(position.y - fall, uHeight);
+  // A light flake follows the wind more than a heavy one. The square of the flakes wraps, so the
+  // wind brings new flakes in at its upwind side.
+  p.xz += uDrift * (0.85 + 0.3 * seed.y);
+  p.xz = mod(p.xz + uRadius, 2.0 * uRadius) - uRadius;
   p.x += sin(uTime * (0.15 + 0.25 * seed.w) + seed.y * 6.2832) * 0.5;
   p.z += cos(uTime * (0.12 + 0.2 * seed.w) + seed.y * 4.0) * 0.5;
   vec4 view = viewMatrix * modelMatrix * vec4(p, 1.0);
@@ -1047,7 +1063,8 @@ void main() {
   float reach = length(from + ray * max(-dot(from, ray) / dot(ray, ray), 0.0));
   float clear = smoothstep(uClear, uClear * 1.35, reach);
   // A far flake of less than a pixel fades out, so that the far snow is no field of fine points.
-  vAlpha = edge * clear * clamp(pixels - 0.5, 0.0, 1.0) * (1.0 - blur * 0.85);
+  float column = 1.0 - smoothstep(0.85 * uRadius, uRadius, length(p.xz));
+  vAlpha = edge * clear * column * clamp(pixels - 0.5, 0.0, 1.0) * (1.0 - blur * 0.85);
   gl_Position = projectionMatrix * view;
 }
 `;
@@ -1152,9 +1169,9 @@ function snowPoints(unit: number, half: number): Points {
   const radius = TOWN.snow.radius * unit;
   const height = TOWN.snow.height * unit;
   for (let i = 0; i < count; i++) {
-    const r = radius * Math.sqrt(random());
-    const a = random() * Math.PI * 2;
-    positions.set([Math.sin(a) * r, random() * height, Math.cos(a) * r], i * 3);
+    const x = radius * (2 * random() - 1);
+    const z = radius * (2 * random() - 1);
+    positions.set([x, random() * height, z], i * 3);
     seeds.set([random(), random(), random(), random()], i * 4);
   }
   const geometry = new BufferGeometry();
@@ -1169,6 +1186,8 @@ function snowPoints(unit: number, half: number): Points {
       uFloor: { value: -STAGE_THICKNESS },
       uPixels: { value: 900 },
       uClear: { value: half * TOWN.snow.clear },
+      uRadius: { value: radius },
+      uDrift: { value: new Vector2() },
     },
     transparent: true,
     blending: NormalBlending,
@@ -2064,6 +2083,22 @@ function lanternGlows(posts: readonly Lantern[]): Bulb[] {
     size: 1.7,
     phase: 0,
   }));
+}
+
+/**
+ * Moves the falling snow with the wind (design 4.5, wind). `x` and `z` are the distance that the
+ * air moved from the time 0 (`windDrift()` of `wind.ts`), in meters.
+ */
+export function setChristmasTownWind(town: Group, x: number, z: number): void {
+  for (const child of town.children) {
+    if (child instanceof Points && child.name === 'snowfall') {
+      const drift =
+        child.material instanceof ShaderMaterial ? child.material.uniforms['uDrift'] : null;
+      if (drift?.value instanceof Vector2) {
+        drift.value.set(x * TOWN.snowWind, z * TOWN.snowWind);
+      }
+    }
+  }
 }
 
 export function setChristmasTownTier(town: Group, tier: QualityTier): void {

@@ -574,8 +574,8 @@ export class StagePanel {
 
   /**
    * Creates the section of the wind (design 4.5, wind): the fixed position of the cloth, its
-   * strength, the side that it blows from, and its gusts. The wind moves the flags and the
-   * banners.
+   * strength, the side that it blows from, and its gusts. The wind moves the flags, the banners,
+   * the stand banners, and the falling snow of the town.
    *
    * @returns The section.
    */
@@ -597,7 +597,7 @@ export class StagePanel {
       createElement(
         'p',
         'render-hint',
-        'The wind moves the flags and the banners. The venue setting gives a medium wind outdoors and a light draft indoors, as from the air conditioning. Gusts change the speed of the wind over time. Fix position holds each flag and banner at two edges, so the wind does not move it.',
+        'The wind moves the flags, the banners, and the falling snow. The venue setting gives a medium wind outdoors and a light draft indoors, as from the air conditioning. Gusts change the speed of the wind over time. Fix position holds each flag and banner at two edges, so the wind does not move it.',
       ),
       this.#row('Fix position', fixed),
       this.#row(
