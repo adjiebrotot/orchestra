@@ -48,6 +48,7 @@ are in `packages/render/src/backdrop-settings.ts` and stay in local storage (key
 | Stage style | Classic, Gala, Midnight, Festival, Modern: the deck boards, the edge, the skirt, the dressing colors | `stage-style.ts`, `packages/core/src/models/stage.ts` |
 | Standing banners on poles | On, count, cut (point, swallowtail, straight, curved, round), aspect, arrangement (mirror, repeat, group), images | `backdrop.ts`, `prop-dressing.ts` |
 | Hanging banners on a batten | The same settings as the standing banners | `backdrop.ts` |
+| A place for each item in each venue | None: the venue sets the spots, the turns, and the supports (cables, wall brackets, truss posts, screen legs) | `DRESSING_PLACES`, `dressingAnchors()` of `backdrop.ts` |
 | Flags | On, stand (round, floor, fan, group), groups, arrangement, limpness, waving, flag images (more than 40 countries, with real emblems and vertical flags, and the Question Mark flag) | `backdrop.ts`, `country-flags.ts`, `assets/flags/` |
 | Screen behind the orchestra | On, material (LED wall or cloth), aspect (follows the image or a fixed ratio), images and videos (a video plays in step with the song) | `backdrop.ts` |
 | Stage text | On, text, place (floor or front edge), tone (light, dark, gold), font (serif, sans), size (fit to largest) | `stage-text.ts` |
@@ -58,7 +59,9 @@ are in `packages/render/src/backdrop-settings.ts` and stay in local storage (key
 | Searchable image picker | Search the flags and the images by name | `apps/web/src/ui/combobox.ts` |
 
 The place of each dressing item depends on the venue. Design 4.5 ("Stage dressing") gives the
-anchors of each venue.
+anchors of each venue. After a merge of upstream, check that a change of a venue (a wall, the
+tiers, the tree, the stalls) still leaves room for each item: the screen, each banner row, and
+each flag group must show in the default view and stand clear of the venue.
 
 ## Light
 
@@ -67,7 +70,7 @@ anchors of each venue.
 | Light setups | Concert, Front, Side, Top, Back, Cross, Low | `packages/render/src/light-rigs.ts` |
 | The center light switch | On or off | `light-rigs.ts`, the stage panel |
 | Light controls | Haze, beams, brightness, screen glow | `LIGHT_LIMITS` of `backdrop-settings.ts` |
-| A lamp at the source of each visible beam | Always on with the beams | `beam-lamp.ts`, `packages/core/src/models/beam.ts` |
+| A lamp at the source of each visible beam | Always on with the beams. The halls hang the batten on cables, and the town and the island stand it on two truss towers | `beam-lamp.ts`, `packages/core/src/models/beam.ts` |
 | A new bake of the stage after a new light setup | Automatic | `apps/web/src/app/app.ts` |
 
 The light setups keep their key from above the stage in each venue, so that a custom camera view
