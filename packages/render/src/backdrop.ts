@@ -36,8 +36,12 @@ import type {
 import { FLAG_ASPECT, drawFlag, flagArtReady } from './country-flags.ts';
 import { STAGE_STYLES } from './stage-style.ts';
 import type { DressingStyle } from './stage-style.ts';
+import { hallRoom } from './hall/hall.ts';
+import type { WallFrame } from './hall/hall-mesh.ts';
+import { SPLAY, splayWalls } from './hall/hall-splay.ts';
 import { DEFAULT_SCENE } from './venue.ts';
 import type { SceneId } from './venue.ts';
+import { WOOD_GALLERY, WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall/wood-hall-room.ts';
 
 /**
  * The places and the sizes of the stage dressing (design 4.5, backdrop), in meters, or in stage
@@ -84,6 +88,13 @@ export const BACKDROP = {
      * banners, so the two rows do not stand in one line.
      */
     screenGap: 1.2,
+    /** The distance of a row on brackets from its wall. */
+    wallGap: 0.08,
+    /**
+     * The truss of a row on posts: the side of the square beam and posts, the height of a post
+     * above the batten, and the side of its foot plate.
+     */
+    truss: { side: 0.16, above: 0.3, foot: 0.55 },
   },
   /** The flagpole groups beside the back corners of the stage. */
   flags: {
@@ -208,6 +219,8 @@ export const BACKDROP = {
     level: { led: 0.22, cloth: 0.17 },
     /** The LED dots across the width, which show only in a close shot. */
     ledColumns: 192,
+    /** The legs of a screen on the floor: the side of a leg, and the length of its foot. */
+    legs: { side: 0.1, foot: 0.9 },
   },
   colors: {
     /** The color under a transparent part of an image. */
@@ -238,78 +251,382 @@ export interface DressingLight {
 }
 
 /**
+ * The place of one item of the dressing: a point of the floor plan, the height of its foot, and
+ * its turn. Each item is built in its own axes (+x along the item, +y up, +z to its front), and
+ * then moved to its spot. Thus one item can stand along a wall, in a corner, or at an angle.
+ */
+export interface DressingSpot {
+  readonly x: number;
+  /** The height of the foot: the floor under the item, or the batten of a hanging row. */
+  readonly y: number;
+  readonly z: number;
+  /** The turn about +y, in radians: 0 faces the audience (+z), and a positive turn faces +x. */
+  readonly yaw: number;
+}
+
+/** A row of banners: its middle, and half its width. */
+export interface BannerRow {
+  readonly spot: DressingSpot;
+  /** Half the width of the row, in meters. */
+  readonly halfSpan: number;
+  /**
+   * True for a row in front of the middle screen or behind it: the row leaves the screen free
+   * while the screen shows.
+   */
+  readonly screenGap: boolean;
+}
+
+/**
+ * The support of a hanging row: cables from the ceiling, brackets on a wall, or a truss on two
+ * posts that stand on the floor.
+ */
+export type HangingMount = 'cables' | 'wall' | 'posts';
+
+/** The support of a screen: cables from the ceiling, or two legs on the floor. */
+export type ScreenMount = 'cables' | 'legs';
+
+/**
  * The anchors of the stage dressing in one venue (design 4.5, stage dressing), in meters in the
  * stage axes: +x to the right, +y up from the stage top, and +z to the audience. Each item of the
  * dressing takes its place from these anchors and its own sizes of {@link BACKDROP}.
  */
 export interface DressingAnchors {
-  /** The y of the floor under the standing banners and the flag stands. */
+  /** The y of the floor around the dressing. */
   readonly floorY: number;
-  /** The z of the row of the standing banners. */
-  readonly standingZ: number;
-  /** The z of the batten of the hanging banners. */
-  readonly hangingZ: number;
-  /** The y of the batten of the hanging banners. */
-  readonly battenY: number;
-  /** The z of the screen. */
-  readonly screenZ: number;
-  /** The y of the bottom edge of the screen. */
-  readonly screenBottom: number;
-  /** The x of the first flag group at the right side. The left side mirrors it. */
-  readonly flagX: number;
-  /** The z of the first flag group at each side. */
-  readonly flagZ: number;
-  /** The z of a middle flag group that stands on the floor, with no screen. */
-  readonly flagMiddleZ: number;
+  readonly screen: {
+    /**
+     * One spot for a screen in the middle, or two for a pair of side screens, from the left. The
+     * pair shows the same image.
+     */
+    readonly spots: readonly DressingSpot[];
+    /** The height of the bottom edge above the foot of a spot. */
+    readonly bottom: number;
+    readonly mount: ScreenMount;
+  };
+  /** The rows of the standing banners, from the left. Two rows share the banners. */
+  readonly standing: readonly BannerRow[];
+  /** The rows of the hanging banners, from the left. The spot is the middle of the batten. */
+  readonly hanging: { readonly rows: readonly BannerRow[]; readonly mount: HangingMount };
+  readonly flags: {
+    /**
+     * The places of the flag groups of the right side, from the first group. The left side
+     * mirrors them. A venue gives at least half of `BACKDROP_LIMITS.groups`.
+     */
+    readonly side: readonly DressingSpot[];
+    /** The group in the middle of an odd count, or `null` for none. */
+    readonly middle: DressingSpot | null;
+  };
   readonly light: DressingLight;
 }
 
 /**
- * The anchors of the dressing behind the stage of the first hall of the fork: the rows stand on
- * the floor of the hall, in the dark behind the back edge of the stage. `side` is the stage side,
- * in meters.
+ * The places of the dressing in each venue (design 4.5, stage dressing), in meters, in hall units
+ * `u` where a name says so, or in stage sides `S`. Angles are in degrees.
  */
-function hallAnchors(side: number): DressingAnchors {
-  const floorY = -STAGE_THICKNESS;
-  const back = -side / 2;
+export const DRESSING_PLACES = {
+  hall: {
+    /** How far the screen stands out of the panelled wall behind the stage, in `u`. */
+    screenOut: 0.11,
+    /** The height of the bottom of the screen above the top of the panelled wall. */
+    screenAboveWall: 0.55,
+    /** How far the standing banners stand out of the panelled wall. */
+    standingOut: 0.5,
+    /** The distance of the outer banner from a slat wall. */
+    standingMargin: 1.1,
+    /** The height of the batten of a hanging row on a slat wall, in `u`, with a cap in meters. */
+    hangingTop: 0.66,
+    hangingTopMax: 6.6,
+    /** The part of a bay that each end of a hanging row keeps free. */
+    bayMargin: 0.5,
+    /** The distance of a flag group from a slat wall, and the places of the groups along it. */
+    flagFromWall: 0.75,
+    flagAlong: [0.5, 0.78, 0.97],
+  },
+  woodHall: {
+    /**
+     * The screen: its plan scale, just in front of the low middle of the wall behind the tiers,
+     * and the height of its bottom above the stage top. `wood-hall-shells.ts` gives the wall.
+     */
+    screenScale: 1.19,
+    screenBottom: 1.95,
+    /** The two standing rows on the top tier: the angle of their middles, and their plan scale. */
+    standingAngle: 19,
+    standingScale: 1.15,
+    /** The two hanging rows in front of the outer pipes of the organ, under the canopy. */
+    hangingAngle: 36,
+    hangingScale: 1.22,
+    hangingTop: 6,
+    /** The half width of the rows, in `u`. */
+    standingHalf: 0.18,
+    hangingHalf: 0.2,
+    /** The flag groups on the floor beside the tiers: their angles and their plan scale. */
+    flagAngles: [40, 52, 64],
+    flagScale: 0.93,
+  },
+  town: {
+    /**
+     * The middle that each row behind the stage leaves free for the Christmas tree, in `u`.
+     * `christmas-town.ts` places the tree, the stalls, and the lanterns.
+     */
+    treeGap: 0.3,
+    /** The distance of the standing rows and of the trusses behind the back edge of the stage. */
+    standingBehind: 1.0,
+    hangingBehind: 2.2,
+    /** The height of the batten of a truss above the stage top. */
+    hangingTop: 5.4,
+    /**
+     * The side screens: the distance of the middle out of the side of the stage and in front of
+     * the back edge, the turn, and the height of the bottom above the ground, above the ridges of the
+     * stalls. The inner end stays
+     * outside the truss tower of the lamps (`beam-lamp.ts`) in the default view, and the outer end
+     * stays behind the first market stall.
+     */
+    screenOut: 2.4,
+    screenForward: -0.8,
+    screenYaw: 30,
+    screenBottom: 2.8,
+  },
+  island: {
+    /** The middle that each row behind the stage leaves free for the view of the sea, in `S`. */
+    seaGap: 0.2,
+    standingBehind: 0.9,
+    hangingBehind: 2.0,
+    hangingTop: 5,
+    screenOut: 2.4,
+    screenForward: -0.6,
+    screenYaw: 30,
+    screenBottom: 1.6,
+  },
+  /**
+   * The flag groups of an outdoor venue, on the ground between the side of the stage and the
+   * market stalls of the town: the distance out of the side of the stage, the distance from the
+   * back edge toward the front in `S`, and the turn of each group.
+   */
+  outdoorFlags: [
+    { out: 1.2, forward: 0.3, yaw: -60 },
+    { out: 1.2, forward: 0.76, yaw: -75 },
+    { out: 1.2, forward: 0.96, yaw: -80 },
+  ],
+} as const;
+
+/**
+ * Gives the light of the dressing: the values of the first hall of the fork, which keep the
+ * cloth readable in each venue.
+ *
+ * @param side The stage side, in meters.
+ * @returns The light.
+ */
+function dressingLight(side: number): DressingLight {
   const unit = Math.max(side, 9);
   return {
-    floorY,
-    standingZ: back - BACKDROP.standing.behind,
-    hangingZ: back - BACKDROP.hanging.behind,
-    battenY: floorY + BACKDROP.hanging.batten,
-    screenZ: back - BACKDROP.screen.behind,
-    screenBottom: BACKDROP.screen.bottom,
-    flagX: side / 2 + BACKDROP.flags.side,
-    flagZ: back + BACKDROP.flags.forward,
-    flagMiddleZ: back - BACKDROP.flags.middleBehind,
-    light: {
-      ambient: 0.18,
-      glow: 2.2,
-      reach: 0.7 * unit,
-      top: 0.35,
-      wallHeight: 1.5 * unit,
-      unit,
-      sheen: rimLightPlace(side),
-    },
+    ambient: 0.18,
+    glow: 2.2,
+    reach: 0.7 * unit,
+    top: 0.35,
+    wallHeight: 1.5 * unit,
+    unit,
+    sheen: rimLightPlace(side),
   };
 }
 
 /**
- * The anchors of the dressing of each venue. Each venue takes the anchors of the first hall of
- * the fork for now. A later change gives a venue its own entry.
+ * Gives the spot of a wall frame of the hall.
+ *
+ * @param frame The wall.
+ * @param s The distance along the wall from its origin.
+ * @param d The distance into the room.
+ * @param y The height.
+ * @returns The spot, which faces into the room.
+ */
+function wallSpot(frame: WallFrame, s: number, d: number, y: number): DressingSpot {
+  const { origin, along, inward } = frame;
+  return {
+    x: origin[0] + along[0] * s + inward[0] * d,
+    y,
+    z: origin[1] + along[1] * s + inward[1] * d,
+    yaw: Math.atan2(inward[0], inward[1]),
+  };
+}
+
+/**
+ * The anchors of the concert hall. The deck of the hall runs to its walls, so each item stands on
+ * the deck (y 0). The screen hangs on cables in front of the organ, above the cornice of the
+ * panelled wall behind the stage. The standing banners stand in a row along that wall, below the
+ * screen. The hanging banners hang on brackets high on the two slat walls that turn the stage end
+ * toward the audience. The flags stand on the deck in front of the same walls, so they face the
+ * middle of the hall at about 45°.
+ *
+ * @param side The stage side, in meters.
+ * @returns The anchors.
+ */
+function hallAnchors(side: number): DressingAnchors {
+  const place = DRESSING_PLACES.hall;
+  const room = hallRoom(side);
+  const unit = room.unit;
+  const walls = splayWalls(room);
+  const wallTop = room.stageWallTop;
+  const hangY = Math.min(place.hangingTop * unit, place.hangingTopMax);
+  const rows: BannerRow[] = [];
+  const flags: DressingSpot[] = [];
+  for (const wall of walls) {
+    rows.push({
+      spot: wallSpot(wall.frame, wall.length / 2, BACKDROP.hanging.wallGap, hangY),
+      halfSpan: wall.length / 2 - wall.bay * place.bayMargin,
+      screenGap: false,
+    });
+  }
+  const right = walls[1];
+  if (right) {
+    for (const share of place.flagAlong) {
+      flags.push(wallSpot(right.frame, share * right.length, place.flagFromWall, 0));
+    }
+  }
+  return {
+    floorY: 0,
+    screen: {
+      spots: [{ x: 0, y: 0, z: room.z0 + place.screenOut * unit, yaw: 0 }],
+      bottom: wallTop + place.screenAboveWall,
+      mount: 'cables',
+    },
+    standing: [
+      {
+        spot: { x: 0, y: 0, z: room.z0 + place.standingOut, yaw: 0 },
+        halfSpan: SPLAY.inner * unit - place.standingMargin,
+        screenGap: false,
+      },
+    ],
+    hanging: { rows, mount: 'wall' },
+    flags: { side: flags, middle: { x: 0, y: 0, z: room.z0 + place.standingOut + 0.5, yaw: 0 } },
+    light: dressingLight(side),
+  };
+}
+
+/**
+ * The anchors of the wood hall. Behind the stage, three tiers rise to a wall with a low wave in
+ * its middle, and the organ stands behind the wall. The screen hangs on cables above the low
+ * middle of the wall, in front of the middle pipes. A row of standing banners stands on the top
+ * tier at each side of the screen, and a row of hanging banners hangs in front of the outer pipes
+ * at each side, under the canopy. The flags stand on the floor beside the ends of the tiers. Each
+ * item faces the middle of the room.
+ *
+ * @param side The stage side, in meters.
+ * @returns The anchors.
+ */
+function woodHallAnchors(side: number): DressingAnchors {
+  const place = DRESSING_PLACES.woodHall;
+  const unit = woodHallUnit(side);
+  const gallery = WOOD_GALLERY.tiers * WOOD_GALLERY.rise * unit;
+  const floor = -STAGE_THICKNESS;
+  const heartZ = WOOD_ROOM.centerZ * unit;
+  // A spot on the plan that faces the middle of the room.
+  const spot = (degrees: number, scale: number, y: number): DressingSpot => {
+    const [x, z] = planPoint((degrees * Math.PI) / 180, scale);
+    return { x: x * unit, y, z: z * unit, yaw: Math.atan2(-x * unit, heartZ - z * unit) };
+  };
+  const pair = (degrees: number, scale: number, y: number, half: number): BannerRow[] =>
+    [-degrees, degrees].map((angle) => ({
+      spot: spot(angle, scale, y),
+      halfSpan: half * unit,
+      screenGap: false,
+    }));
+  return {
+    floorY: floor,
+    screen: {
+      spots: [spot(0, place.screenScale, 0)],
+      bottom: place.screenBottom,
+      mount: 'cables',
+    },
+    standing: pair(place.standingAngle, place.standingScale, gallery, place.standingHalf),
+    hanging: {
+      rows: pair(place.hangingAngle, place.hangingScale, place.hangingTop, place.hangingHalf),
+      mount: 'cables',
+    },
+    flags: {
+      side: place.flagAngles.map((angle) => spot(angle, place.flagScale, floor)),
+      middle: null,
+    },
+    light: dressingLight(side),
+  };
+}
+
+/** The places of an outdoor venue, the town or the island. */
+interface OutdoorPlaces {
+  readonly standingBehind: number;
+  readonly hangingBehind: number;
+  readonly hangingTop: number;
+  readonly screenOut: number;
+  readonly screenForward: number;
+  readonly screenYaw: number;
+  readonly screenBottom: number;
+}
+
+/**
+ * The anchors of an outdoor venue: the town square or the island. The view behind the stage, the
+ * tree of the town or the sea, stays open in the middle. Thus the dressing frames it: a pair of
+ * side screens on legs at the back corners turn toward the audience, a short row of standing
+ * banners stands at each side of the middle, and the hanging banners hang from two trusses on
+ * posts, one at each side of the middle. The flags stand on the ground around the stage at 45°
+ * and more.
+ *
+ * @param side The stage side, in meters.
+ * @param place The places of the venue.
+ * @param gap The half width of the free middle, in meters.
+ * @returns The anchors.
+ */
+function outdoorAnchors(side: number, place: OutdoorPlaces, gap: number): DressingAnchors {
+  const floor = -STAGE_THICKNESS;
+  const half = side / 2;
+  const yaw = (place.screenYaw * Math.PI) / 180;
+  const screenX = half + place.screenOut;
+  const screenZ = -half + place.screenForward;
+  const pair = (y: number, behind: number, reach: number): BannerRow[] => {
+    const rowHalf = (reach - gap) / 2;
+    return [-1, 1].map((sign) => ({
+      spot: { x: sign * (gap + rowHalf), y, z: -half - behind, yaw: 0 },
+      halfSpan: rowHalf,
+      screenGap: false,
+    }));
+  };
+  return {
+    floorY: floor,
+    screen: {
+      spots: [
+        { x: -screenX, y: floor, z: screenZ, yaw },
+        { x: screenX, y: floor, z: screenZ, yaw: -yaw },
+      ],
+      bottom: place.screenBottom,
+      mount: 'legs',
+    },
+    standing: pair(floor, place.standingBehind, half),
+    hanging: { rows: pair(place.hangingTop, place.hangingBehind, half + 0.5), mount: 'posts' },
+    flags: {
+      side: DRESSING_PLACES.outdoorFlags.map((spot): DressingSpot => ({
+        x: half + spot.out,
+        y: floor,
+        z: -half + spot.forward * side,
+        yaw: (spot.yaw * Math.PI) / 180,
+      })),
+      middle: null,
+    },
+    light: dressingLight(side),
+  };
+}
+
+/**
+ * The anchors of the dressing of each venue (design 4.5, stage dressing).
  */
 const DRESSING_ANCHORS: Readonly<Record<SceneId, (side: number) => DressingAnchors>> = {
   hall: hallAnchors,
-  'wood-hall': hallAnchors,
-  'christmas-town': hallAnchors,
-  'sunny-island': hallAnchors,
+  'wood-hall': woodHallAnchors,
+  'christmas-town': (side) =>
+    outdoorAnchors(side, DRESSING_PLACES.town, DRESSING_PLACES.town.treeGap * Math.max(side, 9)),
+  'sunny-island': (side) =>
+    outdoorAnchors(side, DRESSING_PLACES.island, DRESSING_PLACES.island.seaGap * side),
 };
 
 /**
  * Gives the anchors of the stage dressing of a venue (design 4.5, stage dressing). `side` is the
- * stage side, in meters. The dressing, the scenic shots, and each other user of a place of the
- * dressing read this one table.
+ * stage side, in meters.
  */
 export function dressingAnchors(scene: SceneId, side: number): DressingAnchors {
   return DRESSING_ANCHORS[scene](side);
@@ -1067,9 +1384,44 @@ interface ClothTexture {
  * than the lit stage. The group lives in the hall group of the shown layout, so the depth of
  * field reads its depth and the depth pass of the beam skips it.
  */
+/**
+ * Gives the cutaway plane of an item (the uniform `uPlaneZ`): a camera with a smaller z sees
+ * nothing of it, as the cutaway of the hall.
+ *
+ * @param spot The spot of the item.
+ * @param half Half the width of the item.
+ * @returns The z of the plane.
+ */
+function cutawayZ(spot: DressingSpot, half: number): number {
+  return spot.z - half * Math.abs(Math.sin(spot.yaw)) - 0.3;
+}
+
+/**
+ * Gives the banners of each row of a list of banners (design 4.5, stage dressing). One row takes
+ * each banner. Two rows stand at the two sides: the left row takes the first half and the right
+ * row the last half, so a symmetrical order stays symmetrical. With an odd count, both rows show
+ * the middle banner.
+ *
+ * @param count The number of banners.
+ * @param rows The number of rows: 1 or 2.
+ * @returns The indices of the banners of each row, from the left.
+ */
+export function rowShares(count: number, rows: number): number[][] {
+  if (rows <= 1) {
+    return [Array.from({ length: count }, (_, i) => i)];
+  }
+  const each = Math.ceil(count / 2);
+  return [
+    Array.from({ length: each }, (_, i) => i),
+    Array.from({ length: each }, (_, i) => count - each + i),
+  ];
+}
+
 export class Backdrop {
   /** The group of the dressing. */
   readonly group = new Group();
+  /** The group that {@link Backdrop.#add} adds to: the group of the item that builds. */
+  #target: Group = this.group;
   readonly #images: BackdropImageSource;
   readonly #white = whiteTexture();
   readonly #black = blackTexture();
@@ -1152,10 +1504,10 @@ export class Backdrop {
       this.#buildScreen(screen, settings.screen.material, used);
     }
     if (settings.standing.on) {
-      this.#buildStanding(stageSide, settings.standing, screen, used);
+      this.#buildStanding(settings.standing, screen, used);
     }
     if (settings.hanging.on) {
-      this.#buildHanging(stageSide, settings.hanging, screen, used);
+      this.#buildHanging(settings.hanging, screen, used);
     }
     if (settings.flags.on) {
       this.#buildFlags(settings.flags, screen, used);
@@ -1306,15 +1658,16 @@ export class Backdrop {
 
   /** Removes and frees the meshes and the materials. The textures stay for the next build. */
   #clear(): void {
-    for (const child of this.group.children) {
+    this.group.traverse((child) => {
       if (child instanceof Mesh) {
         child.geometry.dispose();
         if (child.material instanceof ShaderMaterial) {
           child.material.dispose();
         }
       }
-    }
+    });
     this.group.clear();
+    this.#target = this.group;
     this.#screen = null;
     this.#waving.length = 0;
   }
@@ -1473,7 +1826,26 @@ export class Backdrop {
     }
     const mesh = new Mesh(list.build(), material);
     mesh.name = name;
-    this.group.add(mesh);
+    this.#target.add(mesh);
+  }
+
+  /**
+   * Builds an item in its own axes and moves it to its spot.
+   *
+   * @param spot The spot.
+   * @param name The name of the group.
+   * @param build Adds the meshes of the item, with its foot at the origin.
+   */
+  #at(spot: DressingSpot, name: string, build: () => void): void {
+    const group = new Group();
+    group.name = name;
+    group.position.set(spot.x, spot.y, spot.z);
+    group.rotation.y = spot.yaw;
+    const outer = this.#target;
+    this.#target = group;
+    build();
+    this.#target = outer;
+    outer.add(group);
   }
 
   /**
@@ -1510,30 +1882,75 @@ export class Backdrop {
   }
 
   /**
-   * Builds the standing banners: a row of chrome poles on round bases, each with a cross bar and
-   * a banner, as the first reference image of the dressing. With the screen, the row leaves a gap
-   * for it.
+   * Gives the half width of the free middle of a row with the screen, or `null` with no gap. Only
+   * a single screen in the middle needs a gap.
    *
-   * @param side The stage side.
+   * @param row The row.
+   * @param screen The width and the height of the screen, or `null` with no screen.
+   * @param screenGap The gap between the screen and the nearest banner.
+   * @param width The width of a banner.
+   * @returns The x of the innermost slot of each side, or `null`.
+   */
+  #rowInner(
+    row: BannerRow,
+    screen: ScreenSize | null,
+    screenGap: number,
+    width: number,
+  ): number | null {
+    const single = this.#anchors.screen.spots.length === 1;
+    return row.screenGap && screen && single ? screen[0] / 2 + screenGap + width / 2 : null;
+  }
+
+  /**
+   * Builds the standing banners: rows of chrome poles on round bases, each with a cross bar and a
+   * banner, as the first reference image of the dressing. A row in front of the screen leaves a
+   * gap for it. Two rows share the banners ({@link rowShares}).
+   *
    * @param set The settings.
    * @param screen The width and the height of the screen, or `null` with no screen.
    * @param used The keys of the textures.
    */
-  #buildStanding(
-    side: number,
+  #buildStanding(set: BannerSettings, screen: ScreenSize | null, used: Set<string>): void {
+    const rows = this.#anchors.standing;
+    const images = slotImages(set.count, set.images, set.arrangement);
+    for (const [r, share] of rowShares(set.count, rows.length).entries()) {
+      const row = rows[r];
+      if (row) {
+        const rowImages = share.map((i) => images[i] ?? null);
+        this.#at(row.spot, 'standing-row', () => {
+          this.#standingRow(row, rowImages, set, screen, used);
+        });
+      }
+    }
+  }
+
+  /**
+   * Adds one row of standing banners in the axes of its spot.
+   *
+   * @param row The row.
+   * @param images The image of each banner, from the left.
+   * @param set The settings.
+   * @param screen The width and the height of the screen, or `null` with no screen.
+   * @param used The keys of the textures.
+   */
+  #standingRow(
+    row: BannerRow,
+    images: readonly (string | null)[],
     set: BannerSettings,
     screen: ScreenSize | null,
     used: Set<string>,
   ): void {
     const place = BACKDROP.standing;
-    const floor = this.#anchors.floorY;
-    const z = this.#anchors.standingZ;
-    const outer = place.halfSpan * side;
-    const inner = screen ? screen[0] / 2 + place.screenGap + place.width / 2 : null;
+    const z = 0;
+    const floor = 0;
+    const inner = this.#rowInner(row, screen, place.screenGap, place.width);
     const metal = new Triangles();
     const cloths: { texture: ClothTexture; add: (list: Triangles) => void }[] = [];
-    const images = slotImages(set.count, set.images, set.arrangement);
-    const slots = rowSlots(set.count, inner, Math.max(outer, (inner ?? 0) + place.width));
+    const slots = rowSlots(
+      images.length,
+      inner,
+      Math.max(row.halfSpan, (inner ?? 0) + place.width),
+    );
     for (const [i, x] of slots.entries()) {
       const id = images[i] ?? null;
       const aspect = this.#aspectOf(id, set.aspect, place.flagAspect);
@@ -1570,44 +1987,96 @@ export class Backdrop {
         });
       }
     }
+    const planeZ = cutawayZ(row.spot, row.halfSpan);
     this.#add(
       metal,
-      this.#material(z, null, FULL_BOX, this.#style.metal, this.#style.sheen.metal),
+      this.#material(planeZ, null, FULL_BOX, this.#style.metal, this.#style.sheen.metal),
       'standing-poles',
     );
-    this.#addCloths(z, cloths, 'standing-banners');
+    this.#addCloths(planeZ, cloths, 'standing-banners');
   }
 
   /**
-   * Builds the hanging banners: a row of banners on wooden rods below a dark batten, as the
-   * second reference image of the dressing. With the screen, the row leaves a gap for it.
+   * Builds the hanging banners: rows of banners on wooden rods below a dark batten, as the second
+   * reference image of the dressing. A row behind the screen leaves a gap for it. Two rows share
+   * the banners ({@link rowShares}).
    *
-   * @param side The stage side.
    * @param set The settings.
    * @param screen The width and the height of the screen, or `null` with no screen.
    * @param used The keys of the textures.
    */
-  #buildHanging(
-    side: number,
+  #buildHanging(set: BannerSettings, screen: ScreenSize | null, used: Set<string>): void {
+    const { rows } = this.#anchors.hanging;
+    const images = slotImages(set.count, set.images, set.arrangement);
+    for (const [r, share] of rowShares(set.count, rows.length).entries()) {
+      const row = rows[r];
+      if (row) {
+        const rowImages = share.map((i) => images[i] ?? null);
+        this.#at(row.spot, 'hanging-row', () => {
+          this.#hangingRow(row, rowImages, set, screen, used);
+        });
+      }
+    }
+  }
+
+  /**
+   * Adds one row of hanging banners in the axes of its spot, with its support: cables to the
+   * ceiling, brackets on a wall, or a truss on two posts (`DressingAnchors.hanging.mount`).
+   *
+   * @param row The row.
+   * @param images The image of each banner, from the left.
+   * @param set The settings.
+   * @param screen The width and the height of the screen, or `null` with no screen.
+   * @param used The keys of the textures.
+   */
+  #hangingRow(
+    row: BannerRow,
+    images: readonly (string | null)[],
     set: BannerSettings,
     screen: ScreenSize | null,
     used: Set<string>,
   ): void {
     const place = BACKDROP.hanging;
-    const z = this.#anchors.hangingZ;
-    const battenY = this.#anchors.battenY;
-    const outer = place.halfSpan * side;
-    const inner = screen ? screen[0] / 2 + place.screenGap + place.width / 2 : null;
-    const slots = rowSlots(set.count, inner, Math.max(outer, (inner ?? 0) + place.width));
+    const z = 0;
+    const battenY = 0;
+    const inner = this.#rowInner(row, screen, place.screenGap, place.width);
+    const slots = rowSlots(
+      images.length,
+      inner,
+      Math.max(row.halfSpan, (inner ?? 0) + place.width),
+    );
     const dark = new Triangles();
     const rods = new Triangles();
     const span = Math.max(...slots.map((x) => Math.abs(x)), 0) + place.width;
-    addRod(dark, new Vector3(-span, battenY, z), new Vector3(span, battenY, z), 0.03);
-    for (const x of [-span * 0.8, span * 0.8]) {
-      addRod(dark, new Vector3(x, battenY, z), new Vector3(x, battenY + 12, z), 0.006);
+    const mount = this.#anchors.hanging.mount;
+    if (mount === 'posts') {
+      const truss = BACKDROP.hanging.truss;
+      const ground = this.#anchors.floorY - row.spot.y;
+      const end = span + truss.side;
+      addBox(dark, new Vector3(0, battenY, z), new Vector3(2 * end, truss.side, truss.side));
+      for (const x of [-end, end]) {
+        const height = truss.above - ground;
+        addBox(
+          dark,
+          new Vector3(x, ground + height / 2, z),
+          new Vector3(truss.side, height, truss.side),
+        );
+        addBox(dark, new Vector3(x, ground + 0.02, z), new Vector3(truss.foot, 0.04, truss.foot));
+      }
+    } else {
+      addRod(dark, new Vector3(-span, battenY, z), new Vector3(span, battenY, z), 0.03);
+      for (const x of [-span * 0.8, span * 0.8]) {
+        if (mount === 'cables') {
+          addRod(dark, new Vector3(x, battenY, z), new Vector3(x, battenY + 12, z), 0.006);
+        } else {
+          // A bracket: an arm from the wall up to the batten, and a plate on the wall.
+          const wall = -place.wallGap;
+          addRod(dark, new Vector3(x, battenY - 0.25, wall), new Vector3(x, battenY, z), 0.02);
+          addBox(dark, new Vector3(x, battenY - 0.1, wall), new Vector3(0.12, 0.4, 0.02));
+        }
+      }
     }
     const cloths: { texture: ClothTexture; add: (list: Triangles) => void }[] = [];
-    const images = slotImages(set.count, set.images, set.arrangement);
     for (const [i, x] of slots.entries()) {
       const id = images[i] ?? null;
       const aspect = this.#aspectOf(id, set.aspect, place.flagAspect);
@@ -1634,15 +2103,16 @@ export class Backdrop {
         });
       }
     }
-    this.#add(dark, this.#material(z, null, FULL_BOX, this.#style.dark, 0.1), 'batten');
-    this.#add(rods, this.#material(z, null, FULL_BOX, this.#style.rod, 0.2), 'banner-rods');
-    this.#addCloths(z, cloths, 'hanging-banners');
+    const planeZ = cutawayZ(row.spot, span);
+    this.#add(dark, this.#material(planeZ, null, FULL_BOX, this.#style.dark, 0.1), 'batten');
+    this.#add(rods, this.#material(planeZ, null, FULL_BOX, this.#style.rod, 0.2), 'banner-rods');
+    this.#addCloths(planeZ, cloths, 'hanging-banners');
   }
 
   /**
-   * Builds the flags in their groups (design 4.5, backdrop). The groups stand beside the back
-   * corners of the stage. In a symmetrical order, the right side mirrors the left side. The stand
-   * of the settings sets the form of each group:
+   * Builds the flags in their groups (design 4.5, backdrop). Each venue gives the spots of the
+   * groups (`DressingAnchors.flags`). In a symmetrical order, the right side mirrors the left
+   * side. The stand of the settings sets the form of each group:
    *
    * - `group`: a tall pole with staffs in pairs that lean out to each side, as the third reference
    *   image of the dressing.
@@ -1659,28 +2129,69 @@ export class Backdrop {
     const place = BACKDROP.flags;
     const hang = flagHang(set.limpness);
     const anchors = this.#anchors;
-    const floor = anchors.floorY;
-    // Each group: x, z, the height of the foot of its pole, and the pole height.
-    const places: [number, number, number, number][] = [];
-    const perSide = Math.floor(set.groups / 2);
-    for (let j = 0; j < perSide; j++) {
-      const x = anchors.flagX + j * place.spacing;
-      const z = anchors.flagZ - j * place.stepBack;
-      places.push([-x, z, floor, place.poleHeight], [x, z, floor, place.poleHeight]);
-    }
-    if (set.groups % 2 === 1) {
-      if (screen && set.stand === 'group') {
-        const top = anchors.screenBottom + screen[1] + BACKDROP.screen.bezel;
-        places.push([0, anchors.screenZ - 0.08, top, place.middlePole]);
-      } else if (!screen) {
-        // A floor stand in the middle would hide the screen, so it stands only with no screen.
-        places.push([0, anchors.flagMiddleZ, floor, place.poleHeight]);
+    const places: { spot: DressingSpot; foot: number; height: number }[] = [];
+    const sides = anchors.flags.side;
+    for (let j = 0; j < Math.floor(set.groups / 2); j++) {
+      const spot = sides[Math.min(j, sides.length - 1)];
+      if (spot) {
+        const left = { ...spot, x: -spot.x, yaw: -spot.yaw };
+        places.push({ spot: left, foot: 0, height: place.poleHeight });
+        places.push({ spot, foot: 0, height: place.poleHeight });
       }
     }
-    if (places.length === 0) {
-      return;
+    const middleScreen = anchors.screen.spots.length === 1 ? anchors.screen.spots[0] : undefined;
+    if (set.groups % 2 === 1) {
+      if (screen && middleScreen) {
+        if (set.stand === 'group') {
+          places.push({
+            spot: { ...middleScreen, z: middleScreen.z - 0.08 },
+            foot: anchors.screen.bottom + screen[1] + BACKDROP.screen.bezel,
+            height: place.middlePole,
+          });
+        }
+      } else if (anchors.flags.middle) {
+        // A floor stand in the middle would hide a middle screen, so it stands only without one.
+        places.push({ spot: anchors.flags.middle, foot: 0, height: place.poleHeight });
+      }
     }
-    const planeZ = Math.min(...places.map(([, z]) => z)) - 0.3;
+    const order = places.map(({ spot }) => spot.x).toSorted((a, b) => a - b);
+    for (const { spot, foot, height } of places) {
+      // In a symmetrical order, the right group mirrors the left group, so the flag order runs
+      // from the outside in.
+      const mirrorGroup = set.arrangement === 'mirror' && spot.x > 0;
+      const groupFlags = flagsOfGroup(
+        set.images,
+        set.arrangement,
+        order.indexOf(spot.x),
+        places.length,
+      );
+      this.#at(spot, 'flag-group', () => {
+        this.#flagGroup(set, hang, spot, [foot, height], groupFlags, mirrorGroup, used);
+      });
+    }
+  }
+
+  /**
+   * Adds one flag group in the axes of its spot.
+   *
+   * @param set The settings of the flags.
+   * @param hang The hang of the flags.
+   * @param spot The spot of the group.
+   * @param pole The height of the foot of the pole, and the pole height, for a tall pole.
+   * @param flags The flag of each staff.
+   * @param mirrorGroup True to swap the sides, for the right group of a symmetrical order.
+   * @param used The keys of the textures.
+   */
+  #flagGroup(
+    set: FlagSettings,
+    hang: FlagHang,
+    spot: DressingSpot,
+    pole: readonly [foot: number, height: number],
+    flags: readonly (string | null)[],
+    mirrorGroup: boolean,
+    used: Set<string>,
+  ): void {
+    const place = BACKDROP.flags;
     const metal = new Triangles();
     const wood = new Triangles();
     const cloths: { texture: ClothTexture; add: (list: Triangles) => void }[] = [];
@@ -1703,28 +2214,19 @@ export class Backdrop {
         },
       });
     };
-    const order = places.map(([gx]) => gx).toSorted((a, b) => a - b);
-    for (const [gx, gz, foot, poleHeight] of places) {
-      // In a symmetrical order, the right group mirrors the left group, so the flag order runs
-      // from the outside in.
-      const mirrorGroup = set.arrangement === 'mirror' && gx > 0;
-      const groupFlags = flagsOfGroup(
-        set.images,
-        set.arrangement,
-        order.indexOf(gx),
-        places.length,
-      );
-      // A floor stand or a fan hangs its flags toward the middle of the stage.
-      const inward = gx > 0 ? -1 : 1;
-      if (set.stand === 'floor' || set.stand === 'round') {
-        const parts = set.stand === 'round' ? metal : wood;
-        this.#floorStands(parts, metal, groupFlags, mirrorGroup, [gx, gz], inward, hangFlag);
-      } else if (set.stand === 'fan') {
-        this.#fanStand(wood, metal, groupFlags, mirrorGroup, [gx, gz], inward, hangFlag);
-      } else {
-        this.#poleGroup(metal, groupFlags, mirrorGroup, [gx, gz, foot, poleHeight], hangFlag);
-      }
+    // A floor stand or a fan hangs its flags toward the middle of the stage: the side of the
+    // stage center in the axes of the group.
+    const across = -spot.x * Math.cos(spot.yaw) + spot.z * Math.sin(spot.yaw);
+    const inward = Math.abs(across) > 0.5 ? Math.sign(across) : spot.x > 0 ? -1 : 1;
+    if (set.stand === 'floor' || set.stand === 'round') {
+      const parts = set.stand === 'round' ? metal : wood;
+      this.#floorStands(parts, metal, flags, mirrorGroup, inward, hangFlag);
+    } else if (set.stand === 'fan') {
+      this.#fanStand(wood, metal, flags, mirrorGroup, inward, hangFlag);
+    } else {
+      this.#poleGroup(metal, flags, mirrorGroup, pole, hangFlag);
     }
+    const planeZ = cutawayZ(spot, place.flagWidth + 1);
     this.#add(
       metal,
       this.#material(planeZ, null, FULL_BOX, this.#style.metal, this.#style.sheen.metal),
@@ -1746,13 +2248,13 @@ export class Backdrop {
   }
 
   /**
-   * Adds a flagpole group: a pole with staffs in pairs that lean out to each side. An odd flag
-   * flies from the top of the pole.
+   * Adds a flagpole group at the origin: a pole with staffs in pairs that lean out to each side.
+   * An odd flag flies from the top of the pole.
    *
    * @param metal The triangles of the metal parts.
    * @param flags The flags of the group.
    * @param mirrorGroup True to swap the sides, for the right group of a symmetrical order.
-   * @param at The x, the z, the height of the foot, and the height of the pole.
+   * @param pole The height of the foot (0 on the floor), and the height of the pole.
    * @param hangFlag Adds a flag: its image, the tip of its staff, the direction down the staff,
    *   and the direction of a stiff flag.
    */
@@ -1760,18 +2262,18 @@ export class Backdrop {
     metal: Triangles,
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
-    at: readonly [x: number, z: number, foot: number, height: number],
+    pole: readonly [foot: number, height: number],
     hangFlag: (id: string, tip: Vector3, along: Vector3, out: Vector3) => void,
   ): void {
     const place = BACKDROP.flags;
-    const [gx, gz, foot, poleHeight] = at;
-    const base = new Vector3(gx, foot, gz);
+    const [foot, poleHeight] = pole;
+    const base = new Vector3(0, foot, 0);
     const poleTop = foot + poleHeight;
-    if (foot === this.#anchors.floorY) {
+    if (foot === 0) {
       addBase(metal, base, 0.3);
     }
-    addRod(metal, base, new Vector3(gx, poleTop, gz), place.poleRadius);
-    addKnob(metal, new Vector3(gx, poleTop + 0.06, gz), 0.07);
+    addRod(metal, base, new Vector3(0, poleTop, 0), place.poleRadius);
+    addKnob(metal, new Vector3(0, poleTop + 0.06, 0), 0.07);
     const count = flags.length;
     const pairs = Math.floor(count / 2);
     for (const [k, id] of flags.entries()) {
@@ -1788,7 +2290,7 @@ export class Backdrop {
       const rootY = top
         ? poleTop
         : Math.max(foot + 0.3, poleTop - 0.35 - (pairs - 1 - pair) * place.pairStep);
-      const root = new Vector3(gx, rootY, gz + 0.06);
+      const root = new Vector3(0, rootY, 0.06);
       // A lower pair leans toward the audience, and the flag on top of the pole leans back, so
       // the flags that hang one above the other do not cross.
       const lean = place.pairLean * (top ? -1 : pairs - 1 - pair);
@@ -1808,16 +2310,15 @@ export class Backdrop {
   }
 
   /**
-   * Adds a row of floor stands: an upright pole on a foot for each flag, with a finial, side by
-   * side, as the indoor flags of the reference images. A wooden pole stands on a square plinth,
-   * and a metal pole on a round base.
+   * Adds a row of floor stands around the origin: an upright pole on a foot for each flag, with a
+   * finial, side by side, as the indoor flags of the reference images. A wooden pole stands on a
+   * square plinth, and a metal pole on a round base.
    *
    * @param wood The triangles of the poles and the feet: wooden or metal parts.
    * @param metal The triangles of the finials.
    * @param flags The flags of the row.
    * @param mirrorGroup True to run the flags from the right, for the right group of a
    *   symmetrical order.
-   * @param at The x and the z of the middle of the row.
    * @param inward The side of the fly of each flag: 1 for +x, -1 for -x.
    * @param hangFlag Adds a flag: its image, the tip of its staff, the direction down the staff,
    *   and the direction of a stiff flag.
@@ -1827,27 +2328,24 @@ export class Backdrop {
     metal: Triangles,
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
-    at: readonly [x: number, z: number],
     inward: number,
     hangFlag: (id: string, tip: Vector3, along: Vector3, out: Vector3) => void,
   ): void {
     const stand = BACKDROP.flags.floor;
-    const floor = this.#anchors.floorY;
-    const [gx, gz] = at;
     const count = flags.length;
     for (const [k, id] of flags.entries()) {
       if (!id) {
         continue;
       }
       const slot = mirrorGroup ? count - 1 - k : k;
-      const x = gx + (slot - (count - 1) / 2) * stand.spacing;
+      const x = (slot - (count - 1) / 2) * stand.spacing;
       if (wood === metal) {
-        addRoundBase(metal, new Vector3(x, floor, gz));
+        addRoundBase(metal, new Vector3(x, 0, 0));
       } else {
-        addPlinth(wood, new Vector3(x, floor, gz));
+        addPlinth(wood, new Vector3(x, 0, 0));
       }
-      const top = new Vector3(x, floor + stand.height, gz);
-      addRod(wood, new Vector3(x, floor + 0.12, gz), top, stand.poleRadius);
+      const top = new Vector3(x, stand.height, 0);
+      addRod(wood, new Vector3(x, 0.12, 0), top, stand.poleRadius);
       addFinial(metal, top);
       hangFlag(
         id,
@@ -1859,16 +2357,15 @@ export class Backdrop {
   }
 
   /**
-   * Adds a fan stand: wooden poles that fan out from one base on the floor, the middle pole
-   * upright, as the indoor flag stand of the reference images. The outer poles stand a little
-   * farther back, so the flags do not cross.
+   * Adds a fan stand at the origin: wooden poles that fan out from one base on the floor, the
+   * middle pole upright, as the indoor flag stand of the reference images. The outer poles stand
+   * a little farther back, so the flags do not cross.
    *
    * @param wood The triangles of the wooden parts.
    * @param metal The triangles of the base and the finials.
    * @param flags The flags of the fan.
    * @param mirrorGroup True to run the flags from the right, for the right group of a
    *   symmetrical order.
-   * @param at The x and the z of the base.
    * @param inward The side of the fly of the flag on an upright pole: 1 for +x, -1 for -x.
    * @param hangFlag Adds a flag: its image, the tip of its staff, the direction down the staff,
    *   and the direction of a stiff flag.
@@ -1878,16 +2375,13 @@ export class Backdrop {
     metal: Triangles,
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
-    at: readonly [x: number, z: number],
     inward: number,
     hangFlag: (id: string, tip: Vector3, along: Vector3, out: Vector3) => void,
   ): void {
     const fan = BACKDROP.flags.fan;
-    const floor = this.#anchors.floorY;
-    const [gx, gz] = at;
     const count = flags.length;
-    addBase(metal, new Vector3(gx, floor, gz), fan.baseRadius);
-    const pivot = new Vector3(gx, floor + 0.1, gz);
+    addBase(metal, new Vector3(0, 0, 0), fan.baseRadius);
+    const pivot = new Vector3(0, 0.1, 0);
     const step = count > 1 ? Math.min(fan.step, (2 * fan.maxAngle) / (count - 1)) : 0;
     for (const [k, id] of flags.entries()) {
       if (!id) {
@@ -1909,7 +2403,9 @@ export class Backdrop {
 
   /**
    * Builds the screen: an LED wall in a dark frame, or a projection cloth with a black border, a
-   * roller on top, and a weight bar at the bottom. Two cables hold it from above.
+   * roller on top, and a weight bar at the bottom. Two cables hold it from above, or two legs
+   * hold it on the floor (`DressingAnchors.screen.mount`). A venue with two spots gets a pair of
+   * side screens that share one material, so they show the same image.
    *
    * @param size The width and the height of the screen (`screenSize()`).
    * @param material The material of the screen.
@@ -1920,11 +2416,73 @@ export class Backdrop {
     const [width, height] = size;
     const aspect = height / width;
     this.#screenAspectBuilt = aspect;
-    const z = this.#anchors.screenZ;
-    const bottom = this.#anchors.screenBottom;
+    const { spots, bottom, mount } = this.#anchors.screen;
+    const led = material === 'led';
+    const light = this.#anchors.light;
+    this.#screenLevel = (led ? place.level.led : place.level.cloth) * this.#style.screenLevel;
+    const planeZ = Math.min(...spots.map((spot) => cutawayZ(spot, width / 2)));
+    const screen = new ShaderMaterial({
+      vertexShader: SCREEN_VERTEX,
+      fragmentShader: SCREEN_FRAGMENT,
+      uniforms: {
+        uFrom: { value: this.#black },
+        uTo: { value: this.#black },
+        uFromFit: { value: new Vector2(1, 1) },
+        uToFit: { value: new Vector2(1, 1) },
+        uMix: { value: 1 },
+        uLed: { value: led ? 1 : 0 },
+        uLevel: { value: this.#screenLevel * this.#settings.light.screen },
+        uTint: { value: new Vector3(...this.#style.screenTint) },
+        uGrid: {
+          value: new Vector2(place.ledColumns, Math.max(1, Math.round(place.ledColumns * aspect))),
+        },
+        uUnit: { value: light.unit },
+        uGlow: { value: light.glow },
+        uReach: { value: light.reach },
+        uPlaneZ: { value: planeZ },
+      },
+    });
+    screen.allowOverride = false;
+    this.#screen = screen;
+    for (const spot of spots) {
+      this.#at(spot, 'screen', () => {
+        this.#screenAt(size, led, mount, bottom, cutawayZ(spot, width / 2), screen);
+      });
+    }
+    // The textures of all the images of the screen stay while it shows, so a cue does not wait
+    // for an upload.
+    for (const id of this.#settings.screen.images) {
+      this.#texture(id, aspect, false, used);
+    }
+    for (const cue of this.#screenCues) {
+      this.#texture(cue.image, aspect, false, used);
+    }
+  }
+
+  /**
+   * Adds one screen in the axes of its spot: the frame, the support, and the surface.
+   *
+   * @param size The width and the height of the screen.
+   * @param led True for an LED wall, false for a projection cloth.
+   * @param mount The support of the screen.
+   * @param bottom The height of the bottom edge above the foot.
+   * @param planeZ The cutaway plane.
+   * @param screen The material of the surface.
+   */
+  #screenAt(
+    size: ScreenSize,
+    led: boolean,
+    mount: ScreenMount,
+    bottom: number,
+    planeZ: number,
+    screen: ShaderMaterial,
+  ): void {
+    const place = BACKDROP.screen;
+    const [width, height] = size;
+    const z = 0;
     const center = new Vector3(0, bottom + height / 2, z);
     const frame = new Triangles();
-    const led = material === 'led';
+    const border = led ? place.bezel : 0.16;
     if (led) {
       addBox(
         frame,
@@ -1932,7 +2490,6 @@ export class Backdrop {
         new Vector3(width + 2 * place.bezel, height + 2 * place.bezel, 0.14),
       );
     } else {
-      const border = 0.16;
       addBox(
         frame,
         center.clone().setZ(z - 0.02),
@@ -1952,16 +2509,24 @@ export class Backdrop {
       );
     }
     for (const x of [-width * 0.35, width * 0.35]) {
-      addRod(
-        frame,
-        new Vector3(x, bottom + height, z - 0.08),
-        new Vector3(x, bottom + 30, z),
-        0.006,
-      );
+      if (mount === 'cables') {
+        addRod(
+          frame,
+          new Vector3(x, bottom + height, z - 0.08),
+          new Vector3(x, bottom + 30, z),
+          0.006,
+        );
+      } else {
+        // A leg from the floor to the top of the frame behind the screen, on a long foot.
+        const legs = place.legs;
+        const top = bottom + height;
+        addBox(frame, new Vector3(x, top / 2, z - 0.2), new Vector3(legs.side, top, legs.side));
+        addBox(frame, new Vector3(x, 0.03, z - 0.2), new Vector3(legs.side * 1.6, 0.06, legs.foot));
+      }
     }
     this.#add(
       frame,
-      this.#material(z - 0.3, null, FULL_BOX, this.#style.dark, 0.12),
+      this.#material(planeZ, null, FULL_BOX, this.#style.dark, 0.12),
       'screen-frame',
     );
     const surface = new Triangles();
@@ -1978,40 +2543,9 @@ export class Backdrop {
       surface.uvs.push(u, v);
       surface.waves.push(0);
     }
-    const light = this.#anchors.light;
-    this.#screenLevel = (led ? place.level.led : place.level.cloth) * this.#style.screenLevel;
-    const screen = new ShaderMaterial({
-      vertexShader: SCREEN_VERTEX,
-      fragmentShader: SCREEN_FRAGMENT,
-      uniforms: {
-        uFrom: { value: this.#black },
-        uTo: { value: this.#black },
-        uFromFit: { value: new Vector2(1, 1) },
-        uToFit: { value: new Vector2(1, 1) },
-        uMix: { value: 1 },
-        uLed: { value: led ? 1 : 0 },
-        uLevel: { value: this.#screenLevel * this.#settings.light.screen },
-        uTint: { value: new Vector3(...this.#style.screenTint) },
-        uGrid: {
-          value: new Vector2(place.ledColumns, Math.max(1, Math.round(place.ledColumns * aspect))),
-        },
-        uUnit: { value: light.unit },
-        uGlow: { value: light.glow },
-        uReach: { value: light.reach },
-        uPlaneZ: { value: z - 0.3 },
-      },
-    });
-    screen.allowOverride = false;
-    this.#add(surface, screen, 'screen');
-    this.#screen = screen;
-    // The textures of all the images of the screen stay while it shows, so a cue does not wait
-    // for an upload.
-    for (const id of this.#settings.screen.images) {
-      this.#texture(id, aspect, false, used);
-    }
-    for (const cue of this.#screenCues) {
-      this.#texture(cue.image, aspect, false, used);
-    }
+    const mesh = new Mesh(surface.build(), screen);
+    mesh.name = 'screen';
+    this.#target.add(mesh);
   }
 
   /**

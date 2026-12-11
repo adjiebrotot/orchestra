@@ -1983,14 +1983,14 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
 
 - **Standing banners.** Chrome poles on round bases, each with a cross bar and a banner.
 - **Hanging banners.** Banners on wooden rods below a dark batten.
-- **Flags.** Groups of flags beside the back corners. The setting "Stand" (`FlagSettings.stand`,
+- **Flags.** Groups of flags at the sides of the stage, at the places of the venue. The setting "Stand" (`FlagSettings.stand`,
   `FLAG_STANDS`) sets the form of each group. "Round metal base" and "Wooden plinth" give a row
   of upright poles on the floor, one for each flag, with a finial, as the indoor flags of the
   reference images. "Fan stand" gives poles that fan out from one base, with the middle pole
   upright and the outer poles a little farther back. "Tall pole with staffs" gives a pole with
-  staffs in pairs that lean out to each side. With the screen, the middle group of an odd count
-  stands on top of the screen frame for the tall pole, and a floor stand has no middle group,
-  because it would hide the screen. Each group has a staff for each flag (`flagsOfGroup()`).
+  staffs in pairs that lean out to each side. With a middle screen, the middle group of an odd
+  count stands on top of the screen frame for the tall pole, and a floor stand has no middle
+  group, because it would hide the screen. A venue with side screens has no middle group. Each group has a staff for each flag (`flagsOfGroup()`).
 - **Hang of a flag.** The hall has no wind, so a flag hangs from its hoist (`addFlag()`). The top
   edge falls steeply from the finial, so the fly hangs low and the hem slants down to the fly.
   The cross-section of the cloth at each height leaves the staff to the side away from the fly,
@@ -2025,14 +2025,36 @@ The rules of the layout:
     flags in the same order.
   - **Grouped (AABBCC).** Each image fills a block of next slots. The flags run over the staffs of
     all the groups from the left, so a group can show one flag on all its staffs.
-- With the screen, the two banner rows leave a gap for it. The hanging row has a wider gap, so the two rows do not stand in one line.
+- A row in front of the middle screen or behind it leaves a gap for it. The hanging row has a
+  wider gap, so the two rows do not stand in one line.
 - Each venue has its own anchors of the dressing in one table (`DressingAnchors`,
-  `dressingAnchors()` of `packages/render/src/backdrop.ts`): the floor, the z of each row and of the
-  screen, the batten, the places of the flag groups, and the light of the cloth. The dressing, the
-  scenic shots (5.6), and each other user of a place of the dressing read this table. Each object
-  takes its place from the anchors of the venue and its own sizes of `BACKDROP`.
-- The wide shots look down on the stage from high in the hall (5.6). Thus in the hall the objects
-  stand low and near the back edge, and the screen is just above the heads of the back row.
+  `dressingAnchors()` of `packages/render/src/backdrop.ts`, the values in `DRESSING_PLACES`). An
+  anchor is a spot: a point of the floor plan, the height of the foot, and a turn about the
+  vertical (`DressingSpot`). Each item builds in its own axes and moves to its spot, so a row can
+  stand along a wall or at an angle. A venue gives the spots of the screen (one in the middle, or
+  a pair at the sides that show the same image), the banner rows, the support of the hanging rows
+  (cables, wall brackets, or a truss on two posts), the support of the screen (cables or legs),
+  and the flag groups of the right side, which the left side mirrors. Two rows share the banners
+  of one list: the left row takes the first half and the right row the last half, so a
+  symmetrical order stays symmetrical (`rowShares()`).
+- The layout of each venue follows its architecture, and keeps the players the subject:
+  - **Concert hall.** The deck runs to the walls. The screen hangs in front of the organ, above
+    the cornice of the panelled wall. The standing banners stand along that wall, under the screen.
+    The hanging banners hang on brackets high on the two slat walls at the stage end, one row on
+    each wall, centered in its bays. The flags stand on the deck in front of the slat walls and
+    take their turn, so they face the middle of the hall at about 45°.
+  - **Wood hall.** The screen hangs above the low middle of the wall behind the tiers, in front of
+    the middle pipes of the organ. A row of standing banners stands on the top tier at each side
+    of the screen, and a row of hanging banners hangs in front of the outer pipes at each side,
+    under the canopy. The flags stand on the floor beside the ends of the tiers. Each item faces
+    the middle of the room.
+  - **Town and island.** The view behind the stage (the Christmas tree, or the sea) stays open in
+    the middle, and the dressing frames it. A pair of side screens on legs stands behind the back
+    corners and turns toward the audience. In the town, the screens stand above the ridges of
+    the market stalls. A short row of standing banners stands at each side of the free middle,
+    and a row of hanging banners hangs from a truss on two posts behind each of them. The flags
+    stand on the ground between the side of the stage and the stalls, turned 60° to 80° toward
+    the audience.
 - A banner of a user image keeps its aspect, or takes the aspect of the setting with a crop of the
   middle (`coverBox()`). A built-in flag draws again at the aspect of the banner.
 - The objects take no light and cast no shadow, as the hall. Each cloth takes the baked light of
