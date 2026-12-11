@@ -1999,12 +1999,23 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
   poles that rise out of the wall behind the group at a low angle (`BACKDROP.flags.wall`), as the flags
   on the front of a building. Each flag hangs down along its pole, with its hoist on the pole and
   the top edge of the flag at the tip of the pole, so its canton is at the tip
-  (`wallFlagPlan()`). A built-in flag turns upright, as a vertical banner. The hall has a wall at
-  each group (`DressingAnchors.flags.wall`). The wood hall and the outdoor venues have no wall
-  there, so each pole sits on top of its own mast on a round base, and it points to the audience
-  and to the middle of the stage. With a middle screen, the middle group of an odd
+  (`wallFlagPlan()`). A built-in flag turns upright, as a vertical banner. In the hall, the wall
+  poles of a side group fan out from one plate on a pilaster of the slat wall, as the flag
+  brackets on the pillars of a hall (`DressingAnchors.flags.pilasters`,
+  `DRESSING_PLACES.hall.flagPilasters`). The groups use the middle pilaster first, then the
+  pilasters toward the organ, because the boxes hide the last pilaster. The middle group of the
+  hall uses the panelled wall (`DressingAnchors.flags.wall`). The wood hall and the outdoor venues
+  have no wall there, so each pole sits on top of its own mast on a round base, and it points to
+  the audience and to the middle of the stage. With a middle screen, the middle group of an odd
   count stands on top of the screen frame for the tall pole, and a floor stand has no middle
-  group, because it would hide the screen. A venue with side screens has no middle group. Each group has a staff for each flag (`flagsOfGroup()`).
+  group, because it would hide the screen. A venue with side screens has no middle group. Each
+  group has a staff for each flag (`flagsOfGroup()`).
+- **Flag places.** A group on the floor stands on the lowest ground under its row of stands
+  (`DressingAnchors.ground`), so no foot floats above the ground. On the island, the sand that is
+  higher covers a part of a foot, as a pole set in the sand. The outdoor groups stand out
+  from the sides of the stage (`DRESSING_PLACES.townFlags`, `islandFlags`). In the town, they stand
+  in the open snow in front of the market stalls. On the island, they stand between the palms,
+  so a trunk crosses no flag of the first view. Each group points its flags to the audience.
 - **Cloth.** Each flag and each banner is a cloth of particles and springs in the wind
   (`packages/render/src/cloth.ts`), as the mass-spring cloth of FlagWaver
   (https://github.com/krikienoid/flagwaver, MIT license). The code is new, and the values in SI
