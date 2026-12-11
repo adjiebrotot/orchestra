@@ -51,6 +51,36 @@ export const CLOTH = {
   rest: 2e-6,
 } as const;
 
+/**
+ * Gives the plan of a cloth with a fixed position (design 4.5, cloth): the edge opposite the
+ * pinned edge is pinned too. A flag on a staff (a pinned column) has its fly pinned a little
+ * nearer to the staff than its width, so the free top and bottom edges sag in soft curves, as a
+ * cloth held at two edges. A banner (a pinned row) is held at its top and its bottom edge, as a
+ * banner with a weighted hem.
+ *
+ * @param plan The plan with one pinned edge.
+ * @param slack The share of the width that a pinned fly gives as slack.
+ * @returns The plan with two pinned edges.
+ */
+export function fixedPlan(plan: ClothPlan, slack: number): ClothPlan {
+  if (plan.pinned === 'row') {
+    return { ...plan, fixed: true };
+  }
+  const width = plan.cols + 1;
+  const start = new Float32Array(plan.start);
+  for (let j = 0; j <= plan.rows; j++) {
+    const h = 3 * j * width;
+    for (let i = 1; i <= plan.cols; i++) {
+      const n = 3 * (i + j * width);
+      for (let k = 0; k < 3; k++) {
+        const hoist = start[h + k] ?? 0;
+        start[n + k] = hoist + ((start[n + k] ?? 0) - hoist) * (1 - slack);
+      }
+    }
+  }
+  return { ...plan, start, fixed: true };
+}
+
 /** A plane that the cloth stays in front of: a point and the unit normal to the free side. */
 export interface ClothPlane {
   readonly point: Vector3;
@@ -81,6 +111,11 @@ export interface ClothPlan {
   readonly bend: number;
   /** The planes that the cloth stays in front of: a wall or the floor. */
   readonly planes: readonly ClothPlane[];
+  /**
+   * True to pin the edge opposite the pinned edge too, at its first places, so the cloth hangs
+   * between two edges and the wind does not move it ({@link fixedPlan}).
+   */
+  readonly fixed: boolean;
 }
 
 /** The forces of the air on one cloth for one step, in the axes of the mesh. */
@@ -166,6 +201,9 @@ export class Cloth {
     this.#inverse = new Float32Array(count).fill(1 / mass);
     for (let k = 0; k <= (plan.pinned === 'col' ? rows : cols); k++) {
       this.#inverse[plan.pinned === 'col' ? at(0, k) : at(k, 0)] = 0;
+      if (plan.fixed) {
+        this.#inverse[plan.pinned === 'col' ? at(cols, k) : at(k, rows)] = 0;
+      }
     }
 
     const pairs: number[] = [];
@@ -413,6 +451,9 @@ export class Cloth {
     for (let c = 0; c < lengths.length; c++) {
       const a = chain[2 * c] ?? 0;
       const b = chain[2 * c + 1] ?? 0;
+      if (this.#inverse[b] === 0) {
+        continue;
+      }
       const dx = (p[3 * b] ?? 0) - (p[3 * a] ?? 0);
       const dy = (p[3 * b + 1] ?? 0) - (p[3 * a + 1] ?? 0);
       const dz = (p[3 * b + 2] ?? 0) - (p[3 * a + 2] ?? 0);

@@ -2041,6 +2041,11 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
     that move with the wind (`windAt()`), so a gust reaches the flags upwind first, and two flags
     do not move as one. A gust also turns the wind a little.
   - Each cloth feels the wind at its middle, in the axes of its item.
+  - "Fix position" (`WindSettings.fixed`) pins the edge opposite the pinned edge of each cloth too
+    (`fixedPlan()` of `cloth.ts`), and each cloth hangs in still air. A banner and a wall flag hang
+    between their top and bottom edges, as a banner with a weighted hem. A flag on a staff has its
+    fly pinned a little nearer to the staff than its width (`BACKDROP.fixedSlack`), so its free
+    edges sag in soft curves and it still reads as cloth. A change of it builds the cloths again.
   - An older page that had the checkbox "Waving" on gets the medium wind (`readBackdrop()`).
 - **Screen.** An LED wall, or a projection cloth with less contrast and a hot spot. The setting
   "Aspect ratio" (`SCREEN_ASPECTS`) sets the shape of the screen. Its default "Follow the image"

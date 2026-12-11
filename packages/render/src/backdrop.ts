@@ -34,7 +34,7 @@ import type {
   ScreenMaterial,
   WindSettings,
 } from './backdrop-settings.ts';
-import { CLOTH, Cloth, ClothBatch } from './cloth.ts';
+import { CLOTH, Cloth, ClothBatch, fixedPlan } from './cloth.ts';
 import type { ClothPlan, ClothPlane } from './cloth.ts';
 import { FLAG_ASPECT, drawFlag, flagArtReady } from './country-flags.ts';
 import { STAGE_STYLES } from './stage-style.ts';
@@ -177,6 +177,11 @@ export const BACKDROP = {
    * kilograms per square meter (a heavier cloth with a weighted hem), the stiffness of the bend
    * springs, and the share of the width that the top edge gathers into soft folds.
    */
+  /**
+   * The share of the width of a flag on a staff that its pinned fly gives as slack with a fixed
+   * position (`WindSettings.fixed`, `fixedPlan()` of `cloth.ts`).
+   */
+  fixedSlack: 0.01,
   bannerCloth: {
     standing: { cols: 8, rows: 12, density: 0.35, bend: 0.3, gather: 0.04, folds: 2.5 },
     hanging: { cols: 8, rows: 12, density: 0.3, bend: 0.25, gather: 0.08, folds: 3 },
@@ -828,6 +833,7 @@ export function bannerPlan(
     density: cloth.density,
     bend: cloth.bend,
     planes,
+    fixed: false,
   };
 }
 
@@ -921,6 +927,7 @@ export function flagPlan(
     density,
     bend,
     planes,
+    fixed: false,
   };
 }
 
@@ -978,6 +985,7 @@ export function wallFlagPlan(
     density,
     bend,
     planes,
+    fixed: false,
   };
 }
 
@@ -1500,8 +1508,13 @@ export class Backdrop {
    * @param wind The wind settings.
    */
   setWind(wind: WindSettings): void {
+    const pin = wind.fixed !== this.#settings.wind.fixed;
     this.#settings = { ...this.#settings, wind };
     this.#wind = windState(wind, this.#scene);
+    if (pin) {
+      // A fixed position pins a second edge of each cloth, so the cloths build again.
+      this.rebuild();
+    }
   }
 
   /**
@@ -1660,12 +1673,18 @@ export class Backdrop {
    */
   #airOf(moving: MovingCloth, time: number): ClothAirState {
     const air = CLOTH_AIR;
+    air.time = time;
+    if (this.#settings.wind.fixed) {
+      // A cloth with a fixed position hangs in still air.
+      air.wind.set(0, 0, 0);
+      air.ripple = 0;
+      return air;
+    }
     const wind = windAt(this.#wind, time, moving.x, moving.z, air.wind);
     const { x, z } = wind;
     wind.x = x * moving.cos - z * moving.sin;
     wind.z = x * moving.sin + z * moving.cos;
     air.ripple = this.#wind.ripple;
-    air.time = time;
     return air;
   }
 
@@ -1935,7 +1954,9 @@ export class Backdrop {
         entry = { box: texture.box, cloths: [] };
         groups.set(texture.texture, entry);
       }
-      const cloth = new Cloth(plan);
+      const cloth = new Cloth(
+        this.#settings.wind.fixed ? fixedPlan(plan, BACKDROP.fixedSlack) : plan,
+      );
       const lx = cloth.positions[3 * cloth.middle] ?? 0;
       const lz = cloth.positions[3 * cloth.middle + 2] ?? 0;
       const moving: MovingCloth = {

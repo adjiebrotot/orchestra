@@ -573,21 +573,33 @@ export class StagePanel {
   }
 
   /**
-   * Creates the section of the wind (design 4.5, wind): its strength, the side that it blows
-   * from, and its gusts. The wind moves the flags and the banners.
+   * Creates the section of the wind (design 4.5, wind): the fixed position of the cloth, its
+   * strength, the side that it blows from, and its gusts. The wind moves the flags and the
+   * banners.
    *
    * @returns The section.
    */
   #windSection(): HTMLElement {
     const wind = this.#settings.wind;
+    const fixed = createElement('input');
+    fixed.type = 'checkbox';
+    fixed.checked = wind.fixed;
+    fixed.setAttribute('aria-label', 'Fix position');
+    fixed.addEventListener('change', () => {
+      this.#change({
+        ...this.#settings,
+        wind: { ...this.#settings.wind, fixed: fixed.checked },
+      });
+    });
     const section = createElement('div', 'stage-section');
     section.append(
       createElement('div', 'stage-section-head', 'Wind'),
       createElement(
         'p',
         'render-hint',
-        'The wind moves the flags and the banners. The venue setting gives a medium wind outdoors and a light draft indoors, as from the air conditioning. Gusts change the speed of the wind over time.',
+        'The wind moves the flags and the banners. The venue setting gives a medium wind outdoors and a light draft indoors, as from the air conditioning. Gusts change the speed of the wind over time. Fix position holds each flag and banner at two edges, so the wind does not move it.',
       ),
+      this.#row('Fix position', fixed),
       this.#row(
         'Strength',
         this.#select(WIND_STRENGTHS, wind.strength, (strength) => {
