@@ -48,7 +48,7 @@ import {
   stageDistance,
 } from './island-land.ts';
 import type { IslandPlan } from './island-land.ts';
-import { BOULDER, IslandFaces, NO_CUT, addBand, addCap } from './island-mesh.ts';
+import { BOULDER, IslandFaces, NO_CUT, SUN_DIRECTION, addBand, addCap } from './island-mesh.ts';
 import type { Anchor, Caster, IslandBake } from './island-mesh.ts';
 import {
   addBanana,
@@ -81,6 +81,8 @@ import {
   SKY_FRAGMENT,
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
+import { setVenueShade } from '../dressing-shade.ts';
+import type { ShadeLight } from '../dressing-shade.ts';
 import type { QualityTier } from '../quality.ts';
 import { SEE_KEY, SeeThrough, seePartsSteps } from '../see-through.ts';
 import { DECK, DECK_SHADOW, deckLanternSpots } from './island-stage.ts';
@@ -261,6 +263,17 @@ function planPier(plan: IslandPlan): PierPlan {
  * Creates the sunny island in steps (design 4.5, 7.2) so that a venue switch does not stop the
  * frames for the whole build. `stageSide` is in meters.
  */
+/**
+ * The shadows of the stage dressing on the island (design 4.5, backdrop): sharp shadows of the
+ * sun, as dark as the baked shadows of the palms.
+ */
+const ISLAND_SHADE: ShadeLight = {
+  direction: SUN_DIRECTION,
+  tint: [0.23, 0.28, 0.47],
+  blur: 0.05,
+  fade: null,
+};
+
 export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
   const plan = planIsland(stageSide);
   const { unit, water } = plan;
@@ -410,6 +423,7 @@ export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
 
   const island = new Group().add(sky, clouds, ground, sea, farIslands, boatMesh, nearMesh, gulls);
   island.userData[SEE_KEY] = see;
+  setVenueShade(island, { light: ISLAND_SHADE, ground: (x, z) => groundAt(plan, x, z).y });
   return island;
 }
 

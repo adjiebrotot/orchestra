@@ -17,9 +17,9 @@ import {
   Vector3,
   VideoTexture,
 } from 'three';
-import type { Texture } from 'three';
+import type { Object3D, Texture } from 'three';
 
-import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
+import { STAGE_THICKNESS, keepsStageMargin } from '@pawchestra/core/models/stage.ts';
 import { rimLightPlace } from '@pawchestra/core/models/beam.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { DEFAULT_BACKDROP, isVideoId, screenFrame } from './backdrop-settings.ts';
@@ -35,6 +35,8 @@ import type {
   WindSettings,
 } from './backdrop-settings.ts';
 import { CLOTH, Cloth, ClothBatch, fixedPlan } from './cloth.ts';
+import { DressingShade, HALL_SHADE, venueShade } from './dressing-shade.ts';
+import type { GroundSampler, ShadeCaster } from './dressing-shade.ts';
 import type { ClothPlan, ClothPlane } from './cloth.ts';
 import { FLAG_ASPECT, drawFlag, flagArtReady } from './country-flags.ts';
 import { STAGE_STYLES } from './stage-style.ts';
@@ -1487,9 +1489,9 @@ interface ClothTexture {
 
 /**
  * The stage dressing behind the stage (design 4.5, backdrop): the standing banners, the hanging
- * banners, the flagpole groups, and the screen. It takes no light and casts no shadow, as the
- * hall: each cloth takes the baked light of the hall at its place, so the dressing stays darker
- * than the lit stage. The group lives in the hall group of the shown layout, so the depth of
+ * banners, the flagpole groups, and the screen. It takes no light, as the hall: each cloth takes
+ * the baked light of the hall at its place, so the dressing stays darker than the lit stage. It
+ * casts its shadows on the ground in the light of the venue ({@link DressingShade}). The group lives in the hall group of the shown layout, so the depth of
  * field reads its depth and the depth pass of the beam skips it.
  */
 /**
@@ -1567,6 +1569,15 @@ export class Backdrop {
   #lastSongSec = 0;
   /** The wall time of the last frame, in seconds, for the play rate of the videos. */
   #lastWallSec = 0;
+  /** The shadows of the dressing on the ground, or `null` with none. */
+  #shade: DressingShade | null = null;
+  /**
+   * The group that held the dressing when its shadows were made, or `undefined` when the
+   * shadows must be made again (after a build).
+   */
+  #shadeHolder: Object3D | null | undefined = undefined;
+  /** The meshes of the cloths, whose shadows move. */
+  readonly #clothMeshes = new Set<Mesh>();
 
   /**
    * Creates the dressing. It is empty until {@link Backdrop.build}.
@@ -1694,6 +1705,7 @@ export class Backdrop {
    */
   frame(songSec: number, timeSec: number): void {
     this.#moveCloths(timeSec);
+    this.#updateShade(timeSec);
     const screen = this.#screen;
     const wallSec = performance.now() / 1000;
     const songRate =
@@ -1757,6 +1769,61 @@ export class Backdrop {
         batch.sync();
       }
     }
+  }
+
+  /**
+   * Keeps the shadows of the dressing (design 4.5, backdrop). The shadows are made again after a
+   * build and when the dressing moves to the hall of another layout, whose venue gives the light
+   * and the ground. The shadows of the cloths follow the cloths in the wind.
+   *
+   * @param timeSec The time of the moving effects, in seconds.
+   */
+  #updateShade(timeSec: number): void {
+    const holder = this.group.parent;
+    if (holder !== this.#shadeHolder) {
+      this.#makeShade(holder);
+    }
+    if (this.#shade?.moves && !this.#settings.wind.fixed) {
+      this.#shade.refresh(timeSec);
+    }
+  }
+
+  /**
+   * Makes the shadows of the dressing in the light of the venue that holds it
+   * (`setVenueShade()`). A hall sets no light, so it gets {@link HALL_SHADE}.
+   *
+   * @param holder The group that holds the dressing.
+   */
+  #makeShade(holder: Object3D | null): void {
+    this.#shade?.dispose();
+    this.#shade?.mesh.removeFromParent();
+    this.#shade = null;
+    this.#shadeHolder = holder;
+    const side = this.#stageSide;
+    if (side <= 0 || this.group.children.length === 0) {
+      return;
+    }
+    const venue = venueShade(holder);
+    const land = venue?.ground ?? this.#anchors.ground;
+    // A shadow also falls on the top of the stage.
+    const ground: GroundSampler = (x, z) =>
+      keepsStageMargin(x, z, side, 0) ? Math.max(0, land(x, z)) : land(x, z);
+    this.group.updateMatrixWorld(true);
+    const inverse = this.group.matrixWorld.clone().invert();
+    const still: ShadeCaster[] = [];
+    const moving: ShadeCaster[] = [];
+    const foot = new Vector3();
+    this.group.traverse((child) => {
+      if (!(child instanceof Mesh)) {
+        return;
+      }
+      const matrix = inverse.clone().multiply(child.matrixWorld);
+      foot.setFromMatrixPosition(matrix);
+      const caster = { geometry: child.geometry, matrix, floor: ground(foot.x, foot.z) };
+      (this.#clothMeshes.has(child) ? moving : still).push(caster);
+    });
+    this.#shade = new DressingShade(venue?.light ?? HALL_SHADE, ground, still, moving);
+    this.group.add(this.#shade.mesh);
   }
 
   /**
@@ -1843,6 +1910,10 @@ export class Backdrop {
 
   /** Removes and frees the meshes and the materials. The textures stay for the next build. */
   #clear(): void {
+    this.#shade?.dispose();
+    this.#shade = null;
+    this.#shadeHolder = undefined;
+    this.#clothMeshes.clear();
     this.group.traverse((child) => {
       if (child instanceof Mesh) {
         child.geometry.dispose();
@@ -2075,6 +2146,7 @@ export class Backdrop {
       mesh.name = name;
       item.add(mesh);
       this.#batches.push(batch);
+      this.#clothMeshes.add(mesh);
     }
   }
 

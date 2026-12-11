@@ -158,6 +158,18 @@ function flatDepth(land: Land, x: number, z: number): number {
   return depth;
 }
 
+/**
+ * Gives the height of the ground of the town at a place: the land, and on the flat ground the
+ * bank of cleared snow, as the mesh of {@link groundGeometry} has it.
+ */
+export function townGroundHeight(land: Land, snow: GroundSnow, x: number, z: number): number {
+  const inside = flatDepth(land, x, z);
+  if (inside <= 0) {
+    return land.floor + landHeight(land, x, z);
+  }
+  return land.floor + bankHeight(snow, x, z) * smoothstepBetween(0, SNOW.mesh.fade, inside);
+}
+
 interface GroundArrays {
   readonly positions: number[];
   /** The baked light of each corner. */

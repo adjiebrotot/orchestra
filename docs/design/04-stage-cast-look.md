@@ -2120,10 +2120,28 @@ The rules of the layout:
     the audience.
 - A banner of a user image keeps its aspect, or takes the aspect of the setting with a crop of the
   middle (`coverBox()`). A built-in flag draws again at the aspect of the banner.
-- The objects take no light and cast no shadow, as the hall. Each cloth takes the baked light of
+- The objects take no light, as the hall. Each cloth takes the baked light of
   the venue at its place (`hallLight()`, from the light of the anchors), times `BACKDROP.level`, so the lit players stay the
   brightest part of the frame. The screen light is low (`BACKDROP.screen.level`) for the same
   reason.
+- **Shadows.** The objects cast shadows on the ground and on the top of the stage, in the light
+  of the venue (`dressing-shade.ts`). A map holds the shadow of each part along the light, and a
+  mesh on the ground multiplies the color under it by the tint of the shadow. The venue sets
+  the light and the ground (`setVenueShade()`):
+  - On the island, the shadows are sharp shadows of the sun (`SUN_DIRECTION`), with the tint of
+    the baked shadows of the palms (`ISLAND_SHADE`). They lie on the sand (`groundAt()`).
+  - In the town, the shadows are soft shadows of the key light, as the shadows of the players
+    (`TOWN_SHADE`). They lie on the land and on the banks of snow (`townGroundHeight()`).
+  - The halls set no light, so they get `HALL_SHADE`: soft shadows of the key light.
+  - In the town and the halls, the shadow of a high part fades (`ShadeLight.fade`), because the
+    lamps light the dressing from many sides.
+  - A part near the ground also gets a contact shade straight under it
+    (`DRESSING_SHADE.contact`).
+  - The still parts draw into the map one time. The shadows of the cloths draw again after each
+    `DRESSING_SHADE.refreshSec`, only in the box of the texels of the cloths, so they follow the
+    cloths in the wind at a small cost.
+  - The mesh moves toward the camera along each line of sight (`DRESSING_SHADE.bias`), so it
+    stays in front of a coarse ground mesh and on the same pixels.
 - The group lives in the venue group of the shown layout (`StageScene.setBackdrop()`). Thus the depth of field reads its depth,
   and the depth pass of the beam skips it. A camera behind an object sees nothing of it.
 - The screen cues of a piece change the screen image over time (`screenFrame()`). The camera

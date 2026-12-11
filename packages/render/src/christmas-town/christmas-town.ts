@@ -48,6 +48,7 @@ import {
   landHeight,
   troddenMap,
   placeFarCottages,
+  townGroundHeight,
 } from './christmas-town-land.ts';
 import type { FarCottage, Flat, Land } from './christmas-town-land.ts';
 import { MOON, SURFACES, Triangles, addBall, roundNormal } from './christmas-town-mesh.ts';
@@ -66,6 +67,8 @@ import {
   SHADE_VERTEX,
 } from './christmas-town-shade.ts';
 import type { Shade } from './christmas-town-shade.ts';
+import { keyShadeDirection, setVenueShade } from '../dressing-shade.ts';
+import type { ShadeLight } from '../dressing-shade.ts';
 import {
   SEE_FRAGMENT_HEAD,
   SEE_VERTEX_BODY,
@@ -1302,6 +1305,18 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
  * build in one task took about 180 ms on the development Mac, and a venue switch then stopped
  * the frames. Each building, lamp post, and pine is one step.
  */
+/**
+ * The shadows of the stage dressing in the town (design 4.5, backdrop): soft shadows of the key
+ * light, as the shadows of the players, that fade on the high parts, because the lamps of the
+ * square light the dressing from many sides.
+ */
+const TOWN_SHADE: ShadeLight = {
+  direction: keyShadeDirection(),
+  tint: [0.42, 0.42, 0.48],
+  blur: 0.14,
+  fade: [2.2, 5.5],
+};
+
 export function* createChristmasTownSteps(stageSide: number, tier: QualityTier): Steps<Group> {
   const unit = townUnit(stageSide);
   const half = stageSide / 2;
@@ -1714,6 +1729,10 @@ export function* createChristmasTownSteps(stageSide: number, tier: QualityTier):
     snowPoints(unit, half),
   );
   group.userData[SEE_KEY] = see;
+  setVenueShade(group, {
+    light: TOWN_SHADE,
+    ground: (x, z) => townGroundHeight(land, { paving, paths }, x, z),
+  });
   setChristmasTownTier(group, tier);
   return group;
 }
