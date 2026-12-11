@@ -201,6 +201,9 @@ export class BackdropControl {
       this.#backdrop.setLight(settings.light);
       this.#onLight(settings.light);
     }
+    if (settings.wind !== old.wind) {
+      this.#backdrop.setWind(settings.wind);
+    }
     this.#loadArt();
   }
 

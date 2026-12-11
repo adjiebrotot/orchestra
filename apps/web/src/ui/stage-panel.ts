@@ -16,6 +16,8 @@ import {
   STAGE_TEXT_SIZES,
   STAGE_TEXT_PLACES,
   STAGE_TEXT_TONES,
+  WIND_SIDES,
+  WIND_STRENGTHS,
   cleanStageText,
 } from '@pawchestra/render/backdrop-settings.ts';
 import type {
@@ -168,7 +170,7 @@ export class StagePanel {
       ),
       this.#section(
         'Flags',
-        'Flag groups beside the back corners. Each group carries all the flags. A stand on the floor holds each flag on an upright wooden pole, as indoor flags. A higher limpness lets each flag hang in deeper folds. Waving moves each flag as in a wind.',
+        'Flag groups beside the back corners. Each group carries all the flags. A stand on the floor holds each flag on an upright wooden pole, as indoor flags. Wall poles hold each flag out from the wall, and the flag hangs down along its pole. A higher limpness makes the cloth softer, so it hangs in deeper folds.',
         s.flags.on,
         (on) => {
           this.#change({ ...this.#settings, flags: { ...s.flags, on } });
@@ -202,10 +204,10 @@ export class StagePanel {
               this.#actions.onChange(this.#settings);
             }),
           ),
-          this.#row('Waving', this.#flagWaving(s.flags.waving)),
           this.#row('Flags', this.#images('flags')),
         ],
       ),
+      this.#windSection(),
       this.#section(
         'Screen',
         'A screen above the back row. It shows images or videos. A video plays with no sound, in step with the music. Change the image over time in the Camera director: click its Screen row.',
@@ -571,23 +573,42 @@ export class StagePanel {
   }
 
   /**
-   * Creates the checkbox that waves the flags as in a wind.
+   * Creates the section of the wind (design 4.5, wind): its strength, the side that it blows
+   * from, and its gusts. The wind moves the flags and the banners.
    *
-   * @param on True if the flags wave.
-   * @returns The checkbox.
+   * @returns The section.
    */
-  #flagWaving(on: boolean): HTMLElement {
-    const box = createElement('input');
-    box.type = 'checkbox';
-    box.checked = on;
-    box.setAttribute('aria-label', 'Wave the flags');
-    box.addEventListener('change', () => {
-      this.#change({
-        ...this.#settings,
-        flags: { ...this.#settings.flags, waving: box.checked },
-      });
-    });
-    return box;
+  #windSection(): HTMLElement {
+    const wind = this.#settings.wind;
+    const section = createElement('div', 'stage-section');
+    section.append(
+      createElement('div', 'stage-section-head', 'Wind'),
+      createElement(
+        'p',
+        'render-hint',
+        'The wind moves the flags and the banners. The venue setting gives a medium wind outdoors and a light draft indoors, as from the air conditioning. Gusts change the speed of the wind over time.',
+      ),
+      this.#row(
+        'Strength',
+        this.#select(WIND_STRENGTHS, wind.strength, (strength) => {
+          this.#change({ ...this.#settings, wind: { ...this.#settings.wind, strength } });
+        }),
+      ),
+      this.#row(
+        'From',
+        this.#select(WIND_SIDES, wind.from, (from) => {
+          this.#change({ ...this.#settings, wind: { ...this.#settings.wind, from } });
+        }),
+      ),
+      this.#row(
+        'Gusts',
+        this.#slider('Gusts of the wind', wind.gusts, (gusts) => {
+          this.#settings = { ...this.#settings, wind: { ...this.#settings.wind, gusts } };
+          this.#actions.onChange(this.#settings);
+        }),
+      ),
+    );
+    return section;
   }
 
   /**

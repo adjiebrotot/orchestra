@@ -95,10 +95,11 @@ export interface BannerSettings {
 
 /**
  * The stand of a group of flags: a row of upright metal poles on round bases, a row of upright
- * wooden poles on plinths, poles that fan out from one base on the floor, or a tall pole with
- * staffs in pairs.
+ * wooden poles on plinths, poles that fan out from one base on the floor, a tall pole with
+ * staffs in pairs, or a row of poles that angle up and out from a wall, each with a flag that
+ * hangs down from it.
  */
-export type FlagStand = 'round' | 'floor' | 'fan' | 'group';
+export type FlagStand = 'round' | 'floor' | 'fan' | 'group' | 'wall';
 
 /** The stands, in the order of the menu, with their labels. */
 export const FLAG_STANDS: readonly (readonly [FlagStand, string])[] = [
@@ -106,6 +107,7 @@ export const FLAG_STANDS: readonly (readonly [FlagStand, string])[] = [
   ['floor', 'Floor stands, wooden plinth'],
   ['fan', 'Fan stand, one base'],
   ['group', 'Tall pole with staffs'],
+  ['wall', 'Wall poles, flags hang down'],
 ];
 
 /** The groups of flags. Each group carries all the flags. */
@@ -117,18 +119,47 @@ export interface FlagSettings {
   /** The order of the flags on the groups. */
   readonly arrangement: Arrangement;
   /**
-   * How limp each flag hangs, from 0 to 1: 0 holds the cloth out from its staff, and 1 hangs it
-   * as an indoor flag, straight down from the finial in deep pleats (`flagHang()` of
-   * `backdrop.ts`).
+   * How soft the cloth of each flag is, from 0 to 1: 0 gives a stiff cloth with wide folds, and 1
+   * a soft cloth that falls in narrow folds (`ClothPlan.bend` of `cloth.ts`).
    */
   readonly limpness: number;
-  /**
-   * True to wave each flag as in a wind: ripples run from the hoist to the fly
-   * (`BACKDROP.flags.flutter` of `backdrop.ts`). False keeps the still air of the hall.
-   */
-  readonly waving: boolean;
   /** The flags of each group, from the left of the left groups. */
   readonly images: readonly string[];
+}
+
+/**
+ * The strength of the wind on the flags and the banners: the default of the venue, or a fixed
+ * strength (`WIND_LEVELS` of `wind.ts`).
+ */
+export type WindStrength = 'venue' | 'still' | 'draft' | 'breeze' | 'medium' | 'strong';
+
+/** The strengths, in the order of the menu, with their labels. */
+export const WIND_STRENGTHS: readonly (readonly [WindStrength, string])[] = [
+  ['venue', 'Venue default (medium outdoors, light indoors)'],
+  ['still', 'Still air'],
+  ['draft', 'Light draft (air conditioning)'],
+  ['breeze', 'Light breeze'],
+  ['medium', 'Medium wind'],
+  ['strong', 'Strong wind'],
+];
+
+/** The side from which the wind blows, as the audience sees the stage. */
+export type WindFrom = 'left' | 'right' | 'back' | 'front';
+
+/** The sides, in the order of the menu, with their labels. */
+export const WIND_SIDES: readonly (readonly [WindFrom, string])[] = [
+  ['left', 'From the left'],
+  ['right', 'From the right'],
+  ['back', 'From behind the stage'],
+  ['front', 'From the audience'],
+];
+
+/** The wind on the cloth of the flags and the banners (design 4.5, wind). */
+export interface WindSettings {
+  readonly strength: WindStrength;
+  readonly from: WindFrom;
+  /** The strength of the gusts, from 0 for a steady wind to 1. */
+  readonly gusts: number;
 }
 
 /** The screen behind the orchestra. */
@@ -302,6 +333,7 @@ export interface BackdropSettings {
   readonly standing: BannerSettings;
   readonly hanging: BannerSettings;
   readonly flags: FlagSettings;
+  readonly wind: WindSettings;
   readonly screen: ScreenSettings;
   readonly text: StageTextSettings;
   readonly stand: StandBannerSettings;
@@ -347,9 +379,9 @@ export const DEFAULT_BACKDROP: BackdropSettings = {
     groups: 2,
     arrangement: 'mirror',
     limpness: 1,
-    waving: false,
     images: ['flag:id', 'flag:jp'],
   },
+  wind: { strength: 'venue', from: 'left', gusts: 0.5 },
   screen: {
     on: true,
     material: 'led',
@@ -533,6 +565,7 @@ function readBanners(
 export function readBackdrop(value: Json | undefined): BackdropSettings {
   const data = isRecord(value) ? value : {};
   const flags = isRecord(data['flags']) ? data['flags'] : {};
+  const wind = isRecord(data['wind']) ? data['wind'] : {};
   const screen = isRecord(data['screen']) ? data['screen'] : {};
   const text = isRecord(data['text']) ? data['text'] : {};
   const stand = isRecord(data['stand']) ? data['stand'] : {};
@@ -560,10 +593,20 @@ export function readBackdrop(value: Json | undefined): BackdropSettings {
       groups: readCount(flags['groups'], 1, BACKDROP_LIMITS.groups, base.flags.groups),
       arrangement: readOption(flags['arrangement'], ARRANGEMENTS, base.flags.arrangement),
       limpness: readShare(flags['limpness'], base.flags.limpness),
-      waving: isBoolean(flags['waving']) ? flags['waving'] : base.flags.waving,
       images: readImages(flags['images'], base.flags.images)
         .filter((id) => !isVideoId(id))
         .slice(0, BACKDROP_LIMITS.flags),
+    },
+    wind: {
+      // The settings of an older page have a switch "waving" in place of the wind. On gives the
+      // medium wind.
+      strength: readOption(
+        wind['strength'],
+        WIND_STRENGTHS,
+        flags['waving'] === true ? 'medium' : base.wind.strength,
+      ),
+      from: readOption(wind['from'], WIND_SIDES, base.wind.from),
+      gusts: readShare(wind['gusts'], base.wind.gusts),
     },
     screen: {
       on: isBoolean(screen['on']) ? screen['on'] : base.screen.on,
