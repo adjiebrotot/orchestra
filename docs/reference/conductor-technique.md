@@ -132,9 +132,57 @@ sources. A fact with no mark comes from the text of the source.
 - "It is important to avoid angles between lower arm and baton", and to avoid "gripping the
   baton too tight or too loose" [17].
 - Max Rudolf holds the baton with the thumb and the first and second fingers, with the butt
-  against the palm (a search summary only) [10].
+  against the palm of the hand [10, quoted in 19]. The stick is then a longer part of the arm, and
+  its point is the focal point of the beat [19].
+- The textbooks give three grips [18].
+  - **The usual grip** (Bowles, Phillips, Labuta). The pad of the thumb and the first joint of
+    the first finger hold the stick. The heel of the baton rests lightly against the palm.
+    Source 20 gives the same grip at the point where the handle meets the shaft, with the other
+    fingers loosely around the handle.
+  - **The full hand** (McElheran, Bailey, after Pierre Monteux). The hand takes the baton as in a
+    handshake, and all fingers go around it. The thumb and the first finger do the work.
+  - **The straight grip** (Green, Demaree and Moses). The thumb stays curved. The heel of the
+    baton lies in the hollow at the base of the thumb, and the ring finger rests on the heel.
+    Source 21 gives the same grip.
+- The palm faces down [18, 20, 22]. Source 21 turns the hand 45° from the level. A palm that
+  faces to the side, as a hand with a sword, is a fault [20].
+- The handle is in the closed hand. Its end touches the palm lightly, at the middle of the palm
+  [22] or at the base of the thumb [21]. Leonard Bernstein held the handle in the palm [23]. A
+  handle is 5 cm to 6.5 cm long and about 2 cm wide [24].
+- The stick comes out of the front of the closed hand, between the thumb and the first finger.
+  The figures "Good baton grip" of source 17 show a loose fist with the knuckles up, and the
+  handle is out of view in the hand.
+- The baton points forward on the line of the forearm (Green [18], [17]), or a little to the
+  left, with the tip at the middle line of the body (Phillips [18], [21], [22]). It is about
+  level [20, 22]. A tip far to the left and a tip that points up are faults [17, 20].
+- The grip is firm and not tight. A tight grip locks the wrist [20, 22]. With only two points of
+  contact, the baton can pivot a little in the hand (Hunsberger and Ernst [18]).
+- The wrist bends a little in the beat. A wrist that does not bend and a wrist that bends too
+  freely are faults [20]. Loose fingers that move on the handle are a fault too [20], so the
+  fingers keep their places on the baton (derived).
 - No source of section 9 gives the hold of the baton with the arms down. The hand keeps the grip
   of the play, because the baton does not move in the hand (derived).
+
+## 7b. The ictus and the beat in one
+
+- In a circular beat, "the speed of motion isn't constant. There is acceleration towards the
+  bottom of the circle and then deceleration after it" [25].
+- "As the acceleration increases, the musicians will articulate the note on the bar line more
+  strongly" [25].
+- Observers find the beat at the peak velocity of a baton path with a large radius of curvature,
+  and at the peak acceleration of a path with a small radius. Source 27 gives this result of two
+  earlier studies of conductors (Luck and Toiviainen 2006, Luck and Sloboda 2009) [27].
+- People synchronize more consistently with a marcato gesture than with a legato gesture. The
+  legato gesture has "smoother movements and attenuated extremes in acceleration". Source 27
+  gives this result of Wöllner and others, 2012 [27].
+- "A lot of music that is conducted in 1 is in triple time: waltzes in 3/4, scherzos in 3/8 and
+  so on" [25].
+- For a triple groove in one, "a circular beat is very helpful" [25].
+- Beats of a changing size shape the phrase: "larger and smaller beats will give a sense of rise
+  and fall in the phrase" [25].
+- "Beating 1 per bar doesn't necessarily mean there's only one beat per bar", because "the music
+  is in three or four, but it's too fast for the conductor to show all those beats" [26].
+- No source of section 9 gives the tempo at which a conductor starts to beat a triple bar in one.
 
 ## 8. Use in the app
 
@@ -142,41 +190,71 @@ The bear conductor follows these rules (design 5.4). `pose/conductor-expression.
 expression from the score before the play (`buildExpressionTrack()`), and the pose looks it up at
 each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESSION_MOTION`.
 
+- **The beat unit at a fast tempo (derived, section 7b).** No source of section 9 gives the tempo
+  at which a conductor beats a larger unit. The app beats no conducted beat faster than
+  `ONE_BEAT_TEMPO` of `score/beats.ts` (design 5.4): a fast 4/4 in 2, a fast 2/4 in 1, and a fast
+  bar of another meter in groups of 2 and 3 beat units, such as a 7/8 in 2 + 2 + 3. A triple bar
+  goes to one beat from the lower `ONE_BEAT_TRIPLE_TEMPO`, as the fast waltz and the scherzo in
+  3/8 of section 7b. A tempo change in a bar selects the pattern by the fastest beat of the bar.
+- **The preparation for a pickup (derived from section 3).** One preparatory gesture is enough
+  for an entry. A first bar that is shorter than one conducted beat gets no beat of its own: the
+  preparatory beat has the length of the beat of the first full bar, and it comes down on the
+  beat before the first downbeat, on the grid of that bar. The pickup sounds after it, inside
+  that beat. In `bach-bwv1048`, the preparatory beat comes down at -0.3 s, the eighth pickup
+  sounds at 0 s, and the first downbeat is at 0.3 s. A pickup of one beat or more keeps its
+  beats.
 - **Dynamics (sections 1, 6).** The level of each beat is the mean level of the time around it.
   A loud passage makes the beat pattern a little larger and higher (`loudSize`, `loudLift`), and
-  its staccato stroke more energetic: a longer stop at the top and a faster fall into the ictus
-  (`loudEnergy`), as the forte of section 1 is "more energetic" more than larger. The body comes
+  its stroke more energetic: more of the staccato form, with a faster rebound, a longer float, and
+  a faster fall into a sharper stop at the ictus (`loudEnergy`), as the forte of section 1 is
+  "more energetic" more than larger, and as a sharper acceleration articulates the beat more
+  strongly (section 7b). A fast beat is smaller, because a fast beat travels a shorter distance
+  (section 1), and a beat in one is small, because it comes only at a fast tempo
+  (`BATON_SIZE.oneBeat`, derived). More note starts in each second make the beat larger and more
+  energetic (`BATON_SIZE.denseSize`, derived from the larger beat of a louder sound of section 1).
+  The body comes
   up with the head (`loudLean`, `loudHead`). A crescendo grows the beat over the build
   (`riseSize`), opens the chest, and raises the head and the shoulders (`riseLean`, `riseHead`,
   `riseShrug`), as the open arms and the rising shoulders of section 2. A soft passage makes the
   pattern smaller and lower (`softSize`, `softDrop`). The body leans toward the players, the head
   goes down, and the knees bend (`softLean`, `softHead`, `softCrouch`), as the smaller body of
   section 6. The app keeps the beat below the chin, except at a climax (section 1). At beat 1,
-  the right wrist is in front of the chest, below the shoulder joint, with a bent elbow
-  (`CONDUCTOR_HOLD.beatPoint`). The median of the play is at about the shoulder joint, and the
-  largest loud beats reach about the chin. The elbows hang down and out, a little away from the
+  the right wrist is in front of the lower chest, about 0.4 H below the shoulder joint, with a
+  bent elbow (`CONDUCTOR_HOLD.beatPoint`). The median wrist of a Presto is about 0.27 H below the
+  shoulder joint, and the upper arm hangs about 50° from down. The raised palms of the left hand
+  stay below the chin (`LEFT_HAND_PLACES`). The elbows hang down and out, a little away from the
   body (`poleL`, `poleR`).
-- **The baton in the paw (section 7a).** The butt lies in the heel of the palm (`BATON_GRIP` of
-  `models/instruments/baton.ts`), and the stick leaves the paw through the palm under the curled
-  claws, turned toward the thumb (`STICK_TO_THUMB`, `STICK_TO_PALM`), so that the closed paw
-  grips it. The fingers curl around it in the play, at rest, and in the bow
-  (`CONDUCTOR_HOLD.batonCurl`). The turn toward the palm also brings the paw near the line of
-  the forearm. In the beat, the baton is a longer line of the forearm, a little in, as sources
-  16 and 17 give it: the baton points 12° in at beat 1 (`batonPivot`), the arm reaches out to
-  the tip (`beatPoint`), and the elbow points out to the side (`poleR`). The baton stands about
-  32° off the forearm (median of the play), and nearly all of that angle is inward. A fist of a
-  bear paw holds the baton at an angle to the paw, and a baton nearer to straight forward touched
-  the desk of the stand after a final chord, so the app does not reach a straight line.
-- **The rest pose.** Before the start and after the bow, the arms hang relaxed beside the body,
-  and the baton hangs down beside the leg, about 17° forward of the vertical
-  (`CONDUCTOR_HOLD.restBaton`), as the closed hand of section 7a hangs with the arm (derived).
-  No source of section 9 gives the rest place. The paw turns with no twist on its forearm, so the
-  baton does not reach the vertical. In the lift, the paw turns early toward the paw of the beat
+- **The baton in the paw (section 7a).** The handle lies in the closed paw, out of view, as the
+  handle of a conductor lies in the closed hand (`BATON_GRIP` of `models/instruments/baton.ts`).
+  A bear paw has no thumb opposite to its fingers. So two digits hold the stick as the thumb and
+  the first finger of section 7a hold it: the stick comes out at the fold between the palm and
+  the digits, and it lies between the second and the third digit from the thumb side (derived).
+  The digits curl in the play, at rest, and in the bow (`CONDUCTOR_HOLD.batonCurl`), and the
+  stick has the slope of the curled digits (`STICK_TO_PALM`), so it lies along the fold between
+  the two digits. The back of the paw is up, and the palm faces down and a little in
+  (`batonRoll`). The paw keeps one turn on its wrist in each pose (`pawTurn`), so the stick stays
+  between the same two digits, and the wrist bends in the beat. `pnpm wind-grip conductor`
+  measures the stick in the paw. In the beat, the baton is a longer line of the forearm, a
+  little in, as sources 16 and 17 give it: the baton points 12° in at beat 1 (`batonPivot`), the
+  arm reaches out to the tip (`beatPoint`), and the elbow points out to the side (`poleR`). The
+  baton stands about 22° off the forearm (median of the play). A baton nearer to straight forward
+  touched the desk of the stand after a final chord, so the app does not reach a straight line.
+- **The rest pose.** Before the start and after the bow, the arms hang relaxed beside the body.
+  The right paw keeps the grip of section 7a: the handle in the closed paw, and the stick out
+  between two digits (derived). The thumb points forward, and the paw bends off its
+  forearm toward the little finger (`CONDUCTOR_HOLD.restBend`), so that the tip points down and
+  forward, about 49° from the vertical, in front of the leg. No source of section 9 gives the
+  rest place. The paw of the body keeps the turn of the play (`pawTurn`), so the grip is the same
+  at rest.
+  In the lift, the bend fades out, and the paw turns early toward the paw of the beat
   (`LIFT_HAND_EASE`), so that the tip points forward and then forward and up, as the baton
   continues the line of the forearm of section 7a (derived).
 - **The left hand (section 2).** The left hand rises open in a crescendo and comes down open in a
   diminuendo (`LEFT_HAND_PLACES`, `conductor-left.ts`), and it mirrors the beat in a loud
-  passage, outside of the torso (`MIRROR_IN`), in the plane of the right hand. Between its
+  passage, outside of the torso (`MIRROR_IN`), in the plane of the right hand. A mirror lasts at
+  most `mirrorMaxSec` and comes at least `mirrorRestSec` after the last one, so that the left
+  hand also has time for its other tasks of section 2: the cues and the shape of a crescendo or
+  a diminuendo (derived). Between its
   gestures, it rests low at the left of the lower chest (`LEFT_HAND_PLACES.quiet`), so that the
   gestures stay below the chin (section 1, derived). In a soft passage, it takes the lowered open palm
   (`softPalm`). The paw turns its palm up in a crescendo, on a held chord, and at a climax, and
@@ -190,11 +268,23 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   beat, before each phrase start after a time with no note start, and before each accent
   (`breathLean`, `breathHead`), and the shoulders rise (`breathShrug`). They come down after the
   entry (`breathReleaseSec`). Two breaths are at least `breathGapSec` apart.
+- **The ictus (sections 4, 7b).** The tip falls into each ictus faster and faster and rebounds
+  after it, as the acceleration toward the bottom and the deceleration after it of section 7b
+  (`onStroke()` of `conductor-notes.ts`). The tip stops at the ictus and at the top of the
+  rebound, so the peak of the acceleration marks the beat, and the velocity has no step from one
+  stroke to the next (derived from section 7b). A stroke with little move to the side, such as a
+  beat in one, makes a narrow loop: up and out in the rebound, in over the top, and down into the
+  ictus (`CONDUCTOR_MOTION.loop`), as the circular beat in one of section 7b.
 - **Legato and staccato (section 4).** Each stroke reads the mean length of its notes against the
-  beat. A legato stroke moves with no stop, as a change of direction. A staccato or accented
-  stroke rebounds fast to the top of its arc, stops there, and falls into the next ictus with its
-  full speed (`strokeOf()` of `conductor-notes.ts`): the click of section 4. The app makes the
-  click with the whole stroke, because the wrist of the bear follows the baton.
+  beat. A legato stroke rebounds and falls evenly and comes to rest softly at the ictus, with no
+  click, as the smoother legato gesture of section 7b. A staccato or accented stroke stops at the
+  ictus for `clickSec`, rebounds fast, floats at the top, and falls into a sharp stop: the click
+  of section 4 and the marcato of section 7b. The wrist leads the tip by `BATON_LEAD.wristSec`,
+  and the baton
+  turns back toward the tip of the song time, so the tip follows through behind the wrist, as the
+  end of a whip (derived). The lead comes in over the first conducted beat after the first sound
+  and goes out after a pause (`leadWeightAt()`). The preparatory beat has no lead, so the wrist
+  and the tip move on one curve before the first sound.
 - **Accents (section 5).** An accent is a strong onset well above the onsets of the 2 s before it.
   The head, the upper body, and the shoulders jolt on it in a short pulse (`joltHead`, `joltLean`,
   `joltShrug`), and the knees dip on an accented downbeat (`dip`). Of two accents within
@@ -202,10 +292,16 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   before it is the gesture of the beat before. The knees do not bob on each beat, because section 6
   names that as a fault.
 - **The stance (section 6).** The upper body does not sway to the side with the beat or the bar,
-  and the hips stay over the feet: the grounded stance of section 6. A side sway with the bar,
+  and the hips stay over the feet: the grounded stance of section 6. The upper body, the head,
+  and the right shoulder follow the beat a little (`BEAT_BODY`): they come up with the rebound of
+  the baton and sink into each ictus, by a few degrees, as the arm of a person moves the shoulder
+  and the chest (derived). A beat shorter than `BEAT_BODY.toSec` has less of it, so the head does
+  not bob with a fast metre. A side sway with the bar,
   derived from the fluid piano gestures of section 1, read as a metronome on the bear, so the app
   has none. For a cue, the chest twists further toward the section (`cueTwist`), and a left cue
-  takes away a part of a forward lean (`cueUpright`).
+  takes away a part of a forward lean (`cueUpright`). The head finds the section first: it leads
+  the turn of the upper body by `CUE_MOTION.headLeadSec` (derived), with the same weight as the
+  lead of the wrist.
 - **The climax (sections 1, 2, 6).** A climax is a loud downbeat after a rise of the level, at
   least `climaxStartSec` into the piece. Only the largest rises stay: one for each
   `climaxEverySec`, at least `climaxGapSec` apart. Both arms open wide and high for one bar: the
@@ -240,12 +336,16 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   the knee bend, or the lift of the foot (`weight`, `knees`, `lift`, derived).
 - **Where the app differs.** The app shows an accent with the jolt, the dip, and the stroke, and
   the left hand does not close to a fist for a sforzato (section 5). The left hand does not turn in
-  wider rounds for a crescendo (section 2). It rises open.
+  wider rounds for a crescendo (section 2). It rises open. In the circular beat of section 7b, the
+  speed is highest at the bottom. The tip of the app comes to rest at each ictus, also in a
+  legato, so that each ictus is a clear point and the strokes join with no step of the velocity
+  (derived).
 
 ## 9. Sources
 
 All sources opened on 2026-11-10, except the search summaries 10 and 11 and the abstract 12.
-Sources 13, 14, and 15 opened on 2026-11-12, and sources 16 and 17 on 2026-11-13.
+Sources 13, 14, and 15 opened on 2026-11-12, and sources 16 and 17 on 2026-11-13. Sources 18
+to 24 opened on 2026-11-26, and sources 25 to 27 on 2026-12-04.
 
 1. ConductIT. "1.7 Workbook Exercises." Module 1, Technique.
    https://mooc.conductit.eu/module-1-technique/1-7-workbook-exercises/
@@ -285,3 +385,25 @@ Sources 13, 14, and 15 opened on 2026-11-12, and sources 16 and 17 on 2026-11-13
     https://www.musinsociety.com/index.php/en/technique/46-orchestral-conducting-masterclass-the-baton.html
 17. ConductIT. "1.3 Baton." Module 1, Technique.
     https://mooc.conductit.eu/module-1-technique/1-3-baton/
+18. S. Hanna-Weir. "Developing a Personal Pedagogy of Conducting." DMA dissertation, University
+    of Maryland, 2013, pp. 35 to 41. It compares the grips of the textbooks of Bowles, Phillips,
+    Labuta, McElheran, Bailey, Green, Demaree and Moses, and Hunsberger and Ernst.
+    https://drum.lib.umd.edu/bitstream/handle/1903/14085/HannaWeir_umd_0117E_14176.pdf
+19. R. Holden. In J. A. Bowen (ed.), The Cambridge Companion to Conducting. Cambridge University
+    Press, 2003, pp. 3 to 4. https://assets.cambridge.org/97805218/21087/sample/9780521821087ws.pdf
+20. A. Kotsonis. "The Baton." Chapter 4 of L. M. Mann (ed.), Music in Motion: A Conductor's Guide
+    to Musical Communication, 2024. https://pressbooks.pub/musicinmotion/chapter/chapter-4-the-baton/
+21. The Arts Unit, NSW Department of Education. "The craft of conducting, the basics. Video 2:
+    Ups and downs, levers and use of space." 2021.
+    https://sites.google.com/education.nsw.gov.au/tau-ct-craft-conducting-basics/video-2-ups-and-downs-levers-and-use-of-space
+22. B. Gale. "The Baton." The Concert Band, 2010-01-15.
+    https://www.theconcertband.com/index.php/educational-resources/conducting/the-baton
+23. WRTI. "10 Fun Facts About Conductors' Batons." 2018-08-15.
+    https://www.wrti.org/arts-desk/2018-08-15/10-fun-facts-about-conductors-batons
+24. C. Blount. "Handle Shapes." Custom Batons. https://chris-blount.squarespace.com/handle-shapes
+25. ConductIT. "2.3 Conducting in 1." Study room, Technique 2. https://conductit.eu/?p=630
+26. M. Alsop. "Marin Alsop's Classic FM Conducting Masterclass: Beating time." Classic FM.
+    https://www.classicfm.com/artists/marin-alsop/guides/masterclass-beating-time/
+27. L. Bishop and W. Goebl. "Beating time: How ensemble musicians' cueing gestures communicate
+    beat position and tempo." Psychology of Music 46(1), 2018, pp. 84 to 106.
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC5718341

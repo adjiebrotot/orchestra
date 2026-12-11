@@ -1,0 +1,39 @@
+{
+  "name": "@pawchestra/server",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env src/dev.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
+    "admin": "node --env-file-if-exists=../../.env src/admin.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "catalog:",
+    "@openrouter/ai-sdk-provider": "catalog:",
+    "@pawchestra/core": "workspace:*",
+    "@vercel/flags-core": "catalog:",
+    "ai": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "flags": "catalog:",
+    "hono": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@electric-sql/pglite-socket": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "drizzle-kit": "catalog:"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

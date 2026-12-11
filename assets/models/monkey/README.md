@@ -2,11 +2,11 @@
 
 This folder holds the Tripo P2 source mesh of the monkey (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/monkey.ts`, which this chain writes:
+`packages/core/src/models/bodies/monkey.ts`, which this chain writes:
 
 ```text
 tripo-p2/monkey.fbx             source mesh with quad faces
-   │  pnpm hand-chain monkey    chain tools/blender/hand/monkey/
+   │  pnpm hand-chain monkey    chain tools/rig/blender/hand/monkey/
    v
 tripo-hand/monkey.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export monkey    the same run
@@ -14,14 +14,11 @@ tripo-hand/monkey.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/monkey.rig.glb       rigged mesh, with its summary monkey.rig.json
    │  pnpm body-module monkey   the same run
    v
-src/models/bodies/monkey.ts     body of the app
+packages/core/src/models/bodies/monkey.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
-these files and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -38,7 +35,7 @@ trunk, and no stretch. The `ANIMALS` entry of the monkey points to `tripo-hand/m
 | `tripo-hand/monkey.blend` | Made from `tripo-p2/monkey.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain monkey` |
 | `tripo-hand/monkey.rig.glb` | Export of `tripo-hand/monkey.blend`. License as the FBX file | `pnpm rig-export monkey --blend assets/models/monkey/tripo-hand/monkey.blend --out assets/models/monkey/tripo-hand/monkey.rig.glb` |
 | `tripo-hand/monkey.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/monkey-color.webp`, `tripo-hand/monkey-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py monkey` |
+| `tripo-hand/monkey-color.webp`, `tripo-hand/monkey-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py monkey` |
 
 ### tripo-p2/monkey.fbx
 
@@ -71,23 +68,23 @@ pupil, white, a dark rim, and a white light.
 
 ### tripo-hand/monkey.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/monkey/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/monkey/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`), and `pnpm hand-chain monkey` runs it (`tools/blender/hand/README.md`). Its scripts are
+`rings.py`), and `pnpm hand-chain monkey` runs it (`tools/rig/blender/hand/README.md`). Its scripts are
 those of the Tripo wolf with the changes below. `make_config.py` writes
-`tools/mesh-rigs/simple/monkey-tripo.json`: the joints of the source.
+`tools/rig/mesh-rigs/simple/monkey-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
-| Size | 398,656 bytes (each run writes other bytes) |
-| SHA-256 | `1d0484d325e91a8620df7c2aad0a19fcf61d1a16231a3908db359dd1bb864470` |
+| Size | 399,205 bytes (each run writes other bytes) |
+| SHA-256 | `518f304c9e02f6838ca5397b06fe3b9e8c835a3f2455e86e2c4fbd46637063a0` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the tuft, the soles at z = 0, the monkey faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `monkey`: 3,721 vertices and 3,983 faces (3,323 quads and 660 triangles, 7,306 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 20 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 96 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/monkey/tripo-hand/monkey-color.webp`) |
 | Armature | `monkey_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
 | Facts | `height` 0.857518 (the shoulder joints at 1.356832 m for each unit: 1.2 times the scale 1.130693 that kept H of the monkey of main, so that H is 0.400355 m), `crease` 180 |
 | Eyes | The eyeballs of the mesh, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/monkey/tripo-p2/monkey.fbx', 1e-5)`. No vertex
@@ -141,10 +138,17 @@ The weights, in the rest pose:
    falls to 0 at x 0.24, and the rest on the 4
    roll segments.
 3. Wrist rows: the bend share of the hand grows in 12 equal steps of 0.004 from 0.04 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035
-   from 0.02 units before the head of `fingers_<side>`. The four fingers follow `fingers_<side>`,
-   and the thumb, which starts near the wrist, follows the hand. The rig has no digit bones,
-   because the trumpet hold poses no single finger.
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 30 equal steps of 0.0025
+   from 0.035 units before the head of `fingers_<side>`, to 0.04 units past it. The curl of the
+   trumpet hold (130 degrees on the left, 85 to 92 degrees on the right) then bends the fingers
+   along their length. With 12 steps of 0.0035 from 0.02 units before the head, the whole curl
+   fell on about 0.04 units at the knuckles, and the faces of the knuckle crease folded (the
+   folds p95 of the arm gate were 26 on the left and 18 on the right, now 8 and 12). With 36
+   steps from 0.04 units before the head to 0.05 units past it, the finger tips did not take the
+   full curl, and the right paw held the valves in 81% of the play samples and in 32% of the lift
+   (`pnpm wind-grip trumpeter`), against 100% before. The four fingers follow
+   `fingers_<side>`, and the thumb, which starts near the wrist, follows the hand. The rig has no
+   digit bones, because the trumpet hold poses no single finger.
 4. Knee rows: each leg vertex within 0.07 units of the knee joint along the line from the hip to
    the ankle, and within 0.08 units of that line, keeps the sum t of its thigh and shin shares and
    splits it as thigh t (1 - k) and shin t k, with k = smoothstep(-0.04, 0.04) of the place past the
@@ -154,6 +158,22 @@ The weights, in the rest pose:
    of the curl) takes {`hips` 1 - a, `tail` a}, with a = smoothstep(0, 0.03) of the length of the
    shortest edge path from the root of the tail. `tail_tip` takes no share: with a share by the
    place along that bone, the curl bent in the bind.
+
+**Raise shape.** One key of the right arm (`raise` of the params, `raise_key()` of
+`tools/rig/blender/hand/build_lib.py`). The trumpet hold turns both clavicles 70 degrees forward
+(`reach` and `reachL` of `MONKEY_TRUMPET`). The faces of the front of the right arm root and of
+the top of the chest join arm rows (clavicle 0.24 to 0.31) with bone heat rows (clavicle 0.5 to
+0.69, `spine1`, `neck`), so they turned over in 62% to 64% of the play samples, and no clavicle row
+removed the fold. The right upper arm holds one turn in the play: 98% of the samples with the hold
+clavicles lie within 5 degrees of the mean turn (49 degrees from the bind). `arm_raise_R` has that
+mean turn (fade 10 to 35 degrees). The pose of the key also holds the mean turns of the play of the
+two clavicles, the hips, the neck, and the head. In that pose, the step moves each vertex with a
+weight on the right clavicle or arm along the gradient of the side of its turned triangles, by
+steps of 0.0001 units in 4000 rounds, at most 0.0022 units (0.30 cm) in the pose. The key moves 45
+vertices of the module, at most 0.51 cm in the bind. The folds p95 of the right arm in the arm gate
+go from 12 to 5, and the left arm stays at 8. A clip of 0.0043 units (0.99 cm in the bind) gives
+the same 5, and a clip of 0.0015 units gives 6. The rest pose lies 58 degrees from the turn, so the
+key has the weight 0 at rest, and the bind and the arms-down shapes do not change.
 
 **Smooth surface.** No relax and no region colors. The crease angle 180 gives each corner the mean
 normal of the faces at its vertex, as the smooth shading of an FBX viewer.
@@ -165,19 +185,19 @@ The weights do not change: the nose vertices keep the row {`head` 1}. The head c
 does not move, so the armature has no `headShift`. The nose keeps the colors of the source map. In
 the hall light it reads as the nose of the FBX file, so the map tool does not change it.
 
-**Stance.** The monkey has no chair (`noChair` of `src/models/species.ts`). The property `seat` is
+**Stance.** The monkey has no chair (`noChair` of `packages/core/src/models/species.ts`). The property `seat` is
 {`prop` `chair`, `front` -0.04, `back` -0.11, `halfWidth` 0.15}: a seat under the back of the
 haunch, behind the heels, which only sets the seat height of the export. The seat height is
 0.401 m (0.292 m on the monkey of main), so the soles stay on the floor in the app. The legs keep
 the length of the source. The thighs hang straight down, the knees bend 22 degrees, and the
 shoulders stay over the hips, as a brass player stands erect (`docs/reference/wind-technique.md`,
-1.8). The soloist keeps this stance (`soloist` false in `ANIMALS` of `tools/body-module.ts`).
+1.8). The soloist keeps this stance (`soloist` false in `ANIMALS` of `tools/rig/src/body-module.ts`).
 Reason: the straight legs of the sheet put the center of mass 2.1 to 2.8 cm off the middle of the
 soles. With the leg turns and the trunk lean of the monkey of main, the large head and the chest
 leaned far forward of the haunch.
 
 **Play stance.** In the play, the spine turns 7 degrees back (`lean` of `MONKEY_TRUMPET` of
-`src/pose/winds.ts`), so the head stays upright over the chest and the hips. The monkey plays the
+`packages/core/src/pose/winds.ts`), so the head stays upright over the chest and the hips. The monkey plays the
 trumpet of the app (no `trumpetScale`). The table gives, from the middle of the soles (the corners
 within 1.2 cm of the floor, 26 cm long), the center of mass (the volume of the skin and a trumpet
 of 1 kg times the cube of its scale) and the head center, in cm in front of the middle (negative:
@@ -203,7 +223,7 @@ side edge, or back edge leaves the head (ray casts), and the open lid lies at le
 under it.
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of `MONKEY_TRUMPET` of `src/pose/winds.ts` (`pnpm pose-preview trumpeter`):
+of `MONKEY_TRUMPET` of `packages/core/src/pose/winds.ts` (`pnpm pose-preview trumpeter`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
 |---|---|---|---|---|
@@ -224,7 +244,7 @@ With the hands of the source, the forearms twisted -130 and 112 degrees at rest.
 constants of the trumpet hold of the monkey of main. The right hand closes under the valves, the
 left hand on the lead pipe, and the mouthpiece meets the lips under the nose.
 
-**Color map** (`tools/tripo-maps.py monkey`). The tool scales the source to 2048 pixels (Lanczos)
+**Color map** (`tools/rig/tripo-maps.py monkey`). The tool scales the source to 2048 pixels (Lanczos)
 and writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color. The eyes keep the
 iris place of the source. In the play view and the far hall view the gaze reads as a look ahead, so
 no iris moves.
@@ -243,7 +263,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/monkey.rig.glb` | 1,239,404 bytes | `b5258d5b41874e397ed7c80b3ac8a24b84971ebcf6f229c1bc97e8e0012f68e8` |
-| `tripo-hand/monkey.rig.json` | 16,671 bytes | `a3d31f750df83b5bcfbe840cad1de944f1bdc6c5dfe316485dda1aa50bd96ddc` |
+| `tripo-hand/monkey.rig.glb` | 1,372,548 bytes | `e0ca2fc99230f0e95d1a62624e6c41325b333c443c49ccf327487f4384e27b59` |
+| `tripo-hand/monkey.rig.json` | 16,886 bytes | `8df0fa47d08da16248de5a9d206b1c21e786c642c261a23f565c4cf818a9224a` |
 | `tripo-hand/monkey-color.webp` | 178,300 bytes, 2048 × 2048 | `5b9920243e479862e07e602f19b82b5eebdfe1f1ddd6d019c524f619cb34d117` |
 | `tripo-hand/monkey-normal.webp` | 111,326 bytes, 1024 × 1024 | `e81b285a48619d696b4ae23557ee2d203934d8a2be29739b2a7cfd2c88f83dca` |

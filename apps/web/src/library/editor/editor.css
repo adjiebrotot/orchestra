@@ -1,0 +1,718 @@
+/* The score editor and the AI screens of design 11.7 and 11.8, from docs/prototype/library.html
+   with the tokens of 2.8. The chunk `editor` loads this file, and the chunk `library` gives the
+   buttons, the fields, and the dialogs (library.css). */
+
+.text-area {
+  width: 100%;
+  min-height: 84px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  resize: vertical;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.text-area:focus-visible {
+  outline-offset: 0;
+}
+
+.select {
+  height: var(--target-compact);
+  padding: 0 8px;
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.field.grow {
+  flex: 1;
+}
+
+.link-button {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-size: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-button:hover {
+  background: transparent;
+  color: var(--accent-strong);
+}
+
+/* The ideas of the dialog "Make music with AI": small buttons that write a description. */
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ideas-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-right: 2px;
+}
+
+.idea {
+  min-width: 0;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.idea:hover {
+  color: var(--text);
+  border-color: rgba(231, 180, 90, 0.6);
+}
+
+.idea[disabled],
+.segmented button[disabled] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* The end of the dialog "Make music with AI": the key line at the left, and "Make music" at the
+   right. On a narrow screen, the button stands below the line. */
+.ai-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.ai-foot .key-line {
+  flex: 1 1 200px;
+}
+
+.ai-foot .modal-actions {
+  margin-left: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.chip.gold {
+  border-color: rgba(231, 180, 90, 0.5);
+  color: var(--accent);
+}
+
+/* The progress of an AI request. */
+.progress {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: rgba(255, 240, 220, 0.03);
+}
+
+.progress[hidden] {
+  display: none;
+}
+
+.progress-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.progress-bar span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+  animation: ai-progress 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes ai-progress {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 250% 0;
+  }
+}
+
+/* While the AI writes, the bar shows the part of the bars that it wrote. */
+.progress-bar.known span {
+  animation: none;
+  translate: none;
+  transition: width 0.3s ease-out;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.progress-row .spacer {
+  flex: 1;
+}
+
+/* One service in the dialog "AI keys". */
+.key-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.key-row .key-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.key-row .key-state {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.key-row a {
+  justify-self: start;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* The score editor: a panel over the stage, from the top nav (or the top of the window with no
+   nav) to the bar. */
+.editor {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(var(--nav-height) + 12px);
+  bottom: calc(var(--bar-gap) + 68px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--panel-glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+.editor[hidden] {
+  display: none;
+}
+
+/* The editor covers the strips above the bar. While the bar hides, a strip moves down, so it
+   would show below the editor (design 11.7). */
+body:has(.editor:not([hidden])) :is(.sheet, .note-lights) {
+  visibility: hidden;
+}
+
+.editor [hidden] {
+  display: none !important;
+}
+
+.editor-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 20px;
+  background: var(--panel);
+}
+
+.editor-head > button {
+  flex: none;
+}
+
+.editor-head h2 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor .spacer {
+  flex: 1;
+}
+
+.save-state {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.save-state.dirty {
+  color: var(--accent);
+}
+
+.icon-button {
+  min-width: var(--target);
+  min-height: var(--target);
+}
+
+.icon-button[disabled] {
+  color: var(--text-dim);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.editor-tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 10px;
+  border-bottom: 1px solid var(--line-faint);
+  background: var(--panel);
+}
+
+.editor-tabs .tab-list {
+  flex: 1;
+}
+
+.editor .only-phone {
+  display: none;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pager .icon-button {
+  min-width: var(--target-compact);
+  min-height: var(--target-compact);
+}
+
+.banner {
+  flex: none;
+  margin: 10px 16px 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-dim);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-button);
+  background: rgba(231, 180, 90, 0.05);
+}
+
+.banner.notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--text);
+  border-left-color: var(--danger);
+}
+
+.editor-status {
+  flex: none;
+  margin: 10px 16px 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.editor-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+}
+
+.editor-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 12px 16px 16px;
+}
+
+.editor-page {
+  min-height: 120px;
+  padding: 8px;
+  color: var(--text);
+  border: 1px solid var(--line-faint);
+  border-radius: var(--radius-button);
+  background: rgba(0, 0, 0, 0.22);
+  overflow: auto;
+  cursor: pointer;
+}
+
+.editor-page:focus-visible {
+  outline-offset: 0;
+}
+
+/* The SVG of abcjs has its own size and paints, as in the sheet music (sheet.css). */
+.editor-svg svg {
+  display: block;
+  width: auto;
+  height: auto;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.editor-page .abcjs-staff,
+.editor-page .abcjs-bar,
+.editor-page .abcjs-staff-extra,
+.editor-page .abcjs-bar-number,
+.editor-page .abcjs-voice-name {
+  color: var(--text-dim);
+}
+
+.editor-page .abcjs-voice-name {
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.editor-page .is-selected {
+  color: var(--accent-strong);
+  filter: drop-shadow(0 0 3px rgba(231, 180, 90, 0.7));
+}
+
+.page-problems {
+  margin: 0;
+  padding: 16px 8px;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.tools {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tools > * {
+  flex: none;
+}
+
+.tool-group {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  overflow: hidden;
+}
+
+.tool {
+  min-width: 36px;
+  min-height: var(--target-compact);
+  padding: 0 9px;
+  border-radius: 0;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.tool.sign {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.tool + .tool {
+  border-left: 1px solid var(--line-faint);
+}
+
+.tool[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.tool[disabled] {
+  color: var(--text-dim);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tool kbd {
+  font:
+    11px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  color: var(--text-dim);
+}
+
+.element-line {
+  flex: none;
+  margin: 10px 2px 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.element-line.refused {
+  color: var(--danger);
+}
+
+.editor-side {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 14px 16px 16px;
+  border-left: 1px solid var(--line-faint);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.editor-side h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.editor-side h3 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.radio input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.result {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 19px;
+  border-radius: var(--radius-button);
+  border: 1px solid rgba(231, 180, 90, 0.35);
+  background: rgba(231, 180, 90, 0.06);
+}
+
+.result.failed {
+  border-color: rgba(224, 121, 106, 0.5);
+  background: rgba(224, 121, 106, 0.08);
+}
+
+/* The tab "Text": the lines of the page, and the list of the problems. */
+.score-text {
+  width: 100%;
+  min-height: 220px;
+  padding: 10px 12px;
+  font:
+    13px/20px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+  resize: vertical;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.problems-head {
+  margin: 12px 2px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.problems {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.problems li {
+  padding: 6px 10px;
+  border-left: 3px solid var(--danger);
+  border-radius: 4px;
+  background: rgba(224, 121, 106, 0.08);
+}
+
+.problems b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The tab "Versions". */
+.versions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.versions li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 4px;
+}
+
+.versions li + li {
+  border-top: 1px solid var(--line-faint);
+}
+
+.versions .what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.versions small {
+  grid-column: 1;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.versions .acts {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* On a phone, the editor fills the screen above the bar. The AI panel is the tab "AI", and the
+   tools scroll sideways in one row of 44 px. */
+/* Safari on iOS zooms the page into a text field with a font below 16 px. */
+@media (pointer: coarse), (max-width: 699px) {
+  .text-area,
+  .score-text {
+    font-size: 16px;
+  }
+
+  .idea {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 699px) {
+  .editor {
+    left: 0;
+    right: 0;
+    top: var(--nav-height);
+    bottom: 72px;
+    border-radius: 0;
+    border-width: 0 0 1px;
+  }
+
+  .editor-head {
+    padding-left: 12px;
+  }
+
+  .editor-tabs {
+    flex-wrap: wrap;
+  }
+
+  .editor-body {
+    grid-template-columns: 1fr;
+  }
+
+  .editor .only-phone {
+    display: inline-flex;
+  }
+
+  .editor-side {
+    border-left: 0;
+  }
+
+  .editor:not([data-tab='ai']) .editor-side,
+  .editor[data-tab='ai'] .editor-main {
+    display: none;
+  }
+
+  .editor[data-tab='ai'] .pager {
+    display: none;
+  }
+
+  .tools {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+
+  .tool kbd {
+    display: none;
+  }
+
+  .versions li {
+    grid-template-columns: 1fr;
+  }
+
+  .versions .acts {
+    grid-row: auto;
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar span {
+    animation: none;
+  }
+}

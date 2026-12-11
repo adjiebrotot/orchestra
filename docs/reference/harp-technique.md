@@ -123,11 +123,15 @@ of the source.
 
 ## 6. Use in the app
 
-The deer plays the harp at its place of `HARP_PLACE` of `src/models/instruments/harp.ts`, with the
-hold `HANDS_HOLDS.harp` of `src/pose/hands.ts`.
+The deer plays the harp at its place of `HARP_PLACE` of `packages/core/src/models/instruments/harp.ts`, with the
+hold `HANDS_HOLDS.harp` of `packages/core/src/pose/hands.ts`.
 
 The app follows these facts:
 
+- **The lead of the head (derived).** Before a phrase after a rest of at least
+  `HEAD_LEAD.restBeats` beats, the head nods a few degrees toward the strings, a seeded
+  `HEAD_LEAD.leadSec` before the paws start the approach, and comes back as the phrase starts
+  (`headLeadAt()`, design 5.1). No source gives the size or the time.
 - **The size (section 1).** The deer plays a harp of 0.975 of the concert harp of the app
   (`SpeciesParams.harpScale`), 1.27 m high. Its base stands on the floor, so the pedals lie at the
   hooves. The crown and the neck near it stand lower than on a
@@ -139,7 +143,7 @@ The app follows these facts:
   diagonal to the deer, with the column at the front left (`HARP_PLACE.turn`).
 - **The knees (section 2).** The harp stands between the knees. The left hoof rests to the left of
   the base, behind the foot of the soundbox, with the knee out and forward (`LEG_RESTS` of
-  `src/pose/harp-feet.ts`). A hoof presses each pedal at its end (`HARP_PEDALS.foot`).
+  `packages/core/src/pose/harp-feet.ts`). A hoof presses each pedal at its end (`HARP_PEDALS.foot`).
 - **The trunk (section 2).** The spine stays erect (`HANDS_HOLDS.harp.lean`). A lean forward
   brings the long muzzle to the neck of the harp.
 - **The registers (section 3).** The left hand plays the bass strings from the left side, and the
@@ -157,30 +161,40 @@ The app follows these facts:
   the strings and a little away from them (`highR`), so the right elbow does not fold and the
   forearm does not twist at the neck of the harp.
 - **The arm between notes (section 7.8).** The hand moves to a new group on a smooth path, in the
-  time of its length (`HAND_MOTION.placeSpeed` of `src/pose/hand-notes.ts`). The first group of a
+  time of its length (`HAND_MOTION.placeSpeed` of `packages/core/src/pose/hand-notes.ts`). The first group of a
   hand places that time before its first pluck, and a short move between two near notes starts
   at the pluck before, so each hand arrives before its note.
 - **The pluck (sections 5, 7.3).** After its pluck, the thumb bends over the palm (`thumbClosed`),
   and fingers 2 to 4 close into the palm (`curlClosed`). The last pluck of a group pulls the palm
   away from the strings, and a pluck inside a group pulls it only a little (`HAND_MOTION` of
-  `src/pose/hand-notes.ts`).
+  `packages/core/src/pose/hand-notes.ts`). The pull starts at its full speed, as a release, and the palm then
+  floats a little further and stops before the next move (`HAND_MOTION.float`).
 - **The fingering (section 7).** Section 7.10 gives the rules of the app.
 - **The strike point (section 7.3).** Each hand plucks at 0.37 of the string from the soundboard
-  (`PLUCK.share` of `src/models/instruments/harp.ts`), so the bass strings are plucked low. The
+  (`PLUCK.share` of `packages/core/src/models/instruments/harp.ts`), so the bass strings are plucked low. The
   strings fill the frame from near the base of the soundboard to the neck near the column, as on
   a concert harp (section 1).
 - **The swing of the string (section 5).** Each note swings its string
-  (`stringSwingsAt()` of `src/pose/harp-strings.ts`). The swing starts at its full size at the
+  (`stringSwingsAt()` of `packages/core/src/pose/harp-strings.ts`). The swing starts at its full size at the
   note start, and the velocity sets its size. The largest swing goes from 7 mm in the bass, the
   extreme of the measure, to 1.5 mm in the treble (`STRINGS.swing` of
-  `src/models/instruments/harp.ts`), times the scale of the harp. The swing decays with a time
+  `packages/core/src/models/instruments/harp.ts`), times the scale of the harp. The swing decays with a time
   constant from 3 s in the bass to 0.3 s in the treble (`STRING_MOTION.ringSec`), so the C♭3
   string gets the measured 1.5 s, and faster after the note end (`dampSec`). The triangle of the
   pluck rounds off to the arc of the first mode (`roundSec`). The long axis of the ellipse lies
   25° from the plane of the strings, the middle of the measure (`STRINGS.swingTilt`).
 - **The look of the swing (section 5).** The scene draws the envelope of the swing, as a film
-  camera with a long shutter sees it (`src/scene/harp-strings.ts`): a translucent band, brightest
+  camera with a long shutter sees it (`packages/render/src/harp-strings.ts`): a translucent band, brightest
   at its edges, where the string turns.
+- **The lift and the lowering (derived).** In the lift, the trunk leans to the harp a moment
+  before the paws move, and the paws and the pedal feet settle last. The lowering takes the
+  reverse order (`MOVE_OVERLAP`, design 5.2). No source gives the times of the overlap.
+- **The accent of the trunk (derived).** The trunk leans a little forward into a loud chord
+  (`accentAt()`, `ACCENT_LEANS`), with a seeded factor of each player (`PlayerPlan.effort`). The
+  palms keep their places on the strings, so only the arms change their form. Only a real accent
+  counts (`accentSizes()`): a loud chord that is clearly louder than the chords just before it, or a
+  loud entry, with at least `ACCENT_MOTION.gapSec` from one lean to the next. Reason: a lean on each
+  loud chord pumped the trunk and the head up to four times each second. No source gives the size.
 
 The app does not follow these facts:
 
@@ -358,7 +372,7 @@ No source gives a cost model of harp fingering. These rules follow from the fact
 
 ### 7.10 Use in the app
 
-`planHarpFingerings()` of `src/pose/harp-fingering.ts` plans the fingering of both hands, a pure
+`planHarpFingerings()` of `packages/core/src/pose/harp-fingering.ts` plans the fingering of both hands, a pure
 function of the notes. Design 5.3 "Harp" gives the motion. The app follows these facts:
 
 - **The split of the hands (7.1, 7.9).** The right hand plays down to G2, and the left hand up to
@@ -383,7 +397,7 @@ function of the notes. Design 5.3 "Harp" gives the motion. The app follows these
   its group with the fingers open, then the hand places the next group.
 - **The pedals (7.7).** Each note needs the pedal of its string in its notch, and the pedal changes
   as early as the music lets it, after the last pluck in the old notch (`planPedals()` of
-  `src/pose/harp-pedals.ts`). The left foot moves D, C, and B, and the right foot E, F, G, and A.
+  `packages/core/src/pose/harp-pedals.ts`). The left foot moves D, C, and B, and the right foot E, F, G, and A.
   The changes of one foot keep 0.5 s apart when the music lets them. The foot goes to the pedal,
   presses it into its notch, and goes back to its rest (`poseHarpFeet()`).
 - **The heels (7.7).** The pedals stand on the floor, and the hoof presses a pedal with the heel

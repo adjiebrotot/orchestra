@@ -20,14 +20,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      # The pnpm version comes from the packageManager field of package.json.
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      # The pnpm version (12.27.0) comes from the packageManager field of package.json. The
+      # versions of the actions are the ones of the CI of upstream, which run pnpm 12.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The root script builds the workspace package @pawchestra/web. Vite writes the site into
+      # dist/ at the root of the repository (outDir of apps/web/vite.config.ts), with the CNAME
+      # of apps/web/public/.
       - run: pnpm build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

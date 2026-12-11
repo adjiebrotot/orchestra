@@ -2,11 +2,11 @@
 
 This folder holds the Tripo P2 source mesh of the fox (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The red fox and the tan fox share the rig. The app does not serve these files. It
-loads the module `src/models/bodies/fox.ts`, which this chain writes:
+loads the module `packages/core/src/models/bodies/fox.ts`, which this chain writes:
 
 ```text
 tripo-p2/fox.fbx             source mesh with quad faces
-   │  pnpm hand-chain fox    chain tools/blender/hand/fox/
+   │  pnpm hand-chain fox    chain tools/rig/blender/hand/fox/
    v
 tripo-hand/fox.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export fox    the same run
@@ -14,15 +14,11 @@ tripo-hand/fox.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/fox.rig.glb       rigged mesh, with its summary fox.rig.json
    │  pnpm body-module fox   the same run
    v
-src/models/bodies/fox.ts     body of the app
+packages/core/src/models/bodies/fox.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older bodies are removed. Commit `cbc8db5e4` has the files of the route of
-`pnpm rig-mesh`, and commit `62bf447f4` has the third Tripo P2 fox with its four-digit paws
-(`tripo-p2/fox-paws.fbx`, `tools/blender/fox_paws.py`) and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -37,7 +33,8 @@ of the fox points to `tripo-hand/fox.rig.glb`. The red fox and the tan fox share
 | `tripo-hand/fox.blend` | Made in headless Blender 5.2 from `tripo-p2/fox.fbx` (below). License as the FBX file | `pnpm hand-chain fox` |
 | `tripo-hand/fox.rig.glb` | Export of `tripo-hand/fox.blend`. License as the FBX file | `pnpm rig-export fox --blend assets/models/fox/tripo-hand/fox.blend --out assets/models/fox/tripo-hand/fox.rig.glb` |
 | `tripo-hand/fox.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/fox-color.webp` | Color map of the red fox, from the color map of the Tripo FBX ("Color map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/fox-maps.py` |
+| `tripo-hand/fox-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain fox` |
+| `tripo-hand/fox-color.webp` | Color map of the red fox, from the color map of the Tripo FBX, with fur strands and the band fade ("Color map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fox-maps.py` |
 | `tripo-hand/fox-tan-color.webp` | Color map of the tan fox ("Tan color map" below). License as the FBX file | The same run |
 | `tripo-hand/fox-normal.webp` | Normal map of the fur of the red fox and the tan fox ("Normal map" below). License as the FBX file | The same run (cwebp 1.5.0) |
 
@@ -74,21 +71,21 @@ little white. It also paints soft brows, a black nose, a smile line, and the col
 
 The hand rig (design 4.4, "Hand rig"), made in headless Blender 5.2 (`blender -b --factory-startup`)
 by one build script, as the Tripo wolf (`../wolf/README.md`). The chain of the body is in
-`tools/blender/hand/fox/` (`build.py`, `make_config.py`, `params.json`, `base-config.json`,
+`tools/rig/blender/hand/fox/` (`build.py`, `make_config.py`, `params.json`, `base-config.json`,
 `redits.py`, `rimport.py`, `rings.py`, `tail.py`), and `pnpm hand-chain fox` runs it
-(`tools/blender/hand/README.md`). `make_config.py` writes `tools/mesh-rigs/simple/fox-tripo.json`:
+(`tools/rig/blender/hand/README.md`). `make_config.py` writes `tools/rig/mesh-rigs/simple/fox-tripo.json`:
 the joints of the source, mapped by the point edits.
 
 | Item | Value |
 |---|---|
-| Size | 382,254 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 382,094 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the fox faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `fox`: 3,613 vertices and 3,805 faces (3,266 quads and 539 triangles, 7,071 triangles). Flat faces and the surface of `sa.add_surface()`. No face is gloss: the nose takes the slot `fur` and the color map. The 88 faces of the two eye domes have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/fox/tripo-hand/fox-color.webp`) |
 | Armature | `fox_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The legs and the right ear have joints of their own. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
 | Facts | `height` 1.058222 (the shoulder joints at 1.69045 m for each unit), `crease` 180 |
 | Eyes | The eye domes of the mesh, each on its own sphere, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side, y the height, in the source). Each edit is a need of the rig, the seat, the eyes, or the
 instruments:
 
@@ -105,9 +102,12 @@ instruments:
 - **Paws turned.** Each vertex past the arm ring at x 0.2105 turns rigidly about the rest forearm
   axis by whole ring steps of 360/14 degrees: 180 degrees on the left (7 steps) and 102.9 degrees
   on the right (4 steps). The turned part is each vertex that the edges join to the next ring with
-  no step through the ring at x 0.2105. New quads join the two rings with the step offset, the far ring takes the
-  form of the ring before the turn (a fade to 0 at 0.035 units, `turnFit`), and the 28 new quads take the
-  planar UVs of the dark sock patch at UV (0.8786, 0.7657) ("Arm twist").
+  no step through the ring at x 0.2105. New quads join the two rings with the step offset, and the
+  far ring takes the form of the ring before the turn (a fade to 0 at 0.035 units, `turnFit`)
+  ("Arm twist"). The 28 new quads keep the UVs of the old band, and the chain writes them to
+  `tripo-hand/fox-bands.json` (`bandFade`). The maps paint their texels as a fade from the
+  forearm fur to the turned paw fur (`tools/rig/band_fade.py`, "Color map"). Reason: the planar UVs of
+  one dark sock patch put a hard line of dark brown against the orange forearm at ring A.
 - **Even arms.** The edit `armEven` moves each point of the left arm past x 0.199 in by s(x): 0 at
   x 0.199, 0.001 at 0.235, 0.023 at 0.262, 0.027 at 0.30, and 0.03 at 0.37, linear between ("Even
   arms").
@@ -147,11 +147,23 @@ The weights, in the rest pose:
    0 from x 0.15, an elbow helper share that grows from 0 at x 0.13 to 1 at the elbow joint (x 0.168) and falls
    to 0 at x 0.1965, and the rest on the 4 roll segments ("Arm roots"). The rows take x of the
    source, mapped back through the arm stretch (`arm_source_x()`).
-3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.003 from 0.03 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0045
-   from 0.017 units before the head of `fingers_<side>`. Reason: with steps of 0.003 on the knuckles
-   of the longer paw, the curled fingers of the flutist folded more palm faces (arm gate, folds p95
-   L 34 and R 50, against 20 and 31 now).
+3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.003 from 0.02 units before
+   the head of `hand_<side>` to 0.016 units past it, so the middle of the ramp lies at the wrist
+   joint ("Wrist groove"). Knuckle rows: the fingers share grows in 29 equal steps of 0.0025
+   from 0.035 units before the head of `fingers_<side>`, to 0.0375 units past it. The flute curl
+   then bends the paw along the palm and the fingers. With 12 steps of 0.0045 from 0.017 units
+   before the head, the curl fell on about 0.054 units at the knuckles, and the faces of the
+   knuckle crease of the right paw folded (folds p95 of the arm gate: flutist L 2 and R 28,
+   fox-violinist L 5, now 0 in each arm). The ramp ends at the finger tips, as the ramp before,
+   so the tips keep their curl. With 52 steps of 0.002 from 0.06 units before the head (to 0.044
+   units past it), and with 36 steps of 0.003 from 0.07 units before the head (to 0.038 units past
+   it), the curled palm moved the right paw 0.8 to 1.0 cm farther from the axis of the flute, and the paw let the
+   flute go at rest and in the lift (`pnpm wind-grip flutist`: hold 100% to 0%). The middle of
+   the ramp sets the main bone of each paw corner, and `pawPads()` of `packages/core/src/pose/girth.ts` splits
+   the pads of the palm and of the finger block by that bone. With 33 steps from 0.045 units
+   before the head, the split moved about 0.012 units toward the wrist, the left pads changed from 2.72 and 2.21 cm
+   to 2.57 and 2.60 cm, and the left forearm of the red fox violinist went 0.4 cm deeper into
+   the violin (`pnpm pose-depth violinist`). The 29 steps keep it within 0.3 cm.
 4. The eye domes and the nose take {`head` 1}.
 5. Ear rows: a plane across the base of each ear, through (0.035, 0.905, 0.05), (0.13, 0.86,
    0.05), (0.085, 0.882, 0), and (0.085, 0.882, 0.10) (x mirrored on the right). Each head vertex
@@ -181,7 +193,7 @@ the seat, as on the cat, the pig, the wolf, the dog, and the panda (0.30 to 0.31
 comes after the keys `bind_belly` and `bind_tail`. It puts the underside of the haunch behind the
 hip joints onto the plane of the thigh underside in the bind, and it changes no weight. Reason: a
 knob of 3 vertices at the back of the haunch behind the tail root (`hips` 1.0) lay 0.039 units
-(6.5 cm) below the thighs. `seatHeightOf()` of `tools/body-module.ts` puts the seat top at the
+(6.5 cm) below the thighs. `seatHeightOf()` of `tools/rig/src/body-module.ts` puts the seat top at the
 lowest body point over the seat, so the seat was 0.179 m high, the thighs floated 6.6 cm over it,
 and the haunch up to 12.7 cm. The rule, in the Blender axes of the bind (the fox faces -y):
 
@@ -203,6 +215,32 @@ hollow under the haunch). Their ids: 371, 398, 400 to 402, 404 to 412, 416, 418 
 77 % of the seated length touches the seat (all thigh rows and 65 % of the haunch rows), against
 0 % before (`scratch/fox-seat/seat-probe.ts` of the round). The shape `legs_straight` gives the
 standing body its source form back.
+
+**Tail root key.** The key `bind_tailroot` (`tail_root_key()` of `build.py`, the block `tailRoot`
+of `params.json`) comes after the key `bind_sit`. It gives the root of the tail the bind of a tail
+bone that turns about the point (0, 0.36, -0.035), near the top of the slanted root loop (its top at
+y 0.385, its middle at y 0.329). The rule, in the Blender axes of the bind:
+
+- Each vertex moves by a w c: a is its tail share, w = 1 - ss(0.04, 0.10) of its rest distance
+  from the point, and c = H p - D p, with p the point and H and D the bind deforms of `hips` and
+  `tail`. c is (0, 0.0150, 0.0103) units.
+- The key also adds the move of the rule of `bind_sit` with the `radius` 0.010 (`sitRadius`)
+  minus the move of `bind_sit`. This puts the bottom of the root loop (vertex 3022) onto the seat
+  plane between two points on it.
+- Each point stays inside the footprint boxes of the bind (`footprint_clamp()`, the boxes of
+  `playerFootprint()` of `packages/core/src/models/footprint.ts`: one box for each main bone in each band of
+  0.2 m of height). A coordinate that sets a face of a box stays.
+
+31 vertices move, by at most 0.0194 units, and the clamp holds 6 of them. Reason: the tail bone
+turns about the middle of the loop, and the lift of the bind (`bind.tailBind`) pushed the top row
+of the root 0.024 units into the hips row of the back. The skin folded there and at the sides of
+the root, and the bottom of the loop made a wedge over the seat. The measures, before in
+parentheses: the concave edges of the tail root in the bind over 60 degrees 14 (21), the most
+concave edge 99 degrees (135), and the faces of the root that fold in `pnpm fold-probe
+fox-violinist` (6133, 6114, 3312, and 3340, in 21 % to 33 % of the play samples) none. Two other
+tail faces fold in at most 1.8 % of the play samples. A head of the tail bone at that point also
+removed the fold, but the bind tail then reached 1.6 cm farther back. The footprint of the fox
+grew, and the layout of most demos moved other players by up to 1.68 m.
 
 **Even arms.** The source is no mirror. The left arm matches the mirror of the right arm within
 1 to 2 mm (median nearest distance) up to x 0.26, and past it the left paw stands 0.023 to 0.031
@@ -250,8 +288,8 @@ from the middle of that loop to the tip (0, 0.073, -0.231). The tube vertices ta
 `tail` a (1 - b), `tail_tip` a b}, with a = smoothstep(-0.01, 0.03) of the place along the line and
 b = smoothstep(-0.04, 0.04) about the head of `tail_tip`. The tail bones point (0, -0.35, -1) and
 (0, -1, -0.1) in the bind (`bind.tailBind`): the tail goes back and 19 degrees down over the back
-edge of the seat and hangs down behind the chair. In the rest of the violinist and of the flutist
-(`node tools/tail-gap.ts <role>`) the tail root sits on the seat plane (0.0 cm), the tail keeps
+edge of the seat and hangs down behind the chair. In the rest of the violinist and of the flutist,
+the tail root sits on the seat plane (0.0 cm), the tail keeps
 3.1 cm from each back post and 8.1 cm from the top rail, and its tip stands 1.5 cm over the floor.
 Reason: with the root at (0, -0.5, -1), the tail went 1.1 cm into the back edge of the seat of the
 key `bind_sit`, and the tip was the lowest point of the body, so the feet stood 1.45 cm over the
@@ -261,7 +299,7 @@ floor. The tail sways in the idle motion.
 closed socket: the rim is 0.024 units in radius, the top of the dome stands 0.0045 units over the
 rim, and the skin around it rises up to 0.02 units over the rim. The sphere of a dome is large
 (0.052 and 0.056 units), so its middle lies near the middle plane of the head. The app turns each
-lid about that middle (`own_eyes_of()` of `tools/blender/export_rig.py`). The eyes keep the size and
+lid about that middle (`own_eyes_of()` of `tools/rig/blender/export_rig.py`). The eyes keep the size and
 the iris place of the source: the gaze reads at the viewer, and the face reads happy with the
 painted smile line. The map paints a light in each pupil, so the eyes take the finish `varnish`
 and no eye light.
@@ -309,8 +347,21 @@ The left paw of the flutist twists most in the rest, the lift, and the lowering,
 paw rests on the haunch with its palm to the body. A left turn of 6 steps gave 164 degrees there
 and 72 on the violin, and 8 steps gave 113 and 60, so the left turn stays at 7 steps.
 
-**Holds.** The holds of the fox before (`FOX_HOLD` of `src/pose/bowed-rig.ts` and `FOX_FLUTE` of
-`src/pose/winds.ts`) fit the new body with no change: they are in H. The measures of the hold tools
+**Wrist groove.** With the wrist rows from 0.03 units before the head of `hand`, the middle of
+the ramp lay on ring B of the wrist band, 0.015 units before the joint. A bent wrist then pinched
+the skin into a groove around the band. The measures of the left wrist in the app pose of the fox
+violinist (`pnpm pose-preview fox-violinist --skin`, the distance of each vertex from the posed
+forearm axis against the rest distance), with the start 0.02 units before the head in
+parentheses: ring B moves in by up to 5.8 mm at rest (2.9 mm) and 4.0 mm at the frog (1.4 mm),
+and the ring at the joint by up to 4.4 mm at the frog (2.5 mm). The start 0.015 units before the
+head moves ring B less, but its ramp ends in the knuckle ramp. The rest mesh has no groove: the
+girth falls evenly from ring A (52 mm in radius) to the joint (45 mm). The other causes do not
+make it. With no paw edit `paw`, the waist at the joint is deeper: 45.4 mm at the joint and
+53.1 mm 0.02 units past it (46.6 mm with the edit). With no `turnFit`, the edges of rings A and B
+fold by up to 46 degrees in the rest mesh.
+
+**Holds.** The holds of the fox before (`FOX_HOLD` of `packages/core/src/pose/bowed-rig.ts` and `FOX_FLUTE` of
+`packages/core/src/pose/winds.ts`) fit the new body with no change: they are in H. The measures of the hold tools
 (in parentheses the fox of `62bf447f4`):
 
 | Measure | Violinist | Flutist |
@@ -326,16 +377,28 @@ The left upper arm of the flutist goes into its arm root at each moment, also at
 share from 0.55 at x 0.09 to 0 at x 0.14 gave 3.2 cm, and the rows of step 2 give 2.9 cm. The
 paws of the violinist go into the violin as on the fox before. Both are open.
 
-**Color map.** `tools/fox-maps.py` writes `fox-color.webp`, `fox-tan-color.webp`, and
+**Color map.** `tools/rig/fox-maps.py` writes `fox-color.webp`, `fox-tan-color.webp`, and
 `fox-normal.webp` from the source maps and the rig file:
 
 ```text
-uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/fox-maps.py
+uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fox-maps.py
 ```
 
-The red map is the source scaled to 2048 pixels (Lanczos) with fur strands ("Fur strands"), WebP
-quality 60, method 6 (Pillow 13.0.0). The hue of each texel stays, and the eye domes keep their
-colors. The gaze shift of `tools/gaze_shift.py` is off (`GAZE_SHIFT`).
+The red map is the source scaled to 2048 pixels (Lanczos) with fur strands ("Fur strands") and
+the band fade, WebP quality 60, method 6 (Pillow 13.0.0). The band fade paints the 15,141 texels
+of the 28 band faces. On the source forearm, the orange fur turns to the dark sock over about 0.05
+units before the wrist, so ring A lies in the middle of that change on some sides. The fade
+continues it across the band (about 0.016 to 0.018 units long) to the paw. The tan map and the
+normal map take the same band fade. The eye domes keep their colors. The gaze shift of
+`tools/rig/gaze_shift.py` is off (`GAZE_SHIFT`).
+
+**Red step.** The owner asked for a redder fox, so the red map takes one Oklab step of the orange
+fur only (`RED_STEP`): the lightness -0.04, the hue -4 degrees, and the chroma times 1.06, with the
+share and the gamut rule of the tan map (below). The texels of the fur go from the median Oklab L
+0.613, C 0.167, h 46.0 to L 0.573, C 0.169, h 42.0. A hue step alone (-10 degrees, lightness
+-0.02) made the fur pink in the warm light of the hall, so the step also makes the fur darker. A
+step twice this size (-0.08, -8 degrees, 1.12) was too red for the owner. The
+tan map takes its step from the map before the red step, so the tan fox does not change.
 
 **Tan color map.** The tan map is the red map with one Oklab step of the orange fur only
 (`TAN_STEP`): the lightness +0.06 and the hue +18 degrees, with no chroma step. A texel that leaves
@@ -361,7 +424,7 @@ mean at 2048 pixels, and the tilt of the normal map at 1024 pixels):
 | Normal: tilt, median | 0.006 | 0.006 | 0.028 | 0.023 |
 | Normal: tilt, mean | 0.018 | 0.018 | 0.044 | 0.052 |
 
-So the maps tool adds the strands of `strands()` of `tools/fur_maps.py` (`STRANDS`, seed 7): the RMS
+So the maps tool adds the strands of `strands()` of `tools/rig/fur_maps.py` (`STRANDS`, seed 7): the RMS
 tilt 0.03, the luma factor 0.08, and the half length 11 texels at 2048 pixels. The strand contrast
 of the web color map is 0.065 by the same measure over the fur faces of the rig file.
 
@@ -390,7 +453,7 @@ than the strands of the Tripo bakes (`scratch/fur_measure.py` of the round, at 1
 | Source FBX, even gray light (`srcview.py` of the session) | 0.653, 0.095, 51.7 | 0.589, 0.102, 44.4 |
 
 The new fur keeps the chroma of the fox before in each crop, and its hue is 1 to 2 degrees redder.
-The map keeps the colors of the source, so it takes no color step.
+These crops are from before the red step ("Red step" above).
 
 **Differences from the source.** The app light is warm and comes from above. The left paw moves in
 to the length of the right arm ("Even arms"). The arms are 1.25 times longer ("Arm length"). The
@@ -401,11 +464,11 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/fox.rig.glb` | 1,051,852 bytes | `35b9168f4e2424ac4c403a2ab6bfbca6ed4e96a15efbd30962e7ffb0a6aba7ec` |
-| `tripo-hand/fox.rig.json` | 16,270 bytes | `543e048a39758e83f96b6e524f3d9d11350e5d53b82232f935237b3a582f7e9a` |
-| `tripo-hand/fox-color.webp` | 172,080 bytes, 2048 × 2048 | `1e2a3fc91b1708228c25026edfcffc40a1f5fe8bba5a7390ee46836baf26dcfa` |
-| `tripo-hand/fox-tan-color.webp` | 178,228 bytes, 2048 × 2048 | `77340995571173589a2a609f0099daffb635e8a8638a5617b8458e94d45e81ae` |
-| `tripo-hand/fox-normal.webp` | 99,334 bytes, 1024 × 1024 | `377d69a822300e6f4265a5b8948d86481c9914e26b7d8a99a84e306fdf4f668f` |
+| `tripo-hand/fox.rig.glb` | 1,049,652 bytes | `536dda398576b7a639d092ec8ba79d6e83019e6a4e40c96c744cb763faa0533e` |
+| `tripo-hand/fox.rig.json` | 16,270 bytes | `8105b7ffadd55156969c6b468d462f986da5e34b7f730c797312cb0f630a6d73` |
+| `tripo-hand/fox-color.webp` | 171,964 bytes, 2048 × 2048 | `80d9e70701047cbe90ffdece6ec4cf82a6818e79bd958cfb63b02171161af77d` |
+| `tripo-hand/fox-tan-color.webp` | 178,232 bytes, 2048 × 2048 | `73a15af07ecb29a9c03248c74a9801b01cdefefdc3edf275ddc4a8c3784ec611` |
+| `tripo-hand/fox-normal.webp` | 99,354 bytes, 1024 × 1024 | `c06c728c239275c30c9d6a404bbf75402e65b48e99293a9e2bc24c62c236dcd7` |
 
 ### History
 
@@ -420,5 +483,5 @@ dropped. The third Tripo P2 fox (FBX SHA-256
 map, the finish `eye` with the eye light, a key `bind_belly`, and a loose tail part. The fourth
 Tripo P2 fox (FBX SHA-256 `8a73a54ad78571d82e0e9dfe755d7eaa436f248b21c789bf1def8585cdffeda7`, from
 the sheet `fox3.png`) was the body of the foxes up to `62bf447f4`: new four-digit front paws on a
-copy of the source (`fox_paws.py`), eyeballs 0.93 of their size, and H 0.380 m. The old files and
+copy of the source, eyeballs 0.93 of their size, and H 0.380 m. The old files and
 the steps of each edit are in the git history of this folder.

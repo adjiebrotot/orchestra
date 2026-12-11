@@ -4,7 +4,7 @@ This file is the target of the cinematic camera of the app (Cinematic mode, desi
 It gives the rules of continuity editing, of the frame, and of the film of an orchestra concert,
 with a source for each fact.
 
-**Upkeep.** This file is current. A change of the shot planner (`src/shots/`) updates section 7
+**Upkeep.** This file is current. A change of the shot planner (`packages/core/src/shots/`) updates section 7
 "Use in the app" and each fact that it finds wrong, in the same commit. Each new fact gets its
 source.
 
@@ -128,15 +128,17 @@ source.
 
 ## 7. Use in the app
 
-The shot planner of `src/shots/prepare.ts` makes the shots of each piece one time from the score,
-and `cameraAt()` of `src/shots/camera-at.ts` gives the camera of each frame (design 5.6).
+The shot planner of `packages/core/src/shots/prepare.ts` makes the shots of each piece one time from the score,
+and `cameraAt()` of `packages/core/src/shots/camera-at.ts` gives the camera of each frame (design 5.6).
 `pnpm shot-trace --rules` counts the breaks of the rules of sections 1 to 4 over all demos.
 
 The app follows these facts:
 
 - **The master shot (section 2).** The first shot starts at the default view, a long shot of the
   full stage, and a wide shot comes back at least each `SHOT_TIMES.maxWideGapSec`. The wide shots take
-  `WIDE_FOV`, so the stage fills the width of the 21:9 frame.
+  `WIDE_FOV`, so the stage fills the width of the 21:9 frame. A wide shot after the opening stands
+  low and looks at a point near the eyes of the players (`WIDE_TARGET`), so it shows the stage
+  with the hall behind it.
 - **The score (section 5).** The planner reads the music after each cut, and a cut at an entry
   shows the player who enters (`CUT_BONUS.entry`, `TIERS`).
 - **Scenic shots (section 5).** A low-angle shot looks up at its subject from below the eye line
@@ -152,8 +154,16 @@ The app follows these facts:
   derived).
 - **The moves (section 4).** Each move starts and ends at rest (a smoothstep), and the close
   shots push in slowly.
+- **The cameras in the hall (section 5).** Each camera stands in the hall, as the remote cameras
+  of a concert hall do: inside the free space of the concert hall, in front of its walls and its
+  balconies and under its chandeliers (`hallCameraRoom()`, design 5.6). The opening crane starts
+  at the largest share of its rise that stands inside, and a move that would rise above the top
+  of the room comes nearer as a whole (`topFactor()`). Thus the room does not bend a move or turn
+  it back (derived from section 4). The master shot, the default view of Free mode, also stands
+  inside the room (design 4.5), and so does each drag and zoom of Free mode (design 2.5).
 - **The change of the camera mode (section 4).** The toggle between Free mode and Cinematic mode
-  is a crane move that starts and ends at rest (`MODE_BLEND`, design 2.5), not a cut.
+  is a crane move with no cut that starts and ends at rest (`MODE_BLEND`, design 2.5). In the
+  hall, the crane stays inside the room, as a real crane does (`leanOf()`, derived from section 5).
 - **The line (section 1).** The default view is the master shot. Each camera looks at most
   `FILM_GRAMMAR.lineAzimuth` (75°) away from the audience axis, so it stays in the hall, as the
   cameras of a concert hall do.
@@ -167,9 +177,13 @@ The app follows these facts:
   `FILM_GRAMMAR.jumpSize` (1.5 times, about one step from a medium shot to a close-up).
 - **The camera height (sections 2 and 5).** The cameras stand low, near the eye height of the
   players, as the cameras on the railings around the platform. The wanted camera of each kind
-  stands at `CAMERA_LOWER` (0.7) of the height of its nominal elevation above the stage top. A
+  stands at `CAMERA_LOWER` (0.45) of the height of its nominal elevation above the stage top. A
   close camera with heads in the foreground first tries each azimuth at that height, and only
-  then rises.
+  then rises in small steps (`KEY_SEARCH.elevationSteps`), first to a low band
+  (`KEY_SEARCH.bands`), so it stands just over the heads in the foreground. It never rises above
+  the last band, so no close shot looks down steeply on the players. The high shot keeps
+  its elevation, because it gives the overview of the stage, and it comes rarely
+  (`CHOICE_WEIGHTS.high`).
 - **Moves across a cut (section 4).** The arc of a shot goes in the direction of the arc of the
   previous shot, and the last shot cranes up in place of a pull-out after a push-in. A push-in
   with no arc is neutral on the axis of the arc.
@@ -177,15 +191,21 @@ The app follows these facts:
   subject stand on the upper third line, and the subject on the third line away from its look. A
   subject with a neutral look stands in the middle.
 - **Shot sizes (section 3).** A close shot fits the width of its subject in the 21:9 frame
-  (`SHOT_SIZES`) at the end of its push-in, its closest moment. A solo is a knee one-shot of one
-  player, a section shot a group-shot or a two-shot, a side view a group-shot of the front half
-  of one side, and a conductor shot a thigh shot of the bear from behind. The solo and the
-  conductor shots are 1.25 times larger than a waist shot, because the low-poly animals show
-  their facets and the seams of their meshes from near. The frame holds the head with no ears
+  (`SHOT_SIZES`) at the end of its push-in, its closest moment. A solo is a long shot of one
+  player with its neighbors. A section shot is a group-shot or a two-shot, and a side view a
+  group-shot of the front half of one side. The close conductor shot is a full figure shot of the
+  bear on its podium from behind, with the players around it. The view over the shoulder of the
+  conductor is a long shot of the players over the whole bear: the frame holds the bear with the
+  foot of its podium and the place of each player, so no animal is cut by its bottom edge. The
+  camera of a solo and of each
+  conductor shot stands at least `GROUP_DISTANCE` (6 m) from the target, with its lens of 24° to
+  30°. The frame grows with the distance, and the field of view stays. Thus the shot shows
+  the full body of the subject, its chair or its podium, its stand, and its neighbors. No shot is a
+  close-up of a face, a paw, or an instrument, because a close shot of one animal shows too little
+  of the orchestra and looks cramped. The frame holds the head with no ears
   (`HEAD_BONES`), because the closer the subject, the less headroom it needs, and a close shot
   can cut the top of the head (section 3). Thus the long ears of a rabbit or a fox can leave the
-  frame of a solo, and the solo shows the player and its instrument in place of about seven
-  players.
+  frame of a section shot, and the section shot does not grow to hold them.
 - **The group-shot of a side (section 3).** A side view shows the players of its sphere as one
   group (a group-shot of five or six players or more). The eyes and the look of these players set
   the headroom and the look room. A head of another player in front of the group counts in the
@@ -193,49 +213,41 @@ The app follows these facts:
 - **The faces of a section (sections 3 and 5).** The remote cameras film the players from the
   hall, so a section shot sees the face of each player in front of its target, at most in profile
   (`FACE_TURN`). A camera behind the first desk showed the back of the nearest head.
+- **The face of a solo (sections 3 and 5).** A solo camera turns at most `SOLO_FACE_TURN` (55°)
+  from the front of its player, a front three-quarter view, so both eyes show and the face shows
+  clearly (derived from [8, 12]). A camera farther around hid the far eye, and for a player of
+  the front row it stood behind the bear. A piano solo turns at most a profile
+  (`KEYBOARD_VIEW.faceTurn`, 90°), because its camera stands at the side of the keys.
 - **The dirty frame (section 3).** A near head or a near box of another object that the depth of
   field blurs can stand at one side edge of a close shot (`FOREGROUND.dirtyBlur`). Its inner edge
   stays in the outer fifth of the frame width (`FOREGROUND.dirtyShare`), and the dirty heads of a
-  frame stay at one side. A head over the subject always counts. Thus a solo camera can stay low
-  behind the heads of the front rows. The head stays almost sharp (see "The soft shoulder"
-  below), so it takes less of the frame than the third of a soft shoulder. The sharp part of the
-  body of another animal, in front of the focus or near behind it, covers at most
-  `FOREGROUND.bodyShare` of the frame, also in a dirty frame, so that the eye goes to the subject.
+  frame stay at one side. A head over the subject and a large head (`FOREGROUND.edgeRadius`)
+  always count, so no near animal fills the edge of the frame. A very large head of a neighbor
+  at the depth of the subject counts too (`FOREGROUND.besideRadius`). Thus a solo camera can stay
+  low behind the heads of the front rows. The head stays almost sharp (see "The soft shoulder"
+  below), so it takes less of the frame than the third of a soft shoulder. The whole body of
+  another animal in front of the subject, with the podium of the bear, covers at most `FOREGROUND.bodyShare` (0.05) of the
+  frame and at most `FOREGROUND.subjectCover` (0.03) of the subject, also in a dirty frame. This
+  limit is much smaller than the third of a shoulder, because a solo subject fills only about 0.04
+  of its long shot, and a larger animal in front reads as the subject (derived from [12]). A
+  neighbor at the depth of the subject can show, as the neighbors of a player show in a wide frame
+  of a concert film.
 - **The distance to the animals (section 3).** Each animal in the frame of a close shot, also a
-  head of a dirty frame, stays at least `ANIMAL_FLOOR` from the camera, because the low-poly
-  animals show their facets and the seams of their meshes from near. A blend between two close
-  shots keeps the floor too, or it becomes a hard cut.
+  head of a dirty frame, stays at least `ANIMAL_FLOOR` (2.2 m) from the camera, because a close
+  shot of one animal shows too little of the orchestra and looks cramped. At that distance, a
+  head fills less than half of the height of a solo frame. A blend between two close shots keeps
+  the floor too, or it becomes a hard cut.
 - **The focus on the eye (section 6).** Each shot names a hero (`Shot.hero`), and the focus goes
   to the eye of the hero nearer to the camera. A head seen from behind takes the middle of the
   head. The focus pull after a cut pulls onto the eye.
-- **Detail inserts (section 6).** The plan cuts away from a main shot to a short insert of a
-  detail of the playing (`planInserts()`, `INSERT_RULES`), and back to the main shot, which moves
-  on under it. The detail plays through the insert, so it shows the instrument that sounds.
-- **Where an insert comes (sections 5 and 6).** No seat enters near an insert, and the music keeps
-  the lead of the window before it, or a tutti goes on. The first and the last shot have none.
-- **The length and the rate of an insert (section 6).** An insert lasts 2 to 4.5 s, as a quick
-  cutaway in a stream of short takes, and at most one comes in each seeded 20 to 30 s, so the
-  film does not change angles too fast.
-- **The lens of an insert (section 6).** An insert takes a long lens (`INSERT_LENS`), as a
-  remote camera on a railing, so the camera stays far from the animals. Its frame holds the paws
-  and the instrument, so it keeps `INSERT_FLOOR` from a body, and `ANIMAL_FLOOR` from a head in
-  its frame. The focus stays on the detail, or on the nearer eye of the player when the eye is in
-  the frame.
-- **The 30° rule at an insert (sections 2 and 6).** Each cut into or out of an insert changes the
-  size of the frame by `FILM_GRAMMAR.jumpSize`, or it turns the view by `jumpAngle`.
-- **A clear detail (sections 3 and 6).** An insert directs the eye to its detail, so the
-  camera frames the detail in the play pose of the player (`insertCover()`, `INSERT_FRAME`). The
-  objects in front of the detail, also the near arm and the shoulder of the player, cover at most
-  15% of the frame and leave the detail free. The blurred parts of the player cover at most a
-  fifth of the frame, less than the third of the back of a nearer person in a dirty shot.
-- **No cut through the face (section 3).** A close frame can cut the top of the head, and the eyes
-  set the frame. So an insert shows both eyes with a margin, or no part of the head
-  (`cutsFace()`). A wider frame of the same detail can hold the eyes, so the search tries it next.
-- **Fewer inserts (section 6).** A detail with no clear camera gives no insert, because a weak
-  frame interrupts the action with no new detail.
 
 The app does not follow these facts:
 
+- **The over-the-shoulder shot (section 3).** The view over the shoulder of the conductor does not
+  put the bear in the foreground as a shoulder cut by the frame [10, 12]. A frame edge across an
+  animal looks like a close-up of a part of it, so the frame holds the whole bear on its podium
+  and the feet of each player. Thus the camera stands about 9 to 14 m from the target, and the
+  frame is wider than the stage.
 - **Short takes (section 5).** A shot lasts from `SHOT_TIMES.minSec` (4 s) to
   `SHOT_TIMES.maxSec` (14 s). A live broadcast uses more and shorter takes, but the planner makes
   each shot one time from the score, and each shot needs a clear camera.
@@ -244,16 +256,19 @@ The app does not follow these facts:
   at most `LENS.maxNearBlur` of the image height (design 4.5), so the head at the edge of a dirty
   frame is only a little soft. A sharp head of another player in a third of the frame took the
   eye from the subject, so the dirty frame keeps a fifth.
-- **The part view (sections 3 and 6).** At the request of the user, the film can show the printed
-  music of a stand from behind its player (`shots/part-view.ts`, `PART_VIEW`), because the sheets
-  print the real part (design 4.5, sheet music). No source of this file gives such a cutaway in a
-  concert film, because the music faces the players, away from the cameras of the hall. The view
-  is an over-the-shoulder shot (section 3): the camera stands behind the player, to the side of
-  one shoulder and above the head, and the soft head and shoulder frame the music. The focus
-  stays on the sheet. The automatic plan uses it as one more detail insert, `part`, and the
-  camera director has one view for each seat.
-- **Other cutaways (section 6).** The film has no out of focus lamps. No source of this file gives
-  such a cutaway in a concert film.
+- **Inserts and cutaways (section 6).** The film has no insert of a detail of the playing, such
+  as the fingers, the bow, or the sticks, and no other cutaway. An insert frames a part of one
+  player from near, and such a close shot shows too little of the orchestra and looks cramped. A
+  solo shows the paws and the instrument of its player in a long shot from at least
+  `GROUP_DISTANCE`, so the film also has no quick zoom onto the fingers or the face of a player
+  [15].
+- **The part view (sections 3 and 6).** At the request of the user, the camera director can show
+  the printed music of a stand from behind its player (`shots/part-view.ts`, `PART_VIEW`), because
+  the sheets print the real part (design 4.5, sheet music). No source of this file gives such a
+  cutaway in a concert film, because the music faces the players, away from the cameras of the
+  hall. The view is an over-the-shoulder shot (section 3): the camera stands behind the player, to
+  the side of one shoulder and above the head, and the soft head and shoulder frame the music. The
+  focus stays on the sheet. The automatic plan does not use it.
 
 ## 8. Sources
 

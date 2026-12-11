@@ -255,11 +255,15 @@ each semitone [34].
 
 ## 10. Use in the app
 
-The polar bear pianist plays with the hold `HANDS_HOLDS.piano` of `src/pose/hands.ts`, at the
-piano of `src/models/instruments/piano.ts`.
+The polar bear pianist plays with the hold `HANDS_HOLDS.piano` of `packages/core/src/pose/hands.ts`, at the
+piano of `packages/core/src/models/instruments/piano.ts`.
 
 The app follows these facts:
 
+- **The lead of the head (section 3, derived).** The head stays erect, with the eyes to the keys
+  [5]. Before a phrase after a rest of at least `HEAD_LEAD.restBeats` beats, it nods a few degrees
+  toward the keys, a seeded `HEAD_LEAD.leadSec` before the hands start the approach, and comes back
+  as the phrase starts (`headLeadAt()`, design 5.1). No source gives the size or the time.
 - **The height (section 1).** The bear is larger than a human pianist, so the piano is larger
   than a real piano (`PIANO_SCALE`). The bear sits on a bench that fits its legs (`PIANO_BENCH`,
   `benchFitOf()`), with the seat top about 0.27 m high: the thighs slope about 25° down to the
@@ -293,15 +297,22 @@ The app follows these facts:
 - **The motion (section 7).** The trunk leans to the side toward the keys of the two paws
   (`sideLeanAt()`, `sideLean`, `sideLeanMax`). The lean follows the mean place of the paws over
   `SIDE_LEAN_WINDOW` before and after the song time. Thus the trunk moves smoothly toward the
-  register of a passage, and the weight shifts come at the leaps. A wider window lets the trunk lag,
-  and the arms cross further into the belly. The lean goes up to 18°, so that an arm at the far keys
-  keeps clear of a round belly, also in the breath of the hold after a stop. The neck and the head
-  turn back by the lean, so that the eyes stay level and the muzzle stays over the chest: on the
-  leaned spine, the muzzle came down onto the left forearm at the lowest keys. The whole paw lifts
+  register of a passage, and the weight shifts come at the leaps. The plan bakes the mean, and the
+  pose follows a smooth curve through the baked means, with no step in the speed of the lean. A
+  wider window lets the trunk lag, and the arms cross further into the belly. The lean goes up to
+  18°, so that an arm at the far keys keeps clear of a round belly, also in the breath of the hold
+  after a stop. The neck and the head turn back by the lean, so that the eyes stay level and the
+  muzzle stays over the chest: on the leaned spine, the muzzle came down onto the left forearm at
+  the lowest keys. The beat sway goes around the lean, and the trunk changes its side only at the
+  turns of the sway, so that the trunk moves smoothly, as in section 7 (derived): a lean smaller
+  than the sway goes into the sway, and a larger lean holds while the sway rocks on it
+  (`leanedSway()`, design 5.3). The whole paw lifts
   for each note, but less for a near note (`HAND_MOTION.liftGapSec`). Thus the motion gets smaller
-  in a fast passage.
+  in a fast passage. The lift also grows with the travel of the palm (`HAND_MOTION.liftMove`), as
+  the hand and the forearm lift and drop as one unit, and it starts only at the release of the
+  note before, so that the paw holds a legato.
 - **The fingering (section 9).** Each paw plays the fingering of the lowest cost by the 12 rules
-  of section 9.2 (`planFingeringSteps()` of `src/pose/piano-fingering.ts`). A dynamic program over
+  of section 9.2 (`planFingeringSteps()` of `packages/core/src/pose/piano-fingering.ts`). A dynamic program over
   pairs of notes keeps the rules of three notes exact. The spans scale with the paw
   (`POLAR_BEAR_PAW`), the left paw mirrors the right paw, and the claws of a chord fit its keys
   (`clawFit`). The palm stands so that the claw of each key is over the key (`clawOffset()`).
@@ -321,8 +332,10 @@ The app follows these facts:
   take-off of a jump starts with a small down kick of the wrist. The drop grows with the loudness.
 - **The claws (section 9.3).** Each paw has a digit bone for each claw. The claw of each key
   drops to the key bed at the note start and stays down while the key is held
-  (`digitBendsAt()` of `src/pose/piano-digits.ts`). Before its strike, the next claw lifts
-  (`DIGIT_MOTION.lift`): the thumb most and the ring claw least, and more at a faster rate. From
+  (`digitBendsAt()` of `packages/core/src/pose/piano-digits.ts`). Before its strike, the next claw lifts
+  (`DIGIT_MOTION.lift`): the thumb most and the ring claw least, more at a faster rate, and more
+  for a louder note (`DIGIT_MOTION.liftSoft`). The claw and its key take one strike curve
+  (`keyStrike()`), so they reach the key bed together at their full speed. From
   8 notes/s, the next claw starts down before the last key reaches the key bed. The other claws
   rest a little up, so the pressing claw shows. Each claw next to a pressing claw follows a small
   part of its press (`DIGIT_MOTION.spill`), as little of the motion of a striking finger goes into
@@ -332,19 +345,30 @@ The app follows these facts:
   out of the front of the case.
 - **The wrist in the fingering (section 9.3).** The paw rolls a little toward the thumb at a thumb
   pass, and turns toward the next key of an arpeggio, as a cartwheel (`FINGER_MOTION` of
-  `src/pose/hands.ts`). It turns around the claw of the note, so the claw stays on its key.
+  `packages/core/src/pose/hands.ts`). It turns around the claw of the note, so the claw stays on its key.
 - **The feet (section 6).** In the play, the right heel stays on the floor, and the ball of the
-  foot lies on the front of the damper pedal (`posePedalFoot()` of `src/pose/pedal.ts`). The
+  foot lies on the front of the damper pedal (`posePedalFoot()` of `packages/core/src/pose/pedal.ts`). The
   sustain pedal of the score (CC 64) presses the damper pedal, and the foot follows it. The paw is
   wide, so the damper pedal lies under its inner edge, and the paw stays right of the sostenuto
   pedal. The left foot stays flat on the floor, left of the soft pedal.
 - **The keys (section 7).** Each of the 88 keys goes down with its notes (`buildKeyTrack()` and
-  `keyLevelsAt()` of `src/pose/piano-keys.ts`). A key turns around a line under the balance rail
+  `keyLevelsAt()` of `packages/core/src/pose/piano-keys.ts`). A key turns around a line under the balance rail
   (`PIANO.balanceRail`), so its front goes down by the key dip (`PIANO.keyDip`) and its back less.
 - **The rest (section 8).** The trunk sits tall, the shoulders stay down, and the elbows are relaxed
   out from the trunk. The head lifts against the rest lean (`restHeadLift`), so the gaze is level
   and the face shows over the lid. The keys stand higher than the paws at rest, so the paws go up
   over the front of the case and then onto the keys (`restArc`), as the hand lifts to the keyboard.
+  In the lift, the trunk leans to the keys a moment before the paws move, and the paws and the
+  pedal foot settle last. The lowering takes the reverse order (`MOVE_OVERLAP`, design 5.2). No
+  source gives the times of the overlap (derived).
+- **The accent of the trunk (derived).** The trunk leans a little forward into a loud chord
+  (`accentAt()`, `ACCENT_LEANS`), with a seeded factor of each player (`PlayerPlan.effort`). The
+  palms keep their places on the keys, so only the arms change their form. The lean is smaller than
+  the lean of the other families, because a larger lean put the belly into the paws. Only a real
+  accent counts (`accentSizes()`): a loud chord that is clearly louder than the chords just before
+  it, or a loud entry, with at least `ACCENT_MOTION.gapSec` from one lean to the next. Reason: a
+  lean on each loud chord pumped the trunk and the head up to four times each second. No source
+  gives the size.
 
 The app does not follow these facts:
 
@@ -362,7 +386,7 @@ The app does not follow these facts:
   the keys from the other paw waits away from it and over it until the other paw strikes
   (`waitAway()`), and it draws back a little toward the player as it comes down
   (`HAND_MOTION.overBack`), because the other paw rises next to it. The paw of each
-  chord comes from a plan of the whole piece (`planHands()` of `src/pose/hand-notes.ts`): the
+  chord comes from a plan of the whole piece (`planHands()` of `packages/core/src/pose/hand-notes.ts`): the
   paws of the least palm travel, in which a fast move costs more. Thus a paw does not take a
   note only because it is nearer, when both paws must then jump to the next chord. A paw also
   plays a narrow chord a few keys past its reach (`PLAN_REACH_SLACK`), so the two paws do not

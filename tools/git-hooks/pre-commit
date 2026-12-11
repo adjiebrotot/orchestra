@@ -9,7 +9,7 @@
 set -euo pipefail
 
 media='\.(webp|png|jpe?g|gif|webm|mp4|mov)$'
-kept='^(src|public|docs/reference|docs/prototype|tools/sheet-mattes)/'
+kept='^(apps/web/src|apps/web/public|docs/reference|docs/prototype)/'
 kept+='|^docs/[^/]+$'
 kept+='|^assets/models/.+\.fbm/'
 kept+='|^assets/models/.+-(color|normal)\.webp$'

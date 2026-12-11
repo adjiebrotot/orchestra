@@ -1,0 +1,19 @@
+{
+  "name": "@pawchestra/render",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@pawchestra/core": "workspace:*",
+    "three": "catalog:"
+  },
+  "devDependencies": {
+    "@types/three": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

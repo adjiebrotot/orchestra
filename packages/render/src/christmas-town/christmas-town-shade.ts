@@ -1,0 +1,95 @@
+import { BufferAttribute, BufferGeometry } from 'three';
+
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+
+/**
+ * The contact shade of the Christmas town (design 4.5, venues). The ground has no shadow map, so
+ * with no shade the parts seem to float.
+ */
+
+export const SHADE = {
+  /** The height of a shade above the ground, in meters, so that the two do not fight for depth. */
+  lift: 0.012,
+  /** In linear values. */
+  color: [0.01, 0.008, 0.022],
+} as const;
+
+export interface Shade {
+  readonly at: Vec3;
+  /** The half width and the half depth of the box, or zeros for a round shade. */
+  readonly half: readonly [number, number];
+  /** The turn about the up axis, in radians. */
+  readonly turn: number;
+  /** How far the shade reaches past the box, in meters: the radius of a round shade. */
+  readonly reach: number;
+  /** The strength of the shade at the box, from 0 to 1. */
+  readonly strength: number;
+}
+
+/** `radius` is in meters, and `strength` is from 0 to 1. */
+export function roundShade(at: Vec3, radius: number, strength: number): Shade {
+  return { at, half: [0, 0], turn: 0, reach: radius, strength };
+}
+
+export function shadeGeometry(shades: readonly Shade[]): BufferGeometry {
+  const positions: number[] = [];
+  const places: number[] = [];
+  const boxes: number[] = [];
+  const index: number[] = [];
+  for (const [i, shade] of shades.entries()) {
+    const [hx, hz] = shade.half;
+    const cos = Math.cos(shade.turn);
+    const sin = Math.sin(shade.turn);
+    for (const [sx, sz] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const) {
+      const u = sx * (hx + shade.reach);
+      const v = sz * (hz + shade.reach);
+      positions.push(
+        shade.at[0] + u * cos - v * sin,
+        shade.at[1] + SHADE.lift,
+        shade.at[2] + u * sin + v * cos,
+      );
+      places.push(u, v);
+      boxes.push(hx, hz, shade.reach, shade.strength);
+    }
+    index.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('place', new BufferAttribute(new Float32Array(places), 2));
+  geometry.setAttribute('box', new BufferAttribute(new Float32Array(boxes), 4));
+  geometry.setIndex(index);
+  return geometry;
+}
+
+// The shade of a building stays when the building is see-through: it is the contact shade of the
+// ground, as the shadows of the other venues.
+export const SHADE_VERTEX = /* glsl */ `
+attribute vec2 place;
+attribute vec4 box;
+varying vec2 vPlace;
+varying vec4 vBox;
+void main() {
+  vPlace = place;
+  vBox = box;
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+  gl_Position.z = min(gl_Position.z, gl_Position.w * 0.999999);
+}
+`;
+
+export const SHADE_FRAGMENT = /* glsl */ `
+uniform vec3 uShade;
+varying vec2 vPlace;
+varying vec4 vBox;
+void main() {
+  vec2 e = abs(vPlace) - vBox.xy;
+  float distance = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0);
+  float near = clamp(1.0 - distance / vBox.z, 0.0, 1.0);
+  gl_FragColor = vec4(uShade, vBox.w * near * near * (3.0 - 2.0 * near));
+  #include <colorspace_fragment>
+}
+`;

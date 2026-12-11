@@ -14,15 +14,15 @@ dist/
 test-results/
 playwright-report/
 
-# Output of tools/split-soundfont.ts. Vite serves it in dev and copies it into dist/.
-public/sf/
+# Output of tools/site/src/split-soundfont.ts. Vite serves it in dev and copies it into dist/.
+apps/web/public/sf/
 
-# Output of tools/patch-demos.ts: the demo files after demos/patches.json (design 8.3).
-public/demos/
+# Output of tools/site/src/patch-demos.ts: the demo files after demos/patches.json (design 8.3).
+apps/web/public/demos/
 
-# Output of tools/write-perf-60.ts: the file of the frame target (design 9.5). Only the dev
+# Output of tools/site/src/write-perf-60.ts: the file of the frame target (design 9.7). Only the dev
 # server serves it.
-perf/
+apps/web/perf/
 
 # Probe scripts of an agent. A script here imports `three` and the source modules through the
 # node_modules of its worktree: `node scratch/<name>.ts`.
@@ -32,7 +32,14 @@ scratch/
 # report image (design 9.8).
 reports/
 
-
 # The backup copies that Blender writes beside a .blend file at each save.
 *.blend1
-/node_modules
+
+# The local database of the server: the PGlite folder (design 10.11).
+apps/server/.data/
+
+# The output of tools/site/src/vercel-output.ts: the Build Output API folder of Vercel (design 10.11).
+.vercel/
+
+# The local variables of the server (design 10.11). `.env.example` lists each variable.
+.env

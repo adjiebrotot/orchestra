@@ -2,11 +2,11 @@
 
 This folder holds the Tripo P2 source mesh of the deer (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/deer.ts`, which this chain writes:
+`packages/core/src/models/bodies/deer.ts`, which this chain writes:
 
 ```text
 tripo-p2/deer.fbx             source mesh with quad faces
-   │  pnpm hand-chain deer    chain tools/blender/hand/deer/
+   │  pnpm hand-chain deer    chain tools/rig/blender/hand/deer/
    v
 tripo-hand/deer.blend         hand rig (design 4.4, "Hand rig")
    │  pnpm rig-export deer    the same run
@@ -14,14 +14,11 @@ tripo-hand/deer.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/deer.rig.glb       rigged mesh, with its summary deer.rig.json
    │  pnpm body-module deer   the same run
    v
-src/models/bodies/deer.ts     body of the app
+packages/core/src/models/bodies/deer.ts     body of the app
 ```
 
-`tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
+`tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
-
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
-these files and the sections of this file about them.
 
 ## Tripo hand rig
 
@@ -40,7 +37,7 @@ deer above do not change.
 | `tripo-hand/deer.blend` | Made from `tripo-p2/deer.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain deer` |
 | `tripo-hand/deer.rig.glb` | Export of `tripo-hand/deer.blend`. License as the FBX file | `pnpm rig-export deer --blend assets/models/deer/tripo-hand/deer.blend --out assets/models/deer/tripo-hand/deer.rig.glb` |
 | `tripo-hand/deer.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/deer-color.webp`, `tripo-hand/deer-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py deer` |
+| `tripo-hand/deer-color.webp`, `tripo-hand/deer-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py deer` |
 
 ### tripo-p2/deer.fbx
 
@@ -73,11 +70,11 @@ white light.
 
 ### tripo-hand/deer.blend
 
-The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/deer/`
+The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/rig/blender/hand/deer/`
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`), and `pnpm hand-chain deer` runs it (`tools/blender/hand/README.md`). Its scripts are
+`rings.py`), and `pnpm hand-chain deer` runs it (`tools/rig/blender/hand/README.md`). Its scripts are
 those of the Tripo pig (`../pig/README.md`) with the eyeballs of the Tripo monkey
-(`../monkey/README.md`). `make_config.py` writes `tools/mesh-rigs/simple/deer-tripo.json`: the
+(`../monkey/README.md`). `make_config.py` writes `tools/rig/mesh-rigs/simple/deer-tripo.json`: the
 joints of the source.
 
 | Item | Value |
@@ -93,7 +90,7 @@ joints of the source.
 The old deer has antlers, so its entry took `headCeiling` 0.87. The fawn has no antlers, and its
 ears follow the ear bones, so the hand rig takes no `headCeiling`.
 
-The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
+The edits, in the order of the build (`sa` is `tools/rig/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/deer/tripo-p2/deer.fbx', 1e-5)`. No vertex merges,
@@ -243,7 +240,7 @@ short tail hangs behind the back edge of the seat: no tail corner lies in the st
 (`pnpm pose-depth harpist --where tail1`).
 
 **Arm twist.** The roll of each upper arm and the twist of each forearm, in degrees, in each moment
-of the harp hold (`HANDS_HOLDS.harp` of `src/pose/hands.ts`, `pnpm pose-preview harpist`, with
+of the harp hold (`HANDS_HOLDS.harp` of `packages/core/src/pose/hands.ts`, `pnpm pose-preview harpist`, with
 `PROBE_NO_CACHE=1`):
 
 | Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
@@ -265,7 +262,7 @@ to the rest, so no hoof step of 32.7 degrees centers it better.
 **Harp fit.** The harp is 0.975 of the concert harp of the app (`harpScale`, 1.27 m high). Its
 base stands 0.23 m in front of the floor point at the scale 1 and 0.25 H to the left of it,
 turned 46 degrees (`HARP_PLACE`), and the top of its soundbox and the end of its neck are slim
-(`SOUNDBOX`, `NECK` of `src/models/instruments/harp.ts`). The top of the soundbox rests against
+(`SOUNDBOX`, `NECK` of `packages/core/src/models/instruments/harp.ts`). The top of the soundbox rests against
 the chest, in front of and below the right shoulder, and the right arm passes outside it with the
 elbow up. The last table of this section gives the fit of the harp of 0.975 (round
 2026-11-13, `reports/2026-11-13-deer-arms/`). The table before it gives the fit of the harp of
@@ -345,7 +342,7 @@ strings, inside their frame, in 90 % of the samples.
 | Right paw twist p95 at rest (limit 170) | 26 | 82 |
 | Right grip turn p50 (limit 45) | 40 | 20 |
 
-**Color map** (`tools/tripo-maps.py deer`). The tool scales the source to 2048 pixels (Lanczos) and
+**Color map** (`tools/rig/tripo-maps.py deer`). The tool scales the source to 2048 pixels (Lanczos) and
 writes WebP quality 60, method 6 (Pillow 13.0.0). No texel changes its color.
 
 **Normal map.** The same run writes `deer-normal.webp` from the normal map of the FBX, as for the

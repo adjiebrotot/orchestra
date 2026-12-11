@@ -1,0 +1,473 @@
+/* The test page (design 7.1): the list of the roles at the left side, the stage canvas, and one
+   panel of controls, with the tokens of design 2.8. */
+
+:root {
+  --panel-glass: rgba(21, 18, 16, 0.96);
+  --line: rgba(255, 240, 220, 0.1);
+  --text: #efe8dc;
+  --text-dim: #b5aa99;
+  --accent: #e7b45a;
+  --accent-strong: #f0c676;
+  --on-accent: #1a140d;
+  --track: rgba(255, 240, 220, 0.2);
+  --radius-float: 12px;
+  --radius-button: 8px;
+  --target-compact: 32px;
+  --roles-width: 240px;
+  color-scheme: dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 14px;
+  color: var(--text);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0908;
+}
+
+#stage {
+  position: fixed;
+  top: 0;
+  left: var(--roles-width);
+  display: block;
+  width: calc(100% - var(--roles-width));
+  height: 100%;
+}
+
+/* The list of the roles stays at the left side, and it scrolls on its own. */
+#roles {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--roles-width);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 8px;
+  border-right: 1px solid var(--line);
+  background: var(--panel-glass);
+  font-size: 13px;
+}
+
+#roles h1 {
+  margin: 0 4px 8px;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.species summary {
+  padding: 6px 4px;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.species ul {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 0 0 0 12px;
+  list-style: none;
+}
+
+.species button {
+  width: 100%;
+  min-height: 28px;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+
+.species button[aria-current='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+#roles-toggle {
+  display: none;
+}
+
+/* The head of the panel: the name of the role between the buttons of the role before and the
+   role after, and the button that folds the controls in the corner. The head stays when the
+   controls fold. */
+#panel button {
+  white-space: nowrap;
+}
+
+#panel-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#role-name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-compact);
+  padding: 0;
+}
+
+#panel {
+  position: fixed;
+  top: 16px;
+  left: calc(var(--roles-width) + 16px);
+  display: grid;
+  gap: 8px;
+  width: 288px;
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+  background: var(--panel-glass);
+  font-size: 13px;
+}
+
+#panel-body {
+  display: grid;
+  gap: 8px;
+}
+
+#panel-body[hidden] {
+  display: none;
+}
+
+#panel-toggle {
+  margin-left: 4px;
+  border-color: transparent;
+  color: var(--text-dim);
+}
+
+#panel-toggle:hover {
+  color: var(--text);
+}
+
+#panel-toggle[aria-expanded='true'] .when-folded,
+#panel-toggle[aria-expanded='false'] .when-open {
+  display: none;
+}
+
+/* A narrow screen puts the panel at the bottom, over the floor, so that it does not cover the
+   animal. The panel starts folded there (`foldPanel()` of `test-page/main.ts`). The list of the
+   roles becomes a drawer, which the button at the top left opens (`roleDrawer()`). */
+@media (max-width: 600px) {
+  #stage {
+    left: 0;
+    width: 100%;
+  }
+
+  #roles {
+    width: min(85%, 300px);
+    padding-top: 64px;
+    transition:
+      transform 160ms,
+      visibility 160ms;
+  }
+
+  #roles:not([data-open]) {
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+
+  #roles-toggle {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 3;
+    display: block;
+  }
+
+  #panel {
+    top: auto;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    width: auto;
+    max-height: 45%;
+  }
+
+  #panel:has(#panel-body[hidden]) {
+    right: auto;
+  }
+}
+
+#panel label,
+#panel summary {
+  color: var(--text-dim);
+}
+
+button {
+  min-height: var(--target-compact);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: rgba(255, 240, 220, 0.06);
+  color: var(--text);
+  font: inherit;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+button {
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: rgba(255, 240, 220, 0.12);
+}
+
+button:active,
+button[aria-pressed='true'] {
+  background: rgba(255, 240, 220, 0.18);
+}
+
+/* The pause button and the sound switch: an icon and a short text. While the loop is paused, the
+   pause button has an accent outline. While the sound plays, the sound switch has one. */
+.buttons button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#play[data-paused],
+#sound[aria-checked='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#play[data-paused] .when-playing,
+#play:not([data-paused]) .when-paused,
+#sound[aria-checked='true'] .when-off,
+#sound[aria-checked='false'] .when-on {
+  display: none;
+}
+
+#sound[aria-checked='false'] {
+  color: var(--text-dim);
+}
+
+/* The switch of rest mode shows both modes, with the current one in the accent color. A click
+   anywhere on it changes the mode. */
+#mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 4px;
+  min-height: 44px;
+  padding: 3px;
+  font-weight: 600;
+}
+
+#mode span {
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--radius-button) - 2px);
+  color: var(--text-dim);
+}
+
+#mode[aria-checked='false'] [data-side='play'],
+#mode[aria-checked='true'] [data-side='rest'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* A touch screen keeps the hover after a tap, so only a mouse shows the hover of the switch. */
+@media (hover: hover) {
+  #mode:hover [data-side] {
+    color: var(--text);
+  }
+
+  #mode:hover[aria-checked='false'] [data-side='play'],
+  #mode:hover[aria-checked='true'] [data-side='rest'] {
+    background: var(--accent-strong);
+    color: var(--on-accent);
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* A row of buttons in one outline, as the segmented buttons of design 2.8. The button of the
+   current speed or camera preset has the accent color. */
+.segmented {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.segmented button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.segmented button:hover {
+  background: rgba(255, 240, 220, 0.12);
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--line);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The key hint of a control. A touch screen has no keys, so the hints do not show there. */
+kbd {
+  margin-left: 4px;
+  padding: 0 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+#mode kbd {
+  align-self: center;
+  margin: 0 4px;
+}
+
+/* The hint of an icon button sits in its bottom right corner. */
+.icon-button kbd {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  font-size: 9px;
+  line-height: 10px;
+}
+
+[aria-pressed='true'] > kbd {
+  border-color: rgba(26, 20, 13, 0.3);
+  color: var(--on-accent);
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.time-row kbd {
+  margin-left: 2px;
+}
+
+output {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+pre {
+  max-height: 160px;
+  margin: 6px 0 0;
+  overflow-y: auto;
+  color: var(--text);
+  font-size: 12px;
+}
+
+#status {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+#status:empty {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A button that a click focused shows no focus ring after a key of the page (design 2.4). */
+[data-pointer-focus]:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  #roles {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+  }
+
+  .icon-button {
+    width: 44px;
+  }
+
+  kbd,
+  .time-row .keys {
+    display: none;
+  }
+}

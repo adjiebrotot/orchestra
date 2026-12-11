@@ -348,35 +348,52 @@ from the first position (derived).
 
 ## 4. Use in the app
 
-The holds are in `WIND_HOLDS` of `src/pose/winds.ts`, one for each instrument, with a hold of each
+The holds are in `WIND_HOLDS` of `packages/core/src/pose/winds.ts`, one for each instrument, with a hold of each
 species that plays it (`PANDA_TROMBONE`, `FOX_FLUTE`, and the others). The notes, the slide, the
-valves, and the breath come from `src/pose/wind-notes.ts`. The paws of the meshes are mittens with
+valves, and the breath come from `packages/core/src/pose/wind-notes.ts`. The paws of the meshes are mittens with
 one finger bone and a thumb with no bone, so no wind player shows single fingertips, and no thumb
 reaches a key or a thumb rest.
 
 These facts hold for each wind player:
 
-- **The breath time (1.6).** The breath in takes `WIND_MOTION.inhaleSec`, and ends at the first
-  note of a phrase after a gap of at least `PHRASE_GAP_SEC`.
+- **The breath time (1.6).** The breath in takes one beat, as a player breathes on the beat before
+  the entry, within `WIND_MOTION.inhaleMinSec` and `inhaleMaxSec`, about the 300 ms of a reed
+  player and the 0.4 s to 0.6 s of one beat. It ends at the first note of a phrase after a gap of
+  at least `PHRASE_GAP_SEC`. A longer and louder phrase takes a deeper breath
+  (`WIND_MOTION.breathFullSec`, `breathSoft`). No source gives the depth for each length.
 - **The breath motion (1.6).** The app differs: the spine leans back at the top of the breath
   (`WIND_BODY.breath`), in place of an expansion of the chest and the abdomen.
 - **The fingering (7).** Each note takes the fingering of the charts of section 7
-  (`windFingering()` of `src/pose/wind-fingering.ts`), and section 7.5 gives its use. The paws
+  (`windFingering()` of `packages/core/src/pose/wind-fingering.ts`), and section 7.5 gives its use. The paws
   curl as one block (`WindHold.gripCurl`, `WIND_BODY.keyCurl`).
 - **The lift (1.7, 2.2).** The winds lift first in the count-in (`REST_MOTION` of
-  `src/pose/rest.ts`). Each wind takes the longer lift of a carried instrument
+  `packages/core/src/pose/rest.ts`). Each wind takes the longer lift of a carried instrument
   (`REST_MOTION.liftSec.carried`), with the mean time of the lowering, so that the player brings
   the instrument up calmly and breathes before the entry. No source gives the time.
-- **The long rest (2.3).** In a rest of at least `LONG_REST.minSec` (`src/pose/long-rests.ts`),
+- **The grips in the lift (2.4, 3).** Each paw that holds the instrument at rest keeps its grip
+  of the play in the lift and the lowering, so the instrument rides in the closed paw. A free paw
+  takes its grip in a short step at the start of the lift, and leaves it at the end of the
+  lowering (`WindHold.gripStep`). No source gives the hand path of the lift. The flute, the
+  trumpet, and the clarinet go out to the left, up, and forward in the middle of the move
+  (`WindHold.moveArc`), so that the free left arm stays in front of the chest and away from the
+  torso (1.8).
+- **The long rest (2.3).** In a rest of at least `LONG_REST.minSec` (`packages/core/src/pose/long-rests.ts`),
   each wind player lowers the instrument to its rest pose, and lifts it again so that the lift
   ends at least one beat before the entry. The oboe does not lie across the legs: each wind keeps
   the rest place of its hold. No source gives the shortest rest in which a player lowers the
   instrument, so the app uses a rest of a few bars.
+- **The accent of the trunk.** The upper body leans a little forward from the hips into a loud chord
+  (`accentAt()`, `ACCENT_LEANS`). The head, the instrument, and both arms follow the chest, so the
+  mouthpiece stays at the mouth. A seeded factor of each player scales the lean
+  (`PlayerPlan.effort`). Only a real accent counts (`accentSizes()`): a loud chord that is clearly
+  louder than the chords just before it, or a loud entry, with at least `ACCENT_MOTION.gapSec` from
+  one lean to the next. Reason: a lean on each loud chord pumped the trunk and the head up to four
+  times each second. No source gives the size (derived).
 
 ### 4.1 The trombone of the panda
 
 The panda plays with `PANDA_TROMBONE` and `PANDA_PLAY`. The trombone is `trombone()` of
-`src/models/instruments/brass.ts`.
+`packages/core/src/models/instruments/brass.ts`.
 
 The app follows these facts:
 
@@ -410,7 +427,9 @@ The app follows these facts:
   (`planSlide()`, `SLIDE_ALTERNATE`). The steps keep the order of the real distances
   (`slideTravel()`).
 - **The slide move (1.5).** The slide moves late and fast, ends at the note start, and stops in
-  each position (`WIND_MOTION.slideSec`). The speed grows with the distance.
+  each position (`WIND_MOTION.slideSec`). Each move takes about one time, so the speed grows with
+  the distance. In fast notes, a move takes at least `WIND_MOTION.slideSecPerTravel` for each
+  1.0 of its travel, and a long move starts in an earlier note of the old position.
 - **The rest (1.7).** The slide stays closed.
 - **The seated posture (1.8).** The panda sits upright, off the chair back, with the thighs down
   and the soles flat (design 5.2).
@@ -453,10 +472,13 @@ The app follows these facts:
   reaches across the body. The flute lies about square to the face and slopes down to the right
   (`FOX_FLUTE_BACK`, `play`). The left paw holds the flute near the lip plate from its front
   (`gripShiftL`), and the right paw lies behind the flute and a little below it, so that the fingers
-  of both paws curl over the top onto the keys (`aimSide`, `gripCurl`). The right paw points up,
+  of both paws curl over the top onto the keys (`aimSide`, `gripCurl`). The left fingers curl
+  less than a grip around the tube, because a deeper curl folds the knuckle crease of the short
+  left paw of the fox. The right paw points up,
   and its palm faces the flute and the audience, as a flutist turns the right palm away from the
   body (`aimSigns`). At rest, the flute stands on
-  the right thigh in the right paw (`rest`, `restShift`, `gripAround`). A seated flutist can rest
+  the right thigh, with the right paw on its grip of the play, as a flutist keeps the right hand
+  on the right-hand keys [42] (`rest`, `restShift`). A seated flutist can rest
   the free left hand on the thigh, but the short arm of the fox does not reach the top of the thigh.
   So the seated fox rests the free left paw on the top of the left haunch near the hip. The paw
   hangs in line with the forearm, with no bend at the wrist, as a relaxed hand hangs from a loose
@@ -511,11 +533,12 @@ The app follows these facts:
   the clarinet from the side of its own shoulder, with the palm on the tube and the fingers curled
   over the front (`gripShiftL`, `gripShiftR`, `aimSide`, `gripCurl`): the left paw on the upper
   joint and the right paw on the lower joint, as the fingering chart puts the left hand above the
-  right hand [93], with the right paw below the thumb rest [49] [50]. At rest, the bell stands on
-  the front of the right knee, and the clarinet leans with its top out to the right and a little
-  forward (`rest`, `restShift`), as a seated player puts the bell on the knee [60]. The right paw
-  holds the upper joint (`restGripShiftR`), and the left paw hangs free beside the left haunch
-  (`restArms`, `restFreeL`). The round belly leaves no room for the clarinet between the knees.
+  right hand [93], with the right paw below the thumb rest [49] [50]. At rest, the bell stands a
+  little above the front of the right knee, and the clarinet leans with its top out to the right
+  and a little forward (`rest`, `restShift`), as a seated player puts the bell on the knee [60].
+  The right paw keeps its grip of the play below the thumb rest [60], and the left paw hangs free
+  beside the left haunch (`restArms`, `restFreeL`). The round belly leaves no room for the clarinet
+  between the knees.
 - **The woodwind palms (2.3, 2.4, 3).** Each paw of the oboe, the clarinet, and the bassoon holds
   its tube from the side of its own shoulder. The palm faces the tube, the fingers curl over the
   front in a C, and the thumb points up the tube (`faceTube`, `aimAcross`, `aimSide`).
@@ -532,7 +555,7 @@ The app follows these facts:
   below the face. The horn lies across the body: the lead pipe goes from the mouthpiece along the
   hoop, the coil stands in front of the right side of the chest with its top at the height of the
   chin, and the bell opens back and to the right, beside the right side of the belly, off the leg
-  (`HORN`, `HORN_PLANE` of `src/models/instruments/brass.ts`). The left hoof lies beside the
+  (`HORN`, `HORN_PLANE` of `packages/core/src/models/instruments/brass.ts`). The left hoof lies beside the
   valve casings with its toes on the levers (`gripShiftL`). The right hoof lies in the bell near its
   axis and points into the bell (`HORN.palm`, `aimAcross`). The mouthpiece rests on the
   lips under the snout disc, at the mouth line of the body (`mouthHeight`, design 4.4). The Tripo
@@ -550,7 +573,9 @@ The app follows these facts:
   their hold (`restAim`).
 - **The trumpet (2.1, `MONKEY_TRUMPET`).** The right paw presses the valves, and the left paw
   holds the trumpet around the upright casings (`faceTube`). The right palm lies above the valves
-  and faces down, with the fingers arched down onto them (`gripShiftR`, `aimSide`). The right paw
+  and faces down, with the fingers arched down onto them (`gripShiftR`, `aimSide`). The right fingers curl less at
+  the mouth than at rest (`playCurl`), because the full curl folds the knuckle crease of the right
+  paw, and the right paw carries the trumpet at rest. The right paw
   points up along its forearm and a part of the way across the valves, so that the right wrist
   stays nearly straight, as the wrists of a brass player stay in line with the arms (1.1). The
   trumpet points straight ahead and "slightly down" [19]: the line from the mouthpiece to the bell
@@ -565,7 +590,7 @@ The app follows these facts:
   trumpet chart (7.3). The rim presses the lips 0.2 cm (`lipShift`). The monkey stands erect with
   the shoulders over the hips (1.8).
 - **The tuba (3, `RHINO_TUBA`).** The rhino stands, and the tuba stands against its body, so the
-  paws carry no weight (`INSTRUMENT_SUPPORTS.tuba` of `src/models/player.ts`). The right palm faces
+  paws carry no weight (`INSTRUMENT_SUPPORTS.tuba` of `packages/core/src/models/player.ts`). The right palm faces
   the valve tops, and the left paw grips the main branch at its back left side, with the back of
   the paw out to the left and the finger tips on the branch (`gripShiftL`, `aimSide`). The branch is
   about 15 cm wide, so the paw does not close around it. Both elbows point down and out, away from the rib cage. The bell stands at the
@@ -573,9 +598,9 @@ The app follows these facts:
   round belly (`play`, `TUBA_BELL_LEAN`). At rest, the tuba stays on the body: its top turns
   forward about its bottom bow, and the mouthpiece leaves the lips (`rest`, `restShift`). The rim rests on the lips with its top on the upper lip, and the lead
   pipe starts at the end of the mouthpiece shank, in front of the chin (`lipShift`, `tuba()` of
-  `src/models/instruments/brass.ts`).
+  `packages/core/src/models/instruments/brass.ts`).
 - **The size rule of the winds (2.1, 2.4, 3).** A recast trumpeter, clarinetist, or flutist plays
-  a smaller instrument when its arms are short (`windRule()` of `tools/wind-size.ts`, design 4.6).
+  a smaller instrument when its arms are short (`windRule()` of `tools/rig/src/wind-size.ts`, design 4.6).
   The smallest size is the smallest instrument with the same hold and fingering, at the share of
   the real length that the app shows (0.85, `BRASS`, `WOODWINDS`). A pocket trumpet is 24 cm long
   [71], an E-flat clarinet about 49 cm [72], and a piccolo about 33 cm [74]. The app takes a
@@ -617,9 +642,9 @@ The app does not follow these facts:
 - **The shared clarinet rest (3).** The clarinet stands at the right side in the right paw, with
   the bell on nothing, and the left paw leaves its grip. A seated player keeps the right thumb on
   the thumb rest with the bell on the chair or the knee.
-- **The clarinet rest (3).** The bell rests on nothing. The round belly reaches the seat front, so
-  an upright clarinet has no room on the seat, and on the right knee the left forearm goes into
-  the belly.
+- **The clarinet rest (3).** The bell stands a little above the front of the right knee. The
+  right paw keeps its grip of the play, and the right arm does not reach lower. The round belly
+  reaches the seat front, so an upright clarinet has no room on the seat.
 - **The bassoon (3).** The app has no strap. The Tripo beaver has short arms, so it plays a
   bassoon of 0.7 (`SpeciesParams.bassoonScale`), its shoulders turn forward (`reach`,
   `reachL`), and the boot joint turns forward of the round belly (`BEAVER_PLAY`). The bell top
@@ -934,7 +959,7 @@ Each source opened on 2026-10-18, except where its entry gives another date.
 
 ## 6. The parts of the instruments
 
-The models of `src/models/instruments/woodwinds.ts` and `brass.ts` follow these parts (design
+The models of `packages/core/src/models/instruments/woodwinds.ts` and `brass.ts` follow these parts (design
 4.6, "Winds").
 
 ### 6.1 Brass
@@ -1080,7 +1105,7 @@ fingers 1 to 3 of one hand that close a hole or a plate. "½" is a half hole.
 
 ### 7.5 Use in the app
 
-`windFingering()` of `src/pose/wind-fingering.ts` gives each note its fingering from the charts
+`windFingering()` of `packages/core/src/pose/wind-fingering.ts` gives each note its fingering from the charts
 above, a pure function of the note and the notes before it. Design 5.3 gives the motion.
 
 The app follows these facts:
@@ -1095,13 +1120,16 @@ The app follows these facts:
 - **The slide (7.3, 1.3).** Each note takes the lowest position of the chart. A short note takes
   an alternate position on a higher partial when that saves at least two positions of travel from
   the note before (`SLIDE_ALTERNATE`).
-- **The presses (7.4).** A press and a release end at the note start and take
-  `WIND_MOTION.pressSec` and `releaseSec`, about two times the measured times, so that each move
-  shows in at least one frame at 60 frames each second. The press adds a small curl to the grip
-  of the paw (`WIND_BODY.keyCurl`), so the fingers stay close to the keys.
+- **The presses (7.4).** A press and a release end at the note start. The press adds a small curl
+  to the grip of the paw (`WIND_BODY.keyCurl`), so the fingers stay close to the keys.
 
 The app does not follow these facts:
 
+- **The key time (7.4).** A move of the fingers takes half of the time from the note before, from
+  30 ms to 80 ms (`WIND_MOTION.moveShare`, `moveMinSec`, `moveMaxSec`), in place of the 10 ms to
+  16 ms of a key. In fast notes, the paw shows a part of each change of the close
+  (`WIND_MOTION.fastGapSec`). The paw curls as one block, so a move of a real key time flapped the
+  whole paw in a trill.
 - **Single fingers (7.1).** The paws of the wind bodies have one `fingers` bone, so a paw shows the
   count of its closed holes or pressed valves, and no single finger. No thumb, little finger,
   register key, octave key, whisper key, or trigger moves.

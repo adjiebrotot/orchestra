@@ -1,0 +1,220 @@
+/* The sheet music: a strip above the bar (design 11.6). The chunk `sheet` holds this file, so the
+   inline CSS of index.html does not grow. The strip has the glass panel of the drawer. It moves
+   down while the bar hides, as the note lights do, and it ends at the left of the open drawer. */
+.sheet {
+  /* The height of the bar and the two gaps around it. */
+  --bar-zone: calc(var(--bar-gap) + 64px);
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--bar-zone) + 4px);
+  max-height: 45vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--panel-glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  transition: translate 0.2s;
+}
+
+.sheet[hidden] {
+  display: none;
+}
+
+body:has(.bar.is-hidden) .sheet {
+  translate: 0 calc(var(--bar-zone) - 12px);
+}
+
+@media (min-width: 700px) {
+  body:has(.drawer:not([hidden])) .sheet {
+    right: 364px;
+  }
+}
+
+/* The hint "Drag to look around" would stand behind the strip. */
+body:has(.sheet:not([hidden])) .drag-hint {
+  display: none;
+}
+
+.sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 16px;
+  border-bottom: 1px solid var(--line-faint);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.sheet-bars {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sheet .spacer {
+  flex: 1;
+}
+
+/* The chip gives way first in a narrow head, so that the buttons keep their size. */
+.sheet .chip {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 20px;
+  line-height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.sheet .chip[hidden] {
+  display: none;
+}
+
+.sheet-close {
+  flex: none;
+  min-width: var(--target-compact);
+  min-height: var(--target-compact);
+}
+
+/* The button "Edit the score": a text button of the library (design 10.2). */
+.sheet-edit {
+  flex: none;
+  min-width: 0;
+  min-height: var(--target-compact);
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.sheet-edit:hover {
+  color: var(--text);
+}
+
+.sheet-edit[hidden] {
+  display: none;
+}
+
+.sheet-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sheet-message {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.sheet-view {
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 12px 8px;
+}
+
+.sheet-page {
+  position: relative;
+  color: var(--text);
+}
+
+/* The hidden host draws the next page before the turn. abcjs measures its text, so the drawing
+   keeps its layout and only hides. The host has no size, so that it adds no scroll width. */
+.sheet-page.is-ahead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The SVG of abcjs has its own size and paints. The rule of the icons of ui.css does not hold
+   here. */
+.sheet-svg svg {
+  display: block;
+  width: auto;
+  height: auto;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+/* The colors of the score: abcjs draws with currentColor, and `add_classes` gives the classes. */
+.sheet-page .abcjs-staff,
+.sheet-page .abcjs-bar,
+.sheet-page .abcjs-staff-extra,
+.sheet-page .abcjs-bar-number,
+.sheet-page .abcjs-voice-name {
+  color: var(--text-dim);
+}
+
+.sheet-page .abcjs-voice-name {
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.sheet-page .is-now {
+  color: var(--accent);
+}
+
+/* The play line and its soft glow. */
+.sheet-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 10px 3px rgba(231, 180, 90, 0.18);
+  pointer-events: none;
+}
+
+/* On a phone, the strip stands above the bar of a phone, and the page scrolls sideways. */
+@media (max-width: 699px) {
+  .sheet {
+    left: 8px;
+    right: 8px;
+    bottom: 76px;
+    max-height: 40vh;
+  }
+
+  .sheet-head {
+    padding-left: 12px;
+  }
+}
+
+/* A touch control keeps 44 px (design 2.8). */
+@media (pointer: coarse) {
+  .sheet-close,
+  .sheet-edit {
+    min-height: 44px;
+  }
+
+  .sheet-close {
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+}

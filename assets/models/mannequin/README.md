@@ -8,7 +8,7 @@ so the mannequin is an original model.
 
 | Item | Value |
 |---|---|
-| Source | `tools/blender/mannequin.py`, an original script of the project |
+| Source | `tools/rig/blender/mannequin.py`, an original script of the project |
 | License | CC BY-NC 4.0 (`../LICENSE`), as the other models of this folder. It is no third-party file, so the third-party license file (design 7.3) has no entry for it |
 | Writer | Blender 5.2.2 LTS: Khronos glTF Blender I/O v5.2.40, and the FBX exporter 5.15.0 |
 
@@ -17,8 +17,8 @@ so the mannequin is an original model.
 Run the script from the root of the tree, one time for each preset:
 
 ```sh
-blender -b --factory-startup --python tools/blender/mannequin.py -- human --out assets/models/mannequin
-blender -b --factory-startup --python tools/blender/mannequin.py -- animal --out assets/models/mannequin
+blender -b --factory-startup --python tools/rig/blender/mannequin.py -- human --out assets/models/mannequin
+blender -b --factory-startup --python tools/rig/blender/mannequin.py -- animal --out assets/models/mannequin
 ```
 
 Two runs give the same bytes. The script runs Blender again with `PYTHONHASHSEED=0`, because the

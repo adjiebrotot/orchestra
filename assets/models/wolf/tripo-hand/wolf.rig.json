@@ -1,5 +1,5 @@
 {
- "sha256": "fca800f9d1d79e8d1174d7bf6b0a776feff8f3b8dd455bfdb8bbf6045fa992e5",
+ "sha256": "fd126e9c6cc602ce8632f6fe7c287f88b3333b6a939124a6a592522ccaedff73",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -128,8 +128,8 @@
     0.606657,
     0.165915
    ],
-   "vertices": 222,
-   "weights": "34d03aa56807bab6"
+   "vertices": 274,
+   "weights": "ea146507ab3b8cb2"
   },
   "fingers_L": {
    "head": [
@@ -137,8 +137,8 @@
     0.600609,
     0.202001
    ],
-   "vertices": 315,
-   "weights": "8a926b00d8085d59"
+   "vertices": 352,
+   "weights": "c11ba2687be5a96c"
   },
   "clavicle_R": {
    "head": [
@@ -182,8 +182,8 @@
     0.606657,
     0.165915
    ],
-   "vertices": 223,
-   "weights": "676c947027c85676"
+   "vertices": 275,
+   "weights": "52f36b3964ced513"
   },
   "fingers_R": {
    "head": [
@@ -191,8 +191,8 @@
     0.600609,
     0.202001
    ],
-   "vertices": 315,
-   "weights": "315d5c29d583732e"
+   "vertices": 352,
+   "weights": "b9cb91ebb8b33fb4"
   },
   "thigh_L": {
    "head": [
@@ -469,7 +469,10 @@
   "arm_down_L": 0.005513,
   "arm_down_R": 0.005483,
   "legs_straight_L": 0.058544,
-  "legs_straight_R": 0.058634
+  "legs_straight_R": 0.058634,
+  "arm_raise_L": 0.002538,
+  "arm_raise_R": 0.002537,
+  "arm_raise_L2": 0.004866
  },
  "extras": {
   "seat": {
@@ -479,6 +482,51 @@
    "back": -0.07999999821186066,
    "halfWidth": 0.15000000596046448
   },
+  "raise": [
+   {
+    "side": "L",
+    "turn": [
+     -0.0258,
+     -0.4201,
+     -0.2853,
+     0.8611
+    ],
+    "fade": [
+     25.0,
+     50.0
+    ],
+    "target": "arm_raise_L"
+   },
+   {
+    "side": "R",
+    "turn": [
+     -0.0209,
+     0.4889,
+     0.2954,
+     0.8205
+    ],
+    "fade": [
+     30.0,
+     50.0
+    ],
+    "target": "arm_raise_R"
+   },
+   {
+    "side": "L",
+    "turn": [
+     0.0953,
+     0.1705,
+     0.2497,
+     0.9484
+    ],
+    "fade": [
+     15.0,
+     25.0
+    ],
+    "bone": "hand",
+    "target": "arm_raise_L2"
+   }
+  ],
   "hinges": {
    "L": [
     -0.3535,
