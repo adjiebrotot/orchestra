@@ -5,6 +5,8 @@ camera director, a stage designer, and an MP4 render.
 
 Live site: <https://orchestra.adjiebrotots.com/>
 
+This line is a test edit from Claude Duet. It changes no code.
+
 Orchestra is based on [Pawchestra](https://github.com/qiao/pawchestra) by Xueqiao (Joe) Xu. The
 fork follows upstream with git merges. See [License](#license) below.
 
