@@ -32,7 +32,10 @@ import type {
   LightSettings,
   ScreenCue,
   ScreenMaterial,
+  WindSettings,
 } from './backdrop-settings.ts';
+import { CLOTH, Cloth, ClothBatch } from './cloth.ts';
+import type { ClothPlan, ClothPlane } from './cloth.ts';
 import { FLAG_ASPECT, drawFlag, flagArtReady } from './country-flags.ts';
 import { STAGE_STYLES } from './stage-style.ts';
 import type { DressingStyle } from './stage-style.ts';
@@ -42,6 +45,8 @@ import { SPLAY, splayWalls } from './hall/hall-splay.ts';
 import { DEFAULT_SCENE } from './venue.ts';
 import type { SceneId } from './venue.ts';
 import { WOOD_GALLERY, WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall/wood-hall-room.ts';
+import { windAt, windState } from './wind.ts';
+import type { WindState } from './wind.ts';
 
 /**
  * The places and the sizes of the stage dressing (design 4.5, backdrop), in meters, or in stage
@@ -122,46 +127,11 @@ export const BACKDROP = {
     /** The height step between two pairs of staffs on a pole. */
     pairStep: 1.1,
     /**
-     * The hang of a flag at the limpness 0 and at the limpness 1 (`FlagSettings.limpness`), as the
-     * flags of an indoor hall (the reference images of the indoor flags, design 4.5). The hall
-     * has no wind, so a limp flag hangs from its hoist: its top edge falls steeply from the
-     * finial, the fly hangs low, and deep vertical pleats gather its width. `start` and `end` are
-     * the angles of the top edge below the horizontal at the hoist and at the fly, in radians.
-     * `gather` is the share of the horizontal run of the top edge that the pleats leave open.
-     * `wrap` is the share of the full curl of the cloth around the staff (the indoor flags of the
-     * reference images wrap the cloth in front of the pole). `folds` is the count of the pleats across the flag, and `depth` their depth in widths.
-     * `crease` is the shade in the hollow of a pleat, a part of the light. `wave` is the sway at
-     * the fly, in meters: the slow drift of the air.
+     * The cloth of a flag (design 4.5, cloth): the particles across the width and down the
+     * height, the mass in kilograms per square meter (FlagWaver), and the stiffness of the bend
+     * springs at the limpness 0 and 1 (`FlagSettings.limpness`).
      */
-    hang: {
-      stiff: {
-        start: 0,
-        end: 0.3,
-        gather: 1,
-        wrap: 0,
-        folds: 1.3,
-        depth: 0.04,
-        crease: 0.15,
-        wave: 0.07,
-      },
-      limp: {
-        start: 1.1,
-        end: 1.42,
-        gather: 0.85,
-        wrap: 1,
-        folds: 2.5,
-        depth: 0.08,
-        crease: 0.6,
-        wave: 0.02,
-      },
-    },
-    /**
-     * The wave of a flag in a wind (`FlagSettings.waving`): ripples that run from the hoist to
-     * the fly, and grow toward the fly, where the cloth is free. `amplitude` is the swing of the
-     * main ripple at the fly, in meters, `waves` its count across the flag, and `speed` its
-     * angular speed, in radians per second. `flutter` is the share of a second, faster ripple.
-     */
-    flutter: { amplitude: 0.11, waves: 1.6, speed: 5.5, flutter: 0.3 },
+    cloth: { cols: 12, rows: 8, density: 0.11, bend: [0.3, 0.03] },
     /**
      * The lean of each lower pair of staffs toward the audience, in radians. The flags of two
      * pairs hang one above the other, so the lean keeps the lower pair in front of the upper one.
@@ -185,6 +155,31 @@ export const BACKDROP = {
       poleRadius: 0.024,
       baseRadius: 0.26,
     },
+    /**
+     * The wall poles, as the flags on the front of a building: the height of the root of each
+     * pole above the floor, the distance between two poles along the wall, the angle of a pole
+     * above the horizontal, the length of the pole beyond the hoist, the radius of a pole, and
+     * the side of the plate on the wall. Where the venue has no wall at a group
+     * (`DressingAnchors.flags.wall`), each pole stands on its own mast with a round base.
+     */
+    wall: {
+      root: 3.1,
+      spacing: 1.0,
+      rise: (22 * Math.PI) / 180,
+      beyond: 0.2,
+      poleRadius: 0.022,
+      plate: 0.14,
+      mastRadius: 0.04,
+    },
+  },
+  /**
+   * The cloth of a banner (design 4.5, cloth): the particles across and down, the mass in
+   * kilograms per square meter (a heavier cloth with a weighted hem), the stiffness of the bend
+   * springs, and the share of the width that the top edge gathers into soft folds.
+   */
+  bannerCloth: {
+    standing: { cols: 8, rows: 12, density: 0.35, bend: 0.3, gather: 0.04, folds: 2.5 },
+    hanging: { cols: 8, rows: 12, density: 0.3, bend: 0.25, gather: 0.08, folds: 3 },
   },
   /** The screen behind the orchestra, above the heads of the back row. */
   screen: {
@@ -315,6 +310,11 @@ export interface DressingAnchors {
     readonly side: readonly DressingSpot[];
     /** The group in the middle of an odd count, or `null` for none. */
     readonly middle: DressingSpot | null;
+    /**
+     * The distance from a side group and from the middle group back to the wall behind it (-z of
+     * the spot), for the wall poles. `null` gives no wall, so each wall pole stands on a mast.
+     */
+    readonly wall: { readonly side: number | null; readonly middle: number | null };
   };
   readonly light: DressingLight;
 }
@@ -496,7 +496,11 @@ function hallAnchors(side: number): DressingAnchors {
       },
     ],
     hanging: { rows, mount: 'wall' },
-    flags: { side: flags, middle: { x: 0, y: 0, z: room.z0 + place.standingOut + 0.5, yaw: 0 } },
+    flags: {
+      side: flags,
+      middle: { x: 0, y: 0, z: room.z0 + place.standingOut + 0.5, yaw: 0 },
+      wall: { side: place.flagFromWall, middle: place.standingOut + 0.5 },
+    },
     light: dressingLight(side),
   };
 }
@@ -544,6 +548,7 @@ function woodHallAnchors(side: number): DressingAnchors {
     flags: {
       side: place.flagAngles.map((angle) => spot(angle, place.flagScale, floor)),
       middle: null,
+      wall: { side: null, middle: null },
     },
     light: dressingLight(side),
   };
@@ -607,6 +612,7 @@ function outdoorAnchors(side: number, place: OutdoorPlaces, gap: number): Dressi
         yaw: (spot.yaw * Math.PI) / 180,
       })),
       middle: null,
+      wall: { side: null, middle: null },
     },
     light: dressingLight(side),
   };
@@ -665,23 +671,37 @@ const SCREEN_VIDEO = {
   rateStep: 0.05,
 } as const;
 
-/** A list of triangles: positions, and texture coordinates and wave weights for a cloth. */
+/** A cloth to build: its image, and its plan in the axes of the item. */
+interface PlannedCloth {
+  readonly texture: ClothTexture;
+  readonly plan: ClothPlan;
+}
+
+/**
+ * A cloth in the wind: the cosine and the sine of the turn of its item, and the place of its
+ * middle in the stage axes, where it feels the wind.
+ */
+interface MovingCloth {
+  readonly cloth: Cloth;
+  readonly cos: number;
+  readonly sin: number;
+  readonly x: number;
+  readonly z: number;
+}
+
+/** The air of one step of a cloth, which each step changes. */
+interface ClothAirState {
+  readonly wind: Vector3;
+  ripple: number;
+  time: number;
+}
+
+const CLOTH_AIR: ClothAirState = { wind: new Vector3(), ripple: 0, time: 0 };
+
+/** A list of triangles: positions and texture coordinates. */
 class Triangles {
   readonly positions: number[] = [];
   readonly uvs: number[] = [];
-  readonly waves: number[] = [];
-  /** The shade of the crease of a pleat at each vertex that has one, by the vertex index. */
-  readonly #creases = new Map<number, number>();
-
-  /**
-   * Sets the shade of the crease at the last vertex: the part of the light that the folds around
-   * it block.
-   *
-   * @param shade The shade, from 0 for no shade to 1.
-   */
-  crease(shade: number): void {
-    this.#creases.set(this.waves.length - 1, shade);
-  }
 
   /**
    * Adds the triangles of a geometry, moved by a matrix.
@@ -696,7 +716,6 @@ class Triangles {
     for (let i = 0; i < position.count; i++) {
       this.positions.push(position.getX(i), position.getY(i), position.getZ(i));
       this.uvs.push(0, 0);
-      this.waves.push(0);
     }
     flat.dispose();
     geometry.dispose();
@@ -716,12 +735,6 @@ class Triangles {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3));
     geometry.setAttribute('uv', new BufferAttribute(new Float32Array(this.uvs), 2));
-    geometry.setAttribute('wave', new BufferAttribute(new Float32Array(this.waves), 1));
-    const creases = new Float32Array(this.waves.length);
-    for (const [i, shade] of this.#creases) {
-      creases[i] = shade;
-    }
-    geometry.setAttribute('crease', new BufferAttribute(creases, 1));
     geometry.computeBoundingSphere();
     return geometry;
   }
@@ -751,200 +764,221 @@ export function bannerRise(cut: BannerCut, u: number, width: number): number {
   }
 }
 
-/** The folds of a cloth: their count across the width, their depth, and the share at the top. */
-interface Folds {
-  readonly count: number;
-  readonly depth: number;
-  /** The share of the depth at the top edge. The bottom edge has the full depth. */
-  readonly top: number;
+/** The cloth of one row of banners: see {@link BACKDROP}.bannerCloth. */
+interface BannerCloth {
+  readonly cols: number;
+  readonly rows: number;
+  readonly density: number;
+  readonly bend: number;
+  /** The share of the width that the top edge gathers. */
+  readonly gather: number;
+  /** The count of the folds across the width. */
+  readonly folds: number;
 }
 
 /**
- * Adds a banner cloth: a grid that hangs down from its top edge, with folds and a cut bottom
- * edge. The texture covers the box of the banner, so a cut removes a part of the image.
+ * Gives the plan of a banner cloth (design 4.5, cloth): a grid that hangs down from its pinned
+ * top edge, with a cut bottom edge. Each column runs from the top edge to the cut, so the
+ * texture covers the box of the banner and a cut removes a part of the image. The top edge
+ * gathers a part of the width into soft folds. The depth of the folds keeps the length of the
+ * top edge: a sine of the amplitude `a` with `k` waves over the width `w` is longer than `w` by
+ * about (π a k / w)².
  *
- * @param list The triangles.
- * @param matrix The place of the top middle of the banner.
+ * @param top The top middle of the banner.
  * @param width The width.
  * @param height The height, from the top edge to the lowest point.
  * @param cut The cut of the bottom edge.
- * @param folds The folds.
- * @param mirror True to show the image mirrored, as the back of a cloth.
+ * @param cloth The cloth of the row.
+ * @param planes The planes that the cloth stays in front of.
+ * @returns The plan.
  */
-function addCloth(
-  list: Triangles,
-  matrix: Matrix4,
+export function bannerPlan(
+  top: Vector3,
   width: number,
   height: number,
   cut: BannerCut,
-  folds: Folds,
-  mirror = false,
-): void {
-  const cols = 14;
-  const rows = 20;
-  const point = new Vector3();
-  const vertex = (i: number, j: number): void => {
-    const u = i / cols;
-    const bottom = -height + bannerRise(cut, u, width);
-    const y = (bottom * j) / rows;
-    const share = folds.top + ((1 - folds.top) * j) / rows;
-    const z = folds.depth * share * Math.sin(u * Math.PI * 2 * folds.count + 0.7);
-    point.set((u - 0.5) * width, y, z).applyMatrix4(matrix);
-    list.positions.push(point.x, point.y, point.z);
-    list.uvs.push(mirror ? 1 - u : u, 1 + y / height);
-    list.waves.push(0);
-  };
-  for (let i = 0; i < cols; i++) {
-    for (let j = 0; j < rows; j++) {
-      vertex(i, j);
-      vertex(i, j + 1);
-      vertex(i + 1, j + 1);
-      vertex(i, j);
-      vertex(i + 1, j + 1);
-      vertex(i + 1, j);
+  cloth: BannerCloth,
+  planes: readonly ClothPlane[],
+): ClothPlan {
+  const { cols, rows } = cloth;
+  const count = (cols + 1) * (rows + 1);
+  const flat = new Float32Array(count * 3);
+  const start = new Float32Array(count * 3);
+  const uvs = new Float32Array(count * 2);
+  const depth = (width * Math.sqrt(cloth.gather)) / (Math.PI * cloth.folds);
+  for (let j = 0; j <= rows; j++) {
+    for (let i = 0; i <= cols; i++) {
+      const n = i + j * (cols + 1);
+      const u = i / cols;
+      const y = ((-height + bannerRise(cut, u, width)) * j) / rows;
+      const x = (u - 0.5) * width;
+      flat.set([top.x + x, top.y + y, top.z], 3 * n);
+      const fold = depth * Math.sin(u * Math.PI * 2 * cloth.folds + 0.7);
+      start.set([top.x + x * (1 - cloth.gather), top.y + y, top.z + fold], 3 * n);
+      uvs.set([u, 1 + y / height], 2 * n);
     }
   }
+  return {
+    cols,
+    rows,
+    flat,
+    start,
+    uvs,
+    pinned: 'row',
+    density: cloth.density,
+    bend: cloth.bend,
+    planes,
+  };
 }
 
 /** The distance of the hoist of a flag from the axis of its staff, in meters: the sleeve. */
 const FLAG_CORE = 0.035;
 
-/** The hang of a flag at one limpness: a mix of the two ends of {@link BACKDROP}.flags.hang. */
-export interface FlagHang {
-  /** The share of the stiff angle of the staff in the angle of the top edge, from 0 to 1. */
-  readonly stiffness: number;
-  /** The angle of the top edge below the horizontal at the hoist, for a limp flag, in radians. */
-  readonly start: number;
-  /** The angle of the top edge below the horizontal at the fly, for a limp flag, in radians. */
-  readonly end: number;
-  /** The share of the horizontal run of the top edge that the pleats leave open. */
-  readonly gather: number;
-  /** The share of the full curl of the cloth around the staff. */
-  readonly wrap: number;
-  /** The count of the pleats from the hoist to the fly. */
-  readonly folds: number;
-  /** The depth of the pleats, in widths. */
-  readonly depth: number;
-  /** The shade in the hollow of a pleat, a part of the light. */
-  readonly crease: number;
-  /** The sway at the fly, in meters. */
-  readonly wave: number;
+/**
+ * The first folds of a flag cloth: the count of the waves across the cloth, and their depth at
+ * the free edge, in meters. A flat cloth in still air stays flat, so the first places of a flag
+ * have small waves, and gravity deepens them into folds.
+ */
+const FLAG_FOLDS = { count: 1.5, depth: 0.04 } as const;
+
+/**
+ * Gives the depth of the first fold of a flag at a place across it ({@link FLAG_FOLDS}).
+ *
+ * @param u The place across the cloth, from 0 to 1.
+ * @returns The depth, in meters.
+ */
+function foldOf(u: number): number {
+  return FLAG_FOLDS.depth * Math.sin(2 * Math.PI * FLAG_FOLDS.count * u);
 }
 
 /**
- * Gives the hang of a flag at a limpness (design 4.5, backdrop).
+ * Gives the stiffness of the bend springs of a flag at a limpness (design 4.5, cloth).
  *
  * @param limpness The limpness, from 0 to 1.
- * @returns The mix of the stiff hang and the limp hang.
+ * @returns The stiffness, from 0 to 1.
  */
-export function flagHang(limpness: number): FlagHang {
-  const { stiff, limp } = BACKDROP.flags.hang;
+export function flagBend(limpness: number): number {
+  const [stiff, soft] = BACKDROP.flags.cloth.bend;
   const t = Math.min(1, Math.max(0, limpness));
-  const mix = (a: number, b: number): number => a + (b - a) * t;
-  return {
-    stiffness: 1 - t,
-    start: mix(stiff.start, limp.start),
-    end: mix(stiff.end, limp.end),
-    gather: mix(stiff.gather, limp.gather),
-    wrap: mix(stiff.wrap, limp.wrap),
-    folds: mix(stiff.folds, limp.folds),
-    depth: mix(stiff.depth, limp.depth),
-    crease: mix(stiff.crease, limp.crease),
-    wave: mix(stiff.wave, limp.wave),
-  };
+  return stiff + (soft - stiff) * t;
 }
 
 /**
- * Adds a flag on a staff in the still air of the hall, as the indoor flags of the reference
- * images. The hoist runs down the staff from its tip. The top edge leaves the hoist and falls
- * toward the floor, more steeply toward the fly ({@link FlagHang}), so the fly hangs lower than
- * the hoist. A stiff flag starts the top edge along its first direction
- * ({@link FlagHang}.stiffness). Each row of the cloth follows the top edge, so the hem runs
- * parallel to the staff, as a flag on a tilted pole. The vertical pleats take a part of the
- * horizontal run of the top edge ({@link FlagHang}.gather), and the top edge keeps its length.
- * The pleats start at the hoist, run down the cloth, and open a little toward the hem. The wave
- * weight grows from the hoist to the fly.
+ * Gives the plan of a flag on a staff (design 4.5, cloth). The hoist runs down the staff from its
+ * tip, and the pinned hoist holds the cloth. The cloth starts flat, out from the staff, and
+ * gravity and the wind bring it to its hang before the first frame (`CLOTH.settleSec`).
  *
- * @param list The triangles.
  * @param tip The tip of the staff.
  * @param along The unit direction down the staff, from the tip.
- * @param out The unit direction from the hoist to the fly of a stiff flag, in the plane x-y.
+ * @param out The unit direction from the hoist to the fly of the flat flag, at a right angle to
+ *   the staff.
  * @param width The width, from the hoist to the fly.
  * @param height The height, along the staff.
  * @param mirror True to show the image mirrored, as the back of the flag.
- * @param hang The hang of the flag.
+ * @param bend The stiffness of the bend springs ({@link flagBend}).
+ * @param planes The planes that the cloth stays in front of.
+ * @returns The plan.
  */
-function addFlag(
-  list: Triangles,
+export function flagPlan(
   tip: Vector3,
   along: Vector3,
   out: Vector3,
   width: number,
   height: number,
   mirror: boolean,
-  hang: FlagHang,
-): void {
-  const cols = 40;
-  const rows = 28;
-  // The top edge, in the vertical plane of the flag: `side` is the horizontal direction to the
-  // fly, and each angle is below the horizontal.
-  const side = Math.sign(out.x) || 1;
-  const outAngle = Math.atan2(-out.y, Math.abs(out.x));
-  const first = outAngle * hang.stiffness + hang.start * (1 - hang.stiffness);
-  const last = Math.max(first, (outAngle + 0.3) * hang.stiffness + hang.end * (1 - hang.stiffness));
-  const step = width / cols;
-  // The top edge: the horizontal run of each point from the finial, and its drop.
-  const top: [number, number][] = [[0, 0]];
-  let run = 0;
-  let drop = 0;
-  for (let i = 1; i <= cols; i++) {
-    const f = (i - 0.5) / cols;
-    const angle = first + (last - first) * f ** 0.8;
-    run += Math.cos(angle) * step;
-    drop -= Math.sin(angle) * step;
-    top.push([run, drop]);
-  }
-  // A limp flag wraps around its staff: the cross-section of the cloth at each height leaves the
-  // staff to the side away from the fly, curls in front of the staff, and opens out to the fly.
-  // Thus the staff stands inside the cloth, as the indoor flags of the reference images. The
-  // curl grows a little toward the hem. A stiff flag runs straight out to the fly.
-  const limp = 1 - hang.stiffness;
-  const power = 1 + 0.2 * limp;
-  const span = hang.gather * run;
+  bend: number,
+  planes: readonly ClothPlane[],
+): ClothPlan {
+  const { cols, rows, density } = BACKDROP.flags.cloth;
+  const count = (cols + 1) * (rows + 1);
+  const flat = new Float32Array(count * 3);
+  const start = new Float32Array(count * 3);
+  const uvs = new Float32Array(count * 2);
+  const normal = new Vector3().crossVectors(along, out).normalize();
   const point = new Vector3();
-  const vertex = (i: number, j: number): void => {
-    const f = i / cols;
-    const s = j / rows;
-    const [tx, ty] = top[i] ?? [0, 0];
-    const across = run > 0 ? tx / run : f;
-    // The pleats start at the hoist, and they open a little toward the hem.
-    const open = Math.min(1, across * 4) * (0.75 + 0.25 * s);
-    const wave = Math.sin(Math.PI * 2 * hang.folds * across + 0.3 * s);
-    const curl = limp * hang.wrap * (0.8 + 0.4 * s);
-    const bow = Math.sin(Math.PI * across);
-    const outward = span * (across ** power - 0.6 * curl * bow);
-    const front = span * 0.35 * curl * bow + hang.depth * width * open * wave;
-    point.copy(tip).addScaledVector(along, s * height);
-    point.x += side * (outward + FLAG_CORE * (1 - curl));
-    point.y += ty;
-    point.z += front + FLAG_CORE * curl;
-    list.positions.push(point.x, point.y, point.z);
-    list.uvs.push(mirror ? 1 - f : f, 1 - s);
-    list.waves.push(f);
-    // The hollow of a pleat, seen from the hall, gets less light, as the dark creases of a
-    // hanging flag.
-    list.crease(hang.crease * open * (1 - wave) * 0.5);
-  };
-  for (let i = 0; i < cols; i++) {
-    for (let j = 0; j < rows; j++) {
-      vertex(i, j);
-      vertex(i + 1, j + 1);
-      vertex(i, j + 1);
-      vertex(i, j);
-      vertex(i + 1, j);
-      vertex(i + 1, j + 1);
+  for (let j = 0; j <= rows; j++) {
+    for (let i = 0; i <= cols; i++) {
+      const n = i + j * (cols + 1);
+      const f = i / cols;
+      const s = j / rows;
+      point
+        .copy(tip)
+        .addScaledVector(along, s * height)
+        .addScaledVector(out, FLAG_CORE + f * width);
+      flat.set([point.x, point.y, point.z], 3 * n);
+      point.addScaledVector(normal, foldOf(f) * f);
+      start.set([point.x, point.y, point.z], 3 * n);
+      uvs.set([mirror ? 1 - f : f, 1 - s], 2 * n);
     }
   }
+  return {
+    cols,
+    rows,
+    flat,
+    start,
+    uvs,
+    pinned: 'col',
+    density,
+    bend,
+    planes,
+  };
+}
+
+/**
+ * Gives the plan of a flag that hangs from a wall pole (design 4.5, cloth), as the flags on the
+ * front of a building. The hoist runs along the pole, and the cloth hangs straight down from it.
+ * The top edge of the flag (with the canton) is at the tip of the pole, so the texture of an
+ * upright banner (`drawFlag()` with `upright`) shows it the right way from the side where the
+ * tip is at the left. The other side shows the back of the flag.
+ *
+ * @param root The point of the pole where the hoist starts, near the wall.
+ * @param pole The unit direction of the pole, out from the wall.
+ * @param hoist The length of the hoist along the pole.
+ * @param drop The length of the cloth down from the pole.
+ * @param bend The stiffness of the bend springs ({@link flagBend}).
+ * @param planes The planes that the cloth stays in front of.
+ * @returns The plan.
+ */
+export function wallFlagPlan(
+  root: Vector3,
+  pole: Vector3,
+  hoist: number,
+  drop: number,
+  bend: number,
+  planes: readonly ClothPlane[],
+): ClothPlan {
+  // The hoist runs across the grid and the drop down it, so the columns follow the short side.
+  const { cols: rows, rows: cols, density } = BACKDROP.flags.cloth;
+  const count = (cols + 1) * (rows + 1);
+  const flat = new Float32Array(count * 3);
+  const start = new Float32Array(count * 3);
+  const uvs = new Float32Array(count * 2);
+  const normal = new Vector3(pole.z, 0, -pole.x).normalize();
+  const point = new Vector3();
+  for (let j = 0; j <= rows; j++) {
+    for (let i = 0; i <= cols; i++) {
+      const n = i + j * (cols + 1);
+      const a = i / cols;
+      const s = j / rows;
+      point.copy(root).addScaledVector(pole, a * hoist);
+      point.y -= FLAG_CORE + s * drop;
+      flat.set([point.x, point.y, point.z], 3 * n);
+      point.addScaledVector(normal, foldOf(a) * s);
+      start.set([point.x, point.y, point.z], 3 * n);
+      uvs.set([1 - a, 1 - s], 2 * n);
+    }
+  }
+  return {
+    cols,
+    rows,
+    flat,
+    start,
+    uvs,
+    pinned: 'row',
+    density,
+    bend,
+    planes,
+  };
 }
 
 /**
@@ -962,7 +996,6 @@ function addBox(list: Triangles, center: Vector3, size: Vector3): void {
     for (const p of [a, b, d, a, d, e]) {
       list.positions.push(p.x, p.y, p.z);
       list.uvs.push(0, 0);
-      list.waves.push(0);
     }
   };
   quad(c(-1, -1, 1), c(1, -1, 1), c(1, 1, 1), c(-1, 1, 1));
@@ -1006,7 +1039,6 @@ function addRod(list: Triangles, from: Vector3, to: Vector3, radius: number): vo
     for (const p of [a, b, c, a, c, d]) {
       list.positions.push(p.x, p.y, p.z);
       list.uvs.push(0, 0);
-      list.waves.push(0);
     }
   }
 }
@@ -1033,7 +1065,6 @@ function addKnob(list: Triangles, center: Vector3, radius: number): void {
     for (const p of [a, b, top, a, bottom, b]) {
       list.positions.push(p.x, p.y, p.z);
       list.uvs.push(0, 0);
-      list.waves.push(0);
     }
   }
 }
@@ -1055,7 +1086,6 @@ function addBase(list: Triangles, center: Vector3, radius: number): void {
     for (const p of [a, top, b]) {
       list.positions.push(p.x, p.y, p.z);
       list.uvs.push(0, 0);
-      list.waves.push(0);
     }
   }
 }
@@ -1182,42 +1212,17 @@ export function flagsOfGroup(
 }
 
 const CLOTH_VERTEX = /* glsl */ `
-attribute float wave;
-attribute float crease;
-uniform float uTime;
-uniform float uWave;
-uniform vec4 uFlutter;
 uniform float uPlaneZ;
 varying vec2 vUv;
 varying vec3 vWorld;
-varying float vCrease;
 void main() {
-  vCrease = crease;
   // A camera behind the dressing sees no part of it, as the cutaway of the hall.
   if (cameraPosition.z < uPlaneZ) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     return;
   }
-  vec3 p = position;
-  // A limp flag sways slowly as a whole, with a soft ripple that runs to the fly.
-  float sway = sin(uTime * 0.7 + p.x * 0.4) * wave;
-  float ripple = 0.3 * sin(wave * 5.0 - uTime * 1.1 + p.y * 0.9);
-  p.z += uWave * wave * (sway + ripple);
-  // A flag in a wind: ripples run from the hoist to the fly, and the free fly swings the most.
-  // uFlutter holds the amplitude (0 for still air), the count of the waves, the speed, and the
-  // share of the fast ripple. The height and the place of the flag shift the phase, so the
-  // crests run on a slant and the flags do not move as one.
-  if (uFlutter.x > 0.0) {
-    float k = 6.2831853 * uFlutter.y;
-    float phase = k * wave - uFlutter.z * uTime + 0.8 * p.y + 1.7 * p.x;
-    float main = sin(phase);
-    float fast = sin(2.3 * phase + 1.1 * p.y + 0.6 * uTime);
-    float reach = wave * (0.35 + 0.65 * wave);
-    p.z += uFlutter.x * reach * (main + uFlutter.w * fast);
-    p.y += 0.25 * uFlutter.x * reach * cos(phase);
-  }
   vUv = uv;
-  vec4 world = modelMatrix * vec4(p, 1.0);
+  vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
 }
@@ -1244,7 +1249,6 @@ uniform float uWallHeight;
 uniform float uFloorY;
 varying vec2 vUv;
 varying vec3 vWorld;
-varying float vCrease;
 void main() {
   vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
   vec3 view = normalize(cameraPosition - vWorld);
@@ -1256,7 +1260,7 @@ void main() {
   float facing = max(0.0, dot(n, to / distance));
   float glow = uGlow / (1.0 + pow(distance / uReach, 2.0));
   float height = clamp((vWorld.y - uFloorY) / uWallHeight, 0.0, 1.0);
-  float light = (uAmbient + glow * (0.3 + 0.7 * facing)) * mix(1.0, uTop, height) * (1.0 - vCrease);
+  float light = (uAmbient + glow * (0.3 + 0.7 * facing)) * mix(1.0, uTop, height);
   // The texture has premultiplied alpha, so a filtered edge of a transparent image gets no dark
   // fringe.
   vec4 image = texture2D(uMap, uUvBox.xy + vUv * uUvBox.zw);
@@ -1443,7 +1447,16 @@ export class Backdrop {
   #screenLevel = 1;
   /** The height over the width of the screen of the last build. */
   #screenAspectBuilt = 9 / 16;
-  readonly #waving: ShaderMaterial[] = [];
+  /** The cloths of the last build, with their places in the wind. */
+  readonly #cloths: MovingCloth[] = [];
+  /** The meshes of the cloths, which take the new places after each frame. */
+  readonly #batches: ClothBatch[] = [];
+  /** The wind of the settings in the venue of the last build. */
+  #wind: WindState = windState(DEFAULT_BACKDROP.wind, DEFAULT_SCENE);
+  /** The time of the moving effects at the last frame, or `NaN` before the first frame. */
+  #clothTime = Number.NaN;
+  /** The time of the last frame that the steps of the cloth did not use, in seconds. */
+  #clothDebt = 0;
   /** The videos that the screen plays. */
   readonly #videos = new Set<HTMLVideoElement>();
   /** The song time of the last frame, in seconds, for the play rate of the videos. */
@@ -1481,6 +1494,17 @@ export class Backdrop {
   }
 
   /**
+   * Sets the wind of the user (design 4.5, wind) with no new build: the cloths feel the new wind
+   * from the next frame.
+   *
+   * @param wind The wind settings.
+   */
+  setWind(wind: WindSettings): void {
+    this.#settings = { ...this.#settings, wind };
+    this.#wind = windState(wind, this.#scene);
+  }
+
+  /**
    * Builds the dressing again for a stage, the settings, and a venue. The venue gives the anchors
    * of the dressing ({@link dressingAnchors}). With no venue, the venue of the last build stays.
    *
@@ -1494,6 +1518,7 @@ export class Backdrop {
     this.#scene = scene;
     this.#anchors = dressingAnchors(scene, Math.max(stageSide, 1));
     this.#style = STAGE_STYLES[settings.style].dressing;
+    this.#wind = windState(settings.wind, scene);
     this.#clear();
     if (stageSide <= 0) {
       return;
@@ -1552,18 +1577,14 @@ export class Backdrop {
   }
 
   /**
-   * Moves the dressing to a frame: the image of the screen, and the wave of the flags.
+   * Moves the dressing to a frame: the image of the screen, and the cloths in the wind.
    *
    * @param songSec The song time, for the screen cues.
-   * @param timeSec The time of the moving effects, in seconds (`effectTime()`).
+   * @param timeSec The time of the moving effects, in seconds (`effectTime()`). A time that does
+   *   not move (reduced motion) keeps each cloth at its settled hang.
    */
   frame(songSec: number, timeSec: number): void {
-    for (const material of this.#waving) {
-      const time = material.uniforms['uTime'];
-      if (time) {
-        time.value = timeSec;
-      }
-    }
+    this.#moveCloths(timeSec);
     const screen = this.#screen;
     const wallSec = performance.now() / 1000;
     const songRate =
@@ -1597,6 +1618,55 @@ export class Backdrop {
       }
     }
     this.#playVideos(targets, songRate);
+  }
+
+  /**
+   * Moves the cloths by the fixed steps of {@link CLOTH} up to a time (design 4.5, cloth). A
+   * frame gives at most `CLOTH.maxSteps` steps, so a slow frame or a hidden page drops time and
+   * the cloth does not jump.
+   *
+   * @param timeSec The time of the moving effects, in seconds.
+   */
+  #moveCloths(timeSec: number): void {
+    const last = this.#clothTime;
+    this.#clothTime = timeSec;
+    if (this.#cloths.length === 0 || !(timeSec > last)) {
+      return;
+    }
+    const step = CLOTH.step;
+    const debt = this.#clothDebt + Math.min(timeSec - last, CLOTH.maxSteps * step);
+    const steps = Math.floor(debt / step);
+    this.#clothDebt = debt - steps * step;
+    for (let k = 0; k < steps; k++) {
+      const time = timeSec - (steps - 1 - k) * step;
+      for (const moving of this.#cloths) {
+        moving.cloth.step(step, this.#airOf(moving, time));
+      }
+    }
+    if (steps > 0) {
+      for (const batch of this.#batches) {
+        batch.sync();
+      }
+    }
+  }
+
+  /**
+   * Gives the air of a cloth at a time: the wind at the middle of the cloth, in the axes of its
+   * mesh.
+   *
+   * @param moving The cloth.
+   * @param time The time, in seconds.
+   * @returns The air. The same object comes back on each call.
+   */
+  #airOf(moving: MovingCloth, time: number): ClothAirState {
+    const air = CLOTH_AIR;
+    const wind = windAt(this.#wind, time, moving.x, moving.z, air.wind);
+    const { x, z } = wind;
+    wind.x = x * moving.cos - z * moving.sin;
+    wind.z = x * moving.sin + z * moving.cos;
+    air.ripple = this.#wind.ripple;
+    air.time = time;
+    return air;
   }
 
   /**
@@ -1669,7 +1739,8 @@ export class Backdrop {
     this.group.clear();
     this.#target = this.group;
     this.#screen = null;
-    this.#waving.length = 0;
+    this.#cloths.length = 0;
+    this.#batches.length = 0;
   }
 
   /**
@@ -1800,9 +1871,6 @@ export class Backdrop {
         uTop: { value: light.top },
         uWallHeight: { value: light.wallHeight },
         uFloorY: { value: this.#anchors.floorY },
-        uTime: { value: 0 },
-        uWave: { value: 0 },
-        uFlutter: { value: [0, 0, 0, 0] },
         uPlaneZ: { value: planeZ },
       },
     });
@@ -1849,36 +1917,48 @@ export class Backdrop {
   }
 
   /**
-   * Adds the cloths of a row of banners, one mesh for each image.
+   * Adds cloths, one mesh for each image (design 4.5, cloth). Each cloth settles in the wind of
+   * the time 0 before its first frame, so a new build shows the cloth at its hang.
    *
    * @param planeZ The cutaway plane.
-   * @param cloths The cloths: the image, and a function that adds the cloth.
+   * @param cloths The cloths: the image, and the plan of the cloth in the axes of the item.
    * @param name The name of the meshes.
    */
-  #addCloths(
-    planeZ: number,
-    cloths: readonly {
-      readonly texture: ClothTexture;
-      readonly add: (list: Triangles) => void;
-    }[],
-    name: string,
-  ): ShaderMaterial[] {
-    const groups = new Map<Texture, { box: UvBox; list: Triangles }>();
-    for (const cloth of cloths) {
-      let entry = groups.get(cloth.texture.texture);
+  #addCloths(planeZ: number, cloths: readonly PlannedCloth[], name: string): void {
+    const item = this.#target;
+    const cos = Math.cos(item.rotation.y);
+    const sin = Math.sin(item.rotation.y);
+    const groups = new Map<Texture, { box: UvBox; cloths: Cloth[] }>();
+    for (const { texture, plan } of cloths) {
+      let entry = groups.get(texture.texture);
       if (!entry) {
-        entry = { box: cloth.texture.box, list: new Triangles() };
-        groups.set(cloth.texture.texture, entry);
+        entry = { box: texture.box, cloths: [] };
+        groups.set(texture.texture, entry);
       }
-      cloth.add(entry.list);
+      const cloth = new Cloth(plan);
+      const lx = cloth.positions[3 * cloth.middle] ?? 0;
+      const lz = cloth.positions[3 * cloth.middle + 2] ?? 0;
+      const moving: MovingCloth = {
+        cloth,
+        cos,
+        sin,
+        x: item.position.x + lx * cos + lz * sin,
+        z: item.position.z - lx * sin + lz * cos,
+      };
+      for (let t = 0; t < CLOTH.settleSec; t += CLOTH.step) {
+        cloth.step(CLOTH.step, this.#airOf(moving, t), CLOTH.settleDamping);
+      }
+      this.#cloths.push(moving);
+      entry.cloths.push(cloth);
     }
-    const materials: ShaderMaterial[] = [];
-    for (const [texture, { box, list }] of groups) {
+    for (const [texture, { box, cloths: list }] of groups) {
+      const batch = new ClothBatch(list);
       const material = this.#material(planeZ, texture, box, '#ffffff', this.#style.sheen.cloth);
-      materials.push(material);
-      this.#add(list, material, name);
+      const mesh = new Mesh(batch.geometry, material);
+      mesh.name = name;
+      item.add(mesh);
+      this.#batches.push(batch);
     }
-    return materials;
   }
 
   /**
@@ -1945,7 +2025,7 @@ export class Backdrop {
     const floor = 0;
     const inner = this.#rowInner(row, screen, place.screenGap, place.width);
     const metal = new Triangles();
-    const cloths: { texture: ClothTexture; add: (list: Triangles) => void }[] = [];
+    const cloths: PlannedCloth[] = [];
     const slots = rowSlots(
       images.length,
       inner,
@@ -1974,17 +2054,15 @@ export class Backdrop {
       addRod(metal, new Vector3(x, poleTop, z), new Vector3(x + half, barY, z + 0.04), 0.004);
       const texture = id ? this.#texture(id, aspect, true, used) : null;
       if (texture) {
-        const matrix = new Matrix4().makeTranslation(x, top, z + 0.06);
-        cloths.push({
-          texture,
-          add: (list) => {
-            addCloth(list, matrix, place.width, height, set.cut, {
-              count: 2.5,
-              depth: 0.025,
-              top: 0.4,
-            });
-          },
-        });
+        const plan = bannerPlan(
+          new Vector3(x, top, z + 0.06),
+          place.width,
+          height,
+          set.cut,
+          BACKDROP.bannerCloth.standing,
+          [],
+        );
+        cloths.push({ texture, plan });
       }
     }
     const planeZ = cutawayZ(row.spot, row.halfSpan);
@@ -2076,7 +2154,12 @@ export class Backdrop {
         }
       }
     }
-    const cloths: { texture: ClothTexture; add: (list: Triangles) => void }[] = [];
+    const cloths: PlannedCloth[] = [];
+    // A row on wall brackets hangs in front of the wall.
+    const planes: ClothPlane[] =
+      mount === 'wall'
+        ? [{ point: new Vector3(0, 0, -place.wallGap), normal: new Vector3(0, 0, 1) }]
+        : [];
     for (const [i, x] of slots.entries()) {
       const id = images[i] ?? null;
       const aspect = this.#aspectOf(id, set.aspect, place.flagAspect);
@@ -2090,17 +2173,15 @@ export class Backdrop {
       addRod(dark, new Vector3(x + half - 0.05, top, z), new Vector3(x, battenY, z), 0.005);
       const texture = id ? this.#texture(id, aspect, true, used) : null;
       if (texture) {
-        const matrix = new Matrix4().makeTranslation(x, top - 0.01, z + 0.03);
-        cloths.push({
-          texture,
-          add: (list) => {
-            addCloth(list, matrix, place.width, height, set.cut, {
-              count: 3,
-              depth: 0.06,
-              top: 0.15,
-            });
-          },
-        });
+        const plan = bannerPlan(
+          new Vector3(x, top - 0.03, z + 0.03),
+          place.width,
+          height,
+          set.cut,
+          BACKDROP.bannerCloth.hanging,
+          planes,
+        );
+        cloths.push({ texture, plan });
       }
     }
     const planeZ = cutawayZ(row.spot, span);
@@ -2120,6 +2201,12 @@ export class Backdrop {
    *   flags of the reference images.
    * - `fan`: wooden poles that fan out from one base on the floor, as the indoor flag stand of the
    *   reference images.
+   * - `wall`: short poles that rise out of the wall behind the group, each flag hanging down along
+   *   its pole, as the flags on the front of a building. Where the venue has no wall at the group,
+   *   each pole stands on its own mast.
+   *
+   * Each flag is a cloth in the wind (design 4.5, cloth). The limpness sets the stiffness of its
+   * bend springs.
    *
    * @param set The settings of the flags.
    * @param screen The width and the height of the screen, or `null` with no screen.
@@ -2127,16 +2214,17 @@ export class Backdrop {
    */
   #buildFlags(set: FlagSettings, screen: ScreenSize | null, used: Set<string>): void {
     const place = BACKDROP.flags;
-    const hang = flagHang(set.limpness);
+    const bend = flagBend(set.limpness);
     const anchors = this.#anchors;
-    const places: { spot: DressingSpot; foot: number; height: number }[] = [];
+    const places: { spot: DressingSpot; foot: number; height: number; wall: number | null }[] = [];
     const sides = anchors.flags.side;
+    const wall = anchors.flags.wall;
     for (let j = 0; j < Math.floor(set.groups / 2); j++) {
       const spot = sides[Math.min(j, sides.length - 1)];
       if (spot) {
         const left = { ...spot, x: -spot.x, yaw: -spot.yaw };
-        places.push({ spot: left, foot: 0, height: place.poleHeight });
-        places.push({ spot, foot: 0, height: place.poleHeight });
+        places.push({ spot: left, foot: 0, height: place.poleHeight, wall: wall.side });
+        places.push({ spot, foot: 0, height: place.poleHeight, wall: wall.side });
       }
     }
     const middleScreen = anchors.screen.spots.length === 1 ? anchors.screen.spots[0] : undefined;
@@ -2147,15 +2235,21 @@ export class Backdrop {
             spot: { ...middleScreen, z: middleScreen.z - 0.08 },
             foot: anchors.screen.bottom + screen[1] + BACKDROP.screen.bezel,
             height: place.middlePole,
+            wall: null,
           });
         }
       } else if (anchors.flags.middle) {
         // A floor stand in the middle would hide a middle screen, so it stands only without one.
-        places.push({ spot: anchors.flags.middle, foot: 0, height: place.poleHeight });
+        places.push({
+          spot: anchors.flags.middle,
+          foot: 0,
+          height: place.poleHeight,
+          wall: wall.middle,
+        });
       }
     }
     const order = places.map(({ spot }) => spot.x).toSorted((a, b) => a - b);
-    for (const { spot, foot, height } of places) {
+    for (const { spot, foot, height, wall: back } of places) {
       // In a symmetrical order, the right group mirrors the left group, so the flag order runs
       // from the outside in.
       const mirrorGroup = set.arrangement === 'mirror' && spot.x > 0;
@@ -2166,7 +2260,7 @@ export class Backdrop {
         places.length,
       );
       this.#at(spot, 'flag-group', () => {
-        this.#flagGroup(set, hang, spot, [foot, height], groupFlags, mirrorGroup, used);
+        this.#flagGroup(set, bend, spot, [foot, height], back, groupFlags, mirrorGroup, used);
       });
     }
   }
@@ -2175,18 +2269,20 @@ export class Backdrop {
    * Adds one flag group in the axes of its spot.
    *
    * @param set The settings of the flags.
-   * @param hang The hang of the flags.
+   * @param bend The stiffness of the bend springs of the cloth ({@link flagBend}).
    * @param spot The spot of the group.
    * @param pole The height of the foot of the pole, and the pole height, for a tall pole.
+   * @param wall The distance back to the wall behind the group, for the wall poles, or `null`.
    * @param flags The flag of each staff.
    * @param mirrorGroup True to swap the sides, for the right group of a symmetrical order.
    * @param used The keys of the textures.
    */
   #flagGroup(
     set: FlagSettings,
-    hang: FlagHang,
+    bend: number,
     spot: DressingSpot,
     pole: readonly [foot: number, height: number],
+    wall: number | null,
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
     used: Set<string>,
@@ -2194,7 +2290,10 @@ export class Backdrop {
     const place = BACKDROP.flags;
     const metal = new Triangles();
     const wood = new Triangles();
-    const cloths: { texture: ClothTexture; add: (list: Triangles) => void }[] = [];
+    const cloths: PlannedCloth[] = [];
+    // A flag on the floor stays above the floor.
+    const planes: ClothPlane[] =
+      pole[0] === 0 ? [{ point: new Vector3(0, 0, 0), normal: new Vector3(0, 1, 0) }] : [];
     const hangFlag = (id: string, tip: Vector3, along: Vector3, out: Vector3): void => {
       const aspect = this.#aspectOf(id, 0, FLAG_ASPECT);
       const width = place.flagWidth;
@@ -2204,15 +2303,10 @@ export class Backdrop {
         return;
       }
       const start = tip.clone().addScaledVector(along, 0.06);
-      start.z += 0.02;
       // A flag with its fly to the left shows its back, mirrored, as in the reference image.
       const mirror = out.x < 0;
-      cloths.push({
-        texture,
-        add: (list) => {
-          addFlag(list, start, along, out, width, height, mirror, hang);
-        },
-      });
+      const plan = flagPlan(start, along, out, width, height, mirror, bend, planes);
+      cloths.push({ texture, plan });
     };
     // A floor stand or a fan hangs its flags toward the middle of the stage: the side of the
     // stage center in the axes of the group.
@@ -2223,6 +2317,13 @@ export class Backdrop {
       this.#floorStands(parts, metal, flags, mirrorGroup, inward, hangFlag);
     } else if (set.stand === 'fan') {
       this.#fanStand(wood, metal, flags, mirrorGroup, inward, hangFlag);
+    } else if (set.stand === 'wall') {
+      this.#wallPoles(metal, flags, mirrorGroup, inward, wall, (id, root, along) => {
+        const texture = this.#wallFlag(id, root, along, bend, wall, used);
+        if (texture) {
+          cloths.push(texture);
+        }
+      });
     } else {
       this.#poleGroup(metal, flags, mirrorGroup, pole, hangFlag);
     }
@@ -2233,17 +2334,108 @@ export class Backdrop {
       'flag-poles',
     );
     this.#add(wood, this.#material(planeZ, null, FULL_BOX, this.#style.rod, 0.25), 'flag-stands');
-    for (const material of this.#addCloths(planeZ, cloths, 'flags')) {
-      const wave = material.uniforms['uWave'];
-      if (wave) {
-        wave.value = hang.wave;
+    this.#addCloths(planeZ, cloths, 'flags');
+  }
+
+  /**
+   * Gives the cloth of a flag on a wall pole. A built-in flag hangs with its long side down, so
+   * the texture turns it upright. An image of the user keeps its own aspect, and its top is at
+   * the pole.
+   *
+   * @param id The image id.
+   * @param root The point of the pole where the hoist starts.
+   * @param along The unit direction of the pole, out from its root.
+   * @param bend The stiffness of the bend springs of the cloth.
+   * @param wall The distance back to the wall, or `null` for a pole on a mast.
+   * @param used The keys of the textures.
+   * @returns The cloth, or `null` for an image that is not there.
+   */
+  #wallFlag(
+    id: string,
+    root: Vector3,
+    along: Vector3,
+    bend: number,
+    wall: number | null,
+    used: Set<string>,
+  ): PlannedCloth | null {
+    const [hoist, drop] = this.#wallSize(id);
+    const texture = this.#texture(id, drop / hoist, true, used);
+    if (!texture) {
+      return null;
+    }
+    const planes: ClothPlane[] =
+      wall === null ? [] : [{ point: new Vector3(0, 0, -wall), normal: new Vector3(0, 0, 1) }];
+    return { texture, plan: wallFlagPlan(root, along, hoist, drop, bend, planes) };
+  }
+
+  /**
+   * Gives the size of a flag on a wall pole.
+   *
+   * @param id The image id.
+   * @returns The length of the hoist along the pole, and the length of the cloth down from it.
+   */
+  #wallSize(id: string): readonly [hoist: number, drop: number] {
+    const width = BACKDROP.flags.flagWidth;
+    const aspect = this.#aspectOf(id, 0, FLAG_ASPECT);
+    if (id.startsWith('flag:')) {
+      return [width * aspect, width];
+    }
+    const hoist = width * FLAG_ASPECT;
+    return [hoist, hoist * aspect];
+  }
+
+  /**
+   * Adds a row of wall poles around the origin (design 4.5, backdrop), as the flags on the front
+   * of a building. Each pole rises out of the wall behind the group (at `-wall` on z) at the angle
+   * `BACKDROP.flags.wall.rise`, from a plate on the wall. With no wall, each pole sits on top of
+   * its own mast on a round base, and it points to the audience and toward the middle of the
+   * stage, so the audience sees the face of the flag.
+   *
+   * @param metal The triangles of the metal parts.
+   * @param flags The flags of the row.
+   * @param mirrorGroup True to run the flags from the right, for the right group of a
+   *   symmetrical order.
+   * @param inward The side of the stage center: 1 for +x, -1 for -x.
+   * @param wall The distance back to the wall, or `null` for no wall.
+   * @param hangFlag Adds a flag: its image, the root of the hoist on the pole, and the direction
+   *   of the pole.
+   */
+  #wallPoles(
+    metal: Triangles,
+    flags: readonly (string | null)[],
+    mirrorGroup: boolean,
+    inward: number,
+    wall: number | null,
+    hangFlag: (id: string, root: Vector3, along: Vector3) => void,
+  ): void {
+    const poles = BACKDROP.flags.wall;
+    const count = flags.length;
+    const flat =
+      wall === null ? new Vector3(inward * Math.SQRT1_2, 0, Math.SQRT1_2) : new Vector3(0, 0, 1);
+    const along = flat.clone().multiplyScalar(Math.cos(poles.rise)).setY(Math.sin(poles.rise));
+    for (const [k, id] of flags.entries()) {
+      if (!id) {
+        continue;
       }
-      const flutter = material.uniforms['uFlutter'];
-      if (flutter && set.waving) {
-        const { amplitude, waves, speed, flutter: fast } = place.flutter;
-        flutter.value = [amplitude, waves, speed, fast];
+      const slot = mirrorGroup ? count - 1 - k : k;
+      const x = (slot - (count - 1) / 2) * poles.spacing;
+      const root = new Vector3(x, poles.root, wall === null ? 0 : -wall);
+      if (wall === null) {
+        addRoundBase(metal, new Vector3(x, 0, 0));
+        addRod(metal, new Vector3(x, 0.05, 0), root, poles.mastRadius);
+        addKnob(metal, root, poles.mastRadius * 1.6);
+      } else {
+        addBox(
+          metal,
+          root.clone().setZ(root.z + 0.01),
+          new Vector3(poles.plate, poles.plate * 1.4, 0.02),
+        );
       }
-      this.#waving.push(material);
+      const length = this.#wallSize(id)[0] + poles.beyond + 0.08;
+      const tip = root.clone().addScaledVector(along, length);
+      addRod(metal, root, tip, poles.poleRadius);
+      addKnob(metal, tip.clone().addScaledVector(along, 0.03), poles.poleRadius * 1.8);
+      hangFlag(id, root.clone().addScaledVector(along, 0.08), along);
     }
   }
 
@@ -2541,7 +2733,6 @@ export class Backdrop {
     for (const [x, y, u, v] of quad) {
       surface.positions.push(x, y, z + 0.005);
       surface.uvs.push(u, v);
-      surface.waves.push(0);
     }
     const mesh = new Mesh(surface.build(), screen);
     mesh.name = 'screen';

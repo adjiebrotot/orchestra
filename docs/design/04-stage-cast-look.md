@@ -1959,7 +1959,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     front of the stage (`inFront()`).
 - **Reduced motion.** With reduced motion on, snowfall, aurora, and fairy-light twinkle freeze at
   time zero, and so do the waves, the sway of the plants, the boats, the gulls, and the clouds of
-  the island, with the shadows of its leaves and the water at its shore.
+  the island, with the shadows of its leaves and the water at its shore. The cloths of the stage
+  dressing stay at the hang that they settle to at their build.
 
 **Backdrop (stage dressing)**
 
@@ -1990,20 +1991,57 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
   of upright poles on the floor, one for each flag, with a finial, as the indoor flags of the
   reference images. "Fan stand" gives poles that fan out from one base, with the middle pole
   upright and the outer poles a little farther back. "Tall pole with staffs" gives a pole with
-  staffs in pairs that lean out to each side. With a middle screen, the middle group of an odd
+  staffs in pairs that lean out to each side. "Wall poles, flags hang down" gives a row of short
+  poles that rise out of the wall behind the group at a low angle (`BACKDROP.flags.wall`), as the flags
+  on the front of a building. Each flag hangs down along its pole, with its hoist on the pole and
+  the top edge of the flag at the tip of the pole, so its canton is at the tip
+  (`wallFlagPlan()`). A built-in flag turns upright, as a vertical banner. The hall has a wall at
+  each group (`DressingAnchors.flags.wall`). The wood hall and the outdoor venues have no wall
+  there, so each pole sits on top of its own mast on a round base, and it points to the audience
+  and to the middle of the stage. With a middle screen, the middle group of an odd
   count stands on top of the screen frame for the tall pole, and a floor stand has no middle
   group, because it would hide the screen. A venue with side screens has no middle group. Each group has a staff for each flag (`flagsOfGroup()`).
-- **Hang of a flag.** The hall has no wind, so a flag hangs from its hoist (`addFlag()`). The top
-  edge falls steeply from the finial, so the fly hangs low and the hem slants down to the fly.
-  The cross-section of the cloth at each height leaves the staff to the side away from the fly,
-  curls in front of the staff, and opens out to the fly, so the staff stands inside the cloth,
-  as in the reference images. Soft vertical pleats with dark creases run down the cloth. The
-  setting "Limpness" (0 to 100 %) mixes the two ends of `BACKDROP.flags.hang` (`flagHang()`): 0
-  holds the cloth straight out from its staff with no curl. A flag with its fly to the left shows
-  its mirrored back. The checkbox "Waving" (`FlagSettings.waving`, off by default) moves each
-  flag as in a wind: ripples run from the hoist to the fly, and the fly swings the most
-  (`BACKDROP.flags.flutter`). The phase changes with the height and the place, so the crests
-  slant and the flags do not move as one.
+- **Cloth.** Each flag and each banner is a cloth of particles and springs in the wind
+  (`packages/render/src/cloth.ts`), as the mass-spring cloth of FlagWaver
+  (https://github.com/krikienoid/flagwaver, MIT license). The code is new, and the values in SI
+  units come from FlagWaver where `CLOTH` says so. A cloth is a grid of particles
+  (`ClothPlan`). Springs join the particles along the rows and the columns, across each cell
+  (shear), and over two cells (bend). A woven cloth shears with little force, so the shear
+  springs are soft (`CLOTH.shear`), and a limp flag on an upright staff drops its fly in diagonal
+  folds. Fixed steps (`CLOTH.step`) move the particles by Verlet integration with gravity and
+  the damping of FlagWaver. Passes over the springs follow each step (`CLOTH.iterations`). One-way
+  springs from the pinned edge stop the long stretch of the soft grid (`CLOTH.slack`). The air
+  pushes each triangle along its normal: the pressure drag of FlagWaver on the velocity of the
+  wind relative to the cloth, and a linear drag at a low speed (`CLOTH.viscous`), so a cloth in
+  still air comes to rest. A skin friction along the triangle lets a flag in a strong wind stream
+  out. A small ripple pushes each particle. A cloth stays in front of a wall or above the floor
+  (`ClothPlane`).
+  - A flag on a staff pins its hoist along the staff (`flagPlan()`). A banner pins its top edge
+    along its rod, and the top edge gathers into soft folds (`bannerPlan()`). A cut removes a
+    part of the bottom edge, and the image covers the box of the banner.
+  - A new cloth starts flat with small waves, and it settles for `CLOTH.settleSec` with more
+    damping before its first frame, so a new build shows each cloth at its hang.
+  - The setting "Limpness" (0 to 100 %) sets the stiffness of the bend springs of a flag between
+    the two values of `BACKDROP.flags.cloth` (`flagBend()`). A higher limpness gives softer cloth
+    and deeper folds. A flag with its fly to the left shows its mirrored back.
+  - Each frame takes at most `CLOTH.maxSteps` steps of the time of the moving effects
+    (`effectTime()`), so a slow frame drops time and the cloth does not jump. A cloth in still
+    air sleeps when it stops. All the cloths that show one image share one mesh
+    (`ClothBatch`).
+- **Wind.** The section "Wind" of the panel sets the wind of the cloths (`WindSettings`,
+  `packages/render/src/wind.ts`). A change applies at once, with no new build
+  (`Backdrop.setWind()`).
+  - "Strength" (`WIND_STRENGTHS`, `WIND_LEVELS`): still air, a light draft, a breeze, a medium
+    wind, or a strong wind. The default "Venue default" gives a medium wind in the outdoor venues
+    and a light draft in the halls (`VENUE_WIND`), as the air conditioning of a hall. A light draft
+    moves each cloth only a little.
+  - "From" (`WIND_SIDES`): the side of the stage that the wind blows from. A small part of the
+    wind blows across, so no flag stays edge-on to the wind.
+  - "Gusts" (0 to 100 %): the change of the speed over time. The gusts are a sum of slow waves
+    that move with the wind (`windAt()`), so a gust reaches the flags upwind first, and two flags
+    do not move as one. A gust also turns the wind a little.
+  - Each cloth feels the wind at its middle, in the axes of its item.
+  - An older page that had the checkbox "Waving" on gets the medium wind (`readBackdrop()`).
 - **Screen.** An LED wall, or a projection cloth with less contrast and a hot spot. The setting
   "Aspect ratio" (`SCREEN_ASPECTS`) sets the shape of the screen. Its default "Follow the image"
   takes the aspect of the first image of the list, or the first frame of a video. A built-in flag
