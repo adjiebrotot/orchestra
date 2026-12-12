@@ -8,6 +8,7 @@ import type {
   BackdropSettings,
   LightSettings,
   ScreenCue,
+  WindSettings,
 } from '@pawchestra/render/backdrop-settings.ts';
 import {
   FLAG_ASPECT,
@@ -82,6 +83,7 @@ export class BackdropControl {
   readonly #onStyle: (style: StageStyleId) => void;
   readonly #onProps: (dressing: PropDressing) => void;
   readonly #onLight: (light: LightSettings) => void;
+  readonly #onWind: (wind: WindSettings) => void;
   #settings: BackdropSettings;
   #stageSide = 0;
   /** The venue around the stage, which places the dressing (design 4.5). */
@@ -100,6 +102,8 @@ export class BackdropControl {
    *   (design 4.5, stand banner and folder logo).
    * @param onLight Gets the light controls at the start and after each change (design 4.5, light
    *   controls).
+   * @param onWind Gets the wind at the start and after each change, for the stand banners and the
+   *   falling snow (design 4.5, wind).
    */
   constructor(
     onScreenImages: (images: readonly ScreenImage[]) => void,
@@ -107,14 +111,17 @@ export class BackdropControl {
     onStyle: (style: StageStyleId) => void,
     onProps: (dressing: PropDressing) => void,
     onLight: (light: LightSettings) => void,
+    onWind: (wind: WindSettings) => void,
   ) {
     this.#onScreenImages = onScreenImages;
     this.#onStyle = onStyle;
     this.#onProps = onProps;
     this.#onLight = onLight;
+    this.#onWind = onWind;
     this.#settings = loadBackdropSettings();
     onStyle(this.#settings.style);
     onLight(this.#settings.light);
+    onWind(this.#settings.wind);
     this.#stageText = new StageText(stageText);
     this.#stageText.set(this.#settings.text);
     this.#backdrop = new Backdrop({
@@ -203,6 +210,7 @@ export class BackdropControl {
     }
     if (settings.wind !== old.wind) {
       this.#backdrop.setWind(settings.wind);
+      this.#onWind(settings.wind);
     }
     this.#loadArt();
   }

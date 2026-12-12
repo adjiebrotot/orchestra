@@ -576,6 +576,9 @@ export class App {
           this.#builds.relight();
         }
       },
+      (wind) => {
+        scene.setWind(wind);
+      },
     );
     scene.setBackdrop(this.#backdrop.group);
     this.#orchestraPanel = new OrchestraPanel({

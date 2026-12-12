@@ -49,11 +49,11 @@ are in `packages/render/src/backdrop-settings.ts` and stay in local storage (key
 | Standing banners on poles | On, count, cut (point, swallowtail, straight, curved, round), aspect, arrangement (mirror, repeat, group), images | `backdrop.ts`, `prop-dressing.ts` |
 | Hanging banners on a batten | The same settings as the standing banners | `backdrop.ts` |
 | A place for each item in each venue | None: the venue sets the spots, the turns, and the supports (cables, wall brackets, truss posts, screen legs) | `DRESSING_PLACES`, `dressingAnchors()` of `backdrop.ts` |
-| Flags | On, stand (round, floor, fan, group, wall), groups, arrangement, limpness, flag images (more than 40 countries, with real emblems and vertical flags, and the Question Mark flag). Each flag and banner is a cloth in the wind | `backdrop.ts`, `cloth.ts`, `country-flags.ts`, `assets/flags/` |
-| Wind | Strength (venue default: medium outdoors, light draft indoors), side, gusts | `wind.ts`, `backdrop.ts` |
+| Flags | On, stand (round, floor, fan, group, wall), groups, arrangement, limpness, flag images (more than 40 countries, with real emblems and vertical flags, and the Question Mark flag). Each flag and banner is a cloth in the wind. Hall wall poles fan out from the pilasters, and each floor group stands on the ground. The dressing casts shadows in the light of each venue | `backdrop.ts`, `cloth.ts`, `dressing-shade.ts`, `country-flags.ts`, `assets/flags/` |
+| Wind | Strength (venue default: medium outdoors, light draft indoors), side, gusts, fix position (both edges of each cloth pinned). The stand banners sway a little, and the town snow drifts with it | `wind.ts`, `backdrop.ts`, `cloth.ts`, `prop-dressing.ts`, `christmas-town.ts` |
 | Screen behind the orchestra | On, material (LED wall or cloth), aspect (follows the image or a fixed ratio), images and videos (a video plays in step with the song) | `backdrop.ts` |
 | Stage text | On, text, place (floor or front edge), tone (light, dark, gold), font (serif, sans), size (fit to largest) | `stage-text.ts` |
-| Stand banner on the desks | On, target (conductor, players, all), cloth color, fringe, image | `prop-dressing.ts` |
+| Stand banner on the desks | On, target (conductor, players, all), cloth color, fringe, image. A small sway in the wind | `prop-dressing.ts` |
 | Folder logo on the choir folders | On, covers (front, both), image | `prop-dressing.ts` |
 | Floor logo inlay | The logo in the stage floor | `stage.ts` |
 | Image matte | A baked light or checkerboard background of an image becomes transparent | `apps/web/src/app/image-matte.ts` |

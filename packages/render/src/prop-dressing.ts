@@ -48,6 +48,60 @@ export interface PropDressing {
 export const NO_PROP_DRESSING: PropDressing = { stand: null, folder: null };
 
 /**
+ * The sway of the stand banners in the wind (design 4.5, stand banner). A stand banner is a short
+ * cloth with a weighted fringe on a desk in the middle of the orchestra, so the wind moves it the
+ * least of all the cloths: its lower edge swings by a few millimeters in a draft and by a few
+ * centimeters in a strong wind. The cloth hangs in front of the desk, and the sway moves it only
+ * out from the desk, so it never goes into the stand.
+ */
+export const STAND_SWAY = {
+  /** The cells of the hanging cloth across its width and down its length. */
+  cells: [4, 8],
+  /** The swing of the lower edge in moving air, in meters, and its growth with the wind speed. */
+  base: 0.002,
+  perSpeed: 0.0035,
+  /** The largest swing of the lower edge, in meters. */
+  max: 0.03,
+  /**
+   * The angular speed of the swing of the cloth, as a pendulum of the length of a banner, and of
+   * the small ripple across it, in radians per second.
+   */
+  swing: 3.2,
+  ripple: 7.1,
+} as const;
+
+/**
+ * Gives the swing of the lower edge of a stand banner in a wind (design 4.5, stand banner).
+ *
+ * @param speed The speed of the wind at the stage, in meters per second, or 0 for still air or a
+ *   fixed position.
+ * @returns The swing, in meters.
+ */
+export function standSway(speed: number): number {
+  if (!(speed > 0)) {
+    return 0;
+  }
+  return Math.min(STAND_SWAY.max, STAND_SWAY.base + STAND_SWAY.perSpeed * speed);
+}
+
+/**
+ * The vertex code of the sway of a stand banner. The attribute `sway` holds the place down the
+ * cloth (0 at the desk, 1 at the lower edge), the place across it, the phase of the banner, and
+ * the side of the face (1 for the front, -1 for the back), so the two faces move as one.
+ */
+const SWAY_GLSL = /* glsl */ `
+{
+  float down = sway.x * sway.x;
+  float t = uSwayTime + sway.z;
+  float swing = 0.5 + 0.5 * sin(${STAND_SWAY.swing.toFixed(2)} * t);
+  float ripple = 0.25 * sin(${STAND_SWAY.ripple.toFixed(2)} * t + 5.0 * sway.y) * sway.x;
+  vec3 outward = normal * sway.w;
+  vec3 across = normalize(cross(vec3(0.0, 1.0, 0.0), outward) + vec3(1e-5));
+  transformed += uSwayAmp * (outward * down * (swing + max(ripple, -swing)) + across * 0.3 * down * sin(0.8 * ${STAND_SWAY.swing.toFixed(2)} * t + 1.3));
+}
+`;
+
+/**
  * The texture of a stand banner. The left half holds the front of the cloth with the image, and
  * the right half holds the back of the cloth. The image keeps its aspect inside a box with a
  * margin, above the fringe.
@@ -268,6 +322,7 @@ function decalMaterial(
   shared: MeshStandardMaterial,
   map: CanvasTexture,
   key: string,
+  sway: SwayUniforms | null = null,
 ): MeshStandardMaterial {
   const material = shared.clone();
   material.map = map;
@@ -281,9 +336,22 @@ function decalMaterial(
       '#include <map_fragment>',
       '#include <map_fragment>\ndiffuseColor.rgb /= max(diffuseColor.a, 1e-4);',
     );
+    if (sway) {
+      Object.assign(shader.uniforms, sway);
+      shader.vertexShader = `attribute vec4 sway;\nuniform float uSwayTime;\nuniform float uSwayAmp;\n${shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\n${SWAY_GLSL}`,
+      )}`;
+    }
   };
   material.customProgramCacheKey = () => `${shared.customProgramCacheKey()} ${key}`;
   return material;
+}
+
+/** The uniforms of the sway of the stand banners: the time, and the swing of the lower edge. */
+interface SwayUniforms {
+  readonly uSwayTime: { value: number };
+  readonly uSwayAmp: { value: number };
 }
 
 /** The writer of the attributes of a decal: its triangles, one by one. */
@@ -294,6 +362,8 @@ class DecalTriangles {
   readonly normals: number[] = [];
   /** The texture point of each corner. */
   readonly uv1: number[] = [];
+  /** The sway of each corner (`SWAY_GLSL`): four numbers, zeros for a part that does not move. */
+  readonly sway: number[] = [];
 
   /**
    * Adds a quad as two triangles, with one normal. The corners go counterclockwise as the
@@ -301,10 +371,13 @@ class DecalTriangles {
    *
    * @param corners The four corners.
    * @param uvs The texture point of each corner.
+   * @param sway The sway of each corner, four numbers for each, or none for a part that does not
+   *   move.
    */
   quad(
     corners: readonly [Vec3, Vec3, Vec3, Vec3],
     uvs: readonly [number, number, number, number, number, number, number, number],
+    sway: readonly number[] | null = null,
   ): void {
     const [a, b, , d] = corners;
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as const;
@@ -319,6 +392,9 @@ class DecalTriangles {
       this.positions.push(...corners[k]!);
       this.normals.push((n[0] ?? 0) / length, (n[1] ?? 0) / length, (n[2] ?? 0) / length);
       this.uv1.push(uvs[k * 2] ?? 0, uvs[k * 2 + 1] ?? 0);
+      for (let c = 0; c < 4; c++) {
+        this.sway.push(sway?.[k * 4 + c] ?? 0);
+      }
     }
   }
 
@@ -342,8 +418,21 @@ class DecalTriangles {
       ),
     );
     geometry.setAttribute('uv1', new BufferAttribute(new Float32Array(this.uv1), 2));
+    geometry.setAttribute('sway', new BufferAttribute(new Float32Array(this.sway), 4));
     return geometry;
   }
+}
+
+/**
+ * Gives a point between two points.
+ *
+ * @param a The first point.
+ * @param b The second point.
+ * @param t The share of the way from `a` to `b`.
+ * @returns The point.
+ */
+function mix3(a: Vec3, b: Vec3, t: number): Vec3 {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
 /**
@@ -374,6 +463,7 @@ function createBannerMesh(
   target: BannerTarget,
   map: CanvasTexture,
   shared: MeshStandardMaterial,
+  sway: SwayUniforms,
 ): Mesh | null {
   const rows = buildStandBanners(layout, {
     conductor: target !== 'players',
@@ -394,13 +484,47 @@ function createBannerMesh(
     const hang = Math.hypot(el[0] - bl[0], el[1] - bl[1], el[2] - bl[2]);
     const lip = Math.hypot(ll[0] - el[0], ll[1] - el[1], ll[2] - el[2]) + STAND_BANNER.gap;
     const v = hang / (hang + lip);
-    list.quad([bl, br, er, el], [0, 0, 0.5, 0, 0.5, v, 0, v]);
+    // The hanging cloth is a grid, so it can sway. A golden step gives each banner its own phase.
+    const phase = (i * 2.399) % (2 * Math.PI);
+    const [across, down] = STAND_SWAY.cells;
+    const at = (a: number, b: number): Vec3 => {
+      const top = mix3(el, er, a);
+      return mix3(mix3(bl, br, a), top, b);
+    };
+    for (let r = 0; r < down; r++) {
+      for (let c = 0; c < across; c++) {
+        const [a0, a1] = [c / across, (c + 1) / across];
+        const [b0, b1] = [r / down, (r + 1) / down];
+        const swayOf = (b: number, a: number, side: number): number[] => [1 - b, a, phase, side];
+        const front = [
+          ...swayOf(b0, a0, 1),
+          ...swayOf(b0, a1, 1),
+          ...swayOf(b1, a1, 1),
+          ...swayOf(b1, a0, 1),
+        ];
+        list.quad(
+          [at(a0, b0), at(a1, b0), at(a1, b1), at(a0, b1)],
+          [a0 / 2, b0 * v, a1 / 2, b0 * v, a1 / 2, b1 * v, a0 / 2, b1 * v],
+          front,
+        );
+        // The back of the cloth: the same corners in the other turn, on the right half.
+        const back = [
+          ...swayOf(b0, a1, -1),
+          ...swayOf(b0, a0, -1),
+          ...swayOf(b1, a0, -1),
+          ...swayOf(b1, a1, -1),
+        ];
+        list.quad(
+          [at(a1, b0), at(a0, b0), at(a0, b1), at(a1, b1)],
+          [1 - a1 / 2, b0 * v, 1 - a0 / 2, b0 * v, 1 - a0 / 2, b1 * v, 1 - a1 / 2, b1 * v],
+          back,
+        );
+      }
+    }
     list.quad([el, er, lr, ll], [0, v, 0.5, v, 0.5, 1, 0, 1]);
-    // The back of the cloth: the same corners in the other turn, on the right half.
-    list.quad([br, bl, el, er], [0.5, 0, 1, 0, 1, v, 0.5, v]);
     list.quad([er, el, ll, lr], [0.5, v, 1, v, 1, 1, 0.5, 1]);
   }
-  const mesh = new Mesh(list.build(), decalMaterial(shared, map, 'banner'));
+  const mesh = new Mesh(list.build(), decalMaterial(shared, map, 'banner', sway));
   mesh.name = 'stand-banners';
   mesh.receiveShadow = true;
   return mesh;
@@ -473,6 +597,8 @@ export class PropDecor {
   #bannerMap: CanvasTexture | null = null;
   /** The texture of the folder logo, or `null` for none. */
   #logoMap: CanvasTexture | null = null;
+  /** The sway of the stand banners, which each material of the banners shares. */
+  readonly #sway: SwayUniforms = { uSwayTime: { value: 0 }, uSwayAmp: { value: 0 } };
 
   /**
    * Creates the decor with no dressing.
@@ -503,6 +629,17 @@ export class PropDecor {
   }
 
   /**
+   * Sets the sway of the stand banners for a frame (design 4.5, stand banner).
+   *
+   * @param timeSec The time of the moving effects, in seconds.
+   * @param swing The swing of the lower edge ({@link standSway}), in meters.
+   */
+  setSway(timeSec: number, swing: number): void {
+    this.#sway.uSwayTime.value = timeSec;
+    this.#sway.uSwayAmp.value = swing;
+  }
+
+  /**
    * Adds the banners and the logos of the dressing to a layout.
    *
    * @param parts The parts of the layout.
@@ -512,7 +649,13 @@ export class PropDecor {
     const objects: Object3D[] = [];
     const { stand, folder } = this.#dressing;
     if (stand && this.#bannerMap) {
-      const banners = createBannerMesh(parts.layout, stand.target, this.#bannerMap, this.#shared);
+      const banners = createBannerMesh(
+        parts.layout,
+        stand.target,
+        this.#bannerMap,
+        this.#shared,
+        this.#sway,
+      );
       if (banners) {
         parts.props.add(banners);
         banners.updateMatrixWorld(true);

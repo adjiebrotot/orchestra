@@ -117,3 +117,23 @@ export function windAt(
     speed * (wind.dx * sin + wind.dz * cos),
   );
 }
+
+/**
+ * Gives the distance that the air moves from the time 0 to a time at the stage center: the sum of
+ * {@link windAt} over the time, with no turn of the gusts. The falling snow of the town moves by
+ * it (design 4.5, wind), so a seek or a pause needs no state.
+ *
+ * @param wind The wind.
+ * @param time The time, in seconds.
+ * @param target The distance on x and z, in meters, in the `x` and the `z` of the target.
+ * @returns The target.
+ */
+export function windDrift(wind: WindState, time: number, target: Vector3): Vector3 {
+  // The sum over the time of the swell of windAt() at the stage center.
+  const swell =
+    (-0.5 * Math.cos(0.29 * time)) / 0.29 -
+    (0.3 * Math.cos(0.83 * time + 1.3)) / 0.83 -
+    (0.2 * Math.cos(2.1 * time + 0.4)) / 2.1;
+  const distance = wind.speed * (time + wind.gust * swell);
+  return target.set(distance * wind.dx, 0, distance * wind.dz);
+}

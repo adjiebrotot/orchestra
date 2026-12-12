@@ -119,7 +119,7 @@ import type { PoseCull } from './pose-cull.ts';
 import { setBandViewHeight } from './harp-strings.ts';
 import { createSheetPrint } from './sheets.ts';
 import type { SheetPrint, SheetTitles } from './sheets.ts';
-import { NO_PROP_DRESSING, PropDecor } from './prop-dressing.ts';
+import { NO_PROP_DRESSING, PropDecor, standSway } from './prop-dressing.ts';
 import type { DressingParts, PropDressing } from './prop-dressing.ts';
 import { PostPipeline, targetFormatOf } from './post.ts';
 import type { HazeFrame, PostView, TargetFormat } from './post.ts';
@@ -154,7 +154,8 @@ import type { WireframeRenderer } from './wireframe.ts';
 import { STAGE_STYLES } from './stage-style.ts';
 import type { LightStyle } from './stage-style.ts';
 import { DEFAULT_BACKDROP } from './backdrop-settings.ts';
-import type { LightSettings } from './backdrop-settings.ts';
+import type { LightSettings, WindSettings } from './backdrop-settings.ts';
+import { windAt, windDrift, windState } from './wind.ts';
 
 /**
  * Gives the strength of the vignette of a frame (design 4.5, post effects). `light` and `cinema`
@@ -540,6 +541,9 @@ export class StageScene {
   /** The banners and the logos of the props (design 4.5, stand banner and folder logo). */
   readonly #decor = new PropDecor(this.#materials[0]);
   #propDressing: PropDressing = NO_PROP_DRESSING;
+  /** The wind of the user (design 4.5, wind), for the stand banners and the falling snow. */
+  #wind: WindSettings = DEFAULT_BACKDROP.wind;
+  readonly #windVector = new Vector3();
   #view: LayoutView | null = null;
   #pending: PendingBuild | null = null;
   /**
@@ -895,6 +899,14 @@ export class StageScene {
     if (this.#view) {
       this.#attachDressing(this.#view);
     }
+  }
+
+  /**
+   * Sets the wind of the user (design 4.5, wind): the stand banners sway in it, and the falling
+   * snow of the town drifts with it, from the next frame.
+   */
+  setWind(wind: WindSettings): void {
+    this.#wind = wind;
   }
 
   /** Replaces the banners and the logos of a layout with those of the current dressing. */
@@ -1269,6 +1281,13 @@ export class StageScene {
     setVenueFrame(hall, pixels, timeSec);
     if (venue === 'sunny-island') {
       this.#island?.setSunnyIslandTime(timeSec);
+    }
+    const wind = windState(this.#wind, venue);
+    const air = windAt(wind, timeSec, 0, 0, this.#windVector);
+    this.#decor.setSway(timeSec, standSway(this.#wind.fixed ? 0 : air.length()));
+    if (venue === 'christmas-town') {
+      const drift = windDrift(wind, timeSec, this.#windVector);
+      this.#town?.setChristmasTownWind(hall, drift.x, drift.z);
     }
   }
 

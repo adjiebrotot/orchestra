@@ -1744,7 +1744,11 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     `packages/render/src/christmas-town/christmas-town.ts`). The flakes are few, large, soft, and slow, because a
     dense fall of small flakes puts bright points over all of the frame. A flake leaves the view
     when the line of sight through it goes near the players (`TOWN.snow.clear`), so no flake covers
-    a player.
+    a player. The flakes drift with the wind of the stage dressing (`windDrift()` of `wind.ts`,
+    `setChristmasTownWind()`). The houses shelter the square, so the drift is a part of the wind
+    (`TOWN.snowWind`). The drift is the sum of the wind over the effect time, so a seek or a pause
+    needs no state. The flakes fill a square around the column, which wraps as they drift, and only
+    the round column shows.
   - **Sky** (`SKY_FRAGMENT` of `packages/render/src/christmas-town/christmas-town-sky.ts`). A clear winter dusk in
     a deep blue violet, with the last glow of the sunset, stars, the moon with a halo, thin low
     clouds, and a gentle aurora of two curtains. The dome has few faces, because the shader reads
@@ -1995,12 +1999,23 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
   poles that rise out of the wall behind the group at a low angle (`BACKDROP.flags.wall`), as the flags
   on the front of a building. Each flag hangs down along its pole, with its hoist on the pole and
   the top edge of the flag at the tip of the pole, so its canton is at the tip
-  (`wallFlagPlan()`). A built-in flag turns upright, as a vertical banner. The hall has a wall at
-  each group (`DressingAnchors.flags.wall`). The wood hall and the outdoor venues have no wall
-  there, so each pole sits on top of its own mast on a round base, and it points to the audience
-  and to the middle of the stage. With a middle screen, the middle group of an odd
+  (`wallFlagPlan()`). A built-in flag turns upright, as a vertical banner. In the hall, the wall
+  poles of a side group fan out from one plate on a pilaster of the slat wall, as the flag
+  brackets on the pillars of a hall (`DressingAnchors.flags.pilasters`,
+  `DRESSING_PLACES.hall.flagPilasters`). The groups use the middle pilaster first, then the
+  pilasters toward the organ, because the boxes hide the last pilaster. The middle group of the
+  hall uses the panelled wall (`DressingAnchors.flags.wall`). The wood hall and the outdoor venues
+  have no wall there, so each pole sits on top of its own mast on a round base, and it points to
+  the audience and to the middle of the stage. With a middle screen, the middle group of an odd
   count stands on top of the screen frame for the tall pole, and a floor stand has no middle
-  group, because it would hide the screen. A venue with side screens has no middle group. Each group has a staff for each flag (`flagsOfGroup()`).
+  group, because it would hide the screen. A venue with side screens has no middle group. Each
+  group has a staff for each flag (`flagsOfGroup()`).
+- **Flag places.** A group on the floor stands on the lowest ground under its row of stands
+  (`DressingAnchors.ground`), so no foot floats above the ground. On the island, the sand that is
+  higher covers a part of a foot, as a pole set in the sand. The outdoor groups stand out
+  from the sides of the stage (`DRESSING_PLACES.townFlags`, `islandFlags`). In the town, they stand
+  in the open snow in front of the market stalls. On the island, they stand between the palms,
+  so a trunk crosses no flag of the first view. Each group points its flags to the audience.
 - **Cloth.** Each flag and each banner is a cloth of particles and springs in the wind
   (`packages/render/src/cloth.ts`), as the mass-spring cloth of FlagWaver
   (https://github.com/krikienoid/flagwaver, MIT license). The code is new, and the values in SI
@@ -2041,6 +2056,14 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
     that move with the wind (`windAt()`), so a gust reaches the flags upwind first, and two flags
     do not move as one. A gust also turns the wind a little.
   - Each cloth feels the wind at its middle, in the axes of its item.
+  - "Fix position" (`WindSettings.fixed`) pins the edge opposite the pinned edge of each cloth too
+    (`fixedPlan()` of `cloth.ts`), and each cloth hangs in still air. A banner and a wall flag hang
+    between their top and bottom edges, as a banner with a weighted hem. A flag on a staff has its
+    fly pinned a little nearer to the staff than its width (`BACKDROP.fixedSlack`), so its free
+    edges sag in soft curves and it still reads as cloth. A change of it builds the cloths again.
+  - The stand banners sway a little in the wind, and the falling snow of the town drifts with it
+    (`StageScene.setWind()`). "Fix position" stops the sway of the stand banners. The snow still
+    follows the wind.
   - An older page that had the checkbox "Waving" on gets the medium wind (`readBackdrop()`).
 - **Screen.** An LED wall, or a projection cloth with less contrast and a hot spot. The setting
   "Aspect ratio" (`SCREEN_ASPECTS`) sets the shape of the screen. Its default "Follow the image"
@@ -2097,10 +2120,28 @@ The rules of the layout:
     the audience.
 - A banner of a user image keeps its aspect, or takes the aspect of the setting with a crop of the
   middle (`coverBox()`). A built-in flag draws again at the aspect of the banner.
-- The objects take no light and cast no shadow, as the hall. Each cloth takes the baked light of
+- The objects take no light, as the hall. Each cloth takes the baked light of
   the venue at its place (`hallLight()`, from the light of the anchors), times `BACKDROP.level`, so the lit players stay the
   brightest part of the frame. The screen light is low (`BACKDROP.screen.level`) for the same
   reason.
+- **Shadows.** The objects cast shadows on the ground and on the top of the stage, in the light
+  of the venue (`dressing-shade.ts`). A map holds the shadow of each part along the light, and a
+  mesh on the ground multiplies the color under it by the tint of the shadow. The venue sets
+  the light and the ground (`setVenueShade()`):
+  - On the island, the shadows are sharp shadows of the sun (`SUN_DIRECTION`), with the tint of
+    the baked shadows of the palms (`ISLAND_SHADE`). They lie on the sand (`groundAt()`).
+  - In the town, the shadows are soft shadows of the key light, as the shadows of the players
+    (`TOWN_SHADE`). They lie on the land and on the banks of snow (`townGroundHeight()`).
+  - The halls set no light, so they get `HALL_SHADE`: soft shadows of the key light.
+  - In the town and the halls, the shadow of a high part fades (`ShadeLight.fade`), because the
+    lamps light the dressing from many sides.
+  - A part near the ground also gets a contact shade straight under it
+    (`DRESSING_SHADE.contact`).
+  - The still parts draw into the map one time. The shadows of the cloths draw again after each
+    `DRESSING_SHADE.refreshSec`, only in the box of the texels of the cloths, so they follow the
+    cloths in the wind at a small cost.
+  - The mesh moves toward the camera along each line of sight (`DRESSING_SHADE.bias`), so it
+    stays in front of a coarse ground mesh and on the same pixels.
 - The group lives in the venue group of the shown layout (`StageScene.setBackdrop()`). Thus the depth of field reads its depth,
   and the depth pass of the beam skips it. A camera behind an object sees nothing of it.
 - The screen cues of a piece change the screen image over time (`screenFrame()`). The camera
@@ -2251,6 +2292,12 @@ the cloth color, the fringe, and one image.
   sheets, so it takes the stage light and the shadows. It joins the props after the bake and the
   capture of the layout, so a change of it later gives the same light as at the build.
 - The conductor stand faces the orchestra, so its banner faces the orchestra.
+- The banner is the cloth that the wind moves the least, because it is short, it has a weighted
+  fringe, and it hangs among the players. Its hanging part is a grid (`STAND_SWAY.cells`), and
+  the vertex shader swings its lower part out from the desk (`SWAY_GLSL`, `standSway()`). The
+  swing grows with the speed of the wind at the stage, up to `STAND_SWAY.max`. Thus a draft gives
+  a swing of a few millimeters, and a strong wind a few centimeters. The swing goes only out from
+  the desk, so the cloth never goes into the stand. Still air and "Fix position" give no swing.
 
 **Folder logo**
 

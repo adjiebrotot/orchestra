@@ -17,9 +17,9 @@ import {
   Vector3,
   VideoTexture,
 } from 'three';
-import type { Texture } from 'three';
+import type { Object3D, Texture } from 'three';
 
-import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
+import { STAGE_THICKNESS, keepsStageMargin } from '@pawchestra/core/models/stage.ts';
 import { rimLightPlace } from '@pawchestra/core/models/beam.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { DEFAULT_BACKDROP, isVideoId, screenFrame } from './backdrop-settings.ts';
@@ -34,14 +34,19 @@ import type {
   ScreenMaterial,
   WindSettings,
 } from './backdrop-settings.ts';
-import { CLOTH, Cloth, ClothBatch } from './cloth.ts';
+import { CLOTH, Cloth, ClothBatch, fixedPlan } from './cloth.ts';
+import { DressingShade, HALL_SHADE, venueShade } from './dressing-shade.ts';
+import type { GroundSampler, ShadeCaster } from './dressing-shade.ts';
 import type { ClothPlan, ClothPlane } from './cloth.ts';
 import { FLAG_ASPECT, drawFlag, flagArtReady } from './country-flags.ts';
 import { STAGE_STYLES } from './stage-style.ts';
 import type { DressingStyle } from './stage-style.ts';
 import { hallRoom } from './hall/hall.ts';
 import type { WallFrame } from './hall/hall-mesh.ts';
+import { ORDER } from './hall/hall-order.ts';
+import { PILASTER } from './hall/hall-pilaster.ts';
 import { SPLAY, splayWalls } from './hall/hall-splay.ts';
+import { groundAt, planIsland } from './island/island-land.ts';
 import { DEFAULT_SCENE } from './venue.ts';
 import type { SceneId } from './venue.ts';
 import { WOOD_GALLERY, WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall/wood-hall-room.ts';
@@ -157,9 +162,10 @@ export const BACKDROP = {
     },
     /**
      * The wall poles, as the flags on the front of a building: the height of the root of each
-     * pole above the floor, the distance between two poles along the wall, the angle of a pole
+     * pole above the floor, the distance between two poles along a flat wall, the angle of a pole
      * above the horizontal, the length of the pole beyond the hoist, the radius of a pole, and
-     * the side of the plate on the wall. Where the venue has no wall at a group
+     * the side of the plate on the wall. On a pilaster (`DressingAnchors.flags.pilasters`), the
+     * poles fan out from one plate. Where the venue has no wall at a group
      * (`DressingAnchors.flags.wall`), each pole stands on its own mast with a round base.
      */
     wall: {
@@ -170,6 +176,14 @@ export const BACKDROP = {
       poleRadius: 0.022,
       plate: 0.14,
       mastRadius: 0.04,
+      /**
+       * The poles of a group on a pilaster: the turn between two poles, the largest turn from
+       * straight out, both in radians, and the distance of the hoist from the root of a pole, so
+       * the flags of two poles start apart.
+       */
+      fan: (32 * Math.PI) / 180,
+      fanMax: (64 * Math.PI) / 180,
+      fanStart: 0.3,
     },
   },
   /**
@@ -177,6 +191,11 @@ export const BACKDROP = {
    * kilograms per square meter (a heavier cloth with a weighted hem), the stiffness of the bend
    * springs, and the share of the width that the top edge gathers into soft folds.
    */
+  /**
+   * The share of the width of a flag on a staff that its pinned fly gives as slack with a fixed
+   * position (`WindSettings.fixed`, `fixedPlan()` of `cloth.ts`).
+   */
+  fixedSlack: 0.01,
   bannerCloth: {
     standing: { cols: 8, rows: 12, density: 0.35, bend: 0.3, gather: 0.04, folds: 2.5 },
     hanging: { cols: 8, rows: 12, density: 0.3, bend: 0.25, gather: 0.08, folds: 3 },
@@ -315,7 +334,22 @@ export interface DressingAnchors {
      * the spot), for the wall poles. `null` gives no wall, so each wall pole stands on a mast.
      */
     readonly wall: { readonly side: number | null; readonly middle: number | null };
+    /**
+     * The pilasters that carry the side groups of the wall poles, or `null` for none: a spot on
+     * the wall at the axis of each pilaster of the right side, from the first group, and the
+     * depth of the shaft out of the wall. The left side mirrors them. Each group of wall poles
+     * then fans out from the face of its pilaster, as the flag brackets on the pillars of a hall.
+     */
+    readonly pilasters: {
+      readonly spots: readonly DressingSpot[];
+      readonly depth: number;
+    } | null;
   };
+  /**
+   * Gives the height of the ground at a point of the floor plan, so the foot of each flag stand
+   * stands on the ground: the floor of a hall, the snow of the town, or the sand of the island.
+   */
+  readonly ground: (x: number, z: number) => number;
   readonly light: DressingLight;
 }
 
@@ -341,6 +375,13 @@ export const DRESSING_PLACES = {
     /** The distance of a flag group from a slat wall, and the places of the groups along it. */
     flagFromWall: 0.75,
     flagAlong: [0.5, 0.78, 0.97],
+    /**
+     * The pilasters of a slat wall that carry the groups of wall poles, from the first group, as
+     * the count of bays from the organ. The middle pilaster of the wall comes first, so one group
+     * at each side stands where the audience sees it best. The pilaster at the boxes is not used,
+     * because the boxes hide it from the audience.
+     */
+    flagPilasters: [2, 1, 0],
   },
   woodHall: {
     /**
@@ -398,14 +439,22 @@ export const DRESSING_PLACES = {
     screenBottom: 1.6,
   },
   /**
-   * The flag groups of an outdoor venue, on the ground between the side of the stage and the
-   * market stalls of the town: the distance out of the side of the stage, the distance from the
-   * back edge toward the front in `S`, and the turn of each group.
+   * The flag groups of an outdoor venue, on the open ground beside the stage: the distance out of
+   * the side of the stage, the distance from the back edge toward the front in `S`, and the turn
+   * of each group. The flags stand far enough out that a flag that flies toward the stage stays
+   * off the deck. In the town, the groups stand on the snow in front of the market stalls, so no
+   * flag flies into a stall, and they keep clear of the lamp posts and the snowmen. On the
+   * island, the groups stand between the palms and the surfboards, clear of the trunks.
    */
-  outdoorFlags: [
-    { out: 1.2, forward: 0.3, yaw: -60 },
-    { out: 1.2, forward: 0.76, yaw: -75 },
-    { out: 1.2, forward: 0.96, yaw: -80 },
+  townFlags: [
+    { out: 1.6, forward: 0.68, yaw: -75 },
+    { out: 1.6, forward: 0.8, yaw: -78 },
+    { out: 1.6, forward: 0.92, yaw: -80 },
+  ],
+  islandFlags: [
+    { out: 1.6, forward: 0.6, yaw: -75 },
+    { out: 1.6, forward: 0.32, yaw: -65 },
+    { out: 1.6, forward: 0.08, yaw: -60 },
   ],
 } as const;
 
@@ -476,9 +525,17 @@ function hallAnchors(side: number): DressingAnchors {
     });
   }
   const right = walls[1];
+  const pilasters: DressingSpot[] = [];
   if (right) {
     for (const share of place.flagAlong) {
       flags.push(wallSpot(right.frame, share * right.length, place.flagFromWall, 0));
+    }
+    // The pilasters of the slat wall stand at each bay, and the last one keeps the margin of the
+    // order from the end of the wall (`addOrder()` of `hall-order.ts`).
+    const margin = Math.max(...ORDER.pilaster.map((block) => block.half)) * unit;
+    for (const bay of place.flagPilasters) {
+      const s = Math.min(right.length - margin, Math.max(margin, bay * right.bay));
+      pilasters.push(wallSpot(right.frame, s, 0, 0));
     }
   }
   return {
@@ -500,7 +557,9 @@ function hallAnchors(side: number): DressingAnchors {
       side: flags,
       middle: { x: 0, y: 0, z: room.z0 + place.standingOut + 0.5, yaw: 0 },
       wall: { side: place.flagFromWall, middle: place.standingOut + 0.5 },
+      pilasters: { spots: pilasters, depth: PILASTER.depth * unit },
     },
+    ground: () => 0,
     light: dressingLight(side),
   };
 }
@@ -549,9 +608,18 @@ function woodHallAnchors(side: number): DressingAnchors {
       side: place.flagAngles.map((angle) => spot(angle, place.flagScale, floor)),
       middle: null,
       wall: { side: null, middle: null },
+      pilasters: null,
     },
+    ground: () => floor,
     light: dressingLight(side),
   };
+}
+
+/** The place of a flag group of an outdoor venue (`DRESSING_PLACES.townFlags`). */
+interface OutdoorFlag {
+  readonly out: number;
+  readonly forward: number;
+  readonly yaw: number;
 }
 
 /** The places of an outdoor venue, the town or the island. */
@@ -578,7 +646,13 @@ interface OutdoorPlaces {
  * @param gap The half width of the free middle, in meters.
  * @returns The anchors.
  */
-function outdoorAnchors(side: number, place: OutdoorPlaces, gap: number): DressingAnchors {
+function outdoorAnchors(
+  side: number,
+  place: OutdoorPlaces,
+  gap: number,
+  flagPlaces: readonly OutdoorFlag[],
+  ground: (x: number, z: number) => number,
+): DressingAnchors {
   const floor = -STAGE_THICKNESS;
   const half = side / 2;
   const yaw = (place.screenYaw * Math.PI) / 180;
@@ -605,7 +679,7 @@ function outdoorAnchors(side: number, place: OutdoorPlaces, gap: number): Dressi
     standing: pair(floor, place.standingBehind, half),
     hanging: { rows: pair(place.hangingTop, place.hangingBehind, half + 0.5), mount: 'posts' },
     flags: {
-      side: DRESSING_PLACES.outdoorFlags.map((spot): DressingSpot => ({
+      side: flagPlaces.map((spot): DressingSpot => ({
         x: half + spot.out,
         y: floor,
         z: -half + spot.forward * side,
@@ -613,7 +687,9 @@ function outdoorAnchors(side: number, place: OutdoorPlaces, gap: number): Dressi
       })),
       middle: null,
       wall: { side: null, middle: null },
+      pilasters: null,
     },
+    ground,
     light: dressingLight(side),
   };
 }
@@ -625,9 +701,24 @@ const DRESSING_ANCHORS: Readonly<Record<SceneId, (side: number) => DressingAncho
   hall: hallAnchors,
   'wood-hall': woodHallAnchors,
   'christmas-town': (side) =>
-    outdoorAnchors(side, DRESSING_PLACES.town, DRESSING_PLACES.town.treeGap * Math.max(side, 9)),
-  'sunny-island': (side) =>
-    outdoorAnchors(side, DRESSING_PLACES.island, DRESSING_PLACES.island.seaGap * side),
+    outdoorAnchors(
+      side,
+      DRESSING_PLACES.town,
+      DRESSING_PLACES.town.treeGap * Math.max(side, 9),
+      DRESSING_PLACES.townFlags,
+      // The square is flat. A bank of snow covers the foot of a stand.
+      () => -STAGE_THICKNESS,
+    ),
+  'sunny-island': (side) => {
+    const plan = planIsland(side);
+    return outdoorAnchors(
+      side,
+      DRESSING_PLACES.island,
+      DRESSING_PLACES.island.seaGap * side,
+      DRESSING_PLACES.islandFlags,
+      (x, z) => groundAt(plan, x, z).y,
+    );
+  },
 };
 
 /**
@@ -670,6 +761,18 @@ const SCREEN_VIDEO = {
   /** The step of the play rate, so that a small change of the rate does not reset the decoder. */
   rateStep: 0.05,
 } as const;
+
+/**
+ * The place of one flag group: its spot, the height of the foot of a tall pole and the pole
+ * height, the distance back to a wall, and the depth of a pilaster that carries wall poles.
+ */
+interface FlagPlace {
+  readonly spot: DressingSpot;
+  readonly foot: number;
+  readonly height: number;
+  readonly wall: number | null;
+  readonly face: number | null;
+}
 
 /** A cloth to build: its image, and its plan in the axes of the item. */
 interface PlannedCloth {
@@ -828,6 +931,7 @@ export function bannerPlan(
     density: cloth.density,
     bend: cloth.bend,
     planes,
+    fixed: false,
   };
 }
 
@@ -921,6 +1025,7 @@ export function flagPlan(
     density,
     bend,
     planes,
+    fixed: false,
   };
 }
 
@@ -978,6 +1083,7 @@ export function wallFlagPlan(
     density,
     bend,
     planes,
+    fixed: false,
   };
 }
 
@@ -1383,9 +1489,9 @@ interface ClothTexture {
 
 /**
  * The stage dressing behind the stage (design 4.5, backdrop): the standing banners, the hanging
- * banners, the flagpole groups, and the screen. It takes no light and casts no shadow, as the
- * hall: each cloth takes the baked light of the hall at its place, so the dressing stays darker
- * than the lit stage. The group lives in the hall group of the shown layout, so the depth of
+ * banners, the flagpole groups, and the screen. It takes no light, as the hall: each cloth takes
+ * the baked light of the hall at its place, so the dressing stays darker than the lit stage. It
+ * casts its shadows on the ground in the light of the venue ({@link DressingShade}). The group lives in the hall group of the shown layout, so the depth of
  * field reads its depth and the depth pass of the beam skips it.
  */
 /**
@@ -1463,6 +1569,15 @@ export class Backdrop {
   #lastSongSec = 0;
   /** The wall time of the last frame, in seconds, for the play rate of the videos. */
   #lastWallSec = 0;
+  /** The shadows of the dressing on the ground, or `null` with none. */
+  #shade: DressingShade | null = null;
+  /**
+   * The group that held the dressing when its shadows were made, or `undefined` when the
+   * shadows must be made again (after a build).
+   */
+  #shadeHolder: Object3D | null | undefined = undefined;
+  /** The meshes of the cloths, whose shadows move. */
+  readonly #clothMeshes = new Set<Mesh>();
 
   /**
    * Creates the dressing. It is empty until {@link Backdrop.build}.
@@ -1500,8 +1615,13 @@ export class Backdrop {
    * @param wind The wind settings.
    */
   setWind(wind: WindSettings): void {
+    const pin = wind.fixed !== this.#settings.wind.fixed;
     this.#settings = { ...this.#settings, wind };
     this.#wind = windState(wind, this.#scene);
+    if (pin) {
+      // A fixed position pins a second edge of each cloth, so the cloths build again.
+      this.rebuild();
+    }
   }
 
   /**
@@ -1585,6 +1705,7 @@ export class Backdrop {
    */
   frame(songSec: number, timeSec: number): void {
     this.#moveCloths(timeSec);
+    this.#updateShade(timeSec);
     const screen = this.#screen;
     const wallSec = performance.now() / 1000;
     const songRate =
@@ -1651,6 +1772,61 @@ export class Backdrop {
   }
 
   /**
+   * Keeps the shadows of the dressing (design 4.5, backdrop). The shadows are made again after a
+   * build and when the dressing moves to the hall of another layout, whose venue gives the light
+   * and the ground. The shadows of the cloths follow the cloths in the wind.
+   *
+   * @param timeSec The time of the moving effects, in seconds.
+   */
+  #updateShade(timeSec: number): void {
+    const holder = this.group.parent;
+    if (holder !== this.#shadeHolder) {
+      this.#makeShade(holder);
+    }
+    if (this.#shade?.moves && !this.#settings.wind.fixed) {
+      this.#shade.refresh(timeSec);
+    }
+  }
+
+  /**
+   * Makes the shadows of the dressing in the light of the venue that holds it
+   * (`setVenueShade()`). A hall sets no light, so it gets {@link HALL_SHADE}.
+   *
+   * @param holder The group that holds the dressing.
+   */
+  #makeShade(holder: Object3D | null): void {
+    this.#shade?.dispose();
+    this.#shade?.mesh.removeFromParent();
+    this.#shade = null;
+    this.#shadeHolder = holder;
+    const side = this.#stageSide;
+    if (side <= 0 || this.group.children.length === 0) {
+      return;
+    }
+    const venue = venueShade(holder);
+    const land = venue?.ground ?? this.#anchors.ground;
+    // A shadow also falls on the top of the stage.
+    const ground: GroundSampler = (x, z) =>
+      keepsStageMargin(x, z, side, 0) ? Math.max(0, land(x, z)) : land(x, z);
+    this.group.updateMatrixWorld(true);
+    const inverse = this.group.matrixWorld.clone().invert();
+    const still: ShadeCaster[] = [];
+    const moving: ShadeCaster[] = [];
+    const foot = new Vector3();
+    this.group.traverse((child) => {
+      if (!(child instanceof Mesh)) {
+        return;
+      }
+      const matrix = inverse.clone().multiply(child.matrixWorld);
+      foot.setFromMatrixPosition(matrix);
+      const caster = { geometry: child.geometry, matrix, floor: ground(foot.x, foot.z) };
+      (this.#clothMeshes.has(child) ? moving : still).push(caster);
+    });
+    this.#shade = new DressingShade(venue?.light ?? HALL_SHADE, ground, still, moving);
+    this.group.add(this.#shade.mesh);
+  }
+
+  /**
    * Gives the air of a cloth at a time: the wind at the middle of the cloth, in the axes of its
    * mesh.
    *
@@ -1660,12 +1836,18 @@ export class Backdrop {
    */
   #airOf(moving: MovingCloth, time: number): ClothAirState {
     const air = CLOTH_AIR;
+    air.time = time;
+    if (this.#settings.wind.fixed) {
+      // A cloth with a fixed position hangs in still air.
+      air.wind.set(0, 0, 0);
+      air.ripple = 0;
+      return air;
+    }
     const wind = windAt(this.#wind, time, moving.x, moving.z, air.wind);
     const { x, z } = wind;
     wind.x = x * moving.cos - z * moving.sin;
     wind.z = x * moving.sin + z * moving.cos;
     air.ripple = this.#wind.ripple;
-    air.time = time;
     return air;
   }
 
@@ -1728,6 +1910,10 @@ export class Backdrop {
 
   /** Removes and frees the meshes and the materials. The textures stay for the next build. */
   #clear(): void {
+    this.#shade?.dispose();
+    this.#shade = null;
+    this.#shadeHolder = undefined;
+    this.#clothMeshes.clear();
     this.group.traverse((child) => {
       if (child instanceof Mesh) {
         child.geometry.dispose();
@@ -1935,7 +2121,9 @@ export class Backdrop {
         entry = { box: texture.box, cloths: [] };
         groups.set(texture.texture, entry);
       }
-      const cloth = new Cloth(plan);
+      const cloth = new Cloth(
+        this.#settings.wind.fixed ? fixedPlan(plan, BACKDROP.fixedSlack) : plan,
+      );
       const lx = cloth.positions[3 * cloth.middle] ?? 0;
       const lz = cloth.positions[3 * cloth.middle + 2] ?? 0;
       const moving: MovingCloth = {
@@ -1958,6 +2146,7 @@ export class Backdrop {
       mesh.name = name;
       item.add(mesh);
       this.#batches.push(batch);
+      this.#clothMeshes.add(mesh);
     }
   }
 
@@ -2216,15 +2405,20 @@ export class Backdrop {
     const place = BACKDROP.flags;
     const bend = flagBend(set.limpness);
     const anchors = this.#anchors;
-    const places: { spot: DressingSpot; foot: number; height: number; wall: number | null }[] = [];
-    const sides = anchors.flags.side;
+    const places: FlagPlace[] = [];
     const wall = anchors.flags.wall;
+    const pilasters = set.stand === 'wall' ? anchors.flags.pilasters : null;
+    // The wall poles of a venue with pilasters fan out from the pilasters, at the wall.
+    const sides = pilasters ? pilasters.spots : anchors.flags.side;
+    const sideWall = pilasters ? 0 : wall.side;
+    const face = pilasters ? pilasters.depth : null;
     for (let j = 0; j < Math.floor(set.groups / 2); j++) {
       const spot = sides[Math.min(j, sides.length - 1)];
       if (spot) {
         const left = { ...spot, x: -spot.x, yaw: -spot.yaw };
-        places.push({ spot: left, foot: 0, height: place.poleHeight, wall: wall.side });
-        places.push({ spot, foot: 0, height: place.poleHeight, wall: wall.side });
+        for (const at of [left, spot]) {
+          places.push({ spot: at, foot: 0, height: place.poleHeight, wall: sideWall, face });
+        }
       }
     }
     const middleScreen = anchors.screen.spots.length === 1 ? anchors.screen.spots[0] : undefined;
@@ -2236,6 +2430,7 @@ export class Backdrop {
             foot: anchors.screen.bottom + screen[1] + BACKDROP.screen.bezel,
             height: place.middlePole,
             wall: null,
+            face: null,
           });
         }
       } else if (anchors.flags.middle) {
@@ -2245,11 +2440,16 @@ export class Backdrop {
           foot: 0,
           height: place.poleHeight,
           wall: wall.middle,
+          face: null,
         });
       }
     }
+    const count = Math.max(1, set.images.length);
     const order = places.map(({ spot }) => spot.x).toSorted((a, b) => a - b);
-    for (const { spot, foot, height, wall: back } of places) {
+    for (const { spot: given, foot, height, wall: back, face: front } of places) {
+      // A stand on the floor stands on the lowest ground under it, so no foot floats over a slope
+      // of the sand. A higher part of the ground covers a part of a foot.
+      const spot = foot === 0 && back === null ? this.#onGround(given, count) : given;
       // In a symmetrical order, the right group mirrors the left group, so the flag order runs
       // from the outside in.
       const mirrorGroup = set.arrangement === 'mirror' && spot.x > 0;
@@ -2260,9 +2460,43 @@ export class Backdrop {
         places.length,
       );
       this.#at(spot, 'flag-group', () => {
-        this.#flagGroup(set, bend, spot, [foot, height], back, groupFlags, mirrorGroup, used);
+        this.#flagGroup(
+          set,
+          bend,
+          spot,
+          [foot, height],
+          [back, front],
+          groupFlags,
+          mirrorGroup,
+          used,
+        );
       });
     }
+  }
+
+  /**
+   * Gives the spot of a flag group on the ground of the venue (`DressingAnchors.ground`): the
+   * lowest ground under the row of the stands, so no foot floats.
+   *
+   * @param spot The spot of the group.
+   * @param count The most flags in the group.
+   * @returns The spot at the height of the ground.
+   */
+  #onGround(spot: DressingSpot, count: number): DressingSpot {
+    const reach = ((count - 1) / 2) * BACKDROP.flags.floor.spacing + BACKDROP.flags.fan.baseRadius;
+    const cos = Math.cos(spot.yaw);
+    const sin = Math.sin(spot.yaw);
+    let y = Infinity;
+    for (const along of [-1, -0.5, 0, 0.5, 1]) {
+      for (const out of [-0.3, 0, 0.3]) {
+        const lx = along * reach;
+        y = Math.min(
+          y,
+          this.#anchors.ground(spot.x + lx * cos + out * sin, spot.z - lx * sin + out * cos),
+        );
+      }
+    }
+    return { ...spot, y };
   }
 
   /**
@@ -2272,7 +2506,8 @@ export class Backdrop {
    * @param bend The stiffness of the bend springs of the cloth ({@link flagBend}).
    * @param spot The spot of the group.
    * @param pole The height of the foot of the pole, and the pole height, for a tall pole.
-   * @param wall The distance back to the wall behind the group, for the wall poles, or `null`.
+   * @param wall The distance back to the wall behind the group, for the wall poles, or `null`,
+   *   and the depth of the pilaster that carries the wall poles, or `null` for a flat wall.
    * @param flags The flag of each staff.
    * @param mirrorGroup True to swap the sides, for the right group of a symmetrical order.
    * @param used The keys of the textures.
@@ -2282,12 +2517,13 @@ export class Backdrop {
     bend: number,
     spot: DressingSpot,
     pole: readonly [foot: number, height: number],
-    wall: number | null,
+    mount: readonly [wall: number | null, face: number | null],
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
     used: Set<string>,
   ): void {
     const place = BACKDROP.flags;
+    const [wall, face] = mount;
     const metal = new Triangles();
     const wood = new Triangles();
     const cloths: PlannedCloth[] = [];
@@ -2318,8 +2554,8 @@ export class Backdrop {
     } else if (set.stand === 'fan') {
       this.#fanStand(wood, metal, flags, mirrorGroup, inward, hangFlag);
     } else if (set.stand === 'wall') {
-      this.#wallPoles(metal, flags, mirrorGroup, inward, wall, (id, root, along) => {
-        const texture = this.#wallFlag(id, root, along, bend, wall, used);
+      this.#wallPoles(metal, flags, mirrorGroup, inward, [wall, face], (id, root, along) => {
+        const texture = this.#wallFlag(id, root, along, bend, face ?? wall, used);
         if (texture) {
           cloths.push(texture);
         }
@@ -2385,18 +2621,23 @@ export class Backdrop {
   }
 
   /**
-   * Adds a row of wall poles around the origin (design 4.5, backdrop), as the flags on the front
-   * of a building. Each pole rises out of the wall behind the group (at `-wall` on z) at the angle
-   * `BACKDROP.flags.wall.rise`, from a plate on the wall. With no wall, each pole sits on top of
-   * its own mast on a round base, and it points to the audience and toward the middle of the
-   * stage, so the audience sees the face of the flag.
+   * Adds the wall poles of a group (design 4.5, backdrop), as the flags on the front of a
+   * building. Each pole rises at the angle `BACKDROP.flags.wall.rise` from a plate.
+   *
+   * - On a pilaster, the poles of the group fan out from the face of the pilaster, as the flag
+   *   brackets on the pillars of a hall: the middle pole points straight out, and the others turn
+   *   to each side by `BACKDROP.flags.wall.fan`, so the flags hang apart.
+   * - On a flat wall (at `-wall` on z), the poles stand in a row along the wall.
+   * - With no wall, each pole sits on top of its own mast on a round base, and it points to the
+   *   audience and toward the middle of the stage, so the audience sees the face of the flag.
    *
    * @param metal The triangles of the metal parts.
    * @param flags The flags of the row.
    * @param mirrorGroup True to run the flags from the right, for the right group of a
    *   symmetrical order.
    * @param inward The side of the stage center: 1 for +x, -1 for -x.
-   * @param wall The distance back to the wall, or `null` for no wall.
+   * @param mount The distance back to the wall, or `null` for no wall, and the depth of the
+   *   pilaster at the origin, or `null` for no pilaster.
    * @param hangFlag Adds a flag: its image, the root of the hoist on the pole, and the direction
    *   of the pole.
    */
@@ -2405,37 +2646,52 @@ export class Backdrop {
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
     inward: number,
-    wall: number | null,
+    mount: readonly [wall: number | null, face: number | null],
     hangFlag: (id: string, root: Vector3, along: Vector3) => void,
   ): void {
     const poles = BACKDROP.flags.wall;
+    const [wall, face] = mount;
     const count = flags.length;
-    const flat =
-      wall === null ? new Vector3(inward * Math.SQRT1_2, 0, Math.SQRT1_2) : new Vector3(0, 0, 1);
-    const along = flat.clone().multiplyScalar(Math.cos(poles.rise)).setY(Math.sin(poles.rise));
+    const step = count > 1 ? Math.min(poles.fan, (2 * poles.fanMax) / (count - 1)) : 0;
     for (const [k, id] of flags.entries()) {
       if (!id) {
         continue;
       }
       const slot = mirrorGroup ? count - 1 - k : k;
-      const x = (slot - (count - 1) / 2) * poles.spacing;
-      const root = new Vector3(x, poles.root, wall === null ? 0 : -wall);
-      if (wall === null) {
+      const rank = slot - (count - 1) / 2;
+      let flat: Vector3;
+      let root: Vector3;
+      if (face !== null) {
+        const angle = rank * step;
+        flat = new Vector3(Math.sin(angle), 0, Math.cos(angle));
+        root = new Vector3(0, poles.root, face);
+        if (k === 0 || (mirrorGroup && slot === 0)) {
+          addBox(metal, root.clone(), new Vector3(poles.plate * 1.6, poles.plate * 1.6, 0.03));
+        }
+      } else if (wall === null) {
+        flat = new Vector3(inward * Math.SQRT1_2, 0, Math.SQRT1_2);
+        const x = rank * poles.spacing;
+        root = new Vector3(x, poles.root, 0);
         addRoundBase(metal, new Vector3(x, 0, 0));
         addRod(metal, new Vector3(x, 0.05, 0), root, poles.mastRadius);
         addKnob(metal, root, poles.mastRadius * 1.6);
       } else {
+        flat = new Vector3(0, 0, 1);
+        const x = rank * poles.spacing;
+        root = new Vector3(x, poles.root, -wall);
         addBox(
           metal,
           root.clone().setZ(root.z + 0.01),
           new Vector3(poles.plate, poles.plate * 1.4, 0.02),
         );
       }
-      const length = this.#wallSize(id)[0] + poles.beyond + 0.08;
+      const along = flat.multiplyScalar(Math.cos(poles.rise)).setY(Math.sin(poles.rise));
+      const start = face === null ? 0.08 : poles.fanStart;
+      const length = this.#wallSize(id)[0] + poles.beyond + start;
       const tip = root.clone().addScaledVector(along, length);
       addRod(metal, root, tip, poles.poleRadius);
       addKnob(metal, tip.clone().addScaledVector(along, 0.03), poles.poleRadius * 1.8);
-      hangFlag(id, root.clone().addScaledVector(along, 0.08), along);
+      hangFlag(id, root.clone().addScaledVector(along, start), along);
     }
   }
 

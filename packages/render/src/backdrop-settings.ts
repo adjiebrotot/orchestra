@@ -160,6 +160,12 @@ export interface WindSettings {
   readonly from: WindFrom;
   /** The strength of the gusts, from 0 for a steady wind to 1. */
   readonly gusts: number;
+  /**
+   * True to fix the position of each cloth: the two opposite edges of each flag and banner are
+   * pinned, so the wind does not move it (`fixedPlan()` of `cloth.ts`). The snow still follows
+   * the wind.
+   */
+  readonly fixed: boolean;
 }
 
 /** The screen behind the orchestra. */
@@ -381,7 +387,7 @@ export const DEFAULT_BACKDROP: BackdropSettings = {
     limpness: 1,
     images: ['flag:id', 'flag:jp'],
   },
-  wind: { strength: 'venue', from: 'left', gusts: 0.5 },
+  wind: { strength: 'venue', from: 'left', gusts: 0.5, fixed: false },
   screen: {
     on: true,
     material: 'led',
@@ -607,6 +613,7 @@ export function readBackdrop(value: Json | undefined): BackdropSettings {
       ),
       from: readOption(wind['from'], WIND_SIDES, base.wind.from),
       gusts: readShare(wind['gusts'], base.wind.gusts),
+      fixed: isBoolean(wind['fixed']) ? wind['fixed'] : base.wind.fixed,
     },
     screen: {
       on: isBoolean(screen['on']) ? screen['on'] : base.screen.on,
