@@ -82,6 +82,35 @@ function topHalfWidth(arc: StageArc, unit: number, z: number): number {
   return Math.min(arcHalfWidth(arc, z), plan);
 }
 
+/**
+ * Gives the height of the stage top and of its side steps (design 4.5, dressing places), so the
+ * dressing stands on the deck where it reaches past the square stage.
+ *
+ * @param stageSide The stage side, in meters.
+ * @returns The height at a point of the plan, in meters: the stage top, a step, or the floor.
+ */
+export function woodStageGround(stageSide: number): (x: number, z: number) => number {
+  const unit = woodHallUnit(stageSide);
+  const arc = woodStageArc(stageSide);
+  const back = stageBack(unit);
+  const rise = STAGE_THICKNESS / WOOD_STAGE.steps;
+  return (x, z) => {
+    const side = Math.abs(x);
+    if (z < back) {
+      return -STAGE_THICKNESS;
+    }
+    if (side <= topHalfWidth(arc, unit, z)) {
+      return 0;
+    }
+    // The straight sides have steps down to the floor. The front half circle has a flat face.
+    const out = side - arc.radius;
+    if (z < arc.centerZ && out >= 0 && out < (WOOD_STAGE.steps - 1) * WOOD_STAGE.tread) {
+      return -(Math.floor(out / WOOD_STAGE.tread) + 1) * rise;
+    }
+    return -STAGE_THICKNESS;
+  };
+}
+
 type Corner = readonly [x: number, z: number];
 
 /** Cuts a convex polygon to the part with `a * x + b * z <= c`. */
