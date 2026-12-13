@@ -3065,17 +3065,12 @@ export class Backdrop {
     moves: ItemMoves,
   ): ItemFit | null {
     const place = BACKDROP.flags.place;
-    // A cloth that moves out from its wall can swing back toward the wall, so the box of each
-    // cloth also reaches back by the distance out.
-    const pad = clothPad(this.#wind, moves.fixed);
-    const hulls = Array.from({ length: place.outs }, (_, j) =>
-      itemTriangles(test, itemTest, { ...pad, back: pad.back + j * place.outStep }),
-    );
+    const hull = itemTriangles(test, itemTest, clothPad(this.#wind, moves.fixed));
     const across = new Vector3().setFromMatrixColumn(test.matrixWorld, 0).normalize();
     const forward = new Vector3().setFromMatrixColumn(test.matrixWorld, 2).normalize();
     const away = across.x * test.position.x + across.z * test.position.z < 0 ? -1 : 1;
     // Each fit with its number of steps from the spot, and its number of steps out.
-    const fits: [ItemFit, number, number][] = [];
+    const fits: [ItemFit, number][] = [];
     for (let s = 0; s < moves.slides; s++) {
       for (let l = 0; l < moves.lifts; l++) {
         for (let j = 0; j < place.outs; j++) {
@@ -3087,14 +3082,13 @@ export class Backdrop {
             slide: away * s * place.slideStep,
             mounts: true,
           };
-          fits.push([fit, s + Math.ceil(l / 2) + j, j]);
+          fits.push([fit, s + Math.ceil(l / 2) + j]);
         }
       }
     }
     const shift = new Vector3();
     const placed = this.#placed;
-    for (const [fit, , j] of fits.toSorted((a, b) => a[1] - b[1])) {
-      const hull = hulls[j]!;
+    for (const [fit] of fits.toSorted((a, b) => a[1] - b[1])) {
       shift.copy(forward).multiplyScalar(fit.out).addScaledVector(across, fit.slide);
       shift.y += fit.lift;
       const moved = fit.out > 0 || fit.lift < 0 || fit.slide !== 0;
@@ -3427,10 +3421,11 @@ export class Backdrop {
       }
     }
     const cloths: PlannedCloth[] = [];
-    // A row on wall brackets hangs in front of the wall.
+    // A row on wall brackets hangs in front of the wall. The plane moves out with the row, so a
+    // row that moves out keeps the swing of its test build (design 4.5, flag places).
     const planes: ClothPlane[] =
       mount === 'wall'
-        ? [{ point: new Vector3(0, 0, -place.wallGap), normal: new Vector3(0, 0, 1) }]
+        ? [{ point: new Vector3(0, 0, z - place.wallGap), normal: new Vector3(0, 0, 1) }]
         : [];
     planes.push(...middlePlane(this.#target, span));
     for (const [i, x] of slots.entries()) {

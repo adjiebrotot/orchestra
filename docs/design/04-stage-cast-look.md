@@ -2059,11 +2059,12 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
     out from its wall (`outs`, `outStep`), down or up (`lifts`, `liftStep`) for the screen on
     cables and the rows of hanging banners, and along its wall away from the middle (`slides`,
     `slideStep`) for the rows of hanging banners. Each move is a shift of one test build, so the
-    search is quick. A cloth that moves out from its wall can swing back toward the wall, so its
-    box also reaches back by the distance out. An item that moves out, down, or along its wall keeps out of the stage and
-    the room of the players above it. With no free move, the item gets smaller in steps. A row
-    keeps room for its banners (`fitRow()`), and a row of standing banners that gets smaller has
-    smaller and lower banners, so it fits under a low ledge. The screen keeps the middle of its
+    search is quick. The plane behind a row of hanging banners on wall brackets moves out with
+    the row, so the row keeps the swing of its test build. An item that moves out, down, or along
+    its wall keeps out of the stage and the room of the players above it. With no free move, the
+    item gets smaller in steps. A row keeps room for its banners (`fitRow()`), and a row of
+    standing banners that gets smaller has smaller and lower banners, so it fits under a low
+    ledge. The screen keeps the middle of its
     height, and the pole on top of it follows. Thus the screen of the hall moves up above the case
     of the organ, and a hanging row on a slanted wall moves down below the cornice. In a strong
     wind, a row whose banners swing into the venue does not show.
