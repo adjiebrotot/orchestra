@@ -1993,7 +1993,10 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
 - **Flags.** Groups of flags at the sides of the stage, at the places of the venue. The setting "Stand" (`FlagSettings.stand`,
   `FLAG_STANDS`) sets the form of each group. "Round metal base" and "Wooden plinth" give a row
   of upright poles on the floor, one for each flag, with a finial, as the indoor flags of the
-  reference images. "Fan stand" gives poles that fan out from one base, with the middle pole
+  reference images. The poles stand a little more than the width of a flag apart
+  (`BACKDROP.flags.floor`). Their flags hang on the side to which the wind blows, so the wind
+  does not push a flag back across its pole. In a wind from the back or the front, they hang
+  toward the middle of the stage. "Fan stand" gives poles that fan out from one base, with the middle pole
   upright and the outer poles a little farther back. "Tall pole with staffs" gives a pole with
   staffs in pairs that lean out to each side. "Wall poles, flags hang down" gives a row of short
   poles that rise out of the wall behind the group at a low angle (`BACKDROP.flags.wall`), as the flags
@@ -2006,7 +2009,8 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
   pilasters toward the organ, because the boxes hide the last pilaster. The middle group of the
   hall uses the panelled wall (`DressingAnchors.flags.wall`). The wood hall and the outdoor venues
   have no wall there, so each pole sits on top of its own mast on a round base, and it points to
-  the audience and to the middle of the stage. With a middle screen, the middle group of an odd
+  the audience and to the middle of the stage. The masts stand in a row at a right angle to the
+  poles, so the flags hang side by side. With a middle screen, the middle group of an odd
   count stands on top of the screen frame for the tall pole, and a floor stand has no middle
   group, because it would hide the screen. A venue with side screens has no middle group. Each
   group has a staff for each flag (`flagsOfGroup()`).
@@ -2031,6 +2035,11 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
   still air comes to rest. A skin friction along the triangle lets a flag in a strong wind stream
   out. A small ripple pushes each particle. A cloth stays in front of a wall or above the floor
   (`ClothPlane`).
+  - Each flag stays in a convex cell of planes, so no flag goes through a part of its stand or
+    through another flag of its group, also in a strong wind (`rodPlanes()`). Each rod of the
+    stand gives a plane that faces the hoist. A flag on a staff of a tall pole stays on its side
+    of the pole. Two flags of wall poles have a plane halfway between their hoists. A flag stays
+    a little above the foot of its stand (`FLAG_FOOT`).
   - A flag on a staff pins its hoist along the staff (`flagPlan()`). A banner pins its top edge
     along its rod, and the top edge gathers into soft folds (`bannerPlan()`). A cut removes a
     part of the bottom edge, and the image covers the box of the banner.
@@ -2045,7 +2054,7 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
     (`ClothBatch`).
 - **Wind.** The section "Wind" of the panel sets the wind of the cloths (`WindSettings`,
   `packages/render/src/wind.ts`). A change applies at once, with no new build
-  (`Backdrop.setWind()`).
+  (`Backdrop.setWind()`). Only a new side of the wind builds the floor stands again.
   - "Strength" (`WIND_STRENGTHS`, `WIND_LEVELS`): still air, a light draft, a breeze, a medium
     wind, or a strong wind. The default "Venue default" gives a medium wind in the outdoor venues
     and a light draft in the halls (`VENUE_WIND`), as the air conditioning of a hall. A light draft

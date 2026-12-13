@@ -144,9 +144,10 @@ export const BACKDROP = {
     pairLean: (14 * Math.PI) / 180,
     /**
      * The floor stands: the distance between two poles, the pole height, its radius, and the
-     * radius of a round metal base.
+     * radius of a round metal base. The distance is a little more than the width of a flag, so a
+     * flag that flies along the row in a side wind stays clear of the next pole.
      */
-    floor: { spacing: 0.62, height: 2.8, poleRadius: 0.024, baseRadius: 0.22 },
+    floor: { spacing: 1.4, height: 2.8, poleRadius: 0.024, baseRadius: 0.22 },
     /**
      * The fan stand: the length of a pole, the angle between two poles, the largest angle from
      * upright, the lean back of each pole out from the middle, the radius of a pole, and the
@@ -166,11 +167,14 @@ export const BACKDROP = {
      * above the horizontal, the length of the pole beyond the hoist, the radius of a pole, and
      * the side of the plate on the wall. On a pilaster (`DressingAnchors.flags.pilasters`), the
      * poles fan out from one plate. Where the venue has no wall at a group
-     * (`DressingAnchors.flags.wall`), each pole stands on its own mast with a round base.
+     * (`DressingAnchors.flags.wall`), each pole stands on its own mast with a round base, and the
+     * masts stand in a row at a right angle to the poles (`mastSpacing`), so the flags hang side
+     * by side in parallel planes.
      */
     wall: {
       root: 3.1,
       spacing: 1.0,
+      mastSpacing: 1.2,
       rise: (22 * Math.PI) / 180,
       beyond: 0.2,
       poleRadius: 0.022,
@@ -772,6 +776,95 @@ interface FlagPlace {
   readonly height: number;
   readonly wall: number | null;
   readonly face: number | null;
+}
+
+/**
+ * A rod of a flag stand (design 4.5, cloth): a pole, a staff, or a mast. Each flag stays clear of
+ * each rod that does not carry it ({@link rodPlanes}).
+ */
+interface StandRod {
+  readonly from: Vector3;
+  readonly to: Vector3;
+  readonly radius: number;
+  /** The index of the flag that the rod carries, or -1 for a rod that carries no flag. */
+  readonly carrier: number;
+  /**
+   * The side of a staff of a tall pole: -1 or 1. A staff keeps clear only the flags of its own
+   * side, because the pole keeps the two sides apart. Each other rod has the side 0.
+   */
+  readonly side: number;
+}
+
+/**
+ * Adds a flag on a staff: its image, the tip of its staff, the direction down the staff, the
+ * direction of a stiff flag, the index of the flag, and its side on a tall pole (`StandRod.side`).
+ */
+type HangFlag = (
+  id: string,
+  tip: Vector3,
+  along: Vector3,
+  out: Vector3,
+  carrier: number,
+  side?: number,
+) => void;
+
+/**
+ * The distance from the line of a rod below which a hoist counts as on the rod, as the flag on
+ * top of a tall pole: such a rod gets no plane.
+ */
+const ROD_LINE = 0.1;
+
+/** The gap between a flag and a rod of its stand that does not carry it, in m. */
+const ROD_GAP = 0.03;
+
+/** The height of the lowest place of a flag above the foot of its stand, in m. */
+const FLAG_FOOT = 0.15;
+
+/**
+ * The part of the wind across the poles of a floor stand above which the flags hang on the side
+ * to which the wind blows.
+ */
+const FLOOR_SIDE_WIND = 0.5;
+
+/**
+ * Gives the planes that keep a flag clear of the rods of its stand (design 4.5, cloth). Each
+ * plane is parallel to the line of a rod and faces the hoist of the flag. The plane of a rod that
+ * does not carry the flag is at the radius of the rod and a small gap (`ROD_GAP`) from its axis.
+ * The plane of the rod that carries the flag is halfway between the side of the rod and the
+ * hoist. The flag thus stays in a convex cell with no rod in it, so no part of the flag goes
+ * through a rod, also in a strong wind.
+ *
+ * @param rods The rods of the stand.
+ * @param carrier The index of the flag.
+ * @param side The side of the flag on a tall pole, or 0.
+ * @param hoist The middle of the hoist of the flag.
+ * @returns The planes.
+ */
+function rodPlanes(
+  rods: readonly StandRod[],
+  carrier: number,
+  side: number,
+  hoist: Vector3,
+): ClothPlane[] {
+  const planes: ClothPlane[] = [];
+  for (const rod of rods) {
+    const own = rod.carrier === carrier;
+    if (!own && rod.side !== 0 && side !== 0 && rod.side !== side) {
+      continue;
+    }
+    const axis = rod.to.clone().sub(rod.from).normalize();
+    const normal = hoist.clone().sub(rod.from);
+    normal.addScaledVector(axis, -normal.dot(axis));
+    const gap = normal.length();
+    // The rod that carries the flag gets its plane halfway between its side and the hoist.
+    const offset = own ? (rod.radius + gap) / 2 : rod.radius + ROD_GAP;
+    if (own ? gap <= rod.radius : gap < ROD_LINE) {
+      continue;
+    }
+    normal.divideScalar(gap);
+    planes.push({ point: rod.from.clone().addScaledVector(normal, offset), normal });
+  }
+  return planes;
 }
 
 /** A cloth to build: its image, and its plan in the axes of the item. */
@@ -1613,14 +1706,20 @@ export class Backdrop {
   }
 
   /**
-   * Sets the wind of the user (design 4.5, wind) with no new build: the cloths feel the new wind
-   * from the next frame.
+   * Sets the wind of the user (design 4.5, wind): the cloths feel the new wind from the next
+   * frame. Only a new side of the wind builds the floor stands again, because their flags hang
+   * on the side to which the wind blows.
    *
    * @param wind The wind settings.
    */
   setWind(wind: WindSettings): void {
+    const side = wind.from !== this.#settings.wind.from;
     this.#settings = { ...this.#settings, wind };
     this.#wind = windState(wind, this.#scene);
+    const flags = this.#settings.flags;
+    if (side && flags.on && (flags.stand === 'floor' || flags.stand === 'round')) {
+      this.rebuild();
+    }
   }
 
   /**
@@ -2530,10 +2629,14 @@ export class Backdrop {
     const metal = new Triangles();
     const wood = new Triangles();
     const cloths: PlannedCloth[] = [];
-    // A flag on the floor stays above the floor.
-    const planes: ClothPlane[] =
-      pole[0] === 0 ? [{ point: new Vector3(0, 0, 0), normal: new Vector3(0, 1, 0) }] : [];
-    const hangFlag = (id: string, tip: Vector3, along: Vector3, out: Vector3): void => {
+    const rods: StandRod[] = [];
+    // The planes of each flag. The planes of the rods join them when the stand is complete.
+    const cells: { planes: ClothPlane[]; carrier: number; side: number; hoist: Vector3 }[] = [];
+    // A flag stays above the foot of its stand and clear of the base.
+    const floorPlanes = (): ClothPlane[] => [
+      { point: new Vector3(0, pole[0] + FLAG_FOOT, 0), normal: new Vector3(0, 1, 0) },
+    ];
+    const hangFlag: HangFlag = (id, tip, along, out, carrier, side = 0) => {
       const aspect = this.#aspectOf(id, 0, FLAG_ASPECT);
       const width = place.flagWidth;
       const height = width * aspect;
@@ -2544,27 +2647,62 @@ export class Backdrop {
       const start = tip.clone().addScaledVector(along, 0.06);
       // A flag with its fly to the left shows its back, mirrored, as in the reference image.
       const mirror = out.x < 0;
+      const planes = floorPlanes();
+      const hoist = start
+        .clone()
+        .addScaledVector(along, height / 2)
+        .addScaledVector(out, FLAG_CORE);
+      cells.push({ planes, carrier, side, hoist });
       const plan = flagPlan(start, along, out, width, height, mirror, bend, planes);
       cloths.push({ texture, plan });
     };
-    // A floor stand or a fan hangs its flags toward the middle of the stage: the side of the
-    // stage center in the axes of the group.
+    // A fan hangs its flags toward the middle of the stage: the side of the stage center in the
+    // axes of the group. A floor stand hangs its flags on the side to which the wind blows, so
+    // the wind does not push a flag back across its pole. In a wind from the back or the front,
+    // its flags also hang toward the middle.
     const across = -spot.x * Math.cos(spot.yaw) + spot.z * Math.sin(spot.yaw);
     const inward = Math.abs(across) > 0.5 ? Math.sign(across) : spot.x > 0 ? -1 : 1;
     if (set.stand === 'floor' || set.stand === 'round') {
       const parts = set.stand === 'round' ? metal : wood;
-      this.#floorStands(parts, metal, flags, mirrorGroup, inward, hangFlag);
+      const downwind = this.#wind.dx * Math.cos(spot.yaw) - this.#wind.dz * Math.sin(spot.yaw);
+      const out = Math.abs(downwind) > FLOOR_SIDE_WIND ? Math.sign(downwind) : inward;
+      this.#floorStands(parts, metal, rods, flags, mirrorGroup, out, hangFlag);
     } else if (set.stand === 'fan') {
-      this.#fanStand(wood, metal, flags, mirrorGroup, inward, hangFlag);
+      this.#fanStand(wood, metal, rods, flags, mirrorGroup, inward, hangFlag);
     } else if (set.stand === 'wall') {
-      this.#wallPoles(metal, flags, mirrorGroup, inward, [wall, face], (id, root, along) => {
-        const texture = this.#wallFlag(id, root, along, bend, face ?? wall, used);
-        if (texture) {
-          cloths.push(texture);
+      const hangWall = (id: string, root: Vector3, along: Vector3, carrier: number): void => {
+        const cloth = this.#wallFlag(id, root, along, bend, face ?? wall, used);
+        if (cloth) {
+          const hoist = root.clone().addScaledVector(along, this.#wallSize(id)[0] / 2);
+          hoist.y -= FLAG_CORE;
+          const planes = [...cloth.plan.planes];
+          cells.push({ planes, carrier, side: 0, hoist });
+          cloths.push({ texture: cloth.texture, plan: { ...cloth.plan, planes } });
         }
-      });
+      };
+      this.#wallPoles(metal, rods, flags, mirrorGroup, inward, [wall, face], hangWall);
     } else {
-      this.#poleGroup(metal, flags, mirrorGroup, pole, hangFlag);
+      this.#poleGroup(metal, rods, flags, mirrorGroup, pole, hangFlag);
+    }
+    for (const cell of cells) {
+      cell.planes.push(...rodPlanes(rods, cell.carrier, cell.side, cell.hoist));
+      // A flag on a staff of a tall pole stays on its side of the pole.
+      if (cell.side !== 0) {
+        const normal = new Vector3(cell.side, 0, 0);
+        const point = normal.clone().multiplyScalar(place.poleRadius + ROD_GAP);
+        cell.planes.push({ point, normal });
+      }
+      // The flags of wall poles hang side by side: a plane halfway between the hoists of two
+      // flags keeps them apart.
+      if (set.stand === 'wall') {
+        for (const other of cells) {
+          if (other !== cell) {
+            const normal = cell.hoist.clone().sub(other.hoist).normalize();
+            const point = cell.hoist.clone().add(other.hoist).multiplyScalar(0.5);
+            cell.planes.push({ point: point.addScaledVector(normal, ROD_GAP / 2), normal });
+          }
+        }
+      }
     }
     const planeZ = cutawayZ(spot, place.flagWidth + 1);
     this.#add(
@@ -2641,16 +2779,18 @@ export class Backdrop {
    * @param inward The side of the stage center: 1 for +x, -1 for -x.
    * @param mount The distance back to the wall, or `null` for no wall, and the depth of the
    *   pilaster at the origin, or `null` for no pilaster.
-   * @param hangFlag Adds a flag: its image, the root of the hoist on the pole, and the direction
-   *   of the pole.
+   * @param rods Gets the rods of the stand ({@link StandRod}).
+   * @param hangFlag Adds a flag: its image, the root of the hoist on the pole, the direction of
+   *   the pole, and the index of the flag.
    */
   #wallPoles(
     metal: Triangles,
+    rods: StandRod[],
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
     inward: number,
     mount: readonly [wall: number | null, face: number | null],
-    hangFlag: (id: string, root: Vector3, along: Vector3) => void,
+    hangFlag: (id: string, root: Vector3, along: Vector3, carrier: number) => void,
   ): void {
     const poles = BACKDROP.flags.wall;
     const [wall, face] = mount;
@@ -2673,10 +2813,14 @@ export class Backdrop {
         }
       } else if (wall === null) {
         flat = new Vector3(inward * Math.SQRT1_2, 0, Math.SQRT1_2);
-        const x = rank * poles.spacing;
-        root = new Vector3(x, poles.root, 0);
-        addRoundBase(metal, new Vector3(x, 0, 0));
-        addRod(metal, new Vector3(x, 0.05, 0), root, poles.mastRadius);
+        // The masts stand in a row at a right angle to the poles.
+        const x = rank * poles.mastSpacing * Math.SQRT1_2;
+        const z = -rank * poles.mastSpacing * Math.SQRT1_2 * inward;
+        root = new Vector3(x, poles.root, z);
+        const foot = new Vector3(x, 0.05, z);
+        addRoundBase(metal, foot.clone().setY(0));
+        addRod(metal, foot, root, poles.mastRadius);
+        rods.push({ from: foot, to: root, radius: poles.mastRadius, carrier: -1, side: 0 });
         addKnob(metal, root, poles.mastRadius * 1.6);
       } else {
         flat = new Vector3(0, 0, 1);
@@ -2693,8 +2837,9 @@ export class Backdrop {
       const length = this.#wallSize(id)[0] + poles.beyond + start;
       const tip = root.clone().addScaledVector(along, length);
       addRod(metal, root, tip, poles.poleRadius);
+      rods.push({ from: root, to: tip, radius: poles.poleRadius, carrier: k, side: 0 });
       addKnob(metal, tip.clone().addScaledVector(along, 0.03), poles.poleRadius * 1.8);
-      hangFlag(id, root.clone().addScaledVector(along, start), along);
+      hangFlag(id, root.clone().addScaledVector(along, start), along, k);
     }
   }
 
@@ -2706,15 +2851,16 @@ export class Backdrop {
    * @param flags The flags of the group.
    * @param mirrorGroup True to swap the sides, for the right group of a symmetrical order.
    * @param pole The height of the foot (0 on the floor), and the height of the pole.
-   * @param hangFlag Adds a flag: its image, the tip of its staff, the direction down the staff,
-   *   and the direction of a stiff flag.
+   * @param rods Gets the rods of the stand ({@link StandRod}).
+   * @param hangFlag Adds a flag ({@link HangFlag}).
    */
   #poleGroup(
     metal: Triangles,
+    rods: StandRod[],
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
     pole: readonly [foot: number, height: number],
-    hangFlag: (id: string, tip: Vector3, along: Vector3, out: Vector3) => void,
+    hangFlag: HangFlag,
   ): void {
     const place = BACKDROP.flags;
     const [foot, poleHeight] = pole;
@@ -2723,7 +2869,9 @@ export class Backdrop {
     if (foot === 0) {
       addBase(metal, base, 0.3);
     }
-    addRod(metal, base, new Vector3(0, poleTop, 0), place.poleRadius);
+    const poleEnd = new Vector3(0, poleTop, 0);
+    addRod(metal, base, poleEnd, place.poleRadius);
+    rods.push({ from: base, to: poleEnd, radius: place.poleRadius, carrier: -1, side: 0 });
     addKnob(metal, new Vector3(0, poleTop + 0.06, 0), 0.07);
     const count = flags.length;
     const pairs = Math.floor(count / 2);
@@ -2752,11 +2900,13 @@ export class Backdrop {
       );
       const tip = root.clone().addScaledVector(up, length);
       addRod(metal, root, tip, 0.02);
+      const side = top ? 0 : sign;
+      rods.push({ from: root, to: tip, radius: 0.02, carrier: k, side });
       addKnob(metal, tip.clone().addScaledVector(up, 0.04), 0.035);
       const out = top
         ? new Vector3(1, 0, 0)
         : new Vector3(sign * Math.cos(tilt), -Math.sin(tilt), 0);
-      hangFlag(id, tip, up.clone().negate(), out);
+      hangFlag(id, tip, up.clone().negate(), out, k, side);
     }
   }
 
@@ -2771,16 +2921,17 @@ export class Backdrop {
    * @param mirrorGroup True to run the flags from the right, for the right group of a
    *   symmetrical order.
    * @param inward The side of the fly of each flag: 1 for +x, -1 for -x.
-   * @param hangFlag Adds a flag: its image, the tip of its staff, the direction down the staff,
-   *   and the direction of a stiff flag.
+   * @param rods Gets the rods of the stand ({@link StandRod}).
+   * @param hangFlag Adds a flag ({@link HangFlag}).
    */
   #floorStands(
     wood: Triangles,
     metal: Triangles,
+    rods: StandRod[],
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
     inward: number,
-    hangFlag: (id: string, tip: Vector3, along: Vector3, out: Vector3) => void,
+    hangFlag: HangFlag,
   ): void {
     const stand = BACKDROP.flags.floor;
     const count = flags.length;
@@ -2796,13 +2947,16 @@ export class Backdrop {
         addPlinth(wood, new Vector3(x, 0, 0));
       }
       const top = new Vector3(x, stand.height, 0);
-      addRod(wood, new Vector3(x, 0.12, 0), top, stand.poleRadius);
+      const bottom = new Vector3(x, 0.12, 0);
+      addRod(wood, bottom, top, stand.poleRadius);
+      rods.push({ from: bottom, to: top, radius: stand.poleRadius, carrier: k, side: 0 });
       addFinial(metal, top);
       hangFlag(
         id,
         top.clone().setY(top.y - 0.04),
         new Vector3(0, -1, 0),
         new Vector3(inward, 0, 0),
+        k,
       );
     }
   }
@@ -2818,16 +2972,17 @@ export class Backdrop {
    * @param mirrorGroup True to run the flags from the right, for the right group of a
    *   symmetrical order.
    * @param inward The side of the fly of the flag on an upright pole: 1 for +x, -1 for -x.
-   * @param hangFlag Adds a flag: its image, the tip of its staff, the direction down the staff,
-   *   and the direction of a stiff flag.
+   * @param rods Gets the rods of the stand ({@link StandRod}).
+   * @param hangFlag Adds a flag ({@link HangFlag}).
    */
   #fanStand(
     wood: Triangles,
     metal: Triangles,
+    rods: StandRod[],
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
     inward: number,
-    hangFlag: (id: string, tip: Vector3, along: Vector3, out: Vector3) => void,
+    hangFlag: HangFlag,
   ): void {
     const fan = BACKDROP.flags.fan;
     const count = flags.length;
@@ -2845,10 +3000,11 @@ export class Backdrop {
       up.normalize();
       const tip = pivot.clone().addScaledVector(up, fan.length);
       addRod(wood, pivot, tip, fan.poleRadius);
+      rods.push({ from: pivot, to: tip, radius: fan.poleRadius, carrier: k, side: 0 });
       addFinial(metal, tip);
       const sign = Math.abs(angle) < 1e-6 ? inward : Math.sign(angle);
       const out = new Vector3(sign * Math.cos(angle), -sign * Math.sin(angle), 0);
-      hangFlag(id, tip.clone().addScaledVector(up, -0.04), up.clone().negate(), out);
+      hangFlag(id, tip.clone().addScaledVector(up, -0.04), up.clone().negate(), out, k);
     }
   }
 
