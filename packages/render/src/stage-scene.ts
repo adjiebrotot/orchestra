@@ -93,6 +93,10 @@ import {
 import type { LightRigSettings } from './lights.ts';
 import { LIGHT_RIGS, rigKeyPlace } from './light-rigs.ts';
 import { stageLampRig } from './beam-lamp.ts';
+import { dressingAnchors } from './backdrop.ts';
+import { addToClearance, clearanceBounds, closeUnreached, emptyClearance } from './clearance.ts';
+import type { Clearance } from './clearance.ts';
+import { venueTriangles } from './venue-triangles.ts';
 import {
   createPoolUniforms,
   defaultAim,
@@ -545,6 +549,8 @@ export class StageScene {
   #wind: WindSettings = DEFAULT_BACKDROP.wind;
   readonly #windVector = new Vector3();
   #view: LayoutView | null = null;
+  /** The free space of each layout for the stage dressing ({@link StageScene.clearance}). */
+  readonly #clearances = new WeakMap<LayoutView, Clearance>();
   #pending: PendingBuild | null = null;
   /**
    * The target that is current while a build compiles the programs of a pass into a target. Its
@@ -1069,6 +1075,46 @@ export class StageScene {
   /** The stage side `S` of the shown layout, in meters, or 0 with no layout. */
   get stageSide(): number {
     return this.#view?.stageSide ?? 0;
+  }
+
+  /**
+   * The free space of the shown layout for the stage dressing (design 4.5, dressing places): the
+   * plan grid of the venue, the stage, and the batten of the lamps, or `null` with no layout. The
+   * grid of a layout builds once, on the first read.
+   */
+  get clearance(): Clearance | null {
+    const view = this.#view;
+    if (!view) {
+      return null;
+    }
+    let grid = this.#clearances.get(view);
+    if (!grid) {
+      const anchors = dressingAnchors(view.venue, view.stageSide);
+      const ground = anchors.ground;
+      grid = emptyClearance(clearanceBounds(view.stageSide));
+      // The dressing is a part of the hall, but it is not a part of the venue.
+      const dressing = this.#backdrop;
+      const shown = dressing?.visible ?? false;
+      if (dressing) {
+        dressing.visible = false;
+      }
+      const batten = view.beam.getObjectByName('lamp-batten');
+      const parts = [view.hall, view.stageGroup, ...(batten ? [batten] : [])];
+      for (const part of parts) {
+        part.updateWorldMatrix(true, true);
+        addToClearance(grid, part, ground);
+      }
+      // In a hall, each item keeps its place, and the exact test needs the triangles.
+      if (!anchors.moves) {
+        grid = { ...grid, triangles: venueTriangles(parts, ground) };
+      }
+      if (dressing) {
+        dressing.visible = shown;
+      }
+      closeUnreached(grid, ground, view.stageSide);
+      this.#clearances.set(view, grid);
+    }
+    return grid;
   }
 
   /**

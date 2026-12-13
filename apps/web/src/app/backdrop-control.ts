@@ -1,6 +1,7 @@
 import type { Group } from 'three';
 
 import { Backdrop } from '@pawchestra/render/backdrop.ts';
+import type { Clearance } from '@pawchestra/render/clearance.ts';
 import { DEFAULT_SCENE } from '@pawchestra/render/venue.ts';
 import type { SceneId } from '@pawchestra/render/venue.ts';
 import { isVideoId } from '@pawchestra/render/backdrop-settings.ts';
@@ -155,11 +156,12 @@ export class BackdropControl {
    *
    * @param stageSide The stage side `S`, in meters.
    * @param venue The venue around the stage.
+   * @param clearance The free space of the venue (`StageScene.clearance`), or `null`.
    */
-  setStage(stageSide: number, venue: SceneId): void {
+  setStage(stageSide: number, venue: SceneId, clearance: Clearance | null): void {
     this.#stageSide = stageSide;
     this.#venue = venue;
-    this.#backdrop.build(stageSide, this.#settings, venue);
+    this.#backdrop.build(stageSide, this.#settings, venue, clearance);
     this.#tellScreen();
   }
 

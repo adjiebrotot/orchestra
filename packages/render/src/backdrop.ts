@@ -34,6 +34,20 @@ import type {
   ScreenMaterial,
   WindSettings,
 } from './backdrop-settings.ts';
+import {
+  addToClearance,
+  addWidened,
+  clearanceBounds,
+  columnHits,
+  copyClearance,
+  emptyClearance,
+  emptyLike,
+  markBox,
+  markColumn,
+} from './clearance.ts';
+import type { Clearance } from './clearance.ts';
+import { addPlaced, crossesVenue, itemTriangles, shiftedCrossesVenue } from './venue-triangles.ts';
+import type { ClothPad, MeshTest, PlacedTriangles, VenueTriangles } from './venue-triangles.ts';
 import { CLOTH, Cloth, ClothBatch, fixedPlan } from './cloth.ts';
 import { DressingShade, HALL_SHADE, venueShade } from './dressing-shade.ts';
 import type { GroundSampler, ShadeCaster } from './dressing-shade.ts';
@@ -50,6 +64,7 @@ import { groundAt, planIsland } from './island/island-land.ts';
 import { DEFAULT_SCENE } from './venue.ts';
 import type { SceneId } from './venue.ts';
 import { WOOD_GALLERY, WOOD_ROOM, planPoint, woodHallUnit } from './wood-hall/wood-hall-room.ts';
+import { woodStageGround } from './wood-hall/wood-hall-stage.ts';
 import { windAt, windState } from './wind.ts';
 import type { WindState } from './wind.ts';
 
@@ -148,6 +163,37 @@ export const BACKDROP = {
      * flag that flies along the row in a side wind stays clear of the next pole.
      */
     floor: { spacing: 1.4, height: 2.8, poleRadius: 0.024, baseRadius: 0.22 },
+    /**
+     * The search for a free place of a flag group (`freeSpot()`): the farthest move from the
+     * place of the venue and the step of the search, the gap to the stage and the height of the
+     * room of the players above it, the gap to the other items of the dressing, the stretch of a
+     * flag and a gap around it, and the space of a rod: the length of a part, the gap, and the
+     * radius of a base. An item that does not fit (`Backdrop.#place()`) moves out from its wall in
+     * steps (`outStep`), at most `outs` times, and gets smaller in steps (`fitStep`), at most
+     * `fits` times. A screen or a row of hanging banners also moves down and up in steps
+     * (`liftStep`), at most `lifts` heights in all, and a row of hanging banners moves along its
+     * wall away from the middle in steps (`slideStep`), at most `slides` places in all.
+     */
+    place: {
+      shift: 10,
+      step: 0.2,
+      stageGap: 0.15,
+      headroom: 4.5,
+      itemGap: 0.5,
+      stretch: 0.06,
+      swing: 0.1,
+      rodStep: 0.25,
+      rodGap: 0.06,
+      base: 0.35,
+      fits: 9,
+      fitStep: 0.05,
+      outs: 5,
+      outStep: 0.1,
+      lifts: 7,
+      liftStep: 0.25,
+      slides: 3,
+      slideStep: 0.25,
+    },
     /**
      * The fan stand: the length of a pole, the angle between two poles, the largest angle from
      * upright, the lean back of each pole out from the middle, the radius of a pole, and the
@@ -311,6 +357,11 @@ export type ScreenMount = 'cables' | 'legs';
 export interface DressingAnchors {
   /** The y of the floor around the dressing. */
   readonly floorY: number;
+  /**
+   * True for a venue where the screens and the rows stand on open ground, so an item that meets
+   * a part of the venue moves to a free place (`Backdrop.#place()`).
+   */
+  readonly moves: boolean;
   readonly screen: {
     /**
      * One spot for a screen in the middle, or two for a pair of side screens, from the left. The
@@ -544,6 +595,7 @@ function hallAnchors(side: number): DressingAnchors {
   }
   return {
     floorY: 0,
+    moves: false,
     screen: {
       spots: [{ x: 0, y: 0, z: room.z0 + place.screenOut * unit, yaw: 0 }],
       bottom: wallTop + place.screenAboveWall,
@@ -598,6 +650,7 @@ function woodHallAnchors(side: number): DressingAnchors {
     }));
   return {
     floorY: floor,
+    moves: false,
     screen: {
       spots: [spot(0, place.screenScale, 0)],
       bottom: place.screenBottom,
@@ -614,7 +667,7 @@ function woodHallAnchors(side: number): DressingAnchors {
       wall: { side: null, middle: null },
       pilasters: null,
     },
-    ground: () => floor,
+    ground: woodStageGround(side),
     light: dressingLight(side),
   };
 }
@@ -672,6 +725,7 @@ function outdoorAnchors(
   };
   return {
     floorY: floor,
+    moves: true,
     screen: {
       spots: [
         { x: -screenX, y: floor, z: screenZ, yaw },
@@ -793,6 +847,594 @@ interface StandRod {
    * side, because the pole keeps the two sides apart. Each other rod has the side 0.
    */
   readonly side: number;
+}
+
+/**
+ * A flag of a stand while the stand builds: the planes that keep it in its cell, the index of the
+ * flag, its side on a tall pole (`StandRod.side`), the middle of its hoist, and the farthest
+ * distance of a point of the flag from that middle.
+ */
+interface FlagCell {
+  readonly planes: ClothPlane[];
+  readonly carrier: number;
+  readonly side: number;
+  readonly hoist: Vector3;
+  readonly reach: number;
+  /**
+   * The direction of the fly of a flag on a staff at its first place, across the ground, or
+   * `null` for a flag on a wall pole.
+   */
+  readonly fly: Vector3 | null;
+  /** The pole of a flag on a wall pole: its root and its end at the hoist, or `null`. */
+  readonly pole: readonly [root: Vector3, end: Vector3] | null;
+}
+
+/**
+ * The spread of a flag across the ground from the middle of its hoist (`flagReach()`), in meters:
+ * the spread in still air, the added spread for each meter per second of the wind in its
+ * gusts, and the step of the spread. The spread on the side away from the side to which the flag
+ * flies (`back`) holds the flutter of the cloth and the turn of the wind in a gust.
+ */
+const FLAG_SPREAD = { still: 0.7, perSpeed: 0.12, step: 0.25, back: 0.5 } as const;
+
+/**
+ * Gives the distance across the ground from a point to a segment.
+ *
+ * @param x The x of the point.
+ * @param z The z of the point.
+ * @param from The start of the segment.
+ * @param to The end of the segment.
+ * @returns The distance, in meters.
+ */
+function planDistance(x: number, z: number, from: Vector3, to: Vector3): number {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const length = dx * dx + dz * dz;
+  const t =
+    length > 0 ? Math.min(1, Math.max(0, ((x - from.x) * dx + (z - from.z) * dz) / length)) : 0;
+  return Math.hypot(x - from.x - t * dx, z - from.z - t * dz);
+}
+
+/**
+ * Gives the spread of a flag in a wind (`FLAG_SPREAD`), up in steps, so a small change of the
+ * wind does not build the flags again.
+ *
+ * @param wind The wind.
+ * @returns The spread, in meters.
+ */
+function flagSpread(wind: WindState): number {
+  const speed = wind.speed * (1 + wind.gust);
+  const spread = FLAG_SPREAD.still + FLAG_SPREAD.perSpeed * speed;
+  return Math.ceil(spread / FLAG_SPREAD.step) * FLAG_SPREAD.step;
+}
+
+/**
+ * A round column of the space that a flag group can fill (design 4.5, flag places), in the axes
+ * of the group: the middle, the radius, and the height range.
+ */
+interface ReachColumn {
+  readonly x: number;
+  readonly z: number;
+  readonly radius: number;
+  readonly low: number;
+  readonly high: number;
+  /** True for a column that keeps clear of the parts of the grid. */
+  readonly grid: boolean;
+  /** True for the column of a flag, which keeps clear of a higher part of the ground. */
+  readonly cloth: boolean;
+  /** True for the base of a rod, which stands on level ground (`FOOT_RISE`). */
+  readonly foot: boolean;
+}
+
+/** A planned flag group: its parts, its flags, and the space that they can fill. */
+interface FlagGroupPlan {
+  readonly metal: Triangles;
+  readonly wood: Triangles;
+  readonly cloths: readonly PlannedCloth[];
+  readonly reach: readonly ReachColumn[];
+  /** The plane under each flag, which `Backdrop.#addFlagGroup()` lifts over the ground. */
+  readonly floors: readonly ClothPlane[];
+}
+
+/**
+ * Gives the space that a flag group can fill (design 4.5, flag places). A flag stays in the cell
+ * of its planes, no farther from the middle of its hoist than its farthest point in any wind. So
+ * its space is the part of that ball in its cell: a thin column at each point of a plan grid in
+ * that part. A flag stays below the top of its stand, so no column goes higher than the highest
+ * rod. A flag on a staff flies to the side to which the wind blows, no farther across the ground
+ * than its spread in that wind (`flagSpread()`). A flag with a fixed position stays on the side
+ * of its fly. So its space is the part of the ball on that side, with a gap (`FLAG_SPREAD.back`).
+ * A change of the wind that changes the side or the spread builds the flags again. A column for each flag keeps the ground under the flag lower than the flag, and a thin
+ * column runs along each rod.
+ *
+ * @param cells The flags of the group.
+ * @param rods The rods of the stand.
+ * @param foot The height of the foot of the stand.
+ * @param air The side of each flag: the direction to which the wind blows across the ground, in
+ *   the axes of the group, or `null` for still air; true for flags with a fixed position, which
+ *   stay on the side of their fly; and the spread across the ground (`flagSpread()`).
+ * @returns The columns, in the axes of the group.
+ */
+function flagReach(
+  cells: readonly FlagCell[],
+  rods: readonly StandRod[],
+  foot: number,
+  air: { readonly downwind: Vector3 | null; readonly fixed: boolean; readonly spread: number },
+): ReachColumn[] {
+  const place = BACKDROP.flags.place;
+  const step = place.step;
+  // The columns of the flags, one for each point of the plan grid of the group.
+  const spaces = new Map<string, ReachColumn>();
+  const point = new Vector3();
+  const top = Math.max(...rods.map((rod) => Math.max(rod.from.y, rod.to.y))) + place.swing;
+  for (const { hoist, reach, planes, fly, pole } of cells) {
+    const radius = reach * (1 + place.stretch) + place.swing;
+    const low = Math.max(foot + FLAG_FOOT, hoist.y - radius);
+    const high = Math.min(top, hoist.y + radius);
+    const side = fly ? (air.fixed ? fly : air.downwind) : null;
+    // A flag on a wall pole hangs below its pole and swings across it, no farther from the pole
+    // than its spread. A flag on a staff spreads from its hoist.
+    const spread = (fly && !air.fixed) || pole ? Math.min(radius, air.spread) : radius;
+    const levels = [hoist.y - radius / 2, hoist.y, hoist.y + radius / 2];
+    const steps = Math.ceil(radius / step);
+    for (let i = -steps; i <= steps; i++) {
+      for (let k = -steps; k <= steps; k++) {
+        const x = Math.round(hoist.x / step + i) * step;
+        const z = Math.round(hoist.z / step + k) * step;
+        const away = pole
+          ? planDistance(x, z, pole[0], pole[1])
+          : Math.hypot(x - hoist.x, z - hoist.z);
+        if (away > spread + step) {
+          continue;
+        }
+        if (side && (x - hoist.x) * side.x + (z - hoist.z) * side.z < -FLAG_SPREAD.back - step) {
+          continue;
+        }
+        const inside = levels.some((y) =>
+          planes.every((plane) => point.set(x, y, z).sub(plane.point).dot(plane.normal) > -step),
+        );
+        if (!inside) {
+          continue;
+        }
+        const key = `${Math.round(x / step)},${Math.round(z / step)}`;
+        const old = spaces.get(key);
+        spaces.set(key, {
+          x,
+          z,
+          radius: step * Math.SQRT1_2 + place.swing,
+          low: Math.min(old?.low ?? low, low),
+          high: Math.max(old?.high ?? high, high),
+          grid: true,
+          cloth: false,
+          foot: false,
+        });
+      }
+    }
+  }
+  const columns: ReachColumn[] = [...spaces.values()];
+  for (const { hoist, reach } of cells) {
+    const radius = reach * (1 + place.stretch) + place.swing;
+    columns.push({
+      x: hoist.x,
+      z: hoist.z,
+      radius,
+      low: Math.max(foot + FLAG_FOOT, hoist.y - radius),
+      high: Math.min(top, hoist.y + radius),
+      grid: false,
+      cloth: true,
+      foot: false,
+    });
+  }
+  for (const rod of rods) {
+    const steps = Math.max(1, Math.ceil(rod.from.distanceTo(rod.to) / place.rodStep));
+    for (let k = 0; k <= steps; k++) {
+      point.lerpVectors(rod.from, rod.to, k / steps);
+      columns.push({
+        x: point.x,
+        z: point.z,
+        radius: rod.radius + place.rodGap,
+        low: point.y - place.rodStep,
+        high: point.y + place.rodStep,
+        grid: true,
+        cloth: false,
+        foot: false,
+      });
+    }
+    // A rod on the floor stands on a base.
+    if (Math.min(rod.from.y, rod.to.y) < foot + place.rodStep) {
+      columns.push({
+        x: rod.from.x,
+        z: rod.from.z,
+        radius: place.base,
+        low: foot,
+        high: foot + 0.2,
+        grid: true,
+        cloth: false,
+        foot: true,
+      });
+    }
+  }
+  return columns;
+}
+
+/**
+ * Counts the full cells of a grid in the space of a flag group at a spot.
+ *
+ * @param room The grid.
+ * @param reach The space of the group, in its axes.
+ * @param spot The spot.
+ * @param first True to stop at the first full cell.
+ * @param ground The height of the ground, or `null` to skip the ground.
+ * @returns The count.
+ */
+function reachHits(
+  room: Clearance,
+  reach: readonly ReachColumn[],
+  spot: DressingSpot,
+  first: boolean,
+  ground: ((x: number, z: number) => number) | null,
+): number {
+  const cos = Math.cos(spot.yaw);
+  const sin = Math.sin(spot.yaw);
+  let hits = 0;
+  for (const column of reach) {
+    const x = spot.x + column.x * cos + column.z * sin;
+    const z = spot.z - column.x * sin + column.z * cos;
+    const y: [number, number] = [spot.y + column.low, spot.y + column.high];
+    if (column.grid) {
+      hits += columnHits(room, x, z, column.radius, y, first);
+    }
+    // A flag droops no lower than its foot, so the ground under it stays lower.
+    if (ground && column.cloth && groundTop(ground, x, z, column.radius) - spot.y > MAX_RISE) {
+      hits += 1;
+    }
+    // A base stands on level ground: the edge of a step or of a deck does not cut into it.
+    if (ground && column.foot && groundTop(ground, x, z, column.radius) - spot.y > FOOT_RISE) {
+      hits += 1;
+    }
+    if (first && hits > 0) {
+      return hits;
+    }
+  }
+  return hits;
+}
+
+/**
+ * Gives the space of a built item (design 4.5, dressing places): a column for each cell of the
+ * grid that its parts fill, with a gap for the sway of its cloths.
+ *
+ * @param room A grid with the cells of the room.
+ * @param group The item at its spot, with its world matrices.
+ * @param spot The spot.
+ * @param ground The height of the ground.
+ * @returns The columns, in the axes of the item.
+ */
+function itemReach(
+  room: Clearance,
+  group: Group,
+  spot: DressingSpot,
+  ground: (x: number, z: number) => number,
+): ReachColumn[] {
+  const grid = emptyLike(room);
+  addToClearance(grid, group, ground);
+  const cos = Math.cos(spot.yaw);
+  const sin = Math.sin(spot.yaw);
+  const radius = grid.cell * Math.SQRT1_2 + BACKDROP.flags.place.swing;
+  const columns: ReachColumn[] = [];
+  for (let j = 0; j < grid.nz; j++) {
+    for (let i = 0; i < grid.nx; i++) {
+      const cell = j * grid.nx + i;
+      const dx = grid.x0 + (i + 0.5) * grid.cell - spot.x;
+      const dz = grid.z0 + (j + 0.5) * grid.cell - spot.z;
+      for (const [low, high] of [
+        [grid.low[cell]!, grid.high[cell]!],
+        [grid.overLow[cell]!, grid.overHigh[cell]!],
+      ] as const) {
+        if (low !== Infinity) {
+          columns.push({
+            x: dx * cos - dz * sin,
+            z: dx * sin + dz * cos,
+            radius,
+            low: low - spot.y,
+            high: high - spot.y,
+            grid: true,
+            cloth: false,
+            foot: false,
+          });
+        }
+      }
+    }
+  }
+  return columns;
+}
+
+/** The count of the points on a ring around a flag where the search tests the ground. */
+const GROUND_SAMPLES = 12;
+
+/**
+ * The most that the ground under a flag rises above the foot of its stand, in meters. Each flag
+ * keeps above the highest ground under it (`groundRise()`).
+ */
+const MAX_RISE = 0.6;
+
+/** The gap between the lowest point of a flag and the highest ground under it, in meters. */
+const GROUND_GAP = 0.12;
+
+/**
+ * The fit of an item that gets smaller or moves out from its wall (`Backdrop.#place()`): the
+ * scale of its full size, the distance out from its wall along the axis of its spot and the
+ * distance up, in meters, and true to build its cables and its brackets.
+ */
+interface ItemFit {
+  readonly scale: number;
+  readonly out: number;
+  readonly lift: number;
+  /** The distance along the wall, along the x axis of the spot, in meters. */
+  readonly slide: number;
+  readonly mounts: boolean;
+}
+
+/** The moves that an item can make in a venue where it keeps its place (`Backdrop.#hallFit()`). */
+interface ItemMoves {
+  /** The number of heights to try (`BACKDROP.flags.place.lifts`). */
+  readonly lifts: number;
+  /** The number of places along the wall to try (`BACKDROP.flags.place.slides`). */
+  readonly slides: number;
+  /** True for cloths with a fixed position (`clothPad()`). */
+  readonly fixed: boolean;
+}
+
+/**
+ * Moves a spot along its x axis.
+ *
+ * @param spot The spot.
+ * @param slide The distance, in meters.
+ * @returns The spot that moved.
+ */
+function slideSpot(spot: DressingSpot, slide: number): DressingSpot {
+  return slide === 0
+    ? spot
+    : {
+        ...spot,
+        x: spot.x + slide * Math.cos(spot.yaw),
+        z: spot.z - slide * Math.sin(spot.yaw),
+      };
+}
+
+/**
+ * The margin of a cloth past its settled form in the test of an item (`clothPad()`), in meters:
+ * the margin in still air, the growth of the side margin with the speed of the gusts, in seconds,
+ * the front margin, which grows faster to its largest value, and the back margin in a wind. A
+ * gust swings a hanging banner downwind and makes a standing banner bulge to the front.
+ */
+const CLOTH_PAD = {
+  still: 0.05,
+  perSpeed: 0.02,
+  frontPerSpeed: 0.0625,
+  frontMost: 0.25,
+  back: 0.1,
+};
+
+/**
+ * Gives the margin of a cloth past its settled form in the test of an item (`itemTriangles()`),
+ * in the axes of the item: to each side, to the front, and to the back. A cloth with a fixed
+ * position swings little in any wind, so it keeps the margin of still air, twice to the front.
+ *
+ * @param wind The wind.
+ * @param fixed True for a cloth with a fixed position.
+ * @returns The margins, in meters.
+ */
+function clothPad(wind: WindState, fixed = false): ClothPad {
+  if (fixed) {
+    return { side: CLOTH_PAD.still, front: 2 * CLOTH_PAD.still, back: CLOTH_PAD.still };
+  }
+  // The speed rounds up to a whole meter per second, so a small change of the gusts does not
+  // build the cloths again (`Backdrop.setWind()`).
+  const speed = Math.ceil(wind.speed * (1 + wind.gust));
+  if (speed <= 0) {
+    return { side: CLOTH_PAD.still, front: CLOTH_PAD.still, back: CLOTH_PAD.still };
+  }
+  return {
+    side: CLOTH_PAD.still + CLOTH_PAD.perSpeed * speed,
+    front: CLOTH_PAD.still + Math.min(CLOTH_PAD.frontMost, CLOTH_PAD.frontPerSpeed * speed),
+    back: CLOTH_PAD.back,
+  };
+}
+
+/**
+ * Tells how a mesh of a screen or of a row counts in the test of an item (`crossesVenue()`).
+ *
+ * @param mesh The mesh.
+ * @returns A cloth for a banner, else a solid part.
+ */
+function itemTest(mesh: Mesh): MeshTest {
+  return mesh.name.endsWith('banners') ? 'cloth' : 'solid';
+}
+
+/** The shift of the wall poles out from the wall in their test (`crossesVenue()`), in meters. */
+const WALL_PUSH = 0.03;
+
+/**
+ * Tells how a mesh of wall poles counts in the test of an item (`crossesVenue()`). A pole starts
+ * on its plate on the wall, so the test shifts the poles a little out (`WALL_PUSH`).
+ *
+ * @param mesh The mesh.
+ * @returns A cloth for a flag, and a solid part for a pole.
+ */
+function wallTest(mesh: Mesh): MeshTest {
+  return mesh.name === 'flags' ? 'cloth' : mesh.name === 'flag-poles' ? 'solid' : 'skip';
+}
+
+/**
+ * Tells how a mesh of a flag group on the floor counts in the exact test of a hall
+ * (`crossesVenue()`).
+ *
+ * @param mesh The mesh.
+ * @returns A cloth for a flag, and a solid part for a pole or a stand.
+ */
+function standTest(mesh: Mesh): MeshTest {
+  return mesh.name === 'flags' ? 'cloth' : 'solid';
+}
+
+/** The number of free places that a flag group on the floor of a hall tries (`freeSpot()`). */
+const FREE_TRIES = 4;
+
+/** The x of each cable or leg of the screen, in screen widths from its middle. */
+const SCREEN_CABLE = 0.35;
+
+/** The gap between the frame of the screen and the foot of the pole on it, in meters. */
+const MOUNT_GAP = 0.01;
+
+/** The most that the ground under the base of a rod rises above the foot of its stand, in meters. */
+const FOOT_RISE = 0.1;
+
+/**
+ * Gives the highest ground under a round column: at its middle and on three rings.
+ *
+ * @param ground The height of the ground.
+ * @param x The x of the middle.
+ * @param z The z of the middle.
+ * @param radius The radius of the column.
+ * @returns The height.
+ */
+function groundTop(
+  ground: (x: number, z: number) => number,
+  x: number,
+  z: number,
+  radius: number,
+): number {
+  let top = ground(x, z);
+  for (const part of [1 / 3, 2 / 3, 1]) {
+    for (let k = 0; k < GROUND_SAMPLES; k++) {
+      const angle = (k / GROUND_SAMPLES) * 2 * Math.PI;
+      top = Math.max(
+        top,
+        ground(x + part * radius * Math.cos(angle), z + part * radius * Math.sin(angle)),
+      );
+    }
+  }
+  return top;
+}
+
+/**
+ * Gives the rise of the highest ground under the flags of a group above its foot.
+ *
+ * @param reach The space of the group, in its axes.
+ * @param spot The spot of the group.
+ * @param ground The height of the ground.
+ * @returns The rise, 0 or more, in meters.
+ */
+function groundRise(
+  reach: readonly ReachColumn[],
+  spot: DressingSpot,
+  ground: (x: number, z: number) => number,
+): number {
+  const cos = Math.cos(spot.yaw);
+  const sin = Math.sin(spot.yaw);
+  let rise = 0;
+  for (const column of reach) {
+    if (column.cloth) {
+      const x = spot.x + column.x * cos + column.z * sin;
+      const z = spot.z - column.x * sin + column.z * cos;
+      rise = Math.max(rise, groundTop(ground, x, z, column.radius) - spot.y);
+    }
+  }
+  return rise;
+}
+
+/**
+ * Marks the space of a flag group at a spot in a grid, so the next group keeps clear of it.
+ *
+ * @param room The grid, which this changes.
+ * @param reach The space of the group, in its axes.
+ * @param spot The spot.
+ */
+function markReach(room: Clearance, reach: readonly ReachColumn[], spot: DressingSpot): void {
+  const cos = Math.cos(spot.yaw);
+  const sin = Math.sin(spot.yaw);
+  for (const column of reach) {
+    if (!column.grid) {
+      continue;
+    }
+    const x = spot.x + column.x * cos + column.z * sin;
+    const z = spot.z - column.x * sin + column.z * cos;
+    markColumn(room, x, z, column.radius, [spot.y + column.low, spot.y + column.high]);
+  }
+}
+
+/**
+ * Gives the free spot nearest to the place of an item in the venue (design 4.5, dressing
+ * places): the space of the item meets no part of the grid. The search goes out in rings. In
+ * each ring, it tries each turn of the item from the smallest, and the spots farthest out from
+ * the stage and back from the audience first.
+ *
+ * @param room The grid.
+ * @param reachOf Gives the space of the item, in its axes, for a turn of the spot.
+ * @param start The place of the item.
+ * @param settle Puts a spot on the ground.
+ * @param ground The height of the ground for the flags, or `null` for an item with no flag.
+ * @param turns The turns to try, in radians, from the first.
+ * @returns The spot, or `null` when no spot in reach is free.
+ */
+function freeSpot(
+  room: Clearance,
+  reachOf: (yaw: number) => readonly ReachColumn[],
+  start: DressingSpot,
+  settle: (spot: DressingSpot) => DressingSpot,
+  ground: ((x: number, z: number) => number) | null,
+  turns: readonly number[],
+): DressingSpot | null {
+  const { shift, step } = BACKDROP.flags.place;
+  if (reachHits(room, reachOf(start.yaw), start, true, ground) === 0) {
+    return start;
+  }
+  const side = Math.abs(start.x) < 0.5 ? 0 : Math.sign(start.x);
+  const awayX = side / Math.hypot(side, 0.5);
+  const awayZ = -0.5 / Math.hypot(side, 0.5);
+  for (let radius = 0; radius <= shift + 1e-6; radius += step) {
+    const count = Math.max(1, Math.ceil((2 * Math.PI * radius) / step));
+    const ring: [number, number, number][] = [];
+    for (let k = 0; k < count; k++) {
+      const angle = (k / count) * 2 * Math.PI;
+      const dx = radius * Math.cos(angle);
+      const dz = radius * Math.sin(angle);
+      ring.push([dx * awayX + dz * awayZ, dx, dz]);
+    }
+    const order = ring.toSorted((a, b) => b[0] - a[0]);
+    for (const turn of turns) {
+      const yaw = start.yaw + turn;
+      const reach = reachOf(yaw);
+      for (const [, dx, dz] of order) {
+        const at = settle({ ...start, x: start.x + dx, z: start.z + dz, yaw });
+        if (reachHits(room, reach, at, true, ground) === 0) {
+          return at;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** The turns that a flag group tries in the search for a free place, in radians. */
+const GROUP_TURNS = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4];
+
+/**
+ * Gives the turns that a flag group tries in the search for a free place (`freeSpot()`): the
+ * small turns from its place first (`GROUP_TURNS`), then each eighth of a full turn, so a long
+ * row can stand along a narrow strip of the floor.
+ *
+ * @param yaw The yaw of the place of the group, in radians.
+ * @returns The turns, in radians.
+ */
+function groupTurns(yaw: number): number[] {
+  const turns = [...GROUP_TURNS];
+  for (let k = 0; k < 8; k++) {
+    const turn = Math.atan2(Math.sin((k * Math.PI) / 4 - yaw), Math.cos((k * Math.PI) / 4 - yaw));
+    if (turns.every((other) => Math.abs(other - turn) > 0.1)) {
+      turns.push(turn);
+    }
+  }
+  return turns;
 }
 
 /**
@@ -1291,6 +1933,82 @@ function addBase(list: Triangles, center: Vector3, radius: number): void {
 }
 
 /**
+ * Gives the plane that keeps the banners of a row at one side of the stage on that side of the
+ * middle of the stage, so the banners of two rows do not meet in a side wind.
+ *
+ * @param row The group of the row at its place, which can differ from its spot
+ *   (`Backdrop.#place()`).
+ * @param reach The distance from the middle of the row to the outer edge of its last banner.
+ * @returns The plane in the axes of the row, or none for a row across the middle.
+ */
+function middlePlane(row: Object3D, reach: number): ClothPlane[] {
+  const { x, z } = row.position;
+  if (Math.abs(x) - reach * Math.abs(Math.cos(row.rotation.y)) < ROD_GAP) {
+    return [];
+  }
+  const side = Math.sign(x);
+  const cos = Math.cos(row.rotation.y);
+  const sin = Math.sin(row.rotation.y);
+  const dx = (side * ROD_GAP) / 2 - x;
+  const dz = -z;
+  return [
+    {
+      point: new Vector3(dx * cos - dz * sin, 0, dx * sin + dz * cos),
+      normal: new Vector3(side * cos, 0, side * sin),
+    },
+  ];
+}
+
+/**
+ * Gives a row at a smaller scale (`Backdrop.#place()`): the row keeps its middle, and its half
+ * span gets smaller. The banners keep their width, so the half span keeps room for each banner.
+ *
+ * @param row The row.
+ * @param scale The scale, 1 for the full row.
+ * @param count The count of the banners of the row.
+ * @param width The width of a banner, in meters.
+ * @returns The row.
+ */
+function fitRow(row: BannerRow, scale: number, count: number, width: number): BannerRow {
+  const least = (Math.max(count, 1) - 1) * (width + FIT_ROW_GAP) * 0.5;
+  return { ...row, halfSpan: Math.max(Math.min(least, row.halfSpan), row.halfSpan * scale) };
+}
+
+/**
+ * Gives the planes that keep a banner of a row in its own cell, halfway to each banner next to
+ * it, so the banners of a row do not meet in a strong side wind (design 4.5, cloth).
+ *
+ * @param slots The x of each banner of the row, from the left, in the axes of the row.
+ * @param i The index of the banner.
+ * @returns The planes in the axes of the row.
+ */
+function slotPlanes(slots: readonly number[], i: number): ClothPlane[] {
+  const planes: ClothPlane[] = [];
+  const x = slots[i] ?? 0;
+  const left = slots[i - 1];
+  const right = slots[i + 1];
+  if (left !== undefined) {
+    planes.push({
+      point: new Vector3((left + x + ROD_GAP) / 2, 0, 0),
+      normal: new Vector3(1, 0, 0),
+    });
+  }
+  if (right !== undefined) {
+    planes.push({
+      point: new Vector3((x + right - ROD_GAP) / 2, 0, 0),
+      normal: new Vector3(-1, 0, 0),
+    });
+  }
+  return planes;
+}
+
+/** The gap between the pole of a standing banner and the plane that keeps the banner off it. */
+const POLE_GAP = 0.012;
+
+/** The least gap between two banners of a row that gets smaller (`fitRow()`), in meters. */
+const FIT_ROW_GAP = 0.1;
+
+/**
  * Gives the x of the slots of a symmetrical row.
  *
  * @param count The number of slots.
@@ -1653,6 +2371,14 @@ export class Backdrop {
   readonly #batches: ClothBatch[] = [];
   /** The wind of the settings in the venue of the last build. */
   #wind: WindState = windState(DEFAULT_BACKDROP.wind, DEFAULT_SCENE);
+  /** The free space of the venue, or `null` before the venue tells it. */
+  #clearance: Clearance | null = null;
+  /** The free space for the next item while the dressing builds, or `null`. */
+  #room: Clearance | null = null;
+  /** The stage and the items of the dressing in a build, with no venue (`Backdrop.#newRoom()`). */
+  #others: Clearance | null = null;
+  /** The test triangles of the items of a hall in a build (`Backdrop.#hallFit()`), or `null`. */
+  #placed: PlacedTriangles | null = null;
   /** The time of the moving effects at the last frame, or `NaN` before the first frame. */
   #clothTime = Number.NaN;
   /** The time of the last frame that the steps of the cloth did not use, in seconds. */
@@ -1707,17 +2433,30 @@ export class Backdrop {
 
   /**
    * Sets the wind of the user (design 4.5, wind): the cloths feel the new wind from the next
-   * frame. Only a new side of the wind builds the floor stands again, because their flags hang
-   * on the side to which the wind blows.
+   * frame. A new side of the wind, a change between still air and wind, or a new spread of the
+   * flags builds the flags again, because the side to which each flag flies and its spread set its
+   * space (`flagReach()`), and the side of the wind sets the side of the floor stands.
    *
    * @param wind The wind settings.
    */
   setWind(wind: WindSettings): void {
     const side = wind.from !== this.#settings.wind.from;
     this.#settings = { ...this.#settings, wind };
+    const old = this.#wind;
     this.#wind = windState(wind, this.#scene);
-    const flags = this.#settings.flags;
-    if (side && flags.on && (flags.stand === 'floor' || flags.stand === 'round')) {
+    // The side of the wind sets the side of the floor stands. The side and the spread of each
+    // flag set its space (`flagReach()`), and the margin of a cloth sets the test of each item
+    // (`clothPad()`).
+    const still = this.#wind.speed <= 0 !== old.speed <= 0;
+    const pad = clothPad(this.#wind);
+    const oldPad = clothPad(old);
+    const spread =
+      flagSpread(this.#wind) !== flagSpread(old) ||
+      pad.side !== oldPad.side ||
+      pad.front !== oldPad.front;
+    const settings = this.#settings;
+    const cloth = settings.flags.on || settings.standing.on || settings.hanging.on;
+    if ((side || still || spread) && cloth) {
       this.rebuild();
     }
   }
@@ -1729,8 +2468,20 @@ export class Backdrop {
    * @param stageSide The stage side `S`, in meters, or 0 before the first stage.
    * @param settings The settings.
    * @param scene The venue.
+   * @param clearance The free space of the venue ({@link Clearance}), or `null` for none. With
+   *   no value, the last one stays for the same venue and stage.
    */
-  build(stageSide: number, settings: BackdropSettings, scene: SceneId = this.#scene): void {
+  build(
+    stageSide: number,
+    settings: BackdropSettings,
+    scene: SceneId = this.#scene,
+    clearance?: Clearance | null,
+  ): void {
+    if (clearance !== undefined) {
+      this.#clearance = clearance;
+    } else if (scene !== this.#scene || stageSide !== this.#stageSide) {
+      this.#clearance = null;
+    }
     this.#stageSide = stageSide;
     this.#settings = settings;
     this.#scene = scene;
@@ -1741,11 +2492,13 @@ export class Backdrop {
     if (stageSide <= 0) {
       return;
     }
+    this.#room = this.#newRoom(true);
+    this.#others = this.#newRoom(false);
+    this.#placed = { corners: [], buckets: new Map() };
     const used = new Set<string>();
-    const screen = settings.screen.on ? screenSize(stageSide, this.#screenAspect()) : null;
-    if (screen) {
-      this.#buildScreen(screen, settings.screen.material, used);
-    }
+    const full = settings.screen.on ? screenSize(stageSide, this.#screenAspect()) : null;
+    const fit = full ? this.#buildScreen(full, settings.screen.material, used) : null;
+    const screen = fit?.size ?? null;
     if (settings.standing.on) {
       this.#buildStanding(settings.standing, screen, used);
     }
@@ -1753,7 +2506,7 @@ export class Backdrop {
       this.#buildHanging(settings.hanging, screen, used);
     }
     if (settings.flags.on) {
-      this.#buildFlags(settings.flags, screen, used);
+      this.#buildFlags(settings.flags, fit, used);
     }
     for (const [key, texture] of this.#textures) {
       if (!used.has(key)) {
@@ -1762,6 +2515,9 @@ export class Backdrop {
       }
     }
     this.#used = used;
+    this.#room = null;
+    this.#others = null;
+    this.#placed = null;
   }
 
   /**
@@ -2183,13 +2939,14 @@ export class Backdrop {
   }
 
   /**
-   * Builds an item in its own axes and moves it to its spot.
+   * Builds an item in the axes of its spot, with no parent.
    *
    * @param spot The spot.
    * @param name The name of the group.
-   * @param build Adds the meshes of the item, with its foot at the origin.
+   * @param build Adds the parts of the item to the group.
+   * @returns The group.
    */
-  #at(spot: DressingSpot, name: string, build: () => void): void {
+  #item(spot: DressingSpot, name: string, build: () => void): Group {
     const group = new Group();
     group.name = name;
     group.position.set(spot.x, spot.y, spot.z);
@@ -2198,7 +2955,203 @@ export class Backdrop {
     this.#target = group;
     build();
     this.#target = outer;
-    outer.add(group);
+    group.updateMatrixWorld(true);
+    return group;
+  }
+
+  /**
+   * Adds an item at its spot (design 4.5, dressing places). In a venue where the items stand on
+   * open ground (`DressingAnchors.moves`), an item that meets a part of the venue or an item
+   * before it moves to the nearest free spot (`freeSpot()`). With no free spot in reach, the item
+   * gets smaller in steps and looks again (`BACKDROP.flags.place.fits`). In a venue where each
+   * item keeps its place, an item that crosses a part of the venue moves a little
+   * (`Backdrop.#hallFit()`), and then gets smaller in steps. An item with no free place at all
+   * does not show. Each item keeps the next items clear of it.
+   *
+   * @param spot The spot of the venue.
+   * @param name The name of the group.
+   * @param build Adds the parts of the item to the group, at its fit.
+   * @param moves The number of heights (`lifts`) and of places along the wall (`slides`) to try
+   *   in a venue where the item keeps its place.
+   * @returns The fit of the item, or `null` for an item that does not show.
+   */
+  #place(
+    spot: DressingSpot,
+    name: string,
+    build: (fit: ItemFit) => void,
+    moves: ItemMoves = { lifts: 1, slides: 1, fixed: false },
+  ): ItemFit | null {
+    const room = this.#room;
+    const place = BACKDROP.flags.place;
+    const open = room !== null && this.#anchors.moves;
+    const triangles = room !== null && !open ? (this.#clearance?.triangles ?? null) : null;
+    for (let k = 0; k < (open || triangles ? place.fits : 1); k++) {
+      const scale = 1 - k * place.fitStep;
+      const first: ItemFit = { scale, out: 0, lift: 0, slide: 0, mounts: true };
+      let fit: ItemFit | null = first;
+      let at: DressingSpot | null = spot;
+      let group: Group | null = null;
+      if (room) {
+        const cloths = this.#cloths.length;
+        const batches = this.#batches.length;
+        // The test in a hall leaves out the cables and the brackets, which meet the venue on
+        // purpose.
+        const test = this.#item(spot, name, () => {
+          build(triangles ? { ...first, mounts: false } : first);
+        });
+        if (triangles) {
+          fit = this.#hallFit(test, scale, triangles, moves);
+        } else {
+          const reach = itemReach(room, test, spot, this.#anchors.ground);
+          at = freeSpot(
+            room,
+            () => reach,
+            spot,
+            (free) => free,
+            null,
+            [0],
+          );
+        }
+        if (at === spot && !triangles) {
+          group = test;
+        } else {
+          this.#cloths.length = cloths;
+          this.#batches.length = batches;
+          this.#drop(test);
+        }
+      }
+      if (!at || !fit) {
+        continue;
+      }
+      if (!group) {
+        const placed = fit;
+        group = this.#item(slideSpot(at, fit.slide), name, () => {
+          build(placed);
+        });
+      }
+      this.#target.add(group);
+      if (room) {
+        const items = emptyLike(room);
+        addToClearance(items, group, this.#anchors.ground);
+        // The banners of a row swing in the wind past their settled form.
+        const sway = name.endsWith('-row') ? clothPad(this.#wind, moves.fixed).side : 0;
+        addWidened(room, items, place.itemGap + sway);
+        if (this.#others) {
+          addWidened(this.#others, items, place.itemGap + sway);
+        }
+      }
+      return fit;
+    }
+    return null;
+  }
+
+  /**
+   * Finds the smallest move of an item in a venue where each item keeps its place, so that the
+   * item does not cross a part of the venue (`shiftedCrossesVenue()`): out from its wall in steps
+   * (`BACKDROP.flags.place.outs`), down and up in steps (`lifts`), and along its wall away from
+   * the middle in steps (`slides`). An item that moves keeps out of the stage and the room of
+   * the players above it. Each move is a shift of one test build, so the search is quick.
+   *
+   * @param test The test build of the item at its spot, without its cables and its brackets.
+   * @param scale The scale of the item.
+   * @param triangles The triangles of the venue.
+   * @param moves The number of heights and of places along the wall to try.
+   * @returns The fit, or `null` when no move is free.
+   */
+  #hallFit(
+    test: Group,
+    scale: number,
+    triangles: VenueTriangles,
+    moves: ItemMoves,
+  ): ItemFit | null {
+    const place = BACKDROP.flags.place;
+    // A cloth that moves out from its wall can swing back toward the wall, so the box of each
+    // cloth also reaches back by the distance out.
+    const pad = clothPad(this.#wind, moves.fixed);
+    const hulls = Array.from({ length: place.outs }, (_, j) =>
+      itemTriangles(test, itemTest, { ...pad, back: pad.back + j * place.outStep }),
+    );
+    const across = new Vector3().setFromMatrixColumn(test.matrixWorld, 0).normalize();
+    const forward = new Vector3().setFromMatrixColumn(test.matrixWorld, 2).normalize();
+    const away = across.x * test.position.x + across.z * test.position.z < 0 ? -1 : 1;
+    // Each fit with its number of steps from the spot, and its number of steps out.
+    const fits: [ItemFit, number, number][] = [];
+    for (let s = 0; s < moves.slides; s++) {
+      for (let l = 0; l < moves.lifts; l++) {
+        for (let j = 0; j < place.outs; j++) {
+          const fit: ItemFit = {
+            scale,
+            out: j * place.outStep,
+            // 0, down one step, up one step, down two steps, and so on.
+            lift: (l % 2 === 1 ? -1 : 1) * Math.ceil(l / 2) * place.liftStep,
+            slide: away * s * place.slideStep,
+            mounts: true,
+          };
+          fits.push([fit, s + Math.ceil(l / 2) + j, j]);
+        }
+      }
+    }
+    const shift = new Vector3();
+    const placed = this.#placed;
+    for (const [fit, , j] of fits.toSorted((a, b) => a[1] - b[1])) {
+      const hull = hulls[j]!;
+      shift.copy(forward).multiplyScalar(fit.out).addScaledVector(across, fit.slide);
+      shift.y += fit.lift;
+      const moved = fit.out > 0 || fit.lift < 0 || fit.slide !== 0;
+      if (
+        !shiftedCrossesVenue(triangles, hull, shift) &&
+        !(placed && shiftedCrossesVenue(placed, hull, shift)) &&
+        !(moved && this.#inStage(hull.corners, shift))
+      ) {
+        if (placed) {
+          addPlaced(placed, hull.corners, shift);
+        }
+        return fit;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Tells if an item meets the stage or the room of the players above it. Each corner of the
+   * triangles of the item counts by itself: the box of a row along a slanted wall covers a corner
+   * of the stage that the row does not reach.
+   *
+   * @param corners The corners of the triangles of the item (`itemTriangles()`).
+   * @param shift The shift of the item.
+   * @returns True for an item in the stage.
+   */
+  #inStage(corners: Float32Array, shift: Vector3): boolean {
+    const place = BACKDROP.flags.place;
+    const half = this.#stageSide / 2 + place.stageGap;
+    for (let at = 0; at + 2 < corners.length; at += 3) {
+      if (
+        Math.abs(corners[at]! + shift.x) < half &&
+        Math.abs(corners[at + 2]! + shift.z) < half &&
+        corners[at + 1]! + shift.y < place.headroom
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Frees an item that does not show: its meshes and its materials, except the shared material
+   * of the screen.
+   *
+   * @param group The group of the item.
+   */
+  #drop(group: Group): void {
+    group.traverse((child) => {
+      if (child instanceof Mesh) {
+        this.#clothMeshes.delete(child);
+        child.geometry.dispose();
+        if (child.material instanceof ShaderMaterial && child.material !== this.#screen) {
+          child.material.dispose();
+        }
+      }
+    });
   }
 
   /**
@@ -2288,9 +3241,16 @@ export class Backdrop {
       const row = rows[r];
       if (row) {
         const rowImages = share.map((i) => images[i] ?? null);
-        this.#at(row.spot, 'standing-row', () => {
-          this.#standingRow(row, rowImages, set, screen, used);
-        });
+        this.#place(
+          row.spot,
+          'standing-row',
+          (fit) => {
+            const width = BACKDROP.standing.width * fit.scale;
+            const fitted = fitRow(row, fit.scale, rowImages.length, width);
+            this.#standingRow(fitted, rowImages, set, screen, used, fit);
+          },
+          { lifts: 1, slides: 1, fixed: set.fixed },
+        );
       }
     }
   }
@@ -2303,6 +3263,8 @@ export class Backdrop {
    * @param set The settings.
    * @param screen The width and the height of the screen, or `null` with no screen.
    * @param used The keys of the textures.
+   * @param fit The fit of the row (`Backdrop.#place()`): a row that gets smaller has smaller and
+   *   lower banners, so it fits under a low part of the venue.
    */
   #standingRow(
     row: BannerRow,
@@ -2310,28 +3272,28 @@ export class Backdrop {
     set: BannerSettings,
     screen: ScreenSize | null,
     used: Set<string>,
+    fit: ItemFit,
   ): void {
     const place = BACKDROP.standing;
-    const z = 0;
+    const z = fit.out;
     const floor = 0;
-    const inner = this.#rowInner(row, screen, place.screenGap, place.width);
+    const width = place.width * fit.scale;
+    const inner = this.#rowInner(row, screen, place.screenGap, width);
     const metal = new Triangles();
     const cloths: PlannedCloth[] = [];
-    const slots = rowSlots(
-      images.length,
-      inner,
-      Math.max(row.halfSpan, (inner ?? 0) + place.width),
-    );
+    const slots = rowSlots(images.length, inner, Math.max(row.halfSpan, (inner ?? 0) + width));
+    const reach = Math.max(...slots.map((x) => Math.abs(x)), 0) + width;
+    const middle = middlePlane(this.#target, reach);
     for (const [i, x] of slots.entries()) {
       const id = images[i] ?? null;
       const aspect = this.#aspectOf(id, set.aspect, place.flagAspect);
-      const height = place.width * aspect;
+      const height = width * aspect;
       const top = floor + place.clearance + height;
       const poleTop = top + place.poleTop;
       addBase(metal, new Vector3(x, floor, z), place.baseRadius);
       addRod(metal, new Vector3(x, floor, z), new Vector3(x, poleTop, z), place.poleRadius);
       addKnob(metal, new Vector3(x, poleTop + 0.03, z), 0.045);
-      const half = place.width / 2 + 0.05;
+      const half = width / 2 + 0.05;
       const barY = top + 0.02;
       addRod(
         metal,
@@ -2345,13 +3307,18 @@ export class Backdrop {
       addRod(metal, new Vector3(x, poleTop, z), new Vector3(x + half, barY, z + 0.04), 0.004);
       const texture = id ? this.#texture(id, aspect, true, used) : null;
       if (texture) {
+        // A plane in front of the pole keeps the banner off it when the wind blows from the front.
+        const front: ClothPlane = {
+          point: new Vector3(0, 0, z + place.poleRadius + POLE_GAP),
+          normal: new Vector3(0, 0, 1),
+        };
         const plan = bannerPlan(
           new Vector3(x, top, z + 0.06),
-          place.width,
+          width,
           height,
           set.cut,
           BACKDROP.bannerCloth.standing,
-          [],
+          [...middle, ...slotPlanes(slots, i), front],
         );
         cloths.push({ texture, plan });
       }
@@ -2381,9 +3348,20 @@ export class Backdrop {
       const row = rows[r];
       if (row) {
         const rowImages = share.map((i) => images[i] ?? null);
-        this.#at(row.spot, 'hanging-row', () => {
-          this.#hangingRow(row, rowImages, set, screen, used);
-        });
+        this.#place(
+          row.spot,
+          'hanging-row',
+          (fit) => {
+            const width = BACKDROP.hanging.width;
+            const fitted = fitRow(row, fit.scale, rowImages.length, width);
+            this.#hangingRow(fitted, rowImages, set, screen, used, fit);
+          },
+          {
+            lifts: this.#anchors.hanging.mount === 'posts' ? 1 : BACKDROP.flags.place.lifts,
+            slides: BACKDROP.flags.place.slides,
+            fixed: set.fixed,
+          },
+        );
       }
     }
   }
@@ -2397,6 +3375,8 @@ export class Backdrop {
    * @param set The settings.
    * @param screen The width and the height of the screen, or `null` with no screen.
    * @param used The keys of the textures.
+   * @param fit The fit of the row (`Backdrop.#place()`): the distance in front of its spot, and
+   *   true to build the cables or the brackets.
    */
   #hangingRow(
     row: BannerRow,
@@ -2404,10 +3384,11 @@ export class Backdrop {
     set: BannerSettings,
     screen: ScreenSize | null,
     used: Set<string>,
+    fit: ItemFit,
   ): void {
     const place = BACKDROP.hanging;
-    const z = 0;
-    const battenY = 0;
+    const z = fit.out;
+    const battenY = fit.lift;
     const inner = this.#rowInner(row, screen, place.screenGap, place.width);
     const slots = rowSlots(
       images.length,
@@ -2424,7 +3405,7 @@ export class Backdrop {
       const end = span + truss.side;
       addBox(dark, new Vector3(0, battenY, z), new Vector3(2 * end, truss.side, truss.side));
       for (const x of [-end, end]) {
-        const height = truss.above - ground;
+        const height = truss.above + battenY - ground;
         addBox(
           dark,
           new Vector3(x, ground + height / 2, z),
@@ -2434,7 +3415,7 @@ export class Backdrop {
       }
     } else {
       addRod(dark, new Vector3(-span, battenY, z), new Vector3(span, battenY, z), 0.03);
-      for (const x of [-span * 0.8, span * 0.8]) {
+      for (const x of fit.mounts ? [-span * 0.8, span * 0.8] : []) {
         if (mount === 'cables') {
           addRod(dark, new Vector3(x, battenY, z), new Vector3(x, battenY + 12, z), 0.006);
         } else {
@@ -2451,6 +3432,7 @@ export class Backdrop {
       mount === 'wall'
         ? [{ point: new Vector3(0, 0, -place.wallGap), normal: new Vector3(0, 0, 1) }]
         : [];
+    planes.push(...middlePlane(this.#target, span));
     for (const [i, x] of slots.entries()) {
       const id = images[i] ?? null;
       const aspect = this.#aspectOf(id, set.aspect, place.flagAspect);
@@ -2470,7 +3452,7 @@ export class Backdrop {
           height,
           set.cut,
           BACKDROP.bannerCloth.hanging,
-          planes,
+          [...planes, ...slotPlanes(slots, i)],
         );
         cloths.push({ texture, plan });
       }
@@ -2500,10 +3482,10 @@ export class Backdrop {
    * bend springs.
    *
    * @param set The settings of the flags.
-   * @param screen The width and the height of the screen, or `null` with no screen.
+   * @param screen The screen as it shows, or `null` with no screen.
    * @param used The keys of the textures.
    */
-  #buildFlags(set: FlagSettings, screen: ScreenSize | null, used: Set<string>): void {
+  #buildFlags(set: FlagSettings, screen: ScreenFit | null, used: Set<string>): void {
     const place = BACKDROP.flags;
     const bend = flagBend(set.limpness);
     const anchors = this.#anchors;
@@ -2528,8 +3510,12 @@ export class Backdrop {
       if (screen && middleScreen) {
         if (set.stand === 'group') {
           places.push({
-            spot: { ...middleScreen, z: middleScreen.z - 0.08 },
-            foot: anchors.screen.bottom + screen[1] + BACKDROP.screen.bezel,
+            spot: {
+              ...middleScreen,
+              x: middleScreen.x + (screen.out - 0.08) * Math.sin(middleScreen.yaw),
+              z: middleScreen.z + (screen.out - 0.08) * Math.cos(middleScreen.yaw),
+            },
+            foot: screen.bottom + screen.size[1] + BACKDROP.screen.bezel + MOUNT_GAP,
             height: place.middlePole,
             wall: null,
             face: null,
@@ -2548,32 +3534,143 @@ export class Backdrop {
     }
     const count = Math.max(1, set.images.length);
     const order = places.map(({ spot }) => spot.x).toSorted((a, b) => a - b);
+    const room = this.#room ?? this.#newRoom(true);
+    const others = this.#others ?? this.#newRoom(false);
+    const ground = this.#anchors.ground;
     for (const { spot: given, foot, height, wall: back, face: front } of places) {
-      // A stand on the floor stands on the lowest ground under it, so no foot floats over a slope
-      // of the sand. A higher part of the ground covers a part of a foot.
-      const spot = foot === 0 && back === null ? this.#onGround(given, count) : given;
       // In a symmetrical order, the right group mirrors the left group, so the flag order runs
       // from the outside in.
-      const mirrorGroup = set.arrangement === 'mirror' && spot.x > 0;
+      const mirrorGroup = set.arrangement === 'mirror' && given.x > 0;
       const groupFlags = flagsOfGroup(
         set.images,
         set.arrangement,
-        order.indexOf(spot.x),
+        order.indexOf(given.x),
         places.length,
       );
-      this.#at(spot, 'flag-group', () => {
-        this.#flagGroup(
-          set,
-          bend,
-          spot,
-          [foot, height],
-          [back, front],
-          groupFlags,
-          mirrorGroup,
-          used,
+      // The plan of the group for each turn. The plan does not change with the place.
+      const plans = new Map<number, FlagGroupPlan>();
+      const planFor = (yaw: number): FlagGroupPlan => {
+        let plan = plans.get(yaw);
+        if (!plan) {
+          plan = this.#flagGroup(
+            set,
+            bend,
+            { ...given, yaw },
+            [foot, height],
+            [back, front],
+            groupFlags,
+            mirrorGroup,
+            used,
+          );
+          plans.set(yaw, plan);
+        }
+        return plan;
+      };
+      // A group on the floor moves to the nearest free place (`freeSpot()`), and it stands on the
+      // lowest ground under it, so no foot floats over a slope of the sand. Each base stands on
+      // level ground (`FOOT_RISE`). A group with no free place in reach does not show. The wall
+      // poles on a wall keep their places. The pole on the screen keeps its place, and it shows
+      // only where the venue leaves its flags free.
+      const free = foot === 0 && (set.stand !== 'wall' || (back === null && front === null));
+      const onScreen = foot > 0 && set.stand !== 'wall';
+      const onWall = set.stand === 'wall' && !free;
+      const cloths = this.#cloths.length;
+      const batches = this.#batches.length;
+      const settle = (at: DressingSpot): DressingSpot => this.#onGround(at, count);
+      const venue = this.#clearance;
+      const triangles = venue?.triangles ?? null;
+      const onScreenHits = (): boolean => {
+        const reach = planFor(given.yaw).reach;
+        // The cables of the screen rise at its sides (`SCREEN_CABLE`) in the plane of the pole.
+        const cables =
+          screen && anchors.screen.mount === 'cables'
+            ? [-1, 1].map((sign) => sign * SCREEN_CABLE * screen.size[0])
+            : [];
+        const onCable = reach.some(
+          (column) =>
+            column.grid && cables.some((x) => Math.hypot(column.x - x, column.z) < column.radius),
         );
-      });
+        return onCable || (venue !== null && reachHits(venue, reach, given, true, null) > 0);
+      };
+      if (onScreen && onScreenHits()) {
+        continue;
+      }
+      // In a hall, the exact test of the venue (`crossesVenue()`) checks each free place that the
+      // grid gives. A place that fails is full for the next search.
+      for (let attempt = 0; attempt < (free && triangles ? FREE_TRIES : 1); attempt++) {
+        const spot = free
+          ? freeSpot(
+              room,
+              (yaw) => planFor(yaw).reach,
+              settle(given),
+              settle,
+              ground,
+              groupTurns(given.yaw),
+            )
+          : given;
+        if (!spot) {
+          break;
+        }
+        const group = planFor(spot.yaw);
+        // Each flag keeps above the highest ground under the group.
+        const rise = free ? groundRise(group.reach, spot, ground) : 0;
+        for (const floor of group.floors) {
+          floor.point.y = foot + FLAG_FOOT + Math.max(0, rise + GROUND_GAP - FLAG_FOOT);
+        }
+        const built = this.#item(spot, 'flag-group', () => {
+          this.#addFlagGroup(spot, group, set.fixed);
+        });
+        // Wall poles keep their places on the wall: a group whose flags meet the venue, the
+        // stage, or an item does not show.
+        const crossed = onWall
+          ? reachHits(others, group.reach, spot, true, null) > 0 ||
+            (triangles !== null &&
+              crossesVenue(
+                triangles,
+                built,
+                wallTest,
+                clothPad(this.#wind, set.fixed).side,
+                WALL_PUSH,
+              ))
+          : free &&
+            triangles !== null &&
+            crossesVenue(triangles, built, standTest, clothPad(this.#wind, set.fixed).side);
+        if (crossed) {
+          this.#cloths.length = cloths;
+          this.#batches.length = batches;
+          this.#drop(built);
+          if (free) {
+            markColumn(room, spot.x, spot.z, BACKDROP.flags.place.step, [-Infinity, Infinity]);
+          }
+          continue;
+        }
+        markReach(room, group.reach, spot);
+        markReach(others, group.reach, spot);
+        this.#target.add(built);
+        break;
+      }
     }
+  }
+
+  /**
+   * Gives the space where the items of the dressing can stand (design 4.5, dressing places): the
+   * grid of the venue ({@link Clearance}), the stage with the room of the players above it, and
+   * the space between the stage and the audience.
+   *
+   * @returns The grid.
+   */
+  #newRoom(venue: boolean): Clearance {
+    const place = BACKDROP.flags.place;
+    const half = this.#stageSide / 2;
+    const room =
+      this.#clearance && venue
+        ? copyClearance(this.#clearance)
+        : emptyClearance(clearanceBounds(this.#stageSide));
+    const stage = half + place.stageGap;
+    markBox(room, [-stage, stage], [-stage, stage], [this.#anchors.floorY - 1, place.headroom]);
+    // No item stands between the stage and the audience.
+    markBox(room, [-stage, stage], [stage, Infinity], [-Infinity, Infinity]);
+    return room;
   }
 
   /**
@@ -2602,7 +3699,8 @@ export class Backdrop {
   }
 
   /**
-   * Adds one flag group in the axes of its spot.
+   * Plans one flag group in the axes of its spot: its stand, its flags, and the space that they
+   * can fill.
    *
    * @param set The settings of the flags.
    * @param bend The stiffness of the bend springs of the cloth ({@link flagBend}).
@@ -2613,6 +3711,7 @@ export class Backdrop {
    * @param flags The flag of each staff.
    * @param mirrorGroup True to swap the sides, for the right group of a symmetrical order.
    * @param used The keys of the textures.
+   * @returns The plan of the group.
    */
   #flagGroup(
     set: FlagSettings,
@@ -2623,7 +3722,7 @@ export class Backdrop {
     flags: readonly (string | null)[],
     mirrorGroup: boolean,
     used: Set<string>,
-  ): void {
+  ): FlagGroupPlan {
     const place = BACKDROP.flags;
     const [wall, face] = mount;
     const metal = new Triangles();
@@ -2631,11 +3730,14 @@ export class Backdrop {
     const cloths: PlannedCloth[] = [];
     const rods: StandRod[] = [];
     // The planes of each flag. The planes of the rods join them when the stand is complete.
-    const cells: { planes: ClothPlane[]; carrier: number; side: number; hoist: Vector3 }[] = [];
+    const cells: FlagCell[] = [];
     // A flag stays above the foot of its stand and clear of the base.
-    const floorPlanes = (): ClothPlane[] => [
-      { point: new Vector3(0, pole[0] + FLAG_FOOT, 0), normal: new Vector3(0, 1, 0) },
-    ];
+    const floors: ClothPlane[] = [];
+    const floorPlanes = (): ClothPlane[] => {
+      const floor = { point: new Vector3(0, pole[0] + FLAG_FOOT, 0), normal: new Vector3(0, 1, 0) };
+      floors.push(floor);
+      return [floor];
+    };
     const hangFlag: HangFlag = (id, tip, along, out, carrier, side = 0) => {
       const aspect = this.#aspectOf(id, 0, FLAG_ASPECT);
       const width = place.flagWidth;
@@ -2652,7 +3754,16 @@ export class Backdrop {
         .clone()
         .addScaledVector(along, height / 2)
         .addScaledVector(out, FLAG_CORE);
-      cells.push({ planes, carrier, side, hoist });
+      const fly = new Vector3(out.x, 0, out.z);
+      cells.push({
+        planes,
+        carrier,
+        side,
+        hoist,
+        reach: Math.hypot(width, height / 2),
+        fly: fly.lengthSq() > 1e-6 ? fly.normalize() : null,
+        pole: null,
+      });
       const plan = flagPlan(start, along, out, width, height, mirror, bend, planes);
       cloths.push({ texture, plan });
     };
@@ -2673,10 +3784,13 @@ export class Backdrop {
       const hangWall = (id: string, root: Vector3, along: Vector3, carrier: number): void => {
         const cloth = this.#wallFlag(id, root, along, bend, face ?? wall, used);
         if (cloth) {
-          const hoist = root.clone().addScaledVector(along, this.#wallSize(id)[0] / 2);
+          const [length, drop] = this.#wallSize(id);
+          const hoist = root.clone().addScaledVector(along, length / 2);
           hoist.y -= FLAG_CORE;
           const planes = [...cloth.plan.planes];
-          cells.push({ planes, carrier, side: 0, hoist });
+          const reach = Math.hypot(drop, length / 2);
+          const end = root.clone().addScaledVector(along, length);
+          cells.push({ planes, carrier, side: 0, hoist, reach, fly: null, pole: [root, end] });
           cloths.push({ texture: cloth.texture, plan: { ...cloth.plan, planes } });
         }
       };
@@ -2692,6 +3806,19 @@ export class Backdrop {
         const point = normal.clone().multiplyScalar(place.poleRadius + ROD_GAP);
         cell.planes.push({ point, normal });
       }
+      // On a tall pole, a lower pair leans toward the audience (`pairLean`): a plane across the
+      // depth, halfway between the hoists of two flags on one side, keeps them apart.
+      if (set.stand === 'group') {
+        for (const other of cells) {
+          const depth = cell.hoist.z - other.hoist.z;
+          const near = cell.side === other.side || cell.side === 0 || other.side === 0;
+          if (other !== cell && near && Math.abs(depth) > ROD_GAP) {
+            const normal = new Vector3(0, 0, Math.sign(depth));
+            const point = new Vector3(0, 0, (cell.hoist.z + other.hoist.z) / 2);
+            cell.planes.push({ point: point.addScaledVector(normal, ROD_GAP / 2), normal });
+          }
+        }
+      }
       // The flags of wall poles hang side by side: a plane halfway between the hoists of two
       // flags keeps them apart.
       if (set.stand === 'wall') {
@@ -2704,14 +3831,41 @@ export class Backdrop {
         }
       }
     }
-    const planeZ = cutawayZ(spot, place.flagWidth + 1);
+    const cos = Math.cos(spot.yaw);
+    const sin = Math.sin(spot.yaw);
+    const downwind =
+      this.#wind.speed > 0
+        ? new Vector3(
+            this.#wind.dx * cos - this.#wind.dz * sin,
+            0,
+            this.#wind.dx * sin + this.#wind.dz * cos,
+          )
+        : null;
+    const air = { downwind, fixed: set.fixed, spread: flagSpread(this.#wind) };
+    const reach = flagReach(cells, rods, pole[0], air);
+    return { metal, wood, cloths, reach, floors };
+  }
+
+  /**
+   * Adds a planned flag group in the axes of its spot.
+   *
+   * @param spot The spot of the group.
+   * @param plan The plan of the group.
+   * @param fixed True to fix the position of each flag.
+   */
+  #addFlagGroup(spot: DressingSpot, plan: FlagGroupPlan, fixed: boolean): void {
+    const planeZ = cutawayZ(spot, BACKDROP.flags.flagWidth + 1);
     this.#add(
-      metal,
+      plan.metal,
       this.#material(planeZ, null, FULL_BOX, this.#style.metal, this.#style.sheen.metal),
       'flag-poles',
     );
-    this.#add(wood, this.#material(planeZ, null, FULL_BOX, this.#style.rod, 0.25), 'flag-stands');
-    this.#addCloths(planeZ, cloths, 'flags', set.fixed);
+    this.#add(
+      plan.wood,
+      this.#material(planeZ, null, FULL_BOX, this.#style.rod, 0.25),
+      'flag-stands',
+    );
+    this.#addCloths(planeZ, plan.cloths, 'flags', fixed);
   }
 
   /**
@@ -3017,8 +4171,9 @@ export class Backdrop {
    * @param size The width and the height of the screen (`screenSize()`).
    * @param material The material of the screen.
    * @param used The keys of the textures.
+   * @returns The screen as it shows, or `null` for a screen with no free place.
    */
-  #buildScreen(size: ScreenSize, material: ScreenMaterial, used: Set<string>): void {
+  #buildScreen(size: ScreenSize, material: ScreenMaterial, used: Set<string>): ScreenFit | null {
     const place = BACKDROP.screen;
     const [width, height] = size;
     const aspect = height / width;
@@ -3051,10 +4206,28 @@ export class Backdrop {
     });
     screen.allowOverride = false;
     this.#screen = screen;
+    // A screen that gets smaller (`Backdrop.#place()`) keeps the middle of its height.
+    const fitOf = ({ scale, out, lift }: ItemFit): ScreenFit => ({
+      size: [width * scale, height * scale],
+      bottom: bottom + (height * (1 - scale)) / 2 + lift,
+      out,
+    });
+    let fit: ScreenFit | null = null;
     for (const spot of spots) {
-      this.#at(spot, 'screen', () => {
-        this.#screenAt(size, led, mount, bottom, cutawayZ(spot, width / 2), screen);
-      });
+      const placed = this.#place(
+        spot,
+        'screen',
+        (at) => {
+          const { size: atSize, bottom: atBottom } = fitOf(at);
+          const cut = cutawayZ(spot, width / 2);
+          this.#screenAt(atSize, led, [mount, at], atBottom, cut, screen);
+        },
+        // A screen on legs stays on the floor.
+        { lifts: mount === 'cables' ? BACKDROP.flags.place.lifts : 1, slides: 1, fixed: false },
+      );
+      if (placed && !fit) {
+        fit = fitOf(placed);
+      }
     }
     // The textures of all the images of the screen stay while it shows, so a cue does not wait
     // for an upload.
@@ -3064,6 +4237,7 @@ export class Backdrop {
     for (const cue of this.#screenCues) {
       this.#texture(cue.image, aspect, false, used);
     }
+    return fit;
   }
 
   /**
@@ -3071,7 +4245,8 @@ export class Backdrop {
    *
    * @param size The width and the height of the screen.
    * @param led True for an LED wall, false for a projection cloth.
-   * @param mount The support of the screen.
+   * @param support The support of the screen, and the fit of the screen (`Backdrop.#place()`):
+   *   the distance in front of its spot, and true to build the cables.
    * @param bottom The height of the bottom edge above the foot.
    * @param planeZ The cutaway plane.
    * @param screen The material of the surface.
@@ -3079,14 +4254,15 @@ export class Backdrop {
   #screenAt(
     size: ScreenSize,
     led: boolean,
-    mount: ScreenMount,
+    support: readonly [mount: ScreenMount, fit: ItemFit],
     bottom: number,
     planeZ: number,
     screen: ShaderMaterial,
   ): void {
     const place = BACKDROP.screen;
     const [width, height] = size;
-    const z = 0;
+    const [mount, fit] = support;
+    const z = fit.out;
     const center = new Vector3(0, bottom + height / 2, z);
     const frame = new Triangles();
     const border = led ? place.bezel : 0.16;
@@ -3115,14 +4291,16 @@ export class Backdrop {
         0.03,
       );
     }
-    for (const x of [-width * 0.35, width * 0.35]) {
+    for (const x of [-width * SCREEN_CABLE, width * SCREEN_CABLE]) {
       if (mount === 'cables') {
-        addRod(
-          frame,
-          new Vector3(x, bottom + height, z - 0.08),
-          new Vector3(x, bottom + 30, z),
-          0.006,
-        );
+        if (fit.mounts) {
+          addRod(
+            frame,
+            new Vector3(x, bottom + height, z - 0.08),
+            new Vector3(x, bottom + 30, z),
+            0.006,
+          );
+        }
       } else {
         // A leg from the floor to the top of the frame behind the screen, on a long foot.
         const legs = place.legs;
@@ -3188,6 +4366,16 @@ export class Backdrop {
 
 /** The width and the height of the screen, in meters. */
 export type ScreenSize = readonly [number, number];
+
+/**
+ * The size of a screen as it shows (`Backdrop.#place()`), the height of its bottom edge, and its
+ * distance in front of its spot.
+ */
+interface ScreenFit {
+  readonly size: ScreenSize;
+  readonly bottom: number;
+  readonly out: number;
+}
 
 /**
  * Gives the size of the screen of a stage at an aspect (design 4.5, backdrop). The screen keeps

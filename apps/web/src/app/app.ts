@@ -815,7 +815,7 @@ export class App {
           this.#scene.show(prepared);
           this.#canvas.dataset['scene'] = venue;
           // The place of the stage dressing depends on the venue (design 4.5).
-          this.#backdrop.setStage(this.#scene.stageSide, this.#scene.venue);
+          this.#backdrop.setStage(this.#scene.stageSide, this.#scene.venue, this.#scene.clearance);
           this.#pace.restartTier();
         }
         this.#ui.uncoverStage();
@@ -925,7 +925,7 @@ export class App {
     this.#scene.show(prepared);
     this.#canvas.dataset['scene'] = venue;
     // A new section size can change the stage side.
-    this.#backdrop.setStage(this.#scene.stageSide, this.#scene.venue);
+    this.#backdrop.setStage(this.#scene.stageSide, this.#scene.venue, this.#scene.clearance);
     // The player counts of the seat rows change with the section size (design 2.8).
     this.#showSeats(piece);
     this.#orchestraPanel.refresh();
@@ -1412,7 +1412,7 @@ export class App {
     this.#orchestraPanel.refresh();
     this.#director.setPiece(this.#directorPiece(piece));
     this.#updateDirected(piece);
-    this.#backdrop.setStage(this.#scene.stageSide, this.#scene.venue);
+    this.#backdrop.setStage(this.#scene.stageSide, this.#scene.venue, this.#scene.clearance);
     this.#backdrop.setScreenCues(this.#director.screenCues);
     // The button "Auto" of the section size names the size of the new piece (design 2.8).
     this.#applySettings();
