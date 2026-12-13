@@ -2056,14 +2056,20 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
     that move with the wind (`windAt()`), so a gust reaches the flags upwind first, and two flags
     do not move as one. A gust also turns the wind a little.
   - Each cloth feels the wind at its middle, in the axes of its item.
-  - "Fix position" (`WindSettings.fixed`) pins the edge opposite the pinned edge of each cloth too
-    (`fixedPlan()` of `cloth.ts`), and each cloth hangs in still air. A banner and a wall flag hang
-    between their top and bottom edges, as a banner with a weighted hem. A flag on a staff has its
-    fly pinned a little nearer to the staff than its width (`BACKDROP.fixedSlack`), so its free
-    edges sag in soft curves and it still reads as cloth. A change of it builds the cloths again.
+  - "Fix position" is a setting of each object, in its own section: the standing banners, the
+    hanging banners, the flags, and the stand banner (`BannerSettings.fixed`,
+    `FlagSettings.fixed`, `StandBannerSettings.fixed`). Thus one object can hang still while the
+    wind moves the others. It pins the edge opposite the pinned edge of each cloth of the object
+    too (`fixedPlan()` of `cloth.ts`), and each of these cloths hangs in still air. A banner and a
+    wall flag hang between their top and bottom edges, as a banner with a weighted hem. A flag on
+    a staff has its fly pinned a little nearer to the staff than its width
+    (`BACKDROP.fixedSlack`), so its free edges sag in soft curves and it still reads as cloth. A
+    change of it builds the object again. The shadow of a fixed cloth stays still.
   - The stand banners sway a little in the wind, and the falling snow of the town drifts with it
-    (`StageScene.setWind()`). "Fix position" stops the sway of the stand banners. The snow still
+    (`StageScene.setWind()`). "Fix position" of the stand banner stops its sway. The snow always
     follows the wind.
+  - An older page had one switch "Fix position" in the section "Wind". Each object with no switch
+    of its own takes its value (`readBackdrop()`).
   - An older page that had the checkbox "Waving" on gets the medium wind (`readBackdrop()`).
 - **Screen.** An LED wall, or a projection cloth with less contrast and a hot spot. The setting
   "Aspect ratio" (`SCREEN_ASPECTS`) sets the shape of the screen. Its default "Follow the image"
@@ -2297,7 +2303,8 @@ the cloth color, the fringe, and one image.
   the vertex shader swings its lower part out from the desk (`SWAY_GLSL`, `standSway()`). The
   swing grows with the speed of the wind at the stage, up to `STAND_SWAY.max`. Thus a draft gives
   a swing of a few millimeters, and a strong wind a few centimeters. The swing goes only out from
-  the desk, so the cloth never goes into the stand. Still air and "Fix position" give no swing.
+  the desk, so the cloth never goes into the stand. Still air and the "Fix position" of the
+  stand banner (`StandBannerSettings.fixed`) give no swing.
 
 **Folder logo**
 

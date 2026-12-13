@@ -256,6 +256,7 @@ export class BackdropControl {
             cloth: stand.cloth,
             fringe: stand.fringe,
             image: standImage ? this.#propCanvas(standImage) : null,
+            fixed: stand.fixed,
           }
         : null,
       folder: logo ? { covers: folder.covers, image: logo } : null,

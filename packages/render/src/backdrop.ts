@@ -187,15 +187,15 @@ export const BACKDROP = {
     },
   },
   /**
+   * The share of the width of a flag on a staff that its pinned fly gives as slack with a fixed
+   * position (`FlagSettings.fixed`, `fixedPlan()` of `cloth.ts`).
+   */
+  fixedSlack: 0.01,
+  /**
    * The cloth of a banner (design 4.5, cloth): the particles across and down, the mass in
    * kilograms per square meter (a heavier cloth with a weighted hem), the stiffness of the bend
    * springs, and the share of the width that the top edge gathers into soft folds.
    */
-  /**
-   * The share of the width of a flag on a staff that its pinned fly gives as slack with a fixed
-   * position (`WindSettings.fixed`, `fixedPlan()` of `cloth.ts`).
-   */
-  fixedSlack: 0.01,
   bannerCloth: {
     standing: { cols: 8, rows: 12, density: 0.35, bend: 0.3, gather: 0.04, folds: 2.5 },
     hanging: { cols: 8, rows: 12, density: 0.3, bend: 0.25, gather: 0.08, folds: 3 },
@@ -781,11 +781,12 @@ interface PlannedCloth {
 }
 
 /**
- * A cloth in the wind: the cosine and the sine of the turn of its item, and the place of its
- * middle in the stage axes, where it feels the wind.
+ * A cloth in the wind: the cosine and the sine of the turn of its item, the place of its middle in
+ * the stage axes, where it feels the wind, and its fixed position, which keeps it in still air.
  */
 interface MovingCloth {
   readonly cloth: Cloth;
+  readonly fixed: boolean;
   readonly cos: number;
   readonly sin: number;
   readonly x: number;
@@ -1576,7 +1577,10 @@ export class Backdrop {
    * shadows must be made again (after a build).
    */
   #shadeHolder: Object3D | null | undefined = undefined;
-  /** The meshes of the cloths, whose shadows move. */
+  /**
+   * The meshes of the cloths in the wind, whose shadows move. A cloth with a fixed position stays
+   * still.
+   */
   readonly #clothMeshes = new Set<Mesh>();
 
   /**
@@ -1615,13 +1619,8 @@ export class Backdrop {
    * @param wind The wind settings.
    */
   setWind(wind: WindSettings): void {
-    const pin = wind.fixed !== this.#settings.wind.fixed;
     this.#settings = { ...this.#settings, wind };
     this.#wind = windState(wind, this.#scene);
-    if (pin) {
-      // A fixed position pins a second edge of each cloth, so the cloths build again.
-      this.rebuild();
-    }
   }
 
   /**
@@ -1783,7 +1782,8 @@ export class Backdrop {
     if (holder !== this.#shadeHolder) {
       this.#makeShade(holder);
     }
-    if (this.#shade?.moves && !this.#settings.wind.fixed) {
+    // The shadows of the cloths with a fixed position stay still.
+    if (this.#shade?.moves) {
       this.#shade.refresh(timeSec);
     }
   }
@@ -1837,7 +1837,7 @@ export class Backdrop {
   #airOf(moving: MovingCloth, time: number): ClothAirState {
     const air = CLOTH_AIR;
     air.time = time;
-    if (this.#settings.wind.fixed) {
+    if (moving.fixed) {
       // A cloth with a fixed position hangs in still air.
       air.wind.set(0, 0, 0);
       air.ripple = 0;
@@ -2109,8 +2109,10 @@ export class Backdrop {
    * @param planeZ The cutaway plane.
    * @param cloths The cloths: the image, and the plan of the cloth in the axes of the item.
    * @param name The name of the meshes.
+   * @param fixed True to fix the position of each cloth: a second edge is pinned, and the cloth
+   *   hangs in still air ({@link fixedPlan}).
    */
-  #addCloths(planeZ: number, cloths: readonly PlannedCloth[], name: string): void {
+  #addCloths(planeZ: number, cloths: readonly PlannedCloth[], name: string, fixed: boolean): void {
     const item = this.#target;
     const cos = Math.cos(item.rotation.y);
     const sin = Math.sin(item.rotation.y);
@@ -2121,13 +2123,12 @@ export class Backdrop {
         entry = { box: texture.box, cloths: [] };
         groups.set(texture.texture, entry);
       }
-      const cloth = new Cloth(
-        this.#settings.wind.fixed ? fixedPlan(plan, BACKDROP.fixedSlack) : plan,
-      );
+      const cloth = new Cloth(fixed ? fixedPlan(plan, BACKDROP.fixedSlack) : plan);
       const lx = cloth.positions[3 * cloth.middle] ?? 0;
       const lz = cloth.positions[3 * cloth.middle + 2] ?? 0;
       const moving: MovingCloth = {
         cloth,
+        fixed,
         cos,
         sin,
         x: item.position.x + lx * cos + lz * sin,
@@ -2146,7 +2147,9 @@ export class Backdrop {
       mesh.name = name;
       item.add(mesh);
       this.#batches.push(batch);
-      this.#clothMeshes.add(mesh);
+      if (!fixed) {
+        this.#clothMeshes.add(mesh);
+      }
     }
   }
 
@@ -2260,7 +2263,7 @@ export class Backdrop {
       this.#material(planeZ, null, FULL_BOX, this.#style.metal, this.#style.sheen.metal),
       'standing-poles',
     );
-    this.#addCloths(planeZ, cloths, 'standing-banners');
+    this.#addCloths(planeZ, cloths, 'standing-banners', set.fixed);
   }
 
   /**
@@ -2376,7 +2379,7 @@ export class Backdrop {
     const planeZ = cutawayZ(row.spot, span);
     this.#add(dark, this.#material(planeZ, null, FULL_BOX, this.#style.dark, 0.1), 'batten');
     this.#add(rods, this.#material(planeZ, null, FULL_BOX, this.#style.rod, 0.2), 'banner-rods');
-    this.#addCloths(planeZ, cloths, 'hanging-banners');
+    this.#addCloths(planeZ, cloths, 'hanging-banners', set.fixed);
   }
 
   /**
@@ -2570,7 +2573,7 @@ export class Backdrop {
       'flag-poles',
     );
     this.#add(wood, this.#material(planeZ, null, FULL_BOX, this.#style.rod, 0.25), 'flag-stands');
-    this.#addCloths(planeZ, cloths, 'flags');
+    this.#addCloths(planeZ, cloths, 'flags', set.fixed);
   }
 
   /**

@@ -1284,7 +1284,8 @@ export class StageScene {
     }
     const wind = windState(this.#wind, venue);
     const air = windAt(wind, timeSec, 0, 0, this.#windVector);
-    this.#decor.setSway(timeSec, standSway(this.#wind.fixed ? 0 : air.length()));
+    const still = this.#propDressing.stand?.fixed ?? false;
+    this.#decor.setSway(timeSec, standSway(still ? 0 : air.length()));
     if (venue === 'christmas-town') {
       const drift = windDrift(wind, timeSec, this.#windVector);
       this.#town?.setChristmasTownWind(hall, drift.x, drift.z);

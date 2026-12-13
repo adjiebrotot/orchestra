@@ -34,6 +34,8 @@ export interface PropDressing {
     readonly fringe: string;
     /** The image in the middle of the banner, or `null` for a plain cloth. */
     readonly image: HTMLCanvasElement | null;
+    /** True to fix the position of the banner: it does not sway in the wind. */
+    readonly fixed: boolean;
   } | null;
   /** The folder logo, or `null` for none. */
   readonly folder: {
