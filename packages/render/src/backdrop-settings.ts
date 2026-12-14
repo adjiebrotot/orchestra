@@ -91,6 +91,11 @@ export interface BannerSettings {
    * the second, and so on. Else the images run from left to right.
    */
   readonly images: readonly string[];
+  /**
+   * True to fix the position of each banner of the row: its top and bottom edges are pinned, so
+   * the wind does not move it (`fixedPlan()` of `cloth.ts`).
+   */
+  readonly fixed: boolean;
 }
 
 /**
@@ -125,6 +130,11 @@ export interface FlagSettings {
   readonly limpness: number;
   /** The flags of each group, from the left of the left groups. */
   readonly images: readonly string[];
+  /**
+   * True to fix the position of each flag: the edge opposite its hoist is pinned too, so the wind
+   * does not move it (`fixedPlan()` of `cloth.ts`).
+   */
+  readonly fixed: boolean;
 }
 
 /**
@@ -160,12 +170,6 @@ export interface WindSettings {
   readonly from: WindFrom;
   /** The strength of the gusts, from 0 for a steady wind to 1. */
   readonly gusts: number;
-  /**
-   * True to fix the position of each cloth: the two opposite edges of each flag and banner are
-   * pinned, so the wind does not move it (`fixedPlan()` of `cloth.ts`). The snow still follows
-   * the wind.
-   */
-  readonly fixed: boolean;
 }
 
 /** The screen behind the orchestra. */
@@ -222,6 +226,8 @@ export interface StandBannerSettings {
   readonly fringe: string;
   /** The image in the middle of the banner: zero or one image id. */
   readonly images: readonly string[];
+  /** True to fix the position of the banner: it does not sway in the wind. */
+  readonly fixed: boolean;
 }
 
 /** The covers of a choir folder that carry the logo. */
@@ -370,6 +376,7 @@ export const DEFAULT_BACKDROP: BackdropSettings = {
     aspect: 0,
     arrangement: 'mirror',
     images: ['flag:id'],
+    fixed: false,
   },
   hanging: {
     on: true,
@@ -378,6 +385,7 @@ export const DEFAULT_BACKDROP: BackdropSettings = {
     aspect: 0,
     arrangement: 'mirror',
     images: ['flag:id', 'flag:jp', 'flag:gb'],
+    fixed: false,
   },
   flags: {
     on: true,
@@ -386,8 +394,9 @@ export const DEFAULT_BACKDROP: BackdropSettings = {
     arrangement: 'mirror',
     limpness: 1,
     images: ['flag:id', 'flag:jp'],
+    fixed: false,
   },
-  wind: { strength: 'venue', from: 'left', gusts: 0.5, fixed: false },
+  wind: { strength: 'venue', from: 'left', gusts: 0.5 },
   screen: {
     on: true,
     material: 'led',
@@ -408,6 +417,7 @@ export const DEFAULT_BACKDROP: BackdropSettings = {
     cloth: '#b3141c',
     fringe: '#f1eee6',
     images: [],
+    fixed: false,
   },
   folder: { on: false, covers: 'front', images: [] },
   light: { rig: 'concert', center: true, haze: 1, beams: 1, brightness: 1, screen: 1 },
@@ -538,17 +548,30 @@ function readOption<T>(
 }
 
 /**
+ * Reads a switch, or gives the fallback.
+ *
+ * @param value A value of JSON.
+ * @param fallback The value for a missing or a bad value.
+ * @returns The switch.
+ */
+function readSwitch(value: Json | undefined, fallback: boolean): boolean {
+  return isBoolean(value) ? value : fallback;
+}
+
+/**
  * Reads the settings of a row of banners.
  *
  * @param value A value of JSON.
  * @param fallback The defaults of the row.
  * @param max The most banners.
+ * @param fixed The fixed position of a page that has no switch of its own for the row.
  * @returns The settings.
  */
 function readBanners(
   value: Json | undefined,
   fallback: BannerSettings,
   max: number,
+  fixed: boolean,
 ): BannerSettings {
   const data = isRecord(value) ? value : {};
   return {
@@ -558,6 +581,7 @@ function readBanners(
     aspect: readOption(data['aspect'], BANNER_ASPECTS, fallback.aspect),
     arrangement: readOption(data['arrangement'], ARRANGEMENTS, fallback.arrangement),
     images: readImages(data['images'], fallback.images).filter((id) => !isVideoId(id)),
+    fixed: readSwitch(data['fixed'], fixed),
   };
 }
 
@@ -578,6 +602,9 @@ export function readBackdrop(value: Json | undefined): BackdropSettings {
   const folder = isRecord(data['folder']) ? data['folder'] : {};
   const light = isRecord(data['light']) ? data['light'] : {};
   const base = DEFAULT_BACKDROP;
+  // An older page has one switch "fixed" of the wind for all the cloths. Each object without its
+  // own switch takes it.
+  const fixed = wind['fixed'] === true;
   /** Reads one light factor in its limits. */
   const factor = (key: keyof LightFactors): number => {
     const given = light[key];
@@ -591,8 +618,8 @@ export function readBackdrop(value: Json | undefined): BackdropSettings {
       .slice(0, 1);
   return {
     style: readOption(data['style'], STAGE_STYLE_OPTIONS, base.style),
-    standing: readBanners(data['standing'], base.standing, BACKDROP_LIMITS.standing),
-    hanging: readBanners(data['hanging'], base.hanging, BACKDROP_LIMITS.hanging),
+    standing: readBanners(data['standing'], base.standing, BACKDROP_LIMITS.standing, fixed),
+    hanging: readBanners(data['hanging'], base.hanging, BACKDROP_LIMITS.hanging, fixed),
     flags: {
       on: isBoolean(flags['on']) ? flags['on'] : base.flags.on,
       stand: readOption(flags['stand'], FLAG_STANDS, base.flags.stand),
@@ -602,6 +629,7 @@ export function readBackdrop(value: Json | undefined): BackdropSettings {
       images: readImages(flags['images'], base.flags.images)
         .filter((id) => !isVideoId(id))
         .slice(0, BACKDROP_LIMITS.flags),
+      fixed: readSwitch(flags['fixed'], fixed),
     },
     wind: {
       // The settings of an older page have a switch "waving" in place of the wind. On gives the
@@ -613,7 +641,6 @@ export function readBackdrop(value: Json | undefined): BackdropSettings {
       ),
       from: readOption(wind['from'], WIND_SIDES, base.wind.from),
       gusts: readShare(wind['gusts'], base.wind.gusts),
-      fixed: isBoolean(wind['fixed']) ? wind['fixed'] : base.wind.fixed,
     },
     screen: {
       on: isBoolean(screen['on']) ? screen['on'] : base.screen.on,
@@ -635,6 +662,7 @@ export function readBackdrop(value: Json | undefined): BackdropSettings {
       cloth: readOption(stand['cloth'], BANNER_CLOTHS, base.stand.cloth),
       fringe: readOption(stand['fringe'], BANNER_FRINGES, base.stand.fringe),
       images: propImage(stand['images']),
+      fixed: readSwitch(stand['fixed'], fixed),
     },
     folder: {
       on: isBoolean(folder['on']) ? folder['on'] : base.folder.on,

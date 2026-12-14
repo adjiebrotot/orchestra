@@ -1993,7 +1993,10 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
 - **Flags.** Groups of flags at the sides of the stage, at the places of the venue. The setting "Stand" (`FlagSettings.stand`,
   `FLAG_STANDS`) sets the form of each group. "Round metal base" and "Wooden plinth" give a row
   of upright poles on the floor, one for each flag, with a finial, as the indoor flags of the
-  reference images. "Fan stand" gives poles that fan out from one base, with the middle pole
+  reference images. The poles stand a little more than the width of a flag apart
+  (`BACKDROP.flags.floor`). Their flags hang on the side to which the wind blows, so the wind
+  does not push a flag back across its pole. In a wind from the back or the front, they hang
+  toward the middle of the stage. "Fan stand" gives poles that fan out from one base, with the middle pole
   upright and the outer poles a little farther back. "Tall pole with staffs" gives a pole with
   staffs in pairs that lean out to each side. "Wall poles, flags hang down" gives a row of short
   poles that rise out of the wall behind the group at a low angle (`BACKDROP.flags.wall`), as the flags
@@ -2006,16 +2009,74 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
   pilasters toward the organ, because the boxes hide the last pilaster. The middle group of the
   hall uses the panelled wall (`DressingAnchors.flags.wall`). The wood hall and the outdoor venues
   have no wall there, so each pole sits on top of its own mast on a round base, and it points to
-  the audience and to the middle of the stage. With a middle screen, the middle group of an odd
+  the audience and to the middle of the stage. The masts stand in a row at a right angle to the
+  poles, so the flags hang side by side. With a middle screen, the middle group of an odd
   count stands on top of the screen frame for the tall pole, and a floor stand has no middle
   group, because it would hide the screen. A venue with side screens has no middle group. Each
   group has a staff for each flag (`flagsOfGroup()`).
-- **Flag places.** A group on the floor stands on the lowest ground under its row of stands
-  (`DressingAnchors.ground`), so no foot floats above the ground. On the island, the sand that is
-  higher covers a part of a foot, as a pole set in the sand. The outdoor groups stand out
-  from the sides of the stage (`DRESSING_PLACES.townFlags`, `islandFlags`). In the town, they stand
-  in the open snow in front of the market stalls. On the island, they stand between the palms,
-  so a trunk crosses no flag of the first view. Each group points its flags to the audience.
+- **Flag places.** No item of the dressing meets the venue, the stage, or another item. The
+  places of the venue are the start places (`DRESSING_PLACES`), and each item moves or gets
+  smaller from there. Thus the dressing is not always symmetrical.
+  - The free space of the venue is a plan grid (`Clearance`, `clearance.ts`). Each cell
+    (`CELL`) holds the heights of the parts of the venue in it, in two layers: the parts near the
+    ground, and the parts high above it (`OVERHEAD`). Thus a group can stand under a ceiling. A
+    part near the ground counts as the ground (`GROUND_SKIP`). `StageScene.clearance` makes the
+    grid once for each layout, from the venue, the stage, and the lamp batten.
+  - Each cell that a person cannot reach on foot from the stage is full (`closeUnreached()`), so
+    no item goes through a wall to the space behind it. A column out of the grid does not fit.
+    The stage, the room of the players above it, and the space between the stage and the
+    audience are full too (`Backdrop.#newRoom()`).
+  - The space of a flag group is a set of columns (`flagReach()`): the space that each flag can
+    fill in its cell, a thin column along each rod, and the base of each rod. A flag stays below
+    the top of its stand. A flag on a staff flies to the side to which the wind blows, no farther
+    across the ground than its spread in that wind (`flagSpread()`, `FLAG_SPREAD`). A flag with a
+    fixed position stays on the side of its fly. A flag on a wall pole hangs along its pole, so
+    its space is near the pole in the plan (`planDistance()`), and it spreads no farther than a
+    flag on a staff.
+  - A group on the floor takes the nearest free place (`freeSpot()`): it tries rings around its
+    start place out to `BACKDROP.flags.place.shift`, each with the turns of `groupTurns()`. The
+    eighths of a full turn let a long row stand along a narrow strip of floor. Each group and
+    each item then keeps the next ones clear of it, with a gap (`itemGap`). A group with no free
+    place does not show, so a venue with little free floor shows fewer groups.
+  - A group stands on the lowest ground under it (`DressingAnchors.ground`). Each base stands on
+    level ground (`FOOT_RISE`), so no base cuts into a step or a slope of the sand. Each flag
+    keeps above the highest ground under the group (`groundRise()`, `MAX_RISE`). The ground of the
+    wood hall is the deck of the stage and its side steps (`woodStageGround()`).
+  - In the outdoor venues (`DressingAnchors.moves`), the screens and the rows of banners also
+    take the nearest free place (`Backdrop.#place()`). An item with no free place gets smaller in
+    steps (`fits`, `fitStep`).
+  - In the halls, each item keeps its place, and an exact test reads the triangles of the venue
+    (`venue-triangles.ts`), because a batten hangs a few centimeters in front of its wall. The
+    cables and the brackets meet the venue on purpose, so the test leaves them out. A cloth
+    counts as a box around its settled form in the wind, with a margin for its swing
+    (`itemTriangles()`, `clothPad()`). A small part of the venue in the box also counts. A gust
+    swings a hanging banner downwind and makes a standing banner bulge to the front, so the
+    margin grows with the speed of the gusts. A cloth with a fixed position swings little, so it
+    keeps the margin of still air. A part of the venue below the lowest point of an item, such as
+    the platform that it stands on, does not count. Each item also keeps clear of the items before
+    it: the test triangles of each placed item stay for the build (`addPlaced()`).
+  - An item in a hall that meets the venue makes the smallest free move (`Backdrop.#hallFit()`):
+    out from its wall (`outs`, `outStep`), down or up (`lifts`, `liftStep`) for the screen on
+    cables and the rows of hanging banners, and along its wall away from the middle (`slides`,
+    `slideStep`) for the rows of hanging banners. Each move is a shift of one test build, so the
+    search is quick. The plane behind a row of hanging banners on wall brackets moves out with
+    the row, so the row keeps the swing of its test build. An item that moves out, down, or along
+    its wall keeps out of the stage and the room of the players above it. With no free move, the
+    item gets smaller in steps. A row keeps room for its banners (`fitRow()`), and a row of
+    standing banners that gets smaller has smaller and lower banners, so it fits under a low
+    ledge. The screen keeps the middle of its
+    height, and the pole on top of it follows. Thus the screen of the hall moves up above the case
+    of the organ, and a hanging row on a slanted wall moves down below the cornice. In a strong
+    wind, a row whose banners swing into the venue does not show.
+  - Each row keeps the next items clear of it with the gap and the side margin of its banners
+    (`clothPad()`).
+  - In a hall, the exact test also checks each free place of a flag group on the floor. A place
+    that fails is full for the next search, at most `FREE_TRIES` times.
+  - The pole on the screen shows only where its flags are clear of the venue and of the cables
+    of the screen. Wall poles on a wall keep their places. A group of wall poles whose flags meet
+    the venue, the stage, or an item does not show. Each wall pole rises out of the wall, so its
+    test starts a short distance out from the wall (`WALL_PUSH`).
+  - Each group points its flags to the audience.
 - **Cloth.** Each flag and each banner is a cloth of particles and springs in the wind
   (`packages/render/src/cloth.ts`), as the mass-spring cloth of FlagWaver
   (https://github.com/krikienoid/flagwaver, MIT license). The code is new, and the values in SI
@@ -2031,6 +2092,18 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
   still air comes to rest. A skin friction along the triangle lets a flag in a strong wind stream
   out. A small ripple pushes each particle. A cloth stays in front of a wall or above the floor
   (`ClothPlane`).
+  - Each flag stays in a convex cell of planes, so no flag goes through a part of its stand or
+    through another flag of its group, also in a strong wind (`rodPlanes()`). Each rod of the
+    stand gives a plane that faces the hoist. A flag on a staff of a tall pole stays on its side
+    of the pole. Two flags of a tall pole that hang one above the other have a plane across the
+    depth halfway between their hoists. Two flags of wall poles have a plane halfway between their
+    hoists. A flag stays a little above the foot of its stand (`FLAG_FOOT`).
+  - Each banner of a row at one side of the stage stays on that side of the middle of the stage
+    (`middlePlane()`), so the banners of two rows do not meet in a side wind. A row across the
+    middle has no such plane. Each banner of a row stays in its own cell, halfway to each banner
+    next to it (`slotPlanes()`), so the banners of a row do not meet in a strong side wind. A
+    standing banner stays in front of its pole (`POLE_GAP`), so a wind from the front does not push
+    it through the pole.
   - A flag on a staff pins its hoist along the staff (`flagPlan()`). A banner pins its top edge
     along its rod, and the top edge gathers into soft folds (`bannerPlan()`). A cut removes a
     part of the bottom edge, and the image covers the box of the banner.
@@ -2045,7 +2118,9 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
     (`ClothBatch`).
 - **Wind.** The section "Wind" of the panel sets the wind of the cloths (`WindSettings`,
   `packages/render/src/wind.ts`). A change applies at once, with no new build
-  (`Backdrop.setWind()`).
+  (`Backdrop.setWind()`). A new side of the wind, a change between still air and wind, a new
+  spread of the flags (`flagSpread()`), or a new margin of the cloths (`clothPad()`) builds the
+  flags and the banners again, because these set the space of each cloth.
   - "Strength" (`WIND_STRENGTHS`, `WIND_LEVELS`): still air, a light draft, a breeze, a medium
     wind, or a strong wind. The default "Venue default" gives a medium wind in the outdoor venues
     and a light draft in the halls (`VENUE_WIND`), as the air conditioning of a hall. A light draft
@@ -2056,14 +2131,20 @@ horizontal. The United Kingdom and Portugal turn a quarter turn.
     that move with the wind (`windAt()`), so a gust reaches the flags upwind first, and two flags
     do not move as one. A gust also turns the wind a little.
   - Each cloth feels the wind at its middle, in the axes of its item.
-  - "Fix position" (`WindSettings.fixed`) pins the edge opposite the pinned edge of each cloth too
-    (`fixedPlan()` of `cloth.ts`), and each cloth hangs in still air. A banner and a wall flag hang
-    between their top and bottom edges, as a banner with a weighted hem. A flag on a staff has its
-    fly pinned a little nearer to the staff than its width (`BACKDROP.fixedSlack`), so its free
-    edges sag in soft curves and it still reads as cloth. A change of it builds the cloths again.
+  - "Fix position" is a setting of each object, in its own section: the standing banners, the
+    hanging banners, the flags, and the stand banner (`BannerSettings.fixed`,
+    `FlagSettings.fixed`, `StandBannerSettings.fixed`). Thus one object can hang still while the
+    wind moves the others. It pins the edge opposite the pinned edge of each cloth of the object
+    too (`fixedPlan()` of `cloth.ts`), and each of these cloths hangs in still air. A banner and a
+    wall flag hang between their top and bottom edges, as a banner with a weighted hem. A flag on
+    a staff has its fly pinned a little nearer to the staff than its width
+    (`BACKDROP.fixedSlack`), so its free edges sag in soft curves and it still reads as cloth. A
+    change of it builds the object again. The shadow of a fixed cloth stays still.
   - The stand banners sway a little in the wind, and the falling snow of the town drifts with it
-    (`StageScene.setWind()`). "Fix position" stops the sway of the stand banners. The snow still
+    (`StageScene.setWind()`). "Fix position" of the stand banner stops its sway. The snow always
     follows the wind.
+  - An older page had one switch "Fix position" in the section "Wind". Each object with no switch
+    of its own takes its value (`readBackdrop()`).
   - An older page that had the checkbox "Waving" on gets the medium wind (`readBackdrop()`).
 - **Screen.** An LED wall, or a projection cloth with less contrast and a hot spot. The setting
   "Aspect ratio" (`SCREEN_ASPECTS`) sets the shape of the screen. Its default "Follow the image"
@@ -2297,7 +2378,8 @@ the cloth color, the fringe, and one image.
   the vertex shader swings its lower part out from the desk (`SWAY_GLSL`, `standSway()`). The
   swing grows with the speed of the wind at the stage, up to `STAND_SWAY.max`. Thus a draft gives
   a swing of a few millimeters, and a strong wind a few centimeters. The swing goes only out from
-  the desk, so the cloth never goes into the stand. Still air and "Fix position" give no swing.
+  the desk, so the cloth never goes into the stand. Still air and the "Fix position" of the
+  stand banner (`StandBannerSettings.fixed`) give no swing.
 
 **Folder logo**
 

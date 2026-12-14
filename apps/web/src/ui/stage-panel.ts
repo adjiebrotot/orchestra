@@ -161,16 +161,16 @@ export class StagePanel {
       this.#bannerSection(
         'standing',
         'Standing banners',
-        'Banners on poles behind the stage. With the screen on, an even number keeps it clear.',
+        'Banners on poles behind the stage. With the screen on, an even number keeps it clear. Fix position holds each banner at its top and bottom edges, so the wind does not move it.',
       ),
       this.#bannerSection(
         'hanging',
         'Hanging banners',
-        'Banners that hang from a batten high up. With the screen on, an even number keeps it clear.',
+        'Banners that hang from a batten high up. With the screen on, an even number keeps it clear. Fix position holds each banner at its top and bottom edges, so the wind does not move it.',
       ),
       this.#section(
         'Flags',
-        'Flag groups beside the back corners. Each group carries all the flags. A stand on the floor holds each flag on an upright wooden pole, as indoor flags. Wall poles hold each flag out from the wall, and the flag hangs down along its pole. A higher limpness makes the cloth softer, so it hangs in deeper folds.',
+        'Flag groups beside the back corners. Each group carries all the flags. A stand on the floor holds each flag on an upright wooden pole, as indoor flags. Wall poles hold each flag out from the wall, and the flag hangs down along its pole. A higher limpness makes the cloth softer, so it hangs in deeper folds. Fix position holds each flag at two edges, so the wind does not move it.',
         s.flags.on,
         (on) => {
           this.#change({ ...this.#settings, flags: { ...s.flags, on } });
@@ -202,6 +202,12 @@ export class StagePanel {
                 flags: { ...this.#settings.flags, limpness },
               };
               this.#actions.onChange(this.#settings);
+            }),
+          ),
+          this.#row(
+            'Fix position',
+            this.#checkbox('Fix the position of the flags', s.flags.fixed, (fixed) => {
+              this.#change({ ...this.#settings, flags: { ...s.flags, fixed } });
             }),
           ),
           this.#row('Flags', this.#images('flags')),
@@ -429,7 +435,7 @@ export class StagePanel {
     };
     return this.#section(
       'Stand banner',
-      'A cloth banner over the desk of the music stands, with your logo. It hangs on the side away from the reader. The conductor stand faces the orchestra.',
+      'A cloth banner over the desk of the music stands, with your logo. It hangs on the side away from the reader. The conductor stand faces the orchestra. Fix position stops its sway in the wind.',
       set.on,
       (on) => {
         update({ on });
@@ -451,6 +457,12 @@ export class StagePanel {
           'Fringe',
           this.#select(BANNER_FRINGES, set.fringe, (fringe) => {
             update({ fringe });
+          }),
+        ),
+        this.#row(
+          'Fix position',
+          this.#checkbox('Fix the position of the stand banner', set.fixed, (fixed) => {
+            update({ fixed });
           }),
         ),
         this.#row('Image', this.#images('stand')),
@@ -533,6 +545,12 @@ export class StagePanel {
             update({ arrangement });
           }),
         ),
+        this.#row(
+          'Fix position',
+          this.#checkbox(`Fix the position of the ${title.toLowerCase()}`, set.fixed, (fixed) => {
+            update({ fixed });
+          }),
+        ),
         this.#row('Images', this.#images(key)),
       ],
     );
@@ -573,33 +591,22 @@ export class StagePanel {
   }
 
   /**
-   * Creates the section of the wind (design 4.5, wind): the fixed position of the cloth, its
-   * strength, the side that it blows from, and its gusts. The wind moves the flags, the banners,
-   * the stand banners, and the falling snow of the town.
+   * Creates the section of the wind (design 4.5, wind): its strength, the side that it blows from,
+   * and its gusts. The wind moves the flags, the banners, the stand banners, and the falling snow
+   * of the town. The section of each object fixes its position.
    *
    * @returns The section.
    */
   #windSection(): HTMLElement {
     const wind = this.#settings.wind;
-    const fixed = createElement('input');
-    fixed.type = 'checkbox';
-    fixed.checked = wind.fixed;
-    fixed.setAttribute('aria-label', 'Fix position');
-    fixed.addEventListener('change', () => {
-      this.#change({
-        ...this.#settings,
-        wind: { ...this.#settings.wind, fixed: fixed.checked },
-      });
-    });
     const section = createElement('div', 'stage-section');
     section.append(
       createElement('div', 'stage-section-head', 'Wind'),
       createElement(
         'p',
         'render-hint',
-        'The wind moves the flags, the banners, and the falling snow. The venue setting gives a medium wind outdoors and a light draft indoors, as from the air conditioning. Gusts change the speed of the wind over time. Fix position holds each flag and banner at two edges, so the wind does not move it.',
+        'The wind moves the flags, the banners, and the falling snow. The venue setting gives a medium wind outdoors and a light draft indoors, as from the air conditioning. Gusts change the speed of the wind over time. The setting Fix position of each object holds it still.',
       ),
-      this.#row('Fix position', fixed),
       this.#row(
         'Strength',
         this.#select(WIND_STRENGTHS, wind.strength, (strength) => {
@@ -621,6 +628,25 @@ export class StagePanel {
       ),
     );
     return section;
+  }
+
+  /**
+   * Creates a checkbox.
+   *
+   * @param label The name of the checkbox for a screen reader.
+   * @param checked True if the box is checked.
+   * @param onSet The action of a change.
+   * @returns The checkbox.
+   */
+  #checkbox(label: string, checked: boolean, onSet: (checked: boolean) => void): HTMLElement {
+    const input = createElement('input');
+    input.type = 'checkbox';
+    input.checked = checked;
+    input.setAttribute('aria-label', label);
+    input.addEventListener('change', () => {
+      onSet(input.checked);
+    });
+    return input;
   }
 
   /**
