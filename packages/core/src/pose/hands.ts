@@ -235,7 +235,10 @@ export const HANDS_HOLDS = {
     action: 'pluck',
     keyPoint: harpStringPosition,
     palmL: [-0.67, 1.01, 0.090569],
-    palmR: [0.409, 0.24, 0.18],
+    // With the palm 0.14 H further along the row, the right elbow stays clear of the top treble
+    // strings: at 0.18 H, they go 2 cm into the right upper arm in a chord that rolls up from the
+    // bass (`harp-test`).
+    palmR: [0.409, 0.24, 0.32],
     // The highest strings of the left hand lie near the chest, so from C3 to D4 the palm moves
     // nearer to the strings, down, and toward the column. With the move from F3 and 4 cm toward
     // the column, the left paw goes deeper into the chest than here.
@@ -263,7 +266,9 @@ export const HANDS_HOLDS = {
     most: HARP_FINGERING.fingers,
     apart: 0,
     poleL: [-0.85, -1.2, 0.3],
-    poleR: [1, 1, 0.3],
+    // The right elbow points out and away from the strings, so the upper arm stays behind the top
+    // treble strings. With [1, 1, 0.3], they go into the upper arm in some chords.
+    poleR: [2, 0.5, 0.8],
     curl: 15 * MathUtils.DEG2RAD,
     curlClosed: 60 * MathUtils.DEG2RAD,
     // After its pluck, the thumb bends over finger 2 (`docs/reference/harp-technique.md`, section
