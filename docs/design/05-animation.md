@@ -1258,7 +1258,11 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   feet    L 0 -> gap          R 0 -> 2 gap  L gap -> half  R -> half (half turn)
   ```
 - **Chamber group.** A chamber group has no conductor, so its leader gives the count-in with a
-  breath and a nod, as in a string quartet (`leaderOf()`, `LEADER_NOD`).
+  breath and a nod, as in a string quartet (`leaderOf()`, `LEADER_NOD`). The cello, the
+  contrabass, and the harp stand on the floor and do not lean with the player
+  (`FLOOR_INSTRUMENTS`), so a leader of these lifts the head with the breath and does not lean
+  forward on the downbeat. With the nod of 6°, the chest of the harpist went 1.6 cm into the
+  treble strings.
 - **Cues.** The conductor cues each section entry, as a real conductor does (`findCues()`,
   `cueStateAt()`). A strong entry gets the baton, and each other entry the left hand. A baton cue
   makes the rebound into its entry `CUE_MOTION.batonBoost` higher, by the rise of the stroke
