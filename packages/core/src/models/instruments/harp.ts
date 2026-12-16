@@ -525,8 +525,16 @@ export function harpPedalFoot(pedal: HarpPedal, notch: PedalNotch, scale: number
 function addBase(piece: PieceBuilder): void {
   const { base } = HARP;
   const middle = (base.z[0] + base.z[1]) / 2;
+  // The whole harp turns about x. Cut only the underside to the floor plane in harp axes.
+  const corners = plate(BASE_OUTLINE, BASE_LEVELS);
+  const slope = Math.tan(HARP_PLACE.tilt);
+  for (let i = 1; i < corners.length; i += 3) {
+    if (corners[i] === 0) {
+      corners[i] = (middle + (corners[i + 1] ?? 0)) * slope;
+    }
+  }
   piece.add(
-    plate(BASE_OUTLINE, BASE_LEVELS),
+    corners,
     INSTRUMENT_COLORS.harpFrame,
     transform([0, base.y - base.height / 2, middle]),
     'varnish',
