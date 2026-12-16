@@ -182,9 +182,13 @@ void main() {
   float closed = 0.0;
   for (int i = 0; i < CONTACT_SAMPLES; i++) {
     float angle = (float(i) + noise) * 2.39996323 + noise * 6.2831853;
-    float r = sqrt((float(i) + noise) / float(CONTACT_SAMPLES));
+    // Put more taps near the contact. Keep the outer taps for the soft shade under chairs.
+    float t = (float(i) + noise) / float(CONTACT_SAMPLES);
+    float r = mix(t, sqrt(t), 0.3);
     vec2 uv = inSource(vUv + vec2(cos(angle), sin(angle)) * r * radiusUv);
-    vec3 v = viewAt(uv) - p;
+    // Reconstruct the point on the ray of the depth texel. A different ray tilts a flat face.
+    vec2 tap = (floor(uv / uDepthTexel) + 0.5) * uDepthTexel;
+    vec3 v = viewAt(tap) - p;
     float vv = dot(v, v);
     float fall = max(1.0 - vv / (radius * radius), 0.0);
     closed += max(dot(v, n) * inversesqrt(vv + 1e-6) - uContact.z, 0.0) * fall;

@@ -1430,6 +1430,8 @@ function addTriangle(piece: PieceBuilder): void {
     toward(left, right, gap),
     toward(right, left, bend),
     toward(right, top, bend),
+    // Keep the cross section square to the bar at the strike, clear of the two bends.
+    toward(right, top, side / 2),
     toward(top, right, bend),
     toward(top, left, bend),
     toward(left, top, gap),
@@ -1546,11 +1548,12 @@ export function buildSmallPercussion(): InstrumentModel {
   addTriangle(triangle);
   triangleSpace(triangle.space());
   const side = TRIANGLE.side;
-  const barMiddle: Vec3 = [
-    side / 4,
-    TRIANGLE_CLIP.top - (side * Math.sin(60 * MathUtils.DEG2RAD)) / 2,
-    0,
-  ];
+  const sin60 = Math.sin(60 * MathUtils.DEG2RAD);
+  const normal = new Vector3(sin60, 0.5, 0);
+  const barMiddle = new Vector3(side / 4, TRIANGLE_CLIP.top - (side * sin60) / 2, 0);
+  // The hexagonal bar presents a flat face. The beater meets it at an angle. At the sum
+  // of the two radii, the meshes miss by 1.7 to 1.9 mm on the percussion test score.
+  const contact = toVec3(barMiddle.addScaledVector(normal, 0.007));
   const beater = mallet('malletR', {
     length: 0.15,
     tilt: TRIANGLE.malletTilt,
@@ -1596,15 +1599,9 @@ export function buildSmallPercussion(): InstrumentModel {
       {
         kind: 'bar',
         bone: 'malletL',
-        from: barMiddle,
-        to: barMiddle,
-        normal: toVec3(
-          new Vector3(
-            Math.sin(60 * MathUtils.DEG2RAD),
-            Math.cos(60 * MathUtils.DEG2RAD),
-            0,
-          ).normalize(),
-        ),
+        from: contact,
+        to: contact,
+        normal: toVec3(normal),
         keys: null,
       },
       beater.target,

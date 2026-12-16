@@ -627,6 +627,10 @@ The rest of each family follows these rules:
   twist of its skin. The longer arms and the smaller violin of the rabbit (4.4, 4.6) let the left
   paw stop the strings from the nut, as a violinist in the first position holds the neck near the
   scroll (strings 1.9).
+- **Clearance at the upper bout.** At rest, the fox, cat, and hippo hold the neck closer to the
+  nut to keep the left paw and forearm clear of the upper bout. The fox turns its paw 15° at rest
+  and keeps a gap of 0.095 H at the palm in play. The fingers stay on the strings as the grip
+  changes during the lift and the lowering.
 - **Thick paw on a floor neck.** The pads of a round paw are deeper than the finger block is long,
   so the contact lies at the end of its part of the block (`BOWED_HANDS.padSpan`), and the pads of
   the palm press the edge of the fingerboard.
@@ -809,7 +813,8 @@ The rest of each family follows these rules:
   one hand at most once in each `handRollSec`, as a real roll of 32nd notes at 80 beats each minute has about 11
   strokes each second (percussion 4). The sound plays each note. A stroke in a roll of one hand
   lifts by `StrikeSizes.roll`.
-- **Triangle.** A single note strikes the outer face of the right side. The beater turns past its
+- **Triangle.** A single note strikes the outer face of the right side. The tip targets a point
+  7 mm from the center line of the bar to allow for the thickness of both parts. The beater turns past its
   rest direction before a louder note (`MalletAcross.peak` above 1). The lift of the loudest note
   is the peak share of the rest height (`StrikeSizes.lift`), so the beater turns through the whole
   down stroke. A roll, a run of notes each within `TRIANGLE_ROLL.rollSec`, strikes the two sides

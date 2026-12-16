@@ -1045,6 +1045,8 @@ faces: the faces with texture points and the finish `matte`. The eyeballs, the g
   lights give a warm light on the outline of the heads and the shoulders. A low roughness keeps
   the lobe near the outline. Below `fullLuma`, the sheen falls toward a low `floor`. Thus black fur
   keeps a faint rim at a flat view angle, and dark socks and the back of the bear stay dark.
+- **Light through fur.** Near the outline, short strands scatter light from behind the animal
+  toward the camera. The fur color and the sheen color tint this light.
 - **Strand normals.** A normal map beside the color map (`<name>-normal.webp`) tilts the normal
   of each fur pixel. The tangent frame comes from the screen derivatives of the view position and
   of the texture points, so the skin needs no tangents. The map uses the green of OpenGL, and
@@ -2469,7 +2471,8 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   as the albedo, so that the folds of bright fur stay warm. The pixels of the stage floor keep the
   gray factor, so that the contact shadows stay dark. A sample
   counts only above a small angle over the face (`bias`), so a curved body gives no shade on
-  itself. Each pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the
+  itself. More samples fall near the center to keep small gaps dark. Each sample uses the ray
+  through the center of its depth pixel. A 4 × 4 pattern turns the samples. A 4 × 4 blur removes the
   pattern. The room of the hall gets no shade, because the depth pass has no hall. In the hall, the
   stage takes a stronger and wider shade (`HALL_FINISH.contactShade`, `VenueLook.contactShade`),
   below `CONTACT_SHADE.limit`. The high tier reads the depth many times for each pixel
@@ -2844,7 +2847,8 @@ instrument shrinks toward the mouth or the base, so the mouth keeps its place.
   than the rule gives, up to the largest size with which its left paw reaches the fingerboard near
   the nut from the place on the collarbone (`BowedRig.stopRange`), because an instrument at the
   size of the rule reads as a toy in the hall view. The bow plays only the part of the hair that
-  the right arm reaches (`BowedRig.bowRange`).
+  the right arm reaches (`BowedRig.bowRange`). The stick has eight sides. A silver ring surrounds
+  a round pearl on each side of the frog.
 - **Cello rule** (`celloRule()` of `tools/rig/src/cello-size.ts`). The largest cello at which the
   left paw reaches the first position with the elbow bent to at most `CELLO_ELBOW`, the end pin
   fits the chest, and the lower bout is not below the knees, clamped to the real sizes
@@ -2868,7 +2872,7 @@ the body sets the hold, the instrument fits the body, as the table names.
 | --- | --- |
 | Violin, viola | Under the chin on the left shoulder. The shared violin hold places the violin on the left collarbone from the body (5.3). A species grip puts the bow stick in the closed right paw, with the frog under the little-finger side (`SpeciesParams.bowGrip`, `pnpm wind-grip`). A bow paw can turn on the stick (`stickTurnR`, 5.3), so that the digits close over the stick in each pose. |
 | Cello, contrabass | An end pin of a thin steel rod with a round rubber tip (`celloPinOf()`, `endPinLength()`, `END_PIN`). The cello leans back between the knees, at a place from the body (5.3). The contrabass stands upright at the left side of the standing hippo, in front of its belly (5.3). The hippo plays a smaller contrabass (`bassScale`) on a short end pin (`BASS_END_PIN`), so that the left arm passes over the upper bout. |
-| Harp | The base on the floor with the pedals at the hooves, and the top of the soundbox against the chest, in front of and below the right shoulder (`HARP_PLACE`), almost upright with a tilt of 1.5° away from the chest, and diagonal. The right arm passes outside the top of the soundbox with the elbow up, because at the right of the chest the treble strings stand beside the right shoulder. The deer plays a harp a little smaller than the app harp (`harpScale`), because a smaller harp reads as the harp of a child. |
+| Harp | The base on the floor with the pedals at the hooves, and the top of the soundbox against the chest, in front of and below the right shoulder (`HARP_PLACE`), almost upright with a tilt of 1.5° away from the chest, and diagonal. The underside of the base follows the floor across the full tilt. The right arm passes outside the top of the soundbox with the elbow up, because at the right of the chest the treble strings stand beside the right shoulder. The deer plays a harp a little smaller than the app harp (`harpScale`), because a smaller harp reads as the harp of a child. |
 | Piano | Larger than a real grand piano (`PIANO_SCALE`), on longer legs (`PIANO_LIFT`), so the forearms of the polar bear are almost level with the keys. The keys stand in front of its belly (`PIANO_FRONT_H`). |
 | Flute, oboe, clarinet, bassoon | The lip plate, the reed, or the mouthpiece at the mouth. The flute points to the right, and the bassoon crosses the body to the left. The shared flute and clarinet holds take their arms from the body (5.3). The mouse plays a smaller oboe (`oboeScale`), and its shoulders turn forward, so that its short arms reach the grips (5.3). |
 | Horn, trumpet, trombone, tuba | The mouthpiece at the mouth. The coil of the horn stands in front of the right side of the chest, and its bell opens back and to the right beside the belly (`HORN_PLANE`). The monkey plays a smaller trumpet (`trumpetScale`), and the rhino has a longer lead pipe (`tubaPipe`). A smaller trumpet or trombone keeps the footprint of the instrument of the app, so that no seat moves. |
