@@ -35,9 +35,13 @@ const HEEL_PITCH = 45 * (Math.PI / 180);
  * its toe by up to `pitch` radians, in full when the toe goes `back` meters behind its rest. The
  * pedals of the near harp of the Tripo fawn lie under its knees. With the heel on the floor there,
  * the right shin goes into the front edge of the stool, and with this lift it stays out (`pnpm
- * pose-depth harpist`). With 40° in full at 0.2 m, it still goes into the edge.
+ * pose-depth harpist`). With 40° in full at 0.2 m, it still goes into the edge. On the harp
+ * turned 56° (`HARP_PLACE.turn`), 60° in full at 0.15 m put the left shin 1.7 cm into the edge
+ * and the right hoof 3.1 cm into the base in pedal moves (`pnpm body-clip harpist --demo
+ * harp-test --step 0.05`). With 70° in full at 0.11 m, the hooves go at most 2 cm into the base,
+ * in 0.1 % of the samples.
  */
-const HEEL_LIFT = { pitch: 60 * (Math.PI / 180), back: 0.15 };
+const HEEL_LIFT = { pitch: 70 * (Math.PI / 180), back: 0.11 };
 
 interface LegRest {
   /** The move of the hoof from its place in the bind, in head heights, in the model axes. */

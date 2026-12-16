@@ -972,12 +972,14 @@ the palms are in `H`, so they grow with the deer (4.4).
   curled fingers stay out of the strings. For the highest strings of the left hand, near the chest,
   the left palm moves nearer to the strings, lower, and toward the column (`highL`).
 - **Right paw.** The top of the soundbox rests against the chest, below the right shoulder (4.6),
-  so the right elbow points out and up (`poleR`), and the right arm passes outside the top of the
-  soundbox to the strings, as the elbows of a harpist rise (harp 4). For the highest strings of the
-  right hand, near the right shoulder, the right palm moves down the strings and a little away from
-  them (`highR`), as the right wrist of a harpist comes near the soundboard in the upper register
-  (harp 4). The right palm stands above the pluck point (`palmR`), so the right paw reaches its
-  lowest strings. The right palm faces a little down and a little back to the player (`faceR`), so
+  so the right elbow points out, a little up, and away from the strings (`poleR`), and the right
+  arm passes outside the top of the soundbox to the strings, as the elbows of a harpist rise
+  (harp 4). The upper arm stays behind the top treble strings, which stand beside the right
+  shoulder. For the highest strings of the right hand, near the right shoulder, the right palm
+  moves down the strings and a little away from them (`highR`), as the right wrist of a harpist
+  comes near the soundboard in the upper register (harp 4). The right palm stands above the pluck point and a little along the row of strings
+  (`palmR`), so the right paw reaches its lowest strings and the right elbow stays out of the top
+  treble strings. The right palm faces a little down and a little back to the player (`faceR`), so
   that the right forearm twists at most 45° in the chord and the pluck.
 
 Each hand plays the fingering of a harpist (harp 7, `planHarpFingerings()` of
@@ -1258,7 +1260,11 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   feet    L 0 -> gap          R 0 -> 2 gap  L gap -> half  R -> half (half turn)
   ```
 - **Chamber group.** A chamber group has no conductor, so its leader gives the count-in with a
-  breath and a nod, as in a string quartet (`leaderOf()`, `LEADER_NOD`).
+  breath and a nod, as in a string quartet (`leaderOf()`, `LEADER_NOD`). The cello, the
+  contrabass, and the harp stand on the floor and do not lean with the player
+  (`FLOOR_INSTRUMENTS`), so a leader of these lifts the head with the breath and does not lean
+  forward on the downbeat. With the nod of 6°, the chest of the harpist went 1.6 cm into the
+  treble strings.
 - **Cues.** The conductor cues each section entry, as a real conductor does (`findCues()`,
   `cueStateAt()`). A strong entry gets the baton, and each other entry the left hand. A baton cue
   makes the rebound into its entry `CUE_MOTION.batonBoost` higher, by the rise of the stroke
