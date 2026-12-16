@@ -627,6 +627,10 @@ The rest of each family follows these rules:
   twist of its skin. The longer arms and the smaller violin of the rabbit (4.4, 4.6) let the left
   paw stop the strings from the nut, as a violinist in the first position holds the neck near the
   scroll (strings 1.9).
+- **Clearance at the upper bout.** At rest, the fox, cat, and hippo hold the neck closer to the
+  nut to keep the left paw and forearm clear of the upper bout. The fox turns its paw 15° at rest
+  and keeps a gap of 0.095 H at the palm in play. The fingers stay on the strings as the grip
+  changes during the lift and the lowering.
 - **Thick paw on a floor neck.** The pads of a round paw are deeper than the finger block is long,
   so the contact lies at the end of its part of the block (`BOWED_HANDS.padSpan`), and the pads of
   the palm press the edge of the fingerboard.
