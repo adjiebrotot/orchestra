@@ -813,7 +813,8 @@ The rest of each family follows these rules:
   one hand at most once in each `handRollSec`, as a real roll of 32nd notes at 80 beats each minute has about 11
   strokes each second (percussion 4). The sound plays each note. A stroke in a roll of one hand
   lifts by `StrikeSizes.roll`.
-- **Triangle.** A single note strikes the outer face of the right side. The beater turns past its
+- **Triangle.** A single note strikes the outer face of the right side. The tip targets a point
+  7 mm from the center line of the bar to allow for the thickness of both parts. The beater turns past its
   rest direction before a louder note (`MalletAcross.peak` above 1). The lift of the loudest note
   is the peak share of the rest height (`StrikeSizes.lift`), so the beater turns through the whole
   down stroke. A roll, a run of notes each within `TRIANGLE_ROLL.rollSec`, strikes the two sides
