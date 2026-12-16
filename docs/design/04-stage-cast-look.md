@@ -2847,7 +2847,8 @@ instrument shrinks toward the mouth or the base, so the mouth keeps its place.
   than the rule gives, up to the largest size with which its left paw reaches the fingerboard near
   the nut from the place on the collarbone (`BowedRig.stopRange`), because an instrument at the
   size of the rule reads as a toy in the hall view. The bow plays only the part of the hair that
-  the right arm reaches (`BowedRig.bowRange`).
+  the right arm reaches (`BowedRig.bowRange`). The stick has eight sides. A silver ring surrounds
+  a round pearl on each side of the frog.
 - **Cello rule** (`celloRule()` of `tools/rig/src/cello-size.ts`). The largest cello at which the
   left paw reaches the first position with the elbow bent to at most `CELLO_ELBOW`, the end pin
   fits the chest, and the lower bout is not below the knees, clamped to the real sizes

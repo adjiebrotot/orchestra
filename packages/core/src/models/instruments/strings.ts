@@ -1519,8 +1519,8 @@ function addBowParts(piece: PieceBuilder, frame: Transform): void {
   );
 
   const stick = p.stick.map(([x, r, camber]): Vec3[] =>
-    Array.from({ length: 6 }, (_, k): Vec3 => {
-      const angle = ((k + 0.5) / 6) * 2 * Math.PI;
+    Array.from({ length: 8 }, (_, k): Vec3 => {
+      const angle = ((k + 0.5) / 8) * 2 * Math.PI;
       return [x, r * Math.cos(angle) - camber, r * Math.sin(angle)];
     }),
   );
@@ -1529,10 +1529,14 @@ function addBowParts(piece: PieceBuilder, frame: Transform): void {
 
   add(bowSide(p.frog, p.frogWidth), INSTRUMENT_COLORS.fingerboard, 'lacquer');
   const [eyeX, eyeY, eyeHalf] = p.eye;
-  add(
-    placeCorners(box(2 * eyeHalf, 2 * eyeHalf, p.frogWidth + 0.0004), transform([eyeX, eyeY, 0])),
-    INSTRUMENT_COLORS.bowHair,
+  const across = toQuat(
+    new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(0, 0, 1)),
   );
+  // The pearl sits just above the silver ring on both sides of the frog.
+  const inlay = (radius: number, width: number): number[] =>
+    placeCorners(cylinder(radius, radius, width, 12), transform([eyeX, eyeY, -width / 2], across));
+  add(inlay(eyeHalf * 1.4, p.frogWidth + 0.0002), INSTRUMENT_COLORS.silver, 'metal');
+  add(inlay(eyeHalf, p.frogWidth + 0.0004), INSTRUMENT_COLORS.bowHair, 'lacquer');
   add(
     placeCorners(box(0.003, 0.0045, p.frogWidth + 0.0007), transform([...p.ferrule, 0])),
     INSTRUMENT_COLORS.silver,
@@ -1540,7 +1544,7 @@ function addBowParts(piece: PieceBuilder, frame: Transform): void {
   );
   const [buttonLength, buttonEnd, buttonStick] = p.button;
   add(
-    placeCorners(cylinder(buttonEnd, buttonStick, buttonLength, 6), transform([0, 0, 0], alongX)),
+    placeCorners(cylinder(buttonEnd, buttonStick, buttonLength, 10), transform([0, 0, 0], alongX)),
     INSTRUMENT_COLORS.silver,
     'metal',
   );
