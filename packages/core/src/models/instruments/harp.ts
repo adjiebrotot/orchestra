@@ -50,33 +50,33 @@ export const HARP = {
 
 /**
  * The place of the harp at the deer player (design 4.6, `docs/reference/harp-technique.md` 2, 7.7).
- * With this place, no arm goes through the strings, each note target lies within 5 mm, and the
- * chest goes into the neck only in a few samples (`boulanger-matin`). Probes change it as
- * `harpPlace`.
+ * With this place, no string goes into the body, each note target lies within 5 mm, and the arms
+ * and the chest go at most 1.1 cm into the frame (`pnpm body-clip harpist --demo harp-test`).
+ * Probes change it as `harpPlace`.
  */
 export const HARP_PLACE = {
   /**
-   * In head heights, to the right of the floor point. At -0.2 H, the chest goes into the soundbox,
-   * and at -0.3 H, less deep. At 0.22 H, the treble strings pass through the right shoulder.
+   * In head heights, to the right of the floor point. At -0.25 H, the top treble strings go 3 cm
+   * into the chest and into the right upper arm, and the left hoof stands in the base.
    */
-  side: -0.25,
+  side: -0.05,
   /** In meters at the scale 1. */
   lift: 0,
   /**
-   * In meters at the scale 1. At 0.25 m, the chest goes into the soundbox and the paws miss
-   * targets.
+   * In meters at the scale 1. At 0.25 m, the right hoof goes 3.8 cm into the base in pedal moves.
    */
-  front: 0.23,
+  front: 0.21,
   /**
    * The soundbox already leans 33° toward the player. At 3° on the 0.85 harp, the left paw goes
    * into the body and the right thigh into the soundbox.
    */
   tilt: -1.5 * MathUtils.DEG2RAD,
   /**
-   * Around the vertical, so the column goes to the front left. At 43°, the chest goes into the
-   * neck more often. At 49°, it goes into the soundbox in most samples.
+   * Around the vertical, so the column goes to the front left. At 46°, the top treble strings go
+   * 2.3 cm into the chest in almost all samples. `pnpm body-clip` measures the closed parts of the
+   * frame only, not the strings. At 61°, the left hoof stands in the base.
    */
-  turn: 46 * MathUtils.DEG2RAD,
+  turn: 56 * MathUtils.DEG2RAD,
 };
 
 /** Design 4.6. */

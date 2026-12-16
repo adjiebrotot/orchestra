@@ -333,9 +333,14 @@ const FREE_HEADS: ReadonlySet<NoteLayer['family']> = new Set<NoteLayer['family']
  * The instruments that stand on the floor in front of the player (design 5.4). The instrument
  * does not lean with the upper body, so a leader of these lifts the head with the breath and
  * drops it to level on the downbeat, with no lean. A lean of the upper body brought the head of
- * a cellist 0.025 m from the neck of the cello, and a nod of the head down 0.029 m.
+ * a cellist 0.025 m from the neck of the cello, and a nod of the head down 0.029 m. The nod of
+ * 6° put the chest of the harpist 1.6 cm into the treble strings at the downbeat.
  */
-const FLOOR_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set<InstrumentId>(['cello', 'contrabass']);
+const FLOOR_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set<InstrumentId>([
+  'cello',
+  'contrabass',
+  'harp',
+]);
 
 function drag(change: number, factor: number, max: number): number {
   return MathUtils.clamp(-factor * change, -max, max);

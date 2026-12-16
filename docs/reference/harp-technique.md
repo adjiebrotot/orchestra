@@ -140,17 +140,22 @@ The app follows these facts:
 - **The place (section 2).** The base stands in front of the chest of the deer, a little to the
   left of the middle, and the top of the soundbox rests against the chest, in front of and below
   the right shoulder, near the place where a harpist rests it on the shoulder. The harp is
-  diagonal to the deer, with the column at the front left (`HARP_PLACE.turn`).
+  diagonal to the deer, with the column at the front left (`HARP_PLACE.turn`). The turn of 56°
+  keeps the top treble strings in front of the chest and beside the right shoulder: no string goes
+  into the body.
 - **The knees (section 2).** The harp stands between the knees. The left hoof rests to the left of
   the base, behind the foot of the soundbox, with the knee out and forward (`LEG_RESTS` of
   `packages/core/src/pose/harp-feet.ts`). A hoof presses each pedal at its end (`HARP_PEDALS.foot`).
 - **The trunk (section 2).** The spine stays erect (`HANDS_HOLDS.harp.lean`). A lean forward
-  brings the long muzzle to the neck of the harp.
+  brings the long muzzle to the neck of the harp, and the chest to the treble strings. As the
+  leader of a chamber group, the deer lifts the head with the breath of the count-in and does not
+  lean forward on the downbeat (`FLOOR_INSTRUMENTS`, design 5.4).
 - **The registers (section 3).** The left hand plays the bass strings from the left side, and the
   right hand the treble strings from the right side (`faceL`, `faceR`).
-- **The elbows (section 4).** The left elbow points out and down (`poleL`). The right elbow rises
-  out and up (`poleR`), so that the right arm passes outside the top of the soundbox and reaches
-  the strings from the right side. No arm goes through the plane of the strings.
+- **The elbows (section 4).** The left elbow points out and down (`poleL`). The right elbow points
+  out, a little up, and away from the strings (`poleR`), so that the right arm passes outside the
+  top of the soundbox and reaches the strings from the right side. The right upper arm stays
+  behind the top treble strings. No arm goes through the plane of the strings.
 - **The wrists (section 4).** The left palm faces the strings and down (`faceL`), so that the
   left wrist bends only a little, as the wrists of a harpist go a little down. A palm
   square to the strings bends the left wrist of the short arm far back, because the left forearm
