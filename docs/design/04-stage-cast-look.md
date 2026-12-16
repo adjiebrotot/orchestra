@@ -2471,7 +2471,8 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   as the albedo, so that the folds of bright fur stay warm. The pixels of the stage floor keep the
   gray factor, so that the contact shadows stay dark. A sample
   counts only above a small angle over the face (`bias`), so a curved body gives no shade on
-  itself. Each pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the
+  itself. More samples fall near the center to keep small gaps dark. Each sample uses the ray
+  through the center of its depth pixel. A 4 × 4 pattern turns the samples. A 4 × 4 blur removes the
   pattern. The room of the hall gets no shade, because the depth pass has no hall. In the hall, the
   stage takes a stronger and wider shade (`HALL_FINISH.contactShade`, `VenueLook.contactShade`),
   below `CONTACT_SHADE.limit`. The high tier reads the depth many times for each pixel
