@@ -1045,6 +1045,8 @@ faces: the faces with texture points and the finish `matte`. The eyeballs, the g
   lights give a warm light on the outline of the heads and the shoulders. A low roughness keeps
   the lobe near the outline. Below `fullLuma`, the sheen falls toward a low `floor`. Thus black fur
   keeps a faint rim at a flat view angle, and dark socks and the back of the bear stay dark.
+- **Light through fur.** Near the outline, short strands scatter light from behind the animal
+  toward the camera. The fur color and the sheen color tint this light.
 - **Strand normals.** A normal map beside the color map (`<name>-normal.webp`) tilts the normal
   of each fur pixel. The tangent frame comes from the screen derivatives of the view position and
   of the texture points, so the skin needs no tangents. The map uses the green of OpenGL, and

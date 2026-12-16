@@ -109,7 +109,15 @@ if (furFace > 0.5) {
     vec3 rimSheenDirection = rimSheenToLamp * inversesqrt(rimSheenDistance2);
     float rimSheenCone = smoothstep(uRimCone[i].x, uRimCone[i].y, dot(-rimSheenDirection, uRimAxis[i]));
     vec3 rimSheenLight = normalize((viewMatrix * vec4(rimSheenDirection, 0.0)).xyz);
-    float rimSheenFacing = saturate(dot(geometryNormal, rimSheenLight));
+    // Short fibers scatter light across the silhouette when a lamp shines toward the lens.
+    float facing = dot(geometryNormal, rimSheenLight);
+    float rimSheenFacing = saturate(facing);
+    float edge = 1.0 - smoothstep(0.0, 0.48, abs(dot(geometryNormal, geometryViewDir)));
+    float forwardLight = smoothstep(0.15, 0.95, -dot(geometryViewDir, rimSheenLight));
+    float wrap = 1.0 - smoothstep(0.0, 0.55, abs(facing));
+    vec3 scatter = mix(diffuseColor.rgb, material.sheenColor, 0.25);
+    reflectedLight.directDiffuse += scatter * uRimColor[i] *
+      (0.12 * RECIPROCAL_PI * edge * forwardLight * wrap * rimSheenCone * lightPool / rimSheenDistance2);
     vec3 rimSheenIrradiance = uRimColor[i] * (rimSheenFacing * rimSheenCone * lightPool / rimSheenDistance2);
     sheenSpecularDirect += rimSheenIrradiance * BRDF_Sheen(rimSheenLight, geometryViewDir, geometryNormal, material.sheenColor, material.sheenRoughness);
   }
