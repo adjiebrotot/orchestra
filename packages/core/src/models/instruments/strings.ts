@@ -566,7 +566,6 @@ const PEG_PROFILE: readonly ProfilePoint[] = [
   [0.0042, 0.0285],
   [0.0062, 0.0325],
   [0.0055, 0.0365],
-  [0.003, 0.0392],
   [0, 0.04],
 ];
 
@@ -1532,9 +1531,12 @@ function addBowParts(piece: PieceBuilder, frame: Transform): void {
   const across = toQuat(
     new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(0, 0, 1)),
   );
-  // The pearl sits just above the silver ring on both sides of the frog.
-  const inlay = (radius: number, width: number): number[] =>
-    placeCorners(cylinder(radius, radius, width, 12), transform([eyeX, eyeY, -width / 2], across));
+  // Only the two faces of the inlay show. Omit the cylinder wall inside the frog.
+  const inlay = (radius: number, width: number): number[] => {
+    const sides = 8;
+    const faces = cylinder(radius, radius, width, sides).slice(-2 * sides * 9);
+    return placeCorners(faces, transform([eyeX, eyeY, -width / 2], across));
+  };
   add(inlay(eyeHalf * 1.4, p.frogWidth + 0.0002), INSTRUMENT_COLORS.silver, 'metal');
   add(inlay(eyeHalf, p.frogWidth + 0.0004), INSTRUMENT_COLORS.bowHair, 'lacquer');
   add(
