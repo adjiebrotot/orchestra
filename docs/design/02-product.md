@@ -559,6 +559,14 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     demo. The row holds the file in memory only, so a reload removes it (2.7). With the server,
     a line below the row tells that the file stays on the device, and the button "Save to the
     library" uploads the file (10.2).
+  - **Search and categories**: above the list, a search field and the segmented buttons "All",
+    "Full", and "Chorus" stay in place while the list scrolls. The search ignores case and
+    accents, and finds the country, the title, the composer, and the English and native titles of
+    an anthem. Each word of the search must match. "Full" also shows the demos that are not
+    anthems.
+  - **Anthem rows**: the first line shows the flag (`FlagIcons`, drawn by `drawFlag()` when the
+    row comes into view, 4.5), the country, and a tag "Full" or "Chorus". The second line shows
+    the title of the anthem.
   - **File button**: "Open a MIDI file", with the second line "From this device, or drop it on the
     page" ("From this device" on a touch screen). It stands below the demo list, because it also
     selects a piece. It is a dashed drop region of the site, and its icon stands on a small gold
@@ -748,6 +756,10 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 | Over the stage in Free mode, after a change of the view | Reset view |
 | Over the stage in Free mode, until the first drag | Drag to look around |
 | Demo list, the row of the last file of the user | Your file: {title} |
+| Demo list, the search field | Search the music |
+| Demo list, the category buttons | All / Full / Chorus |
+| Demo list, the tag of an anthem row | Full / Chorus |
+| Demo list, no row matches the search | No piece matches the search. |
 | End card, the two buttons | Play again / Next: {title} |
 | Label above a clicked animal (`PICK_LABEL_MS`) | {seat name}, {animal line} |
 | Below the frame of Cinematic mode on a phone in portrait | Turn the phone for a larger film. |
@@ -757,7 +769,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 **Accessibility**
 
 - Each control is a `button`, an `input type="range"`, or a `select`, with an `aria-label`. A demo
-  row has the label of its title, its composer, and its spoken length (`demoRowLabel()`).
+  row has the label of its title, its composer, and its spoken length (`demoRowLabel()`). An
+  anthem row has the label of its country, its title, its category, and its spoken length.
 - Each toggle button has `aria-pressed`. Each tab has `role="tab"` and `aria-selected`.
 - The seek bar has an `aria-valuetext`, for example "1 minute 23 seconds of 5 minutes 16 seconds".
 - The canvas has `role="img"` and the `aria-label` "An orchestra of animals on a stage".

@@ -1,10 +1,11 @@
 import { ACCOUNTS } from '../app/accounts.ts';
-import { demoRowLabel } from '../app/demos.ts';
+import { anthemCutText, demoRowLabel } from '../app/demos.ts';
 import { DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
-import type { DemoId } from '@pawchestra/core/contract/demos.ts';
+import type { DemoId, DemoInfo } from '@pawchestra/core/contract/demos.ts';
 import { METER_BARS } from '../app/meter.ts';
 import { clockText, spokenTime } from '../app/time-text.ts';
 import { createButton, createElement, setAttribute } from './dom.ts';
+import { FlagIcons } from './flag-icon.ts';
 
 /** The height of a bar of the meter at the level 0, as a share of its full height. */
 const METER_FLOOR = 0.15;
@@ -30,10 +31,61 @@ const OWN_FILE_PARTS = '.own-file-note, .save-file, .own-file-error';
 /** A demo id, the row `'file'` of an own file, or `null`. */
 type DemoListRow = DemoId | null;
 
+/** The categories of the filter of the tab "Music" (design 2.8). */
+type MusicCategory = 'all' | 'full' | 'chorus';
+
+/** The buttons of the category filter, in order. */
+const CATEGORIES: readonly (readonly [MusicCategory, string])[] = [
+  ['all', 'All'],
+  ['full', 'Full'],
+  ['chorus', 'Chorus'],
+];
+
+const SEARCH_LABEL = 'Search the music';
+
+const CATEGORY_LABEL = 'Category';
+
+const NO_MATCH_TEXT = 'No piece matches the search.';
+
+/**
+ * Gives the text that the search compares: lower case, with no accents, so "cote" finds "Côte".
+ *
+ * @param text The text.
+ * @returns The search text.
+ */
+function searchText(text: string): string {
+  return text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
+}
+
+/**
+ * Gives the category of a demo: the cut of an anthem, or `full` for a demo that is a whole piece.
+ *
+ * @param demo The demo.
+ * @returns The category.
+ */
+function categoryOf(demo: DemoInfo): Exclude<MusicCategory, 'all'> {
+  return demo.anthem?.cut ?? 'full';
+}
+
+/** A row of the list with the words of its search. */
+interface ListRow {
+  readonly item: HTMLLIElement;
+  readonly row: HTMLButtonElement;
+  readonly words: string;
+  readonly category: Exclude<MusicCategory, 'all'>;
+}
+
 /** The demo list of the drawer (design 2.8, 8.2). */
 export class DemoList {
   readonly element: HTMLElement;
+  /** The search box and the category filter above the list (design 2.8). */
+  readonly toolbar: HTMLElement;
   readonly #rows = new Map<DemoId, HTMLButtonElement>();
+  readonly #listRows: ListRow[] = [];
+  readonly #categoryButtons = new Map<MusicCategory, HTMLButtonElement>();
+  readonly #noMatch: HTMLLIElement;
+  #query = '';
+  #category: MusicCategory = 'all';
   readonly #onSelectFile: () => void;
   readonly #onSaveFile: ((button: HTMLButtonElement) => void) | null;
   #fileRow: HTMLButtonElement | null = null;
@@ -62,14 +114,33 @@ export class DemoList {
       this.#bars.push(bar);
       this.meter.append(bar);
     }
+    this.toolbar = this.#createToolbar();
+    const flags = new FlagIcons(this.element);
     for (const id of DEMO_IDS) {
       const demo = demoInfo(id);
       const row = this.#createRow(demoRowLabel(id));
-      row.append(
-        createElement('span', 'name', demo.title),
-        createElement('span', 'length', demo.lengthSec > 0 ? clockText(demo.lengthSec) : ''),
-        createElement('small', '', demo.composer),
+      const length = createElement(
+        'span',
+        'length',
+        demo.lengthSec > 0 ? clockText(demo.lengthSec) : '',
       );
+      if (demo.anthem) {
+        // An anthem row shows the flag and the country, then the title of the anthem.
+        const name = createElement('span', 'name');
+        name.append(
+          flags.create(demo.anthem.flag),
+          createElement('span', 'country', demo.anthem.country),
+          createElement('span', 'cut', anthemCutText(demo.anthem.cut)),
+        );
+        row.classList.add('anthem');
+        row.append(name, length, createElement('small', '', demo.title));
+      } else {
+        row.append(
+          createElement('span', 'name', demo.title),
+          length,
+          createElement('small', '', demo.composer),
+        );
+      }
       row.addEventListener('click', () => {
         onSelect(id);
       });
@@ -77,7 +148,74 @@ export class DemoList {
       item.append(row);
       this.element.append(item);
       this.#rows.set(id, row);
+      this.#listRows.push({
+        item,
+        row,
+        words: searchText(
+          [demo.title, demo.composer, demo.anthem?.country ?? '', demo.anthem?.keywords ?? ''].join(
+            ' ',
+          ),
+        ),
+        category: categoryOf(demo),
+      });
     }
+    this.#noMatch = createElement('li', 'no-match', NO_MATCH_TEXT);
+    this.#noMatch.hidden = true;
+    this.element.append(this.#noMatch);
+  }
+
+  /**
+   * Makes the search box and the category filter of the list (design 2.8).
+   *
+   * @returns The toolbar.
+   */
+  #createToolbar(): HTMLElement {
+    const toolbar = createElement('div', 'music-filter');
+    const search = createElement('input', 'music-search');
+    search.type = 'search';
+    search.placeholder = SEARCH_LABEL;
+    search.autocomplete = 'off';
+    search.spellcheck = false;
+    search.setAttribute('aria-label', SEARCH_LABEL);
+    search.addEventListener('input', () => {
+      this.#query = searchText(search.value.trim());
+      this.#filter();
+    });
+    const categories = createElement('div', 'segmented music-categories');
+    categories.setAttribute('role', 'group');
+    categories.setAttribute('aria-label', CATEGORY_LABEL);
+    for (const [category, text] of CATEGORIES) {
+      const button = createButton('', '');
+      button.textContent = text;
+      button.setAttribute('aria-pressed', String(category === this.#category));
+      button.addEventListener('click', () => {
+        this.#category = category;
+        for (const [key, other] of this.#categoryButtons) {
+          setAttribute(other, 'aria-pressed', String(key === category));
+        }
+        this.#filter();
+      });
+      this.#categoryButtons.set(category, button);
+      categories.append(button);
+    }
+    toolbar.append(search, categories);
+    return toolbar;
+  }
+
+  /** Shows the rows that match the search and the category, and hides the others. */
+  #filter(): void {
+    const words = this.#query.split(/\s+/u).filter((word) => word !== '');
+    let shown = 0;
+    for (const { item, words: text, category } of this.#listRows) {
+      const match =
+        (this.#category === 'all' || category === this.#category) &&
+        words.every((word) => text.includes(word));
+      item.hidden = !match;
+      if (match) {
+        shown++;
+      }
+    }
+    this.#noMatch.hidden = shown > 0;
   }
 
   #createRow(label: string): HTMLButtonElement {
@@ -144,7 +282,7 @@ export class DemoList {
   }
 
   focusCurrent(): void {
-    const rows = [...this.#rows.values()];
+    const rows = [...this.#rows.values()].filter((row) => !row.parentElement?.hidden);
     const row = rows.find((r) => r.getAttribute('aria-current') === 'true') ?? rows[0];
     row?.focus();
   }
