@@ -2008,6 +2008,88 @@ body.is-building #stage {
   font-size: 12px;
 }
 
+/* The search box and the category filter above the demo list (design 2.8). They stay in place
+   while the list scrolls. */
+.music-filter {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 0 10px;
+}
+
+.music-search {
+  width: 100%;
+  min-height: var(--target-compact);
+  padding: 0 12px;
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.music-search::placeholder {
+  color: var(--text-dim);
+}
+
+.music-search:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* An anthem row: the flag, the country, and the category, above the title of the anthem. */
+.demo.anthem .name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.demo .country {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo .cut {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.demo.anthem small {
+  padding-left: 28px;
+}
+
+/* A flag icon has the aspect of a flag on a pole (2:3). It is empty until it comes into view. */
+.flag-icon {
+  flex: none;
+  width: 21px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.flag-icon canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.list > .no-match {
+  padding: 14px 10px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
 /* Below the row of the file of the user (design 10.2): the line that tells where the file is,
    then "Save to the library", or the reason why the library cannot save the file. */
 .own-file-note,

@@ -37,6 +37,13 @@ Optional:
 
 Check the license of each MIDI file before you publish it.
 
+## Anthems
+
+`anthems.json` lists the anthems of the anthem site (design 8.1, 8.2). The app loads each MIDI
+file from that site, so this folder holds none of them. After the anthem site adds an anthem,
+run `node tools/site/src/import-anthems.ts <anthem checkout>` and check that the flag of the
+anthem is in `packages/render/src/country-flags.ts`.
+
 ## Files
 
 `ode-to-joy.mid` is an arrangement of the theme of the Ninth Symphony of Beethoven (public

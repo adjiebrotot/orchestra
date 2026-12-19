@@ -2,7 +2,8 @@ import { toolSpecs } from '@pawchestra/web/agent/specs.ts';
 import type { ToolSpec } from '@pawchestra/web/agent/specs.ts';
 import { SPEEDS } from '@pawchestra/web/app/bar-rules.ts';
 import { AUTHOR_LINK, LICENSES_FILE } from '@pawchestra/web/app/credits.ts';
-import { DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
+import { ANTHEMS, ANTHEM_SITE, ANTHEM_SITE_NAME } from '@pawchestra/core/contract/anthems.ts';
+import { DEMO_IDS, SITE_DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
 import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 import {
   APP_NAME,
@@ -62,7 +63,9 @@ const COMPOSERS = 'Bach, Beethoven, Boulanger, Brahms, Mendelssohn, and Mozart';
 
 const DEMO_LIST: Block = {
   kind: 'list',
-  items: DEMO_IDS.map((id) => `[${demoInfo(id).title}, ${demoInfo(id).composer}](/#demo=${id})`),
+  items: SITE_DEMO_IDS.map(
+    (id) => `[${demoInfo(id).title}, ${demoInfo(id).composer}](/#demo=${id})`,
+  ),
 };
 
 /** The page `/agents` gives their inputs. */
@@ -125,6 +128,10 @@ const HOME: SitePage = {
     AGENT_TOOL_LIST,
     { kind: 'heading', text: 'Pieces' },
     DEMO_LIST,
+    {
+      kind: 'paragraph',
+      text: `The tab Music also lists ${ANTHEMS.length} national anthems and other anthems in orchestral arrangements from [${ANTHEM_SITE_NAME}](${ANTHEM_SITE}), each as the full arrangement and as the chorus. The app loads each file from that site.`,
+    },
     { kind: 'heading', text: 'Pages' },
     {
       kind: 'list',
@@ -180,9 +187,13 @@ const ABOUT: SitePage = {
     { kind: 'heading', text: 'The pieces' },
     {
       kind: 'paragraph',
-      text: `The demo list has ${DEMO_IDS.length} pieces by ${COMPOSERS}. The scores come from OpenScore and the Mutopia Project, and each one is in the public domain or has a free license. The credits in the app give the source of each score.`,
+      text: `The demo list has ${SITE_DEMO_IDS.length} pieces by ${COMPOSERS}. The scores come from OpenScore and the Mutopia Project, and each one is in the public domain or has a free license. The credits in the app give the source of each score.`,
     },
     DEMO_LIST,
+    {
+      kind: 'paragraph',
+      text: `The tab Music also lists ${ANTHEMS.length} national anthems and other anthems in orchestral arrangements from [${ANTHEM_SITE_NAME}](${ANTHEM_SITE}), each as the full arrangement and as the chorus. The app loads each file from that site.`,
+    },
     { kind: 'heading', text: 'Free MIDI files' },
     {
       kind: 'paragraph',

@@ -2,6 +2,7 @@ import { DEFAULT_SCENE, isSceneId } from '@pawchestra/render/venue.ts';
 import type { SceneId } from '@pawchestra/render/venue.ts';
 import { DEFAULT_DEMO, DEMO_IDS, PERF_60, demoInfo } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId, StageFile } from '@pawchestra/core/contract/demos.ts';
+import type { AnthemCut } from '@pawchestra/core/contract/anthems.ts';
 import { spokenTime } from './time-text.ts';
 
 /**
@@ -16,16 +17,28 @@ export const FEATURED_DEMO: DemoId = DEMO_IDS[0] ?? '';
  */
 export function demoRowLabel(id: DemoId): string {
   const demo = demoInfo(id);
-  const parts = [demo.title, demo.composer, demo.lengthSec > 0 ? spokenTime(demo.lengthSec) : ''];
+  const length = demo.lengthSec > 0 ? spokenTime(demo.lengthSec) : '';
+  const parts = demo.anthem
+    ? [demo.anthem.country, demo.title, anthemCutText(demo.anthem.cut), length]
+    : [demo.title, demo.composer, length];
   return parts.filter((part) => part !== '').join(', ');
+}
+
+/** Gives the name of the category of an anthem file in the tab "Music" (design 2.8). */
+export function anthemCutText(cut: AnthemCut): string {
+  return cut === 'full' ? 'Full' : 'Chorus';
 }
 
 export function isDemoId(value: string): value is DemoId {
   return DEMO_IDS.some((id) => id === value);
 }
 
+/**
+ * Gives the URL of the MIDI file of a demo: a file of the site, or for an anthem the file on the
+ * anthem site (design 8.1, 8.2).
+ */
 export function demoUrl(id: DemoId, base: string): string {
-  return `${base}demos/${id}.mid`;
+  return demoInfo(id).anthem?.url ?? `${base}demos/${id}.mid`;
 }
 
 /**

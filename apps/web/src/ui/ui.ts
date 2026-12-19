@@ -150,7 +150,13 @@ export class Ui {
     );
     // The file button stands below the demo list, because it also selects a piece (design 2.8).
     this.filePicker = new FilePicker(actions.onFile);
-    this.drawer.addTab('demos', 'Music', this.demoList.element, this.filePicker.element);
+    this.drawer.addTab(
+      'demos',
+      'Music',
+      this.demoList.toolbar,
+      this.demoList.element,
+      this.filePicker.element,
+    );
     if (ACCOUNTS) {
       // With the server, the top nav holds the logo and the links of the pages (design 2.3).
       this.#topNav = new TopNav(this.title.logo, import.meta.env.BASE_URL, actions);
