@@ -1,6 +1,7 @@
 import { HALL_CREDIT, KONZERTHAUS_CREDIT } from '@pawchestra/audio/hall-credit.ts';
 import { SOUNDFONT_CREDITS } from '@pawchestra/audio/soundfont-info.ts';
-import { DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
+import { ANTHEMS, ANTHEM_SITE, ANTHEM_SITE_NAME } from '@pawchestra/core/contract/anthems.ts';
+import { SITE_DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
 import type { CreditLink, DemoId, DemoInfo } from '@pawchestra/core/contract/demos.ts';
 
 export const CREDITS_TEXT = 'Credits';
@@ -69,11 +70,24 @@ interface CreditTexts {
   readonly otherDemos: readonly PieceCredit[];
 }
 
+/**
+ * The one row of the anthems in "Other pieces": the credit of each anthem shows when it plays
+ * (design 2.8, 8.2).
+ */
+const ANTHEMS_CREDIT: PieceCredit = {
+  title: `${ANTHEMS.length} anthems, full and chorus`,
+  composer: ANTHEM_SITE_NAME,
+  credit:
+    'Orchestral arrangements by adjiebrotot: CC BY-SA 4.0 for a melody in the public domain, and CC BY 4.0 for a melody that its owner holds.',
+  links: [{ text: ANTHEM_SITE_NAME, href: ANTHEM_SITE }],
+};
+
 /** Gives the texts of the credits dialog (design 2.8, 7.3, 8.1). */
 export function creditTexts(current: DemoId | null): CreditTexts {
+  const others = SITE_DEMO_IDS.filter((id) => id !== current).map(pieceCredit);
   return {
     current: current ? pieceCredit(current) : null,
-    otherDemos: DEMO_IDS.filter((id) => id !== current).map(pieceCredit),
+    otherDemos: ANTHEMS.length > 0 ? [...others, ANTHEMS_CREDIT] : others,
   };
 }
 

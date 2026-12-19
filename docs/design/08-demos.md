@@ -20,6 +20,13 @@
 [`demos/README.md`](../../demos/README.md) gives the source link, the license, the typesetter,
 and the SHA-256 of each file.
 
+The anthems of 8.2 follow other rules. They are orchestral arrangements of the project owner on
+the anthem site (`ANTHEM_SITE` of `contract/anthems.ts`). A melody in the public domain gives an
+arrangement under CC BY-SA 4.0. The owner of a melody in copyright permits its use, and the
+arrangement asks for credit (CC BY 4.0). This repository holds no anthem MIDI file, because a
+melody in copyright stays out of it. The app loads each file from the anthem site (`demoUrl()`).
+The credit of each anthem names its license and links to its page and to the license.
+
 ### Mixamo files
 
 A character or an animation of mixamo.com is a "Content File" of Adobe. The license is royalty
@@ -46,6 +53,14 @@ of 23 June 2021 add one rule: no training or test of a machine learning model.
   Mixamo gives an own mesh. Keep them outside git until the project author decides.
 
 ## 8.2 List
+
+The tab "Music" lists the demos of `demos/demos.json`, then two files of each anthem of
+`demos/anthems.json`: the full arrangement (`anthem-<slug>`) and the chorus cut
+(`anthem-<slug>-chorus`). `node tools/site/src/import-anthems.ts <anthem checkout>` writes that
+file from a checkout of the anthem repository: the country, the title, the flag, the file names,
+the two lengths, and the status of the melody. Run it after the anthem site adds an anthem. Each
+anthem needs a flag in `country-flags.ts` (4.5). `SITE_DEMO_IDS` holds only the demos of
+`demos/src/`, for the tools that read a demo file.
 
 This fork ships one demo, `ode-to-joy`: an arrangement of the theme of the finale of the Ninth
 Symphony of Beethoven that this repository wrote (`tools/write-ode-to-joy.ts`). The strings play

@@ -19,7 +19,7 @@
  *
  * - `--mix <name>` selects the mix preset of `MIX_BUSES`: `hall` (the default) or `cinematic`.
  * - `--file <path>` measures a MIDI file that is not a demo, such as a new demo before its entry
- *   in `DEMO_IDS` and its checksum row in `demos/README.md`. The file gets the stage mix of its
+ *   in `SITE_DEMO_IDS` and its checksum row in `demos/README.md`. The file gets the stage mix of its
  *   own score and the piece gain 0 dB of a file of the user. `--check` refuses a file.
  * - `--fit` finds the piece gain that brings each demo within 0.05 LU of `TARGET_LOUDNESS`, in
  *   steps of 0.1 dB, and gives the value for `DEMO_LOUDNESS`: the target minus that gain.
@@ -49,7 +49,7 @@ import { chromium } from '@playwright/test';
 import type { Browser } from '@playwright/test';
 import { audioToWav } from 'spessasynth_core';
 
-import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
+import { SITE_DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import { isDemoId } from '@pawchestra/web/app/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { DEFAULT_MIX, isMixName } from '@pawchestra/web/app/mix-query.ts';
@@ -524,10 +524,13 @@ async function main(): Promise<void> {
   const names = optionValues(args, '--demo');
   const unknown = names.filter((name) => !isDemoId(name));
   if (unknown.length) {
-    throw new Error(`No demo ${unknown.join(', ')}. The demos: ${DEMO_IDS.join(', ')}.`);
+    throw new Error(`No demo ${unknown.join(', ')}. The demos: ${SITE_DEMO_IDS.join(', ')}.`);
   }
   const paths = optionValues(args, '--file');
-  const demos = names.length || paths.length ? names.filter(isDemoId) : [...DEMO_IDS];
+  const demos =
+    names.length || paths.length
+      ? names.filter((name) => isDemoId(name) && SITE_DEMO_IDS.includes(name))
+      : [...SITE_DEMO_IDS];
   const targets = optionValues(args, '--target').map(Number);
   if (targets.some((target) => !Number.isFinite(target))) {
     throw new Error('A target is a number in LUFS, such as -16.');

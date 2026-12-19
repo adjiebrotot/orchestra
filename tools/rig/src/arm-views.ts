@@ -51,7 +51,7 @@ import type { RoleSource } from './fold-probe.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { ROOT, runChild } from '@pawchestra/site/ref-tree.ts';
 import { toWebp } from '@pawchestra/measure/screenshots.ts';
-import { DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
+import { SITE_DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { bodyBoundsOf, speciesItems } from '@pawchestra/web/gallery/items.ts';
 import type { Side } from '@pawchestra/core/models/body-format.ts';
@@ -119,7 +119,7 @@ interface Box {
 
 function demoOf(file: string): DemoId | null {
   const id = file.replace(/\.mid$/, '');
-  return DEMO_IDS.find((demo) => demo === id) ?? null;
+  return SITE_DEMO_IDS.find((demo) => demo === id) ?? null;
 }
 
 function worstFrame(tree: RoleReport, rows: readonly GateRow[], parts: GateParts): Frame | null {

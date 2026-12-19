@@ -33,6 +33,7 @@ file.
 |---|---|
 | `pnpm install` | Installs the dependencies. `prepare` sets the git hooks of `tools/git-hooks/`. |
 | `pnpm prepare-site` | Writes the SF3 presets into `apps/web/public/sf/` and the changed demos into `apps/web/public/demos/` (design 8.3). `dev`, `build`, `smoke`, `frame`, and `frozen` run it first. |
+| `node tools/site/src/import-anthems.ts <anthem checkout>` | Writes `demos/anthems.json` from a checkout of the anthem repository (design 8.2): each anthem, its flag, its two files, and their lengths. Run it after the anthem site adds an anthem. |
 | `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (design 10.11) on the port of `BETTER_AUTH_URL` with `--strictPort`. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
 | `pnpm dev:static` | Starts only the Vite dev server, with no account control. |
 | `pnpm --filter @pawchestra/server <script>` | `dev` (the server alone), `db:generate` (`drizzle-kit generate` after a change of `db/schema.ts`), `db:migrate` (on `DATABASE_URL`, or on PGlite), and `admin` (the admin commands of `src/admin.ts`). `PAWCHESTRA_DB_DIR=memory` gives a database in memory. |

@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
 import { preview } from 'vite';
 
-import { DEFAULT_DEMO, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
+import { DEFAULT_DEMO, SITE_DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
@@ -49,7 +49,7 @@ export function reviewShots(): Shot[] {
     ready: `canvas[data-ready="${page}"]`,
   });
   return [
-    ...DEMO_IDS.map((id) => demo(id, 1440, 900)),
+    ...SITE_DEMO_IDS.map((id) => demo(id, 1440, 900)),
     demo(DEFAULT_DEMO ?? '', 390, 844),
     gallery('species'),
     gallery('instruments'),
@@ -566,7 +566,7 @@ async function main(): Promise<void> {
     }
     if (flags.includes('--shots')) {
       const demos = await patchedDemos();
-      for (const id of DEMO_IDS) {
+      for (const id of SITE_DEMO_IDS) {
         const demo = demos.find((d) => d.file === `${id}.mid`);
         if (!demo) {
           continue;

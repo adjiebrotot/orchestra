@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 
 import type { Page } from '@playwright/test';
 
-import { DEFAULT_DEMO, DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
+import { DEFAULT_DEMO, SITE_DEMO_IDS, demoInfo } from '@pawchestra/core/contract/demos.ts';
 import { DEFAULT_SCENE, SCENE_IDS } from '@pawchestra/render/venue.ts';
 import type { SceneId } from '@pawchestra/render/venue.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
@@ -496,7 +496,7 @@ export function playArgs(args: readonly string[]): PlayArgs | null {
 
   const scenes = SCENE_IDS.map((name) => ({ name }));
   const scene = namedItem(line.options.get('--scene')?.[0] ?? DEFAULT_SCENE, scenes, 'scene').name;
-  const demos = DEMO_IDS.map((name) => ({ name }));
+  const demos = SITE_DEMO_IDS.map((name) => ({ name }));
   const demo = namedItem(line.options.get('--demo')?.[0] ?? DEFAULT_DEMO ?? '', demos, 'demo').name;
   const midiText = line.options.get('--midi')?.[0] ?? null;
   if (midiText !== null && line.options.has('--demo')) {
