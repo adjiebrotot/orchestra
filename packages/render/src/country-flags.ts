@@ -287,7 +287,7 @@ const KEYED = new Map<string, HTMLCanvasElement>();
  * @returns The loaders.
  */
 function artUrls(): Record<string, () => Promise<string>> {
-  return import.meta.glob<string>('../../assets/flags/*.svg', { query: '?url', import: 'default' });
+  return import.meta.glob<string>('../../../assets/flags/*.svg', { query: '?url', import: 'default' });
 }
 
 /**
@@ -297,7 +297,7 @@ function artUrls(): Record<string, () => Promise<string>> {
  * @returns The loader, or `undefined` for a flag with no artwork.
  */
 function artUrl(code: string): (() => Promise<string>) | undefined {
-  return artUrls()[`../../assets/flags/${code}.svg`];
+  return artUrls()[`../../../assets/flags/${code}.svg`];
 }
 
 /**
