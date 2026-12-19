@@ -216,6 +216,24 @@ async function frauncesEntry(root: string): Promise<LicenseEntry> {
   };
 }
 
+/**
+ * The emblems of some built-in flags come from flag-icons, with their fields removed
+ * (`assets/flags/`, design 4.5, 7.3).
+ */
+async function flagIconsEntry(root: string): Promise<LicenseEntry> {
+  const license = await readFile(join(root, 'assets', 'flags', 'LICENSE-flag-icons.txt'), 'utf8');
+  return {
+    title: 'flag-icons 7.5.0, by Panayiotis Lipiridis',
+    license: 'MIT',
+    source: 'https://github.com/lipis/flag-icons',
+    text: [
+      'The app draws the emblems of some flags from changed files of this package: the fields of the flags are removed.',
+      '',
+      license,
+    ].join('\n'),
+  };
+}
+
 /** The entries come in the order of the README of `assets/soundfont/` (design 6.2, 7.3). */
 export async function soundFontEntries(root: string): Promise<LicenseEntry[]> {
   const folder = join(root, 'assets', 'soundfont');
@@ -283,6 +301,7 @@ export async function licenseEntries(root: string): Promise<LicenseEntry[]> {
     ),
   );
   entries.push(await frauncesEntry(root));
+  entries.push(await flagIconsEntry(root));
   const serverEntries = await packageEntries(root, SERVER_PACKAGES, serverRoot);
   for (const entry of serverEntries) {
     entries.push({ ...entry, group: SERVER_GROUP });

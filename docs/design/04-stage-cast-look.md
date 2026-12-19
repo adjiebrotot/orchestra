@@ -1977,18 +1977,43 @@ Each list of images adds an item through a search field (`createCombobox()` of
 `ui/combobox.ts`). The list below the field shows the flags in the order of their names, and the
 images of the user. The search ignores accents and finds other names, such as "UAE" or "DPRK"
 (`ALIASES` of `packages/render/src/country-flags.ts`). A flag code has two to five letters, for groups such as
-ASEAN.
+ASEAN, and for flags of a part of a country, such as `gbsct`.
 The list also has one flag that is not a country: "Question Mark (?)" (`qmark`), a black
 question mark in the middle of a white cloth. The mark stays upright at each aspect.
 
-A flag with an emblem crops the emblem from its Wikimedia artwork (`assets/flags/`,
-`loadFlagArt()`), which loads only when the dressing shows the flag. Until then the field shows
-with no emblem. A vertical banner hangs the flag with its hoist at the top and its top edge at
-the left, as a flag that shows its reverse side (Flags of the World, "Hanging Flags Vertically").
-Text and figures stay upright and readable, as in the vertical flags of Saudi Arabia,
-Kazakhstan, and Cambodia. A flag with its own vertical design (the fourth item of an entry of
-`FLAGS`) shows that design: China, Taiwan, Malaysia, and North Korea. Iran keeps its stripes
-horizontal. The United Kingdom and Portugal turn a quarter turn.
+The list has a flag for each anthem of the tab "Music" (8.2), and the Olympic flag and the red
+flag of the workers' movement, which are not countries. The codes of Scotland, Wales, Catalonia,
+and these two flags are `gbsct`, `gbwls`, `esct`, `olymp`, and `red`.
+
+A flag with an emblem crops the emblem from its artwork (`assets/flags/`, `loadFlagArt()`), which
+loads only when the dressing shows the flag. Until then the field shows with no emblem. The older
+files are Wikimedia flags, and the code clears their field colors around the emblem. The newer
+files are flag-icons emblems with no field (the README of `assets/flags/`).
+
+A vertical banner hangs the flag with its hoist at the top and its top edge at the left, as a flag
+that shows its reverse side (Flags of the World, "Hanging Flags Vertically"). The rules of the
+United States, Canada, the Czech Republic, South Africa, the Philippines, and Chile give this
+order. The field turns: the stripes, the triangles, the cantons, and the crosses. These marks stay
+upright (`withMarks()`), because a turn makes them unreadable or makes a figure lie on its side:
+
+- Text: Saudi Arabia, Iraq (the takbir), Afghanistan (the emblem).
+- Arms, seals, and emblems: Croatia (Flags of the World), Serbia, Ecuador, Bolivia, Guatemala,
+  Haiti, the Dominican Republic, Paraguay, Egypt, Ethiopia, Kenya, Angola, Mozambique, Oman,
+  Kazakhstan, Mexico, Spain, Brazil, Cambodia, Brunei, Vatican City.
+- Figures: the lion of Sri Lanka, the dragon of Wales, the cedar of Lebanon, the crane of Uganda,
+  the eagle of Zambia, the bird of Zimbabwe, the rising sun of Malawi, the Sun of May of Uruguay
+  and Argentina, the Soyombo of Mongolia.
+- Stars: a lone star or a set of stars keeps a point at the top, as on the vertical flags of
+  China and North Korea. The Magen David of Israel keeps a point at the top (Flags of the World
+  names this rotation).
+- The Olympic rings keep their order and rows.
+
+A crescent and star turn with the flag, as the vertical flags of Turkey do (Flags of the World):
+Türkiye, Algeria, Tunisia, Azerbaijan, Pakistan (its flag rules put the white part at the top),
+and Uzbekistan. Nepal is not a rectangle, so its vertical banner shows the flag upright. A flag
+with its own vertical design (the fourth item of an entry of `FLAGS`) shows that design: China,
+Taiwan, Malaysia, and North Korea. Iran keeps its stripes horizontal. The United Kingdom and
+Portugal turn a quarter turn.
 
 - **Standing banners.** Chrome poles on round bases, each with a cross bar and a banner.
 - **Hanging banners.** Banners on wooden rods below a dark batten.

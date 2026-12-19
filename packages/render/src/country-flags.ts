@@ -280,14 +280,17 @@ const ART_LOADS = new Map<string, Promise<void>>();
 const KEYED = new Map<string, HTMLCanvasElement>();
 
 /**
- * Gives a loader of the URL of each flag artwork of Wikimedia Commons (`assets/flags/`), by its
+ * Gives a loader of the URL of each flag artwork of Wikimedia Commons and flag-icons (`assets/flags/`), by its
  * path relative to this module. Each file is an asset of a lazy chunk of Vite, so the first
  * download holds none of them (design 7.2).
  *
  * @returns The loaders.
  */
 function artUrls(): Record<string, () => Promise<string>> {
-  return import.meta.glob<string>('../../../assets/flags/*.svg', { query: '?url', import: 'default' });
+  return import.meta.glob<string>('../../../assets/flags/*.svg', {
+    query: '?url',
+    import: 'default',
+  });
 }
 
 /**
@@ -527,6 +530,193 @@ function flipped(context: Context, w: number, h: number, draw: FlagDrawer): void
   context.transform(0, 1, 1, 0, 0, 0);
   draw(context, h, w);
   context.restore();
+}
+
+/** Gives the point on the canvas of a point of the flag, as the flag shows. */
+type Place = (x: number, y: number) => readonly [number, number];
+
+/**
+ * Draws the marks of a flag that stay upright on a vertical banner, such as an emblem, a text,
+ * or a star. The marks give each point in the frame of the flag (`w` from the hoist to the fly,
+ * `h` across), and `at` moves the point onto the canvas.
+ */
+type Marks = (context: Context, w: number, h: number, turned: boolean, at: Place) => void;
+
+/**
+ * Gives the drawer of a flag and the drawer of its vertical banner. The banner turns the field
+ * as {@link flipped}, and the marks stay upright at the turned points.
+ *
+ * @param field The drawer of the field: the stripes and the shapes that turn with the flag.
+ * @param marks The marks that stay upright.
+ * @returns The drawer of the flag and the drawer of the vertical banner.
+ */
+function withMarks(field: FlagDrawer, marks: Marks): readonly [FlagDrawer, FlagDrawer] {
+  return [
+    (c, w, h) => {
+      field(c, w, h);
+      marks(c, w, h, false, (x, y) => [x, y]);
+    },
+    (c, w, h) => {
+      flipped(c, w, h, field);
+      marks(c, h, w, true, (x, y) => [y, x]);
+    },
+  ];
+}
+
+/**
+ * Fills an upright star at a point of the flag.
+ *
+ * @param context The context.
+ * @param at The place of the points of the flag.
+ * @param x The x of the center on the flag.
+ * @param y The y of the center on the flag.
+ * @param radius The outer radius.
+ * @param color The color.
+ * @param points The number of points.
+ */
+function upStar(
+  context: Context,
+  at: Place,
+  x: number,
+  y: number,
+  radius: number,
+  color: string,
+  points = 5,
+): void {
+  const [px, py] = at(x, y);
+  star(context, px, py, radius, color, points);
+}
+
+/**
+ * Draws a part of an artwork upright at a point of the flag.
+ *
+ * @param context The context.
+ * @param at The place of the points of the flag.
+ * @param code The code of the flag.
+ * @param box The part, as fractions of the flag.
+ * @param x The x of the center on the flag.
+ * @param y The y of the center on the flag.
+ * @param width The width of the part as drawn.
+ * @param options How the part shows.
+ */
+function upPart(
+  context: Context,
+  at: Place,
+  code: string,
+  box: ArtBox,
+  x: number,
+  y: number,
+  width: number,
+  options: PartOptions = {},
+): void {
+  const [px, py] = at(x, y);
+  part(context, code, box, px, py, width, options);
+}
+
+/**
+ * Gives the width of an upright part that fits in a box of the flag. On a vertical banner the
+ * width of the part goes across the flag, and its height goes along the flag.
+ *
+ * @param code The code of the flag.
+ * @param box The part, as fractions of the flag.
+ * @param along The largest extent along the flag, from the hoist to the fly.
+ * @param across The largest extent across the flag.
+ * @param turned True on a vertical banner.
+ * @returns The width.
+ */
+function fitUp(code: string, box: ArtBox, along: number, across: number, turned: boolean): number {
+  return turned ? fitWidth(code, box, across, along) : fitWidth(code, box, along, across);
+}
+
+/**
+ * Fills a crescent: a disc with a second disc cut out of it. The cut shows the field below, so
+ * the crescent can lie across two stripes.
+ *
+ * @param context The context.
+ * @param x The x of the center of the outer disc.
+ * @param y The y of the center of the outer disc.
+ * @param radius The radius of the outer disc.
+ * @param cut The x, the y, and the radius of the cut disc.
+ * @param color The color.
+ */
+function cutCrescent(
+  context: Context,
+  x: number,
+  y: number,
+  radius: number,
+  cut: readonly [number, number, number],
+  color: string,
+): void {
+  const [cx, cy, cr] = cut;
+  context.save();
+  context.beginPath();
+  context.arc(x, y, radius, 0, Math.PI * 2);
+  context.clip();
+  context.beginPath();
+  context.rect(x - radius, y - radius, 2 * radius, 2 * radius);
+  context.moveTo(cx + cr, cy);
+  context.arc(cx, cy, cr, 0, Math.PI * 2);
+  context.fillStyle = color;
+  context.fill('evenodd');
+  context.restore();
+}
+
+/**
+ * Fills a triangle at the hoist, with its tip on the middle line.
+ *
+ * @param context The context.
+ * @param h The height.
+ * @param tip The x of the tip.
+ * @param color The color.
+ */
+function hoistTriangle(context: Context, h: number, tip: number, color: string): void {
+  polygon(context, color, [
+    [0, 0],
+    [tip, h / 2],
+    [0, h],
+  ]);
+}
+
+/**
+ * Strokes a band from the lower hoist corner to the upper fly corner, as on the flags of the DR
+ * Congo and Tanzania.
+ *
+ * @param context The context.
+ * @param w The width.
+ * @param h The height.
+ * @param color The color.
+ * @param width The width of the band, across it.
+ */
+function diagonalBand(context: Context, w: number, h: number, color: string, width: number): void {
+  context.lineCap = 'butt';
+  stroke(context, color, width, [
+    [-0.25 * w, 1.25 * h],
+    [1.25 * w, -0.25 * h],
+  ]);
+}
+
+/**
+ * Fills stripes of two colors in turn, from the top.
+ *
+ * @param context The context.
+ * @param w The width.
+ * @param h The height.
+ * @param count The number of stripes.
+ * @param first The color of the first stripe.
+ * @param second The color of the second stripe.
+ */
+function alternate(
+  context: Context,
+  w: number,
+  h: number,
+  count: number,
+  first: string,
+  second: string,
+): void {
+  for (let i = 0; i < count; i++) {
+    context.fillStyle = i % 2 === 0 ? first : second;
+    context.fillRect(0, (i * h) / count, w, h / count + 1);
+  }
 }
 
 /** The part of the Saudi artwork with the Shahada and the sword. */
@@ -795,6 +985,270 @@ function bruneiField(context: Context, w: number, h: number): void {
     [w, (670 / 720) * h],
     [w, (520 / 720) * h],
   ]);
+}
+
+/*
+ * The parts of the emblem artworks of flag-icons 7.5.0 (`assets/flags/`, MIT). Each file is the
+ * flag-icons file with its field removed, so the emblem shows over the field that the code draws.
+ * The boxes are fractions of the 4:3 artwork.
+ */
+
+/** The emblem of Afghanistan (2004–2021). */
+const AF_ART: ArtBox = [0.3469, 0.2942, 0.6531, 0.7058];
+
+/** The gear, the machete, and the star of Angola. */
+const AO_ART: ArtBox = [0.2319, 0.2567, 0.5856, 0.8033];
+
+/** The arms of Bolivia. */
+const BO_ART: ArtBox = [0.375, 0.355, 0.625, 0.645];
+
+/** The ornament of the hoist band of Belarus. */
+const BY_ART: ArtBox = [0.0075, 0, 0.18, 1];
+
+/** The arms of the Dominican Republic. */
+const DO_ART: ArtBox = [0.425, 0.4, 0.575, 0.6];
+
+/** The arms of Ecuador. */
+const EC_ART: ArtBox = [0.2612, 0.1142, 0.7388, 0.8908];
+
+/** The Eagle of Saladin of Egypt. */
+const EG_ART: ArtBox = [0.4125, 0.3417, 0.5875, 0.6583];
+
+/** The blue disc with the star of Ethiopia. */
+const ET_ART: ArtBox = [0.3169, 0.3067, 0.6344, 0.73];
+
+/** The red dragon of Wales. */
+const WLS_ART: ArtBox = [0.0956, 0.1458, 0.8944, 0.8333];
+
+/** The arms of Guatemala. */
+const GT_ART: ArtBox = [0.3663, 0.3442, 0.6338, 0.655];
+
+/** The arms of Croatia with the crown of five shields. */
+const HR_ART: ArtBox = [0.325, 0.1383, 0.675, 0.7592];
+
+/** The arms of Haiti on their white panel. */
+const HT_ART: ArtBox = [0.3812, 0.3742, 0.6188, 0.6258];
+
+/** The takbir of Iraq. */
+const IQ_ART: ArtBox = [0.2775, 0.4025, 0.7256, 0.6];
+
+/** The Maasai shield and the two spears of Kenya. */
+const KE_ART: ArtBox = [0.345, 0.1417, 0.655, 0.8075];
+
+/** The cedar of Lebanon. */
+const LB_ART: ArtBox = [0.2994, 0.2533, 0.7119, 0.7517];
+
+/** The maroon panel of Sri Lanka: the lion and the four bo leaves. */
+const LK_ART: ArtBox = [0.3583, 0.0556, 0.9625, 0.9444];
+
+/** The rising sun of Malawi. */
+const MW_ART: ArtBox = [0.2019, 0.0183, 0.7981, 0.3217];
+
+/** The star, the book, the hoe, and the rifle of Mozambique. */
+const MZ_ART: ArtBox = [0.0944, 0.3425, 0.3369, 0.6508];
+
+/** The two pennants of Nepal with their border. */
+const NP_ART: ArtBox = [0, 0, 0.6131, 1];
+
+/** The emblem of Oman: the khanjar and the two swords. */
+const OM_ART: ArtBox = [0.0325, 0.0367, 0.2244, 0.2958];
+
+/** The seal of Paraguay. */
+const PY_ART: ArtBox = [0.4025, 0.37, 0.5975, 0.63];
+
+/** The arms of Serbia. */
+const RS_ART: ArtBox = [0.2106, 0.0833, 0.4925, 0.8342];
+
+/** The white disc with the crowned crane of Uganda. */
+const UG_ART: ArtBox = [0.3825, 0.3433, 0.6175, 0.6567];
+
+/** The Sun of May of Uruguay. */
+const UY_ART: ArtBox = [0.0494, 0.0658, 0.3669, 0.4892];
+
+/** The African fish eagle of Zambia. */
+const ZM_ART: ArtBox = [0.6094, 0.0858, 0.9925, 0.3075];
+
+/** The Zimbabwe Bird. */
+const ZW_ART: ArtBox = [0.1319, 0.3375, 0.2806, 0.6058];
+
+/** The stripes of Kenya: black, white, red, white, green. */
+const KE_STRIPES: readonly (readonly [string, number])[] = [
+  ['#000000', 6],
+  ['#ffffff', 1],
+  ['#bb0000', 6],
+  ['#ffffff', 1],
+  ['#006600', 6],
+];
+
+/** The stripes of South Sudan: black, white, red, white, green. */
+const SS_STRIPES: readonly (readonly [string, number])[] = [
+  ['#000000', 6],
+  ['#ffffff', 1],
+  ['#da121a', 6],
+  ['#ffffff', 1],
+  ['#078930', 6],
+];
+
+/** The stripes of Mozambique: green, white, black, white, yellow. */
+const MZ_STRIPES: readonly (readonly [string, number])[] = [
+  ['#007168', 6],
+  ['#ffffff', 0.6],
+  ['#000000', 6],
+  ['#ffffff', 0.6],
+  ['#fce100', 6],
+];
+
+/** The stripes of Uzbekistan: blue, red, white, red, green. */
+const UZ_STRIPES: readonly (readonly [string, number])[] = [
+  ['#0099b5', 10],
+  ['#ce1126', 0.6],
+  ['#ffffff', 8.8],
+  ['#ce1126', 0.6],
+  ['#1eb53a', 10],
+];
+
+/** The stripes of Zimbabwe, from the top. */
+const ZW_BANDS = ['#006400', '#ffd200', '#d40000', '#000000', '#d40000', '#ffd200', '#006400'];
+
+/** The rings of the Olympic flag: the color and the center, in parts of the height. */
+const OLYMPIC_RINGS: readonly (readonly [string, number, number])[] = [
+  ['#0081c8', -0.3125, -0.073],
+  ['#fcb131', -0.156, 0.073],
+  ['#000000', 0, -0.073],
+  ['#00a651', 0.156, 0.073],
+  ['#ee334e', 0.3125, -0.073],
+];
+
+/**
+ * Draws the field of Algeria with its crescent and star, which turn with the flag on a vertical
+ * banner, as the crescent and star of Turkey do.
+ *
+ * @param c The context.
+ * @param w The width.
+ * @param h The height.
+ */
+function algeria(c: Context, w: number, h: number): void {
+  pales(c, w, h, ['#006233', '#ffffff']);
+  const x = w / 2;
+  cutCrescent(c, x, h / 2, 0.25 * h, [x + 0.0625 * h, h / 2, 0.2 * h], '#d21034');
+  star(c, x + 0.12 * h, h / 2, 0.105 * h, '#d21034', 5, -Math.PI / 2);
+}
+
+/**
+ * Draws the flag of Pakistan. Its rules hang a vertical flag with the white part at the top, and
+ * the crescent and star turn with the flag.
+ *
+ * @param c The context.
+ * @param w The width.
+ * @param h The height.
+ */
+function pakistan(c: Context, w: number, h: number): void {
+  pales(c, w, h, ['#ffffff', '#01411c', '#01411c', '#01411c']);
+  const x = (5 * w) / 8;
+  const y = h / 2;
+  const d = Math.SQRT1_2;
+  cutCrescent(c, x, y, 0.3 * h, [x + 0.11 * h * d, y - 0.11 * h * d, 0.275 * h], '#ffffff');
+  star(c, x + 0.2 * h * d, y - 0.2 * h * d, 0.1 * h, '#ffffff', 5, Math.PI / 4 + Math.PI / 5);
+}
+
+/**
+ * Draws the flag of Tunisia. The crescent and star turn with the flag on a vertical banner.
+ *
+ * @param c The context.
+ * @param w The width.
+ * @param h The height.
+ */
+function tunisia(c: Context, w: number, h: number): void {
+  c.fillStyle = '#e70013';
+  c.fillRect(0, 0, w, h);
+  const x = w / 2;
+  const y = h / 2;
+  disc(c, x, y, 0.25 * h, '#ffffff');
+  cutCrescent(c, x, y, 0.1875 * h, [x + 0.047 * h, y, 0.15 * h], '#e70013');
+  star(c, x + 0.035 * h, y, 0.09 * h, '#e70013', 5, -Math.PI / 2);
+}
+
+/**
+ * Draws the flag of Azerbaijan. The crescent and star turn with the flag on a vertical banner.
+ *
+ * @param c The context.
+ * @param w The width.
+ * @param h The height.
+ */
+function azerbaijan(c: Context, w: number, h: number): void {
+  bands(c, w, h, ['#00b5e2', '#ef3340', '#509e2f']);
+  const x = w / 2 - 0.03 * h;
+  cutCrescent(c, x, h / 2, 0.15 * h, [x + 0.037 * h, h / 2, 0.125 * h], '#ffffff');
+  star(c, x + 0.105 * h, h / 2, 0.065 * h, '#ffffff', 8);
+}
+
+/**
+ * Draws the flag of Uzbekistan. The crescent and the twelve stars are one group, which turns
+ * with the flag on a vertical banner.
+ *
+ * @param c The context.
+ * @param w The width.
+ * @param h The height.
+ */
+function uzbekistan(c: Context, w: number, h: number): void {
+  stripes(c, w, h, UZ_STRIPES);
+  const y = h / 6;
+  cutCrescent(c, 0.155 * h, y, 0.11 * h, [0.185 * h, y, 0.09 * h], '#ffffff');
+  for (const [row, count] of [
+    [0, 3],
+    [1, 4],
+    [2, 5],
+  ] as const) {
+    for (let i = 0; i < count; i++) {
+      star(c, (0.65 - 0.085 * i) * h, (0.08 + 0.085 * row) * h, 0.03 * h, '#ffffff');
+    }
+  }
+}
+
+/**
+ * Draws the flag of Kuwait.
+ *
+ * @param c The context.
+ * @param w The width.
+ * @param h The height.
+ */
+function kuwait(c: Context, w: number, h: number): void {
+  bands(c, w, h, ['#007a3d', '#ffffff', '#ce1126']);
+  const x = Math.min(w / 4, h / 2);
+  polygon(c, '#000000', [
+    [0, 0],
+    [x, h / 3],
+    [x, (2 * h) / 3],
+    [0, h],
+  ]);
+}
+
+/**
+ * Draws the field of Belarus with the ornament at the hoist. The ornament is the same after a
+ * quarter turn and a mirror, so it turns with the flag on a vertical banner.
+ *
+ * @param c The context.
+ * @param w The width.
+ * @param h The height.
+ */
+function belarus(c: Context, w: number, h: number): void {
+  c.fillStyle = '#c8313e';
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = '#4aa657';
+  c.fillRect(0.229 * h, (2 * h) / 3, w, h / 3 + 1);
+  part(c, 'by', BY_ART, 0.125 * h, h / 2, 0.23 * h);
+}
+
+/**
+ * Draws the flag of Nepal, the only flag that is not a rectangle. A vertical banner shows it
+ * upright, because a turn would change its form.
+ *
+ * @param c The context.
+ * @param w The width.
+ * @param h The height.
+ */
+function nepal(c: Context, w: number, h: number): void {
+  part(c, 'np', NP_ART, w / 2, h / 2, fitWidth('np', NP_ART, 0.9 * w, 0.92 * h));
 }
 
 /**
@@ -1598,6 +2052,838 @@ const FLAGS: readonly (readonly [string, string, FlagDrawer, FlagDrawer?])[] = [
       bands(c, w, h, ['#ffffff', '#dc143c']);
     },
   ],
+  ['dz', 'Algeria', algeria],
+  [
+    'at',
+    'Austria',
+    (c, w, h) => {
+      bands(c, w, h, ['#c8102e', '#ffffff', '#c8102e']);
+    },
+  ],
+  [
+    'cd',
+    'DR Congo',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#007fff';
+        c.fillRect(0, 0, w, h);
+        diagonalBand(c, w, h, '#f7d618', 0.24 * h);
+        diagonalBand(c, w, h, '#ce1021', 0.17 * h);
+      },
+      (c, _w, h, _turned, at) => {
+        upStar(c, at, 0.21 * h, 0.21 * h, 0.15 * h, '#f7d618');
+      },
+    ),
+  ],
+  [
+    'eg',
+    'Egypt',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#ce1126', '#ffffff', '#000000']);
+      },
+      (c, w, h, turned, at) => {
+        upPart(c, at, 'eg', EG_ART, w / 2, h / 2, fitUp('eg', EG_ART, 0.4 * w, 0.31 * h, turned));
+      },
+    ),
+  ],
+  [
+    'et',
+    'Ethiopia',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#078930', '#fcdd09', '#da121a']);
+      },
+      (c, w, h, _turned, at) => {
+        const width = 0.42 * Math.min(h, w / 1.5);
+        upPart(c, at, 'et', ET_ART, w / 2, h / 2, width, { round: true });
+      },
+    ),
+  ],
+  [
+    'hu',
+    'Hungary',
+    (c, w, h) => {
+      bands(c, w, h, ['#ce2939', '#ffffff', '#477050']);
+    },
+  ],
+  [
+    'ke',
+    'Kenya',
+    ...withMarks(
+      (c, w, h) => {
+        stripes(c, w, h, KE_STRIPES);
+      },
+      (c, w, h, turned, at) => {
+        const width = turned
+          ? fitWidth('ke', KE_ART, 0.62 * h, 0.6 * w)
+          : fitWidth('ke', KE_ART, 0.5 * w, 0.8 * h);
+        upPart(c, at, 'ke', KE_ART, w / 2, h / 2, width);
+      },
+    ),
+  ],
+  ['kw', 'Kuwait', kuwait],
+  [
+    'ma',
+    'Morocco',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#c1272d';
+        c.fillRect(0, 0, w, h);
+      },
+      (c, w, h, _turned, at) => {
+        const [x, y] = at(w / 2, 0.52 * h);
+        const r = 0.24 * Math.min(h, w / 1.5);
+        const corners = [0, 2, 4, 1, 3].map((i): readonly [number, number] => {
+          const a = (i * 2 * Math.PI) / 5;
+          return [x + r * Math.sin(a), y - r * Math.cos(a)];
+        });
+        c.lineJoin = 'miter';
+        stroke(c, '#006233', 0.18 * r, [...corners, corners[0] ?? [x, y], corners[1] ?? [x, y]]);
+      },
+    ),
+  ],
+  [
+    'ng',
+    'Nigeria',
+    (c, w, h) => {
+      pales(c, w, h, ['#008751', '#ffffff', '#008751']);
+    },
+  ],
+  [
+    'om',
+    'Oman',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#db161b';
+        c.fillRect(0, 0, w, h);
+        const x = Math.min(0.38 * h, w / 3);
+        c.fillStyle = '#ffffff';
+        c.fillRect(x, 0, w - x, h / 3);
+        c.fillStyle = '#008000';
+        c.fillRect(x, (2 * h) / 3, w - x, h / 3 + 1);
+      },
+      (c, _w, h, _turned, at) => {
+        upPart(c, at, 'om', OM_ART, 0.171 * h, 0.166 * h, 0.256 * h);
+      },
+    ),
+  ],
+  ['pk', 'Pakistan', pakistan],
+  [
+    'sd',
+    'Sudan',
+    (c, w, h) => {
+      bands(c, w, h, ['#d21034', '#ffffff', '#000000']);
+      hoistTriangle(c, h, Math.min((2 * h) / 3, w / 2), '#007229');
+    },
+  ],
+  [
+    'tz',
+    'Tanzania',
+    (c, w, h) => {
+      c.fillStyle = '#1eb53a';
+      c.fillRect(0, 0, w, h);
+      polygon(c, '#00a3dd', [
+        [w, 0],
+        [w, h],
+        [0, h],
+      ]);
+      diagonalBand(c, w, h, '#fcd116', 0.33 * h);
+      diagonalBand(c, w, h, '#000000', 0.24 * h);
+    },
+  ],
+  [
+    'ug',
+    'Uganda',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#000000', '#fcdc04', '#d90000', '#000000', '#fcdc04', '#d90000']);
+      },
+      (c, w, h, _turned, at) => {
+        upPart(c, at, 'ug', UG_ART, w / 2, h / 2, 0.31 * Math.min(h, w / 1.5));
+      },
+    ),
+  ],
+  ['uz', 'Uzbekistan', uzbekistan],
+  [
+    'ye',
+    'Yemen',
+    (c, w, h) => {
+      bands(c, w, h, ['#ce1126', '#ffffff', '#000000']);
+    },
+  ],
+  [
+    'iq',
+    'Iraq',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#ce1126', '#ffffff', '#000000']);
+      },
+      (c, w, h, turned, at) => {
+        // The takbir stays upright and reads from right to left, also on a vertical banner.
+        upPart(c, at, 'iq', IQ_ART, w / 2, h / 2, fitUp('iq', IQ_ART, 0.6 * w, 0.22 * h, turned));
+      },
+    ),
+  ],
+  [
+    'il',
+    'Israel',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = '#0038b8';
+        c.fillRect(0, 0.1 * h, w, 0.15 * h);
+        c.fillRect(0, 0.75 * h, w, 0.15 * h);
+      },
+      (c, w, h, turned, at) => {
+        // The Magen David stays upright, with a point at the top.
+        const [x, y] = at(w / 2, h / 2);
+        const r = 0.19 * (turned ? Math.min(h, w / 1.4) : h);
+        c.lineJoin = 'miter';
+        for (const turn of [0, Math.PI]) {
+          const corners = [0, 1, 2].map((i): readonly [number, number] => {
+            const a = turn + (i * 2 * Math.PI) / 3;
+            return [x + r * Math.sin(a), y - r * Math.cos(a)];
+          });
+          stroke(c, '#0038b8', 0.2 * r, [...corners, corners[0] ?? [x, y], corners[1] ?? [x, y]]);
+        }
+      },
+    ),
+  ],
+  [
+    'mm',
+    'Myanmar',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#fecb00', '#34b233', '#ea2839']);
+      },
+      (c, w, h, _turned, at) => {
+        const r = 0.42 * Math.min(h, w / 1.5);
+        upStar(c, at, w / 2, h / 2 + 0.095 * r, r, '#ffffff');
+      },
+    ),
+  ],
+  [
+    'ru',
+    'Russia',
+    (c, w, h) => {
+      bands(c, w, h, ['#ffffff', '#0039a6', '#d52b1e']);
+    },
+  ],
+  [
+    'ss',
+    'South Sudan',
+    ...withMarks(
+      (c, w, h) => {
+        stripes(c, w, h, SS_STRIPES);
+        hoistTriangle(c, h, Math.min(0.866 * h, w / 2), '#0f47af');
+      },
+      (c, w, h, _turned, at) => {
+        const tip = Math.min(0.866 * h, w / 2);
+        upStar(c, at, tip / 3, h / 2, 0.14 * h, '#fcdd09');
+      },
+    ),
+  ],
+  [
+    'ao',
+    'Angola',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#cc092f', '#000000']);
+      },
+      (c, w, h, turned, at) => {
+        upPart(c, at, 'ao', AO_ART, w / 2, h / 2, fitUp('ao', AO_ART, 0.5 * w, 0.55 * h, turned));
+      },
+    ),
+  ],
+  [
+    'cm',
+    'Cameroon',
+    ...withMarks(
+      (c, w, h) => {
+        pales(c, w, h, ['#007a5e', '#ce1126', '#fcd116']);
+      },
+      (c, w, h, _turned, at) => {
+        const r = 0.16 * Math.min(h, w / 1.5);
+        upStar(c, at, w / 2, h / 2 + 0.095 * r, r, '#fcd116');
+      },
+    ),
+  ],
+  [
+    'cv',
+    'Cape Verde',
+    ...withMarks(
+      (c, w, h) => {
+        stripes(c, w, h, [
+          ['#003893', 6],
+          ['#ffffff', 1],
+          ['#cf2027', 1],
+          ['#ffffff', 1],
+          ['#003893', 3],
+        ]);
+      },
+      (c, _w, h, _turned, at) => {
+        for (let i = 0; i < 10; i++) {
+          const a = (i * Math.PI) / 5;
+          upStar(
+            c,
+            at,
+            0.36 * h + 0.21 * h * Math.sin(a),
+            0.625 * h - 0.21 * h * Math.cos(a),
+            0.04 * h,
+            '#f7d116',
+          );
+        }
+      },
+    ),
+  ],
+  [
+    'cl',
+    'Chile',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#ffffff', '#d52b1e']);
+        c.fillStyle = '#0039a6';
+        c.fillRect(0, 0, Math.min(h / 2, w / 3), h / 2);
+      },
+      (c, w, h, _turned, at) => {
+        const side = Math.min(h / 2, w / 3);
+        upStar(c, at, side / 2, h / 4, side / 4, '#ffffff');
+      },
+    ),
+  ],
+  [
+    'hr',
+    'Croatia',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#ff0000', '#ffffff', '#171796']);
+      },
+      (c, w, h, turned, at) => {
+        // The arms stay upright and in the middle of the vertical banner.
+        const width = turned
+          ? fitWidth('hr', HR_ART, 0.55 * h, 0.6 * w)
+          : fitWidth('hr', HR_ART, 0.5 * w, 0.62 * h);
+        upPart(c, at, 'hr', HR_ART, w / 2, turned ? h / 2 : 0.449 * h, width);
+      },
+    ),
+  ],
+  [
+    'cw',
+    'Curaçao',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#002b7f';
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = '#f9e814';
+        c.fillRect(0, 0.625 * h, w, 0.125 * h);
+      },
+      (c, _w, h, _turned, at) => {
+        upStar(c, at, 0.167 * h, 0.167 * h, 0.083 * h, '#ffffff');
+        upStar(c, at, 0.333 * h, 0.333 * h, 0.111 * h, '#ffffff');
+      },
+    ),
+  ],
+  [
+    'ec',
+    'Ecuador',
+    ...withMarks(
+      (c, w, h) => {
+        stripes(c, w, h, [
+          ['#ffdd00', 2],
+          ['#034ea2', 1],
+          ['#ed1c24', 1],
+        ]);
+      },
+      (c, w, h, turned, at) => {
+        upPart(c, at, 'ec', EC_ART, w / 2, h / 2, fitUp('ec', EC_ART, 0.4 * w, 0.7 * h, turned));
+      },
+    ),
+  ],
+  [
+    'gh',
+    'Ghana',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#ce1126', '#fcd116', '#006b3f']);
+      },
+      (c, w, h, _turned, at) => {
+        const r = Math.min(h, w / 1.5) / 6;
+        upStar(c, at, w / 2, h / 2 + 0.095 * r, r, '#000000');
+      },
+    ),
+  ],
+  [
+    'ht',
+    'Haiti',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#00209f', '#d21034']);
+      },
+      (c, w, h, turned, at) => {
+        upPart(c, at, 'ht', HT_ART, w / 2, h / 2, fitUp('ht', HT_ART, 0.4 * w, 0.26 * h, turned));
+      },
+    ),
+  ],
+  [
+    'ci',
+    'Ivory Coast',
+    (c, w, h) => {
+      pales(c, w, h, ['#f77f00', '#ffffff', '#009e60']);
+    },
+  ],
+  [
+    'jo',
+    'Jordan',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#000000', '#ffffff', '#007a3d']);
+        hoistTriangle(c, h, Math.min(h, w / 2), '#ce1126');
+      },
+      (c, w, h, _turned, at) => {
+        upStar(c, at, 0.36 * Math.min(h, w / 2), h / 2, 0.085 * h, '#ffffff', 7);
+      },
+    ),
+  ],
+  [
+    'lb',
+    'Lebanon',
+    ...withMarks(
+      (c, w, h) => {
+        stripes(c, w, h, [
+          ['#ed1c24', 1],
+          ['#ffffff', 2],
+          ['#ed1c24', 1],
+        ]);
+      },
+      (c, w, h, turned, at) => {
+        // The cedar stays upright: a tree on its side would read as fallen.
+        const width = turned
+          ? fitWidth('lb', LB_ART, 0.46 * h, 0.5 * w)
+          : fitWidth('lb', LB_ART, 0.6 * w, 0.5 * h);
+        upPart(c, at, 'lb', LB_ART, w / 2, h / 2, width);
+      },
+    ),
+  ],
+  [
+    'mz',
+    'Mozambique',
+    ...withMarks(
+      (c, w, h) => {
+        stripes(c, w, h, MZ_STRIPES);
+        hoistTriangle(c, h, Math.min(0.65 * h, w / 2), '#d21034');
+      },
+      (c, _w, h, _turned, at) => {
+        upPart(c, at, 'mz', MZ_ART, 0.2875 * h, 0.4967 * h, 0.323 * h);
+      },
+    ),
+  ],
+  ['np', 'Nepal', nepal, nepal],
+  [
+    'ps',
+    'Palestine',
+    (c, w, h) => {
+      bands(c, w, h, ['#000000', '#ffffff', '#149954']);
+      hoistTriangle(c, h, Math.min((2 * h) / 3, w / 2), '#e4312b');
+    },
+  ],
+  [
+    'pa',
+    'Panama',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = '#d21034';
+        c.fillRect(w / 2, 0, w / 2, h / 2);
+        c.fillStyle = '#005293';
+        c.fillRect(0, h / 2, w / 2, h / 2);
+      },
+      (c, w, h, _turned, at) => {
+        const r = 0.1 * Math.min(h, w / 1.5);
+        upStar(c, at, w / 4, h / 4, r, '#005293');
+        upStar(c, at, (3 * w) / 4, (3 * h) / 4, r, '#d21034');
+      },
+    ),
+  ],
+  [
+    'py',
+    'Paraguay',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#d52b1e', '#ffffff', '#0038a8']);
+      },
+      (c, w, h, turned, at) => {
+        upPart(c, at, 'py', PY_ART, w / 2, h / 2, fitUp('py', PY_ART, 0.3 * w, 0.26 * h, turned));
+      },
+    ),
+  ],
+  [
+    'gbsct',
+    'Scotland',
+    (c, w, h) => {
+      c.fillStyle = '#005eb8';
+      c.fillRect(0, 0, w, h);
+      c.lineCap = 'butt';
+      stroke(c, '#ffffff', h / 5, [
+        [0, 0],
+        [w, h],
+      ]);
+      stroke(c, '#ffffff', h / 5, [
+        [w, 0],
+        [0, h],
+      ]);
+    },
+  ],
+  [
+    'sn',
+    'Senegal',
+    ...withMarks(
+      (c, w, h) => {
+        pales(c, w, h, ['#00853f', '#fdef42', '#e31b23']);
+      },
+      (c, w, h, _turned, at) => {
+        const r = 0.15 * Math.min(h, w / 1.5);
+        upStar(c, at, w / 2, h / 2 + 0.095 * r, r, '#00853f');
+      },
+    ),
+  ],
+  [
+    'lk',
+    'Sri Lanka',
+    ...withMarks(
+      (c, w, h) => {
+        const b = 0.0556 * h;
+        c.fillStyle = '#ffb700';
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = '#005641';
+        c.fillRect(b, b, 0.183 * h, h - 2 * b);
+        c.fillStyle = '#ff5b00';
+        c.fillRect(b + 0.183 * h, b, 0.183 * h, h - 2 * b);
+        c.fillStyle = '#8d2029';
+        c.fillRect(0.478 * h, b, w - 0.478 * h - b, h - 2 * b);
+      },
+      (c, w, h, turned, at) => {
+        // The lion and the bo leaves stay upright in the panel.
+        const b = 0.0556 * h;
+        const along = w - 0.478 * h - b;
+        const width = fitUp('lk', LK_ART, along, h - 2 * b, turned);
+        upPart(c, at, 'lk', LK_ART, 0.478 * h + along / 2, h / 2, width);
+      },
+    ),
+  ],
+  ['tn', 'Tunisia', tunisia],
+  [
+    'uy',
+    'Uruguay',
+    ...withMarks(
+      (c, w, h) => {
+        alternate(c, w, h, 9, '#ffffff', '#0038a8');
+        const side = Math.min((5 * h) / 9, w / 2);
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, side, (5 * h) / 9);
+      },
+      (c, w, h, _turned, at) => {
+        const side = Math.min((5 * h) / 9, w / 2);
+        upPart(c, at, 'uy', UY_ART, side / 2, (2.5 * h) / 9, 0.76 * side);
+      },
+    ),
+  ],
+  [
+    'gbwls',
+    'Wales',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#ffffff', '#00b140']);
+      },
+      (c, w, h, turned, at) => {
+        // The dragon stays upright and walks to the left, as it walks to the hoist.
+        const width = turned
+          ? fitWidth('gbwls', WLS_ART, 0.92 * h, 0.6 * w)
+          : fitWidth('gbwls', WLS_ART, 0.8 * w, 0.69 * h);
+        upPart(c, at, 'gbwls', WLS_ART, w / 2, turned ? h / 2 : 0.49 * h, width);
+      },
+    ),
+  ],
+  [
+    'sy',
+    'Syria',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#007a3d', '#ffffff', '#000000']);
+      },
+      (c, w, h, _turned, at) => {
+        const dx = Math.min(0.28 * w, 0.42 * h);
+        for (const x of [w / 2 - dx, w / 2, w / 2 + dx]) {
+          upStar(c, at, x, h / 2 + 0.012 * h, 0.13 * h, '#ce1126');
+        }
+      },
+    ),
+  ],
+  [
+    'ne',
+    'Niger',
+    (c, w, h) => {
+      bands(c, w, h, ['#e05206', '#ffffff', '#0db02b']);
+      disc(c, w / 2, h / 2, 0.14 * h, '#e05206');
+    },
+  ],
+  [
+    'ml',
+    'Mali',
+    (c, w, h) => {
+      pales(c, w, h, ['#14b53a', '#fcd116', '#ce1126']);
+    },
+  ],
+  [
+    'bf',
+    'Burkina Faso',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#ef2b2d', '#009e49']);
+      },
+      (c, w, h, _turned, at) => {
+        const r = 0.3 * Math.min(h, w / 1.5);
+        upStar(c, at, w / 2, h / 2 + 0.095 * r, r, '#fcd116');
+      },
+    ),
+  ],
+  [
+    'mg',
+    'Madagascar',
+    (c, w, h) => {
+      bands(c, w, h, ['#fc3d32', '#007e3a']);
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, Math.min(w / 3, h / 2), h);
+    },
+  ],
+  [
+    'mw',
+    'Malawi',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#000000', '#ce1126', '#339e35']);
+      },
+      (c, w, h, turned, at) => {
+        // The sun keeps rising: it stays upright in the black stripe.
+        upPart(c, at, 'mw', MW_ART, w / 2, 0.17 * h, fitUp('mw', MW_ART, 0.8 * w, 0.3 * h, turned));
+      },
+    ),
+  ],
+  [
+    'zm',
+    'Zambia',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#198a00';
+        c.fillRect(0, 0, w, h);
+        const pale = 0.177 * h;
+        for (const [i, color] of ['#de2010', '#000000', '#ef7d00'].entries()) {
+          c.fillStyle = color;
+          c.fillRect(w - (3 - i) * pale, 0.37 * h, pale + 1, 0.63 * h);
+        }
+      },
+      (c, w, h, _turned, at) => {
+        upPart(c, at, 'zm', ZM_ART, w - 0.265 * h, 0.197 * h, 0.511 * h);
+      },
+    ),
+  ],
+  [
+    'zw',
+    'Zimbabwe',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ZW_BANDS);
+        const tip = Math.min(0.679 * h, w / 2);
+        hoistTriangle(c, h, tip + 0.05 * h, '#000000');
+        polygon(c, '#ffffff', [
+          [0, 0.03 * h],
+          [tip, h / 2],
+          [0, 0.97 * h],
+        ]);
+      },
+      (c, _w, h, _turned, at) => {
+        upStar(c, at, 0.255 * h, 0.473 * h, 0.225 * h, '#d40000');
+        upPart(c, at, 'zw', ZW_ART, 0.275 * h, 0.472 * h, 0.198 * h);
+      },
+    ),
+  ],
+  [
+    'so',
+    'Somalia',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#4189dd';
+        c.fillRect(0, 0, w, h);
+      },
+      (c, w, h, _turned, at) => {
+        const r = 0.26 * Math.min(h, w / 1.5);
+        upStar(c, at, w / 2, h / 2 + 0.095 * r, r, '#ffffff');
+      },
+    ),
+  ],
+  [
+    'gt',
+    'Guatemala',
+    ...withMarks(
+      (c, w, h) => {
+        pales(c, w, h, ['#4997d0', '#ffffff', '#4997d0']);
+      },
+      (c, w, h, turned, at) => {
+        upPart(c, at, 'gt', GT_ART, w / 2, h / 2, fitUp('gt', GT_ART, 0.3 * w, 0.42 * h, turned));
+      },
+    ),
+  ],
+  [
+    'cu',
+    'Cuba',
+    ...withMarks(
+      (c, w, h) => {
+        alternate(c, w, h, 5, '#002a8f', '#ffffff');
+        hoistTriangle(c, h, Math.min(0.866 * h, w / 2), '#cf142b');
+      },
+      (c, w, h, _turned, at) => {
+        upStar(c, at, Math.min(0.866 * h, w / 2) / 3, h / 2, 0.14 * h, '#ffffff');
+      },
+    ),
+  ],
+  [
+    'bo',
+    'Bolivia',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#d52b1e', '#f9e300', '#007934']);
+      },
+      (c, w, h, turned, at) => {
+        upPart(c, at, 'bo', BO_ART, w / 2, h / 2, fitUp('bo', BO_ART, 0.4 * w, 0.3 * h, turned));
+      },
+    ),
+  ],
+  [
+    'do',
+    'Dominican Republic',
+    ...withMarks(
+      (c, w, h) => {
+        const arm = 0.1 * h;
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, w, h);
+        for (const [x, y, color] of [
+          [0, 0, '#002d62'],
+          [1, 0, '#ce1126'],
+          [0, 1, '#ce1126'],
+          [1, 1, '#002d62'],
+        ] as const) {
+          c.fillStyle = color;
+          c.fillRect(
+            x === 0 ? 0 : w / 2 + arm,
+            y === 0 ? 0 : h / 2 + arm,
+            w / 2 - arm,
+            h / 2 - arm,
+          );
+        }
+      },
+      (c, w, h, _turned, at) => {
+        upPart(c, at, 'do', DO_ART, w / 2, h / 2, 0.2 * h);
+      },
+    ),
+  ],
+  [
+    'cz',
+    'Czech Republic',
+    (c, w, h) => {
+      bands(c, w, h, ['#ffffff', '#d7141a']);
+      hoistTriangle(c, h, Math.min(w / 2, 0.75 * h), '#11457e');
+    },
+  ],
+  [
+    'rs',
+    'Serbia',
+    ...withMarks(
+      (c, w, h) => {
+        bands(c, w, h, ['#c6363c', '#0c4076', '#ffffff']);
+      },
+      (c, w, h, turned, at) => {
+        // The arms stay upright and in the middle of the vertical banner.
+        const width = turned
+          ? fitWidth('rs', RS_ART, 0.42 * h, 0.5 * w)
+          : fitWidth('rs', RS_ART, 0.4 * w, 0.75 * h);
+        upPart(
+          c,
+          at,
+          'rs',
+          RS_ART,
+          Math.min(0.36 * w, 0.54 * h),
+          turned ? h / 2 : 0.459 * h,
+          width,
+        );
+      },
+    ),
+  ],
+  ['by', 'Belarus', belarus],
+  ['az', 'Azerbaijan', azerbaijan],
+  [
+    'pr',
+    'Puerto Rico',
+    ...withMarks(
+      (c, w, h) => {
+        alternate(c, w, h, 5, '#ed0000', '#ffffff');
+        hoistTriangle(c, h, Math.min(0.866 * h, w / 2), '#0050f0');
+      },
+      (c, w, h, _turned, at) => {
+        upStar(c, at, Math.min(0.866 * h, w / 2) / 3, h / 2, 0.14 * h, '#ffffff');
+      },
+    ),
+  ],
+  [
+    'esct',
+    'Catalonia',
+    (c, w, h) => {
+      alternate(c, w, h, 9, '#fcdd09', '#da121a');
+    },
+  ],
+  [
+    'af',
+    'Afghanistan',
+    ...withMarks(
+      (c, w, h) => {
+        pales(c, w, h, ['#000000', '#be0000', '#007a36']);
+      },
+      (c, w, h, turned, at) => {
+        upPart(c, at, 'af', AF_ART, w / 2, h / 2, fitUp('af', AF_ART, 0.3 * w, 0.41 * h, turned));
+      },
+    ),
+  ],
+  [
+    'olymp',
+    'Olympic Movement',
+    ...withMarks(
+      (c, w, h) => {
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, w, h);
+      },
+      (c, w, h, turned, at) => {
+        // The rings stay upright, in the order of the Olympic Charter.
+        const [x, y] = at(w / 2, h / 2);
+        const u = turned ? Math.min(h, w / 1.4) : Math.min(h, w / 1.5);
+        c.lineWidth = 0.029 * u;
+        for (const [color, dx, dy] of OLYMPIC_RINGS) {
+          c.strokeStyle = color;
+          c.beginPath();
+          c.arc(x + dx * u, y + dy * u, 0.1375 * u, 0, Math.PI * 2);
+          c.stroke();
+        }
+      },
+    ),
+  ],
+  [
+    'red',
+    'Red Flag',
+    (c, w, h) => {
+      c.fillStyle = '#cc0000';
+      c.fillRect(0, 0, w, h);
+    },
+  ],
   ['asean', 'ASEAN', asean, asean],
   ['qmark', 'Question Mark (?)', questionMark, questionMark],
   ['eu', 'European Union', europe, europe],
@@ -1606,6 +2892,17 @@ const FLAGS: readonly (readonly [string, string, FlagDrawer, FlagDrawer?])[] = [
 /** The other names of a flag that the search of the menu finds. */
 const ALIASES = new Map([
   ['ae', 'UAE Emirates'],
+  ['cd', 'Congo Kinshasa DRC'],
+  ['ci', "Cote d'Ivoire"],
+  ['cv', 'Cabo Verde'],
+  ['cw', 'Curacao'],
+  ['cz', 'Czechia'],
+  ['esct', 'Senyera Spain'],
+  ['gbsct', 'Saltire UK Britain'],
+  ['gbwls', 'Cymru UK Britain Dragon'],
+  ['mm', 'Burma'],
+  ['olymp', 'Olympics Rings IOC'],
+  ['red', "Workers' Movement Internationale Socialism"],
   ['asean', 'Association of Southeast Asian Nations'],
   ['ch', 'Swiss'],
   ['cn', 'PRC'],
