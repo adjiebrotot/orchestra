@@ -1034,6 +1034,17 @@
   "publicDomain": true
  },
  {
+  "slug": "home-singapore",
+  "country": "Singapore",
+  "title": "Home",
+  "keywords": "",
+  "flag": "sg",
+  "file": "home",
+  "fullSec": 217,
+  "chorusSec": 68,
+  "publicDomain": false
+ },
+ {
   "slug": "singapore",
   "country": "Singapore",
   "title": "Majulah Singapura",
