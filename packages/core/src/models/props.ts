@@ -212,8 +212,11 @@ const JOINERY = {
   /** The rungs between the front legs and the back legs. */
   rung: { at: 0.36, height: 0.022, thick: 0.014 },
   seat: { thick: 0.032, radius: 0.03, edge: 0.007 },
-  /** The top rail of a back: its rise in the middle, and its bow away from the player. */
-  crest: { rise: 0.022, bow: 0.006, thick: 0.021, steps: 8 },
+  /**
+   * The top rail of a back: its rise in the middle, its bow away from the player, and how far its
+   * top stays below the tops of the posts.
+   */
+  crest: { rise: 0.022, bow: 0.006, drop: 0.004, thick: 0.019, steps: 8 },
 } as const;
 
 function addWood(builder: MeshBuilder, corners: readonly number[], at: Vec3): void {
@@ -298,13 +301,13 @@ function addLeg(builder: MeshBuilder, x: number, z: number, top: number): void {
 
 /** The top rail of a chair back: a board with an arched top edge and a slight bow. */
 function crestRail(width: number): number[] {
-  const { rise, bow, thick, steps } = JOINERY.crest;
+  const { rise, bow, drop, thick, steps } = JOINERY.crest;
   const bottom = -CHAIR.rail / 2;
   const rings = Array.from({ length: steps + 1 }, (_, i): Vec3[] => {
     const share = (2 * i) / steps - 1;
     const x = (share * width) / 2;
     const arch = 1 - share * share;
-    const top = CHAIR.rail / 2 - rise * (1 - arch);
+    const top = CHAIR.rail / 2 - drop - rise * (1 - arch);
     const z = bow * (arch - 0.5);
     const half = thick / 2;
     const cut = 0.006;
@@ -354,11 +357,7 @@ export function buildChair(
       [side * x, 0, back],
     );
   }
-  addWood(builder, crestRail(seatWidth - 2 * CHAIR_LEG + 0.006), [
-    0,
-    top - CHAIR.rail / 2 - 0.004,
-    back,
-  ]);
+  addWood(builder, crestRail(seatWidth - 2 * CHAIR_LEG + 0.006), [0, top - CHAIR.rail / 2, back]);
   return builder.build();
 }
 
