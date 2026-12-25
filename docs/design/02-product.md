@@ -225,6 +225,13 @@ page starts in Free mode (`app/camera-mode.ts`).
   `VERTICAL_FRAME.aspect` puts its subject in the middle of the width in place of on a third line
   (`thirdShareOf()`). The eyes keep the upper third line. Each factor is at least the factor of
   16:9, so a 16:9 video keeps the full width.
+- **4K.** The 4K formats have 3840 × 2160 or 2160 × 3840 pixels. A render records the film in real
+  time, so it uses the tier of the setting "Quality", and a device that is too slow for 4K drops
+  frames. The codec takes the level that the pixel rate needs (`videoCodecs()` of
+  `app/render-video.ts`). A 4K film can hold more than one gigabyte, so the file builds from `Blob`
+  parts, which the browser can keep on the disk (`FileParts` of `app/file-parts.ts`). The index of
+  the film stands at the start of the file. A frame that comes a little early takes the place of its
+  step, so the film keeps its frame rate.
 - **Render choices.** "Include the ending" keeps the bow of the conductor (5.4): the video ends
   `RENDER_BOW_HOLD_SEC` after `END_BOW_SEC`. With no ending, it ends `RENDER_TAIL_SEC` after the
   last chord. "Include the titles" draws the title card (2.8) into the frames of the video at the

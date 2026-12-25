@@ -10,11 +10,14 @@ export interface RenderFormat {
   readonly bars: boolean;
 }
 
-/** The formats of the render menu. */
+/** The formats of the render menu. The menu starts at the first one. */
 export const RENDER_FORMATS: readonly (readonly [string, RenderFormat])[] = [
   ['1080p, 16:9 full frame, 30 fps', { width: 1920, height: 1080, fps: 30, bars: false }],
   ['1080p, 16:9 full frame, 60 fps', { width: 1920, height: 1080, fps: 60, bars: false }],
+  ['4K, 16:9 full frame, 30 fps', { width: 3840, height: 2160, fps: 30, bars: false }],
+  ['4K, 16:9 full frame, 60 fps', { width: 3840, height: 2160, fps: 60, bars: false }],
   ['720p, 16:9 full frame, 30 fps', { width: 1280, height: 720, fps: 30, bars: false }],
+  ['4K, 16:9 with 21:9 bars, 30 fps', { width: 3840, height: 2160, fps: 30, bars: true }],
   ['1080p, 16:9 with 21:9 bars, 30 fps', { width: 1920, height: 1080, fps: 30, bars: true }],
   ['1080p, 16:9 with 21:9 bars, 60 fps', { width: 1920, height: 1080, fps: 60, bars: true }],
   ['720p, 16:9 with 21:9 bars, 30 fps', { width: 1280, height: 720, fps: 30, bars: true }],
@@ -28,6 +31,7 @@ export const RENDER_FORMATS: readonly (readonly [string, RenderFormat])[] = [
     'Vertical 1080 × 1920, 9:16 (Reels, Shorts), 60 fps',
     { width: 1080, height: 1920, fps: 60, bars: false },
   ],
+  ['Vertical 4K 2160 × 3840, 9:16, 30 fps', { width: 2160, height: 3840, fps: 30, bars: false }],
   ['Vertical 720 × 1280, 9:16, 30 fps', { width: 720, height: 1280, fps: 30, bars: false }],
   [
     'Vertical 1080 × 1350, 4:5 (Instagram feed), 30 fps',
