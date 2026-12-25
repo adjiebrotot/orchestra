@@ -217,7 +217,9 @@ void main() {
     }
     vec3 h = normalize(l + view);
     float lobe = pow(max(dot(n, h), 0.0), uSheen.y);
-    float rim = pow(1.0 - max(dot(n, view), 0.0), 4.0);
+    // The rounding of the dot product can give more than 1, and a power of a negative base is not a
+    // number.
+    float rim = pow(1.0 - clamp(dot(n, view), 0.0, 1.0), 4.0);
     gloss = uGlow * (uSheen.x * lobe * fall * vShare) + albedo * light * (uSheen.z * rim);
     bool leaf = kind == ${WOOD_KIND.leaf};
     float reach = leaf ? uBand * uLeafRim.y : (wall ? uBand * uWallLine.w : uBand);
