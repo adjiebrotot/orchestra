@@ -471,6 +471,11 @@ export class PostPipeline {
     this.#change = { tier, passes, steps };
   }
 
+  /** True while the pipeline waits for the programs of a new tier. */
+  get changing(): boolean {
+    return this.#change !== null;
+  }
+
   #followChange(): void {
     const change = this.#change;
     if (!change || !change.steps.next().done) {

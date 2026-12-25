@@ -252,3 +252,17 @@ export function followFrame(watch: TierWatch, wallTime: number, measuring: boole
 export function renderTier(setting: QualitySetting, watch: TierWatch): QualityTier {
   return setting === 'auto' ? watch.tier : setting;
 }
+
+/**
+ * Gives the tier of a still image (design 2.5, capture). A still has no frame time to keep, so a
+ * device that starts at the high tier (`start`) draws it at the studio tier. Another device can lose
+ * the WebGL context with the memory of that tier, and a manual setting below High stays.
+ */
+export function stillTier(
+  setting: QualitySetting,
+  watch: TierWatch,
+  start: QualityTier,
+): QualityTier {
+  const best = start === 'high' && (setting === 'auto' || setting === 'high');
+  return best ? 'studio' : renderTier(setting, watch);
+}

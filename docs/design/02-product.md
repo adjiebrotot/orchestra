@@ -238,7 +238,10 @@ page starts in Free mode (`app/camera-mode.ts`).
   modal editor opens. The next frame renders the stage one time at the size of the image, in the
   current camera mode, and copies it (`App.#renderStill()`). The frame of Cinematic mode takes
   the aspect of the image, as a full-frame render does, so the image has no bars. The page UI is
-  not in the image. The editor gives these choices:
+  not in the image. A still has no frame time to keep, so the stage takes the studio tier (2.6)
+  while the editor is open, on a device that starts at the high tier (`stillTier()` of
+  `app/settings.ts`). The still waits for the post passes and the fine bodies of that tier
+  (`StageScene.tierReady`), up to `STILL_WAIT_MS`. The editor gives these choices:
   - an aspect (`CAPTURE_ASPECTS`) and a short side (`CAPTURE_SHORT_SIDES`). A change renders a new
     still, so the shot fills the new frame in place of a crop. The long side stops at
     `CAPTURE_MAX_SIDE`.

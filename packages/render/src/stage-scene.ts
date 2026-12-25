@@ -1455,6 +1455,11 @@ export class StageScene {
     return !this.#view || this.#view.fine.ready || !this.#showsFineBodies();
   }
 
+  /** True when the frame shows each part of its tier: the post passes and the fine bodies. */
+  get tierReady(): boolean {
+    return !this.#post?.changing && this.finePlayersReady;
+  }
+
   #showsFineBodies(): boolean {
     return Number.isFinite(TIER_SETTINGS[this.#tier].fineBodyPixels);
   }

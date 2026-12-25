@@ -5,6 +5,7 @@ import {
   frameDue,
   measuredFrameRate,
   renderTier,
+  stillTier,
   watchTier,
 } from './settings.ts';
 import type { FrameRateSetting, QualitySetting, TierWatch } from './settings.ts';
@@ -20,7 +21,10 @@ export class FramePace {
   #counterAt = 0;
   #watch: TierWatch;
 
+  readonly #start: QualityTier;
+
   constructor(tier: QualityTier) {
+    this.#start = tier;
     this.#watch = watchTier(tier);
   }
 
@@ -34,6 +38,10 @@ export class FramePace {
 
   renderTier(setting: QualitySetting): QualityTier {
     return renderTier(setting, this.#watch);
+  }
+
+  stillTier(setting: QualitySetting): QualityTier {
+    return stillTier(setting, this.#watch, this.#start);
   }
 
   /** `nowMs` is in milliseconds. */
