@@ -45,7 +45,7 @@ describe('createStageMaterial (design 4.5, materials)', () => {
     expect(shader.fragmentShader).toContain('totalEmissiveRadiance += diffuseColor.rgb * sideGlow');
     expect(shader.fragmentShader).toContain('directLight.color *= lightPool;');
     expect(shader.fragmentShader).toContain('reflectedLight.directSpecular *= uSpecular *');
-    expect(shader.fragmentShader).toContain('float stagePlank = plankNumber(vColor.rgb);');
+    expect(shader.fragmentShader).toContain('float stagePlank = plankNumber(vPlankTone);');
     expect(shader.uniforms).toMatchObject({
       uHalfSide: { value: 4 },
       uCornerCut: { value: 0.8 },

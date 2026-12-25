@@ -1027,8 +1027,8 @@ needs no image. A wood shows growth rings, fibers, slow changes of the tone, and
 figured maple (`WOOD_LOOK`). A metal, a paint, a leather, a felt, a skin, and a paper show the wear
 of the surface (`WEAR_LOOK`). The pattern is an exponent on the color, so a dark wood keeps its
 hue. It also changes the roughness, and the coarse patterns tilt the normal. Each pattern fades out
-before it is thinner than a pixel, so a far part shows no shimmer. A mesh with no attribute, such as
-the stage, shows no pattern.
+before it is thinner than a pixel, so a far part shows no shimmer. A mesh with no attribute shows no
+pattern, and the stage has a pattern of its own ("Stage style").
 
 Each finish also has two environment reflection factors: `reflection` in the red channel of the
 finish table, and `graze` in the alpha channel (`addFinishReflection()` of
@@ -2319,6 +2319,11 @@ the colors of the stage lights (`STAGE_STYLES` of `packages/render/src/stage-sty
   edge, the skirt, and the podium, the pattern of the boards, the profile of the edge, and the
   panels of the skirt. The finish gives the roughness, the grain, the gloss, the lacquer, and the
   baked light of the sides.
+- Each board shows the growth rings, the fibers, and the pores of its wood (`STAGE_FINISH`:
+  `figure`, `ring`, and `fibers`). A board takes its own place in the log from its number, so no two
+  boards look the same. The number comes from a flat varying, because the error of an interpolated
+  tone draws noise. The rings are wide enough to read beside a player, and each pattern fades out
+  before it is thinner than a pixel.
 - The patterns are `planks` (staggered rows), `parquet` (a basket weave of tiles), and `deck` (a
   grid of square stage decks). The edge profiles are `lip`, `molded`, `chamfer`, and `square`.
   Each profile keeps the width and the drop of `STAGE_LIP`.
