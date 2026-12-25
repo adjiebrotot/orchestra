@@ -4,7 +4,7 @@ import { IDENTITY, toQuat, toVec3 } from '../tuples.ts';
 import { applyTransform, transform } from '../mesh.ts';
 import type { Quat, Vec3 } from '../tuples.ts';
 import type { Finish, Rgb, Transform } from '../mesh.ts';
-import { box, cylinder, lathe, plate, prism, quad, sweep } from '../primitives.ts';
+import { box, catmullRom, cylinder, lathe, plate, prism, quad, sweep } from '../primitives.ts';
 import type { OutlinePoint, PlateLevel, ProfilePoint } from '../primitives.ts';
 import { DEFAULT_HEAD_HEIGHT } from '../species.ts';
 import { PieceBuilder, hold, pieceSize, placeCorners } from './piece.ts';
@@ -148,36 +148,10 @@ const VIOLIN_OUTLINE: BodyOutline = {
   sharp: [5, 6, 8, 9],
 };
 
-const OUTLINE_POINTS = { violin: 40, cello: 64, contrabass: 64 } as const satisfies Record<
+const OUTLINE_POINTS = { violin: 72, cello: 104, contrabass: 104 } as const satisfies Record<
   StringForm,
   number
 >;
-
-/** Gives a point of a centripetal Catmull-Rom curve between `b` and `c`, with `t` from 0 to 1. */
-function catmullRom(
-  a: OutlinePoint,
-  b: OutlinePoint,
-  c: OutlinePoint,
-  d: OutlinePoint,
-  t: number,
-): OutlinePoint {
-  const knot = (p: OutlinePoint, q: OutlinePoint): number =>
-    Math.max(1e-9, Math.hypot(q[0] - p[0], q[1] - p[1]) ** 0.5);
-  const t1 = knot(a, b);
-  const t2 = t1 + knot(b, c);
-  const t3 = t2 + knot(c, d);
-  const u = t1 + t * (t2 - t1);
-  const mix = (p: OutlinePoint, q: OutlinePoint, from: number, to: number): OutlinePoint => {
-    const w = (u - from) / (to - from);
-    return [p[0] + w * (q[0] - p[0]), p[1] + w * (q[1] - p[1])];
-  };
-  const a1 = mix(a, b, 0, t1);
-  const a2 = mix(b, c, t1, t2);
-  const a3 = mix(c, d, t2, t3);
-  const b1 = mix(a1, a2, 0, t2);
-  const b2 = mix(a2, a3, t1, t3);
-  return mix(b1, b2, t1, t2);
-}
 
 /**
  * Smooths a half outline with Catmull-Rom segments between sharp indices, with `count` points in
@@ -569,7 +543,7 @@ const PEG_PROFILE: readonly ProfilePoint[] = [
   [0, 0.04],
 ];
 
-const PEG_SEGMENTS = 6;
+const PEG_SEGMENTS = 14;
 
 /** The scale of a peg head across its wide faces. */
 const PEG_FLAT = 0.45;
@@ -1126,7 +1100,7 @@ function addLayoutSpace(piece: PieceBuilder, frame: Transform, upright: boolean)
     );
   }
   space(
-    cylinder(0.016, 0.016, 0.022, 8),
+    cylinder(0.016, 0.016, 0.022, 14),
     [0.385, v.bodyThickness + 0.008, -0.011],
     toQuat(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2)),
   );
@@ -1205,7 +1179,7 @@ function addTailEnd(piece: PieceBuilder, frame: Transform, form: StringForm): vo
       const z = (i / 3 - 0.5) * st.tailSpan;
       const [, , under = 0, thick = 0] = TAILPIECE[4] ?? [];
       piece.add(
-        lathe(FINE_TUNERS.profile, 6),
+        lathe(FINE_TUNERS.profile, 12),
         INSTRUMENT_COLORS.silver,
         inFrame(frame, transform([FINE_TUNERS.x, under + thick, z])),
         'metal',
@@ -1248,15 +1222,15 @@ function addEndPin(piece: PieceBuilder, length: number): void {
   const [ringHeight, ringOut] = e.ring;
   const ringBottom = length - holder;
   const ringTop = ringBottom + ringHeight;
-  piece.add(lathe(tip, 8), INSTRUMENT_COLORS.endPinRubber, transform(), 'varnish');
+  piece.add(lathe(tip, 14), INSTRUMENT_COLORS.endPinRubber, transform(), 'varnish');
   piece.add(
-    cylinder(e.rod, e.rod, ringBottom + 0.001 - tipTop * 0.8, 6),
+    cylinder(e.rod, e.rod, ringBottom + 0.001 - tipTop * 0.8, 10),
     INSTRUMENT_COLORS.silver,
     transform([0, tipTop * 0.8, 0]),
     'metal',
   );
   piece.add(
-    cylinder(ringRadius + ringOut, ringRadius + ringOut, ringHeight, 8),
+    cylinder(ringRadius + ringOut, ringRadius + ringOut, ringHeight, 18),
     INSTRUMENT_COLORS.silver,
     transform([0, ringBottom, 0]),
     'metal',
@@ -1268,7 +1242,7 @@ function addEndPin(piece: PieceBuilder, length: number): void {
         [bodyRadius, length],
         [bodyRadius, length + e.inside],
       ],
-      8,
+      18,
     ),
     INSTRUMENT_COLORS.fingerboard,
     transform(),
@@ -1368,7 +1342,7 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   part(hollow.dark, dark, [0, headLift, 0]);
   part(scrollSpiral(), top, [0, headLift, 0]);
   part(
-    cylinder(sc.coreRadius, sc.coreRadius, 2 * sc.coreHalfWidth, 6),
+    cylinder(sc.coreRadius, sc.coreRadius, 2 * sc.coreHalfWidth, 16),
     wood,
     [sc.center[0], sc.center[1] + headLift, -sc.coreHalfWidth],
     toQuat(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2)),
@@ -1396,7 +1370,7 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
     for (const [x, z] of CHIN_REST.barrels) {
       const bottom = low + tiltRise(form, x);
       piece.add(
-        cylinder(radius, radius, height - bottom, 3),
+        cylinder(radius, radius, height - bottom, 8),
         INSTRUMENT_COLORS.silver,
         inFrame(frame, transform([x, bottom, z])),
         'metal',

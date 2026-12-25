@@ -327,3 +327,55 @@ export function sweep(rings: readonly (readonly Vec3[])[], caps = true): number[
   }
   return out;
 }
+
+/** Gives a point of a centripetal Catmull-Rom curve between `b` and `c`, with `t` from 0 to 1. */
+export function catmullRom(
+  a: OutlinePoint,
+  b: OutlinePoint,
+  c: OutlinePoint,
+  d: OutlinePoint,
+  t: number,
+): OutlinePoint {
+  const knot = (p: OutlinePoint, q: OutlinePoint): number =>
+    Math.max(1e-9, Math.hypot(q[0] - p[0], q[1] - p[1]) ** 0.5);
+  const t1 = knot(a, b);
+  const t2 = t1 + knot(b, c);
+  const t3 = t2 + knot(c, d);
+  const u = t1 + t * (t2 - t1);
+  const mix = (p: OutlinePoint, q: OutlinePoint, from: number, to: number): OutlinePoint => {
+    const w = (u - from) / (to - from);
+    return [p[0] + w * (q[0] - p[0]), p[1] + w * (q[1] - p[1])];
+  };
+  const a1 = mix(a, b, 0, t1);
+  const a2 = mix(b, c, t1, t2);
+  const a3 = mix(c, d, t2, t3);
+  const b1 = mix(a1, a2, 0, t2);
+  const b2 = mix(a2, a3, t1, t3);
+  return mix(b1, b2, t1, t2);
+}
+
+/**
+ * Adds `parts - 1` points on a centripetal Catmull-Rom curve between each two points of a profile,
+ * so that a flare reads as one curve. Each point of `profile` stays in its place.
+ */
+export function flowing(profile: readonly ProfilePoint[], parts: number): ProfilePoint[] {
+  const point = (i: number): ProfilePoint => {
+    const inside = profile[i];
+    if (inside) {
+      return inside;
+    }
+    // The curve goes on straight past each end.
+    const [end, next] = i < 0 ? [profile[0], profile[1]] : [profile.at(-1), profile.at(-2)];
+    const [r, y] = end ?? [0, 0];
+    const [nr, ny] = next ?? [0, 0];
+    return [2 * r - nr, 2 * y - ny];
+  };
+  return profile.flatMap((start, i) => {
+    if (i + 1 >= profile.length) {
+      return [start];
+    }
+    return Array.from({ length: parts }, (_, s): ProfilePoint =>
+      s === 0 ? start : catmullRom(point(i - 1), start, point(i + 1), point(i + 2), s / parts),
+    );
+  });
+}

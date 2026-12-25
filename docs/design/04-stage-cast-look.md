@@ -2967,6 +2967,14 @@ These rules hold for each instrument model:
   (`instrumentSurface()` of `pose/test-sweep-roles.ts`, 9.3). Thus each kettle and each drum is one
   closed profile from head to head over its hoops, and each cymbal one closed profile.
 
+**Round parts.** An instrument stays round at the size of a face in a close shot. A tube of the
+winds has `TUBE_SEGMENTS` faces around it, and a thin rod has `ROD_SEGMENTS`. `tubeAlong()` of
+`tubing.ts` adds rings to each bend, so a tube turns as a curve, and a long leg stays straight. The
+flare of a bell is one smooth curve through its points (`flowing()`), and its rim rolls around a
+wire (`BELL_RIM`). The inside of a bell follows the outside down to the throat. The probes read the
+simple solids of `wind-space.ts` and `PieceBuilder.footprint()`, so more faces do not move a seat.
+`INSTRUMENT_BUDGETS` gives the most triangles of each instrument.
+
 **Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the
 board (`VIOLIN`), because the holds and the play targets read that height. On the violin and the
 viola, the body tilts against the strings by the neck set (`NECK_SET`), as the neck angle of a real
@@ -2976,8 +2984,8 @@ and the board have the depth of a real neck at the scale of the model (`NECK_RIN
 of the hippo stays out of it. The chin rest is at the left of the tailpiece (`CHIN_REST`,
 `chinRestCup()`), because a violinist rests the left side of the jaw on it. The shoulder rest is a
 bent bar under the back of the lower bout (`SHOULDER_REST`), with its high end on the side of the E
-string. The strings of the violin and the viola have a triangle section (`STRING_SECTION`), so the
-rests fit in the triangle budget. The body comes from a smooth curve through the points of the
+string. The strings of the violin and the viola have a triangle section (`STRING_SECTION`), because
+they are thinner than a pixel in most shots. The body comes from a smooth curve through the points of the
 outline (`VIOLIN_OUTLINE`, `BASS_OUTLINE`, `smoothHalf()`, `TOP_LEVELS`), and it stays inside the
 straight outline of the older model, so the paws of the hippo do not go deeper into the
 contrabass.

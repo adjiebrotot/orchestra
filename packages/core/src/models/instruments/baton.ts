@@ -61,7 +61,7 @@ export function buildBaton(): InstrumentModel {
     color,
     transform([0, 0, 0], undefined, [BATON_BUTT / HANDLE_RADIUS, 1, 1]),
   );
-  piece.taper([0.02, 0, 0], [BATON_TIP, 0, 0], BATON_RADII[0], BATON_RADII[1], 6, color);
+  piece.taper([0.02, 0, 0], [BATON_TIP, 0, 0], BATON_RADII[0], BATON_RADII[1], 10, color);
   // The x axis of the baton turns along the fingers, and its y axis to the top.
   const xAxis = new Vector3(...BATON_ALONG);
   const yAxis = new Vector3(...BATON_TOP);

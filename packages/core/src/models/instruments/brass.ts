@@ -4,7 +4,7 @@ import { transform } from '../mesh.ts';
 import type { Rgb } from '../mesh.ts';
 import { IDENTITY, toQuat, toVec3 } from '../tuples.ts';
 import type { Vec3 } from '../tuples.ts';
-import { latheBand } from '../primitives.ts';
+import { flowing, latheBand } from '../primitives.ts';
 import type { ProfilePoint } from '../primitives.ts';
 import { PieceBuilder, hold, pieceSize, pointing } from './piece.ts';
 import { ROD_SEGMENTS, TUBE_SEGMENTS, arc, rounded, tubeAlong, turned } from './tubing.ts';
@@ -67,20 +67,39 @@ const METAL = INSTRUMENT_COLORS.brass;
 
 const TRIM = INSTRUMENT_COLORS.silver;
 
-const BELL_SEGMENTS = 16;
+const BELL_SEGMENTS = 48;
 
-const TUBA_SEGMENTS = 14;
+const TUBA_SEGMENTS = 44;
 
-const SMALL_BELL_SEGMENTS = 12;
+const SMALL_BELL_SEGMENTS = 36;
+
+/** The number of rings between two points of the flare of a bell. */
+const FLARE_RINGS = 4;
+
+/** The sheet of a bell and the wire that its rim rolls around, in meters. */
+const BELL_RIM = { sheet: 0.0012, wire: 0.0016 } as const;
 
 /**
- * Gives the inside profile of an open bell, from the rim back into the throat, so its faces point
- * into the bell.
+ * Closes a bell whose outside is `flare`, from the throat to the rim: the rolled wire of the rim,
+ * then the inside of the sheet down to the throat, so that the faces of the inside point into the
+ * bell.
  */
-function openBell(radius: number, depth: number): ProfilePoint[] {
+function openBell(flare: readonly ProfilePoint[]): ProfilePoint[] {
+  const [radius, depth] = flare.at(-1) ?? [0, 0];
+  const { sheet, wire } = BELL_RIM;
+  const inside = flare
+    .slice(0, -1)
+    .filter(([, y]) => y < depth - 2 * wire)
+    .toReversed()
+    .map(([r, y]): ProfilePoint => [Math.max(0, r - sheet), y]);
+  const [, floor] = inside.at(-1) ?? [0, 0];
   return [
-    [radius * 0.85, depth - radius * 0.1],
-    [0, depth - radius * 0.8],
+    [radius - 0.3 * wire, depth + 0.7 * wire],
+    [radius - wire, depth + wire],
+    [radius - 1.8 * wire, depth + 0.6 * wire],
+    [radius - 2 * wire, depth - 0.4 * wire],
+    ...inside,
+    [0, floor],
   ];
 }
 
@@ -92,8 +111,13 @@ function mouthpiece(piece: PieceBuilder, along: Vec3, rim: number, length: numbe
     along,
     [
       [0, rim * 0.6],
-      [rim * 0.75, 0],
+      [rim * 0.45, rim * 0.5],
+      [rim * 0.7, rim * 0.08],
+      [rim * 0.82, 0],
+      [rim * 0.95, rim * 0.08],
       [rim, rim * 0.25],
+      [rim * 0.94, rim * 0.6],
+      [rim * 0.72, rim * 1.2],
       [rim * 0.5, rim * 1.6],
       [rim * 0.4, length * 0.6],
       [rim * 0.5, length],
@@ -130,17 +154,15 @@ function bell(
   const n = new Vector3(...axis).normalize();
   const normal = toVec3(n);
   const spread = radius - throat;
+  const outside = flowing(
+    flare.map(([widening, length]): ProfilePoint => [throat + spread * widening, depth * length]),
+    FLARE_RINGS,
+  );
   turned(
     piece,
     toVec3(new Vector3(...mouth).addScaledVector(n, -depth)),
     normal,
-    [
-      ...flare.map(([widening, length]): ProfilePoint => [
-        throat + spread * widening,
-        depth * length,
-      ]),
-      ...openBell(radius, depth),
-    ],
+    [...outside, ...openBell(outside)],
     segments,
     METAL,
   );
@@ -155,23 +177,32 @@ function piston(piece: PieceBuilder, at: Vec3, radius: number, height: number, s
     [
       [
         [0, -radius * 0.5],
-        [radius * 0.6, -radius * 0.5],
-        [radius, 0],
+        [radius * 0.5, -radius * 0.5],
+        [radius * 0.6, -radius * 0.4],
+        [radius * 0.62, -radius * 0.2],
+        [radius * 0.95, -radius * 0.12],
+        [radius * 1.08, 0],
+        [radius * 1.08, radius * 0.35],
+        [radius, radius * 0.42],
       ],
       TRIM,
     ],
     [
       [
-        [radius, 0],
-        [radius * 1.05, height],
+        [radius, radius * 0.42],
+        [radius, height - radius * 0.45],
       ],
       METAL,
     ],
     [
       [
-        [radius * 1.05, height],
-        [radius * 0.3, height],
-        [0, height],
+        [radius, height - radius * 0.45],
+        [radius * 1.1, height - radius * 0.38],
+        [radius * 1.1, height - radius * 0.08],
+        [radius, height],
+        [radius * 0.36, height],
+        [radius * 0.32, height + radius * 0.1],
+        [0, height + radius * 0.1],
       ],
       TRIM,
     ],
@@ -185,9 +216,11 @@ function piston(piece: PieceBuilder, at: Vec3, radius: number, height: number, s
     [x, y + stem * 0.6, z],
     [0, 1, 0],
     [
-      [radius * 0.7, 0],
-      [radius * 0.7, stem * 0.32],
-      [0, stem * 0.4],
+      [radius * 0.55, 0],
+      [radius * 0.7, stem * 0.08],
+      [radius * 0.7, stem * 0.3],
+      [radius * 0.6, stem * 0.38],
+      [0, stem * 0.36],
     ],
     TUBE_SEGMENTS,
     INSTRUMENT_COLORS.pearl,
@@ -339,7 +372,7 @@ function trumpet(scale: number): BrassBuild {
   );
   tubeAlong(
     piece,
-    arc([third + 0.04, slide + 0.004, -0.012], [1, 0, 0], [0, 1, 0], 0.006, 0, 2 * Math.PI, 5),
+    arc([third + 0.04, slide + 0.004, -0.012], [1, 0, 0], [0, 1, 0], 0.006, 0, 2 * Math.PI, 14),
     [0.0012],
     ROD_SEGMENTS,
     TRIM,
@@ -441,10 +474,12 @@ function trombone(scale: number): BrassBuild {
     [-back - COUNTERWEIGHT_OFF, (low / 2 + low - 0.006) / 2, side],
     [0, 0, -1],
     [
-      [0.009, -0.015],
-      [0.011, -0.012],
-      [0.011, 0.012],
-      [0.009, 0.015],
+      [0.006, -0.0158],
+      [0.0095, -0.015],
+      [0.011, -0.0125],
+      [0.011, 0.0125],
+      [0.0095, 0.015],
+      [0.006, 0.0158],
     ],
     TUBE_SEGMENTS,
     TRIM,
@@ -744,28 +779,31 @@ const TUBA_FLARE: readonly (readonly [radius: number, below: number])[] = [
   [0.207, 0.035],
 ];
 
-/** The steps of {@link TUBA_FLARE} of the garland of nickel silver. */
-const TUBA_GARLAND = [2, 3] as const;
+/** The points of the flare, counted from the bend, that bound the garland of nickel silver. */
+const TUBA_GARLAND = [3, 4] as const;
 
 /**
  * Adds the bell above the bend of the bell branch. The bands share their rings for a closed solid.
  */
 function tubaBell(piece: PieceBuilder, bend: Vec3, axis: Vec3, top: number, radius: number): void {
-  const flare = TUBA_FLARE.map(([r, below]): ProfilePoint => [r, top - below]);
-  const [from, to] = TUBA_GARLAND;
-  const garlandStart = flare[from] ?? [0, 0];
-  const garlandEnd = flare[to] ?? [0, 0];
+  const flare = flowing(
+    [
+      [0.085, 0],
+      ...TUBA_FLARE.map(([r, below]): ProfilePoint => [r, top - below]),
+      [radius * 1.02, top - 0.01],
+      [radius, top],
+    ],
+    FLARE_RINGS,
+  );
+  const [from, to] = [TUBA_GARLAND[0] * FLARE_RINGS, TUBA_GARLAND[1] * FLARE_RINGS];
   const at = transform(
     bend,
     toQuat(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(...axis))),
   );
   const bands: readonly (readonly [readonly ProfilePoint[], Rgb])[] = [
-    [[[0, 0], [0.085, 0], ...flare.slice(0, from + 1)], METAL],
-    [[garlandStart, garlandEnd], TRIM],
-    [
-      [...flare.slice(to), [radius * 1.02, top - 0.01], [radius, top], ...openBell(radius, top)],
-      METAL,
-    ],
+    [[[0, 0], ...flare.slice(0, from + 1)], METAL],
+    [flare.slice(from, to + 1), TRIM],
+    [[...flare.slice(to), ...openBell(flare)], METAL],
   ];
   for (const [profile, color] of bands) {
     piece.add(latheBand(profile, TUBA_SEGMENTS), color, at, 'metal');
@@ -859,7 +897,7 @@ function tuba(lead: readonly [back: number, left: number]): BrassBuild {
       at([v.x, v.bottom + 0.007, 0]),
     ],
     [0.066, 0.068, 0.066, 0.061, 0.055, 0.049, 0.044, 0.04, 0.03],
-    TUBE_SEGMENTS + 2,
+    TUBA_SEGMENTS,
     METAL,
   );
   const valveZ = v.z;
@@ -867,7 +905,6 @@ function tuba(lead: readonly [back: number, left: number]): BrassBuild {
     piston(piece, at([v.x, v.top, z]), v.radius, v.top - v.bottom, 0.026);
   }
   tubaLongSlide(piece, at);
-  // 5 faces around each slide keep the long slide inside the triangle budget.
   for (const [i, z] of valveZ.entries()) {
     if (i === 0) {
       continue;
@@ -887,7 +924,7 @@ function tuba(lead: readonly [back: number, left: number]): BrassBuild {
         1,
       ),
       [0.0085],
-      TUBE_SEGMENTS - 1,
+      TUBE_SEGMENTS,
       METAL,
     );
   }
