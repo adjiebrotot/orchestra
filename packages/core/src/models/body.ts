@@ -3,7 +3,7 @@ import { Vector3 } from 'three';
 import type { BodyBones } from './biped.ts';
 import { addEye } from './eyes.ts';
 import type { EyeColors } from './eyes.ts';
-import { srgb } from './mesh.ts';
+import { FINISH_ORDER, srgb } from './mesh.ts';
 import type { CornerSkin, MeshBuilder, MeshData } from './mesh.ts';
 import { BONE_NAMES, boneIndex } from './rig.ts';
 import { makeSkeleton } from './rig.ts';
@@ -192,6 +192,22 @@ export function buildBody(
   return runAll(buildBodySteps(builder, name, stands, palette));
 }
 
+/**
+ * Gives the finishes of the faces with a wet gloss on each eyeball (design 4.4). An eyeball with a
+ * painted light has the finish `varnish`, whose wide highlight would lay a haze over the pupil.
+ */
+function wetEyes(body: Body, finishes: Uint8Array): Uint8Array {
+  const varnish = FINISH_ORDER.indexOf('varnish');
+  const lacquer = FINISH_ORDER.indexOf('lacquer');
+  const wet = finishes.slice();
+  for (const face of body.eyeballs ?? []) {
+    if (wet[face] === varnish) {
+      wet[face] = lacquer;
+    }
+  }
+  return wet;
+}
+
 /** Builds a body as {@link buildBody} does, in steps (design 7.2). */
 export function* buildBodySteps(
   builder: MeshBuilder,
@@ -221,7 +237,8 @@ export function* buildBodySteps(
   );
   yield;
 
-  const { corners, finishes } = rig.mesh;
+  const { corners } = rig.mesh;
+  const finishes = wetEyes(body, rig.mesh.finishes);
   const colors = yield* bodyCornerColorsSteps(
     rig.mesh,
     palette ? colorsWith(name, palette) : rig.mesh.colors,

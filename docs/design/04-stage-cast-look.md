@@ -726,7 +726,9 @@ hold for all of them:
   README gives it (the dog, the monkey, the deer).
 - **Eyes.** A mesh keeps the eyeballs of its source, with a blink lid on each eye ("Hand rig").
   A source with no eyeball gives the faces of each painted eye the face attribute `eye`. An eye
-  whose map paints a light takes the finish `varnish` and no eye light. An eye with no painted
+  whose map paints a light takes the finish `varnish` and no eye light. The build of the player
+  gives such an eye the sharper gloss of `lacquer` (`wetEyes()`), because the wide highlight of
+  `varnish` lays a haze over the pupil. An eye with no painted
   light takes the finish `eye` and the eye light (4.5). An eye that reads too large, or that shows
   white above the iris in the play view, gets a smaller ball, and its upper lid turns down a
   little (`lidLower`).
