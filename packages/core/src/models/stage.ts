@@ -6,12 +6,12 @@ import { MeshBuilder, applyTransform, transform } from './mesh.ts';
 import type { MeshData, Rgb, Transform } from './mesh.ts';
 import { pianoSheetCorners } from './instruments/piano.ts';
 import type { ModelCache } from './model-cache.ts';
-import { box, cylinder, quad } from './primitives.ts';
+import { box, quad } from './primitives.ts';
 import type { SceneLayout } from './layout.ts';
 import {
   MUSIC_STAND,
   STAGE_COLORS,
-  addDesk,
+  addMusicStand,
   deskSheetCorners,
   standSheetCorners,
 } from './props.ts';
@@ -209,6 +209,8 @@ export const PODIUM_TRIM = {
   groove: 0.012,
   sideFrame: 0.05,
   panelOut: 0.003,
+  /** The width and the height of the round edge of the top plate. */
+  bevel: [0.012, 0.014],
 } as const;
 
 /** Design 4.5, in meters and radians. */
@@ -586,16 +588,27 @@ function addPodium(
   }
 
   const plateOutline = moved(octagon(w / 2, trim.cut), px, pz);
-  addBand(
-    builder,
+  // Two bevels round the edge of the plate, so that it catches a line of light.
+  const [step, drop] = PODIUM_TRIM.bevel;
+  const edge = [
     { points: plateOutline, y: body },
-    { points: plateOutline, y: h },
-    colors.podiumTop,
-  );
+    { points: plateOutline, y: h - drop },
+    { points: moved(insetOctagon(w / 2, trim.cut, step * 0.3), px, pz), y: h - drop * 0.3 },
+    { points: moved(insetOctagon(w / 2, trim.cut, step), px, pz), y: h },
+  ];
+  for (const [i, upper] of edge.slice(1).entries()) {
+    const lower = edge[i];
+    if (lower) {
+      addBand(builder, lower, upper, colors.podiumTop);
+    }
+  }
   addCap(builder, plateOutline, body, false, colors.podiumTop);
   const frameInner = moved(insetOctagon(w / 2, trim.cut, trim.topFrame), px, pz);
   const panel = moved(insetOctagon(w / 2, trim.cut, trim.topFrame + trim.groove), px, pz);
-  addBand(builder, { points: plateOutline, y: h }, { points: frameInner, y: h }, colors.podiumTop);
+  const frameOuter = edge.at(-1);
+  if (frameOuter) {
+    addBand(builder, frameOuter, { points: frameInner, y: h }, colors.podiumTop);
+  }
   addBand(builder, { points: frameInner, y: h }, { points: panel, y: h }, colors.seam);
   addCap(builder, panel, h, true, colors.podiumTopPanel);
 
@@ -604,22 +617,15 @@ function addPodium(
   }
 
   const desk = CONDUCTOR_STAND;
-  const top = h;
   const z = pz - desk.forward;
-  const color = SCENE_COLORS.stand;
-  const post = top + desk.deskHeight;
-  builder.add(cylinder(desk.baseRadius, desk.baseRadius, 0.02, 6), {
-    color,
-    at: transform([px, 0, z]),
-  });
-  builder.add(box(0.025, post, 0.025), { color, at: transform([px, post / 2, z]) });
-  const tilt = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -desk.tilt);
-  const deskCenter = new Vector3(px, top + desk.deskHeight, z);
-  addDesk(
+  addMusicStand(
     builder,
-    box(desk.deskWidth, desk.deskDepth, 0.015),
-    transform(toVec3(deskCenter), toQuat(tilt)),
+    { height: h + desk.deskHeight, width: desk.deskWidth, depth: desk.deskDepth, tilt: desk.tilt },
+    [px, 0, z],
+    'plate',
   );
+  const tilt = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -desk.tilt);
+  const deskCenter = new Vector3(px, h + desk.deskHeight, z);
   const lift = new Vector3(0, 0, SCORE_PAGE.lift).applyQuaternion(tilt);
   for (const sign of [-1, 1]) {
     const page = box(2 * SCORE_PAGE.halfWidth, 2 * SCORE_PAGE.halfHeight, SCORE_PAGE.thickness);

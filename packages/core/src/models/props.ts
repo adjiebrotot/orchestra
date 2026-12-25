@@ -6,9 +6,9 @@ import type { Vec3 } from './tuples.ts';
 import { centeredBox } from './bounds.ts';
 import type { Bounds } from './bounds.ts';
 import type { RiserLevel, SceneLayout } from './layout.ts';
-import { MeshBuilder, splitByFacing, srgb, transform } from './mesh.ts';
+import { MeshBuilder, srgb, transform } from './mesh.ts';
 import type { MeshData, Rgb, Transform } from './mesh.ts';
-import { box, quad } from './primitives.ts';
+import { bevelBox, cylinder, lathe, plate, quad, roundedRect, sweep } from './primitives.ts';
 import { SPECIES } from './species.ts';
 import type { SpeciesParams } from './species.ts';
 import { bodyOf } from './body.ts';
@@ -202,75 +202,349 @@ export function chairBack(seatHeight: number, seatWidth: number = CHAIR.seatWidt
   ];
 }
 
-function chairSeat(seatHeight: number, seatDepth: number, seatWidth: number): Bounds {
-  const center = (CHAIR.seatDepth - seatDepth) / 2;
-  return centeredBox([0, seatHeight - 0.02, center], [seatWidth, 0.04, seatDepth]);
+/** The joinery of the chairs and the stool, in meters (design 4.5). */
+const JOINERY = {
+  bevel: 0.005,
+  /** The width of the foot of a leg, as a part of the width of its top. */
+  taper: 0.72,
+  /** The rails below the seat, set back from the outside of the legs. */
+  apron: { height: 0.05, thick: 0.018, inset: 0.006 },
+  /** The rungs between the front legs and the back legs. */
+  rung: { at: 0.36, height: 0.022, thick: 0.014 },
+  seat: { thick: 0.032, radius: 0.03, edge: 0.007 },
+  /** The top rail of a back: its rise in the middle, and its bow away from the player. */
+  crest: { rise: 0.022, bow: 0.006, thick: 0.021, steps: 8 },
+} as const;
+
+function addWood(builder: MeshBuilder, corners: readonly number[], at: Vec3): void {
+  builder.add(corners, { color: SCENE_COLORS.chair, at: transform(at), finish: 'satin' });
 }
 
-function addBox(builder: MeshBuilder, part: Bounds, color: Rgb): void {
-  const { min, max } = part;
-  builder.add(box(max[0] - min[0], max[1] - min[1], max[2] - min[2]), {
-    color,
-    at: transform([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]),
+/** A square post along y with beveled edges. Each entry is (y, width). */
+function post(levels: readonly (readonly [y: number, width: number])[]): number[] {
+  return sweep(
+    levels.map(([y, width]): Vec3[] => {
+      const half = width / 2;
+      const cut = Math.min(JOINERY.bevel, half * 0.6);
+      return [
+        [half - cut, y, half],
+        [half, y, half - cut],
+        [half, y, cut - half],
+        [half - cut, y, -half],
+        [cut - half, y, -half],
+        [-half, y, cut - half],
+        [-half, y, half - cut],
+        [cut - half, y, half],
+      ];
+    }),
+  );
+}
+
+/** Adds the seat board, the rails below it, and the side rungs of a chair or a stool. */
+function addSeat(
+  builder: MeshBuilder,
+  seat: { height: number; width: number; depth: number; center: number },
+): void {
+  const { seat: board, apron, rung } = JOINERY;
+  const { height, width, depth, center } = seat;
+  const edge = 1 - (2 * board.edge) / width;
+  addWood(
+    builder,
+    plate(roundedRect(width, depth, board.radius, 3), [
+      [edge, height - board.thick],
+      [1, height - board.thick + board.edge],
+      [1, height - board.edge],
+      [edge, height],
+    ]),
+    [0, 0, center],
+  );
+  const railY = height - board.thick - apron.height / 2;
+  const x = width / 2 - apron.thick / 2 - apron.inset;
+  const z = depth / 2 - apron.thick / 2 - apron.inset;
+  const acrossX = width - 2 * CHAIR_LEG;
+  const acrossZ = depth - 2 * CHAIR_LEG;
+  for (const side of [-1, 1]) {
+    addWood(builder, bevelBox(acrossX, apron.height, apron.thick, 0.003), [
+      0,
+      railY,
+      center + side * z,
+    ]);
+    addWood(builder, bevelBox(apron.thick, apron.height, acrossZ, 0.003), [
+      side * x,
+      railY,
+      center,
+    ]);
+    addWood(builder, bevelBox(rung.thick, rung.height, depth - CHAIR_LEG, 0.004), [
+      side * (width / 2 - CHAIR_LEG / 2),
+      rung.at * height,
+      center,
+    ]);
+  }
+}
+
+function addLeg(builder: MeshBuilder, x: number, z: number, top: number): void {
+  const foot = CHAIR_LEG * JOINERY.taper;
+  addWood(
+    builder,
+    post([
+      [0, foot * 0.8],
+      [0.004, foot],
+      [top * 0.55, CHAIR_LEG],
+      [top, CHAIR_LEG],
+    ]),
+    [x, 0, z],
+  );
+}
+
+/** The top rail of a chair back: a board with an arched top edge and a slight bow. */
+function crestRail(width: number): number[] {
+  const { rise, bow, thick, steps } = JOINERY.crest;
+  const bottom = -CHAIR.rail / 2;
+  const rings = Array.from({ length: steps + 1 }, (_, i): Vec3[] => {
+    const share = (2 * i) / steps - 1;
+    const x = (share * width) / 2;
+    const arch = 1 - share * share;
+    const top = CHAIR.rail / 2 - rise * (1 - arch);
+    const z = bow * (arch - 0.5);
+    const half = thick / 2;
+    const cut = 0.006;
+    return [
+      [x, bottom + cut, z + half],
+      [x, bottom, z + half - cut],
+      [x, bottom, z - half + cut],
+      [x, bottom + cut, z - half],
+      [x, top - cut, z - half],
+      [x, top, z - half + cut],
+      [x, top, z + half - cut],
+      [x, top - cut, z + half],
+    ];
   });
+  return sweep(rings);
 }
 
-/** Builds a chair centered over the origin with its back at +z, in meters (design 4.5). */
+/**
+ * Builds a chair centered over the origin with its back at +z, in meters (design 4.5). Each part
+ * stays in the boxes of {@link chairBack} and of the seat, which the clearance rules read.
+ */
 export function buildChair(
   seatHeight: number,
   seatDepth: number = CHAIR.seatDepth,
   seatWidth: number = CHAIR.seatWidth,
 ): MeshData {
-  const c = { ...CHAIR, seatHeight, seatWidth };
   const builder = new MeshBuilder();
-  const color = SCENE_COLORS.chair;
-  const x = c.seatWidth / 2 - CHAIR_LEG / 2;
-  const center = (c.seatDepth - seatDepth) / 2;
-  const z = seatDepth / 2 - CHAIR_LEG / 2 - center;
-  addBox(builder, chairSeat(seatHeight, seatDepth, seatWidth), color);
+  const x = seatWidth / 2 - CHAIR_LEG / 2;
+  const back = CHAIR.seatDepth / 2 - CHAIR_LEG / 2;
+  const center = (CHAIR.seatDepth - seatDepth) / 2;
+  addSeat(builder, { height: seatHeight, width: seatWidth, depth: seatDepth, center });
+  const top = seatHeight + CHAIR.back;
   for (const side of [-1, 1]) {
-    const legHeight = c.seatHeight - 0.04;
-    addBox(
+    addLeg(builder, side * x, back - seatDepth + CHAIR_LEG, seatHeight - JOINERY.seat.thick);
+    const foot = CHAIR_LEG * JOINERY.taper;
+    addWood(
       builder,
-      centeredBox([side * x, legHeight / 2, -z], [CHAIR_LEG, legHeight, CHAIR_LEG]),
-      color,
+      post([
+        [0, foot * 0.8],
+        [0.004, foot],
+        [seatHeight * 0.55, CHAIR_LEG],
+        [seatHeight, CHAIR_LEG],
+        [top - 0.03, CHAIR_LEG * 0.82],
+        [top - 0.008, CHAIR_LEG * 0.78],
+        [top, CHAIR_LEG * 0.5],
+      ]),
+      [side * x, 0, back],
     );
   }
-  for (const part of chairBack(seatHeight, seatWidth)) {
-    addBox(builder, part, color);
-  }
+  addWood(builder, crestRail(seatWidth - 2 * CHAIR_LEG + 0.006), [
+    0,
+    top - CHAIR.rail / 2 - 0.004,
+    back,
+  ]);
   return builder.build();
+}
+
+/** The metalwork of a music stand, in meters (design 4.5). */
+const STAND_BUILD = {
+  tube: { radius: 0.011, share: 0.56 },
+  rod: 0.0075,
+  collar: { radius: 0.016, height: 0.045 },
+  knob: { radius: 0.011, length: 0.016 },
+  hub: { radius: 0.019, bottom: 0.07, top: 0.13 },
+  leg: { radius: 0.0062, reach: 0.235, rise: 0.112, segments: 8 },
+  foot: 0.0105,
+  /** The desk: a steel sheet with round corners, a rolled edge, and a ledge for the music. */
+  desk: { thick: 0.012, corner: 0.018, edge: 0.004 },
+  ledge: { depth: 0.032, thick: 0.005, lip: 0.008 },
+  bracket: { width: 0.05, height: 0.09, depth: 0.018 },
+} as const;
+
+/** Adds the legs, the post, and the desk of a stand whose desk has its middle at `desk.height`. */
+export function addMusicStand(
+  builder: MeshBuilder,
+  desk: { height: number; width: number; depth: number; tilt: number },
+  at: Vec3 = [0, 0, 0],
+  base: 'tripod' | 'plate' = 'tripod',
+): void {
+  const b = STAND_BUILD;
+  const [px, py, pz] = at;
+  const add = (
+    corners: readonly number[],
+    local: Transform = transform(),
+    color = SCENE_COLORS.stand,
+  ): void => {
+    const [x, y, z] = local.position;
+    builder.add(corners, {
+      color,
+      at: transform([px + x, py + y, pz + z], local.rotation),
+      finish: 'satin',
+    });
+  };
+  if (base === 'tripod') {
+    for (let i = 0; i < 3; i++) {
+      const turn = toQuat(
+        new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (i * 120 + 60) * MathUtils.DEG2RAD),
+      );
+      add(standLeg(), transform([0, 0, 0], turn));
+    }
+    add(
+      lathe(
+        [
+          [b.tube.radius, b.hub.bottom],
+          [b.hub.radius, b.hub.bottom + 0.008],
+          [b.hub.radius, b.hub.top - 0.008],
+          [b.tube.radius, b.hub.top],
+        ],
+        16,
+      ),
+    );
+  } else {
+    add(
+      lathe(
+        [
+          [0.114, 0],
+          [0.12, 0.004],
+          [0.118, 0.012],
+          [0.04, 0.02],
+          [0.014, 0.034],
+        ],
+        32,
+      ),
+    );
+  }
+  const low = base === 'tripod' ? 0.045 : 0.02;
+  const split = Math.max(low + 0.1, desk.height * b.tube.share);
+  add(cylinder(b.tube.radius, b.tube.radius, split - low, 12), transform([0, low, 0]));
+  add(cylinder(b.rod, b.rod, desk.height - 0.02 - split, 10), transform([0, split, 0]));
+  const { radius, height } = b.collar;
+  add(
+    lathe(
+      [
+        [b.tube.radius, 0],
+        [radius, 0.005],
+        [radius, height - 0.008],
+        [b.rod, height],
+      ],
+      14,
+    ),
+    transform([0, split - height + 0.008, 0]),
+  );
+  const side = toQuat(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -Math.PI / 2));
+  add(
+    lathe(
+      [
+        [0.004, 0],
+        [0.004, 0.006],
+        [b.knob.radius, 0.008],
+        [b.knob.radius, 0.008 + b.knob.length - 0.003],
+        [b.knob.radius * 0.7, 0.008 + b.knob.length],
+      ],
+      10,
+    ),
+    transform([radius - 0.002, split - height / 2 + 0.008, 0], side),
+  );
+
+  const tilt = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -desk.tilt);
+  const onDesk = (x: number, y: number, z: number, turn = new Quaternion()): Transform => {
+    const place = new Vector3(x, y, z).applyQuaternion(tilt);
+    return transform(
+      [place.x, place.y + desk.height, place.z],
+      toQuat(tilt.clone().multiply(turn)),
+    );
+  };
+  const flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2);
+  const { thick, corner, edge } = b.desk;
+  const inner = 1 - (2 * edge) / desk.depth;
+  add(
+    plate(roundedRect(desk.width, desk.depth, corner, 4), [
+      [inner, -thick / 2],
+      [1, -thick / 2 + edge],
+      [1, thick / 2 - edge],
+      [inner, thick / 2],
+    ]),
+    onDesk(0, 0, 0, flat),
+    SCENE_COLORS.standDesk,
+  );
+  const ledgeY = -desk.depth / 2 + b.ledge.thick / 2 + 0.004;
+  add(
+    bevelBox(desk.width - 2 * corner, b.ledge.thick, b.ledge.depth, 0.0018),
+    onDesk(0, ledgeY, thick / 2 + b.ledge.depth / 2 - 0.001),
+    SCENE_COLORS.standDesk,
+  );
+  add(
+    bevelBox(desk.width - 2 * corner, b.ledge.lip + b.ledge.thick, 0.004, 0.0015),
+    onDesk(0, ledgeY + b.ledge.lip / 2, thick / 2 + b.ledge.depth - 0.002),
+    SCENE_COLORS.standEdge,
+  );
+  add(
+    bevelBox(b.bracket.width, b.bracket.height, b.bracket.depth, 0.005),
+    onDesk(0, -0.012, -thick / 2 - b.bracket.depth / 2 + 0.002),
+  );
+}
+
+/** One leg of the tripod: a bent steel tube from the hub to a rubber foot, toward +z. */
+function standLeg(): number[] {
+  const { leg, foot, hub } = STAND_BUILD;
+  const steps = 7;
+  const rings = Array.from({ length: steps + 1 }, (_, i): Vec3[] => {
+    const t = i / steps;
+    // The tube leaves the hub flat, bends down, and ends flat on the floor.
+    const y = foot + (leg.rise - foot) * (1 - t) * (1 - t) * (1 + 0.6 * t);
+    const z = hub.radius * 0.6 + (leg.reach - hub.radius * 0.6) * t;
+    const slope = Math.atan2(
+      (leg.rise - foot) * (-2 * (1 - t) * (1 + 0.6 * t) + 0.6 * (1 - t) * (1 - t)),
+      leg.reach,
+    );
+    return Array.from({ length: leg.segments }, (__, k): Vec3 => {
+      const angle = (k / leg.segments) * 2 * Math.PI;
+      const up = leg.radius * Math.sin(angle);
+      return [leg.radius * Math.cos(angle), y + up * Math.cos(slope), z - up * Math.sin(slope)];
+    });
+  });
+  const pad = lathe(
+    [
+      [foot * 0.8, 0],
+      [foot, 0.003],
+      [foot * 0.9, foot * 1.5],
+      [0, foot * 1.9],
+    ],
+    10,
+  );
+  for (let i = 2; i < pad.length; i += 3) {
+    pad[i] = (pad[i] ?? 0) + leg.reach - foot * 0.4;
+  }
+  return [...sweep(rings), ...pad];
 }
 
 /** Builds a music stand at the origin with its desk facing +z (design 4.5). */
 export function buildMusicStand(deskHeight: number = MUSIC_STAND.deskHeight): MeshData {
-  const s = { ...MUSIC_STAND, deskHeight };
+  const s = MUSIC_STAND;
   const builder = new MeshBuilder();
-  const color = SCENE_COLORS.stand;
-  for (let i = 0; i < 3; i++) {
-    const turn = new Quaternion().setFromAxisAngle(
-      new Vector3(0, 1, 0),
-      (i * 120 + 60) * MathUtils.DEG2RAD,
-    );
-    const center = new Vector3(0, 0, s.legLength / 2)
-      .applyQuaternion(turn)
-      .add(new Vector3(0, 0.05, 0));
-    const leanAxis = new Vector3(1, 0, 0).applyQuaternion(turn).normalize();
-    const lean = new Quaternion().setFromAxisAngle(leanAxis, 20 * MathUtils.DEG2RAD);
-    builder.add(box(0.015, 0.015, s.legLength), {
-      color,
-      at: transform(toVec3(center), toQuat(lean.multiply(turn))),
-    });
-  }
-  builder.add(box(0.02, s.deskHeight, 0.02), { color, at: transform([0, s.deskHeight / 2, 0]) });
-  const tilt = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -s.tilt);
-  const deskCenter = new Vector3(0, s.deskHeight, 0);
-  addDesk(
-    builder,
-    box(s.deskWidth, s.deskDepth, 0.012),
-    transform(toVec3(deskCenter), toQuat(tilt)),
-  );
-  const [a, b, c, d] = standSheetCorners(s.deskHeight);
+  addMusicStand(builder, {
+    height: deskHeight,
+    width: s.deskWidth,
+    depth: s.deskDepth,
+    tilt: s.tilt,
+  });
+  const [a, b, c, d] = standSheetCorners(deskHeight);
   builder.add(quad(a, b, c, d), { color: SCENE_COLORS.sheet });
   return builder.build();
 }
@@ -301,30 +575,20 @@ export function standSheetCorners(deskHeight: number): [Vec3, Vec3, Vec3, Vec3] 
   });
 }
 
-/** Adds a desk plate with dark front and back faces and lighter edges (design 4.5). */
-export function addDesk(builder: MeshBuilder, plate: readonly number[], at: Transform): void {
-  const [front, rest] = splitByFacing(plate, [0, 0, 1], 0.99);
-  const [back, edges] = splitByFacing(rest, [0, 0, -1], 0.99);
-  builder.add([...front, ...back], { color: SCENE_COLORS.standDesk, at });
-  builder.add(edges, { color: SCENE_COLORS.standEdge, at });
-}
-
 /** Builds the harp stool centered over the origin (design 4.5). */
 export function buildStool(seat: SeatHeights): MeshData {
   const { seatHeight } = seat;
   const width = seat.seatWidth ?? STOOL.seatSize;
   const depth = seat.seatDepth ?? STOOL.seatSize;
-  // Keeps the chair back edge as `chairSeat()` does so the front ends behind the knees and shins.
+  // Keeps the back edge of a chair, so the front ends behind the knees and shins.
   const center = seat.seatDepth === undefined ? 0 : (CHAIR.seatDepth - depth) / 2;
   const builder = new MeshBuilder();
-  const color = SCENE_COLORS.chair;
-  addBox(builder, centeredBox([0, seatHeight - 0.02, center], [width, 0.04, depth]), color);
-  const legHeight = seatHeight - 0.04;
+  addSeat(builder, { height: seatHeight, width, depth, center });
   const atX = width / 2 - CHAIR_LEG / 2;
   const atZ = depth / 2 - CHAIR_LEG / 2;
   for (const x of [-atX, atX]) {
     for (const z of [center - atZ, center + atZ]) {
-      addBox(builder, centeredBox([x, legHeight / 2, z], [CHAIR_LEG, legHeight, CHAIR_LEG]), color);
+      addLeg(builder, x, z, seatHeight - JOINERY.seat.thick);
     }
   }
   return builder.build();

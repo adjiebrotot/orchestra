@@ -69,15 +69,15 @@ export function weldCorners(mesh: MeshData): Welds {
 interface FaceData {
   /** Unit normal per triangle, or (0, 0, 0) for zero area. */
   readonly normals: Float32Array;
-  /** Corner angle in radians. */
-  readonly angles: Float32Array;
+  /** Corner angle in radians times the area of the face in square meters. */
+  readonly weights: Float32Array;
 }
 
 function faceData(mesh: MeshData): FaceData {
   const p = mesh.positions;
   const triangleCount = mesh.finishes.length;
   const normals = new Float32Array(triangleCount * 3);
-  const angles = new Float32Array(triangleCount * 3);
+  const weights = new Float32Array(triangleCount * 3);
   for (let t = 0; t < triangleCount; t++) {
     const i = t * 9;
     const ax = p[i] ?? 0;
@@ -109,13 +109,13 @@ function faceData(mesh: MeshData): FaceData {
       const fy = (p[c + 1] ?? 0) - (p[o + 1] ?? 0);
       const fz = (p[c + 2] ?? 0) - (p[o + 2] ?? 0);
       const lengths = Math.sqrt((ex * ex + ey * ey + ez * ez) * (fx * fx + fy * fy + fz * fz));
-      angles[t * 3 + k] =
+      weights[t * 3 + k] =
         lengths > 0
-          ? Math.acos(Math.min(1, Math.max(-1, (ex * fx + ey * fy + ez * fz) / lengths)))
+          ? length * Math.acos(Math.min(1, Math.max(-1, (ex * fx + ey * fy + ez * fz) / lengths)))
           : 0;
     }
   }
-  return { normals, angles };
+  return { normals, weights };
 }
 
 /** In the order of {@link FINISH_ORDER}. */
@@ -123,9 +123,12 @@ const CREASE_COSINES = FINISH_ORDER.map((finish) =>
   Math.cos((FINISHES[finish].crease * Math.PI) / 180),
 );
 
-/** Angle-weighted crease normals per corner (design 4.5, materials). */
+/**
+ * Crease normals per corner (design 4.5, materials). A large face counts more than a small face,
+ * so a narrow bevel shades as a round edge and the wide faces beside it stay flat.
+ */
 function creaseNormals(mesh: MeshData, welds: Welds, data: FaceData): Float32Array {
-  const { normals: faces, angles } = data;
+  const { normals: faces, weights } = data;
   const out = new Float32Array(mesh.bones.length * 3);
   const vertexCount = welds.start.length - 1;
   for (let v = 0; v < vertexCount; v++) {
@@ -148,7 +151,7 @@ function creaseNormals(mesh: MeshData, welds: Welds, data: FaceData): Float32Arr
         const fy = faces[face * 3 + 1] ?? 0;
         const fz = faces[face * 3 + 2] ?? 0;
         if (other === corner || ox * fx + oy * fy + oz * fz >= finishCrease - 1e-6) {
-          const weight = angles[other] ?? 0;
+          const weight = weights[other] ?? 0;
           sx += fx * weight;
           sy += fy * weight;
           sz += fz * weight;

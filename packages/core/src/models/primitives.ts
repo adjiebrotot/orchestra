@@ -32,6 +32,85 @@ export function box(width: number, height: number, depth: number): number[] {
 }
 
 /**
+ * A box with a bevel of `bevel` meters on each edge. The face-weighted normals of
+ * {@link shadeMesh} shade the bevel as a round edge, and they keep the six sides flat.
+ */
+export function bevelBox(width: number, height: number, depth: number, bevel: number): number[] {
+  const half: Vec3 = [width / 2, height / 2, depth / 2];
+  const r = Math.min(bevel, half[0] * 0.98, half[1] * 0.98, half[2] * 0.98);
+  /** The point at a corner of the box on the side of `axis`. */
+  const at = (signs: Vec3, axis: number): Vec3 => {
+    const on = (k: 0 | 1 | 2): number => signs[k] * (half[k] - (k === axis ? 0 : r));
+    return [on(0), on(1), on(2)];
+  };
+  const out: number[] = [];
+  const signed = (axis: number, s: number, u: number, v: number): Vec3 => {
+    const signs: [number, number, number] = [0, 0, 0];
+    signs[axis] = s;
+    signs[(axis + 1) % 3] = u;
+    signs[(axis + 2) % 3] = v;
+    return signs;
+  };
+  for (const axis of [0, 1, 2]) {
+    const next = (axis + 1) % 3;
+    for (const s of [1, -1]) {
+      const side = ([u, v]: readonly [number, number]): Vec3 => at(signed(axis, s, u, v), axis);
+      const loop = [[-1, -1] as const, [1, -1] as const, [1, 1] as const, [-1, 1] as const];
+      const [a, b, c, d] = (s > 0 ? loop : loop.toReversed()).map(side);
+      if (a && b && c && d) {
+        pushQuad(out, a, b, c, d);
+      }
+      // The edge between this side and the side of the next axis.
+      for (const u of [1, -1]) {
+        const low = signed(axis, s, u, -1);
+        const high = signed(axis, s, u, 1);
+        const strip: [Vec3, Vec3, Vec3, Vec3] = [
+          at(low, axis),
+          at(low, next),
+          at(high, next),
+          at(high, axis),
+        ];
+        const [e, f, g, h] = s * u > 0 ? strip : [strip[3], strip[2], strip[1], strip[0]];
+        pushQuad(out, e, f, g, h);
+      }
+    }
+  }
+  for (const x of [1, -1]) {
+    for (const y of [1, -1]) {
+      for (const z of [1, -1]) {
+        const tip = [0, 1, 2].map((axis) => at([x, y, z], axis));
+        out.push(...(x * y * z > 0 ? tip : tip.toReversed()).flat());
+      }
+    }
+  }
+  return out;
+}
+
+/** Points on a rectangle with round corners in the (x, z) plane, counterclockwise from +y. */
+export function roundedRect(
+  width: number,
+  depth: number,
+  radius: number,
+  steps: number,
+): OutlinePoint[] {
+  const out: OutlinePoint[] = [];
+  const x = width / 2 - radius;
+  const z = depth / 2 - radius;
+  for (const [cx, cz, start] of [
+    [x, z, 0],
+    [x, -z, 1],
+    [-x, -z, 2],
+    [-x, z, 3],
+  ] as const) {
+    for (let i = 0; i <= steps; i++) {
+      const angle = ((start + i / steps) * Math.PI) / 2;
+      out.push([cx + radius * Math.sin(angle), cz + radius * Math.cos(angle)]);
+    }
+  }
+  return out;
+}
+
+/**
  * Revolves `profile` (from bottom to top) around the y axis, capping any end ring with radius > 0.
  */
 export function lathe(profile: readonly ProfilePoint[], segments: number): number[] {

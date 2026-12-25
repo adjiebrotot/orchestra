@@ -2620,6 +2620,18 @@ flute, the oboe, the clarinet, the horn, the trumpet, or the trombone, as in a c
 **Props and stage**
 
 `models/props.ts` holds the chairs, the stools, the music stands, and the choir risers.
+
+- **Chairs.** A chair is joined wood (`JOINERY`): a round-cornered seat board over thin rails, legs
+  that get thinner toward the floor, a rung at each side, and two back posts with an arched top
+  rail. No slat closes the back, so that a tail has a free way out. Each edge has a bevel
+  (`bevelBox()`), and the crease normals count each face by its area, so a bevel shades as a round
+  edge and the wide faces beside it stay flat. Each part stays inside `chairBack()` and the seat,
+  because the clearance rules read these boxes.
+- **Music stands.** A stand is tube steel (`STAND_BUILD`, `addMusicStand()`): three bent legs with
+  rubber feet, a post in two stages with a collar and a knob, and a desk of sheet steel with round
+  corners and a ledge for the music. The conductor stand is the same stand on a round plate.
+- **Podium.** The top plate has a round edge (`PODIUM_TRIM.bevel`) that catches a line of light.
+
 `models/stage.ts` holds the stage, the podium, and the conductor stand.
 
 | Item            | Rules                                                                                                     |
