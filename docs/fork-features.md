@@ -82,6 +82,18 @@ The light setups keep their key from above the stage in each venue, so that a cu
 never shows light with no source. The light of the venue (design 4.5) changes the color, the
 haze, and the grade.
 
+## Look
+
+| Feature | Code | Check |
+|---|---|---|
+| The setting "Quality" has the tier "Studio" for a 4K screen and a 4K film | `packages/render/src/quality.ts` | The drawer shows Studio, and a capture on a desktop uses it. |
+| Round outlines of the near players | `packages/core/src/models/refine.ts`, `packages/render/src/fine-bodies.ts` | A close shot shows no corners on an arm or an ear. |
+| Fine strands on the fur, and fine folds on thick skin | `packages/render/src/fur-strands.ts`, `fur-tile.ts`, `tools/rig/fur-flow.py` | A close shot in 4K shows single strands. |
+| The grain of each material on the instruments and the props | `packages/core/src/models/grain.ts`, `packages/render/src/surface-grain.ts` | A close shot of a violin shows the flames of the maple. |
+| The wood figure of the floor boards and the podium | `packages/render/src/stage.ts` (`STAGE_FINISH`) | A close shot of a foot shows growth rings. |
+| Chairs, music stands, and a podium with real joints and edges | `packages/core/src/models/props.ts`, `packages/core/src/models/stage.ts` | A close shot of a chair shows the slats and the rails. |
+| A color grade in Oklab, with a warm white light | `packages/render/src/grade.ts`, `packages/render/src/lights.ts` | White fur stays near white, and the foxes stay orange. |
+
 ## Camera
 
 | Feature | Code | Check |
@@ -97,6 +109,6 @@ haze, and the grade.
 
 | Feature | Settings | Code |
 |---|---|---|
-| MP4 render of the whole piece | 16:9 full frame, 16:9 with 21:9 bars, ultrawide, vertical 9:16 and 4:5, at 30 or 60 fps; the bow; the title card | `apps/web/src/app/render-video.ts`, `render-formats.ts`, `render-titles.ts`, `apps/web/src/ui/render-panel.ts` (key `orchestra.render-options`) |
+| MP4 render of the whole piece | 720p, 1080p, and 4K; 16:9 full frame, 16:9 with 21:9 bars, ultrawide, vertical 9:16 and 4:5, at 30 or 60 fps; the bow; the title card | `apps/web/src/app/render-video.ts`, `file-parts.ts`, `render-formats.ts`, `render-titles.ts`, `apps/web/src/ui/render-panel.ts` (key `orchestra.render-options`) |
 | The subject stays in the frame of a vertical render | Automatic | `packages/core/src/shots/` |
 | The studio button "Capture" and the capture editor | Size, texts, text styles, fonts, flag stickers | `apps/web/src/app/capture-*.ts`, `apps/web/src/ui/capture-editor.ts` (key `orchestra.capture-options`) |
