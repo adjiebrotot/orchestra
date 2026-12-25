@@ -34,10 +34,10 @@ These product choices apply to each area:
 - **Natural balance.** A body that stands, or that plays with no chair, keeps its center of mass
   over the middle of its soles, where a real stance is most stable (4.4, seat).
 - **Fur by shading only.** A body with a color map gets a sheen and strand normals on its fur
-  faces (4.5, materials). The strands are only in the color map and the normal map (4.5, "Added
-  strands"). The material has no shells, tufts, fins, or hair cards, in each shot and on each
-  tier. Reason: shell fur put dark fuzz on the paws and noise on a close face, so one animal had
-  two looks in the close and the wide shots.
+  faces (4.5, materials). The strands are only in the maps and the shading of the fur (4.5, "Added
+  strands", "Fine strands"). The material has no shells, tufts, fins, or hair cards, in each shot
+  and on each tier. Reason: shell fur put dark fuzz on the paws and noise on a close face, so one
+  animal had two looks in the close and the wide shots.
 
 ## 4.2 Layout
 
@@ -1084,6 +1084,14 @@ faces: the faces with texture points and the finish `matte`. The eyeballs, the g
   Reason: with no strands, the fur reads as smooth plastic beside the other bodies. One height
   gives both maps, so each dark groove of the color map is also a groove of the normals. Thus
   short and weak strands keep the fur from a look of carved wood or clay.
+- **Fine strands.** The maps of a body are soft in a 4K close shot. So the high tier adds a small
+  tile of strands over the fur (`packages/render/src/fur-strands.ts`, `COAT_LOOK`), which keeps its
+  detail at each distance. `coatTileSteps()` draws the tile from seeded locks of strands. A flow map
+  beside the color map (`<name>-flow.webp`, `tools/rig/fur-flow.py`) gives the direction of the fur
+  and its amount, and the bare skin of an ear or a face has none. The tile turns in fixed steps, and
+  two steps mix, because a turn by the exact direction would shear the strands. The tile changes the
+  tone more than the normal, so the fur stays soft. A body with thick skin (`SKIN_BODIES`) takes a
+  tile of fine folds and no flow map. The strands fade out when they get smaller than a pixel.
 
 Each venue can have its own stage (`StageStyle` of `packages/render/src/stage.ts`). A style holds
 the parts of the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurface`):

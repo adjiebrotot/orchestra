@@ -45,6 +45,8 @@ interface TierSettings {
    * `Infinity` keeps the coarse bodies and builds no fine ones.
    */
   readonly fineBodyPixels: number;
+  /** True for the fine strands of the coats in a close view (`fur-strands.ts`). */
+  readonly fineStrands: boolean;
 }
 
 const MEDIUM_TIER = {
@@ -60,6 +62,7 @@ const MEDIUM_TIER = {
   floorGloss: false,
   bodyMapScale: 0.5,
   fineBodyPixels: Infinity,
+  fineStrands: false,
 } as const satisfies TierSettings;
 
 /**
@@ -96,6 +99,7 @@ export const TIER_SETTINGS = {
     bodyMapScale: 1,
     // At this size, the corners of the coarse outline of an arm stand half a pixel off its curve.
     fineBodyPixels: 300,
+    fineStrands: true,
   },
   medium: MEDIUM_TIER,
   'medium-125': { ...MEDIUM_TIER, maxPixelRatio: 1.25 },
@@ -113,6 +117,7 @@ export const TIER_SETTINGS = {
     floorGloss: false,
     bodyMapScale: 0.5,
     fineBodyPixels: Infinity,
+    fineStrands: false,
   },
 } as const satisfies Readonly<Record<QualityTier, TierSettings>>;
 

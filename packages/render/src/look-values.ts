@@ -19,6 +19,7 @@ import { BEAM_LOOK } from './beam.ts';
 import { CAPTURE, ENVIRONMENT } from './environment.ts';
 import { EYE_LIGHT_LOOK } from './eye-light.ts';
 import { CONTACT_SHADE, FLOOR_GLOSS } from './surface.ts';
+import { COAT_LOOK } from './fur-strands.ts';
 import { FUR_LOOK } from './fur.ts';
 import { HOLD_LENS, LENS } from '@pawchestra/core/lens/focus.ts';
 import { GRADE } from './grade.ts';
@@ -64,6 +65,7 @@ const LOOK_ROOTS = {
   BEAM_LOOK,
   CAMERA_DRIFT,
   CAPTURE,
+  COAT_LOOK,
   CONDUCTOR_LIGHT,
   CONTACT_SHADE,
   ENVIRONMENT,

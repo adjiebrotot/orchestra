@@ -38,6 +38,7 @@ deer above do not change.
 | `tripo-hand/deer.rig.glb` | Export of `tripo-hand/deer.blend`. License as the FBX file | `pnpm rig-export deer --blend assets/models/deer/tripo-hand/deer.blend --out assets/models/deer/tripo-hand/deer.rig.glb` |
 | `tripo-hand/deer.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/deer-color.webp`, `tripo-hand/deer-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py deer` |
+| `tripo-hand/deer-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py deer` |
 
 ### tripo-p2/deer.fbx
 
@@ -363,3 +364,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/deer.rig.json` | 19,344 bytes | `4b3de397707a41e60550bb40ccb7cd37ad9463249fc48cea1e67587f8efd3594` |
 | `tripo-hand/deer-color.webp` | 133,838 bytes, 2048 × 2048 | `9f40f146e7a1f5ea11a8139d90682db82a8ace321451b96b30200236b9cb6876` |
 | `tripo-hand/deer-normal.webp` | 75,080 bytes, 1024 × 1024 | `3607beb00dcf3ec1e5d061d975efd4a221ef12dc63c378ab6e7058439928e538` |
+| `tripo-hand/deer-flow.webp` | 26,836 bytes, 256 × 256 | `c244aac743bf261dcb65dbda701b5f11c96826fe316aebd6964e0def5397520a` |

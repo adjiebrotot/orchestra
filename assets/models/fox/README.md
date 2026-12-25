@@ -37,6 +37,7 @@ of the fox points to `tripo-hand/fox.rig.glb`. The red fox and the tan fox share
 | `tripo-hand/fox-color.webp` | Color map of the red fox, from the color map of the Tripo FBX, with fur strands and the band fade ("Color map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fox-maps.py` |
 | `tripo-hand/fox-tan-color.webp` | Color map of the tan fox ("Tan color map" below). License as the FBX file | The same run |
 | `tripo-hand/fox-normal.webp` | Normal map of the fur of the red fox and the tan fox ("Normal map" below). License as the FBX file | The same run (cwebp 1.5.0) |
+| `tripo-hand/fox-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py fox` |
 
 ### tripo-p2/fox.fbx
 
@@ -469,6 +470,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/fox-color.webp` | 171,964 bytes, 2048 × 2048 | `80d9e70701047cbe90ffdece6ec4cf82a6818e79bd958cfb63b02171161af77d` |
 | `tripo-hand/fox-tan-color.webp` | 178,232 bytes, 2048 × 2048 | `73a15af07ecb29a9c03248c74a9801b01cdefefdc3edf275ddc4a8c3784ec611` |
 | `tripo-hand/fox-normal.webp` | 99,354 bytes, 1024 × 1024 | `c06c728c239275c30c9d6a404bbf75402e65b48e99293a9e2bc24c62c236dcd7` |
+| `tripo-hand/fox-flow.webp` | 25,290 bytes, 256 × 256 | `e8cf37f2d17aad519c93ebde2ecc7e4f6c75d6b9bbf9483c8c856a5064aa152e` |
 
 ### History
 

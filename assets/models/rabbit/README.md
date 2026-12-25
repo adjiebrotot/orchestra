@@ -35,6 +35,7 @@ arms 1.28 times longer than the arms of the source (the point edit `armStretch`)
 | `tripo-hand/rabbit.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/rabbit-bands.json` | The band faces of the paw turn, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain rabbit` |
 | `tripo-hand/rabbit-color.webp`, `tripo-hand/rabbit-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands and the band fade ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/rabbit-maps.py` |
+| `tripo-hand/rabbit-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py rabbit` |
 
 ### tripo-p2/rabbit.fbx
 
@@ -307,6 +308,7 @@ source maps, as `tools/rig/mouse-maps.py`:
 |---|---|---|
 | `tripo-hand/rabbit-color.webp` | 175,912 bytes | `99dc3a5f28cfadea3c0a49e6b597e7ddca546e75d51ce157aa23c544064ac9eb` |
 | `tripo-hand/rabbit-normal.webp` | 122,630 bytes | `fd26de982bc17d37acd4efe3ae002358162744f36e53b7748bcfcb7de0bf1db2` |
+| `tripo-hand/rabbit-flow.webp` | 24,826 bytes, 256 × 256 | `2fb60f676d87fad70da64d670ab330deaffc22c01de9b7993b2f9f00705394ad` |
 
 **Differences from the source.** The app light is warm and comes from above, so the fur reads
 warmer than in the even gray light of an FBX viewer. The fur has the chroma of the reference

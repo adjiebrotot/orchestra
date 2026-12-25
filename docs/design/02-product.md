@@ -351,8 +351,9 @@ tier has neither. The medium and the low tiers load the color maps and the norma
 at half size (`bodyMapScale`), because the maps of a large cast at full size take four times the GPU
 memory, and a phone browser can lose the WebGL context. A map keeps the size of its load when the
 tier drops later. Only the high tier builds the fine bodies of near players (4.4), because each fine
-body has four times the triangles of its body. No tier has side light shadows, because they cost GPU time in each frame and
-change only small shadows on the players. Each tier keeps MSAA, because with no MSAA the outlines of
+body has four times the triangles of its body. It alone draws the fine strands of the coats (4.5).
+No tier has side light shadows, because they cost GPU time in each frame and change only small
+shadows on the players. Each tier keeps MSAA, because with no MSAA the outlines of
 the players and the hard edges of the props and the instruments show steps (4.5). No tier uses the
 full pixel ratio of a Retina screen, because the GPU time grows with the pixels and the frame target
 of 9.7 comes first. The image is a little softer.

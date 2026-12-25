@@ -363,6 +363,48 @@ export function bodyUvsOf(body: Body): Float32Array | null {
   return uvs;
 }
 
+const uvSpans = new WeakMap<BodyTexture, number>();
+
+/**
+ * Gives the length on the body of one unit of its texture points, in meters (design 4.5, fine
+ * strands): the root of the area of the fur faces over their area on the color map. The points of
+ * `texture` must be loaded.
+ */
+export function bodyUvSpan(texture: BodyTexture): number {
+  let span = uvSpans.get(texture);
+  if (span !== undefined) {
+    return span;
+  }
+  const name = textureNames.get(texture);
+  const body = name === undefined ? null : bodyOf(name);
+  const uvs = body ? bodyUvsOf(body) : null;
+  if (!body || !uvs) {
+    throw new Error(`The texture points of ${texture.file} are not loaded.`);
+  }
+  const { positions, corners } = unpackedBodyMesh(body);
+  let area = 0;
+  let mapArea = 0;
+  for (let c = 0; c + 2 < corners.length; c += 3) {
+    if ((uvs[c * 2] ?? NO_UV) < 0) {
+      continue;
+    }
+    const [a, b, d] = [0, 1, 2].map((k) => (corners[c + k] ?? 0) * 3);
+    const side = (to = 0, axis = 0): number =>
+      (positions[to + axis] ?? 0) - (positions[(a ?? 0) + axis] ?? 0);
+    area += Math.hypot(
+      side(b, 1) * side(d, 2) - side(b, 2) * side(d, 1),
+      side(b, 2) * side(d, 0) - side(b, 0) * side(d, 2),
+      side(b, 0) * side(d, 1) - side(b, 1) * side(d, 0),
+    );
+    const step = (k: number, axis: number): number =>
+      (uvs[(c + k) * 2 + axis] ?? 0) - (uvs[c * 2 + axis] ?? 0);
+    mapArea += Math.abs(step(1, 0) * step(2, 1) - step(2, 0) * step(1, 1));
+  }
+  span = Math.sqrt(area / mapArea);
+  uvSpans.set(texture, span);
+  return span;
+}
+
 /**
  * Gives the `u` and `v` for all `total` player corners (body first, then {@link NO_UV}), or `null`.
  */

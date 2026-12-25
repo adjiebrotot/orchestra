@@ -2,6 +2,9 @@ import { Color, ShaderChunk, Vector2 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
 import { FINISH_ORDER } from '@pawchestra/core/models/mesh.ts';
+import { addStrands } from './fur-strands.ts';
+import type { StrandUniforms } from './fur-strands.ts';
+import type { Coat } from './fur-tile.ts';
 import { MAX_RIM_LIGHTS } from './rim-light.ts';
 
 /**
@@ -81,8 +84,8 @@ float furFace = vMapUv.x >= 0.0 && vRoughnessMapUv.x * ${count} > ${lower} && vR
  */
 const FUR_NORMAL = /* glsl */ `
 vec2 furTilt = ( texture2D( normalMap, vNormalMapUv ).xy * 2.0 - 1.0 ) * normalScale;
-if ( bodyNormalOn > 0.5 && furFace > 0.5 ) {
-  normal = normalize( tbn * vec3( furTilt, 1.0 ) );
+if ( furFace > 0.5 ) {
+  normal = normalize( tbn * vec3( furTilt * step( 0.5, bodyNormalOn ) + furStrandTilt, 1.0 ) );
 }
 `;
 
@@ -132,6 +135,7 @@ if (furFace > 0.5) {
 export function addFurShading(
   shader: WebGLProgramParametersWithUniforms,
   uniforms: FurUniforms,
+  strands: { readonly uniforms: StrandUniforms; readonly coat: Coat },
 ): void {
   if (
     !shader.fragmentShader.includes('#include <normal_fragment_begin>') ||
@@ -150,9 +154,10 @@ export function addFurShading(
   if (rim && !shader.fragmentShader.includes('vec3 lightPoolWorld =')) {
     throw new Error('The rim lights need the pool of the stage lights. Update addFurShading().');
   }
+  const strandMain = addStrands(shader, strands.uniforms, strands.coat);
   shader.fragmentShader = `#define USE_SHEEN\nuniform float bodyNormalOn;\n${shader.fragmentShader}`
     .replace('#include <normal_fragment_begin>', `${furMask()}#include <normal_fragment_begin>`)
-    .replace('#include <normal_fragment_maps>', FUR_NORMAL)
+    .replace('#include <normal_fragment_maps>', `${strandMain}${FUR_NORMAL}`)
     .replace(
       '#include <lights_physical_fragment>',
       `#include <lights_physical_fragment>\n${furSheenMask()}`,

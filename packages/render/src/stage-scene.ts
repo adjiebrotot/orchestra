@@ -80,6 +80,7 @@ import type { FrameBox, UvRect } from './letterbox.ts';
 import { blendFocus, blendShare, mix, modeBlendWeight } from './mode-blend.ts';
 import { boneSpheres, fitPoseSphere } from './bounds.ts';
 import { FineBodies } from './fine-bodies.ts';
+import { setFineStrands } from './fur-strands.ts';
 import { runSliced } from './slices.ts';
 import type { BoneSpheres } from './bounds.ts';
 import {
@@ -607,6 +608,7 @@ export class StageScene {
     this.#canvas = canvas;
     this.#tier = options.tier;
     setBodyMapScale(TIER_SETTINGS[options.tier].bodyMapScale);
+    setFineStrands(TIER_SETTINGS[options.tier].fineStrands);
     this.#reducedMotion = options.reducedMotion;
     this.#devicePixelRatio = options.devicePixelRatio;
     // A GPU with no target of floats renders with no post effects, so its canvas has the MSAA
@@ -1482,6 +1484,7 @@ export class StageScene {
     }
     this.#tier = tier;
     setBodyMapScale(TIER_SETTINGS[tier].bodyMapScale);
+    setFineStrands(TIER_SETTINGS[tier].fineStrands);
     if (this.#view) {
       setLightsTier(this.#view.lights, tier);
       if (this.#view.venue === 'christmas-town') {
