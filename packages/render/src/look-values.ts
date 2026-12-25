@@ -51,6 +51,7 @@ import { SHOT_LOOK } from './shot-light.ts';
 import { SOLO_LIGHT } from './solo-light.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 import { SIDE_GLOW, STAGE_FINISH, STAGE_SHADOW } from './stage.ts';
+import { WEAR_LOOK, WOOD_LOOK } from './surface-grain.ts';
 import { HALL_AIR, TOWN_BACKDROP, TOWN_GLOW, TOWN_LOOK, WOOD_HALL_LOOK } from './venue.ts';
 
 /**
@@ -119,7 +120,9 @@ const LOOK_ROOTS = {
   STAGE_TONE,
   STRING_SWING,
   TIER_SETTINGS,
+  WEAR_LOOK,
   WOOD_HALL_LOOK,
+  WOOD_LOOK,
 } as const;
 
 /**

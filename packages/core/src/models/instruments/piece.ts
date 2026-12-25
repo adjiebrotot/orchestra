@@ -1,6 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { IDENTITY, toQuat, toVec3 } from '../tuples.ts';
 import { applyTransform, transform } from '../mesh.ts';
+import { grainOf, grainPlaces } from '../grain.ts';
 import type { Bounds } from '../bounds.ts';
 import type { Quat, Vec3 } from '../tuples.ts';
 import type { Finish, Rgb, Transform } from '../mesh.ts';
@@ -89,13 +90,32 @@ export class PieceBuilder implements PartSink {
     finish: Finish = 'matte',
     colors?: readonly number[],
   ): void {
-    if (colors) {
-      const mirrored = at.scale[0] * at.scale[1] * at.scale[2] < 0;
-      const placedColors = mirrored ? flipCornerTriples(colors) : colors;
-      this.#parts.push({ corners: this.#place(corners, at), color, colors: placedColors, finish });
-    } else {
-      this.#parts.push({ corners: this.#place(corners, at), color, finish });
+    const mirrored = at.scale[0] * at.scale[1] * at.scale[2] < 0;
+    this.#parts.push({
+      ...this.#part(corners, color, at),
+      ...(colors && { colors: mirrored ? flipCornerTriples(colors) : colors }),
+      finish,
+    });
+  }
+
+  /** Places the corners of a part, and gives them the pattern of the material of its color. */
+  #part(
+    corners: readonly number[],
+    color: Rgb,
+    at: Transform,
+  ): Pick<InstrumentPart, 'corners' | 'color' | 'grain'> {
+    const placed = this.#place(corners, at);
+    const kind = grainOf(color);
+    if (kind === 'none') {
+      return { corners: placed, color };
     }
+    const mirrored = at.scale[0] * at.scale[1] * at.scale[2] < 0;
+    const places = grainPlaces(corners, at, kind, this.#size);
+    return {
+      corners: placed,
+      color,
+      grain: { kind, places: mirrored ? flipCornerTriples(places) : places },
+    };
   }
 
   footprint(corners: readonly number[], at: Transform = transform()): void {
@@ -131,15 +151,15 @@ export class PieceBuilder implements PartSink {
   }
 
   key(key: number, corners: readonly number[], color: Rgb, at: Transform): void {
-    this.#parts.push({ corners: this.#place(corners, at), color, finish: 'matte', key });
+    this.#parts.push({ ...this.#part(corners, color, at), finish: 'matte', key });
   }
 
   string(index: number, corners: readonly number[], color: Rgb, finish: Finish): void {
-    this.#parts.push({ corners: this.#place(corners, transform()), color, finish, string: index });
+    this.#parts.push({ ...this.#part(corners, color, transform()), finish, string: index });
   }
 
   pedal(index: number, corners: readonly number[], color: Rgb, at: Transform): void {
-    this.#parts.push({ corners: this.#place(corners, at), color, finish: 'metal', pedal: index });
+    this.#parts.push({ ...this.#part(corners, color, at), finish: 'metal', pedal: index });
   }
 
   #place(corners: readonly number[], at: Transform, s = this.#size): number[] {

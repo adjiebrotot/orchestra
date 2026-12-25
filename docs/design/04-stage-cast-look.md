@@ -960,17 +960,17 @@ when no light value can match the lit pixels of the reference.
   the hall only (`HALL_WOOD.stageTint`). The room above the stage is darker than the stage. The
   stage is an amber wood with a tone for each plank and dark seams, and a baked light
   (`SIDE_GLOW`) keeps its sides from black. The chairs are a honey wood. The music stands are
-  black with a warm gray desk, because black desks were the largest shapes of some close shots.
+  black with a neutral gray desk, because black desks were the largest shapes of some close shots.
 - **Species colors.** `SPECIES_COLORS` gives each species the fur, the belly, and the accent color.
   A body keeps the face colors of its rig (4.4). The UI seat dots read the fur color, and a
   color rule of a rig can move the fur toward it. All bead eyes are black with a light. A body that
   shows the eyes of its mesh takes the eye colors of its color map (4.4, "Hand rig").
 - **Instrument colors.** `INSTRUMENT_COLORS`. The bowed strings are varnished wood with a lighter
   top and darker edges, ebony fittings, a rosewood chin rest, and a dark gray shoulder rest. The
-  clarinet and the oboe are black lacquer with silver keys, the bassoon is a dark red maple, the
+  clarinet and the oboe are black lacquer with silver keys, the bassoon is a dark red wood, the
   flutes are silver, and the brass is gold with lit bells and nickel silver trim. The piano is a
   black polish with a gold plate, light steel strings, and copper bass strings in its open case
-  (`PIANO_INSIDE`). The harp is varnished maple with a lighter soundboard, gilded parts, and red C
+  (`PIANO_INSIDE`). The harp is a pale varnished wood with a lighter soundboard, gilded parts, and red C
   strings and dark blue F strings. The timpani are a deep red-brown copper in a black frame with
   chrome lugs (`kettle`), because a lighter copper read as a peach plastic in the hall light. The
   heads of the timpani and the drums are a warm cream (`drumHead`), because a white head clipped
@@ -997,7 +997,8 @@ axes of the mesh, and the mesh uses the detached bind mode of three.js with the 
 
 | Finish    | Parts                                                     | Intent                                                                |
 | --------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
-| `matte`   | Cloth, raw wood, the stage, the props, and the bodies.    | No gloss. A body smooths the angles below its crease angle.    |
+| `matte`   | Cloth, raw wood, the stage, the sheets, and the bodies.   | No gloss. A body smooths the angles below its crease angle.    |
+| `satin`   | The waxed wood of the chairs and the stools, and the painted steel of the stands. | A soft highlight on each round edge, with smooth normals. |
 | `varnish` | The varnished wood of the bowed strings, the harp, the bassoon, the drums, and the xylophone. | A soft gloss.                                                         |
 | `lacquer` | The black lacquer of the piano bench, the woodwinds, and the timpani frame, and the bead eyes. | A sharp gloss.                                                        |
 | `metal`   | Brass, bronze, copper, chrome, nickel silver, and silver. | High metalness with low roughness and a strong environment reflection, so brass and copper show dark bodies and colored highlights. |
@@ -1006,6 +1007,19 @@ axes of the mesh, and the mesh uses the detached bind mode of three.js with the 
 | `string`  | The strings in the open piano.                            | The values of `metal`. A string thinner than a pixel fades toward the color of the plate below it (`STRING_FADE`), because thin strings make a moiré. |
 | `felt`    | The felt and the yarn heads of the mallets and the beater. | No gloss, as `matte`, with smooth normals, so that a small round head does not shade as a cut stone. |
 | `drumhead` | The heads of the timpani.                                 | A soft satin sheen between `matte` and `varnish`, with smooth normals. |
+
+**Grain.** A finish gives the gloss of a part, and its material gives the pattern of its surface. A
+color of `SCENE_COLORS` or `INSTRUMENT_COLORS` names its material (`GRAINS` of `models/grain.ts`),
+so each part with that color gets the pattern. The builders give each corner a place in the pattern
+(`grainPlaces()`), with the grain along the longest side of the part, and the mesh keeps the
+places in the attribute `grain`. The shader reads them as a solid through the part
+(`addSurfaceGrain()` of `packages/render/src/surface-grain.ts`), so the pattern has no seam and
+needs no image. A wood shows growth rings, fibers, slow changes of the tone, and the flames of a
+figured maple (`WOOD_LOOK`). A metal, a paint, a leather, a felt, a skin, and a paper show the wear
+of the surface (`WEAR_LOOK`). The pattern is an exponent on the color, so a dark wood keeps its
+hue. It also changes the roughness, and the coarse patterns tilt the normal. Each pattern fades out
+before it is thinner than a pixel, so a far part shows no shimmer. A mesh with no attribute, such as
+the stage, shows no pattern.
 
 Each finish also has two environment reflection factors: `reflection` in the red channel of the
 finish table, and `graze` in the alpha channel (`addFinishReflection()` of
