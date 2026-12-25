@@ -2529,9 +2529,13 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
 - **Streaks.** The app has no anamorphic streaks, because only the hall lamps pass the bloom
   threshold and the shots do not show them.
 - **Grade.** The final pass does the tone mapping, a grade (`gradeColor()`, `GRADE` of
-  `packages/render/src/grade.ts`), a vignette, and a grain. `pnpm look-lab` fits the grade to
-  `orchestra-latest.png`. The curve keeps the soft shoulder of AgX, because a steep shoulder
-  clips the floor and the white fur.
+  `packages/render/src/grade.ts`), a vignette, and a grain. The grade works in Oklab, so a change of
+  the contrast moves no hue. The curve makes the shadows deeper and keeps the lights below white.
+  AgX moves a bright orange toward pink and takes chroma from the lit wood. So the grade turns the
+  oranges back toward yellow (`GRADE.hue`) and gives the clear colors more chroma (`GRADE.chroma`).
+  The deep red of the hall is outside the reach of the turn. The neutral colors lose a little
+  chroma, so white and gray fur stay white and gray as in `orchestra-latest.png`. The vignette and
+  the grain are light, because a 4K image shows its detail to the corners.
 - **Letterbox** (2.5). Each target keeps the size of the canvas, and a scissor limits each pass to
   the letterbox (`cropTarget()` of `packages/render/src/letterbox.ts`). Each sample stays in the
   written part of its source (`SOURCE_CLAMP` of `packages/render/src/post-shaders.ts`), and the

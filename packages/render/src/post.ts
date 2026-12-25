@@ -69,9 +69,9 @@ export const POST_LOOK = {
   diffusion: 0.015,
   /** The factor of the bloom for each channel, for the warm halation of film around a light. */
   halation: [1.15, 0.95, 0.8],
-  vignette: 0.45,
+  vignette: 0.34,
   /** In display values. */
-  grain: 0.035,
+  grain: 0.02,
 } as const;
 
 /**
@@ -83,7 +83,7 @@ export const FRAME_VIGNETTE = {
    * The part of the light that the vignette takes from the corners of the frame. A close shot
    * multiplies it by the ratio of `SHOT_LOOK.vignette` to `POST_LOOK.vignette`.
    */
-  strength: 0.55,
+  strength: 0.42,
   /**
    * The start and the end of the fall from the middle of the frame: 1 at the middle of each edge,
    * and the square root of 2 at the corners.
