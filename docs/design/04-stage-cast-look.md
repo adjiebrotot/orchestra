@@ -1084,8 +1084,8 @@ faces: the faces with texture points and the finish `matte`. The eyeballs, the g
   Reason: with no strands, the fur reads as smooth plastic beside the other bodies. One height
   gives both maps, so each dark groove of the color map is also a groove of the normals. Thus
   short and weak strands keep the fur from a look of carved wood or clay.
-- **Fine strands.** The maps of a body are soft in a 4K close shot. So the high tier adds a small
-  tile of strands over the fur (`packages/render/src/fur-strands.ts`, `COAT_LOOK`), which keeps its
+- **Fine strands.** The maps of a body are soft in a 4K close shot. So the high tier and the studio tier add a
+  small tile of strands over the fur (`packages/render/src/fur-strands.ts`, `COAT_LOOK`), which keeps its
   detail at each distance. `coatTileSteps()` draws the tile from seeded locks of strands. A flow map
   beside the color map (`<name>-flow.webp`, `tools/rig/fur-flow.py`) gives the direction of the fur
   and its amount, and the bare skin of an ear or a face has none. The tile turns in fixed steps, and

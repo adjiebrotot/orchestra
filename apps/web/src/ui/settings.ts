@@ -27,6 +27,9 @@ export const SCENE_PICTURES: Readonly<Record<SceneId, string>> = {
   'sunny-island': 'scenes/sunny-island.webp',
 };
 
+/** The most buttons that fit in one line of the drawer. */
+const LINE_OPTIONS = 4;
+
 class Segmented<T extends string> {
   readonly element: HTMLElement;
   readonly #buttons: readonly (readonly [T, HTMLButtonElement])[];
@@ -38,6 +41,7 @@ class Segmented<T extends string> {
     pictures: Readonly<Record<T, string>> | null = null,
   ) {
     this.element = createElement('div', pictures ? 'segmented has-pictures' : 'segmented');
+    this.element.classList.toggle('is-long', !pictures && options.length > LINE_OPTIONS);
     this.element.setAttribute('role', 'group');
     this.element.setAttribute('aria-label', label);
     this.#buttons = options.map((option) => {

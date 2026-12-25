@@ -1,9 +1,10 @@
 /**
  * A quality tier of the renderer (design 2.6). `medium-125` and `medium-100` are the steps of the
  * automatic tier between the medium and the low tier: the medium tier with the largest pixel ratio
- * 1.25 and 1.0. The setting "Quality" has no button for them.
+ * 1.25 and 1.0. The setting "Quality" has no button for them. The automatic tier never takes
+ * `studio`, which is for a 4K screen, a 4K video, and a still.
  */
-export type QualityTier = 'high' | 'medium' | 'medium-125' | 'medium-100' | 'low';
+export type QualityTier = 'studio' | 'high' | 'medium' | 'medium-125' | 'medium-100' | 'low';
 
 /** MSAA is on in all tiers. */
 interface TierSettings {
@@ -84,6 +85,22 @@ const MEDIUM_TIER = {
  * the pixel count is a smooth lever, and the post effects make the look of the film.
  */
 export const TIER_SETTINGS = {
+  studio: {
+    shadowMapSize: 4096,
+    shadowRadius: 8,
+    // A 4K screen has the ratio 1.5 to 2.
+    maxPixelRatio: 2,
+    bloomLevels: 6,
+    blurSamples: 64,
+    motes: 140,
+    beamSamples: 6,
+    contactSamples: 16,
+    surfaceLevel: 1,
+    floorGloss: true,
+    bodyMapScale: 1,
+    fineBodyPixels: 220,
+    fineStrands: true,
+  },
   high: {
     shadowMapSize: 2048,
     // 5 in place of 3: with 3, the shadow of an arm on the white trunk of the rabbit shows black

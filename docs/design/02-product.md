@@ -343,20 +343,24 @@ page starts in Free mode (`app/camera-mode.ts`).
 
 ## 2.6 Quality tiers and browser support
 
-The tiers are High, Medium, and Low (`TIER_SETTINGS` of `packages/render/src/quality.ts`). The low
-tier has no bloom, no depth of field, and no dust motes. Only the high tier has the floor gloss and
-the full contact shade at half size (4.5), because they read the depth many times for each pixel.
-The medium tier has a cheap contact shade at a quarter size, so a phone does not look flat. The low
-tier has neither. The medium and the low tiers load the color maps and the normal maps of the bodies
-at half size (`bodyMapScale`), because the maps of a large cast at full size take four times the GPU
-memory, and a phone browser can lose the WebGL context. A map keeps the size of its load when the
-tier drops later. Only the high tier builds the fine bodies of near players (4.4), because each fine
-body has four times the triangles of its body. It alone draws the fine strands of the coats (4.5).
-No tier has side light shadows, because they cost GPU time in each frame and change only small
-shadows on the players. Each tier keeps MSAA, because with no MSAA the outlines of
-the players and the hard edges of the props and the instruments show steps (4.5). No tier uses the
-full pixel ratio of a Retina screen, because the GPU time grows with the pixels and the frame target
-of 9.7 comes first. The image is a little softer.
+The tiers are Studio, High, Medium, and Low (`TIER_SETTINGS` of `packages/render/src/quality.ts`).
+Studio is the tier for a 4K screen, a 4K film, and a still. It has each effect of High, with the
+full pixel ratio of the screen, a larger shadow map, and more samples of the blur, the contact
+shade, and the haze. The automatic tier never takes it, because its GPU time does not fit the frame
+target of 9.7 on each device. The low tier has no bloom, no depth of field, and no dust motes. Only
+the studio and the high tiers have the floor gloss and the full contact shade at half size (4.5),
+because they read the depth many times for each pixel. The medium tier has a cheap contact shade at
+a quarter size, so a phone does not look flat. The low tier has neither. The medium and the low
+tiers load the color maps and the normal maps of the bodies at half size (`bodyMapScale`), because
+the maps of a large cast at full size take four times the GPU memory, and a phone browser can lose
+the WebGL context. A map keeps the size of its load when the tier drops later. Only the studio and
+the high tiers build the fine bodies of near players (4.4), because each fine body has four times
+the triangles of its body. They alone draw the fine strands of the coats (4.5). No tier has side
+light shadows, because they cost GPU time in each frame and change only small shadows on the
+players. Each tier keeps MSAA, because with no MSAA the outlines of the players and the hard edges
+of the props and the instruments show steps (4.5). High does not use the full pixel ratio of a
+Retina screen, because the GPU time grows with the pixels and the frame target of 9.7 comes first.
+The image is a little softer.
 
 The glow of the bloom keeps its size in the picture at each resolution: an image twice as high takes
 one more level (`bloomLevelsAt()` of `packages/render/src/post.ts`). Thus a 4K film looks as its
@@ -583,13 +587,13 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     while it plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
   - **Settings**: "Scene" (Concert hall, Wood hall, Town, Island, 4.5), "Section size" (Auto, One
     per part, Full, 3.8), the checkbox "No pig", "Show notes" (Off, Note lights, Sheet music,
-    `NOTES_OPTIONS`), "Quality" (Auto, High, Medium, Low), "Frame rate" (Auto, 60 fps, 30 fps), and
-    "Wireframe" (Off, On, 4.5). "Scene" comes first and "Section size" next, because both change
-    what stands on the stage. "Auto" names its current value, such as "Auto (High)".
-    `SETTING_HELP` gives the help lines. A counter beside "Frame rate" shows the drawn rate
-    (`measuredFrameRate()`). The note lights and the sheet music take one place, so "Show notes"
-    selects one of them or none (11.6). "Wireframe" starts off, and the page does not store its
-    state (2.7).
+    `NOTES_OPTIONS`), "Quality" (Auto, Studio, High, Medium, Low, with "Auto" on a line of its own),
+    "Frame rate" (Auto, 60 fps, 30 fps), and "Wireframe" (Off, On, 4.5). "Scene" comes first and
+    "Section size" next, because both change what stands on the stage. "Auto" names its current
+    value, such as "Auto (High)". `SETTING_HELP` gives the help lines. A counter beside "Frame rate"
+    shows the drawn rate (`measuredFrameRate()`). The note lights and the sheet music take one
+    place, so "Show notes" selects one of them or none (11.6). "Wireframe" starts off, and the page
+    does not store its state (2.7).
   - **No pig**: the checkbox builds the scene again with no pig on the stage (4.3), and the local
     storage keeps it. Reason: a pig on the stage can offend the audience of some pieces, such as a
     national anthem.

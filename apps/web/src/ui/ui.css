@@ -2346,6 +2346,20 @@ body.is-building #stage {
   border-left: 2px solid var(--line-faint);
 }
 
+/* A control with more values than one line holds: "Auto" has the first line. */
+.segmented.is-long {
+  flex-wrap: wrap;
+}
+
+.segmented.is-long button:first-child {
+  flex-basis: 100%;
+  border-bottom: 2px solid var(--line-faint);
+}
+
+.segmented.is-long button:nth-child(2) {
+  border-left: 0;
+}
+
 .segmented button[aria-pressed='true'] {
   background: var(--accent);
   color: var(--on-accent);
