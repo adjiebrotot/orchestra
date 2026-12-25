@@ -219,6 +219,18 @@ export function bloomSizes(width: number, height: number, levels: number): [numb
   return sizes;
 }
 
+/** The height of an image for which the tiers give the number of bloom levels, in pixels. */
+const BLOOM_HEIGHT = 1080;
+
+/**
+ * Gives the number of bloom levels for an image of a height in pixels. Each level doubles the width
+ * of the glow in pixels, so an image twice as high takes one more level, and the glow keeps its size
+ * in the picture.
+ */
+export function bloomLevelsAt(levels: number, height: number): number {
+  return levels === 0 ? 0 : levels + Math.max(0, Math.round(Math.log2(height / BLOOM_HEIGHT)));
+}
+
 /** Creates a float render target. `packed` has no alpha channel. */
 function floatTarget(
   width: number,
@@ -645,7 +657,7 @@ export class PostPipeline {
     const height = this.#height;
     const format = this.#format;
     const settings = TIER_SETTINGS[this.#tier];
-    const sizes = bloomSizes(width, height, settings.bloomLevels);
+    const sizes = bloomSizes(width, height, bloomLevelsAt(settings.bloomLevels, height));
     const blur = settings.blurSamples > 0;
     const [halfWidth, halfHeight] = bloomSizes(width, height, 1)[0] ?? [1, 1];
     let depth: WebGLRenderTarget | null = null;

@@ -16,7 +16,10 @@ interface TierSettings {
    */
   readonly shadowRadius: number;
   readonly maxPixelRatio: number;
-  /** The number of levels of the bloom, from half size down. 0 turns the bloom off. */
+  /**
+   * The number of levels of the bloom, from half size down, for an image that is 1080 pixels high
+   * (`bloomLevelsAt()` of `post.ts`). 0 turns the bloom off.
+   */
   readonly bloomLevels: number;
   /** The number of samples of the depth of field for each pixel. 0 turns it off. */
   readonly blurSamples: number;
