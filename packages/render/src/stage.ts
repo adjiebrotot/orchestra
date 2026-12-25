@@ -770,9 +770,12 @@ export function createStageMaterial(
   text: StageTextUniforms = noStageTextUniforms(),
 ): MeshPhysicalMaterial {
   const [textFloor, textFront, textWide] = stageTextBoxes(stageSide, podium);
+  // The faces keep the normals of the geometry. The flat shading of three.js derives a normal from
+  // the change of the place between two pixels. That change has no direction on a far seam, whose
+  // strip is narrower than a pixel. One such pixel in the captured environment turns each lit
+  // surface black.
   const material = new MeshPhysicalMaterial({
     vertexColors: true,
-    flatShading: true,
     roughness: surface.roughness,
     metalness: 0,
     clearcoat: surface.clearcoat,

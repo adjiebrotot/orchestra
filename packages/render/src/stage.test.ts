@@ -23,7 +23,7 @@ describe('createStageMaterial (design 4.5, materials)', () => {
     expect(material.roughness).toBeLessThan(0.85);
     expect(material.metalness).toBe(0);
     expect(material.vertexColors).toBe(true);
-    expect(material.flatShading).toBe(true);
+    expect(material.flatShading).toBe(false);
   });
 
   it('adds the grain, the baked light of the sides, and the pool to the standard shader', () => {
