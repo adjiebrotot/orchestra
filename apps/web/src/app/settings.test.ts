@@ -31,6 +31,7 @@ describe('the setting texts (design 2.8)', () => {
     ]);
     expect(QUALITY_OPTIONS.map((option) => option.label)).toEqual([
       'Auto',
+      'Studio',
       'High',
       'Medium',
       'Low',
