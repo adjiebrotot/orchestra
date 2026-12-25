@@ -1078,6 +1078,17 @@
   "publicDomain": false
  },
  {
+  "slug": "we-are-singapore",
+  "country": "Singapore",
+  "title": "We Are Singapore",
+  "keywords": "",
+  "flag": "sg",
+  "file": "we-are-singapore",
+  "fullSec": 185,
+  "chorusSec": 56,
+  "publicDomain": false
+ },
+ {
   "slug": "somalia",
   "country": "Somalia",
   "title": "Qolobaa Calankeed",
