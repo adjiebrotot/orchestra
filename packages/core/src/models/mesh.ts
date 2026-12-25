@@ -33,10 +33,12 @@ interface FinishValues {
   readonly crease: number;
 }
 
-/** Design 4.5, materials. The key order sets the indices in {@link MeshData.finishes}. */
+/**
+ * Design 4.5, materials. The key order sets the indices in {@link MeshData.finishes}. The packed
+ * bodies store these indices, so a new finish goes at the end.
+ */
 export const FINISHES = {
   matte: { roughness: 0.85, metalness: 0, reflection: 1, graze: 1, crease: 0 },
-  satin: { roughness: 0.5, metalness: 0, reflection: 1.3, graze: 2.5, crease: 60 },
   varnish: { roughness: 0.3, metalness: 0, reflection: 1.8, graze: 1, crease: 60 },
   lacquer: { roughness: 0.16, metalness: 0, reflection: 2.2, graze: 1, crease: 60 },
   metal: { roughness: 0.18, metalness: 0.9, reflection: 4, graze: 1, crease: 60 },
@@ -45,6 +47,7 @@ export const FINISHES = {
   string: { roughness: 0.18, metalness: 0.9, reflection: 4, graze: 1, crease: 60 },
   felt: { roughness: 0.9, metalness: 0, reflection: 1, graze: 1, crease: 60 },
   drumhead: { roughness: 0.45, metalness: 0, reflection: 1.5, graze: 1, crease: 60 },
+  satin: { roughness: 0.5, metalness: 0, reflection: 1.3, graze: 2.5, crease: 60 },
 } as const satisfies Readonly<Record<Finish, FinishValues>>;
 
 export const FINISH_ORDER: readonly Finish[] = Object.keys(FINISHES).filter(
