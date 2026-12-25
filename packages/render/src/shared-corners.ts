@@ -52,6 +52,61 @@ function vertexHash(channels: readonly Channel[], v: number): number {
   return hash >>> 0;
 }
 
+interface DistinctVertices {
+  /** The number in `kept` of the first vertex with the same bits, for each vertex. */
+  readonly index: Uint32Array;
+  readonly kept: Uint32Array;
+}
+
+function distinctVertices(channels: readonly Channel[], count: number): DistinctVertices {
+  let slots = 1;
+  while (slots < count * 2) {
+    slots *= 2;
+  }
+  const table = new Int32Array(slots).fill(-1);
+  const index = new Uint32Array(count);
+  const kept = new Uint32Array(count);
+  let keptCount = 0;
+  for (let v = 0; v < count; v++) {
+    let slot = vertexHash(channels, v) & (slots - 1);
+    for (;;) {
+      const id = table[slot] ?? -1;
+      if (id < 0) {
+        table[slot] = keptCount;
+        kept[keptCount] = v;
+        index[v] = keptCount;
+        keptCount += 1;
+        break;
+      }
+      if (sameVertex(channels, kept[id] ?? 0, v)) {
+        index[v] = id;
+        break;
+      }
+      slot = (slot + 1) & (slots - 1);
+    }
+  }
+  return { index, kept: kept.subarray(0, keptCount) };
+}
+
+/**
+ * Gives the first vertex with the same bits in all `attributes` for each of the first `count`
+ * vertices.
+ */
+export function firstSameVertices(
+  attributes: readonly BufferAttribute[],
+  count: number,
+): Uint32Array {
+  const channels = attributes.map((attribute): Channel => {
+    const bits = bitsOf(attribute.array);
+    if (!bits) {
+      throw new Error('An attribute of a player has an array type with no compare by bits.');
+    }
+    return { bits, size: attribute.itemSize };
+  });
+  const { index, kept } = distinctVertices(channels, count);
+  return index.map((id) => kept[id] ?? 0);
+}
+
 function keptAttribute(attribute: BufferAttribute, kept: Uint32Array): BufferAttribute {
   const size = attribute.itemSize;
   const from = attribute.array;
@@ -105,35 +160,8 @@ export function shareCorners(geometry: BufferGeometry): BufferGeometry {
     channels.push({ bits, size: attribute.itemSize });
   }
 
-  const count = position.count;
-  let slots = 1;
-  while (slots < count * 2) {
-    slots *= 2;
-  }
-  const table = new Int32Array(slots).fill(-1);
-  const index = new Uint32Array(count);
-  const kept = new Uint32Array(count);
-  let keptCount = 0;
-  for (let v = 0; v < count; v++) {
-    let slot = vertexHash(channels, v) & (slots - 1);
-    for (;;) {
-      const id = table[slot] ?? -1;
-      if (id < 0) {
-        table[slot] = keptCount;
-        kept[keptCount] = v;
-        index[v] = keptCount;
-        keptCount += 1;
-        break;
-      }
-      if (sameVertex(channels, kept[id] ?? 0, v)) {
-        index[v] = id;
-        break;
-      }
-      slot = (slot + 1) & (slots - 1);
-    }
-  }
-
-  const keptCorners = kept.subarray(0, keptCount);
+  const { index, kept: keptCorners } = distinctVertices(channels, position.count);
+  const keptCount = keptCorners.length;
   for (const [i, name] of names.entries()) {
     const attribute = attributes[i];
     if (attribute) {
@@ -155,6 +183,11 @@ export function shareCorners(geometry: BufferGeometry): BufferGeometry {
 const DEPTH_ATTRIBUTES = ['position', 'skinIndex', 'skinWeight'] as const;
 
 const depthGeometries = new WeakMap<BufferGeometry, BufferGeometry>();
+
+/** Keeps `depth` as the depth geometry of `geometry` for {@link depthGeometryOf}. */
+export function keepDepthGeometry(geometry: BufferGeometry, depth: BufferGeometry): void {
+  depthGeometries.set(geometry, depth);
+}
 
 /**
  * Creates the geometry of the depth passes and of the shadow maps of a geometry, and keeps it for

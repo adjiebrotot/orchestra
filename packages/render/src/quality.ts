@@ -40,6 +40,11 @@ interface TierSettings {
    * memory.
    */
   readonly bodyMapScale: 1 | 0.5;
+  /**
+   * The size at which a player shows its fine body (`fine-bodies.ts`), in pixels for each meter.
+   * `Infinity` keeps the coarse bodies and builds no fine ones.
+   */
+  readonly fineBodyPixels: number;
 }
 
 const MEDIUM_TIER = {
@@ -54,6 +59,7 @@ const MEDIUM_TIER = {
   surfaceLevel: 2,
   floorGloss: false,
   bodyMapScale: 0.5,
+  fineBodyPixels: Infinity,
 } as const satisfies TierSettings;
 
 /**
@@ -88,6 +94,8 @@ export const TIER_SETTINGS = {
     surfaceLevel: 1,
     floorGloss: true,
     bodyMapScale: 1,
+    // At this size, the corners of the coarse outline of an arm stand half a pixel off its curve.
+    fineBodyPixels: 300,
   },
   medium: MEDIUM_TIER,
   'medium-125': { ...MEDIUM_TIER, maxPixelRatio: 1.25 },
@@ -104,6 +112,7 @@ export const TIER_SETTINGS = {
     surfaceLevel: 1,
     floorGloss: false,
     bodyMapScale: 0.5,
+    fineBodyPixels: Infinity,
   },
 } as const satisfies Readonly<Record<QualityTier, TierSettings>>;
 

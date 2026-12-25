@@ -853,6 +853,13 @@ interface SeatExtras {
   `bodyNormals()`). A body can also blend its face colors (`colorBlend`), and no body of the app
   takes it. A corrective shape changes the normals of the corners near its moved vertices only, so
   `bodyCorrectiveNormalsSteps()` calculates these corners again for each shape, and no other.
+- **Fine bodies.** The outline of a body shows the corners of its triangles in a close shot. So the
+  high tier shows a fine body for each player that is large in the picture (`fineBodyPixels` of
+  2.6). `refineMeshSteps()` of `models/refine.ts` cuts each triangle into four and keeps the old
+  vertices. Each new vertex lies on a smooth curve between the two ends of its edge
+  (`LARGEST_BEND` limits the curve), so an elbow and a paw show round outlines. The instrument
+  keeps its triangles. The build runs in slices after the first frame (`fine-bodies.ts`), so the
+  first frame does not wait for it. The wireframe view shows the coarse bodies.
 - **Bind mesh.** `buildBody()` gives the mesh in the bind pose of the player, with two bones for
   each corner, for the footprints, the budgets, and the tests.
 - **Recast role.** A role tool tests a body in a role that is not its own with a recast role
