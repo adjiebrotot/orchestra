@@ -1116,8 +1116,9 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
 - **Key light** (`KEY_PLACE`). A warm `SpotLight` far in front of the stage, high and to the
   left, acts as the front light of a concert hall. The shadows fall back, beside the players in
   the default view. Each body keeps a lit side and a shade side. The intensity grows with the
-  square of the distance, so each stage size gets the same light. A light setup can put the key
-  light at another angle ("Light setups" below).
+  square of the distance, so each stage size gets the same light. Its color is a warm white. The
+  wood of the stage and the hall gives the scene its warmth, because an amber lamp turns white fur
+  peach. A light setup can put the key light at another angle ("Light setups" below).
 - **Shadow fit** (`SHADOW_FIT` of `shots/shadow-fit.ts`, `fitKeyShadow()`). The texels of the
   shadow map of the whole stage are too large for the shadow of a paw or a bow. So a section shot
   fits the map to a sphere around the target of the shot, with a radius from the frame of the
@@ -1142,7 +1143,7 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   back-row lights keep the back rows almost as bright as the front rows. These lights are a warm
   white, so white, gray, and purple fur keep their colors.
 - **Fill light** (`FILL`). A `HemisphereLight` with a neutral gray sky keeps white and gray fur
-  neutral. Its warm amber ground lights the undersides of the players, as the light from the lit
+  neutral. Its muted brown ground lights the undersides of the players, as the light from the lit
   walnut stage does. Each other venue sets its own sky and ground colors (`VenueLook`).
 - **Pool** (`LIGHT_POOL`, `addLightPool()`). A factor in the shaders makes a pool on the
   conductor and the middle of the orchestra, because a separate light costs GPU time. A hot spot
