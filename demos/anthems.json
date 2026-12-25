@@ -66,6 +66,17 @@
   "publicDomain": true
  },
  {
+  "slug": "i-am-australian",
+  "country": "Australia",
+  "title": "I Am Australian",
+  "keywords": "",
+  "flag": "au",
+  "file": "i-am-australian",
+  "fullSec": 272,
+  "chorusSec": 74,
+  "publicDomain": false
+ },
+ {
   "slug": "austria",
   "country": "Austria",
   "title": "Land der Berge, Land am Strome",
