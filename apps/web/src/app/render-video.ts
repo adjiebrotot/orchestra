@@ -55,6 +55,9 @@ const STARVED_SEC = 10;
 /** The time without audio after which the render stops its wait for the last audio, in milliseconds. */
 const AUDIO_WAIT_MS = 3000;
 
+/** The part of the time of a frame by which the page can draw it early. */
+const EARLY_SHARE = 0.25;
+
 /** The frames of audio in one packet of each audio codec, for a chunk that has no duration. */
 const PACKET_FRAMES = { aac: 1024, opus: 960 } as const;
 
@@ -611,7 +614,7 @@ export class VideoRender {
    */
   frame(songSec: number, overlay?: (context: CanvasRenderingContext2D) => void): void {
     const encoder = this.#video;
-    if (!encoder || this.#error || songSec < this.#nextFrameSec - 0.25 / this.#format.fps) {
+    if (!encoder || this.#error || songSec < this.#nextFrameSec - EARLY_SHARE / this.#format.fps) {
       return;
     }
     if (this.#lastFrameSec >= this.#endSec) {
@@ -640,7 +643,8 @@ export class VideoRender {
       this.#videoEndMs = performance.now();
     }
     const step = 1 / this.#format.fps;
-    this.#nextFrameSec = (Math.floor(time / step + 1e-6) + 1) * step;
+    // An early frame takes the place of its step, so that the step gets no second frame.
+    this.#nextFrameSec = (Math.floor(time / step + EARLY_SHARE + 1e-6) + 1) * step;
   }
 
   /**
