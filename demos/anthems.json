@@ -66,6 +66,17 @@
   "publicDomain": true
  },
  {
+  "slug": "i-am-australian",
+  "country": "Australia",
+  "title": "I Am Australian",
+  "keywords": "",
+  "flag": "au",
+  "file": "i-am-australian",
+  "fullSec": 272,
+  "chorusSec": 74,
+  "publicDomain": false
+ },
+ {
   "slug": "austria",
   "country": "Austria",
   "title": "Land der Berge, Land am Strome",
@@ -1064,6 +1075,28 @@
   "file": "the-road-ahead",
   "fullSec": 234,
   "chorusSec": 42,
+  "publicDomain": false
+ },
+ {
+  "slug": "we-are-singapore",
+  "country": "Singapore",
+  "title": "We Are Singapore",
+  "keywords": "",
+  "flag": "sg",
+  "file": "we-are-singapore",
+  "fullSec": 185,
+  "chorusSec": 56,
+  "publicDomain": false
+ },
+ {
+  "slug": "where-i-belong",
+  "country": "Singapore",
+  "title": "Where I Belong",
+  "keywords": "",
+  "flag": "sg",
+  "file": "where-i-belong",
+  "fullSec": 171,
+  "chorusSec": 52,
   "publicDomain": false
  },
  {
