@@ -37,6 +37,12 @@ export const STAGE_FINISH = {
   /** The largest change of the wood color by the grain, as a factor. */
   grain: 0.16,
   grainRoughness: 0.12,
+  /** The largest change of the wood color by the growth rings of a plank, as an exponent. */
+  figure: 0.34,
+  /** The width of one growth ring, in meters: wide enough to read beside a player. */
+  ring: 0.0085,
+  /** The change of the wood color by the fibers and the pores in a close shot, as an exponent. */
+  fibers: 0.3,
   /**
    * The factor of the direct gloss of the lights on the wood below the lacquer. A gloss has the
    * color of the light, and the factor 2.0 of a broad gloss made the lit floor pale: a saturation
@@ -188,6 +194,7 @@ export function setFinishMaterial(material: MeshPhysicalMaterial, finish: StageF
 const STAGE_GLSL = /* glsl */ `
 varying vec3 vStagePosition;
 varying vec3 vStageNormal;
+flat varying vec3 vPlankTone;
 uniform float uHalfSide;
 uniform float uCornerCut;
 uniform sampler2D uStageBake;
@@ -356,8 +363,8 @@ uniform vec3 uSeamColor;
 uniform vec3 uSkirtColor;
 uniform vec3 uPlank;
 ${WOOD_GRAIN_GLSL}
-// A number from 0 to 1 for each plank. Each plank has its own tone in the vertex colors, and the
-// tone is the same at each point of the plank.
+// A number from 0 to 1 for each plank, from its own tone in the vertex colors. Give it the flat
+// tone, because the small error of an interpolated tone gives each pixel its own number.
 float plankNumber(vec3 color) {
   return fract(sin(dot(color, vec3(1271.1, 3117.7, 7451.3))) * 43758.5453);
 }
@@ -422,10 +429,46 @@ vec2 stageBake = stageBakeAt(vStagePosition, normalize(vStageNormal));
  * plank starts at its own place, so the grain does not run on across a joint.
  */
 const PLANK_GLSL = /* glsl */ `
-float stagePlank = plankNumber(vColor.rgb);
+float stagePlank = plankNumber(vPlankTone);
 float stageSeam = seamOf(vColor.rgb);
 float grain = woodGrain(vStagePosition + vec3(stagePlank * 41.0, 0.0, stagePlank * 0.37));
 diffuseColor.rgb *= 1.0 + uGrain * grain;
+{
+  // The boards of a side run along the side.
+  vec3 boardNormal = normalize(vStageNormal);
+  vec2 board = boardNormal.y > 0.7
+    ? vStagePosition.xz
+    : vec2(dot(vStagePosition.xz, vec2(-boardNormal.z, boardNormal.x)), vStagePosition.y);
+  vec2 boardWidth = fwidth(board);
+  float figurePixel = max(boardWidth.x * 0.15, boardWidth.y);
+  float ringFade = (1.0 - stageSeam) * (1.0 - smoothstep(0.25, 0.8, figurePixel / ${STAGE_FINISH.ring.toFixed(4)}));
+  if (ringFade > 0.0) {
+    // The saw cuts the rings of the log at a flat angle, so they draw long arches on a plank. The
+    // sine keeps the side of the log continuous across a plank, whose place in its row is unknown.
+    float log1 = fract(stagePlank * 17.31);
+    float log2 = fract(stagePlank * 53.77);
+    float along = board.x + stagePlank * 41.0;
+    float side = 0.15 * sin(board.y * 7.0 + log1 * 6.2832);
+    float deep = 0.012 + 0.05 * log2 + 0.05 * sin(along * (0.5 + log1) + log2 * 6.2832);
+    float sway = (woodNoise(vec2(along * 1.7, board.y * 9.0)) - 0.5) * 0.03;
+    float ring = length(vec2(side, deep)) + sway;
+    ring /= ${STAGE_FINISH.ring.toFixed(4)};
+    float ringPart = fract(ring);
+    float late = smoothstep(0.15, 0.82, ringPart) * (1.0 - smoothstep(0.86, 1.0, ringPart));
+    float ringDepth = 0.5 + woodHash(vec2(floor(ring), stagePlank));
+    float depth = (late * ringDepth - 0.4) * ${STAGE_FINISH.figure.toFixed(4)} * ringFade;
+    float fiberFade = 1.0 - smoothstep(0.0008, 0.003, figurePixel);
+    if (fiberFade > 0.0) {
+      float fiber = woodNoise(vec2(along * 14.0, board.y * 520.0)) - 0.5;
+      float pore = smoothstep(0.68, 0.94, woodNoise(vec2(along * 38.0, board.y * 800.0)));
+      depth += (fiber + pore * (0.5 + late)) * ${STAGE_FINISH.fibers.toFixed(4)} * fiberFade;
+    }
+    // The lower limit of the color keeps the figure of the dark podium panels as soft as that of
+    // the planks.
+    diffuseColor.rgb *= pow(max(diffuseColor.rgb, vec3(0.1)), vec3(depth));
+    grain += depth * 0.8;
+  }
+}
 diffuseColor.rgb *= uStageTint;
 // The dark skirt of the choir risers reads as wood steps in a venue that asks for it: lighter, with
 // a board line every 0.3 m. The step tone is (1, 1, 1) for no change.
@@ -727,9 +770,12 @@ export function createStageMaterial(
   text: StageTextUniforms = noStageTextUniforms(),
 ): MeshPhysicalMaterial {
   const [textFloor, textFront, textWide] = stageTextBoxes(stageSide, podium);
+  // The faces keep the normals of the geometry. The flat shading of three.js derives a normal from
+  // the change of the place between two pixels. That change has no direction on a far seam, whose
+  // strip is narrower than a pixel. One such pixel in the captured environment turns each lit
+  // surface black.
   const material = new MeshPhysicalMaterial({
     vertexColors: true,
-    flatShading: true,
     roughness: surface.roughness,
     metalness: 0,
     clearcoat: surface.clearcoat,
@@ -755,12 +801,12 @@ export function createStageMaterial(
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying vec3 vStagePosition;\nvarying vec3 vStageNormal;\nuniform float uShadowLift;',
+        '#include <common>\nvarying vec3 vStagePosition;\nvarying vec3 vStageNormal;\nflat varying vec3 vPlankTone;\nuniform float uShadowLift;',
       )
       .replace('#include <shadowmap_vertex>', liftedShadowVertex())
       .replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\nvStagePosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvStageNormal = mat3(modelMatrix) * objectNormal;',
+        '#include <project_vertex>\nvStagePosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvStageNormal = mat3(modelMatrix) * objectNormal;\nvPlankTone = color;',
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${STAGE_GLSL}\n${surface.declarations}`)

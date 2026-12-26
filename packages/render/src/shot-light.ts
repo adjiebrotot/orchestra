@@ -9,19 +9,19 @@ import type { ShotLamp, ShotRig } from '@pawchestra/core/shots/shot-light.ts';
  */
 export const SHOT_LOOK = {
   /** In sRGB. */
-  keyColor: '#ffe2c4',
+  keyColor: '#fff0e0',
   /** In lux at the target. */
   key: 1.5,
   /** The illuminance of the follow-spot at the target, as a factor of the key. */
   spot: 1.3,
   /** In sRGB. */
-  kickerColor: '#ffca98',
+  kickerColor: '#ffdcb8',
   /** In lux at the target. */
   kicker: 2.5,
   /** The extra exposure of a close shot, in stops. */
   exposure: 0.15,
   /** Wide shots keep `POST_LOOK.vignette`. */
-  vignette: 0.6,
+  vignette: 0.42,
 } as const;
 
 /**

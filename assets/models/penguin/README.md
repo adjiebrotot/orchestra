@@ -38,6 +38,7 @@ above do not change.
 | `tripo-hand/penguin.rig.glb` | Export of `tripo-hand/penguin.blend`. License as the FBX file | `pnpm rig-export penguin --blend assets/models/penguin/tripo-hand/penguin.blend --out assets/models/penguin/tripo-hand/penguin.rig.glb` |
 | `tripo-hand/penguin.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/penguin-color.webp`, `tripo-hand/penguin-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py penguin` |
+| `tripo-hand/penguin-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py penguin` |
 
 ### tripo-p2/penguin.fbx
 
@@ -228,3 +229,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/penguin.rig.json` | 17,143 bytes | `1bf81ef2d128c109ccb9336432b4d3a1cc11204e8baca1137b4f2ca1c2fc1e2c` |
 | `tripo-hand/penguin-color.webp` | 157,932 bytes, 2048 × 2048 | `e6d5fe8c012bc9b6ffded679d001c714ab45713427a78bfcfff2cfa53686013d` |
 | `tripo-hand/penguin-normal.webp` | 29,206 bytes, 1024 × 1024 | `de0f7717703072644cdd941a6e1850f61480830b61081392e3c79b47fa63e189` |
+| `tripo-hand/penguin-flow.webp` | 23,202 bytes, 256 × 256 | `81ffa42fb6945cb2a4afd998f1d098c9f3dd06cb1c10cff64f2a319df8dffcfd` |

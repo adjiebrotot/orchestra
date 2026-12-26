@@ -33,7 +33,7 @@ const BASSOON_REED: Vec3 = [0.117, 0.73, 0.035];
 /** Kept at z = 0.155 m for `bassoonSpace()` so layout seats do not move. */
 const BASSOON_SPACE_REED: Vec3 = [0.16, 0.7, 0.155];
 
-const KEY_SEGMENTS = 5;
+const KEY_SEGMENTS = 14;
 
 function tube(
   piece: PieceBuilder,
@@ -72,8 +72,12 @@ function keyWork(
       [x, y * radius * 0.92, z * radius * 0.92],
       [0, y, z],
       [
-        [cup, 0],
-        [cup, cup * 0.45],
+        [cup * 0.82, 0],
+        [cup * 0.85, cup * 0.12],
+        [cup, cup * 0.16],
+        [cup, cup * 0.4],
+        [cup * 0.88, cup * 0.52],
+        [cup * 0.5, cup * 0.58],
         [0, cup * 0.6],
       ],
       KEY_SEGMENTS,
@@ -163,9 +167,9 @@ function fluteParts(piece: PieceBuilder): void {
   keyWork(piece, [0.47], [1, 0], 0.0095, 0.0062, [[0.43, end - 0.005]]);
 }
 
-const LIP_PLATE: readonly OutlinePoint[] = ellipse(0.0135, 0.0105, 8);
+const LIP_PLATE: readonly OutlinePoint[] = ellipse(0.0135, 0.0105, 24);
 
-const EMBOUCHURE_HOLE: readonly OutlinePoint[] = ellipse(0.0052, 0.0042, 6);
+const EMBOUCHURE_HOLE: readonly OutlinePoint[] = ellipse(0.0052, 0.0042, 16);
 
 /** Counterclockwise in the x-z plane when seen from +y. */
 function ellipse(x: number, z: number, count: number): OutlinePoint[] {
@@ -419,7 +423,7 @@ const BOCAL_END: Vec3 = (() => {
   return [v.x, v.y, v.z];
 })();
 
-const BOOT: readonly OutlinePoint[] = stadium(0.034, 0.0325, 3);
+const BOOT: readonly OutlinePoint[] = stadium(0.034, 0.0325, 8);
 
 /** Stadium in the x-z plane with half circles at z = ±`half`, counterclockwise from +y. */
 function stadium(radius: number, half: number, steps: number): OutlinePoint[] {

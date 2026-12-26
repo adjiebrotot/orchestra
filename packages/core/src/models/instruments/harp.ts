@@ -4,7 +4,7 @@ import { transform } from '../mesh.ts';
 import type { Finish, Rgb } from '../mesh.ts';
 import { toQuat, toVec3 } from '../tuples.ts';
 import type { Vec3 } from '../tuples.ts';
-import { box, lathe, plate, sweep } from '../primitives.ts';
+import { box, flowing, lathe, plate, sweep } from '../primitives.ts';
 import type { OutlinePoint, PlateLevel } from '../primitives.ts';
 import { PieceBuilder, hold, pieceSize } from './piece.ts';
 import type { InstrumentModel, PedalTurn, StringLine } from './types.ts';
@@ -93,7 +93,9 @@ const SOUNDBOX = {
   /** The depth of the back below the soundboard at the bottom and at the top. */
   depth: [0.12, 0.02],
   /** Along the axis, from 0 (bottom) to 1 (top). */
-  rings: [0, 0.3, 0.65, 1],
+  rings: [0, 0.1, 0.2, 0.3, 0.41, 0.53, 0.65, 0.76, 0.88, 1],
+  /** The staves of the round back. The middle stave has the holes. */
+  staves: 15,
   strip: 0.006,
   stripWidth: 0.011,
   /** The place along the axis and the half length of each hole in the back. */
@@ -103,6 +105,9 @@ const SOUNDBOX = {
     [0.56, 0.033],
     [0.72, 0.026],
   ],
+  holePoints: 24,
+  /** The height of a hole over the back, in meters. */
+  holeLift: 0.002,
 } as const;
 
 /** Design 4.6. */
@@ -116,6 +121,8 @@ const NECK = {
   /** The half thickness on x, at the column and at the soundbox. */
   thickness: [0.024, 0.009],
   plate: 0.03,
+  /** The faces around the round top. */
+  crown: 10,
 } as const;
 
 /** Profiles are (radius, height) in meters (design 4.6). */
@@ -126,8 +133,10 @@ const COLUMN = {
     [0.031, 0.15],
   ],
   /** The radius of the ridges and of the flutes. */
-  shaft: [0.031, 0.026],
-  flutes: 5,
+  shaft: [0.031, 0.0275],
+  flutes: 12,
+  /** The points on the hollow of each flute. */
+  hollow: 4,
   /**
    * With its top at 1.395, the crown stood at the nose tip of the Tripo fawn in the side views. At
    * 1.272, it stands below the muzzle.
@@ -139,7 +148,7 @@ const COLUMN = {
     [0.042, 1.265],
     [0, 1.272],
   ],
-  segments: 8,
+  segments: 32,
 } as const;
 
 /** The outline of the base, counterclockwise seen from above. */
@@ -368,8 +377,8 @@ function soundboxSection(t: number): readonly [width: number, depth: number] {
 function soundboxRing(t: number): Vec3[] {
   const [width, depth] = soundboxSection(t);
   const ring: Vec3[] = [];
-  for (let k = 5; k >= 0; k--) {
-    const angle = (k / 5) * Math.PI;
+  for (let k = SOUNDBOX.staves; k >= 0; k--) {
+    const angle = (k / SOUNDBOX.staves) * Math.PI;
     ring.push(soundboxPoint(t, width * Math.cos(angle), SOUNDBOX.board - depth * Math.sin(angle)));
   }
   return ring;
@@ -418,15 +427,18 @@ function addSoundbox(piece: PieceBuilder): void {
   const length = Math.hypot(y1 - y0, z1 - z0);
   for (const [t, half] of SOUNDBOX.holes) {
     const [width, depth] = soundboxSection(t);
-    // The middle stave lies between 0.4 π and 0.6 π of the ring.
-    const v = SOUNDBOX.board - depth * Math.sin(0.4 * Math.PI) - 0.002;
     const across = width * Math.cos(0.4 * Math.PI) * 0.55;
     const loop: Vec3[] = [];
-    for (let k = 0; k < 6; k++) {
-      const angle = (k / 6) * 2 * Math.PI;
-      loop.push(soundboxPoint(t + (half * Math.cos(angle)) / length, across * Math.sin(angle), v));
+    for (let k = 0; k < SOUNDBOX.holePoints; k++) {
+      const angle = (k / SOUNDBOX.holePoints) * 2 * Math.PI;
+      const x = across * Math.sin(angle);
+      const place = t + (half * Math.cos(angle)) / length;
+      const [ringWidth, ringDepth] = soundboxSection(place);
+      const arch = ringDepth * Math.sqrt(1 - (x / ringWidth) ** 2);
+      loop.push(soundboxPoint(place, x, SOUNDBOX.board - arch - SOUNDBOX.holeLift));
     }
-    piece.add(facing(fan(soundboxPoint(t, 0, v), loop), back), colors.harpHole);
+    const center = soundboxPoint(t, 0, SOUNDBOX.board - depth - SOUNDBOX.holeLift);
+    piece.add(facing(fan(center, loop), back), colors.harpHole);
   }
 }
 
@@ -434,16 +446,16 @@ function addColumn(piece: PieceBuilder): void {
   const [[bottom, z], [top]] = HARP.column;
   const gold = INSTRUMENT_COLORS.brass;
   const at = transform([0, 0, z]);
-  piece.add(lathe(COLUMN.foot, COLUMN.segments), gold, at, 'metal');
-  piece.add(lathe(COLUMN.crown, COLUMN.segments), gold, at, 'metal');
+  piece.add(lathe(flowing(COLUMN.foot, 3), COLUMN.segments), gold, at, 'metal');
+  piece.add(lathe(flowing(COLUMN.crown, 3), COLUMN.segments), gold, at, 'metal');
 
   const from = COLUMN.foot.at(-1)?.[1] ?? bottom;
   const to = COLUMN.crown[0]?.[1] ?? top;
   const [ridge, flute] = COLUMN.shaft;
   const ring = (y: number): Vec3[] =>
-    Array.from({ length: COLUMN.flutes * 2 }, (_, i): Vec3 => {
-      const angle = (i / (COLUMN.flutes * 2)) * 2 * Math.PI;
-      const r = i % 2 === 0 ? ridge : flute;
+    Array.from({ length: COLUMN.flutes * COLUMN.hollow }, (_, i): Vec3 => {
+      const angle = (i / (COLUMN.flutes * COLUMN.hollow)) * 2 * Math.PI;
+      const r = ridge - (ridge - flute) * Math.sin(((i % COLUMN.hollow) / COLUMN.hollow) * Math.PI);
       return [r * Math.sin(angle), y, z + r * Math.cos(angle)];
     });
   piece.add(sweep([ring(from), ring(to)]), INSTRUMENT_COLORS.harpFrame, transform(), 'varnish');
@@ -459,12 +471,14 @@ function addNeck(piece: PieceBuilder): void {
     const tx = thickness[i] ?? 0;
     const at = (x: number, v: number): Vec3 => [x, y + tz * v, z - ty * v];
     return [
-      at(tx, -h / 2),
-      at(tx, h * 0.2),
-      at(tx * 0.55, h / 2),
-      at(-tx * 0.55, h / 2),
-      at(-tx, h * 0.2),
-      at(-tx, -h / 2),
+      at(tx * 0.8, -h / 2),
+      at(tx, -h / 2 + 0.2 * tx),
+      ...Array.from({ length: NECK.crown + 1 }, (_, k): Vec3 => {
+        const angle = (k / NECK.crown) * Math.PI;
+        return at(tx * Math.cos(angle), h * (0.2 + 0.3 * Math.sin(angle)));
+      }),
+      at(-tx, -h / 2 + 0.2 * tx),
+      at(-tx * 0.8, -h / 2),
     ];
   });
   piece.add(sweep(rings), INSTRUMENT_COLORS.harpFrame, transform(), 'varnish');

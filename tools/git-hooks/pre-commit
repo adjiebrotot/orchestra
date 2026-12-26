@@ -2,9 +2,9 @@
 # Stops a commit that adds or changes an image or a video outside the folders that keep the images
 # of the product. The images of a report go into the folder `reports/`, which git ignores (design
 # 9.8), because report images made most of the size of the git history. The texture folder of an
-# FBX source mesh (`assets/models/<s>/**/<name>.fbm/`) is a source file. The web color map and the
-# web normal map of a body (`assets/models/<s>/**/<name>-color.webp` and `-normal.webp`,
-# design 4.5) are images of the product.
+# FBX source mesh (`assets/models/<s>/**/<name>.fbm/`) is a source file. The web color map, the web
+# normal map, and the flow map of a body (`assets/models/<s>/**/<name>-color.webp`, `-normal.webp`,
+# and `-flow.webp`, design 4.5) are images of the product.
 # `pnpm install` sets `core.hooksPath` to this folder.
 set -euo pipefail
 
@@ -12,7 +12,7 @@ media='\.(webp|png|jpe?g|gif|webm|mp4|mov)$'
 kept='^(apps/web/src|apps/web/public|docs/reference|docs/prototype)/'
 kept+='|^docs/[^/]+$'
 kept+='|^assets/models/.+\.fbm/'
-kept+='|^assets/models/.+-(color|normal)\.webp$'
+kept+='|^assets/models/.+-(color|normal|flow)\.webp$'
 
 blocked="$(git diff --cached --name-only --diff-filter=AM -z | tr '\0' '\n' |
   grep -iE "$media" | grep -vE "$kept" || true)"

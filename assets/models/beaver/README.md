@@ -37,6 +37,7 @@ files of the old beaver above do not change.
 | `tripo-hand/beaver.rig.glb` | Export of `tripo-hand/beaver.blend`. License as the FBX file | `pnpm rig-export beaver --blend assets/models/beaver/tripo-hand/beaver.blend --out assets/models/beaver/tripo-hand/beaver.rig.glb` |
 | `tripo-hand/beaver.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/beaver-color.webp`, `tripo-hand/beaver-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py beaver` |
+| `tripo-hand/beaver-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py beaver` |
 
 ### tripo-p2/beaver.fbx
 
@@ -260,3 +261,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/beaver.rig.json` | 17,197 bytes | `f30b8fb9c74beb0de6659dfec5068f931de06306750c2cd0d7c095df73c66005` |
 | `tripo-hand/beaver-color.webp` | 199,904 bytes, 2048 × 2048 | `fc5a6f549bc676eefc6837d5398ad00f439d75cf9191a3921707f8034a35bfbc` |
 | `tripo-hand/beaver-normal.webp` | 84,258 bytes, 1024 × 1024 | `aa1edb196f4b423afb6bb80671a424e943ca4f3354f7ba3f01ad755ba0471982` |
+| `tripo-hand/beaver-flow.webp` | 24,080 bytes, 256 × 256 | `a1acaa3214286570601f6d9cb3c01c8da0657f1585c6bf1e3eef5765e3c595d5` |

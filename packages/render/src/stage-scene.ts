@@ -79,6 +79,9 @@ import { letterbox, mixBox, uvRectOf } from './letterbox.ts';
 import type { FrameBox, UvRect } from './letterbox.ts';
 import { blendFocus, blendShare, mix, modeBlendWeight } from './mode-blend.ts';
 import { boneSpheres, fitPoseSphere } from './bounds.ts';
+import { FineBodies } from './fine-bodies.ts';
+import { setFineStrands } from './fur-strands.ts';
+import { runSliced } from './slices.ts';
 import type { BoneSpheres } from './bounds.ts';
 import {
   aimKeyLight,
@@ -356,6 +359,7 @@ interface LayoutView {
   readonly players: readonly SkinnedMesh[];
   readonly culled: ReadonlyMap<SkinnedMesh, BoneSpheres>;
   readonly poseCull: PoseCull;
+  readonly fine: FineBodies;
   readonly hall: Group;
   readonly stageGroup: Object3D;
   readonly props: Object3D;
@@ -604,6 +608,7 @@ export class StageScene {
     this.#canvas = canvas;
     this.#tier = options.tier;
     setBodyMapScale(TIER_SETTINGS[options.tier].bodyMapScale);
+    setFineStrands(TIER_SETTINGS[options.tier].fineStrands);
     this.#reducedMotion = options.reducedMotion;
     this.#devicePixelRatio = options.devicePixelRatio;
     // A GPU with no target of floats renders with no post effects, so its canvas has the MSAA
@@ -828,6 +833,7 @@ export class StageScene {
         players,
         culled,
         poseCull,
+        fine: new FineBodies(players),
         hall,
         stageGroup,
         props,
@@ -1223,7 +1229,9 @@ export class StageScene {
       }
       geometries.add(mesh.geometry);
       const culled = mesh.frustumCulled;
+      const visible = mesh.visible;
       mesh.frustumCulled = false;
+      mesh.visible = true;
       for (const object of [...lights, mesh]) {
         object.layers.enable(WARM_LAYER);
       }
@@ -1244,6 +1252,7 @@ export class StageScene {
         object.layers.disable(WARM_LAYER);
       }
       mesh.frustumCulled = culled;
+      mesh.visible = visible;
       yield;
     }
     yield* gpuDoneSteps(renderer);
@@ -1439,6 +1448,38 @@ export class StageScene {
   }
 
   /**
+   * True when the shown layout has each fine body that its tier shows (design 4.4), so that two
+   * renders of one frame give the same picture.
+   */
+  get finePlayersReady(): boolean {
+    return !this.#view || this.#view.fine.ready || !this.#showsFineBodies();
+  }
+
+  /** True when the frame shows each part of its tier: the post passes and the fine bodies. */
+  get tierReady(): boolean {
+    return !this.#post?.changing && this.finePlayersReady;
+  }
+
+  #showsFineBodies(): boolean {
+    return Number.isFinite(TIER_SETTINGS[this.#tier].fineBodyPixels);
+  }
+
+  /**
+   * Starts the build of the fine bodies of a shown layout after its first frame (design 4.4, 7.2),
+   * in slices between the frames. A new layout ends the build.
+   */
+  #startFineBodies(view: LayoutView): void {
+    if (view.fine.started || !this.#showsFineBodies()) {
+      return;
+    }
+    const camera = view.camera.camera;
+    const steps = view.fine.buildSteps((mesh) => this.#warmSteps(view.scene, camera, [mesh]));
+    runSliced(steps, () => this.#view === view).catch((error: Error) => {
+      console.warn('The fine bodies did not build.', error);
+    });
+  }
+
+  /**
    * Changes the quality tier (design 2.6). The post effects change in a later frame, when the GPU
    * links the programs of their new passes (`PostPipeline.setTier()`).
    */
@@ -1448,6 +1489,7 @@ export class StageScene {
     }
     this.#tier = tier;
     setBodyMapScale(TIER_SETTINGS[tier].bodyMapScale);
+    setFineStrands(TIER_SETTINGS[tier].fineStrands);
     if (this.#view) {
       setLightsTier(this.#view.lights, tier);
       if (this.#view.venue === 'christmas-town') {
@@ -1680,6 +1722,7 @@ export class StageScene {
         timeSec,
         view.spots,
       );
+      view.fine.showCoarse();
       this.#holdPose(view, poser, shot, false);
       const live = this.#focusOf(view, shot);
       const focus = shown.focus ? blendFocus(shown.focus, live, share) : live;
@@ -1697,6 +1740,7 @@ export class StageScene {
       releaseSkeletons(view.players);
       return;
     }
+    view.fine.select(camera, this.#beamDepth.size[1], TIER_SETTINGS[this.#tier].fineBodyPixels);
     this.#holdPose(view, poser, shot);
     const hidden = this.#hidden;
     hidden.length = 0;
@@ -1753,6 +1797,7 @@ export class StageScene {
     });
     view.scene.matrixWorldAutoUpdate = true;
     releaseSkeletons(view.players);
+    this.#startFineBodies(view);
   }
 
   /**
@@ -1992,6 +2037,7 @@ export class StageScene {
     this.#view.bake?.target.dispose();
     this.#view.bake?.bodies?.geometry.dispose();
     this.#view.capture?.target.dispose();
+    this.#view.fine.dispose();
     disposeTree(this.#view.scene, new Set([...this.#materials, ...this.#variants.copies]));
     this.#view.camera.dispose();
     this.#view = null;

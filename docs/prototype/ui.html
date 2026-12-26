@@ -137,6 +137,9 @@
   .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-button);
                overflow: hidden; margin: 4px 0 12px; }
   .segmented button { border-radius: 0; padding: 0 12px; min-height: 32px; font-size: 13px; }
+  .segmented.is-long { display: flex; flex-wrap: wrap; }
+  .segmented.is-long button { flex: 1 1 auto; }
+  .segmented.is-long button:first-child { flex-basis: 100%; }
   .segmented button[aria-pressed="true"] { background: var(--accent); color: #1a140d; }
   .setting-label { display: block; font-size: 13px; color: var(--text-dim); }
   .credits p { margin: 4px 2px; color: var(--text-dim); font-size: 13px; }
@@ -314,8 +317,8 @@
     <button type="button" aria-pressed="true">Auto</button><button type="button" aria-pressed="false">One per part</button><button type="button" aria-pressed="false">Full</button>
   </div>
   <span class="setting-label">Quality</span>
-  <div class="segmented" role="group" aria-label="Quality">
-    <button type="button" aria-pressed="true">Auto</button><button type="button" aria-pressed="false">High</button><button type="button" aria-pressed="false">Medium</button><button type="button" aria-pressed="false">Low</button>
+  <div class="segmented is-long" role="group" aria-label="Quality">
+    <button type="button" aria-pressed="true">Auto</button><button type="button" aria-pressed="false">Studio</button><button type="button" aria-pressed="false">High</button><button type="button" aria-pressed="false">Medium</button><button type="button" aria-pressed="false">Low</button>
   </div>
 
   <h2>Credits</h2>

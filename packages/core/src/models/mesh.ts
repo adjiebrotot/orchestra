@@ -1,6 +1,8 @@
 import { Quaternion, Vector3 } from 'three';
 import { IDENTITY, toVec3 } from './tuples.ts';
 import type { Quat, Vec3 } from './tuples.ts';
+import { GRAIN_SIZE, grainOf, grainPlaces, pushGrain } from './grain.ts';
+import type { PartGrain } from './grain.ts';
 
 /** Linear (r, g, b), each 0 to 1. */
 export type Rgb = readonly [number, number, number];
@@ -8,6 +10,7 @@ export type Rgb = readonly [number, number, number];
 /** The surface finish of a triangle (design 4.5, materials). */
 export type Finish =
   | 'matte'
+  | 'satin'
   | 'varnish'
   | 'lacquer'
   | 'metal'
@@ -30,7 +33,10 @@ interface FinishValues {
   readonly crease: number;
 }
 
-/** Design 4.5, materials. The key order sets the indices in {@link MeshData.finishes}. */
+/**
+ * Design 4.5, materials. The key order sets the indices in {@link MeshData.finishes}. The packed
+ * bodies store these indices, so a new finish goes at the end.
+ */
 export const FINISHES = {
   matte: { roughness: 0.85, metalness: 0, reflection: 1, graze: 1, crease: 0 },
   varnish: { roughness: 0.3, metalness: 0, reflection: 1.8, graze: 1, crease: 60 },
@@ -41,6 +47,7 @@ export const FINISHES = {
   string: { roughness: 0.18, metalness: 0.9, reflection: 4, graze: 1, crease: 60 },
   felt: { roughness: 0.9, metalness: 0, reflection: 1, graze: 1, crease: 60 },
   drumhead: { roughness: 0.45, metalness: 0, reflection: 1.5, graze: 1, crease: 60 },
+  satin: { roughness: 0.5, metalness: 0, reflection: 1.3, graze: 2.5, crease: 60 },
 } as const satisfies Readonly<Record<Finish, FinishValues>>;
 
 export const FINISH_ORDER: readonly Finish[] = Object.keys(FINISHES).filter(
@@ -63,6 +70,11 @@ export interface MeshData {
   readonly blendWeights: Float32Array;
   /** Per-triangle index into {@link FINISH_ORDER}. */
   readonly finishes: Uint8Array;
+  /**
+   * The place of each corner in the pattern of its material, and the number of the material
+   * (design 4.5, materials): {@link GRAIN_SIZE} normalized values for each corner.
+   */
+  readonly grain: Int16Array;
 }
 
 /** Design 4.4, 4.7. */
@@ -112,6 +124,8 @@ interface PartOptions {
   readonly bone?: number;
   readonly at?: Transform;
   readonly finish?: Finish;
+  /** The pattern of the part, or none to read it from the color. */
+  readonly grain?: PartGrain;
 }
 
 /** Converts a CSS hex color in sRGB (such as `#a8a090`) to linear r, g, b. */
@@ -161,6 +175,7 @@ export class MeshBuilder {
   readonly #blendBones: number[] = [];
   readonly #blendWeights: number[] = [];
   readonly #finishes: number[] = [];
+  readonly #grain: number[] = [];
 
   add(corners: readonly number[], options: PartOptions): void {
     const at = options.at ?? transform();
@@ -169,6 +184,9 @@ export class MeshBuilder {
     // Flip winding when a mirror scale turns faces inside out.
     const mirrored = at.scale[0] * at.scale[1] * at.scale[2] < 0;
     const order = mirrored ? [0, 2, 1] : [0, 1, 2];
+    const kind = grainOf(options.color);
+    const grain =
+      options.grain ?? (kind === 'none' ? null : { kind, places: grainPlaces(corners, at, kind) });
 
     for (let t = 0; t < corners.length / 9; t++) {
       for (const k of order) {
@@ -185,6 +203,7 @@ export class MeshBuilder {
           this.#colors.push(options.color[0], options.color[1], options.color[2]);
         }
         this.#pushSkin({ bone, blendBone: bone, blendWeight: 0 });
+        pushGrain(this.#grain, grain, t * 3 + k);
       }
       this.#finishes.push(finish);
     }
@@ -208,6 +227,7 @@ export class MeshBuilder {
       );
       this.#colors.push(colors[c * 3] ?? 0, colors[c * 3 + 1] ?? 0, colors[c * 3 + 2] ?? 0);
       this.#pushSkin(skin(c));
+      pushGrain(this.#grain, null, c);
       if (c % 3 === 2) {
         this.#finishes.push(finishes[t] ?? 0);
       }
@@ -238,6 +258,9 @@ export class MeshBuilder {
       this.#bones.push(data.bones[v] ?? 0);
       this.#blendBones.push(data.blendBones[v] ?? 0);
       this.#blendWeights.push(data.blendWeights[v] ?? 0);
+      for (let k = 0; k < GRAIN_SIZE; k++) {
+        this.#grain.push(data.grain[v * GRAIN_SIZE + k] ?? 0);
+      }
     }
     for (const finish of data.finishes) {
       this.#finishes.push(finish);
@@ -256,6 +279,7 @@ export class MeshBuilder {
       blendBones: new Uint8Array(this.#blendBones),
       blendWeights: new Float32Array(this.#blendWeights),
       finishes: new Uint8Array(this.#finishes),
+      grain: new Int16Array(this.#grain),
     };
   }
 }

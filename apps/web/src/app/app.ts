@@ -136,6 +136,9 @@ const RENDER_QUIET_WARN_MS = 5000;
 /** The time that the frame of the stage takes to glide after the drawer closes, in milliseconds. */
 const DRAWER_GLIDE_MS = 450;
 
+/** The longest time that a still waits for the parts of its tier, in milliseconds. */
+const STILL_WAIT_MS = 6000;
+
 /** The wait after the last change of the panel "Orchestra" before the build, in milliseconds. */
 const ORCHESTRA_BUILD_DELAY_MS = 600;
 
@@ -146,6 +149,8 @@ const NO_PIG_KEY = 'orchestra-no-pig';
 interface StillRequest {
   /** In pixels. */
   readonly size: CaptureSize;
+  /** The time of the request, in milliseconds. */
+  readonly sinceMs: number;
   readonly resolve: (still: HTMLCanvasElement) => void;
 }
 
@@ -284,6 +289,8 @@ export class App {
   #captureEditor: CaptureEditor | null = null;
   /** The still that the next frame renders for the capture editor, or `null`. */
   #stillRequest: StillRequest | null = null;
+  /** True while the capture editor holds the stage at the tier of a still (design 2.6). */
+  #capturing = false;
   /** The camera of the shot of a still, which `cameraAt()` writes. */
   readonly #stillCamera = createCameraPose();
 
@@ -745,7 +752,9 @@ export class App {
       noPig: this.#noPig,
       auto,
     });
-    this.#scene.setTier(this.#pace.renderTier(this.#quality));
+    this.#scene.setTier(
+      this.#capturing ? this.#pace.stillTier(this.#quality) : this.#pace.renderTier(this.#quality),
+    );
     this.#scene.setWireframe(this.#wireframe === 'on');
   }
 
@@ -1827,11 +1836,13 @@ export class App {
       this.#captureEditor = new CaptureEditor({
         onStill: async (size) =>
           new Promise<HTMLCanvasElement>((resolve) => {
-            this.#stillRequest = { size, resolve };
+            this.#stillRequest = { size, resolve, sinceMs: performance.now() };
           }),
       });
       document.body.append(this.#captureEditor.element);
     }
+    this.#capturing = true;
+    this.#applySettings();
     const lines = this.#renderPanel.titles;
     this.#captureEditor.show(opener, lines, pageFonts());
   }
@@ -1851,6 +1862,14 @@ export class App {
   ): void {
     const request = this.#stillRequest;
     if (!request) {
+      if (this.#capturing && !this.#captureEditor?.open) {
+        this.#capturing = false;
+        this.#applySettings();
+      }
+      return;
+    }
+    // The scene builds the parts of the tier of the still in the frames of the page.
+    if (!this.#scene.tierReady && performance.now() - request.sinceMs < STILL_WAIT_MS) {
       return;
     }
     this.#stillRequest = null;

@@ -598,7 +598,7 @@ function addLyre(piece: PieceBuilder): void {
     );
   }
   const rodX = PIANO_PEDALS.x.sostenuto;
-  piece.rod([rodX, base.top, z], [rodX, barBottom, z], post.rodRadius, 4, dark, 'polish');
+  piece.rod([rodX, base.top, z], [rodX, barBottom, z], post.rodRadius, 10, dark, 'polish');
 }
 
 function addPedal(piece: PieceBuilder, pedal: PianoPedal): void {
@@ -882,7 +882,7 @@ function addLid(piece: PieceBuilder): void {
       [at[0], at[1], z - knuckle.length / 2],
       [at[0], at[1], z + knuckle.length / 2],
       knuckle.radius,
-      6,
+      12,
       INSTRUMENT_COLORS.brass,
       'metal',
     );
@@ -895,7 +895,7 @@ function addLid(piece: PieceBuilder): void {
     p.caseTop + reach * Math.sin(p.lidAngle),
     l.propZ,
   ];
-  piece.rod(foot, head, l.propRadius, 6, dark, 'polish');
+  piece.rod(foot, head, l.propRadius, 12, dark, 'polish');
 }
 
 /** Builds the grand piano (design 4.6). The celesta and the organs use it too. */
@@ -914,7 +914,7 @@ export function buildPiano(): InstrumentModel {
   addKeys(piece);
 
   for (const [x, z] of PIANO_LEGS) {
-    piece.add(lathe(legProfile(p.caseBottom), 8), dark, transform([x, 0, z]), 'polish');
+    piece.add(lathe(legProfile(p.caseBottom), 28), dark, transform([x, 0, z]), 'polish');
   }
   addLyre(piece);
   addPedal(piece, 'soft');

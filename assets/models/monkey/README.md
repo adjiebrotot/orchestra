@@ -36,6 +36,7 @@ trunk, and no stretch. The `ANIMALS` entry of the monkey points to `tripo-hand/m
 | `tripo-hand/monkey.rig.glb` | Export of `tripo-hand/monkey.blend`. License as the FBX file | `pnpm rig-export monkey --blend assets/models/monkey/tripo-hand/monkey.blend --out assets/models/monkey/tripo-hand/monkey.rig.glb` |
 | `tripo-hand/monkey.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/monkey-color.webp`, `tripo-hand/monkey-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py monkey` |
+| `tripo-hand/monkey-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py monkey` |
 
 ### tripo-p2/monkey.fbx
 
@@ -267,3 +268,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/monkey.rig.json` | 16,886 bytes | `8df0fa47d08da16248de5a9d206b1c21e786c642c261a23f565c4cf818a9224a` |
 | `tripo-hand/monkey-color.webp` | 178,300 bytes, 2048 × 2048 | `5b9920243e479862e07e602f19b82b5eebdfe1f1ddd6d019c524f619cb34d117` |
 | `tripo-hand/monkey-normal.webp` | 111,326 bytes, 1024 × 1024 | `e81b285a48619d696b4ae23557ee2d203934d8a2be29739b2a7cfd2c88f83dca` |
+| `tripo-hand/monkey-flow.webp` | 27,770 bytes, 256 × 256 | `ff14507e0de5bbdc86ea0aeb510ac4ec828cde3f221692233f3b5fb082ff4146` |

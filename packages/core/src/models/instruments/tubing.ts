@@ -7,11 +7,74 @@ import { lathe, sweep } from '../primitives.ts';
 import type { ProfilePoint } from '../primitives.ts';
 import type { PieceBuilder } from './piece.ts';
 
-/** Segment count around a wind tube: a face angle of 60° shades as round. */
-export const TUBE_SEGMENTS = 6;
+/** Segment count around a wind tube. Its outline stays round in a close shot. */
+export const TUBE_SEGMENTS = 14;
 
 /** Segment count around a thin brace or key rod. */
-export const ROD_SEGMENTS = 4;
+export const ROD_SEGMENTS = 8;
+
+/** The largest turn between two rings of a bent tube, in radians. */
+const RING_TURN = 13 * (Math.PI / 180);
+
+/** With legs of a ratio above this, the tangent of a corner follows the long leg. */
+const LONG_LEG = 1.8;
+
+interface TubePath {
+  readonly points: Vec3[];
+  readonly radius: number[];
+}
+
+/**
+ * Adds rings to the bends of a tube path, so that each bend reads as a curve. Each point of
+ * `points` stays in its place. A long leg stays straight, because the bend takes the direction of
+ * the leg at its end.
+ */
+function curvedPath(points: readonly Vec3[], radius: readonly number[]): TubePath {
+  const at = points.map((p) => new Vector3(...p));
+  const radiusAt = (i: number): number => radius[i] ?? radius.at(-1) ?? 0;
+  const tangents = at.map((p, i) => {
+    const into = p.clone().sub(at[Math.max(0, i - 1)] ?? p);
+    const out = (at[Math.min(at.length - 1, i + 1)] ?? p).clone().sub(p);
+    const [a, b] = [into.length(), out.length()];
+    if (a > LONG_LEG * b) {
+      return into.normalize();
+    }
+    if (b > LONG_LEG * a) {
+      return out.normalize();
+    }
+    return into.normalize().add(out.normalize()).normalize();
+  });
+  const path: TubePath = { points: [], radius: [] };
+  for (const [i, from] of at.entries()) {
+    path.points.push(toVec3(from));
+    path.radius.push(radiusAt(i));
+    const to = at[i + 1];
+    const start = tangents[i];
+    const end = tangents[i + 1];
+    if (!to || !start || !end) {
+      continue;
+    }
+    const turn = start.angleTo(end);
+    const parts = Math.min(8, Math.ceil(turn / RING_TURN));
+    // The handle length of the Bezier curve that is nearest to an arc of this turn.
+    const handle = (from.distanceTo(to) * (2 / 3) * Math.tan(turn / 4)) / Math.sin(turn / 2);
+    for (let s = 1; s < parts; s++) {
+      const t = s / parts;
+      const u = 1 - t;
+      const a = from.clone().addScaledVector(start, handle);
+      const b = to.clone().addScaledVector(end, -handle);
+      const p = from
+        .clone()
+        .multiplyScalar(u * u * u)
+        .addScaledVector(a, 3 * u * u * t)
+        .addScaledVector(b, 3 * u * t * t)
+        .addScaledVector(to, t * t * t);
+      path.points.push(toVec3(p));
+      path.radius.push(radiusAt(i) + (radiusAt(i + 1) - radiusAt(i)) * t);
+    }
+  }
+  return path;
+}
 
 /** Parallel-transported rings along `points` (at least 2, no equal neighbors) for `sweep()`. */
 function tubeRings(points: readonly Vec3[], radius: readonly number[], segments: number): Vec3[][] {
@@ -61,7 +124,8 @@ export function tubeAlong(
   segments: number,
   color: Rgb,
 ): void {
-  piece.add(sweep(tubeRings(points, radius, segments)), color, transform(), 'metal');
+  const path = curvedPath(points, radius);
+  piece.add(sweep(tubeRings(path.points, path.radius, segments)), color, transform(), 'metal');
 }
 
 /** Corners gentler than this, in radians, stay one point without a curve. */

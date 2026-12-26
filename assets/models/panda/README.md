@@ -37,6 +37,7 @@ old panda above do not change.
 | `tripo-hand/panda.rig.glb` | Export of `tripo-hand/panda.blend`. License as the FBX file | `pnpm rig-export panda --blend assets/models/panda/tripo-hand/panda.blend --out assets/models/panda/tripo-hand/panda.rig.glb` |
 | `tripo-hand/panda.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/panda-color.webp`, `tripo-hand/panda-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py panda` |
+| `tripo-hand/panda-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py panda` |
 
 ### tripo-p2/panda.fbx
 
@@ -269,3 +270,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/panda.rig.json` | 16,255 bytes | `66b86315aae29b60f2ea44e9dec99524ee8011aaee8798aae7b4dba441f605bd` |
 | `tripo-hand/panda-color.webp` | 259,152 bytes, 2048 × 2048 | `f630fa99d34ef0f4be8b5c8bafcdf90602ca1488d0f5946fc11420e66165909c` |
 | `tripo-hand/panda-normal.webp` | 52,722 bytes, 1024 × 1024 | `aa537e7099c209fab0f402754cc48d6d45b930806cc567942ab1c56d31e551bb` |
+| `tripo-hand/panda-flow.webp` | 22,386 bytes, 256 × 256 | `391eaf2afe38fe2b266ad8dbe580e5bc686154e63881aa74cc3b891b2e6dbd6e` |

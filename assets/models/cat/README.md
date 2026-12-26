@@ -40,6 +40,7 @@ take only rings and scales, and the paws turn as on the old rig ("Paws turned").
 | `tripo-hand/cat-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain cat` |
 | `tripo-hand/cat-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain cat` |
 | `tripo-hand/cat-color.webp`, `tripo-hand/cat-normal.webp` | Web copies of the color map and the normal map of the FBX, with the band fade ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py cat` |
+| `tripo-hand/cat-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py cat` |
 
 ### tripo-p2/cat.fbx
 
@@ -380,6 +381,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/cat.rig.json` | 18,465 bytes | `586b4282a8563de4fe993075d7933fac4122a1142604de1f3d475b428ff35486` |
 | `tripo-hand/cat-color.webp` | 312,842 bytes, 2048 × 2048 | `cb365d40c472fdd23f5874fd8e5336b7f76fbf7ebfaf4ff0ab1ad76179a11b2a` |
 | `tripo-hand/cat-normal.webp` | 129,298 bytes, 1024 × 1024 | `039d58a13f55967f5152f30696548c0ed672d1186bf8c0d3f8f8279730ccf4f6` |
+| `tripo-hand/cat-flow.webp` | 24,158 bytes, 256 × 256 | `83752feb798b6b2524d7b7146e0dafc363df987b19d4db5be4ab0b764aa01e63` |
 
 ### History
 

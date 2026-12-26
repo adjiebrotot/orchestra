@@ -37,6 +37,7 @@ source ("Arms"), with no cut and no split from the trunk. The
 | `tripo-hand/badger.rig.glb` | Export of `tripo-hand/badger.blend`. License as the FBX file | `pnpm rig-export badger --blend assets/models/badger/tripo-hand/badger.blend --out assets/models/badger/tripo-hand/badger.rig.glb` |
 | `tripo-hand/badger.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/badger-color.webp`, `tripo-hand/badger-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/badger-maps.py`, after the chain (the tool reads the eyes of the rig file) |
+| `tripo-hand/badger-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py badger` |
 
 ### tripo-p2/badger.fbx
 
@@ -223,3 +224,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/badger.rig.json` | 16,699 bytes | `7aed3a6e695f48938021a0230b258894b72c92c232f7af6fd9bccb69bfa25c3a` |
 | `tripo-hand/badger-color.webp` | 153,548 bytes, 2048 × 2048 | `11aac51d538ed6221ab83617e707062a40d1f895ec1e19de1710d821b02af718` |
 | `tripo-hand/badger-normal.webp` | 112,466 bytes, 1024 × 1024 | `6958e8fe9bcd4d219685692fe0191e96684c95f5daf61f7b4658ebf67f2dbcd3` |
+| `tripo-hand/badger-flow.webp` | 20,630 bytes, 256 × 256 | `c8517e72b6191f276bc56e0e93d7d59e6beedc5240ca874fa8ce4d3dadd36442` |

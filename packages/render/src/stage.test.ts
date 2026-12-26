@@ -23,7 +23,7 @@ describe('createStageMaterial (design 4.5, materials)', () => {
     expect(material.roughness).toBeLessThan(0.85);
     expect(material.metalness).toBe(0);
     expect(material.vertexColors).toBe(true);
-    expect(material.flatShading).toBe(true);
+    expect(material.flatShading).toBe(false);
   });
 
   it('adds the grain, the baked light of the sides, and the pool to the standard shader', () => {
@@ -45,7 +45,7 @@ describe('createStageMaterial (design 4.5, materials)', () => {
     expect(shader.fragmentShader).toContain('totalEmissiveRadiance += diffuseColor.rgb * sideGlow');
     expect(shader.fragmentShader).toContain('directLight.color *= lightPool;');
     expect(shader.fragmentShader).toContain('reflectedLight.directSpecular *= uSpecular *');
-    expect(shader.fragmentShader).toContain('float stagePlank = plankNumber(vColor.rgb);');
+    expect(shader.fragmentShader).toContain('float stagePlank = plankNumber(vPlankTone);');
     expect(shader.uniforms).toMatchObject({
       uHalfSide: { value: 4 },
       uCornerCut: { value: 0.8 },

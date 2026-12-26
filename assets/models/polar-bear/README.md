@@ -34,6 +34,7 @@ entry of the polar bear points to `tripo-hand/polar-bear.rig.glb`.
 | `tripo-hand/polar-bear.rig.glb` | Export of `tripo-hand/polar-bear.blend`. License as the FBX file | `pnpm rig-export polar-bear --blend assets/models/polar-bear/tripo-hand/polar-bear.blend --out assets/models/polar-bear/tripo-hand/polar-bear.rig.glb` |
 | `tripo-hand/polar-bear.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/polar-bear-color.webp`, `tripo-hand/polar-bear-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/polar-bear-maps.py` after the export |
+| `tripo-hand/polar-bear-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py polar-bear` |
 
 ### tripo-p2/polar-bear.fbx
 
@@ -236,3 +237,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/polar-bear.rig.json` | 18,509 bytes | `f5d83381065de71814de2a3bbe72a41b35a4e0fa3e94bce17061dc2e2639eb13` |
 | `tripo-hand/polar-bear-color.webp` | 177,576 bytes, 2048 × 2048 | `3445636300eb5ca1b2d3213048b8de71ae63f2cb7edc34989184015e11396757` |
 | `tripo-hand/polar-bear-normal.webp` | 119,866 bytes, 1024 × 1024 | `a7c97420957c9ba890474f5e429ed9e3740e87616b82b98f1fcbf444711b4e68` |
+| `tripo-hand/polar-bear-flow.webp` | 22,258 bytes, 256 × 256 | `626e0a396919bf7ecc2ec8dd13baf26a014f0fb757d3d47f068068cfe1f7cb47` |

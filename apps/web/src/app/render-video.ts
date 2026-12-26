@@ -1,5 +1,6 @@
-import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
+import { ArrayBufferTarget, Muxer, StreamTarget } from 'mp4-muxer';
 
+import { FileParts } from './file-parts.ts';
 import type { RenderAudio, RenderFormat } from './render-formats.ts';
 
 /** The name of the processor of the audio tap. */
@@ -55,20 +56,37 @@ const STARVED_SEC = 10;
 /** The time without audio after which the render stops its wait for the last audio, in milliseconds. */
 const AUDIO_WAIT_MS = 3000;
 
+/** The part of the time of a frame by which the page can draw it early. */
+const EARLY_SHARE = 0.25;
+
+/** The seconds of film for which the file keeps index places after the end of the render. */
+const INDEX_SPARE_SEC = 10;
+
 /** The frames of audio in one packet of each audio codec, for a chunk that has no duration. */
 const PACKET_FRAMES = { aac: 1024, opus: 960 } as const;
 
 /**
- * The video codecs in the order of preference, the name of each one for the muxer, and its name
- * for the status line of its test.
+ * The most pixels for each second of the level 5.1 of H.264 and of the level 5.0 of AV1: a 4K film
+ * at 30 fps. A 4K film at 60 fps needs the next level.
  */
-const VIDEO_CODECS = [
-  ['avc1.640033', 'avc', 'H.264 High'],
-  ['avc1.4d0033', 'avc', 'H.264 Main'],
-  ['avc1.42003e', 'avc', 'H.264 Baseline'],
-  ['vp09.00.51.08', 'vp9', 'VP9'],
-  ['av01.0.12M.08', 'av1', 'AV1'],
-] as const;
+const LEVEL_PIXEL_RATE = 983_040 * 256;
+
+/**
+ * Gives the video codecs for a format in the order of preference, the name of each one for the
+ * muxer, and its name for the status line of its test.
+ */
+function videoCodecs({ width, height, fps }: RenderFormat): readonly VideoCodec[] {
+  const fast = width * height * fps > LEVEL_PIXEL_RATE;
+  return [
+    [fast ? 'avc1.640034' : 'avc1.640033', 'avc', 'H.264 High'],
+    [fast ? 'avc1.4d0034' : 'avc1.4d0033', 'avc', 'H.264 Main'],
+    ['avc1.42003e', 'avc', 'H.264 Baseline'],
+    ['vp09.00.51.08', 'vp9', 'VP9'],
+    [fast ? 'av01.0.13M.08' : 'av01.0.12M.08', 'av1', 'AV1'],
+  ];
+}
+
+type VideoCodec = readonly [codec: string, kind: VideoKind, name: string];
 
 /** The audio codecs in the order of preference, and the name of each one for the muxer. */
 const AUDIO_CODECS = [
@@ -77,7 +95,7 @@ const AUDIO_CODECS = [
 ] as const;
 
 /** The name of a video codec for the muxer. */
-type VideoKind = (typeof VIDEO_CODECS)[number][1];
+type VideoKind = 'avc' | 'vp9' | 'av1';
 
 /** The name of an audio codec for the muxer. */
 type AudioKind = (typeof AUDIO_CODECS)[number][1];
@@ -170,7 +188,7 @@ function videoConfig(
  * @param frameUs The duration of one frame, in microseconds.
  */
 function addVideo(
-  muxer: Muxer<ArrayBufferTarget>,
+  muxer: Pick<Muxer<StreamTarget>, 'addVideoChunk' | 'addVideoChunkRaw'>,
   chunk: EncodedVideoChunk,
   meta: EncodedVideoChunkMetadata | undefined,
   frameUs: number,
@@ -189,7 +207,7 @@ function addVideo(
  * @param packetUs The duration of one packet, in microseconds.
  */
 function addAudio(
-  muxer: Muxer<ArrayBufferTarget>,
+  muxer: Pick<Muxer<StreamTarget>, 'addAudioChunk' | 'addAudioChunkRaw'>,
   chunk: EncodedAudioChunk,
   meta: EncodedAudioChunkMetadata | undefined,
   packetUs: number,
@@ -361,7 +379,8 @@ export class VideoRender {
   readonly #audio: RenderAudio;
   readonly #format: RenderFormat;
   readonly #endSec: number;
-  #muxer: Muxer<ArrayBufferTarget> | null = null;
+  #muxer: Muxer<StreamTarget> | null = null;
+  #file: FileParts | null = null;
   #video: VideoEncoder | null = null;
   #encoderAudio: AudioEncoder | null = null;
   #tap: AudioWorkletNode | null = null;
@@ -497,7 +516,7 @@ export class VideoRender {
     const { width, height, fps } = format;
     const context = this.#audio.context;
     this.#sampleRate = context.sampleRate;
-    const videoTests = VIDEO_CODECS.flatMap(([codec, kind, name]) =>
+    const videoTests = videoCodecs(format).flatMap(([codec, kind, name]) =>
       (['no-preference', 'prefer-software'] as const).map((hardware) => ({
         kind,
         name: hardware === 'prefer-software' ? `${name}, software` : name,
@@ -526,11 +545,23 @@ export class VideoRender {
     }
     report('Starting the encoders…');
     this.codecs = `${CODEC_NAMES[video.kind]} + ${CODEC_NAMES[audio.kind]}`;
+    const indexSec = this.#endSec + INDEX_SPARE_SEC;
+    const file = new FileParts();
+    this.#file = file;
     const muxer = new Muxer({
-      target: new ArrayBufferTarget(),
+      target: new StreamTarget({
+        onData: (data, position) => {
+          file.write(data, position);
+        },
+      }),
       video: { codec: video.kind, width, height, frameRate: fps },
       audio: { codec: audio.kind, numberOfChannels: 2, sampleRate: this.#sampleRate },
-      fastStart: 'in-memory',
+      // The muxer keeps a place for the index of the film at the start of the file, so a site can
+      // play the film before it has the whole file.
+      fastStart: {
+        expectedVideoChunks: Math.ceil(indexSec * fps),
+        expectedAudioChunks: Math.ceil((indexSec * this.#sampleRate) / PACKET_FRAMES[audio.kind]),
+      },
       firstTimestampBehavior: 'offset',
     });
     this.#muxer = muxer;
@@ -611,7 +642,7 @@ export class VideoRender {
    */
   frame(songSec: number, overlay?: (context: CanvasRenderingContext2D) => void): void {
     const encoder = this.#video;
-    if (!encoder || this.#error || songSec < this.#nextFrameSec - 0.25 / this.#format.fps) {
+    if (!encoder || this.#error || songSec < this.#nextFrameSec - EARLY_SHARE / this.#format.fps) {
       return;
     }
     if (this.#lastFrameSec >= this.#endSec) {
@@ -640,7 +671,8 @@ export class VideoRender {
       this.#videoEndMs = performance.now();
     }
     const step = 1 / this.#format.fps;
-    this.#nextFrameSec = (Math.floor(time / step + 1e-6) + 1) * step;
+    // An early frame takes the place of its step, so that the step gets no second frame.
+    this.#nextFrameSec = (Math.floor(time / step + EARLY_SHARE + 1e-6) + 1) * step;
   }
 
   /**
@@ -803,7 +835,8 @@ export class VideoRender {
       throw this.#error;
     }
     const muxer = this.#muxer;
-    if (!muxer) {
+    const file = this.#file;
+    if (!muxer || !file) {
       throw new Error('The render did not start.');
     }
     if (this.#videoChunks === 0) {
@@ -815,7 +848,7 @@ export class VideoRender {
       window.setTimeout(resolve, 60);
     });
     muxer.finalize();
-    return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    return file.blob('video/mp4');
   }
 
   /** Stops the render and drops the file. A {@link VideoRender.finish} that runs then fails. */
@@ -824,5 +857,6 @@ export class VideoRender {
     this.#stopTap();
     this.#closeEncoders();
     this.#muxer = null;
+    this.#file = null;
   }
 }

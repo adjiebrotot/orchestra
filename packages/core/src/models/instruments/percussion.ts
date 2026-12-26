@@ -4,7 +4,7 @@ import { toQuat, toVec3 } from '../tuples.ts';
 import type { Quat, Vec3 } from '../tuples.ts';
 import { splitByFacing, transform } from '../mesh.ts';
 import type { Finish, Rgb, Transform } from '../mesh.ts';
-import { ball, box, cylinder, icosphere, lathe, latheBand, sweep } from '../primitives.ts';
+import { ball, box, cylinder, flowing, icosphere, lathe, latheBand, sweep } from '../primitives.ts';
 import type { ProfilePoint } from '../primitives.ts';
 import { PieceBuilder, hold, pieceSize, placeCorners, pointing } from './piece.ts';
 import type { PartSink } from './piece.ts';
@@ -266,7 +266,7 @@ const TRIANGLE_PINCH = {
 /** The grip line of the clip in the bind pose of the hanging left paw. */
 export const TRIANGLE_GRIP_LINE: Vec3 = [0, Math.sin(PAW_TILT), Math.cos(PAW_TILT)];
 
-const KETTLE_SEGMENTS = 32;
+const KETTLE_SEGMENTS = 64;
 
 /** Scales the 32-face kettle radius so its bounding box matches the earlier 8-face kettle. */
 const KETTLE_FIT = Math.cos(Math.PI / 8) / Math.cos(Math.PI / 32);
@@ -292,7 +292,7 @@ const KETTLE = {
   pedal: { toe: [0.45, 0.15], heel: [0.92, 0.035], width: 0.09 },
 } as const;
 
-const BASE_SEGMENTS = 12;
+const BASE_SEGMENTS = 48;
 
 const SHARPS: ReadonlySet<number> = new Set([1, 3, 6, 8, 10]);
 
@@ -383,14 +383,12 @@ const ALONG_X = toQuat(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -
 /** In meters. */
 const SHAFT = 0.0055;
 
-/**
- * A small head with 6 faces showed a hexagon in its outline, so larger heads use more `segments`.
- */
+/** A mallet with a round head on a turned shaft. */
 function roundMallet(
   head: number,
   headColor: Rgb,
   headFinish: Finish,
-  segments = 8,
+  segments = 18,
   shaftRadius = SHAFT,
   shaftColor: Rgb = INSTRUMENT_COLORS.stick,
 ): MalletLook {
@@ -400,7 +398,7 @@ function roundMallet(
       [shaftRadius, -butt],
       [shaftRadius, length - 0.5 * head],
     ];
-    piece.add(latheBand(shaft, 6), shaftColor, transform([0, 0, 0], ALONG_X), 'varnish');
+    piece.add(latheBand(shaft, 10), shaftColor, transform([0, 0, 0], ALONG_X), 'varnish');
     piece.add(
       ball(head, segments, segments / 2),
       headColor,
@@ -423,13 +421,13 @@ const SNARE_STICK: MalletLook = (piece, length, butt) => {
     [0.7 * tip, length + 0.6 * tip],
     [0, length + tip],
   ];
-  piece.add(lathe(profile, 6), INSTRUMENT_COLORS.stick, transform([0, 0, 0], ALONG_X), 'varnish');
+  piece.add(lathe(profile, 12), INSTRUMENT_COLORS.stick, transform([0, 0, 0], ALONG_X), 'varnish');
 };
 
 const TRIANGLE_BEATER: MalletLook = (piece, length, butt) => {
   const metal = INSTRUMENT_COLORS.silver;
-  piece.rod([0.03, 0, 0], [length, 0, 0], TRIANGLE.beater, 6, metal, 'metal');
-  piece.rod([-butt, 0, 0], [0.03, 0, 0], 0.006, 6, INSTRUMENT_COLORS.hardware);
+  piece.rod([0.03, 0, 0], [length, 0, 0], TRIANGLE.beater, 10, metal, 'metal');
+  piece.rod([-butt, 0, 0], [0.03, 0, 0], 0.006, 12, INSTRUMENT_COLORS.hardware);
 };
 
 interface MalletHold {
@@ -476,7 +474,7 @@ function malletPair(m: MalletHold, right: MalletHold = m): readonly [HandTool, H
   return [mallet('malletL', m), mallet('malletR', right)];
 }
 
-const DRUM_SEGMENTS = 16;
+const DRUM_SEGMENTS = 48;
 
 /** In meters (design 4.6). */
 interface DrumLook {
@@ -616,12 +614,17 @@ function addKettle(piece: PieceBuilder, center: Vec3, r: number): void {
   const steps: readonly (readonly [readonly ProfilePoint[], Rgb, Finish])[] = [
     [
       [
-        [0, y - 1.05 * r],
-        [0.4 * head, y - 1 * r],
-        [0.68 * head, y - 0.89 * r],
-        [0.87 * head, y - 0.7 * r],
-        [0.97 * head, y - 0.45 * r],
-        [head, y - 0.2 * r],
+        ...flowing(
+          [
+            [0, y - 1.05 * r],
+            [0.4 * head, y - 1 * r],
+            [0.68 * head, y - 0.89 * r],
+            [0.87 * head, y - 0.7 * r],
+            [0.97 * head, y - 0.45 * r],
+            [head, y - 0.2 * r],
+          ],
+          3,
+        ),
         [head, under],
       ],
       colors.kettle,
@@ -877,7 +880,7 @@ function handGrips(): InstrumentModel['grips'] {
 
 function tripodSpace(piece: PartSink, base: Vec3, top: Vec3, spread: number): void {
   const color = INSTRUMENT_COLORS.hardware;
-  piece.rod(base, top, 0.01, 4, color);
+  piece.rod(base, top, 0.01, 12, color);
   const knee = toVec3(new Vector3(...base).add(new Vector3(0, 0.12, 0)));
   // Raised by one leg radius so the slanted end stays above the floor.
   const leg = 0.007;
@@ -886,7 +889,7 @@ function tripodSpace(piece: PartSink, base: Vec3, top: Vec3, spread: number): vo
     const foot = new Vector3(...base).add(
       new Vector3(spread * Math.sin(a), leg, spread * Math.cos(a)),
     );
-    piece.rod(knee, toVec3(foot), leg, 4, color);
+    piece.rod(knee, toVec3(foot), leg, 10, color);
   }
 }
 
@@ -894,7 +897,7 @@ function tripodSpace(piece: PartSink, base: Vec3, top: Vec3, spread: number): vo
  * 20 faces around the axis: 16 faces showed corners on the large head in close shots (design 4.6).
  */
 const BASS_DRUM_LOOK: DrumLook = {
-  segments: 20,
+  segments: 64,
   shell: INSTRUMENT_COLORS.drumShell,
   shellFinish: 'varnish',
   hoop: {
@@ -1055,7 +1058,7 @@ function addSnares(piece: PieceBuilder, center: Vec3): void {
 function addStand(piece: PieceBuilder, base: Vec3, top: Vec3, spread: number): void {
   const black = INSTRUMENT_COLORS.timpaniBlack;
   const at = (height: number): Vector3 => new Vector3(base[0], height, base[2]);
-  piece.rod(toVec3(at(0.05)), top, 0.009, 6, INSTRUMENT_COLORS.silver, 'metal');
+  piece.rod(toVec3(at(0.05)), top, 0.009, 14, INSTRUMENT_COLORS.silver, 'metal');
   const clamp = Math.min(top[1] - 0.06, 0.32);
   piece.add(box(0.03, 0.04, 0.03), black, transform(toVec3(at(clamp))));
   const hub = 0.16;
@@ -1136,7 +1139,7 @@ export function buildSnareDrum(): InstrumentModel {
 const CYMBAL_LIFT = 0.12;
 
 /** With 16 faces, the rim of the suspended cymbal showed corners in close shots. */
-const CYMBAL_SEGMENTS = 20;
+const CYMBAL_SEGMENTS = 56;
 
 const CYMBAL_SPACE: readonly ProfilePoint[] = [
   [0, -0.023],
@@ -1223,8 +1226,8 @@ function addStrap(piece: PieceBuilder): void {
 function addCymbalNut(piece: PieceBuilder, center: Vec3, scale: number): void {
   const felt = INSTRUMENT_COLORS.felt;
   const at = (dy: number): Vec3 => [center[0], center[1] + dy, center[2]];
-  piece.add(cylinder(0.022, 0.022, 0.008, 8), felt, transform(at(CYMBAL_INNER * scale - 0.008)));
-  piece.add(cylinder(0.022, 0.022, 0.008, 8), felt, transform(at(-0.0105 * scale)));
+  piece.add(cylinder(0.022, 0.022, 0.008, 20), felt, transform(at(CYMBAL_INNER * scale - 0.008)));
+  piece.add(cylinder(0.022, 0.022, 0.008, 20), felt, transform(at(-0.0105 * scale)));
   piece.add(box(0.03, 0.01, 0.008), INSTRUMENT_COLORS.silver, transform(at(0.01)), 'metal');
 }
 
@@ -1359,7 +1362,7 @@ function addTambourine(piece: PieceBuilder, at: Transform): void {
   for (let i = 0; i < 5; i++) {
     const a = (i * 72 + 36) * MathUtils.DEG2RAD;
     const jingles = placeCorners(
-      cylinder(0.015, 0.015, 0.01, 6),
+      cylinder(0.015, 0.015, 0.01, 14),
       transform([(r - wall / 2) * Math.sin(a), 0.0175, (r - wall / 2) * Math.cos(a)]),
     );
     piece.add(placeCorners(jingles, at), INSTRUMENT_COLORS.silver, transform(), 'metal');
@@ -1436,7 +1439,7 @@ function addTriangle(piece: PieceBuilder): void {
     toward(top, left, bend),
     toward(left, top, gap),
   ];
-  piece.add(tube(path, TRIANGLE.rod, 6), metal, transform(), 'metal');
+  piece.add(tube(path, TRIANGLE.rod, 14), metal, transform(), 'metal');
   const { clip, clipEnd, loop } = TRIANGLE_CLIP;
   piece.bar(clip, clipEnd, 0.012, 0.006, metal, 'metal');
   for (const sideX of [-1, 1]) {
@@ -1480,20 +1483,20 @@ function addTrapTable(piece: PieceBuilder): void {
   );
   for (const x of [min[0] + 0.03, max[0] - 0.03]) {
     for (const z of [min[1] + 0.03, max[1] - 0.03]) {
-      piece.rod([x, 0, z], [x, top - 0.026, z], 0.01, 6, INSTRUMENT_COLORS.timpaniBlack, 'metal');
+      piece.rod([x, 0, z], [x, top - 0.026, z], 0.01, 14, INSTRUMENT_COLORS.timpaniBlack, 'metal');
     }
   }
   const [hx, hy, hz] = TRAP_TABLE.hook;
   const px = hx - TRAP_TABLE.post;
   const post: Vec3 = [px, hy + 0.02, hz];
   piece.add(
-    cylinder(0.06, 0.06, 0.012, 12),
+    cylinder(0.06, 0.06, 0.012, 32),
     INSTRUMENT_COLORS.timpaniBlack,
     transform([px, 0, hz]),
     'metal',
   );
-  piece.rod([px, 0.012, hz], post, 0.006, 6, INSTRUMENT_COLORS.timpaniBlack, 'metal');
-  piece.rod(post, [hx, hy + 0.02, hz], 0.003, 6, INSTRUMENT_COLORS.timpaniBlack, 'metal');
+  piece.rod([px, 0.012, hz], post, 0.006, 12, INSTRUMENT_COLORS.timpaniBlack, 'metal');
+  piece.rod(post, [hx, hy + 0.02, hz], 0.003, 10, INSTRUMENT_COLORS.timpaniBlack, 'metal');
 }
 
 /** Places a switched piece copy on the trap table with no footprint (design 4.6). */

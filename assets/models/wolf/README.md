@@ -36,6 +36,7 @@ wolf points to `tripo-hand/wolf.rig.glb`.
 | `tripo-hand/wolf.rig.glb` | Export of `tripo-hand/wolf.blend`. License as the FBX file | `pnpm rig-export wolf --blend assets/models/wolf/tripo-hand/wolf.blend --out assets/models/wolf/tripo-hand/wolf.rig.glb` |
 | `tripo-hand/wolf.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/wolf-color.webp`, `tripo-hand/wolf-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py wolf` |
+| `tripo-hand/wolf-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py wolf` |
 
 ### tripo-p2/wolf.fbx
 
@@ -293,3 +294,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/wolf.rig.json` | 16,321 bytes | `60f6b1f4fe4ebb77d32ce42c9e28eccf112d00bca097f0e1215cfc052259932f` |
 | `tripo-hand/wolf-color.webp` | 171,898 bytes, 2048 × 2048 | `bc6334af510185d4367b057c36ca289174cfc2936b3cfde64ab2b63a10215efa` |
 | `tripo-hand/wolf-normal.webp` | 62,414 bytes, 1024 × 1024 | `dd4896a3db92b8b187b31e4e9c118e5fbccbf1f9478fb43126727f8222beed59` |
+| `tripo-hand/wolf-flow.webp` | 25,450 bytes, 256 × 256 | `8bdaf6cd5202d7ffd670ce83e0fe30cd76aebec1635bd4645db1cdfbbcedfd4f` |

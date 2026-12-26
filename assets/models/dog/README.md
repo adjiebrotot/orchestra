@@ -37,6 +37,7 @@ The arms keep the length of the source: no cut, no split from the trunk, and no 
 | `tripo-hand/dog.rig.glb` | Export of `tripo-hand/dog.blend`. License as the FBX file | `pnpm rig-export dog --blend assets/models/dog/tripo-hand/dog.blend --out assets/models/dog/tripo-hand/dog.rig.glb` |
 | `tripo-hand/dog.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/dog-color.webp`, `tripo-hand/dog-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/tripo-maps.py dog` |
+| `tripo-hand/dog-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py dog` |
 
 ### tripo-p2/dog.fbx
 
@@ -380,3 +381,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/dog.rig.json` | 16,214 bytes | `a74eb22f9a7a74f458b5e5faa8dbd4f30eccbaaf8430ba4938148b5919d5dd3c` |
 | `tripo-hand/dog-color.webp` | 118,948 bytes, 2048 × 2048 | `a40fcf698fb40ff0d95c1a580f93b7f9999e05e4e3adcadac2eae14abeabaded` |
 | `tripo-hand/dog-normal.webp` | 28,924 bytes, 1024 × 1024 | `9e96ae9a9353cd93673333c33a3907dbef87813ef3858a2d7c5de930786fd075` |
+| `tripo-hand/dog-flow.webp` | 25,626 bytes, 256 × 256 | `049139142a7fa893c93a28d60aceb009756e759ecf95bbc08a01c5f3b8efc51d` |

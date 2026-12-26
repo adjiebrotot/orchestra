@@ -40,6 +40,7 @@ entry of the bear in `tools/rig/src/body-module.ts` points to `tripo-hand/bear.r
 | `tripo-hand/bear.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/bear-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/rig/blender/band_faces.py`) | `pnpm hand-chain bear` |
 | `tripo-hand/bear-color.webp`, `tripo-hand/bear-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands and the band fade ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/bear-maps.py`, after the chain (the tool reads the eyes of the rig file and the band faces) |
+| `tripo-hand/bear-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py bear` |
 
 ### tripo-p2/bear.fbx
 
@@ -221,6 +222,7 @@ source. The hall view of this source is not measured again.
 |---|---|---|
 | `bear-color.webp` | 120,114 bytes, 2048 × 2048, WebP quality 60 | `82b6f5cf31ae6651b3a1ca80df2ecedd3eaa8c460200f22875255ff99efdad06` |
 | `bear-normal.webp` | 113,434 bytes, 1024 × 1024 | `c11b4a7a3caa82e80dc598161fe63cc4415187510eab2cc4e2ae3aa3215e62db` |
+| `bear-flow.webp` | 23,106 bytes, 256 × 256 | `922f32125ea15715f173f599a0131a4a7bea5044a98a6b724f70087e1f29c7ff` |
 
 ### Export
 

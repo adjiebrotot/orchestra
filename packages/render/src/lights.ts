@@ -31,8 +31,11 @@ import { smoothstep } from '@pawchestra/core/math.ts';
  * `packages/core/src/models/beam.ts`).
  */
 export const KEY_LIGHT = {
-  /** In sRGB. In `mockup.png`, the white rabbits show a hue of about 20. */
-  color: '#ffca98',
+  /**
+   * In sRGB. A warm white: white fur stays white, and the wood floor gives the scene its warmth. A
+   * deeper amber turned white fur peach and orange fur salmon.
+   */
+  color: '#ffe0c0',
   /**
    * The aim, as a part of the way from the stage center to the podium center. At 0, the back row
    * gets about 0.7 of the key light of the first row, against 0.55 at 0.3 (`pnpm light-probe`).
@@ -62,7 +65,7 @@ export const SIDE_LIGHT = {
    * In sRGB. The orange `#ffd2a0` gave white fur a saturation of 0.47 against 0.30 in
    * `orchestra-latest.png`, so each species turned orange-brown (`pnpm look-lab`).
    */
-  color: '#ffe6d2',
+  color: '#ffeedd',
   /** The position of the light at the right, in stage sides. */
   position: [1.1, 1.4, 0.7],
   /** The aim of the light at the right, in stage sides: the middle of the section at the left. */
@@ -104,7 +107,7 @@ export const BACK_ROW_LIGHT = {
  */
 export const RIM_LIGHT = {
   /** In sRGB. */
-  color: '#ffca98',
+  color: '#ffdcb8',
   /**
    * The illuminance at the aim point, in lux. With 4.5 and 6, the lit floor had a luma of 110 and
    * 113 against 118 with the key light from behind.
@@ -127,7 +130,7 @@ export const RIM_LIGHT = {
  * (`orchestra-latest.png`), warm ground from the lit stage. The players and the props take the
  * part `players` of the fill and diffuse environment light so their shade sides stay dark.
  */
-export const FILL = { sky: '#2c2c2e', ground: '#8a5a30', intensity: 3.5, players: 0.857 } as const;
+export const FILL = { sky: '#2c2c2e', ground: '#6a5038', intensity: 3.5, players: 0.857 } as const;
 
 /**
  * The normal bias of the shadow beyond the blur radius of the tier, in shadow map texels (design

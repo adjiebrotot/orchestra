@@ -19,6 +19,7 @@ import { BEAM_LOOK } from './beam.ts';
 import { CAPTURE, ENVIRONMENT } from './environment.ts';
 import { EYE_LIGHT_LOOK } from './eye-light.ts';
 import { CONTACT_SHADE, FLOOR_GLOSS } from './surface.ts';
+import { COAT_LOOK } from './fur-strands.ts';
 import { FUR_LOOK } from './fur.ts';
 import { HOLD_LENS, LENS } from '@pawchestra/core/lens/focus.ts';
 import { GRADE } from './grade.ts';
@@ -51,6 +52,7 @@ import { SHOT_LOOK } from './shot-light.ts';
 import { SOLO_LIGHT } from './solo-light.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 import { SIDE_GLOW, STAGE_FINISH, STAGE_SHADOW } from './stage.ts';
+import { WEAR_LOOK, WOOD_LOOK } from './surface-grain.ts';
 import { HALL_AIR, TOWN_BACKDROP, TOWN_GLOW, TOWN_LOOK, WOOD_HALL_LOOK } from './venue.ts';
 
 /**
@@ -63,6 +65,7 @@ const LOOK_ROOTS = {
   BEAM_LOOK,
   CAMERA_DRIFT,
   CAPTURE,
+  COAT_LOOK,
   CONDUCTOR_LIGHT,
   CONTACT_SHADE,
   ENVIRONMENT,
@@ -119,7 +122,9 @@ const LOOK_ROOTS = {
   STAGE_TONE,
   STRING_SWING,
   TIER_SETTINGS,
+  WEAR_LOOK,
   WOOD_HALL_LOOK,
+  WOOD_LOOK,
 } as const;
 
 /**

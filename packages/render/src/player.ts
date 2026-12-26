@@ -30,6 +30,7 @@ import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts'
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
+import type { BodyTexture } from '@pawchestra/core/models/body-format.ts';
 import { bodyRenderMeshSteps } from '@pawchestra/core/models/body.ts';
 import { runAll } from '@pawchestra/core/score/steps.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
@@ -48,7 +49,13 @@ import { bodyMapMaterial } from './body-texture.ts';
 import { fillUvsOnLoad } from './body-uvs.ts';
 import { eyeLightMaterial } from './eye-light.ts';
 import { createGeometry } from './geometry.ts';
-import { createDepthGeometry, shareCorners } from './shared-corners.ts';
+import { longerAttribute } from './fine-body.ts';
+import {
+  createDepthGeometry,
+  depthGeometryOf,
+  keepDepthGeometry,
+  shareCorners,
+} from './shared-corners.ts';
 import { createStringBands, updateStringBands } from './harp-strings.ts';
 import type { StringBands } from './harp-strings.ts';
 
@@ -291,6 +298,72 @@ function ownGeometry(shared: BufferGeometry): BufferGeometry {
   }
   createDepthGeometry(geometry);
   return geometry;
+}
+
+/** Copies `geometry` with `position` as its positions. It shares all other buffers. */
+function withPositions(geometry: BufferGeometry, position: BufferAttribute): BufferGeometry {
+  const copy = new BufferGeometry();
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    copy.setAttribute(name, name === 'position' ? position : attribute);
+  }
+  copy.morphAttributes = { ...geometry.morphAttributes };
+  copy.morphTargetsRelative = geometry.morphTargetsRelative;
+  copy.setIndex(geometry.index);
+  for (const group of geometry.groups) {
+    copy.addGroup(group.start, group.count, group.materialIndex);
+  }
+  return copy;
+}
+
+/**
+ * Gives the fine geometry of one player from the fine geometry of its model
+ * (`createFineGeometrySteps()`). A player with moving keys, strings, pedals, or switched pieces
+ * gets one list of positions for its two geometries, so a move of a key shows in both.
+ */
+export function finePlayerGeometry(mesh: SkinnedMesh, fine: BufferGeometry): BufferGeometry {
+  const maps = [keyMeshes, pedalMeshes, copyMeshes, stringMeshes];
+  if (!maps.some((map) => map.has(mesh))) {
+    return fine;
+  }
+  const own = mesh.geometry;
+  const old = own.getAttribute('position');
+  const depth = depthGeometryOf(fine);
+  if (!(old instanceof BufferAttribute) || !depth) {
+    throw new Error('A player with moving corners has no positions of its own.');
+  }
+  const places = fine.getAttribute('position');
+  const position = longerAttribute(old, places.count);
+  position.array.set(places.array.slice(old.array.length), old.array.length);
+  own.setAttribute('position', position);
+  depthGeometryOf(own)?.setAttribute('position', position);
+  movePositions(keyMeshes, mesh, position);
+  movePositions(pedalMeshes, mesh, position);
+  movePositions(copyMeshes, mesh, position);
+  movePositions(stringMeshes, mesh, position);
+  const geometry = withPositions(fine, position);
+  keepDepthGeometry(geometry, withPositions(depth, position));
+  return geometry;
+}
+
+function movePositions<T extends { readonly position: BufferAttribute }>(
+  meshes: WeakMap<SkinnedMesh, T>,
+  mesh: SkinnedMesh,
+  position: BufferAttribute,
+): void {
+  const entry = meshes.get(mesh);
+  if (entry) {
+    meshes.set(mesh, { ...entry, position });
+  }
+}
+
+/** Gives the number of corners of the body, which come first in the mesh of a player. */
+export function bodyCornersOf(mesh: SkinnedMesh): number {
+  return bodyPlayers.get(mesh)?.rig.mesh.corners.length ?? 0;
+}
+
+/** Gives the color map of the body of a player, or `null` for face colors. */
+export function bodyTextureOf(mesh: SkinnedMesh): BodyTexture | null {
+  return bodyPlayers.get(mesh)?.rig.body.texture ?? null;
 }
 
 export function sharedGeometryOf(mesh: SkinnedMesh): BufferGeometry {

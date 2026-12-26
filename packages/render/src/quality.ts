@@ -1,9 +1,10 @@
 /**
  * A quality tier of the renderer (design 2.6). `medium-125` and `medium-100` are the steps of the
  * automatic tier between the medium and the low tier: the medium tier with the largest pixel ratio
- * 1.25 and 1.0. The setting "Quality" has no button for them.
+ * 1.25 and 1.0. The setting "Quality" has no button for them. The automatic tier never takes
+ * `studio`, which is for a 4K screen, a 4K video, and a still.
  */
-export type QualityTier = 'high' | 'medium' | 'medium-125' | 'medium-100' | 'low';
+export type QualityTier = 'studio' | 'high' | 'medium' | 'medium-125' | 'medium-100' | 'low';
 
 /** MSAA is on in all tiers. */
 interface TierSettings {
@@ -16,7 +17,10 @@ interface TierSettings {
    */
   readonly shadowRadius: number;
   readonly maxPixelRatio: number;
-  /** The number of levels of the bloom, from half size down. 0 turns the bloom off. */
+  /**
+   * The number of levels of the bloom, from half size down, for an image that is 1080 pixels high
+   * (`bloomLevelsAt()` of `post.ts`). 0 turns the bloom off.
+   */
   readonly bloomLevels: number;
   /** The number of samples of the depth of field for each pixel. 0 turns it off. */
   readonly blurSamples: number;
@@ -40,6 +44,13 @@ interface TierSettings {
    * memory.
    */
   readonly bodyMapScale: 1 | 0.5;
+  /**
+   * The size at which a player shows its fine body (`fine-bodies.ts`), in pixels for each meter.
+   * `Infinity` keeps the coarse bodies and builds no fine ones.
+   */
+  readonly fineBodyPixels: number;
+  /** True for the fine strands of the coats in a close view (`fur-strands.ts`). */
+  readonly fineStrands: boolean;
 }
 
 const MEDIUM_TIER = {
@@ -54,6 +65,8 @@ const MEDIUM_TIER = {
   surfaceLevel: 2,
   floorGloss: false,
   bodyMapScale: 0.5,
+  fineBodyPixels: Infinity,
+  fineStrands: false,
 } as const satisfies TierSettings;
 
 /**
@@ -72,6 +85,22 @@ const MEDIUM_TIER = {
  * the pixel count is a smooth lever, and the post effects make the look of the film.
  */
 export const TIER_SETTINGS = {
+  studio: {
+    shadowMapSize: 4096,
+    shadowRadius: 8,
+    // A 4K screen has the ratio 1.5 to 2.
+    maxPixelRatio: 2,
+    bloomLevels: 6,
+    blurSamples: 64,
+    motes: 140,
+    beamSamples: 6,
+    contactSamples: 16,
+    surfaceLevel: 1,
+    floorGloss: true,
+    bodyMapScale: 1,
+    fineBodyPixels: 220,
+    fineStrands: true,
+  },
   high: {
     shadowMapSize: 2048,
     // 5 in place of 3: with 3, the shadow of an arm on the white trunk of the rabbit shows black
@@ -88,6 +117,9 @@ export const TIER_SETTINGS = {
     surfaceLevel: 1,
     floorGloss: true,
     bodyMapScale: 1,
+    // At this size, the corners of the coarse outline of an arm stand half a pixel off its curve.
+    fineBodyPixels: 300,
+    fineStrands: true,
   },
   medium: MEDIUM_TIER,
   'medium-125': { ...MEDIUM_TIER, maxPixelRatio: 1.25 },
@@ -104,6 +136,8 @@ export const TIER_SETTINGS = {
     surfaceLevel: 1,
     floorGloss: false,
     bodyMapScale: 0.5,
+    fineBodyPixels: Infinity,
+    fineStrands: false,
   },
 } as const satisfies Readonly<Record<QualityTier, TierSettings>>;
 

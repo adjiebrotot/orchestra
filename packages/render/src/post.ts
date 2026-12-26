@@ -69,9 +69,9 @@ export const POST_LOOK = {
   diffusion: 0.015,
   /** The factor of the bloom for each channel, for the warm halation of film around a light. */
   halation: [1.15, 0.95, 0.8],
-  vignette: 0.45,
+  vignette: 0.34,
   /** In display values. */
-  grain: 0.035,
+  grain: 0.02,
 } as const;
 
 /**
@@ -83,7 +83,7 @@ export const FRAME_VIGNETTE = {
    * The part of the light that the vignette takes from the corners of the frame. A close shot
    * multiplies it by the ratio of `SHOT_LOOK.vignette` to `POST_LOOK.vignette`.
    */
-  strength: 0.55,
+  strength: 0.42,
   /**
    * The start and the end of the fall from the middle of the frame: 1 at the middle of each edge,
    * and the square root of 2 at the corners.
@@ -217,6 +217,18 @@ export function bloomSizes(width: number, height: number, levels: number): [numb
     sizes.push([w, h]);
   }
   return sizes;
+}
+
+/** The height of an image for which the tiers give the number of bloom levels, in pixels. */
+const BLOOM_HEIGHT = 1080;
+
+/**
+ * Gives the number of bloom levels for an image of a height in pixels. Each level doubles the width
+ * of the glow in pixels, so an image twice as high takes one more level, and the glow keeps its size
+ * in the picture.
+ */
+export function bloomLevelsAt(levels: number, height: number): number {
+  return levels === 0 ? 0 : levels + Math.max(0, Math.round(Math.log2(height / BLOOM_HEIGHT)));
 }
 
 /** Creates a float render target. `packed` has no alpha channel. */
@@ -459,6 +471,11 @@ export class PostPipeline {
     this.#change = { tier, passes, steps };
   }
 
+  /** True while the pipeline waits for the programs of a new tier. */
+  get changing(): boolean {
+    return this.#change !== null;
+  }
+
   #followChange(): void {
     const change = this.#change;
     if (!change || !change.steps.next().done) {
@@ -645,7 +662,7 @@ export class PostPipeline {
     const height = this.#height;
     const format = this.#format;
     const settings = TIER_SETTINGS[this.#tier];
-    const sizes = bloomSizes(width, height, settings.bloomLevels);
+    const sizes = bloomSizes(width, height, bloomLevelsAt(settings.bloomLevels, height));
     const blur = settings.blurSamples > 0;
     const [halfWidth, halfHeight] = bloomSizes(width, height, 1)[0] ?? [1, 1];
     let depth: WebGLRenderTarget | null = null;

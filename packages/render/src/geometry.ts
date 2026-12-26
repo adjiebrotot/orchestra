@@ -10,12 +10,14 @@ import {
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
 import { INSTRUMENT_COLORS } from '@pawchestra/core/models/colors.ts';
+import { GRAIN_SIZE } from '@pawchestra/core/models/grain.ts';
 import { FINISHES, FINISH_ORDER } from '@pawchestra/core/models/mesh.ts';
 import type { MeshData } from '@pawchestra/core/models/mesh.ts';
 import { shadeMesh } from '@pawchestra/core/models/shading.ts';
 import { addLightPool } from './light-pool.ts';
 import { FILL } from './lights.ts';
 import type { PoolUniforms } from './light-pool.ts';
+import { addSurfaceGrain } from './surface-grain.ts';
 import { addShotLight } from './shot-light.ts';
 import { addRimLight } from './rim-light.ts';
 import type { RimUniforms } from './rim-light.ts';
@@ -142,6 +144,7 @@ export function createMaterials(
       addPlayerFill(shader);
       addFinishReflection(shader);
       addStringFade(shader);
+      addSurfaceGrain(shader);
       if (shot) {
         addShotLight(shader, shot);
       }
@@ -169,6 +172,7 @@ export function createGeometry(data: MeshData): BufferGeometry {
     uv[v * 2 + 1] = 0.5;
   }
   geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+  geometry.setAttribute('grain', new BufferAttribute(data.grain, GRAIN_SIZE, true));
   geometry.setAttribute('normal', new BufferAttribute(normals, 3));
   geometry.addGroup(0, vertexCount, 0);
   return geometry;

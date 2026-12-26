@@ -336,6 +336,7 @@ const TOWN = {
  * round column in it shows, so the counts are a quarter more than the flakes of the column.
  */
 const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
+  studio: 1000,
   high: 1000,
   medium: 820,
   'medium-125': 760,

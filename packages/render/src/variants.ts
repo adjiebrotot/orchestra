@@ -47,15 +47,14 @@ function writesDepth(object: Object3D): object is Mesh {
 interface DepthMesh {
   readonly mesh: Mesh;
   readonly depth: MeshBasicMaterial;
-  /** The depth geometry (`depthGeometryOf()`), or `null` to keep its geometry. */
-  readonly geometry: BufferGeometry | null;
-  readonly full: BufferGeometry;
+  /** The geometry of the scene pass during a depth pass. A player changes between two geometries. */
+  full: BufferGeometry;
   /** The depth material once for each material of a mesh with a list of materials. */
   list: MeshBasicMaterial[];
 }
 
 function depthMesh(mesh: Mesh, depth: MeshBasicMaterial): DepthMesh {
-  return { mesh, depth, geometry: depthGeometryOf(mesh.geometry), full: mesh.geometry, list: [] };
+  return { mesh, depth, full: mesh.geometry, list: [] };
 }
 
 /**
@@ -189,9 +188,8 @@ export class VariantMaterials {
     for (const entry of meshes) {
       const material = entry.mesh.material;
       own.push(material);
-      if (entry.geometry) {
-        entry.mesh.geometry = entry.geometry;
-      }
+      entry.full = entry.mesh.geometry;
+      entry.mesh.geometry = depthGeometryOf(entry.full) ?? entry.full;
       if (Array.isArray(material)) {
         if (entry.list.length !== material.length) {
           entry.list = material.map(() => entry.depth);
@@ -213,9 +211,7 @@ export class VariantMaterials {
         if (material) {
           entry.mesh.material = material;
         }
-        if (entry.geometry) {
-          entry.mesh.geometry = entry.full;
-        }
+        entry.mesh.geometry = entry.full;
       }
       own.length = 0;
     }

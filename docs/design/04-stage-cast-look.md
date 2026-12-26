@@ -34,10 +34,10 @@ These product choices apply to each area:
 - **Natural balance.** A body that stands, or that plays with no chair, keeps its center of mass
   over the middle of its soles, where a real stance is most stable (4.4, seat).
 - **Fur by shading only.** A body with a color map gets a sheen and strand normals on its fur
-  faces (4.5, materials). The strands are only in the color map and the normal map (4.5, "Added
-  strands"). The material has no shells, tufts, fins, or hair cards, in each shot and on each
-  tier. Reason: shell fur put dark fuzz on the paws and noise on a close face, so one animal had
-  two looks in the close and the wide shots.
+  faces (4.5, materials). The strands are only in the maps and the shading of the fur (4.5, "Added
+  strands", "Fine strands"). The material has no shells, tufts, fins, or hair cards, in each shot
+  and on each tier. Reason: shell fur put dark fuzz on the paws and noise on a close face, so one
+  animal had two looks in the close and the wide shots.
 
 ## 4.2 Layout
 
@@ -726,7 +726,9 @@ hold for all of them:
   README gives it (the dog, the monkey, the deer).
 - **Eyes.** A mesh keeps the eyeballs of its source, with a blink lid on each eye ("Hand rig").
   A source with no eyeball gives the faces of each painted eye the face attribute `eye`. An eye
-  whose map paints a light takes the finish `varnish` and no eye light. An eye with no painted
+  whose map paints a light takes the finish `varnish` and no eye light. The build of the player
+  gives such an eye the sharper gloss of `lacquer` (`wetEyes()`), because the wide highlight of
+  `varnish` lays a haze over the pupil. An eye with no painted
   light takes the finish `eye` and the eye light (4.5). An eye that reads too large, or that shows
   white above the iris in the play view, gets a smaller ball, and its upper lid turns down a
   little (`lidLower`).
@@ -853,6 +855,13 @@ interface SeatExtras {
   `bodyNormals()`). A body can also blend its face colors (`colorBlend`), and no body of the app
   takes it. A corrective shape changes the normals of the corners near its moved vertices only, so
   `bodyCorrectiveNormalsSteps()` calculates these corners again for each shape, and no other.
+- **Fine bodies.** The outline of a body shows the corners of its triangles in a close shot. So the
+  high tier shows a fine body for each player that is large in the picture (`fineBodyPixels` of
+  2.6). `refineMeshSteps()` of `models/refine.ts` cuts each triangle into four and keeps the old
+  vertices. Each new vertex lies on a smooth curve between the two ends of its edge
+  (`LARGEST_BEND` limits the curve), so an elbow and a paw show round outlines. The instrument
+  keeps its triangles. The build runs in slices after the first frame (`fine-bodies.ts`), so the
+  first frame does not wait for it. The wireframe view shows the coarse bodies.
 - **Bind mesh.** `buildBody()` gives the mesh in the bind pose of the player, with two bones for
   each corner, for the footprints, the budgets, and the tests.
 - **Recast role.** A role tool tests a body in a role that is not its own with a recast role
@@ -960,17 +969,17 @@ when no light value can match the lit pixels of the reference.
   the hall only (`HALL_WOOD.stageTint`). The room above the stage is darker than the stage. The
   stage is an amber wood with a tone for each plank and dark seams, and a baked light
   (`SIDE_GLOW`) keeps its sides from black. The chairs are a honey wood. The music stands are
-  black with a warm gray desk, because black desks were the largest shapes of some close shots.
+  black with a neutral gray desk, because black desks were the largest shapes of some close shots.
 - **Species colors.** `SPECIES_COLORS` gives each species the fur, the belly, and the accent color.
   A body keeps the face colors of its rig (4.4). The UI seat dots read the fur color, and a
   color rule of a rig can move the fur toward it. All bead eyes are black with a light. A body that
   shows the eyes of its mesh takes the eye colors of its color map (4.4, "Hand rig").
 - **Instrument colors.** `INSTRUMENT_COLORS`. The bowed strings are varnished wood with a lighter
   top and darker edges, ebony fittings, a rosewood chin rest, and a dark gray shoulder rest. The
-  clarinet and the oboe are black lacquer with silver keys, the bassoon is a dark red maple, the
+  clarinet and the oboe are black lacquer with silver keys, the bassoon is a dark red wood, the
   flutes are silver, and the brass is gold with lit bells and nickel silver trim. The piano is a
   black polish with a gold plate, light steel strings, and copper bass strings in its open case
-  (`PIANO_INSIDE`). The harp is varnished maple with a lighter soundboard, gilded parts, and red C
+  (`PIANO_INSIDE`). The harp is a pale varnished wood with a lighter soundboard, gilded parts, and red C
   strings and dark blue F strings. The timpani are a deep red-brown copper in a black frame with
   chrome lugs (`kettle`), because a lighter copper read as a peach plastic in the hall light. The
   heads of the timpani and the drums are a warm cream (`drumHead`), because a white head clipped
@@ -997,7 +1006,8 @@ axes of the mesh, and the mesh uses the detached bind mode of three.js with the 
 
 | Finish    | Parts                                                     | Intent                                                                |
 | --------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
-| `matte`   | Cloth, raw wood, the stage, the props, and the bodies.    | No gloss. A body smooths the angles below its crease angle.    |
+| `matte`   | Cloth, raw wood, the stage, the sheets, and the bodies.   | No gloss. A body smooths the angles below its crease angle.    |
+| `satin`   | The waxed wood of the chairs and the stools, and the painted steel of the stands. | A soft highlight on each round edge, with smooth normals. |
 | `varnish` | The varnished wood of the bowed strings, the harp, the bassoon, the drums, and the xylophone. | A soft gloss.                                                         |
 | `lacquer` | The black lacquer of the piano bench, the woodwinds, and the timpani frame, and the bead eyes. | A sharp gloss.                                                        |
 | `metal`   | Brass, bronze, copper, chrome, nickel silver, and silver. | High metalness with low roughness and a strong environment reflection, so brass and copper show dark bodies and colored highlights. |
@@ -1006,6 +1016,19 @@ axes of the mesh, and the mesh uses the detached bind mode of three.js with the 
 | `string`  | The strings in the open piano.                            | The values of `metal`. A string thinner than a pixel fades toward the color of the plate below it (`STRING_FADE`), because thin strings make a moiré. |
 | `felt`    | The felt and the yarn heads of the mallets and the beater. | No gloss, as `matte`, with smooth normals, so that a small round head does not shade as a cut stone. |
 | `drumhead` | The heads of the timpani.                                 | A soft satin sheen between `matte` and `varnish`, with smooth normals. |
+
+**Grain.** A finish gives the gloss of a part, and its material gives the pattern of its surface. A
+color of `SCENE_COLORS` or `INSTRUMENT_COLORS` names its material (`GRAINS` of `models/grain.ts`),
+so each part with that color gets the pattern. The builders give each corner a place in the pattern
+(`grainPlaces()`), with the grain along the longest side of the part, and the mesh keeps the
+places in the attribute `grain`. The shader reads them as a solid through the part
+(`addSurfaceGrain()` of `packages/render/src/surface-grain.ts`), so the pattern has no seam and
+needs no image. A wood shows growth rings, fibers, slow changes of the tone, and the flames of a
+figured maple (`WOOD_LOOK`). A metal, a paint, a leather, a felt, a skin, and a paper show the wear
+of the surface (`WEAR_LOOK`). The pattern is an exponent on the color, so a dark wood keeps its
+hue. It also changes the roughness, and the coarse patterns tilt the normal. Each pattern fades out
+before it is thinner than a pixel, so a far part shows no shimmer. A mesh with no attribute shows no
+pattern, and the stage has a pattern of its own ("Stage style").
 
 Each finish also has two environment reflection factors: `reflection` in the red channel of the
 finish table, and `graze` in the alpha channel (`addFinishReflection()` of
@@ -1061,6 +1084,14 @@ faces: the faces with texture points and the finish `matte`. The eyeballs, the g
   Reason: with no strands, the fur reads as smooth plastic beside the other bodies. One height
   gives both maps, so each dark groove of the color map is also a groove of the normals. Thus
   short and weak strands keep the fur from a look of carved wood or clay.
+- **Fine strands.** The maps of a body are soft in a 4K close shot. So the high tier and the studio tier add a
+  small tile of strands over the fur (`packages/render/src/fur-strands.ts`, `COAT_LOOK`), which keeps its
+  detail at each distance. `coatTileSteps()` draws the tile from seeded locks of strands. A flow map
+  beside the color map (`<name>-flow.webp`, `tools/rig/fur-flow.py`) gives the direction of the fur
+  and its amount, and the bare skin of an ear or a face has none. The tile turns in fixed steps, and
+  two steps mix, because a turn by the exact direction would shear the strands. The tile changes the
+  tone more than the normal, so the fur stays soft. A body with thick skin (`SKIN_BODIES`) takes a
+  tile of fine folds and no flow map. The strands fade out when they get smaller than a pixel.
 
 Each venue can have its own stage (`StageStyle` of `packages/render/src/stage.ts`). A style holds
 the parts of the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurface`):
@@ -1116,8 +1147,9 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
 - **Key light** (`KEY_PLACE`). A warm `SpotLight` far in front of the stage, high and to the
   left, acts as the front light of a concert hall. The shadows fall back, beside the players in
   the default view. Each body keeps a lit side and a shade side. The intensity grows with the
-  square of the distance, so each stage size gets the same light. A light setup can put the key
-  light at another angle ("Light setups" below).
+  square of the distance, so each stage size gets the same light. Its color is a warm white. The
+  wood of the stage and the hall gives the scene its warmth, because an amber lamp turns white fur
+  peach. A light setup can put the key light at another angle ("Light setups" below).
 - **Shadow fit** (`SHADOW_FIT` of `shots/shadow-fit.ts`, `fitKeyShadow()`). The texels of the
   shadow map of the whole stage are too large for the shadow of a paw or a bow. So a section shot
   fits the map to a sphere around the target of the shot, with a radius from the frame of the
@@ -1142,7 +1174,7 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   back-row lights keep the back rows almost as bright as the front rows. These lights are a warm
   white, so white, gray, and purple fur keep their colors.
 - **Fill light** (`FILL`). A `HemisphereLight` with a neutral gray sky keeps white and gray fur
-  neutral. Its warm amber ground lights the undersides of the players, as the light from the lit
+  neutral. Its muted brown ground lights the undersides of the players, as the light from the lit
   walnut stage does. Each other venue sets its own sky and ground colors (`VenueLook`).
 - **Pool** (`LIGHT_POOL`, `addLightPool()`). A factor in the shaders makes a pool on the
   conductor and the middle of the orchestra, because a separate light costs GPU time. A hot spot
@@ -2287,6 +2319,11 @@ the colors of the stage lights (`STAGE_STYLES` of `packages/render/src/stage-sty
   edge, the skirt, and the podium, the pattern of the boards, the profile of the edge, and the
   panels of the skirt. The finish gives the roughness, the grain, the gloss, the lacquer, and the
   baked light of the sides.
+- Each board shows the growth rings, the fibers, and the pores of its wood (`STAGE_FINISH`:
+  `figure`, `ring`, and `fibers`). A board takes its own place in the log from its number, so no two
+  boards look the same. The number comes from a flat varying, because the error of an interpolated
+  tone draws noise. The rings are wide enough to read beside a player, and each pattern fades out
+  before it is thinner than a pixel.
 - The patterns are `planks` (staggered rows), `parquet` (a basket weave of tiles), and `deck` (a
   grid of square stage decks). The edge profiles are `lip`, `molded`, `chamfer`, and `square`.
   Each profile keeps the width and the drop of `STAGE_LIP`.
@@ -2529,9 +2566,13 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
 - **Streaks.** The app has no anamorphic streaks, because only the hall lamps pass the bloom
   threshold and the shots do not show them.
 - **Grade.** The final pass does the tone mapping, a grade (`gradeColor()`, `GRADE` of
-  `packages/render/src/grade.ts`), a vignette, and a grain. `pnpm look-lab` fits the grade to
-  `orchestra-latest.png`. The curve keeps the soft shoulder of AgX, because a steep shoulder
-  clips the floor and the white fur.
+  `packages/render/src/grade.ts`), a vignette, and a grain. The grade works in Oklab, so a change of
+  the contrast moves no hue. The curve makes the shadows deeper and keeps the lights below white.
+  AgX moves a bright orange toward pink and takes chroma from the lit wood. So the grade turns the
+  oranges back toward yellow (`GRADE.hue`) and gives the clear colors more chroma (`GRADE.chroma`).
+  The deep red of the hall is outside the reach of the turn. The neutral colors lose a little
+  chroma, so white and gray fur stay white and gray as in `orchestra-latest.png`. The vignette and
+  the grain are light, because a 4K image shows its detail to the corners.
 - **Letterbox** (2.5). Each target keeps the size of the canvas, and a scissor limits each pass to
   the letterbox (`cropTarget()` of `packages/render/src/letterbox.ts`). Each sample stays in the
   written part of its source (`SOURCE_CLAMP` of `packages/render/src/post-shaders.ts`), and the
@@ -2601,6 +2642,18 @@ flute, the oboe, the clarinet, the horn, the trumpet, or the trombone, as in a c
 **Props and stage**
 
 `models/props.ts` holds the chairs, the stools, the music stands, and the choir risers.
+
+- **Chairs.** A chair is joined wood (`JOINERY`): a round-cornered seat board over thin rails, legs
+  that get thinner toward the floor, a rung at each side, and two back posts with an arched top
+  rail. No slat closes the back, so that a tail has a free way out. Each edge has a bevel
+  (`bevelBox()`), and the crease normals count each face by its area, so a bevel shades as a round
+  edge and the wide faces beside it stay flat. Each part stays inside `chairBack()` and the seat,
+  because the clearance rules read these boxes.
+- **Music stands.** A stand is tube steel (`STAND_BUILD`, `addMusicStand()`): three bent legs with
+  rubber feet, a post in two stages with a collar and a knob, and a desk of sheet steel with round
+  corners and a ledge for the music. The conductor stand is the same stand on a round plate.
+- **Podium.** The top plate has a round edge (`PODIUM_TRIM.bevel`) that catches a line of light.
+
 `models/stage.ts` holds the stage, the podium, and the conductor stand.
 
 | Item            | Rules                                                                                                     |
@@ -2936,6 +2989,14 @@ These rules hold for each instrument model:
   (`instrumentSurface()` of `pose/test-sweep-roles.ts`, 9.3). Thus each kettle and each drum is one
   closed profile from head to head over its hoops, and each cymbal one closed profile.
 
+**Round parts.** An instrument stays round at the size of a face in a close shot. A tube of the
+winds has `TUBE_SEGMENTS` faces around it, and a thin rod has `ROD_SEGMENTS`. `tubeAlong()` of
+`tubing.ts` adds rings to each bend, so a tube turns as a curve, and a long leg stays straight. The
+flare of a bell is one smooth curve through its points (`flowing()`), and its rim rolls around a
+wire (`BELL_RIM`). The inside of a bell follows the outside down to the throat. The probes read the
+simple solids of `wind-space.ts` and `PieceBuilder.footprint()`, so more faces do not move a seat.
+`INSTRUMENT_BUDGETS` gives the most triangles of each instrument.
+
 **Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the
 board (`VIOLIN`), because the holds and the play targets read that height. On the violin and the
 viola, the body tilts against the strings by the neck set (`NECK_SET`), as the neck angle of a real
@@ -2945,8 +3006,8 @@ and the board have the depth of a real neck at the scale of the model (`NECK_RIN
 of the hippo stays out of it. The chin rest is at the left of the tailpiece (`CHIN_REST`,
 `chinRestCup()`), because a violinist rests the left side of the jaw on it. The shoulder rest is a
 bent bar under the back of the lower bout (`SHOULDER_REST`), with its high end on the side of the E
-string. The strings of the violin and the viola have a triangle section (`STRING_SECTION`), so the
-rests fit in the triangle budget. The body comes from a smooth curve through the points of the
+string. The strings of the violin and the viola have a triangle section (`STRING_SECTION`), because
+they are thinner than a pixel in most shots. The body comes from a smooth curve through the points of the
 outline (`VIOLIN_OUTLINE`, `BASS_OUTLINE`, `smoothHalf()`, `TOP_LEVELS`), and it stays inside the
 straight outline of the older model, so the paws of the hippo do not go deeper into the
 contrabass.

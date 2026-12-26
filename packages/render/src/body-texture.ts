@@ -1,9 +1,11 @@
 import { NoColorSpace, SRGBColorSpace, Texture } from 'three';
 import type { MeshStandardMaterial, WebGLProgramParametersWithUniforms } from 'three';
 
+import { bodyUvSpan, textureBodyName } from '@pawchestra/core/models/body.ts';
 import type { BodyTexture } from '@pawchestra/core/models/body-format.ts';
 import { loadBodyUvs } from './body-uvs.ts';
 import { addFurShading, createFurUniforms, furNormalScale } from './fur.ts';
+import { coatOf, coatTiles, createStrandUniforms, loadCoatTile } from './fur-strands.ts';
 import { decodeMap } from './map-decode.ts';
 import type { MapReply, MapRequest } from './map-decode.ts';
 
@@ -13,7 +15,7 @@ const BODY_MAP_ANISOTROPY = 4;
 /** The texture channel is `uv1`. The finish table reads `uv`. */
 const BODY_MAP_CHANNEL = 1;
 
-type BodyMapKind = 'color' | 'normal';
+type BodyMapKind = 'color' | 'normal' | 'flow';
 
 interface BodyMap {
   readonly texture: Texture;
@@ -100,17 +102,23 @@ const materials = new WeakMap<MeshStandardMaterial, Map<string, MeshStandardMate
  */
 function mapUrls(): Record<string, () => Promise<string>> {
   return import.meta.glob<string>(
-    ['../../../assets/models/**/*-color.webp', '../../../assets/models/**/*-normal.webp'],
+    [
+      '../../../assets/models/**/*-color.webp',
+      '../../../assets/models/**/*-normal.webp',
+      '../../../assets/models/**/*-flow.webp',
+    ],
     { query: '?url', import: 'default' },
   );
 }
 
-function normalFileOf(file: string): string {
-  return file.replace(/-color\.webp$/, '-normal.webp');
+/** The path to the normal map or the flow map beside the color map `file`. */
+function mapBeside(file: string, kind: 'normal' | 'flow'): string {
+  return file.replace(/-color\.webp$/, `-${kind}.webp`);
 }
 
 /**
- * `file` is relative to the repository. A normal map holds directions, so it has no color space.
+ * `file` is relative to the repository. A normal map and a flow map hold directions, so they have
+ * no color space.
  */
 function bodyMapOf(file: string, kind: BodyMapKind): BodyMap {
   let map = maps.get(file);
@@ -125,7 +133,7 @@ function bodyMapOf(file: string, kind: BodyMapKind): BodyMap {
     map = {
       texture,
       on: { value: 0 },
-      optional: kind === 'normal',
+      optional: kind !== 'color',
       load: null,
       settled: false,
     };
@@ -283,9 +291,13 @@ export function bodyMapMaterial(
   let material = byFile.get(file);
   if (!material) {
     const map = bodyMapOf(file, 'color');
-    const normalFile = normalFileOf(texture.file);
+    const normalFile = mapBeside(texture.file, 'normal');
     const normalMap = bodyMapOf(normalFile, 'normal');
+    const flowFile = mapBeside(texture.file, 'flow');
+    const flowMap = bodyMapOf(flowFile, 'flow');
     const fur = createFurUniforms(normalMap.on);
+    const coat = coatOf(textureBodyName(texture));
+    const strands = { uniforms: createStrandUniforms(coat, flowMap), coat };
     const copy = shared.clone();
     copy.map = map.texture;
     copy.normalMap = normalMap.texture;
@@ -293,9 +305,9 @@ export function bodyMapMaterial(
     copy.onBeforeCompile = (shader, renderer) => {
       shared.onBeforeCompile(shader, renderer);
       addBodyMap(shader, map.on);
-      addFurShading(shader, fur);
+      addFurShading(shader, fur, strands);
     };
-    copy.customProgramCacheKey = () => `${shared.customProgramCacheKey()} bodyMap fur`;
+    copy.customProgramCacheKey = () => `${shared.customProgramCacheKey()} bodyMap fur ${coat}`;
     let queued = false;
     copy.onBeforeRender = () => {
       if (queued) {
@@ -304,10 +316,14 @@ export function bodyMapMaterial(
       queued = true;
       map.load ??= startLoad(file, map, texture);
       normalMap.load ??= startLoad(normalFile, normalMap, texture);
-      void Promise.all([map.load, normalMap.load]).then(([color, normal]) => {
+      flowMap.load ??= startLoad(flowFile, flowMap, texture);
+      void loadCoatTile(coat);
+      void Promise.all([map.load, normalMap.load, flowMap.load]).then(([color, normal, flow]) => {
+        strands.uniforms.furTiles.value = coatTiles(coat, bodyUvSpan(texture));
         queueUpload([
           [map, color],
           [normalMap, normal],
+          [flowMap, flow],
         ]);
       });
     };

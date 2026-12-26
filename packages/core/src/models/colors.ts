@@ -1,3 +1,5 @@
+import { grained } from './grain.ts';
+import type { Grain } from './grain.ts';
 import { srgb } from './mesh.ts';
 import type { Rgb } from './mesh.ts';
 import type { SpeciesId } from './species.ts';
@@ -36,6 +38,9 @@ export const SPECIES_COLORS = {
   mannequin: { fur: '#dbccb3', belly: '#bdccdb', accent: '#d9261f' },
 } as const satisfies Readonly<Record<SpeciesId, SpeciesColors>>;
 
+/** The color of a part that shows its material (design 4.5, materials). */
+const made = (grain: Grain, hex: string): Rgb => grained(srgb(hex), grain);
+
 /** In linear values (design 4.5, scene colors). */
 export const SCENE_COLORS = {
   stageTop: srgb('#7a6359'),
@@ -43,35 +48,35 @@ export const SCENE_COLORS = {
    * As the chairs of `orchestra-latest.png`. The pale `#cdb27a` lit to a saturation of about 0.48
    * against 0.65 under the warm white side lights.
    */
-  chair: srgb('#c47c22'),
-  stand: srgb('#1e1a16'),
+  chair: made('beech', '#bd7216'),
+  stand: made('paint', '#1e1a16'),
   /**
    * Warm gray so the desk reads as an object in a close shot. The darker `#2e2722` still looks
    * black in the shade of the desk back.
    */
-  standDesk: srgb('#544840'),
+  standDesk: made('paint', '#46423d'),
   standEdge: srgb('#a08b7a'),
-  sheet: srgb('#ece6d6'),
+  sheet: made('paper', '#ece6d6'),
 } as const satisfies Readonly<Record<string, Rgb>>;
 
 /** In linear values (design 4.5, instrument colors). */
 export const INSTRUMENT_COLORS = {
-  violinWood: srgb('#7a3a20'),
-  violinTop: srgb('#b0562c'),
-  celloWood: srgb('#7e3f1f'),
-  celloTop: srgb('#b8622e'),
-  bridge: srgb('#e3c99a'),
+  violinWood: made('maple', '#64260f'),
+  violinTop: made('spruce', '#923d13'),
+  celloWood: made('maple', '#5f240e'),
+  celloTop: made('spruce', '#8c3a14'),
+  bridge: made('maple', '#e3c99a'),
   endPinRubber: srgb('#151312'),
-  fingerboard: srgb('#1b1714'),
+  fingerboard: made('ebony', '#1b1714'),
   /** Lighter than the ebony of the fingerboard, so that the light shows the rim and the dish. */
-  chinRest: srgb('#3e2a1f'),
-  shoulderRest: srgb('#3a3835'),
-  bowStick: srgb('#3b2a20'),
+  chinRest: made('ebony', '#3e2a1f'),
+  shoulderRest: made('felt', '#3a3835'),
+  bowStick: made('rosewood', '#3b2a20'),
   bowHair: srgb('#e8e2d4'),
   strings: srgb('#9a9080'),
-  harpFrame: srgb('#c9965e'),
-  harpBoard: srgb('#e3c491'),
-  harpStrip: srgb('#6e3f20'),
+  harpFrame: made('beech', '#c9965e'),
+  harpBoard: made('spruce', '#e3c491'),
+  harpStrip: made('rosewood', '#6e3f20'),
   harpHole: srgb('#1a120c'),
   harpGut: srgb('#e2d2ae'),
   harpNylon: srgb('#f0eadc'),
@@ -83,44 +88,44 @@ export const INSTRUMENT_COLORS = {
    */
   harpWire: srgb('#a9aaa8'),
   pianoCase: srgb('#15120f'),
-  pianoPlate: srgb('#9c7a36'),
-  soundboard: srgb('#5a3c22'),
+  pianoPlate: made('brass', '#9c7a36'),
+  soundboard: made('spruce', '#5a3c22'),
   pianoStrings: srgb('#d4d0c8'),
   pianoBassStrings: srgb('#a8703f'),
-  sheet: srgb('#ece6d6'),
+  sheet: made('paper', '#ece6d6'),
   whiteKeys: srgb('#f2eee6'),
   blackKeys: srgb('#15120f'),
-  folder: srgb('#2a2522'),
+  folder: made('leather', '#2a2522'),
   pearl: srgb('#efe6d2'),
   reed: srgb('#d9b46a'),
   reedThread: srgb('#8a2f2a'),
   windBore: srgb('#120e0b'),
   /** The lighter brown of `bassoon` read as orange under the warm light with the varnish. */
-  bassoonStain: srgb('#5c2a1c'),
-  silver: srgb('#c9c6bf'),
-  oboe: srgb('#2a2522'),
-  clarinet: srgb('#1f1b19'),
-  brass: srgb('#dcb052'),
+  bassoonStain: made('rosewood', '#54200f'),
+  silver: made('steel', '#bfc8d2'),
+  oboe: made('ebony', '#2a2522'),
+  clarinet: made('ebony', '#1f1b19'),
+  brass: made('brass', '#dcb052'),
   /**
    * As the kettles of `orchestra-latest.png`. With the lighter `#c27a44`, the bowls read as a pale
    * peach in the hall light, at about 1.7 times the luma of the reference copper.
    */
-  kettle: srgb('#96502a'),
-  drumShell: srgb('#8a2f2a'),
+  kettle: made('copper', '#8a4a26'),
+  drumShell: made('beech', '#7a2019'),
   /** With the white `#efe9dc`, the heads clipped to white in the hall light. */
-  drumHead: srgb('#d4c4a6'),
-  hardware: srgb('#1e1a16'),
-  stick: srgb('#cdb27a'),
-  malletShaft: srgb('#b8854f'),
-  xylophoneBars: srgb('#b07a45'),
-  xylophoneFrame: srgb('#3a2a22'),
-  timpaniBlack: srgb('#191614'),
-  drumHoop: srgb('#3e1714'),
+  drumHead: made('skin', '#d4c4a6'),
+  hardware: made('paint', '#1e1a16'),
+  stick: made('beech', '#cdb27a'),
+  malletShaft: made('beech', '#b8854f'),
+  xylophoneBars: made('rosewood', '#b07a45'),
+  xylophoneFrame: made('beech', '#3a2a22'),
+  timpaniBlack: made('paint', '#191614'),
+  drumHoop: made('beech', '#3e1714'),
   cymbalGroove: srgb('#c89d4c'),
-  leather: srgb('#4b2e1c'),
-  felt: srgb('#ece4d2'),
-  yarn: srgb('#7a2a36'),
+  leather: made('leather', '#4b2e1c'),
+  felt: made('felt', '#ece4d2'),
+  yarn: made('felt', '#7a2a36'),
   malletRubber: srgb('#2c3346'),
-  rosewood: srgb('#7c3a24'),
+  rosewood: made('rosewood', '#7c3a24'),
   baton: srgb('#ece6d6'),
 } as const satisfies Readonly<Record<string, Rgb>>;

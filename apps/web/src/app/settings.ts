@@ -3,9 +3,10 @@ import type { SceneId } from '@pawchestra/render/venue.ts';
 import type { SectionSize } from '@pawchestra/core/score/types.ts';
 
 /** The value of the setting "Quality" (design 2.6). */
-export type QualitySetting = 'auto' | 'high' | 'medium' | 'low';
+export type QualitySetting = 'auto' | 'studio' | 'high' | 'medium' | 'low';
 
 const SETTING_OF_TIER = {
+  studio: 'studio',
   high: 'high',
   medium: 'medium',
   'medium-125': 'medium',
@@ -33,6 +34,7 @@ export const SECTION_SIZE_OPTIONS = [
 
 export const QUALITY_OPTIONS = [
   { value: 'auto', label: 'Auto' },
+  { value: 'studio', label: 'Studio' },
   { value: 'high', label: 'High' },
   { value: 'medium', label: 'Medium' },
   { value: 'low', label: 'Low' },
@@ -81,7 +83,7 @@ export const SETTING_HELP = {
   sectionSize:
     'The number of animals in the strings and the choir. Auto gives full sections to an orchestral file.',
   quality:
-    'A lower quality makes the motion smoother on a slow device. Auto lowers the quality when the frames are slow.',
+    'A lower quality makes the motion smoother on a slow device. Auto lowers the quality when the frames are slow. Studio is for a 4K screen and a fast graphics card.',
   frameRate:
     'Auto draws a frame at each refresh of the display. A cap of 60 or 30 fps uses less power.',
   wireframe: 'Shows each mesh as a wireframe with the bone armature of each animal.',
@@ -188,6 +190,7 @@ export function watchTier(tier: QualityTier): TierWatch {
 
 /** Medium lowers the pixel ratio first and drops post effects only at low (design 2.6). */
 const LOWER_TIER = {
+  studio: 'high',
   high: 'medium',
   medium: 'medium-125',
   'medium-125': 'medium-100',
@@ -248,4 +251,18 @@ export function followFrame(watch: TierWatch, wallTime: number, measuring: boole
 
 export function renderTier(setting: QualitySetting, watch: TierWatch): QualityTier {
   return setting === 'auto' ? watch.tier : setting;
+}
+
+/**
+ * Gives the tier of a still image (design 2.5, capture). A still has no frame time to keep, so a
+ * device that starts at the high tier (`start`) draws it at the studio tier. Another device can lose
+ * the WebGL context with the memory of that tier, and a manual setting below High stays.
+ */
+export function stillTier(
+  setting: QualitySetting,
+  watch: TierWatch,
+  start: QualityTier,
+): QualityTier {
+  const best = start === 'high' && (setting === 'auto' || setting === 'high');
+  return best ? 'studio' : renderTier(setting, watch);
 }

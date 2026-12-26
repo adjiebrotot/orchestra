@@ -37,6 +37,7 @@ of the source: no cut, no split from the trunk, and no stretch. The `ANIMALS` en
 | `tripo-hand/mouse.rig.glb` | Export of `tripo-hand/mouse.blend`. License as the FBX file | `pnpm rig-export mouse --blend assets/models/mouse/tripo-hand/mouse.blend --out assets/models/mouse/tripo-hand/mouse.rig.glb` |
 | `tripo-hand/mouse.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/mouse-color.webp`, `tripo-hand/mouse-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/mouse-maps.py` |
+| `tripo-hand/mouse-flow.webp` | Direction and amount of the fur, from the maps of the FBX (design 4.5, "Fine strands"). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rig/fur-flow.py mouse` |
 
 ### tripo-p2/mouse.fbx
 
@@ -223,3 +224,4 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 | `tripo-hand/mouse.rig.json` | 17,320 bytes | `190ce16dfa014b9f2c3a97b6fa8a5454a82cf0d2ab7a7461b3041caced196104` |
 | `tripo-hand/mouse-color.webp` | 227,220 bytes, 2048 × 2048 | `91da719f0aa1a77655125e3034962a62b0708837d2b3fcef182a0aff337f2ab1` |
 | `tripo-hand/mouse-normal.webp` | 174,666 bytes, 1024 × 1024 | `a39faab17e9846fb1fd278a74e36eca974bf4d863583340df897b58d0779b3f3` |
+| `tripo-hand/mouse-flow.webp` | 27,172 bytes, 256 × 256 | `55e7941e9a6bcfe68cf8c6916f801bd9d2575cb6b1556a831b15a646c069654c` |

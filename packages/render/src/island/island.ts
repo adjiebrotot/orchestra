@@ -127,7 +127,7 @@ export function setSunnyIslandTier(island: Group, tier: QualityTier): void {
   for (const child of island.children) {
     const start = child instanceof Mesh ? DETAIL_STARTS.get(child.geometry) : undefined;
     if (child instanceof Mesh && start !== undefined) {
-      child.geometry.setDrawRange(0, tier === 'high' ? Infinity : start);
+      child.geometry.setDrawRange(0, tier === 'high' || tier === 'studio' ? Infinity : start);
     }
   }
 }

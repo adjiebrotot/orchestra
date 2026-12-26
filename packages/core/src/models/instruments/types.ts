@@ -1,4 +1,5 @@
 import type { Quat, Vec3 } from '../tuples.ts';
+import type { PartGrain } from '../grain.ts';
 import type { Finish, Rgb } from '../mesh.ts';
 import type { BoneName, InstrumentParent } from '../rig.ts';
 
@@ -71,6 +72,8 @@ export interface InstrumentPart {
   /** Optional per-corner linear RGB (9 numbers for each triangle). */
   readonly colors?: readonly number[];
   readonly finish: Finish;
+  /** The pattern of the material of the part (design 4.5, materials). */
+  readonly grain?: PartGrain;
   /** The MIDI key of a keyboard key that depresses when played (design 4.6, 5.3). */
   readonly key?: number;
   /** The index of a harp string, from 0 at the bass string (design 4.6, 5.3). */
