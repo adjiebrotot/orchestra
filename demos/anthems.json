@@ -275,6 +275,17 @@
   "publicDomain": false
  },
  {
+  "slug": "without-the-communist-party",
+  "country": "China",
+  "title": "Without the Communist Party, There Would Be No New China",
+  "keywords": "没有共产党就没有新中国",
+  "flag": "cn",
+  "file": "without-the-communist-party",
+  "fullSec": 99,
+  "chorusSec": 31,
+  "publicDomain": false
+ },
+ {
   "slug": "wo-he-wo-de-zuguo",
   "country": "China",
   "title": "Wo he wo de zuguo",
