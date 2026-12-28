@@ -858,6 +858,28 @@
   "publicDomain": false
  },
  {
+  "slug": "keranamu-malaysia",
+  "country": "Malaysia",
+  "title": "Keranamu Malaysia",
+  "keywords": "Because of You, Malaysia",
+  "flag": "my",
+  "file": "keranamu-malaysia",
+  "fullSec": 212,
+  "chorusSec": 42,
+  "publicDomain": false
+ },
+ {
+  "slug": "malaysia-madani-rakyat-disantuni",
+  "country": "Malaysia",
+  "title": "Malaysia Madani Rakyat Disantuni",
+  "keywords": "Malaysia Madani, the People Cared For",
+  "flag": "my",
+  "file": "malaysia-madani-rakyat-disantuni",
+  "fullSec": 199,
+  "chorusSec": 37,
+  "publicDomain": false
+ },
+ {
   "slug": "malaysia",
   "country": "Malaysia",
   "title": "Negaraku",
