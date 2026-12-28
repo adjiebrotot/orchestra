@@ -561,6 +561,83 @@
   "publicDomain": true
  },
  {
+  "slug": "bagimu-negeri",
+  "country": "Indonesia",
+  "title": "Bagimu Negeri",
+  "keywords": "For You, My Country",
+  "flag": "id",
+  "file": "bagimu-negeri",
+  "fullSec": 175,
+  "chorusSec": 68,
+  "publicDomain": false
+ },
+ {
+  "slug": "berkibarlah-benderaku",
+  "country": "Indonesia",
+  "title": "Berkibarlah Benderaku",
+  "keywords": "Fly, My Flag",
+  "flag": "id",
+  "file": "berkibarlah-benderaku",
+  "fullSec": 186,
+  "chorusSec": 54,
+  "publicDomain": false
+ },
+ {
+  "slug": "dari-sabang-sampai-merauke",
+  "country": "Indonesia",
+  "title": "Dari Sabang Sampai Merauke",
+  "keywords": "From Sabang to Merauke",
+  "flag": "id",
+  "file": "dari-sabang-sampai-merauke",
+  "fullSec": 182,
+  "chorusSec": 40,
+  "publicDomain": false
+ },
+ {
+  "slug": "garuda-pancasila",
+  "country": "Indonesia",
+  "title": "Garuda Pancasila",
+  "keywords": "Garuda of the Five Principles",
+  "flag": "id",
+  "file": "garuda-pancasila",
+  "fullSec": 169,
+  "chorusSec": 48,
+  "publicDomain": false
+ },
+ {
+  "slug": "halo-halo-bandung",
+  "country": "Indonesia",
+  "title": "Halo-Halo Bandung",
+  "keywords": "Hello, Hello Bandung",
+  "flag": "id",
+  "file": "halo-halo-bandung",
+  "fullSec": 169,
+  "chorusSec": 36,
+  "publicDomain": false
+ },
+ {
+  "slug": "hari-merdeka",
+  "country": "Indonesia",
+  "title": "Hari Merdeka",
+  "keywords": "Independence Day",
+  "flag": "id",
+  "file": "hari-merdeka",
+  "fullSec": 169,
+  "chorusSec": 44,
+  "publicDomain": false
+ },
+ {
+  "slug": "ibu-kita-kartini",
+  "country": "Indonesia",
+  "title": "Ibu Kita Kartini",
+  "keywords": "Our Mother Kartini",
+  "flag": "id",
+  "file": "ibu-kita-kartini",
+  "fullSec": 199,
+  "chorusSec": 36,
+  "publicDomain": true
+ },
+ {
   "slug": "indonesia",
   "country": "Indonesia",
   "title": "Indonesia Raya",
@@ -570,6 +647,39 @@
   "fullSec": 111,
   "chorusSec": 22,
   "publicDomain": true
+ },
+ {
+  "slug": "maju-tak-gentar",
+  "country": "Indonesia",
+  "title": "Maju Tak Gentar",
+  "keywords": "Advance Without Fear",
+  "flag": "id",
+  "file": "maju-tak-gentar",
+  "fullSec": 182,
+  "chorusSec": 24,
+  "publicDomain": true
+ },
+ {
+  "slug": "satu-nusa-satu-bangsa",
+  "country": "Indonesia",
+  "title": "Satu Nusa Satu Bangsa",
+  "keywords": "One Homeland, One Nation",
+  "flag": "id",
+  "file": "satu-nusa-satu-bangsa",
+  "fullSec": 184,
+  "chorusSec": 57,
+  "publicDomain": false
+ },
+ {
+  "slug": "tanah-airku",
+  "country": "Indonesia",
+  "title": "Tanah Airku",
+  "keywords": "My Homeland",
+  "flag": "id",
+  "file": "tanah-airku",
+  "fullSec": 187,
+  "chorusSec": 61,
+  "publicDomain": false
  },
  {
   "slug": "international-workers-movement",
