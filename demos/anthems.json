@@ -253,6 +253,17 @@
   "publicDomain": true
  },
  {
+  "slug": "gechang-zuguo",
+  "country": "China",
+  "title": "Gechang Zuguo",
+  "keywords": "Ode to the Motherland 歌唱祖国",
+  "flag": "cn",
+  "file": "gechang-zuguo",
+  "fullSec": 217,
+  "chorusSec": 36,
+  "publicDomain": false
+ },
+ {
   "slug": "learn-from-lei-feng",
   "country": "China",
   "title": "Learn from Lei Feng's Good Example",
