@@ -264,6 +264,17 @@
   "publicDomain": true
  },
  {
+  "slug": "pla-march",
+  "country": "China",
+  "title": "PLA March",
+  "keywords": "Military Anthem of the People's Liberation Army 中国人民解放军军歌",
+  "flag": "cn",
+  "file": "pla-march",
+  "fullSec": 153,
+  "chorusSec": 29,
+  "publicDomain": false
+ },
+ {
   "slug": "colombia",
   "country": "Colombia",
   "title": "Himno Nacional de la República de Colombia",
