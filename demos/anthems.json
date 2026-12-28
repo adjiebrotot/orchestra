@@ -253,6 +253,17 @@
   "publicDomain": true
  },
  {
+  "slug": "learn-from-lei-feng",
+  "country": "China",
+  "title": "Learn from Lei Feng's Good Example",
+  "keywords": "学习雷锋好榜样",
+  "flag": "cn",
+  "file": "learn-from-lei-feng",
+  "fullSec": 116,
+  "chorusSec": 32,
+  "publicDomain": false
+ },
+ {
   "slug": "china",
   "country": "China",
   "title": "March of the Volunteers",
