@@ -297,6 +297,17 @@
   "publicDomain": false
  },
  {
+  "slug": "wo-de-zuguo",
+  "country": "China",
+  "title": "Wo de zuguo",
+  "keywords": "My Motherland 我的祖国",
+  "flag": "cn",
+  "file": "wo-de-zuguo",
+  "fullSec": 213,
+  "chorusSec": 42,
+  "publicDomain": false
+ },
+ {
   "slug": "wo-he-wo-de-zuguo",
   "country": "China",
   "title": "Wo he wo de zuguo",
