@@ -253,6 +253,17 @@
   "publicDomain": true
  },
  {
+  "slug": "learn-from-lei-feng",
+  "country": "China",
+  "title": "Learn from Lei Feng's Good Example",
+  "keywords": "学习雷锋好榜样",
+  "flag": "cn",
+  "file": "learn-from-lei-feng",
+  "fullSec": 116,
+  "chorusSec": 32,
+  "publicDomain": false
+ },
+ {
   "slug": "china",
   "country": "China",
   "title": "March of the Volunteers",
@@ -272,6 +283,17 @@
   "file": "pla-march",
   "fullSec": 153,
   "chorusSec": 29,
+  "publicDomain": false
+ },
+ {
+  "slug": "without-the-communist-party",
+  "country": "China",
+  "title": "Without the Communist Party, There Would Be No New China",
+  "keywords": "没有共产党就没有新中国",
+  "flag": "cn",
+  "file": "without-the-communist-party",
+  "fullSec": 99,
+  "chorusSec": 31,
   "publicDomain": false
  },
  {
