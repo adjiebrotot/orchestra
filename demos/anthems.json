@@ -253,17 +253,6 @@
   "publicDomain": true
  },
  {
-  "slug": "gechang-zuguo",
-  "country": "China",
-  "title": "Gechang Zuguo",
-  "keywords": "Ode to the Motherland 歌唱祖国",
-  "flag": "cn",
-  "file": "gechang-zuguo",
-  "fullSec": 217,
-  "chorusSec": 36,
-  "publicDomain": false
- },
- {
   "slug": "learn-from-lei-feng",
   "country": "China",
   "title": "Learn from Lei Feng's Good Example",
@@ -286,6 +275,39 @@
   "publicDomain": true
  },
  {
+  "slug": "wo-de-zuguo",
+  "country": "China",
+  "title": "My Motherland",
+  "keywords": "我的祖国",
+  "flag": "cn",
+  "file": "wo-de-zuguo",
+  "fullSec": 213,
+  "chorusSec": 42,
+  "publicDomain": false
+ },
+ {
+  "slug": "wo-he-wo-de-zuguo",
+  "country": "China",
+  "title": "My Motherland and I",
+  "keywords": "我和我的祖国",
+  "flag": "cn",
+  "file": "wo-he-wo-de-zuguo",
+  "fullSec": 158,
+  "chorusSec": 46,
+  "publicDomain": false
+ },
+ {
+  "slug": "gechang-zuguo",
+  "country": "China",
+  "title": "Ode to the Motherland",
+  "keywords": "歌唱祖国",
+  "flag": "cn",
+  "file": "gechang-zuguo",
+  "fullSec": 217,
+  "chorusSec": 36,
+  "publicDomain": false
+ },
+ {
   "slug": "pla-march",
   "country": "China",
   "title": "PLA March",
@@ -305,28 +327,6 @@
   "file": "without-the-communist-party",
   "fullSec": 99,
   "chorusSec": 31,
-  "publicDomain": false
- },
- {
-  "slug": "wo-de-zuguo",
-  "country": "China",
-  "title": "Wo de zuguo",
-  "keywords": "My Motherland 我的祖国",
-  "flag": "cn",
-  "file": "wo-de-zuguo",
-  "fullSec": 213,
-  "chorusSec": 42,
-  "publicDomain": false
- },
- {
-  "slug": "wo-he-wo-de-zuguo",
-  "country": "China",
-  "title": "Wo he wo de zuguo",
-  "keywords": "My Motherland and I 我和我的祖国",
-  "flag": "cn",
-  "file": "wo-he-wo-de-zuguo",
-  "fullSec": 158,
-  "chorusSec": 46,
   "publicDomain": false
  },
  {
